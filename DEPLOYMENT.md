@@ -44,3 +44,5 @@ pending official wording), internal production/audit files (build and
 verify scripts, expected-values files, figure manifests, changelogs),
 and obsolete artefacts. Files were scanned for credentials/personal data
 (none found) before upload.
+`shuttle_full_synthetic.csv` (8.3 MB) was rejected by the upload size
+limit (HTTP 413) and is excluded; its 2,000-row sample is included.

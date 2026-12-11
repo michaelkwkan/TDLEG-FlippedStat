@@ -39,3 +39,7 @@ Datasets are synthetic (generated for teaching, with known ground truth)
 unless a file states it is a public open-data extract. No personal data is
 included. Course material adapted from CC BY-SA sources is credited in the
 website and slide credits; check there before redistributing adapted parts.
+
+One large dataset, `E3/E3_14/data/shuttle_full_synthetic.csv` (8.3 MB),
+exceeds the repository upload limit and is not included; the 2,000-row
+sample (`shuttle_sample2000_synthetic.csv`) in the same folder is included.
