@@ -1,0 +1,759 @@
+% Topic E1.11 Non-response and weighting | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. All examples original synthetic
+% teaching constructions; numbers asserted by data/verify_E1_11_v14.py,
+% figures plotted from its CSVs via \addplot table. Illustrative AI
+% output is invented for diagnosis, not a real Copilot run.
+\section{Non-response Bias}
+% FS-ID: E1.11.1 | FS-STAGE: predict
+\begin{frame}[label=fse111-predict-bias]{Predict First: Non-response Bias}
+\FSPredict{A campus survey gets a $40\%$ response rate and $55\%$ of respondents support a new study-space policy. Predict the support among all invited students: $55\%$, below $55\%$, or impossible to know from these two numbers alone? Keep your answer; this section prices it.}
+\FSLO{E1.LO4 --- Design a questionnaire and sampling plan, assess reliability and validity, and correct for non-response with weights.}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: question
+\begin{frame}[label=fse111-headline]{``55\% Support'' --- of Whom?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a campus survey invites students to say whether they support a new study-space policy. \FSSynthetic
+\item Suppose further that the \FSKey{response rate} is \FSNum{$40\%$}, and that \FSNum{$55\%$} of the students who respond say that they support the policy.
+\item The headline ``$55\%$ support'' writes itself from these two numbers, but the headline is about the \FSWarn{wrong population}.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: question
+\begin{frame}[label=fse111-headline-2]{``55\% Support'' --- of Whom? (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The respondents form a \FSConcept{self-selected} subset of the invited students, and they are not a random sample of the invited students, let alone a random sample of all students.
+\item The missing $60\%$ of invited students can move the answer far more than \FSKey{sampling error} among the respondents can move it.
+\item This topic first prices that possible movement, and it then asks what \FSConcept{weighting} can repair and what weighting \FSWarn{cannot repair}.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: proposition
+\begin{frame}[label=fse111-bias-identity]{The Bias Identity}
+\begin{proposition}
+Let $r$ denote the response rate, let $\bar y_R$ denote the \FSKey{respondent mean}, and let $\bar y_{NR}$ denote the \FSKey{non-respondent mean}. Then the population mean satisfies $\bar y=r\bar y_R+(1-r)\bar y_{NR}$, and therefore the \FSConcept{respondent-only bias} is
+\begin{align*}
+\bar y_R-\bar y=(1-r)\big(\bar y_R-\bar y_{NR}\big).
+\end{align*}
+\end{proposition}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: proof
+\begin{frame}[label=fse111-bias-proof]{The Bias Identity (continued)}
+\begin{proofup}
+If we substitute the expression for $\bar y$ into the bias, then we obtain $\bar y_R-\bar y=\bar y_R-r\bar y_R-(1-r)\bar y_{NR}$, and this expression simplifies to $(1-r)(\bar y_R-\bar y_{NR})$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The identity shows that bias needs \FSKey{both} of its ingredients, namely some non-response, so that $1-r>0$, and a \FSConcept{gap} between the groups, so that $\bar y_R\neq\bar y_{NR}$.
+\item If either ingredient is absent, then the respondent-only bias is exactly \FSGood{zero}, however worrying the survey may look at first glance.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: concept
+\begin{frame}[label=fse111-reading-identity]{Reading the Bias Identity}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSKey{low response rate} is harmless for bias when respondents and non-respondents have the same mean, because the second factor in the identity is then zero.
+\item A \FSKey{high response rate} can still produce noticeable bias when the gap between the two groups is large, because a small value of $1-r$ can multiply a large difference.
+\item We should therefore \FSWarn{never judge a survey by its response rate alone}, since the identity asks us to consider the \FSConcept{gap} as well as the rate.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse111-fig-headline]{Headline 55\%, Truth 46\%}
+Suppose that the non-respondents support the policy at a rate of $40\%$, which is a synthetic truth that we cannot know from the respondent file alone. The population support is then $\bar y=0.4(55)+0.6(40)=\FSNum{46\%}$, and the bias is $(0.6)(15)=\FSNum{9}$ percentage points. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,ybar,bar width=16mm,bar shift=0pt,
+ylabel={support (\%)},title={Respondents are not the population},
+title style={font=\small\bfseries},tick label style={font=\footnotesize},
+label style={font=\small},xtick={1,2},xticklabels={respondents,population},
+xmin=0.35,xmax=2.65,ymin=0,ymax=72,grid=major,grid style={gray!15},axis lines=left]
+\addplot[fill=FSAmber!70,draw=FSAmber] table[col sep=comma,x=x,y=respondents_pct]{data/fig_headline.csv};
+\addplot[fill=FSBlue!60,draw=FSBlue] table[col sep=comma,x=x,y=population_pct]{data/fig_headline.csv};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:1,58.5) {headline $55\%$};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:2,49.5) {true $46\%$};
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:1.5,24)
+{worst-case range $22$--$82\%$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse111-reading-headline-fig]{Reading the Headline Figure}
+\begin{itemize}\fsitems[0.9em]
+\item The amber bar shows the \FSKey{headline value} of \FSNum{$55\%$}, which describes only the students who chose to respond.
+\item The blue bar shows the true population value of \FSNum{$46\%$} in this synthetic example, and the difference between the bars is the $9$ percentage point \FSConcept{bias}.
+\item This gap is bias rather than noise, because no \FSWarn{margin-of-error formula} that we compute from the respondents alone contains any information about the non-respondents.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse111-bounds]{Bounds Before Beliefs}
+\begin{itemize}\fsitems[0.9em]
+\item If we assume \FSKey{nothing at all} about the non-respondents, then the overall support must lie between the case in which all of them oppose the policy and the case in which all of them support it.
+\item The lower bound is $0.4(0.55)=\FSNum{22\%}$, and the upper bound is $22\%+60\%=\FSNum{82\%}$, so the data alone restrict support only to the range from $22\%$ to $82\%$.
+\item These \FSConcept{bounds} are uselessly wide for a policy decision, but that width is the \FSWarn{honest price} of a response rate of only $40\%$.
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse111-bounds-2]{Bounds Before Beliefs (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSConcept{sensitivity analysis} replaces the two extremes with stated assumptions, such as the assumption that non-respondents are $10$ percentage points less supportive, and it reports the resulting range while labelling that range as \FSKey{assumption-driven}.
+\item A \FSConcept{follow-up} study of a subsample of non-respondents measures $\bar y_{NR}$ instead of assuming it, and although this approach is expensive, it is \FSGood{decisive}.
+\item If we report only the headline value of $55\%$ together with a margin of error, then we \FSWarn{hide the dominant source of uncertainty}. \FSHcode{H4}
+\end{itemize}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: visual
+\begin{frame}[label=fse111-fig-bias-curve]{Bias Shrinks Only as Response Rises}
+For a fixed gap of $15$ percentage points between respondents and non-respondents, the bias identity gives $\text{bias}=(1-r)\times15$ percentage points, so our survey at $r=40\%$ sits at \FSNum{$9$} points on this line. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,xlabel={response rate $r$ (\%)},
+ylabel={bias (percentage points)},title={Bias $=(1-r)\times$ gap, gap $=15$ points},
+title style={font=\small\bfseries},tick label style={font=\footnotesize},
+label style={font=\small},xmin=0,xmax=100,ymin=0,ymax=17,grid=major,
+grid style={gray!15},axis lines=left,legend style={font=\footnotesize,at={(0.97,0.95)},anchor=north east,draw=none,fill=white}]
+\addplot[FSBlue,line width=1.4pt,mark=*] table[col sep=comma,x=response_rate_pct,y=bias_pp]{data/fig_bias_curve.csv};
+\addlegendentry{$(1-r)\times15$}
+\addplot[only marks,mark=*,mark size=3pt,FSError] coordinates {(40,9)};
+\node[font=\small\bfseries,fill=white,inner sep=1pt,anchor=west] at (axis cs:43,9.6) {our survey: $r=40\%$, bias $9$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E1.11.1}
+\end{frame}
+
+\section{Post-stratification}
+% FS-ID: E1.11.2 | FS-STAGE: predict
+\begin{frame}[label=fse111-predict-weights]{Predict First: Post-stratification}
+\FSPredict{Final-year students respond at the highest rate but support the policy least. Predict: will weighting by year of study push the $52.4\%$ unweighted support up, down, or leave it unchanged --- and what will weighting cost us?}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: example
+\begin{frame}[label=fse111-year-table]{Weighting by Year of Study}
+The \FSKey{population shares} by year of study are known from the enrolment records, but the response is not uniform across the years. The table gives both the \FSConcept{invited counts} and the respondent counts, and a prompt or table that omits either set of counts cannot support a sensitivity range. \FSSynthetic
+\par\vspace{2mm}\relax{\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Year & Pop.\ share & Invited & Respondents (rate) & Support\\\midrule
+1 & 0.30 & 480 & 180 (37.5\%) & 60\%\\
+2 & 0.30 & 480 & 240 (50.0\%) & 55\%\\
+3 & 0.20 & 320 & 160 (50.0\%) & 50\%\\
+4 & 0.20 & 320 & 220 (68.8\%) & 45\%\\\midrule
+Total & 1.00 & 1600 & 800 (50.0\%) & ---\\\bottomrule
+\end{tabular}\par}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: example
+\begin{frame}[label=fse111-reading-table]{Reading the Year-of-Study Table}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{unweighted} support among all $800$ respondents is \FSNum{$52.4\%$}, and this figure treats every respondent as representing the same number of students.
+\item Final-year students are the least supportive group, with support of $45\%$, but they responded at the highest rate, namely $68.8\%$.
+\item Final-year students are therefore \FSConcept{over-represented} among the respondents, and the unweighted figure is pulled \FSWarn{downwards} as a result.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: definition, derivation
+\begin{frame}[label=fse111-weights-def]{Post-stratification Weights}
+\begin{definition}[Post-stratification]
+\FSConcept{Post-stratification} reweights the respondents so that each group's weighted share equals its known \FSKey{population share}. The weight for group $h$ is $w_h=W_h\big/\big(n_h/n\big)$, where $W_h$ is the population share and $n_h/n$ is the respondent share, and the resulting estimate is $\hat{\bar y}=\sum_h W_h\bar y_h$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A group that responded too little receives a weight \FSGood{above one}, because each of its respondents must represent more students.
+\item A group that responded too much receives a weight \FSWarn{below one}, because each of its respondents must represent fewer students.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: derivation
+\begin{frame}[label=fse111-weights-calc]{Post-stratification Weights (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The weight for Year~1 is $0.30/(180/800)=\FSNum{1.333}$, the weights for Years~2 and~3 are both $1.000$, and the weight for Year~4 is $0.20/(220/800)=\FSNum{0.727}$.
+\item The \FSKey{weighted estimate} is therefore $0.30(60)+0.30(55)+0.20(50)+0.20(45)=\FSNum{53.5\%}$.
+\item The estimate rises from the unweighted value of $52.4\%$ to $53.5\%$, and this \FSGood{direction of correction} matches the identity of the students who were missing.
+\end{itemize}
+\end{solution*}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: concept
+\begin{frame}[label=fse111-repaired]{What the Weights Have Repaired}
+\begin{itemize}\fsitems[0.9em]
+\item The weights have repaired the \FSKey{between-group imbalance} on the weighting variable, which in this example is the year of study.
+\item The qualifier ``between-group'' is essential, because the weights say nothing about differences between respondents and non-respondents \FSConcept{inside the same year}.
+\item The section ``What Weights Cannot Fix'' examines exactly what this qualifier leaves unrepaired, and why that remainder matters for the final report.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: visual
+\begin{frame}[label=fse111-fig-weights]{Weights Above and Below One}
+The following figure plots the four \FSKey{post-stratification weights} against the reference value of one, which is the weight that a perfectly represented group would receive. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,ybar,bar width=14mm,bar shift=0pt,
+ylabel={weight $w_h$},title={Under-represented Year 1 counts $1.33\times$},
+title style={font=\small\bfseries},tick label style={font=\footnotesize},
+label style={font=\small},xtick={1,2,3,4},xticklabels={Year 1,Year 2,Year 3,Year 4},
+xmin=0.4,xmax=4.6,ymin=0,ymax=1.75,grid=major,grid style={gray!15},axis lines=left]
+\draw[dashed,FSError,line width=1pt] (axis cs:0.55,1) -- (axis cs:4.45,1);
+\addplot[fill=FSBlue!55,draw=FSBlue] table[col sep=comma,x=year,y=weight]{data/fig_weights.csv};
+\node[font=\small] at (axis cs:1,1.50) {$1.333$};
+\node[font=\small,fill=white,inner sep=1pt] at (axis cs:4,0.88) {$0.727$};
+\node[font=\small,anchor=west,fill=white,inner sep=1pt] at (axis cs:2.15,1.18) {dashed: $w=1$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: visual
+\begin{frame}[label=fse111-reading-weight-fig]{Reading the Weight Figure}
+\begin{itemize}\fsitems[0.9em]
+\item The bar for Year~1 rises above the dashed line at $w=1$, because Year~1 students are \FSConcept{under-represented} and each Year~1 respondent counts about \FSNum{$1.33$} times.
+\item The bar for Year~4 falls below the dashed line, because Year~4 students are \FSConcept{over-represented} and each Year~4 respondent counts only about $0.73$ times.
+\item The mean weight is $1$ by construction, and it is the \FSKey{spread} of the weights around $1$ that costs us precision, as the next slides explain.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: proposition, example
+\begin{frame}[label=fse111-deff]{Weighting Costs Precision: Kish DEFF}
+\begin{proposition}
+Unequal weights inflate the variance by approximately the \FSConcept{Kish design effect} $\mathrm{DEFF}_w=\overline{w^2}/\bar w^{\,2}$, which equals $1+\mathrm{CV}_w^2$ when $\bar w=1$. The \FSKey{effective sample size} is therefore $n_{\text{eff}}=n/\mathrm{DEFF}_w$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item Equal weights give a design effect of exactly \FSGood{$1$}, because the weights then carry no spread at all.
+\item The more \FSWarn{unequal} the weights become, the larger the design effect grows, and the smaller the effective sample size becomes.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: example
+\begin{frame}[label=fse111-deff-calc]{Weighting Costs Precision (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item In our example the design effect is $\mathrm{DEFF}_w\approx\FSNum{1.045}$, so the $800$ respondents carry the information of only $n_{\text{eff}}\approx\FSNum{765}$ equally weighted respondents.
+\item The \FSKey{Wald normal-approximation margin} at the estimate of $53.5\%$ is therefore $1.96\sqrt{0.535(0.465)/765}\approx\FSNum{3.53}$ percentage points.
+\item We should quote this margin as $\pm3.53$ percentage points without rounding it further, because rounding it to $\pm3.5$ would hide the \FSWarn{cost of weighting} entirely.
+\end{itemize}
+\end{solution*}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: remark
+\begin{frame}[label=fse111-trade]{Weighting Is a Trade}
+\begin{itemize}\fsitems[0.9em]
+\item Weighting pushes the \FSGood{bias down}, because it corrects the known imbalance between the groups.
+\item Weighting pushes the \FSWarn{variance up}, because unequal weights waste some of the information in the sample.
+\item We should therefore report weighting as a \FSKey{trade}, and we should price both sides of that trade in the report.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: example, remark
+\begin{frame}[label=fse111-extreme]{Extreme Weights and Trimming}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that one respondent carries a weight of $8$ while the other $99$ respondents each carry a weight of $1$ in a synthetic example. \FSSynthetic
+\item The design effect is then $\mathrm{DEFF}_w=\overline{w^2}/\bar w^{\,2}\approx\FSNum{1.42}$, because a single row of data speaks for eight people.
+\item The \FSKey{effective sample size} consequently falls by nearly a third, even though we have lost no respondents at all.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: example, remark
+\begin{frame}[label=fse111-trimming]{Extreme Weights and Trimming (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{Trimming} caps the extreme weights, and it thereby trades a little bias for much less variance, but the cap is a \FSKey{stated choice} and we must report how sensitive the answer is to that choice.
+\item A huge weight usually signals a problem with the design or the sampling frame, such as a group that we barely reached, and it is not a number that we should \FSWarn{silently cap}.
+\item We should always report the \FSKey{weight range}, the value of $\mathrm{DEFF}_w$ and the effective sample size $n_{\text{eff}}$ beside any weighted estimate.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+\section{What Weights Cannot Fix}
+% FS-ID: E1.11.3 | FS-STAGE: predict
+\begin{frame}[label=fse111-predict-mnar]{Predict First: What Weights Cannot Fix}
+\FSPredict{Suppose supporters answer more readily than opponents within every year of study. Predict: can cleverer year-of-study weights recover the truth --- or is the bias hiding somewhere weights cannot reach?}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: concept, example
+\begin{frame}[label=fse111-mnar]{Within-Cell Non-response (MNAR)}
+\begin{itemize}\fsitems[0.8em]
+\item Weighting assumes that the respondents represent their own \FSConcept{cell}, where a cell is one group defined by the weighting variables.
+\item Suppose instead that supporters answer more readily within every year, so that respondents are $60\%$ supportive while non-respondents are $45\%$ supportive, and suppose that the response rate is $40\%$ in this synthetic example. \FSSynthetic
+\item The true support is then $0.4(60)+0.6(45)=\FSNum{51\%}$, but every weighting scheme based on year of study still returns about \FSWarn{$60\%$}.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: concept, example
+\begin{frame}[label=fse111-mnar-2]{Within-Cell Non-response (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The bias in this example lives \FSKey{inside each cell}, and it is therefore invisible to weights that only rebalance the cells.
+\item When the missingness depends on the outcome itself, which we call \FSConcept{MNAR}, we cannot correct the bias from the respondent data alone.
+\item Our defences are \FSGood{follow-up subsamples}, sensitivity ranges and honest bounds of the kind that we computed in ``Bounds Before Beliefs'', and bigger weights are not among those defences.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: example
+\begin{frame}[label=fse111-sensitivity]{A Determined Sensitivity Range}
+\begin{example}
+Consider the table in ``Weighting by Year of Study'', and assume that the non-respondents within each year support the policy $10$ percentage points less than the respondents in that year. What is the overall support under this assumption?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The assumption is stated in words \FSKey{before any number is computed}, and every reader can therefore judge whether the assumption is plausible.
+\item The calculation needs the \FSConcept{response rate within each year}, and the table supplies those rates because it lists the invited counts.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: solution
+\begin{frame}[label=fse111-sensitivity-solution]{A Determined Sensitivity Range (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item Year $h$ contributes $W_h\big[\bar y_h-0.10(1-r_h)\big]$ to the overall support, where the response rates are $r_h=37.5,50,50,68.8\%$ for the four years.
+\item The overall support under the assumption is therefore $53.5-10\sum_h W_h(1-r_h)=53.5-5.0=\FSNum{48.5\%}$.
+\item We should report the result as a \FSKey{range under stated assumptions}, namely $48.5\%$ to $53.5\%$, and we should not report it as a \FSWarn{single point}.
+\end{itemize}
+\end{solution*}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: visual
+\begin{frame}[label=fse111-fig-sensitivity]{Sensitivity: The Answer Moves With the Assumption}
+Each bar assumes non-respondents within each year are a stated number of points less supportive than respondents; the \FSKey{$50\%$ line} is where a majority claim would be decided. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,ybar,bar width=13mm,bar shift=0pt,
+ylabel={overall support (\%)},title={Sensitivity to the within-year gap},
+title style={font=\small\bfseries},tick label style={font=\footnotesize},
+label style={font=\small},xtick={1,2,3,4},
+xticklabels={gap 0,gap 5,gap 10,gap 15},
+xmin=0.4,xmax=4.6,ymin=0,ymax=58,grid=major,grid style={gray!15},axis lines=left]
+\draw[dashed,FSError,line width=1pt] (axis cs:0.55,50) -- (axis cs:4.45,50);
+\addplot[fill=FSTeal!55,draw=FSTeal] table[col sep=comma,x=scenario,y=support_pct]{data/fig_sensitivity.csv};
+\node[font=\small] at (axis cs:1,55.6) {$53.5$};
+\node[font=\small] at (axis cs:2,53.1) {$51.0$};
+\node[font=\small] at (axis cs:3,50.7) {$48.5$};
+\node[font=\small] at (axis cs:4,48.2) {$46.0$};
+\node[font=\small,anchor=center,fill=white,inner sep=1pt] at (axis cs:2.5,46.5) {$50\%$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: example, remark
+\begin{frame}[label=fse111-denominators]{Why the Denominators Matter}
+\begin{itemize}\fsitems[0.9em]
+\item The sensitivity calculation was possible only because the \FSKey{invited counts by year} were supplied in the table in ``Weighting by Year of Study''.
+\item Without those invited counts, we cannot compute the response rate within any year, and the sensitivity range is \FSWarn{not determined} by the data.
+\item Any tool that answers the question without those counts must therefore \FSWarn{invent a response rate}, and an invented denominator is a fabrication rather than an assumption.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Weighting with AI}
+% FS-ID: E1.11.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse111-prompt-weak]{Prompt First: Supply the Denominators}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``What percentage of students support the policy? Weight the survey and tell me if a majority support it'' or a prompt that names the file, every denominator, the method and the assumptions?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} names no file, no invited counts, no method and no scope, so the reply must invent the denominators or skip the sensitivity range silently.
+\item An \FSGood{improved prompt} states the role, describes the data and the design, fixes the estimand and the method, and asks for runnable code in both R and Python whose output we can audit line by line.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse111-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the \FSKey{five-clause prompt contract} first taught in Topic~1.4 (revisited in Topic~1.9) applied to a survey, and we state its clauses as complete instructions. Paste the contract first, then the improved prompt on the next two slides.
+\begin{itemize}\fsitems[0.7em]
+\item We attach the file and ask for the row counts and missing values first.
+\item We require code or a formula for \FSKey{every number} that the reply reports.
+\item We require the reply to separate the results, the interpretation and the assumptions from one another.
+\item We forbid causal language, because nobody was assigned anything, and we forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse111-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=1,lastline=12]{prompts/copy_improved.txt}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse111-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=13,lastline=25]{prompts/copy_improved.txt}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/survey_weighting_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count, the invited and respondent totals and the missing-cell count \FSKey{before} any estimate, exactly as the prompt required.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/survey_weighting_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The weights are formed from the \FSConcept{population shares} and respondent shares, never typed in by hand, and the margin is the \FSKey{Wald normal-approximation} margin at $n_{\text{eff}}$.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=22]{code/survey_weighting_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The sensitivity loop and the trimming follow-up print their assumptions in the output itself, so no number arrives unlabelled.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/survey_weighting_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, with explicit type conversion because \texttt{csv} reads every field as text.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/survey_weighting_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Rates and weights are formed row by row from the \FSKey{denominators} in the file, exactly as in R.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse111-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=31]{code/survey_weighting_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The trimmed estimate divides by the sum of the trimmed weights explicitly, because a hand-written weighted sum does \FSWarn{not renormalise} for us.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse111-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/survey_weighting_r.txt}
+This is the verbatim console output of running \texttt{code/survey\_weighting\_analysis.R} with Rscript (R version 4.3.3); it was not typed by hand.
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse111-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/survey_weighting_python.txt}
+This is the verbatim console output of running \texttt{code/survey\_weighting\_analysis.py} with Python 3.12.3; it was not typed by hand.
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: output
+\begin{frame}[label=fse111-reading-output]{Reading the Output: Counts, Weights, Sensitivity}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $4$ rows, $1600$ invited, $800$ respondents and no missing cells, so every later number rests on the stated denominators.
+\item The weights reproduce our hand calculation exactly: \FSNum{$1.3333$}, $1.0000$, $1.0000$ and \FSNum{$0.7273$} in both languages to every printed digit.
+\item The unweighted support is $0.5238$ and the post-stratified support is \FSNum{$0.5350$}, with $\mathrm{DEFF}_w=1.0455$, $n_{\text{eff}}=765.2$ and a Wald margin of \FSNum{$3.5340$} percentage points.
+\item The sensitivity values $0.5100$, $0.4850$ and $0.4600$ show the estimate crossing $50\%$ once the within-year gap reaches $10$ points.
+\item Output that we cannot reproduce is output that we \FSWarn{do not report}.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: output
+\begin{frame}[label=fse111-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Renormalisation.} R \texttt{weighted.mean} divides by the sum of the weights automatically, so trimming there needs no extra step; a hand-written Python sum does not, which is why our Python code divides explicitly --- forgetting that division after trimming would shrink the estimate towards zero.
+\item \FSWarn{Vector recycling.} R silently recycles a shorter vector in arithmetic such as \texttt{pop\_share / respondents}, so a length mistake can still print a plausible number; Python lists refuse the operation and raise an error instead.
+\item \FSWarn{Text versus numbers.} R \texttt{read.csv} converts numeric columns automatically, whereas Python \texttt{csv.DictReader} returns strings, so the conversion lines in the Python code are load-bearing, not decoration.
+\item \FSGood{What agrees.} With the same formulas stated, both languages print identical weights, estimates, design effect and sensitivity values to every digit shown.
+\end{itemize}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: prompt
+\begin{frame}[label=fse111-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Trimming check:} ``Trim the weights at $1.20$ and recompute the weighted support, stating how you renormalise.'' The output changes from $0.5350$ to \FSNum{$0.5330$}: the cap moves the answer by only $0.2$ points here, because only Year~1 is trimmed.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and tell me what every default does --- especially R \texttt{weighted.mean} renormalisation versus a hand-written weighted sum in Python.'' This is how the defaults above would surface.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in one sentence that a sceptical reader would accept, keeping the response rates, $n_{\text{eff}}$ and the sensitivity range.'' The output changes from a verdict to a claim the design can actually support.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: prompt
+\begin{frame}[label=fse111-followups-2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The trimming follow-up prices the \FSConcept{bias--variance trade}: capping at $1.20$ lowers $\mathrm{DEFF}_w$ from $1.045$ to about $1.030$, at the cost of no longer matching the population shares exactly.
+\item A prompt without the invited counts invites \FSWarn{fabrication}, because the tool must either refuse the sensitivity task or invent the missing denominators.
+\item The lesson is that \FSGood{better prompts produce more checkable analyses}: every follow-up above forces the tool to expose something the first answer hid. \FSHcode{H5}
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E1.11.3 | FS-STAGE: predict
+\begin{frame}[label=fse111-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this survey in one confident sentence. Predict which word in that sentence will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse111-cross-claim]{AI and Verification: ``53.5\% $\pm$ 3.5''}
+The following illustrative AI output is invented for diagnosis, and it is not the record of a real run.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Weighted support is $53.5\%\pm3.5$ pp ($n=800$), so a majority of students support the policy.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item The quoted estimate of \FSNum{$53.5\%$} is correct, and this correctness makes the rest of the sentence feel trustworthy.
+\item The conclusion about a \FSWarn{majority} nevertheless runs ahead of the evidence, and the C.R.O.S.S.\ check on the next two slides shows exactly where it does so.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse111-cross-1]{Checking the AI Claim with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{C}ount: we count $800$ respondents out of $1600$ invited students, and the response rates by year range from \FSNum{$37.5\%$} to \FSNum{$68.8\%$}.
+\item \textbf{R}ecompute: we recompute the Wald margin as $\pm3.53$ percentage points at $n_{\text{eff}}\approx765$, and we note that $53.5-3.53$ still clears $50$ only under the \FSConcept{within-cell assumption}.
+\item \textbf{O}ther tools: we ask a fresh chat, supplied with the year-of-study table, to reproduce the estimate of $53.5\%$ and the weights $1.333$, $1$, $1$ and $0.727$; our R and Python runs already agree digit for digit.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse111-cross-2]{Checking the AI Claim (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{S}tatistical principles: we observe that the \FSKey{sensitivity range} from $48.5\%$ to $53.5\%$ crosses $50\%$, and therefore the claim of a majority is \FSWarn{not established}. \FSHcode{H4}
+\item \textbf{S}ources and scope: we remember that this is a synthetic survey, and therefore the numbers support no claim about any real policy. \FSSynthetic
+\item \textbf{Verdict:} the arithmetic survives the check, but the \FSWarn{headline conclusion does not}, because it ignores the non-respondents.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.11.1 | FS-STAGE: predict
+\begin{frame}[label=fse111-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 only a quarter of those invited reply, and respondents are $20$ points more supportive than non-respondents. Predict the bias before you compute: $5$, $10$ or $15$ percentage points?}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.1 | FS-STAGE: practice
+\begin{frame}[label=fse111-exercises-1]{Exercises (1 of 5)}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the response rate is $25\%$, that $70\%$ of the respondents are supportive, and that $50\%$ of the non-respondents are supportive. What are the true support and the respondent-only bias?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item Consider the same survey, but now assume nothing at all about the non-respondents. What bounds can we place on the true support?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.11.1}
+\end{frame}
+
+% FS-ID: E1.11.2 | FS-STAGE: practice
+\begin{frame}[label=fse111-exercises-2]{Exercises (2 of 5)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{3}
+\item Suppose that the weights are $0.5$, $1$, $1$ and $2$ in four groups that each supply an equal share of the respondents. What is the value of $\mathrm{DEFF}_w$?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.11.2}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: practice
+\begin{frame}[label=fse111-exercises-3]{Exercises (3 of 5)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{4}
+\item Consider a hospital that weights its patient-satisfaction responses by ward, and suppose that dissatisfied patients reply less often within each ward. What does the weighting fix in this setting, and what must the report add?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11.3 | FS-STAGE: practice
+\begin{frame}[label=fse111-exercises-4]{Exercises (4 of 5)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{5}
+\item Why should we report the effective sample size $n_{\text{eff}}$ beside a weighted estimate?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.11.3}
+\end{frame}
+
+
+% FS-ID: E1.11 | FS-STAGE: stop gate
+\begin{frame}[label=fse111-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.11}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-exercises-1-answer-1]{Answer: Exercises (1 of 5)}
+\textbf{Answer.} The true support is $0.25(70)+0.75(50)=55\%$, and the bias is $(0.75)(20)=15$ percentage points, because three quarters of the population differ from the respondents by $20$ points.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-exercises-1-answer-2]{Answer: Exercises (1 of 5)}
+\textbf{Answer.} The true support lies between $0.25(0.70)=17.5\%$ and $17.5+75=92.5\%$, because the missing three quarters could in principle all oppose or all support the policy.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-exercises-2-answer-3]{Answer: Exercises (2 of 5)}
+\textbf{Answer.} The mean weight is $\bar w=1.125$ and the mean squared weight is $\overline{w^2}=1.5625$, so the design effect is $\mathrm{DEFF}_w=1.5625/1.125^2\approx1.23$, which means that the weighting wastes roughly a fifth of the sample.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-exercises-3-answer-4]{Answer: Exercises (3 of 5)}
+\textbf{Answer.} The weighting fixes only the imbalance in the ward mix, because the within-ward bias remains untouched. The report must therefore add the response rates by ward, a sensitivity range and honest bounds, and it must not headline a single point estimate.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-exercises-4-answer-5]{Answer: Exercises (4 of 5)}
+\textbf{Answer.} We report $n_{\text{eff}}$ because the weights cost precision, and the effective sample size prices that cost so that nobody computes margins as if the sample consisted of $n$ independent and equally weighted rows.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+% FS-ID: E1.11.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse111-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A library-opening-hours survey reports by faculty: population shares $0.50/0.30/0.20$ for Arts, Science and Business; invited $600/360/240$; respondents $240/180/150$; support among respondents $62/54/48\%$. \FSSynthetic{} The data are shipped in \texttt{data/transfer\_library\_survey\_synthetic.csv}. Modify the improved prompt for this dataset, run the resulting code in both R and Python, and report the response rates, weights, unweighted and post-stratified support, $\mathrm{DEFF}_w$, $n_{\text{eff}}$, the Wald margin, and the sensitivity value if non-respondents within each faculty are $10$ points less supportive. Explain one default or assumption difference between the two languages, and finish with a one-sentence C.R.O.S.S.\ audit of your own output.
+\end{enumerate}
+\FSID{E1.11.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse111-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $3$ rows, $1200$ invited, $570$ respondents, no missing values. Response rates are $40.0\%$, $50.0\%$ and $62.5\%$, giving weights $1.1875$, $0.9500$ and $0.7600$. Unweighted support is $55.79\%$ and post-stratified support is $56.80\%$, with $\mathrm{DEFF}_w=1.0308$, $n_{\text{eff}}\approx553.0$ and a Wald normal-approximation margin of $4.13$ percentage points. If non-respondents within each faculty are $10$ points less supportive, overall support falls to $51.55\%$, so the sensitivity range is $51.55\%$ to $56.80\%$. The default difference to name is that R \texttt{weighted.mean} renormalises weights automatically whereas a hand-written Python weighted sum must divide by the weight total explicitly (and R recycles short vectors silently where Python errors). C.R.O.S.S.\ audit: counts and denominators were printed first, weights and estimates were recomputed in both languages, the two tools cross-checked each other, no causal claim is licensed because nobody was assigned anything, and the synthetic data support no claim about any real library.
+\FSID{E1.11}
+\end{frame}
+\fi
+
+% FS-ID: E1.11.3 | FS-STAGE: concept
+\begin{frame}[label=fse111-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{scope} of this topic covers the bias identity, post-stratification, the Kish design effect and sensitivity reporting under stated assumptions.
+\item The design of the survey itself belongs to Topic~E1.10, and the validity of the questionnaire belongs to Topic~E1.9.
+\item You can now also prompt for the weighting analysis, run it in two languages, and \FSGood{audit the reply} before believing a word of it.
+\end{itemize}
+\FSID{E1.11.3}
+\end{frame}
+
+% FS-ID: E1.11 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse111-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=1,lastline=11]{prompts/copy_card.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=12,lastline=22]{prompts/copy_card.txt}
+\FSID{E1.11}
+\end{frame}
+
+% FS-ID: E1.11 | FS-STAGE: credits
+\begin{frame}[label=fse111-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item Every example, exercise and dataset in this topic is an \FSKey{original synthetic teaching construction} invented for FlippedStat; no textbook example, figure or dataset is reproduced or adapted here. \FSSynthetic
+\item The survey-by-year and library-transfer datasets are shipped in the topic \texttt{data/} folder with the verification script and expected values; every statistical figure is plotted from a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3 and Python 3.12.3), and its verbatim outputs are shipped in \texttt{outputs/}; the illustrative AI claim in the verification section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.11}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.11 | FS-STAGE: appendix
+\begin{frame}[label=fse111-appendix-intro]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-contract]{Appendix: Five-Clause Prompt Contract (Topic 1.4)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/copy_contract.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/copy_weak.txt}
+It names no file, no denominators, no method and no scope, and it asks for a verdict instead of checkable work.
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=1,lastline=12]{prompts/copy_improved.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=13,lastline=25]{prompts/copy_improved.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/copy_followups.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the library-survey exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=1,lastline=11]{prompts/copy_transfer.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=12,lastline=22]{prompts/copy_transfer.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=1,lastline=11]{prompts/copy_card.txt}
+\FSID{E1.11}
+\end{frame}
+
+\begin{frame}[fragile,label=fse111-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single,firstline=12,lastline=22]{prompts/copy_card.txt}
+\FSID{E1.11}
+\end{frame}

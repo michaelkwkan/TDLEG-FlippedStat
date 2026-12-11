@@ -1,0 +1,1352 @@
+% Topic E1.12 Rank-based tests | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result for E1.12.1, E1.12.2 and E1.12.3. All datasets are
+% synthetic teaching data shipped in data/ and asserted by
+% data/verify_E1_12_v14.py, except the IMS loan50 summary values in the
+% opening example, credited on the final Credits slide only. Figures are
+% plotted from script-generated CSVs via addplot table. Illustrative AI
+% output is invented for diagnosis, not a real Copilot run.
+\section{Robust Summaries}
+% FS-ID: E1.12.1 | FS-STAGE: predict
+\begin{frame}[label=fse112-predict-robust]{Predict First: Robust Summaries}
+\FSPredict{Twelve subdivided-flat rents cluster between about $5200$ and $11000$ Hong Kong dollars, with one flat at $18000$. Predict: if that dearest flat were instead $30000$, which summaries would move --- the mean, the median, the interquartile range --- and by roughly how much? Keep your answer; this section prices it.}
+\FSLO{E1.LO5 --- Choose and report rank-based tests when mean-based tests are not credible.}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: question
+\begin{frame}[label=fse112-mean-one-row]{When the Mean Listens to One Row}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we look at a set of $50$ loans whose \FSKey{mean} interest
+rate is $11.57\%$, and suppose we move only the maximum rate, raising it
+from $26.3\%$ to $35\%$, while leaving every other loan exactly as it was.
+\item The mean then rises by $8.7/50=0.17$ percentage points to
+\FSNum{$11.74\%$}, so a single row is clearly audible in the headline
+summary.
+\item The \FSConcept{median} does not move at all, because the moved row
+was already above the median and stays above it, so its exact value never
+enters the calculation.
+\item Neither answer is wrong; they answer different questions, and this
+topic is about choosing the summary, and later the test, that matches the
+question we actually mean to ask.
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: question, concept
+\begin{frame}[label=fse112-why-robust]{Why We Reach for Robust Summaries}
+\begin{itemize}\fsitems[0.9em]
+\item Skewed, heavy-tailed or ordinal data can make mean-based summaries
+and tests answer a question that nobody actually asked.
+\item \FSKey{Robust summaries}, such as the median, the interquartile
+range and the trimmed mean, together with \FSConcept{rank tests}, limit
+the vote that any single row can cast.
+\item Quartiles always need a stated convention, and the values in this
+topic use \FSKey{linear interpolation}, which is the common default in
+both R (type $7$) and NumPy.
+\item Other software defaults can differ from this convention, so you
+should check which convention your software uses before you quote the
+first or third quartile.
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse112-fig-rents]{Rents: Mean Pulled Right, Median Stays}
+Twelve subdivided-flat rents (HKD/month), $5200$ to $18000$; the open circle
+is the replacement maximum of $30000$. Invented for teaching. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,xlabel={rent (HKD/month, $n=12$)},
+ytick=\empty,title={Median $7350$; mean $8317$ pulled toward the tail},
+xmin=4000,xmax=32000,ymin=0.15,ymax=1.9,
+xtick={5000,10000,15000,20000,25000,30000},
+xticklabels={5k,10k,15k,20k,25k,30k},scaled x ticks=false,
+legend style={at={(0.98,0.98)},anchor=north east,draw=none,fill=none,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=rent,y=y,col sep=comma]{data/fig_rents.csv};
+\addlegendentry{observed rents}
+\addplot[only marks,mark=o,mark size=3pt,FSError,line width=1.2pt]
+ table[x=rent,y=y,col sep=comma]{data/fig_rents_replacement.csv};
+\addlegendentry{replacement maximum}
+\draw[FSTeal,line width=1.2pt] (axis cs:7350,0.55)--(axis cs:7350,1.35);
+\draw[FSAmber,line width=1.2pt] (axis cs:8317,0.55)--(axis cs:8317,1.65);
+\node[font=\small,FSTeal] at (axis cs:7350,0.32) {median $7350$};
+\node[font=\small,anchor=west] at (axis cs:8450,1.72) {mean $8317$};
+\end{axis}
+\end{tikzpicture}\par}
+The mean reports the \FSWarn{tail}; the median reports the \FSGood{typical} flat.
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse112-robust-priced]{Robust Summaries, Priced}
+The file \texttt{data/rents\_synthetic.csv} ships with this topic, and it
+contains $12$ rows with no missing values. \FSSynthetic
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item For these rents, the \FSKey{median} is \FSNum{$7350$} Hong Kong
+dollars, the first quartile is $6400$, the third quartile is $8675$, and
+the \FSConcept{interquartile range} is therefore $2275$ Hong Kong dollars.
+\item The mean rent is $8317$ Hong Kong dollars with a standard deviation
+of $3442$ Hong Kong dollars, and the $10\%$ \FSKey{trimmed mean} is $7660$
+Hong Kong dollars.
+\item The trimmed mean sits between the median and the mean, exactly as it
+should: trimming the dearest and cheapest flats removes some, but not all,
+of the tail's pull.
+\end{itemize}
+\end{solution*}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: solution, remark
+\begin{frame}[label=fse112-moving-max]{Moving the Maximum: What Changes and What Does Not}
+\begin{solution*}
+If we replace the maximum rent of $18000$ by $30000$, then the mean rises
+from $8317$ to \FSNum{$9317$} and the standard deviation rises from $3442$
+to $6707$, while the median of $7350$ and the interquartile range of $2275$
+remain \FSGood{unchanged}. This prices the prediction you made at the
+start of the section.
+\end{solution*}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item Robustness does not mean that we ignore extremes, because the flat at
+$30000$ is real housing for someone.
+\item We should report the median and interquartile range for the typical
+case and name the tail separately, since deleting the tail silently would
+change the scope of the claim. \FSHcode{H1}
+\end{itemize}
+\end{remark*}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse112-prompt-robust-weak]{Prompt First: Ask for the Convention, Not Just the Quartiles}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Summarise these rents'' or a prompt that names the file, the quartile convention and the replacement check?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Summarise these rents and tell me the
+typical rent'' --- names no file, no convention and no scope, so the reply
+can choose all three silently and still sound confident.
+\item An \FSGood{improved prompt} states the role, describes the data,
+fixes the summaries and the quartile convention, and asks for runnable code
+in both R and Python whose output we can audit line by line.
+\item Paste the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) word for word
+first, then the improved prompt on the next two slides; use Copilot on your
+CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-robust-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of subdivided-flat rents. The file 'rents_synthetic.csv' has 12 rows and 2 columns: 'flat_id' (1 to 12) and 'rent_hkd' (monthly rent in Hong Kong dollars); there are no missing-value codes. My question is: what is a typical rent, and how much does the single dearest flat move each summary?
+\end{lstlisting}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-robust-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the number of rows and missing cells first; (2) prints n, mean, SD, median, first and third quartiles, IQR and the 10 percent trimmed mean, naming the quartile convention and the SD divisor each language uses by default; (3) repeats the mean, SD, median and IQR after replacing the maximum rent by 30000. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, and make no claim about real Hong Kong rents. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-robust-r-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/robust_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and missing-cell count \FSKey{before} any summary.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-robust-r-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=15]{code/robust_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{quantile} defaults to \FSConcept{type $7$} (linear interpolation), and \texttt{sd} divides by $n-1$.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-robust-py-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/robust_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item Counts first, then summaries from the named column, never from row position.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-robust-py-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=15]{code/robust_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{std(ddof=1)} divides by $n-1$ to match R; NumPy's default \texttt{ddof=0} would not, so both are printed.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-robust-py-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=16,lastline=22]{code/robust_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{np.percentile} defaults to \FSKey{linear interpolation}, the same convention as R's type $7$.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-robust-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/robust_summaries_r.txt}
+This is the verbatim console output of running
+\texttt{code/robust\_summaries.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/robust\_summaries\_r.txt}
+and was not typed by hand.
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-robust-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/robust_summaries_python.txt}
+This is the verbatim console output of running
+\texttt{code/robust\_summaries.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/robust\_summaries\_python.txt} and was not typed by hand.
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: output
+\begin{frame}[label=fse112-defaults-robust]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSGood{Quartiles agree here.} R \texttt{quantile} type $7$ and
+NumPy \texttt{percentile} linear interpolation both give $Q_1=6400$ and
+$Q_3=8675$, because the two defaults are the same convention.
+\item \FSWarn{Other conventions differ.} Under the inverted-CDF convention
+the quartiles would be $6100$ and $8500$ instead, so a report that quotes
+quartiles without naming the convention is not yet checkable.
+\item \FSWarn{Standard-deviation divisor.} R \texttt{sd} and
+\texttt{std(ddof=1)} divide by $n-1$, giving $3442$; NumPy's default
+\texttt{ddof=0} gives $3296$ from the same twelve rents, with no error
+message to warn you.
+\item \FSKey{Trimming.} R \texttt{mean(trim = 0.1)} and SciPy
+\texttt{trim\_mean} both drop the single cheapest and dearest flat here,
+giving $7660$ in both languages.
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: prompt
+\begin{frame}[label=fse112-followups-robust]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Change the convention:} ``Recompute the quartiles under a
+different convention and show me how $Q_1$ and $Q_3$ change.'' The output
+changes from $6400$ and $8675$ to values such as $6100$ and $8500$,
+exposing a choice the first answer hid.
+\item \FSKey{Explain the defaults:} ``Explain each line of this code, and
+tell me what every default argument does --- especially the quartile type,
+the SD divisor \texttt{ddof}, and how much trimming removes.'' This is how
+the defaults above would surface.
+\item \FSKey{Stress-test the summary:} ``Replace the maximum by $30000$,
+then by $60000$, and tabulate which summaries move each time.'' The mean
+and SD keep moving while the median and IQR stay at $7350$ and $2275$,
+which is robustness made visible.
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse112-cross-robust]{Checking the Robust Summaries With C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount: we verify $12$ rows and no missing cells in the file
+before believing any summary. \FSHcode{H1}
+\item \textbf{R}ecompute: we recompute the median of $7350$ and the mean of
+$8317$ by hand from the sorted rents, and both languages agree.
+\item \textbf{O}ther tools: we run both R and Python ourselves; agreement
+between them checks the arithmetic, not the choice of summary.
+\item \textbf{S}tatistical principles: we check that the quartile
+convention is named and that the tail is reported, not deleted.
+\item \textbf{S}ources and scope: the rents were invented for teaching, so
+no claim about real Hong Kong housing follows. \FSSynthetic
+\end{itemize}
+\FSID{E1.12.1}
+\end{frame}
+
+\section{Wilcoxon, Mann--Whitney, Kruskal--Wallis}
+% FS-ID: E1.12.2 | FS-STAGE: predict
+\begin{frame}[label=fse112-predict-rank]{Predict First: Wilcoxon, Mann--Whitney, Kruskal--Wallis}
+\FSPredict{Two tutorial groups of ten students each have medians $73$ and $66$, but the scores $68$ and $71$ occur in both groups. Predict: does an ``exact'' $p$-value from your software respect those ties --- and what would you ask before quoting it? Keep your answer; this section prices it.}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse112-signed-rank]{Wilcoxon Signed-Rank: Paired Gains}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we observe twelve paired score gains, namely
+$3,-1,5,2,6,4,-2,7,3,5,1,4$, whose median is $3.5$ and whose mean is
+$3.08$. The data were invented for teaching. \FSSynthetic
+\item The \FSKey{Wilcoxon signed-rank test} first ranks the absolute gains,
+using \FSConcept{midranks} for tied values, and then restores the sign of
+each gain to its rank.
+\item In this example the sum of the positive ranks is \FSNum{$W^+=73$} and
+the sum of the negative ranks is $W^-=5$, and these two sums add to the
+total $78=12\cdot13/2$, as they must.
+\item The file \texttt{data/paired\_gains\_synthetic.csv} ships with this
+topic, so every rank can be checked by hand.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: solution
+\begin{frame}[label=fse112-signed-rank-p]{Wilcoxon Signed-Rank: The $p$-Value and the Null}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item An exact sign-flip enumeration over the tied ranks gives a two-sided
+$p$-value of \FSNum{$0.0049$}, whereas the normal approximation without a
+continuity correction gives $0.0075$, and with the continuity correction
+that R applies by default it gives $0.0085$.
+\item We should report the exact value and say that it is exact, because at
+a sample size of $n=12$ the approximation is visibly conservative.
+\item The null hypothesis states that the gains are \FSKey{symmetric} about
+$0$, and the reading of the test as a test of the median needs that
+symmetry, since without it the test concerns the \FSConcept{pseudo-median}
+instead.
+\end{itemize}
+\end{solution*}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: example
+\begin{frame}[label=fse112-mw-groups]{Mann--Whitney: Two Tutorial Groups}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we compare two tutorial groups with scores, where each group
+contains ten students, so that $n_1=n_2=10$. The data were invented for
+teaching. \FSSynthetic
+\item Group A has a mean score of $73.0$ and a median score of $73$,
+whereas group B has a mean score of $66.3$ and a median score of $66$.
+\item The scores $68$ and $71$ are \FSWarn{tied} values that occur in both
+groups, and we should remember these ties because they will matter for the
+$p$-value.
+\item The file \texttt{data/tutorial\_scores\_synthetic.csv} (scoped: \texttt{E1\_12/tutorial\_scores\_synthetic.csv}) ships with
+this topic, with one row per student and the group named in its own column.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse112-fig-tutorial]{Every Student, Plotted: Overlap Before Summary}
+Each point is one student's score, plotted from the shipped data; the two
+clouds overlap, so the test must use the ranks, not just the medians.
+\FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=9.5cm,height=4.8cm,xmin=0.55,xmax=2.45,
+ xtick={1,2},xticklabels={{Group A ($n=10$)},{Group B ($n=10$)}},
+ ylabel={Score},ymin=55,ymax=85,
+ legend style={at={(0.5,0.98)},anchor=north,draw=none,fill=none,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=a_x,y=a_y,col sep=comma]{data/fig_tutorial.csv};
+\addlegendentry{group A}
+\addplot[only marks,mark=square*,mark size=2.2pt,FSGrey]
+ table[x=b_x,y=b_y,col sep=comma]{data/fig_tutorial.csv};
+\addlegendentry{group B}
+\end{axis}
+\end{tikzpicture}\par}
+Group A sits higher overall, but several B students outscore several A
+students, which is exactly the pairwise comparison the
+\FSKey{Mann--Whitney} statistic counts.
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: solution
+\begin{frame}[label=fse112-mw-p]{Mann--Whitney: Computing the $p$-Value Honestly}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{Mann--Whitney} statistic for group A is \FSNum{$U_A=86$}
+out of the $100$ pairs of students that the two groups form.
+\item The exact \FSConcept{tie-respecting permutation} $p$-value, computed
+over all $\binom{20}{10}$ label assignments applied to the pooled midranks,
+is approximately \FSNum{$0.0048$}, while the tie-corrected asymptotic
+$p$-value with continuity correction is approximately $0.0072$.
+\item We should quote the value $0.0048$ and name the method that produced
+it, because an ``exact'' value computed under a no-ties assumption is a
+different number, as the slide ``AI and Verification'' will show.
+\end{itemize}
+\end{solution*}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: concept
+\begin{frame}[label=fse112-mw-null]{What the Mann--Whitney Null Actually Is}
+\begin{itemize}\fsitems[0.9em]
+\item The null hypothesis states that the two distributions are
+\FSKey{identical}, and the usual variance formula for $U$ is derived under
+exactly that null hypothesis.
+\item The \FSConcept{estimand} of the procedure is
+$\theta=P(A>B)+\tfrac12P(A=B)$, which is the probability that a random
+score from group A beats a random score from group B, with ties counted as
+one half.
+\item In our example we estimate this quantity by $U/(n_1n_2)=0.86$, and
+this estimate is the number that the test is really about.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: concept
+\begin{frame}[label=fse112-mw-weaker]{A Weaker Statement Than Identical Distributions}
+\begin{itemize}\fsitems[0.9em]
+\item The statement $\theta=0.5$ is \FSWarn{strictly weaker} than the
+statement that the two distributions are identical, because two groups that
+differ only in spread can still satisfy $\theta=0.5$ while the standard
+test may nevertheless reject, which is the \FSConcept{Brunner--Munzel}
+distinction.
+\item We must therefore not state these two hypotheses as if they were
+equivalent to each other.
+\item A reading of the result as a \FSKey{median difference} needs an added
+\FSConcept{shift assumption}, under which the two distributions have the
+same shape and differ only in location, and otherwise we should report
+$\theta$ together with the Hodges--Lehmann shift from the next section.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: example
+\begin{frame}[label=fse112-kw-groups]{Kruskal--Wallis: Three Faculties}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we record satisfaction scores on a scale from $1$ to $5$ for
+three faculties, with eight students sampled from each faculty. The data
+were invented for teaching. \FSSynthetic
+\item The scores in the first faculty are $4,5,3,4,5,4,3,5$, the scores in
+the second faculty are $3,3,4,2,3,4,3,2$, and the scores in the third
+faculty are $5,4,5,5,4,5,3,4$, so the three medians are $4$, $3$ and $4.5$
+respectively.
+\item When we rank all of the scores together using midranks, the three
+\FSKey{rank sums} are $115.5$, $54.0$ and $130.5$, and these sums add to
+the total of $300$, as they must.
+\item The file \texttt{data/faculty\_satisfaction\_synthetic.csv} ships
+with this topic, so the heavy ties on a five-point scale are visible in the
+data themselves.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse112-fig-faculty]{Satisfaction by Faculty: Ties Everywhere}
+Each point is one student's satisfaction score; with only five possible
+values, ties are the rule, not the exception. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=4.8cm,xmin=0.5,xmax=3.5,
+ xtick={1,2,3},xticklabels={{Faculty 1},{Faculty 2},{Faculty 3}},
+ ylabel={Satisfaction (1--5)},ymin=1.4,ymax=5.6,ytick={2,3,4,5},
+ legend style={at={(0.5,1.03)},anchor=south,legend columns=3,draw=none,fill=none,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=f1_x,y=f1_y,col sep=comma]{data/fig_faculty.csv};
+\addlegendentry{faculty 1}
+\addplot[only marks,mark=square*,mark size=2.2pt,FSGrey]
+ table[x=f2_x,y=f2_y,col sep=comma]{data/fig_faculty.csv};
+\addlegendentry{faculty 2}
+\addplot[only marks,mark=triangle*,mark size=2.6pt,FSTeal]
+ table[x=f3_x,y=f3_y,col sep=comma]{data/fig_faculty.csv};
+\addlegendentry{faculty 3}
+\end{axis}
+\end{tikzpicture}\par}
+Faculty 2 sits visibly lower, while faculties 1 and 3 overlap heavily, so
+an omnibus rank test is the honest first question.
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: solution
+\begin{frame}[label=fse112-kw-result]{Kruskal--Wallis: The Result and Its Caveat}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{Kruskal--Wallis} statistic, with the standard tie
+correction, is \FSNum{$H=8.99$} on $2$ degrees of freedom, and the
+$\chi^2$ approximation gives a $p$-value of approximately $0.0112$.
+\item The corresponding effect size is $\varepsilon^2=H/(N-1)\approx0.39$,
+which summarises how much of the rank variation the faculty grouping
+accounts for.
+\item We should treat the value $0.0112$ as approximate, because the
+$\chi^2$ $p$-value is asymptotic and the data contain heavy ties with only
+$n=8$ students per group, and we should follow up with pairwise comparisons
+only under multiplicity control, as in Topic~8.8.
+\end{itemize}
+\end{solution*}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse112-prompt-rank-weak]{Prompt First: Name the Ties Before the Tool Trips on Them}
+\FSPredict{Which prompt gives a quotable $p$-value --- ``Run a Mann--Whitney test and give me the exact p-value'' or a prompt that asks how ties are handled before any $p$-value is quoted?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Run rank tests on these data and tell me
+which are significant'' --- names no files, no pairing, no tie handling and
+no estimand, so the reply can choose all four silently.
+\item An \FSGood{improved prompt} states the role, describes each file and
+its design, fixes the tests and the $p$-value methods, and asks for
+runnable code in both R and Python whose output we can audit.
+\item Paste the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) word for word
+first, then the improved prompt on the next two slides; use Copilot on your
+CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-rank-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing three synthetic teaching datasets. File 1, 'paired_gains_synthetic.csv', has 12 rows: 'student_id' and 'gain' (paired score gain in points, so positive means improvement). File 2, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points). File 3, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and the groups were not randomised. My questions are: did the paired gains centre above zero, do groups A and B differ, and do the three faculties differ?
+\end{lstlisting}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-rank-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the row counts and missing cells first, and reports ties in each dataset; (2) runs a Wilcoxon signed-rank test on the gains, stating whether the p-value is exact or a normal approximation and whether a continuity correction is used; (3) runs a Mann-Whitney test for A versus B and also computes an exact permutation p-value over the pooled midranks so ties are respected - if an 'exact' option assumes no ties, say so and do not quote it as exact; (4) runs a Kruskal-Wallis test across the faculties, naming the tie correction and the chi-square approximation. All tests are two-sided. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, state each null hypothesis, and use no causal language, because nothing was randomised. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-r-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/rank_tests.R}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come first, for all three files, before any test is run.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-r-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/rank_tests.R}
+\begin{itemize}\fsitems[0.4em]
+\item Because $|\text{gain}|$ contains ties, R cannot compute an exact signed-rank $p$-value; the normal approximation uses R's default \FSKey{continuity correction}.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-r-3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=21]{code/rank_tests.R}
+\begin{itemize}\fsitems[0.4em]
+\item In R, \texttt{wilcox.test(A, B)} is the \FSConcept{unpaired} Mann--Whitney test; \texttt{paired = TRUE} would make it signed-rank. The design decides.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-r-4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=22,lastline=27]{code/rank_tests.R}
+\begin{itemize}\fsitems[0.4em]
+\item The permutation enumerates all $\binom{20}{10}$ label assignments over pooled midranks, which is what makes $0.0048$ exact \emph{with} ties respected.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-py-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/rank_tests.py}
+\begin{itemize}\fsitems[0.4em]
+\item Counts first; groups are selected by the \texttt{group} column, never by row position.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-py-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=16]{code/rank_tests.py}
+\begin{itemize}\fsitems[0.4em]
+\item SciPy's \texttt{wilcoxon} enumerates the exact sign-flip distribution here ($0.0049$); its approximation defaults to \FSWarn{no continuity correction}, unlike R.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-py-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=17,lastline=24]{code/rank_tests.py}
+\begin{itemize}\fsitems[0.4em]
+\item SciPy's \texttt{mannwhitneyu} defaults to asymptotic with continuity correction and a two-sided alternative, matching R.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-py-4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=32]{code/rank_tests.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \texttt{method='exact'} line exposes the trap: that distribution assumes no ties, so $0.0052$ must not be quoted.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-rank-py-5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=33,lastline=39]{code/rank_tests.py}
+\begin{itemize}\fsitems[0.4em]
+\item Kruskal--Wallis applies the tie correction in both languages; the final line records the Python version.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-rank-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/rank_tests_r.txt}
+This is the verbatim console output of running
+\texttt{code/rank\_tests.R} with Rscript (R version 4.3.3, 2024-02-29); it
+is shipped as \texttt{outputs/rank\_tests\_r.txt} and was not typed by
+hand.
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-rank-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/rank_tests_python.txt}
+This is the verbatim console output of running
+\texttt{code/rank\_tests.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/rank\_tests\_python.txt} and was not typed by hand.
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: output
+\begin{frame}[label=fse112-defaults-rank]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Exact with ties.} Base R declines to compute an exact
+Mann--Whitney $p$-value when ties are present and falls back to the
+tie-corrected asymptotic value $0.0072$; that refusal is information, not
+a defect. SciPy's \texttt{method='exact'} silently assumes no ties and
+returns $0.0052$, which must not be quoted.
+\item \FSKey{The quotable exact value} is the permutation $p$-value over
+pooled midranks, $0.0048$, which both programs compute identically because
+both enumerate the same $\binom{20}{10}$ assignments.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: output
+\begin{frame}[label=fse112-defaults-rank-2]{Comparing R and Python: Defaults (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Continuity correction.} R applies it by default in both
+\texttt{wilcox.test} forms; SciPy's \texttt{mannwhitneyu} also defaults to
+\texttt{use\_continuity=True} ($0.0072$, versus $0.0065$ without), but its
+\texttt{wilcoxon} approximation defaults to no correction ($0.0075$,
+versus R's $0.0085$).
+\item \FSConcept{Paired versus unpaired.} One function name covers both
+tests in R, separated only by \texttt{paired = TRUE}; SciPy separates them
+into \texttt{wilcoxon} and \texttt{mannwhitneyu}. The design, not the
+software menu, decides.
+\item \FSGood{Kruskal--Wallis agrees.} Both apply the tie correction and
+the $\chi^2$ approximation on $2$ degrees of freedom, giving $H=8.99$ and
+$p=0.0112$ in both languages.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: prompt
+\begin{frame}[label=fse112-followups-rank]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Ask how ``exact'' was computed:} ``Your output says exact
+$p=0.0052$. Exactly which distribution did you use, and does it allow the
+tied scores $68$ and $71$?'' The output changes from a quotable-looking
+number to the tie-respecting permutation value $0.0048$, or an admission.
+\item \FSKey{Explain the defaults:} ``Explain each line of this code, and
+tell me what every default argument does --- especially R
+\texttt{exact} and \texttt{correct}, and SciPy \texttt{method},
+\texttt{alternative} and \texttt{use\_continuity}.'' This is how the
+defaults above would surface.
+\item \FSKey{Check the assumptions:} ``The satisfaction scores take only
+five values with $8$ students per faculty. How trustworthy is the
+$\chi^2$ $p$-value for Kruskal--Wallis, and what would a permutation
+version need?'' A good answer discusses ties and small samples, and states
+a seed if it proposes random permutations instead of enumeration.
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+% FS-ID: E1.12.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse112-cross-rank]{Checking the Rank Tests With C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount: we verify $12$ gains, $10+10$ tutorial students and
+$8+8+8$ faculty students, with no missing cells, and we count the ties
+first. \FSHcode{H1}
+\item \textbf{R}ecompute: we recompute $W^+=73$, $U_A=86$ and the rank sums
+$115.5$, $54.0$, $130.5$ from the shipped files, and the permutation
+$p$-value of $0.0048$ in both languages.
+\item \textbf{O}ther tools: R's refusal to give an exact $p$-value with
+ties cross-checks SciPy's silent $0.0052$; agreement is not proof, but
+disagreement is a clue.
+\item \textbf{S}tatistical principles: we check each null --- symmetry for
+signed-rank, identical distributions for Mann--Whitney --- and refuse
+median language without its assumption. \FSHcode{H2}
+\item \textbf{S}ources and scope: all three datasets were invented for
+teaching and nothing was randomised, so no causal claim follows.
+\FSSynthetic
+\end{itemize}
+\FSID{E1.12.2}
+\end{frame}
+
+\section{Rank-Biserial Effect Size}
+% FS-ID: E1.12.3 | FS-STAGE: predict
+\begin{frame}[label=fse112-predict-effect]{Predict First: Rank-Biserial Effect Size}
+\FSPredict{The Mann--Whitney test gave $U_A=86$ out of $100$ pairs and a permutation $p$-value of $0.0048$. Predict: how large is the effect, in a sentence a non-statistician could check --- and does the $p$-value alone tell you? Keep your answer; this section prices it.}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse112-effect-sizes]{Effect Sizes for Rank Tests}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item For the tutorial groups, the estimate $\hat\theta=U/100=0.86$ means
+that a random score from group A beats a random score from group B, with
+ties counted as one half, about \FSNum{$86\%$} of the time.
+\item The \FSKey{rank-biserial correlation} rescales this estimate to
+$r_{rb}=2\hat\theta-1=0.72$, which places the effect on a scale that runs
+from $-1$ to $1$.
+\item The \FSConcept{Hodges--Lehmann shift}, which is the median of all
+pairwise differences between the groups, is $7$ points in this example.
+\item For the faculties, $\varepsilon^2=H/(N-1)\approx0.39$ plays the same
+role for the Kruskal--Wallis test, summarising the share of rank variation
+associated with the grouping.
+\end{itemize}
+\end{solution*}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fse112-effect-proof]{Why the Rescaling Is $2\theta-1$}
+\begin{proofup}
+The estimand $\theta=P(A>B)+\tfrac12P(A=B)$ lies between $0$ and $1$, and
+the value $\theta=0.5$ means that neither group tends to beat the other.
+Subtracting $0.5$ centres this scale at ``no tendency'', and multiplying
+by $2$ stretches it to the familiar correlation range from $-1$ to $1$,
+which gives $r_{rb}=2\theta-1$. The endpoints are honest: $\theta=1$,
+where every A score beats every B score, gives $r_{rb}=1$, and reversing
+the groups replaces $\theta$ by $1-\theta$ and so flips the sign of
+$r_{rb}$, as any signed effect size must.
+\end{proofup}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: solution, remark
+\begin{frame}[label=fse112-effect-travel]{Why the Effect Size Must Travel With the $p$-Value}
+\begin{itemize}\fsitems[0.9em]
+\item For contrast, Welch's $t$-test on the same scores gives a $p$-value
+of approximately $0.0032$, but the permutation $p$-value of approximately
+$0.0048$ is the one that matches the rank-based claim we are making.
+\item We should report an \FSKey{effect size} with every rank test, because
+a $p$-value alone cannot distinguish a large shift observed in a small
+sample from a trivial shift observed in a huge sample.
+\item Here the effect is large in plain language: a random A student
+outscores a random B student about $86\%$ of the time, ties counted as one
+half, and the typical pairwise gap is $7$ points.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: concept, transfer
+\begin{frame}[label=fse112-choosing]{Choosing the Test, Stating the Claim}
+\begin{itemize}\fsitems[0.9em]
+\item When the data are paired and the differences are roughly symmetric,
+the signed-rank test is the natural choice, and when the groups are
+independent with ordinal or skewed outcomes, the Mann--Whitney test or the
+Kruskal--Wallis test is the natural choice.
+\item Rank tests are not \FSWarn{assumption-free}, because independence
+still matters and because median language still needs the shift or symmetry
+assumptions that we met earlier in this topic.
+\item The claim should name the \FSConcept{estimand} --- $\theta$, a
+Hodges--Lehmann shift, or a median under a stated assumption --- before it
+names the test.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: transfer, concept
+\begin{frame}[label=fse112-transfer-warning]{A Transfer Example and a Warning}
+\begin{itemize}\fsitems[0.9em]
+\item As a transfer example from ecology, suppose we compare species counts
+across sites where many counts are zero, so that ranks tame the few huge
+counts, but the claim we can make concerns $\theta$, the probability that a
+random site of type A exceeds a random site of type B, rather than a
+difference of means. The data in such an example would be invented for
+teaching. \FSSynthetic
+\item We must \FSWarn{never} run both a $t$-test and a rank test and then
+report whichever $p$-value is smaller, because the test should be chosen by
+the design and the estimand before we see any $p$-values. \FSHcode{H4}
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: concept
+\begin{frame}[label=fse112-checklist-1]{Reporting Checklist (First Half)}
+A complete report of a rank test states the following items in one place,
+so that a reader can check the claim without guessing.
+\begin{enumerate}\fsitems[0.8em]
+\item The report names the groups, gives the sample size in each group, and
+states the \FSKey{estimand}, which may be $\theta$, a shift, or a median
+under a stated assumption.
+\item The report gives the test statistic, whether $U$, $W$ or $H$,
+together with an \FSConcept{effect size} such as $r_{rb}$, $\varepsilon^2$
+or the Hodges--Lehmann shift.
+\item The report explains how the $p$-value was computed, whether by exact
+permutation respecting ties or by an asymptotic method with tie correction,
+and it names the method rather than merely calling the result ``exact''.
+\end{enumerate}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: concept
+\begin{frame}[label=fse112-checklist-2]{Reporting Checklist (Second Half)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item The report states whether \FSWarn{ties} are present in the data and
+explains how the software handled those ties.
+\item The report states the \FSKey{scope} of the data, including whether
+the data are synthetic or sampled, from whom they were sampled, and under
+what design they were collected.
+\end{enumerate}
+If any one of these lines is missing from the report, then the $p$-value is
+not yet quotable.
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse112-ai-exact]{AI and Verification: ``Exact $p=0.0052$''}
+Suppose an AI tool returns the following illustrative output, which we have
+invented for this exercise so that we can diagnose it.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Mann--Whitney exact $p=0.0052$; medians differ significantly, so tutorial
+A causes higher scores.''
+\end{fsai}
+We now check this output step by step with the C.R.O.S.S.\ routine, and the
+next slide records what each step finds. Notice that the sentence contains
+three separate claims --- a $p$-value, a median claim and a causal claim
+--- and each one needs its own check.
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse112-cross-ai]{Checking the AI Output With C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount: we count the ties first, and we find that the scores
+$68$ and $71$ occur in both groups. \FSHcode{H1}
+\item \textbf{R}ecompute: we recompute the $p$-value by the tie-respecting
+permutation and obtain approximately $0.0048$, whereas the quoted value
+$0.0052$ assumes that there are no ties.
+\item \textbf{O}ther tools: we note that base R declines to compute an
+exact $p$-value when ties are present, and that refusal is information
+rather than a defect.
+\item \textbf{S}tatistical principles: we check the wording and find that
+the median claim needs a shift assumption while the causal verb needs a
+design that supports causation. \FSHcode{H2} \FSHcode{H4}
+\item \textbf{S}ources and scope: we confirm that the scores were invented
+for teaching, so no causal claim about real tutorials can follow from them.
+\FSSynthetic
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse112-prompt-effect-weak]{Prompt First: Ask for the Effect, Not Just the Verdict}
+\FSPredict{Which prompt gives a reportable result --- ``Is the difference significant?'' or one asking for theta, $r_{rb}$ and the Hodges--Lehmann shift, group order stated?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Is group A significantly better than
+group B?'' --- asks for a verdict, names no effect size and no group order,
+so even the sign of the answer is up to the tool.
+\item An \FSGood{improved prompt} fixes the estimand, the direction of the
+comparison and the effect sizes, and asks for runnable code in both R and
+Python whose output we can audit.
+\item Paste the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) word for word
+first, then the improved prompt on the next two slides; use Copilot on your
+CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-effect-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing two synthetic teaching datasets. File 1, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points); the scores 68 and 71 are tied across the groups. File 2, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and nothing was randomised. My question is: how large are the group differences, in units a non-statistician can check?
+\end{lstlisting}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-effect-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the row counts and missing cells first; (2) for A versus B, in that order, prints the Mann-Whitney U for group A, theta = U/(10 x 10) with ties counted as one half, the rank-biserial correlation 2 x theta - 1, and the Hodges-Lehmann shift defined as the median of all A minus B pairwise differences; (3) for the faculties, prints the Kruskal-Wallis H with its tie correction and epsilon-squared = H/(N-1); (4) also prints a Welch t-test p-value for A versus B, labelled as a contrast only. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, interpret theta in one plain sentence, and use no causal or median-difference language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-effect-r-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/rank_effect_sizes.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{wilcox.test(A, B)} statistic is $U_A$ itself; argument order fixes whose pairs are counted.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-effect-r-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/rank_effect_sizes.R}
+\begin{itemize}\fsitems[0.4em]
+\item The Hodges--Lehmann shift is the median of all $100$ pairwise differences, visible in the code.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-effect-py-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/rank_effect_sizes.py}
+\begin{itemize}\fsitems[0.4em]
+\item SciPy's \texttt{mannwhitneyu(A, B)} likewise returns $U$ for the first argument.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-effect-py-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/rank_effect_sizes.py}
+\begin{itemize}\fsitems[0.4em]
+\item $\hat\theta$ and $r_{rb}$ are computed from $U$ in the open, not from a black-box function.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse112-code-effect-py-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/rank_effect_sizes.py}
+\begin{itemize}\fsitems[0.4em]
+\item The Welch contrast needs \texttt{equal\_var=False} in SciPy; R's \texttt{t.test} is Welch by default.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-effect-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/rank_effect_sizes_r.txt}
+This is the verbatim console output of running
+\texttt{code/rank\_effect\_sizes.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/rank\_effect\_sizes\_r.txt}
+and was not typed by hand.
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse112-output-effect-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/rank_effect_sizes_python.txt}
+This is the verbatim console output of running
+\texttt{code/rank\_effect\_sizes.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/rank\_effect\_sizes\_python.txt} and was not typed by hand.
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: output
+\begin{frame}[label=fse112-defaults-effect]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Group order flips the sign.} Both languages return $U$ for
+the first group named, so \texttt{(A, B)} gives $U_A=86$, $\hat\theta=0.86$
+and $r_{rb}=0.72$, while \texttt{(B, A)} would give $U_B=14$,
+$\hat\theta=0.14$ and $r_{rb}=-0.72$ from the same data, with no error
+message.
+\item \FSKey{The two $U$ values must add up.} $86+14=100=n_1n_2$, which is
+a free arithmetic check on any reported $\hat\theta$.
+\item \FSConcept{Epsilon-squared has variants.} We use
+$\varepsilon^2=H/(N-1)=0.39$ and say so; other texts rescale $H$
+differently, so the formula belongs in the report next to the number.
+\item \FSGood{The Welch contrast agrees.} R's default Welch test and
+SciPy's \texttt{equal\_var=False} both give $p=0.0032$, but that $p$-value
+answers a mean-based question and stays a contrast, not the headline.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: prompt
+\begin{frame}[label=fse112-followups-effect]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Reverse the groups:} ``Now compute $U$, theta and the
+rank-biserial correlation for B versus A, and explain why the sign
+flipped.'' The output changes to $U_B=14$, $\hat\theta=0.14$ and
+$r_{rb}=-0.72$, exposing the direction convention.
+\item \FSKey{Explain the estimand:} ``Explain theta in one sentence for a
+non-statistician, and state what extra assumption a median-difference
+sentence would need.'' The output changes from a verdict to a claim the
+design can support.
+\item \FSKey{Cross-check the shift:} ``List the distribution of the $100$
+pairwise A minus B differences and show where their median of $7$ sits.''
+A good answer makes the Hodges--Lehmann shift auditable rather than
+magical.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse112-cross-effect]{Checking the Effect Sizes With C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount: we verify $10+10$ tutorial students and $8+8+8$
+faculty students, so $\theta$ is a share of $100$ pairs. \FSHcode{H1}
+\item \textbf{R}ecompute: we recompute $86/100=0.86$, $2(0.86)-1=0.72$ and
+$86+14=100$ by hand, and both languages agree.
+\item \textbf{O}ther tools: R and Python return identical effect sizes
+because both count group A's pairs first; reversing the order in either
+tool is the cross-check that exposes the sign convention.
+\item \textbf{S}tatistical principles: we check that $\theta$ is reported
+as a probability, not dressed up as a median difference. \FSHcode{H2}
+\item \textbf{S}ources and scope: the scores were invented for teaching,
+so the effect sizes describe these rows only. \FSSynthetic
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.12.1 | FS-STAGE: predict
+\begin{frame}[label=fse112-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2, eight rents run from $6000$ to $20000$ Hong Kong dollars and the dearest then rises to $32000$. Predict which of the mean, median and quartiles move, before you read the question in full.}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.1 | FS-STAGE: practice
+\begin{frame}[label=fse112-exercises-1]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.7em]
+\item A portfolio of $40$ loans has a mean interest rate of $9.20\%$, and
+the maximum rate rises from $20\%$ to $28\%$ while every other loan is
+unchanged. What is the new mean, and what happens to the median if the
+maximum stays the maximum?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item Eight subdivided-flat rents, in Hong Kong dollars per month, are
+$6000$, $6500$, $7000$, $7500$, $8000$, $9000$, $10000$ and $20000$, using
+linear-interpolation quartiles. Compute the median, the mean and the
+quartiles, and then say which of them change if the maximum rent rises
+from $20000$ to $32000$. \FSSynthetic
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.12.1}
+\end{frame}
+
+% FS-ID: E1.12.3 | FS-STAGE: practice
+\begin{frame}[label=fse112-exercises-2]{Exercises (2 of 3)}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{3}
+\item Suppose a Mann--Whitney test gives $U=64$ with $n_1=n_2=9$, where $U$
+counts the first group's pairs. What are the values of $\hat\theta$ and of
+the rank-biserial correlation $r_{rb}$, and what would both become if the
+groups were named in the reverse order?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item Suppose a software tool reports an ``exact $p$-value'' on tied data
+without any comment about the ties. What should your next move be?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E1.12.3}
+\end{frame}
+
+
+% FS-ID: E1.12 | FS-STAGE: stop gate
+\begin{frame}[label=fse112-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.12}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse112-exercises-1-answer-1]{Answer: Exercises (1 of 3)}
+\textbf{Answer.} The new mean is $9.20+8/40=9.40\%$, and the median is unchanged
+because the moved row was already above the median.
+\FSID{E1.12}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse112-exercises-1-answer-2]{Answer: Exercises (1 of 3)}
+\textbf{Answer.} The median is $7750$, the mean is $9250$, and the quartiles are
+$6875$ and $9250$. If the maximum rises to $32000$, the mean rises to
+$10750$ while the median stays at $7750$; the quartiles are likewise
+unchanged because the moved row stays beyond the third quartile.
+\FSID{E1.12}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse112-exercises-2-answer-3]{Answer: Exercises (2 of 3)}
+\textbf{Answer.} The estimate is $\hat\theta=64/81\approx0.790$, and the
+rank-biserial correlation is $r_{rb}=2(0.790)-1\approx0.580$. Reversing
+the order gives $U=81-64=17$, $\hat\theta\approx0.210$ and
+$r_{rb}\approx-0.580$.
+\FSID{E1.12}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse112-exercises-2-answer-4]{Answer: Exercises (2 of 3)}
+\textbf{Answer.} You should ask how the ties were handled, recompute the $p$-value
+by permutation over the midranks, and quote only the tie-respecting value
+with the method logged in your report.
+\FSID{E1.12}
+\end{frame}
+\fi
+
+% FS-ID: E1.12.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse112-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{5}
+\item \textbf{Method transfer.} Two clinics record waiting times in
+minutes for $12$ patients each; the times are heavily skewed and several
+values are tied across the clinics. The data were invented for teaching.
+\FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_clinic\_waits\_synthetic.csv} (clinics X and Y, no
+missing values). Modify the improved Mann--Whitney prompt from this topic
+for this dataset, run the resulting code in both R and Python, and report
+$n$, median and mean wait by clinic, $U$ for clinic X, $\hat\theta$, the
+rank-biserial correlation, the Hodges--Lehmann shift, and a $p$-value whose
+method respects the ties. Explain one default or assumption difference
+between the two languages, and finish with a one-sentence C.R.O.S.S.\ audit
+of your own output.
+\end{enumerate}
+\FSID{E1.12.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse112-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $24$ rows, $12$ patients per clinic, no
+missing values, with ties across the clinics at $12$, $15$, $18$, $22$,
+$25$ and $30$ minutes. Clinic X has median $27.5$ minutes and mean $37.0$
+minutes; clinic Y has median $19$ minutes and mean $21.83$ minutes. For X
+versus Y, $U_X=103.5$ out of $144$ pairs, so $\hat\theta=0.719$,
+$r_{rb}=0.438$ and the Hodges--Lehmann shift is $10$ minutes. The exact
+permutation $p$-value over the pooled midranks, respecting ties, is
+$0.0701$; the tie-corrected asymptotic value with continuity correction is
+$0.0729$, close here but not identical. The default difference to name is
+that base R refuses an exact Mann--Whitney $p$-value with ties and falls
+back to the asymptotic value, whereas SciPy's \texttt{method='exact'}
+silently assumes no ties and must not be quoted (equivalently, R applies a
+continuity correction by default while SciPy's signed-rank approximation
+does not). C.R.O.S.S.\ audit: counts and ties were printed first, $U$,
+$\hat\theta$ and the permutation $p$-value were recomputed in both
+languages, the two tools cross-checked each other, $\hat\theta$ was
+reported as a probability with no median or causal language, and the
+synthetic waits support no claim about real clinics.
+\FSID{E1.12}
+\end{frame}
+\fi
+
+% FS-ID: E1.12.3 | FS-STAGE: concept
+\begin{frame}[label=fse112-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item This topic has covered \FSKey{robust summaries} and
+\FSConcept{rank tests} together with named $p$-value methods and effect
+sizes, so that every number we quote carries the method that produced it.
+\item Choosing among tests by design is the subject of Topic~8.7, and
+controlling multiplicity across many comparisons is the subject of
+Topic~8.8.
+\item You can now also prompt for the analysis, run it in two languages,
+and audit the reply --- ties, defaults and all --- before believing a word
+of it.
+\end{itemize}
+\FSID{E1.12.3}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse112-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[group]' ([group A] or [group B / faculties], [n] units each) and '[response]' ([definition and units], so positive means [direction]); missing codes are [codes/none]. The design is [paired / independent groups / several groups], and nothing was randomised unless I say otherwise. My question is: [typical value / do the groups differ / how large is the difference]?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+\begin{frame}[fragile,label=fse112-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the number of rows, group sizes, missing cells and ties first; (2) prints robust summaries (median, quartiles with the convention named, IQR, trimmed mean) and/or the rank test that matches the design - Wilcoxon signed-rank for paired data, Mann-Whitney for two independent groups, Kruskal-Wallis for several groups - naming whether each p-value is exact, a permutation over midranks respecting ties, or an asymptotic approximation with tie and continuity corrections stated; if an 'exact' option assumes no ties, say so and do not quote it as exact;
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints an effect size (theta and rank-biserial correlation, Hodges-Lehmann shift, or epsilon-squared with its formula) with the group order stated. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, state each null hypothesis, and use no causal or median-difference language unless the design and assumptions support it. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: credits
+\begin{frame}[label=fse112-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.6em]
+\item The opening loan example uses summary values (mean rate $11.57\%$,
+maximum $26.3\%$, $n=50$) from the \texttt{loan50} dataset in IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics},
+OpenIntro, CC~BY-SA~3.0; wording and all other numbers are our own.
+\item The rents, paired gains, tutorial scores, faculty satisfaction and
+clinic waiting-time datasets are synthetic teaching data invented for
+FlippedStat, shipped in the topic \texttt{data/} folder with the
+verification script and expected values; every statistical figure is
+plotted from a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3 and
+Python 3.12.3), and its verbatim outputs are shipped in \texttt{outputs/};
+the illustrative AI claim in the verification section was invented for
+diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.12}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-weak]{Appendix: Weak Prompts (Do Not Use)}
+Shown only so that their missing pieces are visible; do not paste these into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Summarise these rents and tell me the typical rent.
+2. Run rank tests on these data and tell me which are significant.
+3. Is group A significantly better than group B?
+\end{lstlisting}
+They name no files, no conventions, no tie handling, no estimand and no scope, and they ask for verdicts instead of checkable work.
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-1]{Appendix: Robust Summaries Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of subdivided-flat rents. The file 'rents_synthetic.csv' has 12 rows and 2 columns: 'flat_id' (1 to 12) and 'rent_hkd' (monthly rent in Hong Kong dollars); there are no missing-value codes. My question is: what is a typical rent, and how much does the single dearest flat move each summary?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-2]{Appendix: Robust Summaries Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the number of rows and missing cells first; (2) prints n, mean, SD, median, first and third quartiles, IQR and the 10 percent trimmed mean, naming the quartile convention and the SD divisor each language uses by default; (3) repeats the mean, SD, median and IQR after replacing the maximum rent by 30000. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, and make no claim about real Hong Kong rents. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-3]{Appendix: Rank Tests Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing three synthetic teaching datasets. File 1, 'paired_gains_synthetic.csv', has 12 rows: 'student_id' and 'gain' (paired score gain in points, so positive means improvement). File 2, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points). File 3, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and the groups were not randomised. My questions are: did the paired gains centre above zero, do groups A and B differ, and do the three faculties differ?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-4]{Appendix: Rank Tests Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the row counts and missing cells first, and reports ties in each dataset; (2) runs a Wilcoxon signed-rank test on the gains, stating whether the p-value is exact or a normal approximation and whether a continuity correction is used; (3) runs a Mann-Whitney test for A versus B and also computes an exact permutation p-value over the pooled midranks so ties are respected - if an 'exact' option assumes no ties, say so and do not quote it as exact; (4) runs a Kruskal-Wallis test across the faculties, naming the tie correction and the chi-square approximation. All tests are two-sided. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, state each null hypothesis, and use no causal language, because nothing was randomised. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-5]{Appendix: Effect Sizes Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing two synthetic teaching datasets. File 1, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points); the scores 68 and 71 are tied across the groups. File 2, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and nothing was randomised. My question is: how large are the group differences, in units a non-statistician can check?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-prompt-6]{Appendix: Effect Sizes Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the row counts and missing cells first; (2) for A versus B, in that order, prints the Mann-Whitney U for group A, theta = U/(10 x 10) with ties counted as one half, the rank-biserial correlation 2 x theta - 1, and the Hodges-Lehmann shift defined as the median of all A minus B pairwise differences; (3) for the faculties, prints the Kruskal-Wallis H with its tie correction and epsilon-squared = H/(N-1); (4) also prints a Welch t-test p-value for A versus B, labelled as a contrast only. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, interpret theta in one plain sentence, and use no causal or median-difference language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-followups-1]{Appendix: Follow-Up Prompts, Robust Summaries (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Recompute the quartiles under a different convention and show me how Q1 and Q3 change.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially the quartile type, the SD divisor ddof, and how much trimming removes.'
+3. 'Replace the maximum by 30000, then by 60000, and tabulate which summaries move each time.'
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-followups-2]{Appendix: Follow-Up Prompts, Rank Tests (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Your output says exact p = 0.0052. Exactly which distribution did you use, and does it allow the tied scores 68 and 71?'
+2. 'Explain each line of this code, and tell me what every default argument does - especially R exact and correct, and SciPy method, alternative and use_continuity.'
+3. 'The satisfaction scores take only five values with 8 students per faculty. How trustworthy is the chi-square p-value for Kruskal-Wallis, and what would a permutation version need? Set and state a seed if it uses random permutations.'
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-followups-3]{Appendix: Follow-Up Prompts, Effect Sizes (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Now compute U, theta and the rank-biserial correlation for B versus A, and explain why the sign flipped.'
+2. 'Explain theta in one sentence for a non-statistician, and state what extra assumption a median-difference sentence would need.'
+3. 'List the distribution of the 100 pairwise A minus B differences and show where their median of 7 sits.'
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the clinic waiting-time exercise; paste after the five-clause contract (Topic 1.4). Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of clinic waiting times. The file 'transfer_clinic_waits_synthetic.csv' has 24 rows and 3 columns: 'patient_id' (1 to 24), 'clinic' (X or Y, 12 patients each) and 'wait_min' (waiting time in minutes); there are no missing-value codes, the times are heavily skewed, and several values are tied across the clinics. Nothing was randomised. My question is: do the two clinics differ in waiting time, and how large is the difference?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the number of rows, group sizes, missing cells and ties first; (2) prints n, median and mean wait by clinic; (3) runs a Mann-Whitney test for X versus Y, in that order, and computes an exact permutation p-value over the pooled midranks so ties are respected - if an 'exact' option assumes no ties, say so and do not quote it as exact, and also print the tie-corrected asymptotic p-value with its continuity correction stated;
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints U for clinic X, theta = U/(12 x 12) with ties counted as one half, the rank-biserial correlation 2 x theta - 1, and the Hodges-Lehmann shift defined as the median of all X minus Y pairwise differences; (5) names one default that differs between R and Python. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and use no causal or median-difference language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[group]' ([group A] or [group B / faculties], [n] units each) and '[response]' ([definition and units], so positive means [direction]); missing codes are [codes/none]. The design is [paired / independent groups / several groups], and nothing was randomised unless I say otherwise. My question is: [typical value / do the groups differ / how large is the difference]?
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse112-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the number of rows, group sizes, missing cells and ties first; (2) prints robust summaries (median, quartiles with the convention named, IQR, trimmed mean) and/or the rank test that matches the design - Wilcoxon signed-rank for paired data, Mann-Whitney for two independent groups, Kruskal-Wallis for several groups - naming whether each p-value is exact, a permutation over midranks respecting ties, or an asymptotic approximation with tie and continuity corrections stated; if an 'exact' option assumes no ties, say so and do not quote it as exact;
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
+
+% FS-ID: E1.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse112-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints an effect size (theta and rank-biserial correlation, Hodges-Lehmann shift, or epsilon-squared with its formula) with the group order stated. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, state each null hypothesis, and use no causal or median-difference language unless the design and assumptions support it. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.12}
+\end{frame}
