@@ -34,3 +34,13 @@ repository were left untouched.
 3. Verify the joined parts reproduce the standalone file exactly.
 4. Push loader + parts to `main`; the Pages workflow deploys automatically.
 5. Verify each part on the public site (HTTP 200 and exact byte size).
+
+## Student assets (2026-12-11)
+Uploaded `assets/` (see `assets/README.md`): per-topic R/Python code,
+prompts, datasets, and verbatim outputs for W01–W14, E1–E5, C2–C4, plus
+the prompt library, quiz linter, and pinned `requirements.txt`.
+Excluded: slide PDFs/TeX (follow after slide fixes), Topic 1.4 (HOLD,
+pending official wording), internal production/audit files (build and
+verify scripts, expected-values files, figure manifests, changelogs),
+and obsolete artefacts. Files were scanned for credentials/personal data
+(none found) before upload.
