@@ -4,7 +4,7 @@
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_hours_synthetic.csv has 12 rows.
+The synthetic file data/study_hours_synthetic.csv (scoped: T10_1/study_hours_synthetic.csv) has 12 rows.
 Variables: student_id (ID), study_hours (hours per week,
 numeric), quiz_score (marks out of 100, numeric). There are
 no missing-value codes. Hours were self-selected, not assigned.
@@ -66,7 +66,7 @@ SD with denominator n - 2, plus the numpy std with ddof=1
 labelled as the wrong denominator. State the order in which
 numpy polyfit returns its coefficients. Keep results,
 interpretation and assumptions separate. Use no causal
-language. The five-clause prompt contract (Topic 1.9)
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed. Use
 synthetic or approved open data only.
 ```
@@ -91,6 +91,6 @@ order of polyfit. Check linearity and equal spread from
 residuals; independence and normality cannot be proved from
 the file. Separate results, interpretation and assumptions.
 No causal language unless x was assigned. Five-clause
-contract (Topic 1.9) applies. Seed only if randomness is
+contract (Topic 1.4; revisited in Topic 1.9) applies. Seed only if randomness is
 used; otherwise say no seed is needed.
 ```

@@ -16,7 +16,7 @@ person has the condition?
 It repeats the advertisement's mistake in Item 9: it names no denominator, so
 the tool can only swap the conditionals back at you.
 
-## Improved prompt (paste after the five-clause prompt contract, Topic 1.9)
+## Improved prompt (paste after the five-clause prompt contract, Topic 1.4; revisited in Topic 1.9)
 
 I am a FlippedStat student who has just submitted the Block B
 pre-check and wants to check Item 7 by code. The file

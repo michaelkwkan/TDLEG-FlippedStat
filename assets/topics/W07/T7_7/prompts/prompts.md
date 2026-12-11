@@ -1,6 +1,6 @@
 # Topic 7.7 prompts (Copilot, CUHK account; synthetic data only)
 
-Five-clause prompt contract (Topic 1.9): include it, or point to it, in
+Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9): include it, or point to it, in
 every prompt below.
 
 ## 1. Mercury t interval (fish_mercury_synthetic.csv)
@@ -32,7 +32,7 @@ scipy) that first print rows and missing values, then the mean, median,
 sample SD, range, quartiles, skewness with its exact definition, and the
 largest value in SDs above the mean. State what the code cannot check
 (independence). Separate results, interpretation and assumptions. The
-five-clause prompt contract (Topic 1.9) applies. There is no randomness, so
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. There is no randomness, so
 no seed is needed.
 
 ## 3. Robustness simulation (seed 7707)
@@ -43,7 +43,7 @@ Exp(1) and LogNormal(0,1), using seed 7707 in each language, and print the
 proportion of intervals containing the true mean in each case. State the true
 means, the t critical values used, and the Monte Carlo standard error.
 Separate results, interpretation and assumptions; make no claim about any
-real population. The five-clause prompt contract (Topic 1.9) applies.
+real population. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Method-transfer exercise (library_loan_synthetic.csv)
 Modify prompt 1 for `library_loan_synthetic.csv` (18 rows, `loan_days` in
@@ -62,4 +62,4 @@ definition, largest value; state that independence cannot be checked from the
 file). Set a seed only if simulation is used, otherwise state that no seed is
 needed. Give results, interpretation and assumptions separately, with no
 causal language unless the design supports it. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.

@@ -4,7 +4,7 @@
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/tutorial_scores_synthetic.csv has 54 rows.
+The synthetic file data/tutorial_scores_synthetic.csv (scoped: T7_9/tutorial_scores_synthetic.csv) has 54 rows.
 Variables: student_id (ID), tutorial_group (A or B, independent
 groups), score (marks). There are no missing-value codes.
 Question: estimate mu_A - mu_B with a Welch 95 percent interval.
@@ -16,7 +16,7 @@ Print the difference, SE, t, df, p-value and interval, check
 independence, normality and outliers in each group, and keep
 results, interpretation and assumptions separate. Use no causal
 language, because group membership was not randomised. The
-five-clause prompt contract (Topic 1.9) applies. There is no
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. There is no
 randomness, so no seed is needed. Use synthetic data only.
 ```
 
@@ -35,7 +35,7 @@ Newcombe interval; use the pooled SE only for the test of
 p1 = p2, and show Yates correction on and off in prop.test and
 chi2_contingency. Check success-failure counts in each group.
 Keep results, interpretation and assumptions separate, with no
-causal language. The five-clause prompt contract (Topic 1.9)
+causal language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. No randomness, so no seed is needed. Synthetic data only.
 ```
 
@@ -43,7 +43,7 @@ applies. No randomness, so no seed is needed. Synthetic data only.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/paired_scores_synthetic.csv has 18 rows,
+The synthetic file data/paired_scores_synthetic.csv (scoped: T7_9/paired_scores_synthetic.csv) has 18 rows,
 one per student measured twice. Variables: student_id (ID),
 before and after (marks). There are no missing-value codes.
 Question: estimate the mean of after - before with a paired
@@ -56,7 +56,7 @@ difference, SD of differences, SE, t, df, p-value, interval and
 the before-after correlation. Check the differences for roughly
 normal shape and outliers. Keep results, interpretation and
 assumptions separate; claim no causal effect without a control
-group. The five-clause prompt contract (Topic 1.9) applies.
+group. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 There is no randomness, so no seed is needed. Synthetic only.
 ```
 
@@ -64,7 +64,7 @@ There is no randomness, so no seed is needed. Synthetic only.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/cycling_transfer_synthetic.csv has 42 rows.
+The synthetic file data/cycling_transfer_synthetic.csv (scoped: T7_9/cycling_transfer_synthetic.csv) has 42 rows.
 Variables: rider_id (ID), route (riverside or road, independent
 groups), minutes (journey time). No missing-value codes.
 Question: estimate the riverside minus road mean journey time
@@ -76,7 +76,7 @@ do by default. Print difference, SE, t, df, p-value, interval,
 and check independence, normality and outliers per group.
 Separate results, interpretation and assumptions; no causal
 language, because riders chose their route. The five-clause
-prompt contract (Topic 1.9) applies. No randomness, so no
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies. No randomness, so no
 seed is needed. Use synthetic data only.
 ```
 
@@ -113,6 +113,6 @@ stating var.equal, equal_var, Yates correction and every default.
 Print estimates, SE, df or z, p-value and interval with the method
 named, check the design conditions, and separate results,
 interpretation and assumptions. No causal language unless the
-design supports it. Five-clause contract (Topic 1.9) applies.
+design supports it. Five-clause contract (Topic 1.4; revisited in Topic 1.9) applies.
 Seed only if randomness is used; otherwise say none is needed.
 ```

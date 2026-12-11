@@ -1,0 +1,1294 @@
+% Topic 9.2 Audit lab: the age gap | v1.4 (Kan 2026-12-10) | outcome W9.2
+% Datasets in data/*.csv; code/ outputs/ prompts/ shipped; numbers and
+% figure CSVs generated+asserted by data/verify_T9_2_v14.py
+% (figure protocol: ddplot table only for statistical figures).
+\section{Crude and Age-Adjusted Comparisons}
+\begin{frame}{Topic 9.2: Outcomes and a Prediction}
+\FSLO{W9.2 --- Detect confounding in a group comparison and scope the
+claim to what adjustment supports (subtopics 9.2.1--9.2.2).}
+\FSPredict{A treatment is ahead within every age group, yet behind
+overall. Before reading on, predict what must be true about the age
+mixes of the two arms, and say which comparison you would quote.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind: the table in \emph{The Data: Recovery
+by Treatment and Age} will test it with counts \FSSynthetic{}.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+% FS-ID: 9.2.1 | FS-STAGE: question
+\begin{frame}{The Claim Under Audit}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Recovery was $66\%$ on the new treatment versus $74\%$ on standard care
+($p\approx0.05$), so standard care is better. The young subgroup result
+($p=0.0499$) also confirms a real difference.''
+\end{fsai}
+\begin{itemize}\fsitems[0.4em]
+\item Your task in this audit is to recompute the \FSConcept{crude} comparison,
+to split the data by age, and to adjust the comparison for the age mix.
+\item You will also examine what quoting the smallest of three $p$-values
+does to the error rate.
+\item All of the counts in this lab were invented for teaching, so no real
+treatment and no real patients are described \FSSynthetic{}.
+\item You should attempt the audit before you read the debrief material in
+\emph{Debrief: Direct Standardisation to a Common Age Mix} and
+\emph{Debrief: Bonferroni and Holm on the Three Tests}.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, concept
+\begin{frame}{The Data: Recovery by Treatment and Age}
+\begin{itemize}\fsitems[0.7em]
+\item The table below shows the recovery counts \FSSynthetic{}, and it splits
+those counts by treatment and by age group.
+\item The last row pools the two age groups, and we call that pooled row
+the \FSConcept{crude} comparison.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+& New treatment & Standard care & Difference\\\midrule
+Young & $45/50 = 90\%$ & $160/200 = 80\%$ & $+10$ points\\
+Old & $120/200 = 60\%$ & $25/50 = 50\%$ & $+10$ points\\
+\textbf{Crude (all ages)} & $165/250 = 66\%$ & $185/250 = 74\%$ & $-8$ points\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Table: Two Correct Statements}
+\begin{itemize}\fsitems[0.7em]
+\item Within \emph{each} age group, the new treatment is ahead of standard
+care by $10$ percentage points.
+\item When we pool the age groups, however, the new treatment falls behind
+standard care by $8$ percentage points.
+\item Both statements are arithmetically correct, and they answer different
+questions about differently composed groups.
+\item The age mixes differ sharply, because the new-treatment group is
+$80\%$ old ($200/250$) while standard care is only $20\%$ old ($50/250$).
+\item Recovery is also lower in the old stratum under both treatments, and
+that combination produces the reversal.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, interpret
+
+\begin{frame}{The Age Mixes Are the Mechanism}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSKey{age mix} of each arm is plotted below, and the two mixes
+are almost mirror images of each other \FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.6cm,height=4.5cm,ybar stacked,bar width=34pt,
+  ylabel={share of arm},xmin=0.3,xmax=2.7,ymin=0,ymax=1.12,
+  xtick={1,2},xticklabels={New treatment,Standard care},
+  legend style={font=\footnotesize,at={(0.5,0.98)},anchor=north,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+  legend columns=2]
+\addplot[fill=FSTeal!50,draw=FSNavy] table[col sep=comma,x=x,y=young_share]{data/fig_age_mix.csv};
+\addplot[fill=FSAmber!60,draw=FSNavy] table[col sep=comma,x=x,y=old_share]{data/fig_age_mix.csv};
+\legend{Young,Old}
+\node[font=\small\bfseries] at (axis cs:1,0.10) {$20\%$};
+\node[font=\small\bfseries] at (axis cs:1,0.60) {$80\%$};
+\node[font=\small\bfseries] at (axis cs:2,0.40) {$80\%$};
+\node[font=\small\bfseries] at (axis cs:2,0.90) {$20\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item Because \FSWarn{recovery is lower among old patients}, loading one
+arm with old patients drags its crude rate down even when that arm wins
+in both strata.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+\begin{frame}{Within Age Groups, New Is Ahead; Crude Reverses}
+The figure plots the recovery rates \FSSynthetic{}: $+10$ points in each
+stratum, but a crude difference of $-8$ points.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.55cm,ybar,bar width=16pt,
+  title={Simpson reversal: stratum differences $+10,+10$; crude $-8$ points},
+  ylabel={recovery rate},xmin=0.4,xmax=3.6,ymin=0,ymax=1.18,
+  xtick={1,2,3},xticklabels={Young,Old,Crude},
+  legend style={font=\footnotesize,at={(0.5,0.98)},anchor=north,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+  legend columns=2]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=0pt] table[col sep=comma,x expr=\thisrow{x}-0.18,y=new_rate]{data/fig_recovery_rates.csv};
+\addplot[fill=FSAmber!55,draw=FSNavy,bar shift=0pt] table[col sep=comma,x expr=\thisrow{x}+0.18,y=standard_rate]{data/fig_recovery_rates.csv};
+\legend{New treatment,Standard care}
+\node[font=\small\bfseries] at (axis cs:1,0.96) {$+10$};
+\node[font=\small\bfseries] at (axis cs:2,0.66) {$+10$};
+\node[font=\small\bfseries,text=FSError] at (axis cs:3,0.80) {$-8$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Pooling groups with different age mixes can reverse the sign of a
+comparison: the crude rate compares two different populations, and it
+does not compare like with like.
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: concept
+\begin{frame}{Confounding and Simpson's Paradox}
+\begin{definition}
+We say that \FSConcept{confounding} is present here because age is associated
+both with which treatment a patient received and with whether that patient
+recovered. The crude comparison therefore mixes the treatment difference
+together with the age-mix difference. We call a sign reversal that appears
+when we pool the strata \FSConcept{Simpson's paradox}.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item Age satisfies both halves of the definition in this lab, because the
+two arms have very different age mixes and because recovery depends on age.
+\item The paradox is not an arithmetic error, and neither the stratum
+differences nor the crude difference is miscalculated.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: concept, example
+
+\begin{frame}{Why Age Confounds: The Diagram}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below draws the two associations that make age a
+\FSConcept{confounder} in this lab, together with the treatment
+comparison that we actually want.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=16mm and 26mm,every node/.style={font=\small}]
+\node[fsbox,text width=24mm] (age) {Age group\\(young / old)};
+\node[fsbox,text width=28mm,below left=of age] (trt) {Treatment received\\(new / standard)};
+\node[fsbox,text width=24mm,below right=of age] (rec) {Recovery\\(yes / no)};
+\draw[fsarrow] (age) -- node[left,font=\footnotesize]{mix differs by arm} (trt);
+\draw[fsarrow] (age) -- node[right,font=\footnotesize]{recovery lower if old} (rec);
+\draw[fsarrow] (trt) -- node[below,font=\footnotesize]{comparison of interest} (rec);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSWarn{crude} comparison mixes the bottom arrow with the two
+side arrows, whereas \FSGood{stratifying or standardising} on age blocks
+the side paths at the resolution of the two age bands.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+\begin{frame}{Proposition: A Crude Rate Is a Weighted Average}
+\begin{proposition}
+Each crude rate is a weighted average of its stratum rates, and the
+weights in that average are given by that arm's own age mix.
+\end{proposition}
+\begin{proofup}
+For the new treatment, the young weight is $0.2$ and the old weight is
+$0.8$, so the crude rate is $0.2(0.90)+0.8(0.60)=0.66$. For standard
+care, the young weight is $0.8$ and the old weight is $0.2$, so the crude
+rate is $0.8(0.80)+0.2(0.50)=0.74$. The weights therefore differ between
+the arms as well as the rates, and that difference in weights is the whole
+mechanism behind the reversal. If we instead use common weights $w$ and
+$1-w$ for both arms, then the adjusted difference is
+$w(0.10)+(1-w)(0.10)=+0.10$ for every choice of $w$. \qed
+\end{proofup}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, verify
+\begin{frame}{Debrief: Direct Standardisation to a Common Age Mix}
+\begin{itemize}\fsitems[0.7em]
+\item We now give both arms the same age distribution, and we call this
+procedure \FSConcept{direct standardisation}.
+\item We use the combined population as the standard, and that population
+contains $250$ young patients and $250$ old patients, so the two weights
+are $0.5$ and $0.5$.
+\end{itemize}
+\begin{align*}
+\hat p_{\text{new}}^{\text{adj}}&=0.5(0.90)+0.5(0.60)=0.75,\\
+\hat p_{\text{std}}^{\text{adj}}&=0.5(0.80)+0.5(0.50)=0.65,\\
+\text{adjusted difference}&=+0.10,\quad
+SE\approx0.0469,\quad z\approx2.13,\quad p\approx0.0330,\\
+95\%\text{ Wald CI}&\approx(+0.008,\ +0.192).
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item After standardisation, the adjusted difference favours the new
+treatment by $10$ percentage points.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, verify
+\begin{frame}{Interpreting the Standardised Comparison}
+\begin{itemize}\fsitems[0.45em]
+\item The standard population is a choice that the analyst makes, and the
+analyst must name that choice when reporting the result.
+\item In this lab, every common weighting gives the same adjusted
+difference of $+0.10$, because both stratum differences are equal to
+$0.10$, as \emph{Proposition: A Crude Rate Is a Weighted Average} showed.
+\item In general, however, the adjusted answer does depend on the weights
+that the analyst chooses.
+\item As a cross-check, a Cochran--Mantel--Haenszel test without continuity
+correction gives $\chi^2(1)\approx4.07$ with $p\approx0.0436$, and the
+Mantel--Haenszel common odds ratio is $1.71$.
+\item That cross-check points in the same direction as the standardised
+comparison, as it should.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: verify, interpret
+
+\begin{frame}{Differences With Wald Intervals, Side by Side}
+\begin{itemize}\fsitems[0.6em]
+\item Each point below is a rate difference (new minus standard), and each
+bar is its $95\%$ \FSKey{Wald} interval with an unpooled standard error
+\FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={difference in recovery rate},xmin=-0.22,xmax=0.30,ymin=0.4,ymax=4.6,
+  ytick={1,2,3,4},yticklabels={Standardised,Crude,Old,Young}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy,
+  error bars/.cd,x dir=both,x explicit]
+  table[col sep=comma,x=diff,y=y,x error plus expr=\thisrow{hi}-\thisrow{diff},
+        x error minus expr=\thisrow{diff}-\thisrow{lo}]{data/fig_diff_ci.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0,0.4) -- (axis cs:0,4.6)
+  node[pos=0.96,right,font=\small,text=FSError] {$0$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSGood{standardised} interval $(+0.008,+0.192)$ excludes $0$,
+whereas the crude interval is centred on the \FSWarn{reversed} sign; the
+young Wald interval only just excludes $0$, which the exact test will
+challenge later.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+\begin{frame}{What Adjustment Buys}
+\begin{itemize}\fsitems[0.9em]
+\item Adjustment removes the measured age-mix difference between the arms,
+but it removes that difference only at the resolution at which age was
+measured, which here is two age bands.
+\item Age differences within a band can therefore still confound the
+comparison, and we call that leftover problem \FSConcept{residual confounding}.
+\item Adjustment does not create \FSConcept{randomisation}, and it does not
+reproduce the protection that a randomised design would have given.
+\item If sicker patients were channelled to the new treatment within the
+age bands, then adjustment for age alone would not fix that channelling.
+\item Causal language therefore needs design assumptions, and the analyst
+must state those assumptions explicitly.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: verify, interpret
+\begin{frame}{What Adjustment Does Not Buy}
+\begin{itemize}\fsitems[0.9em]
+\item You should not adjust blindly for every variable that you happen to
+have measured.
+\item Adjusting for a \FSConcept{mediator}, such as post-treatment adherence,
+removes part of the very effect that you want to estimate.
+\item Adjusting for a \FSConcept{collider}, such as an admission that was caused
+by both the treatment and the severity, can create bias where none existed
+before.
+\item You should therefore choose adjustment variables from the
+subject-matter structure, and you should not choose them from $p$-values.
+\item \FSConcept{Effect modification} is a different issue, and it does not
+arise here because both strata show the same difference of $+0.10$, so one
+adjusted summary is coherent.
+\item If the strata disagreed in sign, then you should report the strata
+separately rather than hide them inside one number.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: Two Schools, Two Intakes}
+\begin{itemize}\fsitems[0.9em]
+\item The same mechanism appears in education, and the following school
+counts are also invented for teaching \FSSynthetic{}.
+\item School A passes $36/40=90\%$ of its high-prior students and
+$60/100=60\%$ of its low-prior students.
+\item School B passes $80/100=80\%$ of its high-prior students and
+$15/30=50\%$ of its low-prior students.
+\item School A is therefore $10$ percentage points ahead of School B
+within each prior-attainment band.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: The League Table Reverses}
+\begin{itemize}\fsitems[0.9em]
+\item The intake of School A is mostly low-prior, whereas the intake of
+School B is mostly high-prior.
+\item The crude pass rates therefore reverse the within-band comparison,
+because School A passes $96/140\approx68.6\%$ overall while School B
+passes $95/130\approx73.1\%$ overall.
+\item A league table that is based on crude rates rewards the intake mix
+of a school, and it does not reward the teaching of that school.
+\item The audit question is always the same, and you should ask it in full:
+\emph{compared within what strata, weighted how, and what remains
+unmeasured?}
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: verify, interpret
+\begin{frame}{Reporting the Comparison Honestly}
+\begin{center}\small
+\begin{tabular}{@{}p{52mm}p{70mm}@{}}\toprule
+Report & Why\\\midrule
+Stratum table (counts and rates) & The reader can see the mechanism.\\
+Crude difference, labelled crude & It is a real description of these groups.\\
+Adjusted difference $+$ Wald CI, weights named & It compares like with like.\\
+Age mixes per arm & They show why crude and adjusted differ.\\
+Unmeasured-confounding caveat & Adjustment is not randomisation.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Suppressing the stratum table and quoting only the crude difference
+of $-8$ points is \FSWarn{selective reporting}, as Topic 8.9 explained.
+\item Quoting only the adjusted difference of $+10$ points, without the
+stratum table, is selective reporting as well.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+
+\begin{frame}{Weak Prompt Versus Improved Prompt: Adjustment}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Is the new treatment better? Analyse the recovery
+data.'' It names no file, no strata, no weights and no method, so the
+tool may quote the \FSWarn{crude} comparison and call it the answer.
+\item \FSGood{Improved:} the prompt on the next slide names the role, the
+file, the rows, the variables and types, the standardisation weights,
+the languages and packages, and the checks to print first.
+\item The prompt is part of the \FSKey{method}: asking for the crude and
+the adjusted comparison in one prompt makes the reversal visible instead
+of hiding it.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{The Prompt to Copilot: Adjustment (CUHK Account) (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major auditing synthetic teaching data only. The
+file is recovery_counts_synthetic.csv with 4 rows: age_group is text
+(young/old), treatment is text (new/standard), recovered and n are
+patient counts; there are no missing-value codes, so report any blanks.
+Question: within each age group, and after direct standardisation to
+weights 0.5 young and 0.5 old, how do recovery rates compare, and how
+does that differ from the crude comparison? Write R code (base R) and
+Python code (pandas, scipy) that first prints rows, total patients and
+missing counts, then stratum rates, crude rates and each arm's age mix.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{The Prompt to Copilot: Adjustment (CUHK Account) (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+There is no randomness, so no seed is needed; say so. Compute stratum
+differences and the standardised difference with Wald (unpooled)
+standard errors, a two-sided p-value and a 95 percent Wald interval,
+plus a Cochran-Mantel-Haenszel test naming any continuity correction.
+Check the smallest cell count. Separate results, interpretation and
+assumptions, name every method and default, and use no causal language
+because randomisation was not stated. I paste the five-clause prompt
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running; full file \texttt{code/adjust\_9\_2\_1.R} (lines 1--11). It prints rows, patients and missing cells first. There is no randomness, so no seed is needed.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=1,lastline=11]{code/adjust_9_2_1.R}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (2 of 4)}
+\texttt{code/adjust\_9\_2\_1.R} (lines 12--22): stratum differences, then crude rates.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=12,lastline=22]{code/adjust_9_2_1.R}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (3 of 4)}
+\texttt{code/adjust\_9\_2\_1.R} (lines 23--28): the standardised difference and its Wald interval.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=23,lastline=28]{code/adjust_9_2_1.R}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (4 of 4)}
+\texttt{code/adjust\_9\_2\_1.R} (lines 29--33): note the \texttt{correct=TRUE} default in \texttt{mantelhaen.test}.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=29,lastline=33]{code/adjust_9_2_1.R}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running; full file \texttt{code/adjust\_9\_2\_1.py} (lines 1--10), using pandas and scipy. There is no randomness, so no seed is needed.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=1,lastline=10]{code/adjust_9_2_1.py}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (2 of 4)}
+\texttt{code/adjust\_9\_2\_1.py} (lines 11--20): stratum differences, then crude rates.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=11,lastline=20]{code/adjust_9_2_1.py}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (3 of 4)}
+\texttt{code/adjust\_9\_2\_1.py} (lines 21--30): crude rates by \texttt{groupby}, then the standardised rates with weights $0.5/0.5$.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=21,lastline=30]{code/adjust_9_2_1.py}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (4 of 4)}
+\texttt{code/adjust\_9\_2\_1.py} (lines 31--40): the Cochran--Mantel--Haenszel statistic is computed by hand with no continuity correction, because scipy has no direct equivalent used here.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=31,lastline=40]{code/adjust_9_2_1.py}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim: Adjustment (1 of 2)}
+Verbatim from \texttt{outputs/adjust\_9\_2\_1\_R.txt}, run by us with R version 4.3.3, not typed by hand.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/adjust_9_2_1_R.txt}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim: Adjustment (2 of 2)}
+Verbatim from \texttt{outputs/adjust\_9\_2\_1\_R.txt} (lines 9--15), R 4.3.3.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/adjust_9_2_1_R.txt}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim: Adjustment (1 of 2)}
+Verbatim from \texttt{outputs/adjust\_9\_2\_1\_python.txt} (lines 1--8), Python 3.12.3, pandas 2.1.4, scipy 1.11.4, numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/adjust_9_2_1_python.txt}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim: Adjustment (2 of 2)}
+Verbatim from \texttt{outputs/adjust\_9\_2\_1\_python.txt}, run by us with Python 3.12.3, pandas 2.1.4, scipy 1.11.4 and numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/adjust_9_2_1_python.txt}
+\FSID{9.2.1}
+\end{frame}
+
+\begin{frame}{Reading the Output, R Versus Python: Adjustment}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages print $4$ rows, $500$ patients and $0$ missing cells
+first, then the same answer: standardised rates $0.75$ versus $0.65$,
+difference $\FSNum{+0.10}$, Wald SE $0.0469$, $z=2.132$, $p=0.033$, and
+$95\%$ Wald CI $(0.0081,0.1919)$.
+\item The one disagreement is a \FSWarn{default}: R's
+\texttt{mantelhaen.test} applies a continuity correction unless
+\texttt{correct=FALSE}, giving $p=0.0585$ by default but $p=0.0436$
+without it; the hand-computed Python statistic has no correction and
+matches the uncorrected R value.
+\item R also reports the Mantel--Haenszel common odds ratio $1.7143$;
+naming the correction is what makes the two outputs comparable, and
+neither $p$-value licenses \FSWarn{causal} language without design
+assumptions.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}{Follow-Up Prompts That Improve the Adjustment}
+\begin{itemize}\fsitems[0.75em]
+\item ``Repeat the standardisation with weights $0.25$ young and $0.75$
+old, and explain why the adjusted difference does or does not change.''
+The output changes to rates $0.675$ versus $0.575$, with the difference
+still $+0.10$.
+\item ``Your Cochran--Mantel--Haenszel $p$-value differs between the two
+languages. Explain which default argument causes the difference, rerun
+both with the same setting, and show both $p$-values.'' The output then
+shows $0.0436$ and $0.0585$ side by side, labelled by correction.
+\item ``Check the smallest cell count. If a Wald approximation is
+fragile, rerun that stratum with a Fisher exact test and a pooled score
+test.'' That follow-up is exactly the audit of the next section.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}{C.R.O.S.S. Audit of the Adjustment Output}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: $4$ rows, $500$ patients, $0$ missing cells, and age
+mixes of $80\%$ old versus $20\%$ old were printed before any test.
+\item \textbf{R}ecompute: standardised $0.75$ versus $0.65$ and difference
+$+0.10$ match the hand calculation in \emph{Debrief: Direct
+Standardisation to a Common Age Mix}.
+\item \textbf{O}ther tools: R and Python agree on every number except the
+continuity-correction default, which is now named rather than hidden.
+\item \textbf{S}tatistical principles: confounding by age mix explains the
+crude reversal; adjustment is not randomisation.
+\item \textbf{S}ources and scope: counts invented for teaching
+\FSSynthetic{}, so the output supports no real efficacy claim.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+\section{Quoting the Smallest of Three P-Values}
+\begin{frame}{Opening Question: The Smallest P-Value}
+\FSPredict{Three tests give $p$-values $0.0499$, $0.0501$ and $0.2041$,
+and a report quotes only $0.0499$ as ``significant''. Predict what the
+chance of a smallest $p$-value this small would be if all three null
+hypotheses were true.}
+\FSID{9.2.2}
+\end{frame}
+% FS-ID: 9.2.2 | FS-STAGE: question, example
+\begin{frame}{Three P-Values, One Quoted}
+\begin{itemize}\fsitems[0.7em]
+\item The table below reports Wald two-proportion $z$-tests with unpooled
+standard errors, and those tests use the synthetic counts from \emph{The Data: Recovery by Treatment and Age}.
+\end{itemize}
+{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Comparison & Difference & SE & $z$ & $p$\\\midrule
+Young stratum & $+0.10$ & $0.0510$ & $+1.96$ & $0.0499$\\
+Old stratum & $+0.10$ & $0.0787$ & $+1.27$ & $0.2041$\\
+Crude & $-0.08$ & $0.0408$ & $-1.96$ & $0.0501$\\
+\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The illustrative AI output quoted the smallest of the three
+$p$-values, which was $p=0.0499$, and it presented that value as
+``confirmation''.
+\item Its headline claim, however, used the crude comparison, and that
+comparison pointed in the opposite direction.
+\item The output therefore answered two different questions, and it
+cherry-picked the answer to each question.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: verify, interpret
+\begin{frame}{A Caution: The Quoted P-Value Is Itself Fragile}
+\begin{itemize}\fsitems[0.9em]
+\item The young and new-treatment cell contains only $5$ non-recoveries,
+and the Wald approximation fails materially in such a sparse cell, as
+Topic 7.8 showed.
+\item A Fisher exact test gives $p\approx0.148$ for the young stratum, and
+a pooled score test gives $p\approx0.100$ for the same stratum.
+\item The quoted value of $0.0499$ is therefore about a third of the exact
+value.
+\item The ``smallest of three'' is thus partly an artefact of the
+approximation, and not only an artefact of the selection.
+\item The selection lesson survives this caution, because the adjusted
+values that we compute next only grow larger.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: concept, example
+\begin{frame}{Proposition: The Minimum P-Value Is Not a P-Value}
+\begin{proposition}
+Suppose that we carry out $m$ tests. Then the probability that the smallest
+$p$-value falls at or below $a$ satisfies $P(\min p_i\le a)\le m a$ always,
+and we call this inequality the \FSConcept{Bonferroni bound}. If the tests are
+independent and all of the null hypotheses are true, then the same
+probability equals $1-(1-a)^m$ exactly.
+\end{proposition}
+\begin{proofup}
+The event $\{\min p_i\le a\}$ is the union of the events $\{p_i\le a\}$, so
+the union bound tells us that its probability is at most
+$\sum_i P(p_i\le a)\le ma$. This argument needs no independence assumption,
+and it uses only the fact that a valid null $p$-value satisfies
+$P(p_i\le a)\le a$. Under independence, the complementary probability is
+$P(\min p_i>a)=(1-a)^m$, and the stated equality follows. \qed
+\end{proofup}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: concept, example
+\begin{frame}{Applying the Bound to the Three Tests}
+\begin{itemize}\fsitems[0.9em]
+\item In this lab we have $m=3$ tests, and the quoted threshold is
+$a=0.0499$.
+\item The Bonferroni bound therefore gives a probability of at most
+$3\times0.0499$, which is $0.1496$ after rounding.
+\item The independence benchmark gives
+$1-(1-0.0499)^3\approx0.1422$ for the same probability.
+\item The three tests in this lab share data with each other, so the
+independence benchmark is only illustrative.
+\item The bound, by contrast, is the guarantee, because the bound holds
+whether or not the tests are independent.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: example, interpret
+
+\begin{frame}{How Often the Smallest P-Value Misleads}
+\begin{itemize}\fsitems[0.6em]
+\item The curve below plots $1-(1-a)^3$, the probability that the smallest
+of three independent null $p$-values falls at or below $a$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={threshold $a$},ylabel={$P(\min p_i\le a)$},
+  xmin=0,xmax=0.20,ymin=0,ymax=0.55,xtick={0,0.05,0.10,0.15,0.20},scaled x ticks=false,
+  legend style={font=\footnotesize,at={(0.98,0.05)},anchor=south east,draw=none,fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSBlue,line width=1.4pt] table[col sep=comma,x=a,y=prob]{data/fig_minp_curve.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSError] table[col sep=comma,x=a,y=prob]{data/fig_minp_point.csv};
+\legend{$1-(1-a)^3$ (independence),quoted $\min p=0.0499$}
+\draw[FSError,dashed] (axis cs:0.0499,0) -- (axis cs:0.0499,0.1422);
+\draw[FSError,dashed] (axis cs:0,0.1422) -- (axis cs:0.0499,0.1422);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item A threshold that looks like a \FSNum{$5\%$} event for one test is a
+roughly \FSWarn{$14\%$} event for the smallest of three, even before we
+ask whether the quoted test answered the right question.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+\begin{frame}{Quoted Versus Adjusted: The Gap Is the Audit}
+The figure compares the smallest $p$-value before and after multiplicity
+adjustment, using the lab counts \FSSynthetic{}.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.55cm,ybar,bar width=26pt,bar shift=0pt,
+  title={Quoting $\min p=0.0499$ overstates: adjusted $\approx0.15$},
+  ylabel={$p$-value},xmin=0.4,xmax=3.6,ymin=0,ymax=0.22,
+  xtick={1,2,3},xticklabels={quoted $\min p$,indep.\ benchmark,Bonferroni bound},ytick={0,0.05,0.10,0.15,0.20},scaled y ticks=false]
+\addplot[fill=FSError!55,draw=FSNavy] table[col sep=comma,x=x,y=p]{data/fig_p_quoted.csv};
+\addplot[fill=FSAmber!60,draw=FSNavy] table[col sep=comma,x=x,y=p]{data/fig_p_indep.csv};
+\addplot[fill=FSTeal!50,draw=FSNavy] table[col sep=comma,x=x,y=p]{data/fig_p_bonf.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0.4,0.05) -- (axis cs:3.6,0.05)
+  node[pos=0.10,above,font=\small,text=FSError] {$0.05$};
+\node[font=\small\bfseries] at (axis cs:1,0.080) {$0.0499$};
+\node[font=\small\bfseries] at (axis cs:2,0.155) {$0.1422$};
+\node[font=\small\bfseries] at (axis cs:3,0.162) {$0.1496$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Selection over three comparisons roughly triples the quoted $p$-value,
+moving it from ``just below $0.05$'' to nowhere near that threshold.
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: example, verify
+\begin{frame}{Debrief: Bonferroni and Holm on the Three Tests}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{Bonferroni} adjustment multiplies each $p$-value by $3$ and
+caps the result at $1$, so the young stratum becomes $0.1496$, the old
+stratum becomes $0.6123$, and the crude comparison becomes $0.1502$.
+\item None of those three adjusted values is below $0.05$.
+\item The \FSConcept{Holm} adjustment first orders the values as
+$0.0499<0.0501<0.2041$, and it then multiplies them by $3$, by $2$, and by
+$1$ respectively, with monotonicity enforced afterwards.
+\item The Holm adjusted values are therefore $0.1496$, $0.1496$, and
+$0.2041$, and they lead to the same conclusion as Bonferroni.
+\item The Holm procedure is never more conservative than the Bonferroni
+procedure, so you lose nothing by preferring Holm.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: example, verify
+\begin{frame}{Adjustment Is Not the Main Fix Here}
+\begin{itemize}\fsitems[0.9em]
+\item Multiplicity adjustment is not the main fix in this lab, because the
+crude test answers the wrong question when the age mixes differ.
+\item The age-adjusted comparison in \emph{Debrief: Direct Standardisation to a Common Age Mix}, which gave $p\approx0.0330$, is
+the scientifically primary question.
+\item Nothing in this lab shows that the adjusted analysis was
+\FSKey{pre-specified}, however.
+\item If the analyst chose the adjusted analysis only after seeing the
+crude reversal, then the analyst must report it as a sensitivity analysis
+and must pre-specify it next time, as Topic 8.9 required.
+\item Multiplicity discipline protects a well-posed question, but it cannot
+rescue a confounded one.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: ai, verify
+
+\begin{frame}{Weak Prompt Versus Improved Prompt: Multiplicity}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Which subgroup result is significant? Quote the
+best $p$-value.'' It invites exactly the selection this section audits,
+and it names no family, no method and no adjustment.
+\item \FSGood{Improved:} the prompt on the next slide names the file, the
+family of three tests, the Wald method, the Bonferroni and Holm
+adjustments, and the exact-test check for the sparse cell.
+\item Asking for \FSKey{all} the $p$-values, not the smallest, is the
+prompt-level fix for selection.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{The Prompt to Copilot: Multiplicity (CUHK Account) (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major auditing synthetic teaching data only. The
+file is recovery_counts_synthetic.csv with 4 rows: age_group is text
+(young/old), treatment is text (new/standard), recovered and n are
+patient counts; there are no missing-value codes, so report any blanks.
+Question: three two-proportion tests were run (young stratum, old
+stratum and crude) and only the smallest p-value was quoted; what are
+all three p-values, and what do Bonferroni and Holm adjustment give?
+Write R code (base R) and Python code (pandas, scipy) that first prints
+rows, total patients and missing counts. There is no randomness, so no
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{The Prompt to Copilot: Multiplicity (CUHK Account) (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+seed is needed; say so. Compute each difference with a Wald (unpooled)
+standard error, z value and two-sided p-value, adjust the family of
+three (show the Holm step-down explicitly in Python, as a teaching
+choice, so I can check the multipliers against R), and report the
+Bonferroni bound and independence benchmark for
+the smallest p-value. Check the smallest cell count and rerun the young
+stratum with a Fisher exact test and a chi-square test with and without
+the Yates correction, naming each method and default. Separate results,
+interpretation and assumptions, and use no causal language because
+randomisation was not stated. I paste the five-clause prompt contract
+from Topic 1.9 with this prompt.
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running: Multiplicity (1 of 3)}
+AI-generated code, checked by running; full file \texttt{code/multiplicity\_9\_2\_2.R} (lines 1--8). There is no randomness, so no seed is needed.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=1,lastline=8]{code/multiplicity_9_2_2.R}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running: Multiplicity (2 of 3)}
+\texttt{code/multiplicity\_9\_2\_2.R} (lines 9--16): the three Wald tests, then Bonferroni and Holm via \texttt{p.adjust}.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=9,lastline=16]{code/multiplicity_9_2_2.R}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running: Multiplicity (3 of 3)}
+\texttt{code/multiplicity\_9\_2\_2.R} (lines 17--24). Note \texttt{p.adjust} methods \texttt{bonferroni} and \texttt{holm}, and that \texttt{chisq.test} defaults to the Yates correction.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=17,lastline=24]{code/multiplicity_9_2_2.R}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running: Multiplicity (1 of 4)}
+AI-generated code, checked by running; full file \texttt{code/multiplicity\_9\_2\_2.py} (lines 1--11), using pandas and scipy. There is no randomness, so no seed is needed.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=1,lastline=9]{code/multiplicity_9_2_2.py}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running: Multiplicity (2 of 4)}
+\texttt{code/multiplicity\_9\_2\_2.py} (lines 10--18): the three Wald tests and Bonferroni.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=10,lastline=18]{code/multiplicity_9_2_2.py}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running: Multiplicity (3 of 4)}
+\texttt{code/multiplicity\_9\_2\_2.py} (lines 19--27): Holm by hand as a teaching choice, then Fisher exact for the young stratum.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=19,lastline=27]{code/multiplicity_9_2_2.py}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running: Multiplicity (4 of 4)}
+\texttt{code/multiplicity\_9\_2\_2.py} (lines 28--34). Holm is implemented by hand as a deliberate teaching choice, so that the step-down multipliers stay visible and checkable; the values are cross-checked against R's \texttt{p.adjust} (statsmodels' \texttt{multipletests} with \texttt{method='holm'} is the Python library equivalent). Scipy's \texttt{chi2\_contingency} defaults to \texttt{correction=True} (Yates).
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=28,lastline=34]{code/multiplicity_9_2_2.py}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim: Multiplicity (1 of 2)}
+Verbatim from \texttt{outputs/multiplicity\_9\_2\_2\_R.txt}, run by us with R version 4.3.3, not typed by hand.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/multiplicity_9_2_2_R.txt}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim: Multiplicity (2 of 2)}
+Verbatim from \texttt{outputs/multiplicity\_9\_2\_2\_R.txt} (lines 7--11), R 4.3.3.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{outputs/multiplicity_9_2_2_R.txt}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim: Multiplicity (1 of 2)}
+Verbatim from \texttt{outputs/multiplicity\_9\_2\_2\_python.txt} (lines 1--6), Python 3.12.3, pandas 2.1.4, scipy 1.11.4, numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/multiplicity_9_2_2_python.txt}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim: Multiplicity (2 of 2)}
+Verbatim from \texttt{outputs/multiplicity\_9\_2\_2\_python.txt}, run by us with Python 3.12.3, pandas 2.1.4, scipy 1.11.4 and numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=10]{outputs/multiplicity_9_2_2_python.txt}
+\FSID{9.2.2}
+\end{frame}
+
+\begin{frame}{Reading the Output, R Versus Python: Multiplicity}
+\begin{itemize}\fsitems[0.35em]
+\item Both languages agree: Wald (unpooled) $p$-values $0.0499$, $0.2041$
+and $0.0501$; Bonferroni $0.1496$, $0.6123$, $0.1502$; Holm $0.1496$,
+$0.2041$, $0.1496$. Nothing survives adjustment at $0.05$. The Python Holm values are
+computed by hand as a teaching choice, and their agreement with R's
+\texttt{p.adjust} is the cross-check that the step-down arithmetic is
+right.
+\item Defaults agree here, but must still be named: R's
+\texttt{chisq.test} and scipy's \texttt{chi2\_contingency} both apply
+the \FSKey{Yates} correction by default, giving $p=0.1497$ for the young
+stratum, while switching it off gives the pooled score $p=0.0997$.
+\item The \FSWarn{Wald-versus-exact} gap is the real artefact: Fisher's
+exact test gives $p=0.1478$, about three times the Wald $0.0499$,
+because the young/new cell has only $5$ non-recoveries and the normal
+approximation is poor there. R reports a conditional odds ratio of
+$2.244$ with exact $95\%$ CI $(0.817,7.712)$; scipy reports the sample
+odds ratio $2.25$. The two odds ratios answer slightly different
+questions, and both intervals include $1$.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}{Follow-Up Prompts That Improve the Multiplicity Audit}
+\begin{itemize}\fsitems[0.75em]
+\item ``Explain each line of this code, naming every default argument.''
+The output then labels the Yates correction and the unpooled standard
+error instead of leaving them implicit.
+\item ``The quoted $p$-value is $0.0499$ but the Fisher exact $p$-value
+is about $0.148$. Explain why the Wald approximation is fragile here.''
+The output changes the quotable value from $0.0499$ to $0.1478$ and
+names the sparse cell as the reason.
+\item ``Add the age-standardised comparison as a fourth test.'' The
+family grows, the Holm multipliers change, and the output must explain
+why the family has to be defined \FSKey{before} looking at the
+$p$-values.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+\begin{frame}{C.R.O.S.S. on the Age-Gap Claim: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.4em]
+\item For \textbf{C}ount, we recorded the stratum counts in \emph{The Data: Recovery by Treatment and Age}, we noted
+that the age mixes were $80\%$ old versus $20\%$ old, and we observed that
+three $p$-values were computed while only one was quoted, and the
+multiplicity output above printed all three with their adjustments.
+\item For \textbf{R}ecompute, we found crude rates of $66\%$ versus $74\%$,
+stratum rates of $90\%$ versus $80\%$ and $60\%$ versus $50\%$, and
+standardised rates of $75\%$ versus $65\%$.
+\item That recomputation gave an adjusted difference of $+0.10$, and the
+$95\%$ Wald confidence interval for that difference was $(+0.008,+0.192)$.
+\item For \textbf{O}ther tools, the Cochran--Mantel--Haenszel cross-check without
+continuity correction gave $\chi^2(1)\approx4.07$ with $p\approx0.0436$.
+\item A Fisher exact test gave $p\approx0.148$ for the young stratum, and
+that exact value exposed the fragility of the Wald value of $0.0499$ that
+\emph{A Caution: The Quoted P-Value Is Itself Fragile} discussed.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. on the Age-Gap Claim: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For \textbf{S}tatistical principles, we identified confounding by the
+age mix, and that confounding produced the Simpson reversal.
+\item We also identified minimum-$p$ selection, and \emph{Proposition: The Minimum P-Value Is Not a P-Value} showed that such
+selection inflates the error rate \FSHcode{H3}.
+\item We further noted that adjustment is not the same thing as
+randomisation, so the adjusted comparison does not by itself support a
+causal claim.
+\item For \textbf{S}ources and scope, we recorded that the counts were invented for teaching
+\FSSynthetic{}, so the lab supports no real efficacy claim.
+\item Residual confounding and unmeasured confounding would remain possible
+in any real analogue of this lab.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: interpret
+\ifFSselfstudy
+\begin{frame}{Debrief (After Submission): Model Memo, Lines 1--3}
+\begin{enumerate}\fsitems[0.9em]
+\item The \textbf{claim audited} was the statement that ``standard care is
+better, $66\%$ vs $74\%$, $p\approx0.05$; young subgroup confirms'', and
+that statement came from the illustrative AI output in \emph{The Claim Under Audit}.
+\item For \textbf{count and recompute}, the stratum rates were $90\%$
+versus $80\%$ among the young patients and $60\%$ versus $50\%$ among the
+old patients, while the age mixes were $80\%$ old versus $20\%$ old.
+\item For \textbf{principles}, the crude comparison was confounded by the
+age mix and produced a Simpson reversal, and the smallest of three
+$p$-values was quoted without adjustment (H3/H4).
+\end{enumerate}
+\FSID{9.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.2.2 | FS-STAGE: interpret
+\ifFSselfstudy
+\begin{frame}{Debrief (After Submission): Model Memo, Lines 4--5}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{3}
+\item What the data \textbf{supported} was an age-standardised difference
+of $+10$ percentage points, with a $95\%$ Wald confidence interval from $+0.8$
+to $+19.2$ points, and that difference favoured the new treatment in these
+invented data \FSSynthetic{}.
+\item For \textbf{scope and refusal}, the memo made no causal claim and no
+real-world claim, because the adjustment covered only two age bands and
+did not exclude unmeasured confounding. The memo also labelled the adjusted
+analysis as a sensitivity analysis rather than a pre-specified analysis, in
+case that analysis had been chosen after the reversal was seen.
+\end{enumerate}
+\FSID{9.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.2.2 | FS-STAGE: verify, interpret
+\begin{frame}{The Scoped Conclusion}
+\begin{itemize}\fsitems[0.9em]
+\item Within the age strata, and again after standardisation, the invented
+data \FSSynthetic{} favour the new treatment by about $10$ percentage points.
+\item The crude reversal is an artefact of the unequal age mixes, and it
+is not evidence that standard care is better.
+\item That scoped conclusion is as far as these invented counts \FSSynthetic{} allow us
+to go.
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Opening Question: Exercises}
+\FSPredict{Before the exercises, predict which of these you would refuse
+to quote on its own: a crude difference, an adjusted difference without
+weights, or the smallest of several $p$-values. Say why in one sentence
+each.}
+\FSID{9.2}
+\end{frame}
+% FS-ID: 9.2.1 | FS-STAGE: practice
+\begin{frame}{Exercises I: Adjustment, Question 1}
+\begin{itemize}\fsitems[0.9em]
+\item Using the school counts in \emph{Transfer: Two Schools, Two
+Intakes}, standardise the two schools to weights of $0.25$ for the
+high-prior band and $0.75$ for the low-prior band.
+\item What are the adjusted rates under those weights, and what is the
+adjusted difference?
+\item Why is that adjusted difference the same $+0.10$ as each within-band
+difference?
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: practice
+\begin{frame}{Exercises I: Adjustment, Question 2}
+\begin{itemize}\fsitems[0.9em]
+\item A colleague says to you: ``Adjustment proved that the new treatment
+causes better recovery.''
+\item Refuse that claim, or qualify that claim, and do so in two sentences.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: practice
+\begin{frame}{Exercises II: Selection, Question 3}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that three independent null tests are carried out, and suppose
+that the smallest of their $p$-values is $p=0.02$.
+\item What is the Bonferroni-adjusted value of that smallest $p$-value?
+\item What is the independence-benchmark probability $P(\min p\le0.02)$?
+\end{itemize}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.2 | FS-STAGE: practice
+\begin{frame}{Exercises II: Transfer, Question 4}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Transfer.} A dashboard shows that Hospital X has higher crude
+mortality than Hospital Y, but the same dashboard shows that Hospital X has
+lower mortality than Hospital Y within every age band.
+\item What do you request before you rank the two hospitals, and what do
+you refuse to conclude from the dashboard alone?
+\end{itemize}
+\begin{itemize}\fsitems[0.7em]
+\item The scope of this lab is limited, because the lab audits confounding
+by one measured variable and $p$-value selection in supplied counts.
+\item The lab does not estimate any real treatment effect, and it does not
+replace subject-matter causal analysis.
+\end{itemize}
+{\small The answers to Questions 1--4 appear on the next frames in the self-study build. Attempt each question in full before you read its answer.}
+\FSID{9.2.2}
+\end{frame}
+
+% FS-ID: 9.2.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises I: Answer to Question 1 (Self-Study)}
+Question 1 asked you to standardise the two schools to weights of $0.25$ for the high-prior band and $0.75$ for the low-prior band, and to explain why the adjusted difference is the same $+0.10$ as each within-band difference.
+
+\FSAnswer{The adjusted rate for School A is
+$0.25(0.90)+0.75(0.60)=0.675$, and the adjusted rate for School B is
+$0.25(0.80)+0.75(0.50)=0.575$, so the adjusted difference is $+0.10$.
+Both stratum differences are equal to $0.10$, so every choice of common
+weights gives an adjusted difference of $+0.10$, as \emph{Proposition: A Crude Rate Is a Weighted Average} showed.}
+\FSID{9.2.1}
+\end{frame}
+\fi
+
+% FS-ID: 9.2.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises I: Answer to Question 2 (Self-Study)}
+Question 2 asked you to refuse, or qualify, the claim that adjustment proved that the new treatment causes better recovery, in two sentences.
+
+\FSAnswer{The adjustment removed only the measured age-mix difference
+between the two age bands. Without randomisation or defended assumptions,
+within-band confounding and unmeasured confounding remain possible, and the
+data in this lab were invented for teaching in any case \FSSynthetic{}.}
+\FSID{9.2.1}
+\end{frame}
+\fi
+
+% FS-ID: 9.2.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises II: Answer to Question 3 (Self-Study)}
+Question 3 asked for the Bonferroni-adjusted value of the smallest of three independent null $p$-values when that smallest value is $p=0.02$, together with the independence-benchmark probability $P(\min p\le0.02)$.
+
+\FSAnswer{The Bonferroni-adjusted value is $3\times0.02=0.06$. The
+independence benchmark is $1-0.98^{3}\approx0.0588$. Quoting the unadjusted
+value of $0.02$ would therefore overstate the evidence threefold.}
+\FSID{9.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.2.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises II: Answer to Question 4 (Self-Study)}
+Question 4 was the hospital transfer: what to request before ranking two hospitals whose crude and within-age-band mortality comparisons point in opposite directions, and what to refuse to conclude from the dashboard alone.
+
+\FSAnswer{You should request the stratum counts and rates, the age mixes of
+the two hospitals, a standardised comparison with named weights and a
+Wald confidence interval, and information about case-mix beyond age. You should
+refuse to rank the quality of the hospitals from their crude rates, and you
+should refuse any causal claim that lacks design assumptions.}
+\FSID{9.2.2}
+\end{frame}
+\fi
+
+\begin{frame}{Method-Transfer Exercise: A Tutoring Programme}
+\begin{itemize}\fsitems[0.7em]
+\item A Hong Kong tutoring programme reports pass counts by prior-attainment
+band \FSSynthetic{}: high band, tutoring $88/100$ versus usual $170/200$;
+low band, tutoring $110/200$ versus usual $40/100$. The full counts are
+in \texttt{data/transfer\_tutoring\_synthetic.csv} ($4$ rows, $600$
+students, no missing-value codes).
+\item Modify the improved prompt from \emph{The Prompt to Copilot:
+Adjustment (CUHK Account)} for this file, standardising to weights $0.5$
+high and $0.5$ low, and run it in both R and Python.
+\item Explain one default or assumption difference between the two
+languages' outputs, and finish with a one-sentence \FSConcept{C.R.O.S.S.}
+audit of the claim ``tutoring works''.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Answer: Tutoring Programme}
+\begin{itemize}\fsitems[0.65em]
+\item Within bands the differences are $+0.03$ (high, Wald $p=0.466$) and
+$+0.15$ (low, Wald $p=0.0129$; Fisher exact $p=0.0197$), while the crude
+rates reverse: $198/300=0.66$ versus $210/300=0.70$, difference $-0.04$.
+\item Standardised to $0.5/0.5$ weights the rates are $0.715$ versus
+$0.625$, difference $\FSNum{+0.09}$, Wald SE $0.0365$, $p=0.0137$, $95\%$
+Wald CI $(0.0184,0.1616)$, in both languages
+(\texttt{code/transfer\_9\_2.R}, \texttt{code/transfer\_9\_2.py}; R 4.3.3,
+Python 3.12.3).
+\item Default difference: the low-band chi-square $p$-value is $0.020$ in
+both languages only because both apply the Yates correction by default;
+naming it is what makes the agreement checkable. The band differences
+also differ ($+0.03$ versus $+0.15$), so one adjusted summary hides
+possible \FSConcept{effect modification}.
+\item C.R.O.S.S. in one sentence: counts and recomputation support an
+adjusted association in these invented data, but without randomisation
+or a pre-specified family the claim ``tutoring works'' overstates the
+scope.
+\end{itemize}
+\FSID{9.2.1}
+\end{frame}
+\fi
+
+\section{Prompt Cards and Data Appendix}
+\begin{frame}{Opening Question: Prompt Cards}
+\FSPredict{Which three checks will you paste into every group-comparison
+prompt from now on?}
+\FSID{9.2}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card: Crude Versus Adjusted Comparison (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a [role] auditing a claim about [synthetic/open] data in [file]
+with [n] rows; [group] and [stratum] are text with levels [levels],
+[events] and [denominator] are counts; missing codes are [codes].
+Question: within each [stratum], and after direct standardisation to
+weights [weights], how do the rates compare with the crude comparison?
+Write R code (base R) and Python code (pandas, scipy) that first prints
+rows, total n and missing counts, then stratum rates, crude rates and
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card: Crude Versus Adjusted Comparison (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+the [stratum] mix of each group. State whether a seed is needed (only
+if randomness is used). Compute differences with named standard errors,
+intervals and tests, naming every default such as continuity
+corrections, and check the smallest cell count. Separate results,
+interpretation and assumptions; no causal language unless the design
+randomised the groups. [Paste the five-clause contract.]
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card: Smallest of Several P-Values}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a [role] auditing [m] tests run on [synthetic/open] data in
+[file] with [n] rows; [variables, types, units and missing codes].
+Question: what are all [m] p-values, not only the smallest, and what do
+Bonferroni and Holm adjustment give for this family? Write R code (base
+R) and Python code (pandas, scipy) that first prints rows, total n and
+missing counts. State whether a seed is needed (only if randomness is
+used). Name the method behind every p-value (Wald unpooled, pooled
+score, Yates-corrected chi-square or Fisher exact), check the smallest
+cell count, and report the Bonferroni bound for the smallest p-value.
+Separate results, interpretation and assumptions; no causal language
+unless the design supports it. [Paste the five-clause contract.]
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.2}
+\end{frame}
+
+\begin{frame}{Data Appendix: Every Dataset Shipped}
+\begin{itemize}\fsitems[0.7em]
+\item \texttt{data/recovery\_counts\_synthetic.csv} ($4$ rows, $500$
+patients), \texttt{data/schools\_synthetic.csv} (scoped: \texttt{T9\_2/schools\_synthetic.csv}) ($4$ rows, $270$
+students) and \texttt{data/transfer\_tutoring\_synthetic.csv} ($4$ rows,
+$600$ students) \FSSynthetic{}.
+\item \texttt{data/fig\_*.csv} are plotting tables generated and asserted
+by \texttt{data/verify\_T9\_2\_v14.py}, which also writes
+\texttt{data/T9\_2\_v14\_expected\_values.txt}; every number on these
+slides is reproduced by that script or by the code in \texttt{code/}.
+\item Verbatim console output is in \texttt{outputs/}; the prompts and
+cards are repeated as copy-ready plain text in the appendix that
+follows.
+\end{itemize}
+\FSID{9.2}
+\end{frame}
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every dataset in this deck is an original synthetic teaching
+construction invented for this audit lab \FSSynthetic{}: the recovery
+counts, the two schools and the tutoring programme describe no real
+patients, schools or students.
+\item The explanations, examples and exercises are the course team's own;
+no adapted textbook example or figure is used in this deck.
+\item Software versions actually run: R 4.3.3 and Python 3.12.3 with
+pandas 2.1.4, scipy 1.11.4 and numpy 1.26.4. No Excel run is claimed.
+\end{itemize}
+\FSID{9.2}
+\end{frame}
+
+\section{Copy-ready prompts}
+\begin{frame}[fragile]{Copy-Ready Prompt: Adjustment (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major auditing synthetic teaching data only. The
+file is recovery_counts_synthetic.csv with 4 rows: age_group is text
+(young/old), treatment is text (new/standard), recovered and n are
+patient counts; there are no missing-value codes, so report any blanks.
+Question: within each age group, and after direct standardisation to
+weights 0.5 young and 0.5 old, how do recovery rates compare, and how
+does that differ from the crude comparison? Write R code (base R) and
+Python code (pandas, scipy) that first prints rows, total patients and
+missing counts, then stratum rates, crude rates and each arm's age mix.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Adjustment (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+There is no randomness, so no seed is needed; say so. Compute stratum
+differences and the standardised difference with Wald (unpooled)
+standard errors, a two-sided p-value and a 95 percent Wald interval,
+plus a Cochran-Mantel-Haenszel test naming any continuity correction.
+Check the smallest cell count. Separate results, interpretation and
+assumptions, name every method and default, and use no causal language
+because randomisation was not stated. I paste the five-clause prompt
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Follow-Up Prompts: Adjustment}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Follow-up 1: Repeat the standardisation with weights 0.25 young and
+0.75 old, and explain why the adjusted difference does or does not
+change.
+Follow-up 2: Your Cochran-Mantel-Haenszel p-value differs between the
+two languages. Explain which default argument causes the difference,
+rerun both with the same setting, and show both p-values.
+Follow-up 3: Check the smallest cell count. If a Wald approximation is
+fragile, rerun that stratum with a Fisher exact test and a pooled score
+test and report all three p-values with their method names.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Adjustment (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a [role] auditing a claim about [synthetic/open] data in [file]
+with [n] rows; [group] and [stratum] are text with levels [levels],
+[events] and [denominator] are counts; missing codes are [codes].
+Question: within each [stratum], and after direct standardisation to
+weights [weights], how do the rates compare with the crude comparison?
+Write R code (base R) and Python code (pandas, scipy) that first prints
+rows, total n and missing counts, then stratum rates, crude rates and
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Adjustment (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+the [stratum] mix of each group. State whether a seed is needed (only
+if randomness is used). Compute differences with named standard errors,
+intervals and tests, naming every default such as continuity
+corrections, and check the smallest cell count. Separate results,
+interpretation and assumptions; no causal language unless the design
+randomised the groups. [Paste the five-clause contract.]
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Multiplicity (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major auditing synthetic teaching data only. The
+file is recovery_counts_synthetic.csv with 4 rows: age_group is text
+(young/old), treatment is text (new/standard), recovered and n are
+patient counts; there are no missing-value codes, so report any blanks.
+Question: three two-proportion tests were run (young stratum, old
+stratum and crude) and only the smallest p-value was quoted; what are
+all three p-values, and what do Bonferroni and Holm adjustment give?
+Write R code (base R) and Python code (pandas, scipy) that first prints
+rows, total patients and missing counts. There is no randomness, so no
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account). Continued on the next slide; paste both parts.}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Multiplicity (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+seed is needed; say so. Compute each difference with a Wald (unpooled)
+standard error, z value and two-sided p-value, adjust the family of
+three (show the Holm step-down explicitly in Python, as a teaching
+choice, so I can check the multipliers against R), and report the
+Bonferroni bound and independence benchmark for
+the smallest p-value. Check the smallest cell count and rerun the young
+stratum with a Fisher exact test and a chi-square test with and without
+the Yates correction, naming each method and default. Separate results,
+interpretation and assumptions, and use no causal language because
+randomisation was not stated. I paste the five-clause prompt contract
+from Topic 1.9 with this prompt.
+\end{lstlisting}
+{\small Continued from the previous slide: paste this after part 1. Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Follow-Up Prompts: Multiplicity}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Follow-up 1: Explain each line of this code, naming every default
+argument, and say which line would change if I wanted a pooled rather
+than an unpooled standard error.
+Follow-up 2: The quoted p-value is 0.0499 but the Fisher exact p-value
+is about 0.148. Explain why the Wald approximation is fragile here,
+using the smallest cell count, and say which value I should quote.
+Follow-up 3: Add the age-standardised comparison as a fourth test.
+Explain how the family definition changes the Holm adjustment, and why
+the family must be defined before looking at the p-values.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Multiplicity}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a [role] auditing [m] tests run on [synthetic/open] data in
+[file] with [n] rows; [variables, types, units and missing codes].
+Question: what are all [m] p-values, not only the smallest, and what do
+Bonferroni and Holm adjustment give for this family? Write R code (base
+R) and Python code (pandas, scipy) that first prints rows, total n and
+missing counts. State whether a seed is needed (only if randomness is
+used). Name the method behind every p-value (Wald unpooled, pooled
+score, Yates-corrected chi-square or Fisher exact), check the smallest
+cell count, and report the Bonferroni bound for the smallest p-value.
+Separate results, interpretation and assumptions; no causal language
+unless the design supports it. [Paste the five-clause contract.]
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{9.2.2}
+\end{frame}

@@ -1,7 +1,7 @@
 # Topic 7.3 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching model only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -72,7 +72,7 @@ approximation accurate enough for the probability requested.
 ## Method-transfer prompt (ferry waiting times)
 
 > I am a non-statistics major analysing a synthetic teaching model of
-> ferry waiting times. The file `transfer_ferry_synthetic.csv` has 1 row
+> ferry waiting times. The file `transfer_ferry_synthetic.csv (scoped: T7_3/transfer_ferry_synthetic.csv)` has 1 row
 > and 6 columns: `scenario_id` (label T), `n` (sample size 40), `mu_min`
 > and `sigma_min` (population mean and SD, minutes, both 6),
 > `threshold_min` (9 minutes) and `replicates` (B = 20,000 simulated

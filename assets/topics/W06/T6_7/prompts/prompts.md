@@ -1,6 +1,6 @@
 # Topic 6.7 prompts (Copilot, CUHK account; synthetic parameters only)
 
-Five-clause prompt contract (Topic 1.9): include it, or point to Topic 1.9,
+Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9): include it, or point to Topic 1.9,
 in every prompt below. Data files: `data/lab_parameters_synthetic.csv`
 (1 row: scenario, n_items=1000, p_event=0.001, threshold=4,
 replications_B=100000, seed=6707; no missing codes) and
@@ -22,7 +22,7 @@ sqrt(phat(1-phat)/B), the mean events per batch and an approximate 95%
 interval. Check and state the assumptions (independence, constant p).
 Give results, interpretation and assumptions separately, with no causal
 language and no invented threshold. State whether you executed the code.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Simulate the rare-event risk and tell me if it is safe."
 Improved: the prompt above (files, variables, units, seed, B, checks,
@@ -48,7 +48,7 @@ Carlo standard error units, and the B needed for 5% and 2% relative
 standard error. There is no randomness in this comparison, so no seed is
 needed. Give results, interpretation and assumptions separately, keep
 approximation error and Monte Carlo error distinct, and use no causal
-language. The five-clause prompt contract (Topic 1.9) applies.
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Is my simulation close enough to theory?"
 Follow-ups: (a) "Explain why sf(k-1) / pbinom(k-1, lower.tail=FALSE)

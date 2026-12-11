@@ -1,7 +1,7 @@
 # Topic 5.10 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Timing: the audit prompt below may be used during the lab; the model code
 and verbatim outputs in this deck are debrief material, shown after
 submission, so they cannot substitute for your own audit.

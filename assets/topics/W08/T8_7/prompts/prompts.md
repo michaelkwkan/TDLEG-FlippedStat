@@ -72,7 +72,7 @@ interpretation and assumptions in separate sections, with no
 causal language, because students chose their format. There
 is no randomness, so no seed is needed. Use only this
 synthetic file or approved open data. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Prompt card
 
@@ -95,5 +95,5 @@ computed results, interpretation and assumptions in separate
 sections, with no causal language unless the design supports
 it. There is no randomness, so no seed is needed (set a seed
 only if simulation is used). Use only synthetic or approved
-open data. The five-clause prompt contract (Topic 1.9)
+open data. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies.

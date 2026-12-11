@@ -1,0 +1,1030 @@
+% Topic 8.6 One-way ANOVA | outcome W8.2 | style v1.4 (Kan 2026-12-10)
+% All scenarios are original synthetic teaching constructions.
+% Every number is reproduced by data/verify_T8_6_v14.py (26 checks) and
+% data/T8_6_v14_expected_values.txt; figures plot data/fig_*.csv via
+% \addplot table (see data/FIGURE_MANIFEST.md). Code in code/*.R,*.py was
+% actually run (R 4.3.3; Python 3.12.3, scipy 1.11.4, statsmodels 0.15.0
+% in a scratch venv); outputs/*.txt are verbatim console output.
+% Illustrative AI output is invented for diagnosis, not a real run.
+\begin{frame}{Topic 8.6: What You Will Be Able to Do}
+\FSLO{W8.2 --- carry out one-way ANOVA tests and check their conditions.}
+\begin{itemize}\fsitems[0.9em]
+\item You will split total variation into a \FSConcept{between-group} part and a \FSConcept{within-group} part, and prove why the split always adds up.
+\item You will run the \FSKey{classic one-way ANOVA $F$ test} and name how it differs from \FSKey{Welch's ANOVA}.
+\item You will check the three \FSConcept{assumptions} --- independence, a common variance, and approximate normality of the residuals.
+\item You will follow up with \FSKey{Tukey HSD} simultaneous intervals, compare them with \FSKey{Bonferroni} adjustment, and verify AI-generated code with C.R.O.S.S.
+\end{itemize}
+\FSID{8.6.1, 8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\section{Between- and Within-Group Variation}
+\begin{frame}{Predict First: Three Revision Formats}
+\FSPredict{A pilot assigns $24$ students to three revision formats, $8$ students per format, and the quiz means come out at \FSNum{$64$}, \FSNum{$70$} and \FSNum{$67$} marks. Before any formula: is the $6$-mark gap between the lowest and highest means evidence that the formats really differ, or ordinary noise? Commit to an answer, and say what extra information would change your mind.}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}[label=fs86-formats]{Three Revision Formats: Are the Means Really Different?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a pilot \FSSynthetic{} assigns $24$ students to three revision formats, and suppose that each format receives $8$ students.
+\item The observed quiz means are \FSNum{$64$ marks} for format A (notes only), \FSNum{$70$ marks} for format B (worked examples), and \FSNum{$67$ marks} for format C (mixed).
+\item The gap between formats A and B is therefore $6$ marks.
+\item A $6$-mark gap sounds large, but its meaning depends on how much students \FSKey{vary within} a format: if individual scores scatter by $\pm10$ marks, a $6$-mark gap between means of $8$ students could easily be noise.
+\item The whole topic is about making that comparison --- \FSConcept{between-group} spread against \FSConcept{within-group} spread --- precise.
+\end{itemize}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}[label=fs86-joint]{One Joint Question Instead of Three Pairwise Tests}
+\begin{itemize}\fsitems[0.7em]
+\item We could run three pairwise $t$-tests, but those three tests would triple the \FSKey{expected number} of false positives to $3\alpha=0.15$ at the $5\%$ level.
+\item If the three tests were independent, their \FSConcept{family-wise false-positive rate} would be $1-0.95^3=0.1426$, that is about \FSNum{$14.3\%$}, not $5\%$.
+\item The pairwise tests are not quite independent, because they share groups and a pooled variance estimate, so $14.3\%$ is an approximation --- but the inflation is real, and Topic 8.8 will quantify it properly.
+\item Even then, three separate tests would still not answer the \FSKey{joint question} that we actually want to ask.
+\item \FSConcept{One-way ANOVA} asks one question first: are all of the population means equal, so that $H_0:\mu_A=\mu_B=\mu_C$ holds, or does at least one population mean differ from the others?
+\end{itemize}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}{Notation and the Three Sums of Squares}
+\begin{definition}
+Suppose that we have $k$ groups. In group $i$, there are $n_i$ observations $x_{ij}$, and the mean of group $i$ is $\bar x_i$. The total sample size is $N=\sum_i n_i$, and the \FSConcept{grand mean} of all observations is $\bar x$. We define the three \FSConcept{sums of squares} by
+\begin{align*}
+SS_{\text{between}}&=\sum_i n_i(\bar x_i-\bar x)^2,\\
+SS_{\text{within}}&=\sum_i\sum_j (x_{ij}-\bar x_i)^2,\\
+SS_{\text{total}}&=\sum_i\sum_j (x_{ij}-\bar x)^2.
+\end{align*}
+\end{definition}
+The name ``one-way'' means that there is \FSKey{one grouping factor} --- here, revision format --- with $k=3$ levels.
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}{Reading the Three Sums of Squares}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{between-group} sum of squares $SS_{\text{between}}$ grows when the group means separate from one another, and each mean is weighted by its group size $n_i$.
+\item The \FSConcept{within-group} sum of squares $SS_{\text{within}}$ measures the noise that remains inside each group after we allow each group to have its own mean.
+\item The \FSConcept{total} sum of squares $SS_{\text{total}}$ measures the variation of every observation around the single grand mean.
+\item In our quiz data \FSSynthetic{}, each group contributes a within-group sum of squares of \FSNum{$76$}, which corresponds to a standard deviation of about $3.29$ marks in every group.
+\item We constructed this balance deliberately, because it keeps the arithmetic transparent while we learn the method --- and we shall see later that the construction leaves a fingerprint in the assumption checks.
+\end{itemize}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}[label=fs86-decomp]{The Decomposition: Total $=$ Between $+$ Within}
+\begin{proposition}
+For any data, and with no distributional assumptions at all, the identity $SS_{\text{total}}=SS_{\text{between}}+SS_{\text{within}}$ holds.
+\end{proposition}
+\begin{proofup}
+We write each deviation from the grand mean as $x_{ij}-\bar x=(x_{ij}-\bar x_i)+(\bar x_i-\bar x)$. We then square both sides of this equation and sum over $j$ within group $i$, which gives
+\[
+\sum_j(x_{ij}-\bar x)^2
+=\sum_j(x_{ij}-\bar x_i)^2+n_i(\bar x_i-\bar x)^2
++2(\bar x_i-\bar x)\underbrace{\sum_j(x_{ij}-\bar x_i)}_{=\,0}.
+\]
+We shall examine the three terms on the right-hand side on the next slide.
+\end{proofup}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}{Why the Cross Term Vanishes}
+\begin{itemize}\fsitems[0.9em]
+\item The first term on the right-hand side is the \FSConcept{within-group} sum of squares for group $i$, because it adds up the squared deviations of the observations from their own group mean.
+\item The second term is the contribution of group $i$ to the \FSConcept{between-group} sum of squares, because it is the group size multiplied by the squared deviation of the group mean from the grand mean.
+\item The third term is the \FSKey{cross term}, and it vanishes within every group, because the deviations from a group mean always sum to zero.
+\item Summing the identity over all groups $i$ therefore gives $SS_{\text{total}}=SS_{\text{between}}+SS_{\text{within}}$, which is the decomposition that we wanted to prove.
+\end{itemize}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}{The Decomposition Is Algebra, Not Inference}
+\begin{itemize}\fsitems[0.9em]
+\item The decomposition is a piece of \FSKey{algebra}, and it is not yet a piece of statistical inference.
+\item The identity holds for every dataset that we could ever collect, and it holds whether or not the population means are equal.
+\item This universality makes the identity a good \FSGood{audit check} on software output, because the three reported sums of squares must always add up in exactly this way.
+\item The inferential question is a different question: it asks whether the between-group part is larger than we would expect from within-group noise alone.
+\item Keeping \FSConcept{description} (the decomposition) separate from \FSConcept{inference} (the $F$ test) prevents a common over-claim: a large $SS_{\text{between}}$ by itself proves nothing.
+\end{itemize}
+\FSID{8.6.1}
+\end{frame}
+
+\begin{frame}{Means Spread by 6 Marks; Students Spread by More}
+Scores \FSSynthetic{} ($8$ per format); thick ticks are the group means $64$, $70$, $67$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xmin=0.55,xmax=3.45,ymin=56,ymax=77,
+ xtick={1,2,3},xticklabels={A: notes only,B: worked examples,C: mixed},
+ ylabel={Quiz score (marks)},title={Between-group gap 6 marks vs within-group range about 10}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table[x=x,y=score,col sep=comma]{data/fig_scores_A.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSGreen] table[x=x,y=score,col sep=comma]{data/fig_scores_B.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSPurple] table[x=x,y=score,col sep=comma]{data/fig_scores_C.csv};
+\addplot[FSNavy,line width=2.2pt] coordinates {(0.78,64)(1.22,64)};
+\addplot[FSNavy,line width=2.2pt] coordinates {(1.78,70)(2.22,70)};
+\addplot[FSNavy,line width=2.2pt] coordinates {(2.78,67)(3.22,67)};
+\addplot[dashed,FSGrey] coordinates {(0.55,67)(3.45,67)};
+\node[font=\small,anchor=center,fill=white,inner sep=1pt] at (axis cs:1.50,75.5) {dashed line: grand mean 67};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The question is whether mean separation is large \FSKey{relative to} within-group scatter: a \FSConcept{ratio}, not a raw gap.
+\FSID{8.6.1}
+\end{frame}
+
+\section{The F Test}
+\begin{frame}{Predict First: A Ratio Near 1, or Far From 1?}
+\FSPredict{The $F$ statistic will be a ratio of between-group variation to within-group variation. Predict: if all three population means were truly equal, would you expect this ratio to be near \FSNum{$0$}, near \FSNum{$1$}, or large? And which tail of its distribution should count as evidence against equal means?}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{Mean Squares and the $F$ Statistic}
+\begin{definition}
+We obtain a \FSConcept{mean square} by dividing each sum of squares by its degrees of freedom. The two mean squares and the \FSConcept{$F$ statistic} are
+\[
+MS_{\text{between}}=\frac{SS_{\text{between}}}{k-1},\qquad
+MS_{\text{within}}=\frac{SS_{\text{within}}}{N-k},\qquad
+F=\frac{MS_{\text{between}}}{MS_{\text{within}}}.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The numerator of $F$ measures how much the group means vary, after we have adjusted for the number of groups.
+\item The denominator of $F$ measures how much individual observations vary inside their own groups, and it therefore supplies our estimate of the \FSKey{background noise}.
+\item This pooled-variance version is the \FSKey{classic one-way ANOVA $F$ test}; \FSKey{Welch's ANOVA}, which does not pool, is named and compared later in this section.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{What the Two Mean Squares Estimate}
+\begin{proposition}
+Suppose that every group has the same population variance $\sigma^2$. Then $\E[MS_{\text{within}}]=\sigma^2$ always, and $\E[MS_{\text{between}}]=\sigma^2$ under $H_0$. When the population means differ, $\E[MS_{\text{between}}]$ is larger than $\sigma^2$, and the excess is the weighted spread of the $\mu_i$ divided by $k-1$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The between-group mean square has $k-1$ \FSConcept{degrees of freedom}, because the $k$ group means vary around the single grand mean.
+\item The within-group mean square has $N-k$ degrees of freedom, because each of the $k$ groups spends one degree of freedom on its own mean.
+\item Under $H_0$ with normal errors, $F$ follows the $F(k-1,N-k)$ distribution exactly; that distribution is what turns the ratio into a $p$-value.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{Under $H_0$, Only Large Values of $F$ Count}
+\begin{itemize}\fsitems[0.9em]
+\item Under the null hypothesis, the numerator and the denominator of $F$ both estimate the same quantity $\sigma^2$.
+\item The statistic $F$ therefore centres near \FSNum{$1$} when $H_0$ is true.
+\item More precisely, the $F(2,21)$ distribution that we shall meet in our example has mean approximately $1.11$ and median approximately $0.72$, because the distribution is right-skewed.
+\item Values of $F$ below $1$ give us no evidence against $H_0$ at all, because they say that the group means vary even less than the noise inside the groups would lead us to expect.
+\item Only \FSKey{large} values of $F$ count as evidence that the population means differ, so the test uses the \FSConcept{right tail} of the distribution.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}[label=fs86-table]{Worked Example: The ANOVA Table}
+The table below summarises the classic pooled-variance analysis of the quiz data \FSSynthetic{}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Source & SS & df & MS & $F$\\\midrule
+Between formats & 144 & 2 & 72.00 & 6.63\\
+Within formats & 228 & 21 & 10.86 & \\
+Total & 372 & 23 & & \\\bottomrule
+\end{tabular}
+\end{center}
+\begin{solution*}
+The between-group sum of squares is $SS_{\text{between}}=8[(64-67)^2+(70-67)^2+(67-67)^2]=8(9+9+0)=144$. The within-group sum of squares is $SS_{\text{within}}=76+76+76=228$. The $F$ statistic is therefore $F=\dfrac{144/2}{228/21}=\dfrac{72}{10.86}\approx6.63$, and it has $(2,21)$ degrees of freedom.
+\end{solution*}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{Auditing the ANOVA Table}
+\begin{itemize}\fsitems[0.9em]
+\item We first check the decomposition from the slide ``The Decomposition: Total $=$ Between $+$ Within'', and we find that $144+228=372=SS_{\text{total}}$, exactly as the identity requires.
+\item We next check the degrees of freedom, and we find that they also add up, because $2+21=23=N-1$.
+\item We finally check that each mean square really is its sum of squares divided by its own degrees of freedom.
+\item If any of these checks fails, then we should \FSWarn{stop and recount} before we interpret anything.
+\item This \FSGood{audit habit} costs us a few seconds, and it catches a surprising share of copying and software errors.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{$F=6.63$, $p\approx0.0059$: Far in the Right Tail}
+Null distribution $F(2,21)$; shading is the tail beyond the $5\%$ point $3.47$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xmin=0,xmax=10,ymin=0,ymax=1.08,
+ xlabel={$F$ statistic},ylabel={Density},
+ title={Observed $F=6.63$, $p\approx0.0059$: reject equal means at 5\%}]
+\addplot[fill=FSError!30,draw=none] table[x=x,y=density,col sep=comma]{data/fig_f_tail.csv} \closedcycle;
+\addplot[FSBlue] table[x=x,y=density,col sep=comma]{data/fig_f_density.csv};
+\addplot[dashed,FSError,line width=1.2pt] coordinates {(3.47,0)(3.47,0.32)};
+\addplot[dashed,FSGreen,line width=1.2pt] coordinates {(6.63,0)(6.63,0.32)};
+\node[font=\small,anchor=south] at (axis cs:3.47,0.33) {5\% point 3.47};
+\node[font=\small,anchor=south] at (axis cs:6.63,0.33) {observed 6.63};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Under equal means, $F$ this large occurs in only about \FSNum{$0.59\%$} of repetitions.
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{What Rejection Does Say}
+\begin{itemize}\fsitems[0.5em]
+\item The classic $F$ test supports one conclusion: the three population means are \FSKey{not all equal}, so somewhere among formats A, B, and C there is a real difference, provided that the design and the assumptions hold.
+\item We can also describe the size of the effect in the sample by using $\eta^2=SS_{\text{between}}/SS_{\text{total}}=144/372\approx0.39$.
+\item This value of $\eta^2$ says that about \FSNum{$39\%$} of the variation in our sample sits between the formats rather than within them.
+\item We must treat $\eta^2$ as a \FSConcept{sample description}, because it is biased upward as an estimate of the corresponding population quantity, especially when $n$ is small; the less biased $\omega^2\approx0.32$ is the better population estimate here.
+\item Indeed, $\eta^2$ is positive whenever the sample means differ at all, and the sample means differ to some extent even when $H_0$ is true.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{What Rejection Does Not Say}
+\begin{itemize}\fsitems[0.9em]
+\item Rejection does not tell us \FSWarn{which pairs} of formats differ, and we shall need the follow-up method of subtopic 8.6.4 to answer that question.
+\item Rejection also does not show that format B is the best format for every student.
+\item Nor does rejection show that the format \FSWarn{caused} the gap, unless the assignment of students to formats was random and we have checked that the students complied with their assigned format.
+\item We must not say that $p=0.0059$ means that there is a $99.4\%$ chance that the formats differ, because the $p$-value is computed by conditioning on $H_0$, as Topic 8.2 explained.
+\item A non-significant $F$ statistic would not prove equality either, because with only $n=8$ students per group our \FSConcept{power} to detect small gaps is low.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{Classic ANOVA or Welch's ANOVA? Name the Method}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{classic one-way ANOVA $F$ test} pools all groups into one variance estimate $MS_{\text{within}}$, so it assumes a common population variance $\sigma^2$.
+\item \FSKey{Welch's ANOVA} weights each group by its own variance and uses an approximate denominator degrees of freedom, so it does not assume equal variances.
+\item On the quiz data the two methods agree in conclusion but not in number: classic $F(2,21)=6.63$, $p\approx0.0059$; Welch $F(2,14)=6.33$, $p\approx0.011$.
+\item The discrepancy is not an error: Welch spends degrees of freedom (denominator df $14$ instead of $21$) to buy robustness against unequal variances, even when the sample variances happen to be identical.
+\item A report must therefore \FSGood{name the method} --- ``ANOVA was significant'' without saying classic or Welch is incomplete, because the two $p$-values can straddle a threshold in other datasets.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}{Transfer: Fertiliser Doses and Seedling Height}
+\begin{example}
+Suppose that a trial \FSSynthetic{} compares $4$ fertiliser doses, and suppose that each dose is given to $n=10$ seedlings. The mean heights in the four groups are $12$, $15$, $14$, and $18$ cm. The within-group standard deviations are $2$, $2.5$, $2$, and $3$ cm. Test whether the four population mean heights are equal.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that this example gives us only the group \FSKey{summaries}, and it does not give us the individual seedling heights.
+\item The summaries are nevertheless enough for the classic test, because the two sums of squares can both be rebuilt from group means, group standard deviations, and group sizes.
+\item The summaries are \FSWarn{not} enough to check normality or independence; those checks need the raw data and the design record.
+\end{itemize}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{Solution: Rebuilding the Sums of Squares from Summaries}
+\begin{solution*}
+The grand mean height is $14.75$ cm. From the summaries alone, we obtain
+\begin{align*}
+SS_{\text{between}}&=10\sum_i(\bar x_i-14.75)^2=187.5,\\
+SS_{\text{within}}&=9(2^2+2.5^2+2^2+3^2)=209.25,\\
+F&=\frac{187.5/3}{209.25/36}=\frac{62.5}{5.81}\approx10.75
+\quad\text{on }(3,36)\text{ df},\qquad p\approx3.4\times10^{-5}.
+\end{align*}
+We therefore reject the hypothesis of equal mean heights under the classic pooled-variance $F$ test, and the sample effect size here is $\eta^2\approx0.47$.
+\end{solution*}
+\FSID{8.6.2}
+\end{frame}
+
+\begin{frame}{What the Fertiliser Test Still Cannot Tell Us}
+\begin{itemize}\fsitems[0.9em]
+\item The $F$ test has established that the four mean heights are not all equal, and it has done so from the group summaries alone.
+\item The $F$ test still cannot tell us \FSWarn{which doses} differ from one another, because that is a pairwise question of the kind that subtopic 8.6.4 will answer.
+\item The $F$ test also cannot tell us whether the dose caused the differences, because causation depends on design questions.
+\item In particular, we would need to know whether the pots were randomised to doses, and we would need to know whether the seedlings shared trays.
+\item Shared trays would break \FSConcept{independence}, which is the first assumption of the next section.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\section{Assumptions}
+\begin{frame}{Predict First: Which Assumption Can No Plot Detect?}
+\FSPredict{The classic $F$ test assumes independence, a common variance, and approximate normality within groups. Predict: which of these three can \FSWarn{never} be checked from the numbers alone, no matter how carefully you plot them? And which is the least fragile when sample sizes are moderate?}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Assumption 1: Independence, the Most Fragile}
+\begin{itemize}\fsitems[0.9em]
+\item The first assumption is \FSConcept{independence}: the observations must be independent both within each group and between the groups.
+\item This is the most fragile of the three assumptions, because it can fail silently while the numbers themselves look perfectly ordinary.
+\item Shared trays, shared classes, and repeated measures on the same student all break independence.
+\item No plot of the numbers alone can detect this failure, because only the record of how the data were collected can reveal it.
+\item We should therefore ask about the \FSKey{design} before we ask about the $p$-value.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Assumption 2: A Common Variance}
+\begin{itemize}\fsitems[0.9em]
+\item The second assumption is that every group has the same population variance $\sigma^2$.
+\item We need this \FSConcept{common variance} assumption because $MS_{\text{within}}$ pools the groups together into a single estimate of the noise.
+\item A mild imbalance between the group variances is usually tolerable when the group sizes are equal.
+\item Large variance ratios are not tolerable, and they are especially dangerous when the group sizes are also unequal.
+\item We shall see on the slide ``When the Variances Are Unequal'' exactly how badly the pooled estimate can mislead us when this assumption fails.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Assumption 3: Approximate Normality Within Groups}
+\begin{itemize}\fsitems[0.9em]
+\item The third assumption is that the observations are approximately normally distributed within each group.
+\item Equivalently, we ask that the \FSConcept{residuals} from the group means should be roughly normal.
+\item This is the least fragile of the three assumptions, because its main job is to make the tail areas of the $F$ distribution accurate.
+\item With a moderate sample size, the central limit theorem protects the group means even when the individual observations are not normal.
+\item The dangerous combination is \FSWarn{strong skewness together with a tiny sample size}.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Check Residuals, Not Raw Scores}
+Residuals (score minus own group mean) for the $24$ students \FSSynthetic{}.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xmin=0.55,xmax=3.45,ymin=-7.5,ymax=5.5,
+ xtick={1,2,3},xticklabels={A (mean 64),B (mean 70),C (mean 67)},
+ ylabel={Residual (marks)},title={Similar vertical spread in all groups: pooling looks fair}]
+\addplot[dashed,FSGrey] coordinates {(0.55,0)(3.45,0)};
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table[x=x,y=resid,col sep=comma]{data/fig_resid_A.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSGreen] table[x=x,y=resid,col sep=comma]{data/fig_resid_B.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSPurple] table[x=x,y=resid,col sep=comma]{data/fig_resid_C.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Residuals range $-6$ to $4$ with comparable spread per group; a \FSWarn{funnel} or wild point would warn against pooling.
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Assumption Checks on the Quiz Data: An Honest Flag}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{Brown--Forsythe Levene test} (median-centred) for equal variances gives $F=0$ with $p=1$, and the \FSKey{Bartlett test} gives $K^2=0$ with $p=1$.
+\item Those perfect scores are an artefact of our construction: every group has exactly the same residual pattern $\{-6,-3,-1,0,1,2,3,4\}$, so the variances are identical by design, not by luck.
+\item The \FSKey{Shapiro--Wilk test} on the $24$ residuals gives $W=0.913$ with $p\approx0.042$, which formally flags non-normality at the $5\%$ level.
+\item The flag is also partly an artefact: the residuals take only $8$ distinct values, each repeated three times, and Shapiro--Wilk is sensitive to that discreteness.
+\item The honest response is neither to panic nor to hide the flag: report it, note the construction, and check robustness --- Welch's ANOVA still rejects ($p\approx0.011$), so the conclusion does not hinge on pooling.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Residual QQ Plot: Where the Non-Normality Sits}
+QQ plot of the $24$ residuals \FSSynthetic{}; steps are the repeated constructed values.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xlabel={Theoretical normal quantile},
+ ylabel={Residual (marks)},title={Residual QQ plot: steps from repeated values, one low point at $-6$}]
+\addplot[FSGrey,dashed] table[x=theoretical,y=resid,col sep=comma]{data/fig_resid_qq_line.csv};
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue] table[x=theoretical,y=resid,col sep=comma]{data/fig_resid_qq.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+No strong curve: the Shapiro--Wilk flag ($p\approx0.042$) reflects \FSKey{discreteness and repetition} more than skewness.
+\FSID{8.6.3}
+\end{frame}
+
+
+\begin{frame}{Reading a Diagnostic: A Realistic Unequal-Spread Example}
+\begin{itemize}\fsitems[0.55em]
+\item The quiz example above is deliberately perfect: identical residual patterns make every variance diagnostic trivially perfect, and we flagged that construction artefact rather than hiding it.
+\item A diagnostic you must actually \FSKey{read} needs data that can disagree with the assumption, so consider a second synthetic study \FSSynthetic{} of three study-support formats, with $14$ students in each format and a quiz score in marks.
+\item The shipped file is \texttt{data/diagnostic\_formats\_synthetic.csv}; every number on the following diagnostic slides is recomputed from that file by \texttt{data/verify\_T8\_6\_diagnostic.py}.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: The Group Summaries}
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Format & $n$ & Mean & SD & Median & IQR & Range\\\midrule
+Worksheet & 14 & 65.86 & 2.66 & 66.0 & 3.75 & 61--70\\
+Discussion & 14 & 66.86 & 4.31 & 67.5 & 6.00 & 59--73\\
+Studio & 14 & 70.93 & 7.47 & 70.0 & 10.50 & 58--81\\\bottomrule
+\end{tabular}
+\end{center}
+Before any test: the Studio mean is highest, but its SD is nearly three times the Worksheet SD, so the largest sample variance is about $7.9$ times the smallest.
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: The Residual Plot Comes First}
+Residuals (score minus own group mean) for the $42$ students \FSSynthetic{}.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xmin=0.55,xmax=3.45,ymin=-14.5,ymax=11.5,
+ xtick={1,2,3},xticklabels={Worksheet (mean 65.86),Discussion (mean 66.86),Studio (mean 70.93)},
+ ylabel={Residual (marks)},title={A funnel: vertical spread grows from Worksheet to Studio}]
+\addplot[dashed,FSGrey] coordinates {(0.55,0)(3.45,0)};
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table[x=x,y=resid,col sep=comma]{data/fig_diag_resid_Worksheet.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSGreen] table[x=x,y=resid,col sep=comma]{data/fig_diag_resid_Discussion.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSPurple] table[x=x,y=resid,col sep=comma]{data/fig_diag_resid_Studio.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Read the plot before the $p$-values: this is the \FSWarn{funnel} pattern the earlier slide warned about, so a single pooled $MS_{\text{within}}$ would overstate the Worksheet noise and understate the Studio noise.
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: What Each Check Is Telling Us}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{Brown--Forsythe Levene test} (median-centred) gives $F(2,39)=6.04$ with $p\approx0.0052$: spreads this unequal would be unusual if the three population variances were equal, so the plot, the SDs and the test all point the same way.
+\item The \FSKey{Bartlett test} agrees here, with $K^2=12.63$ on $2$ degrees of freedom and $p\approx0.0018$, but Bartlett is itself sensitive to non-normality, which is why the median-centred Levene version is the safer default reading.
+\item The \FSKey{Shapiro--Wilk test} on the $42$ residuals gives $W=0.975$ with $p\approx0.481$: there is no normality flag, so in this dataset \FSKey{spread is the problem, not shape} --- the two diagnostics answer different questions, and one clean result does not excuse the other.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: How Not to Use the $p$-Value}
+\begin{itemize}\fsitems[0.5em]
+\item Read a non-significant diagnostic just as carefully: it would mean ``no evidence against the assumption in a sample of this size'', never ``the assumption is proven'', because a small sample can fail to detect a real imbalance.
+\item Do not use Levene's $p$-value as a mechanical switch --- ``test the variances, then choose the test'' makes the final $p$-value conditional on that first test; the SD ratio, the funnel plot and the design are the evidence, and Welch's ANOVA can simply be pre-specified as the primary analysis.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: The Consequence for the Conclusion}
+\begin{itemize}\fsitems[0.5em]
+\item The classic pooled ANOVA gives $F(2,39)=3.72$ with $p\approx0.033$, which rejects equal means at the $5\%$ level --- but that $p$-value rests on the common-variance assumption the diagnostics have just undermined.
+\item \FSKey{Welch's ANOVA}, which does not pool, gives $F(2,22.94)=2.84$ with $p\approx0.079$: it spends denominator degrees of freedom (about $22.9$ instead of $39$) to buy robustness, and on this evidence it does not reject at $5\%$.
+\item The honest report names the method and the diagnostic together: ``Welch's ANOVA (primary, because the group SDs were $2.66$, $4.31$ and $7.47$ marks and the Brown--Forsythe Levene test gave $p\approx0.0052$) gave $F(2,22.94)=2.84$, $p\approx0.079$; the classic pooled test, shown only as a sensitivity check, gave $p\approx0.033$.''
+\end{itemize}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Reading a Diagnostic: Pairwise Claims and the Lesson}
+\begin{itemize}\fsitems[0.5em]
+\item Pairwise claims must match the same logic: Bonferroni-adjusted Welch $t$-tests give adjusted $p\approx0.087$ for Studio minus Worksheet (difference $5.07$ marks), $p\approx0.276$ for Studio minus Discussion ($4.07$ marks) and $p=1.000$ for Discussion minus Worksheet ($1.00$ mark), so no pair is established at the familywise $5\%$ level.
+\item The lesson is not ``Welch says no, classic says yes, pick your favourite''; it is that a diagnostic changes which analysis you are entitled to believe, and the wider Studio spread is itself a finding worth reporting, not noise to be pooled away.
+\end{itemize}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{When the Variances Are Unequal}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose, instead, that the three group standard deviations were $3$, $6$, and $12$ marks.
+\item The ratio of the largest variance to the smallest variance would then be $12^2/3^2=\FSNum{16}$, which is a very large imbalance.
+\item The pooled $MS_{\text{within}}$ would misstate the noise of every group, because it would average together quantities that are genuinely different.
+\item The nominal $p$-value from the classic test would therefore be unreliable, in either direction.
+\item The problem is at its worst when the group with the highest variance is also the \FSWarn{smallest group}, because pooling then understates that group's noise the most.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{When the Observations Are Dependent}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that each revision format was taught in one shared session, so that all $8$ students in a format heard the same session together.
+\item In that case, we effectively have only $3$ sessions, and we do not have $24$ independent students.
+\item The $F$ statistic would look far more decisive than the design actually warrants, because it would credit us with information that we do not really have.
+\item This failure is a failure of \FSKey{design}, and no calculation performed after the fact can manufacture the missing independence.
+\item The remedy is at the design stage: replicate sessions within each format, or analyse at the session level.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{Remedies When the Assumptions Fail}
+\begin{itemize}\fsitems[0.35em]
+\item For unequal variances, the standard remedy is \FSKey{Welch's ANOVA} for the joint test, followed by pairwise Welch $t$-tests with Bonferroni adjustment, or the Games--Howell procedure, instead of pooled Tukey intervals.
+\item For strong skewness, a \FSConcept{transformation} of the response (Topic 4.3) can stabilise both shape and variance, but the conclusion then concerns means on the transformed scale.
+\item A permutation test is \FSWarn{not} a generic fix, because it requires the group labels to be exchangeable under the null hypothesis.
+\item A permutation test therefore does not rescue a clustered design, and under unequal variances it tests the equality of the whole distributions rather than the equality of the means alone.
+\item Rank-based tests such as Kruskal--Wallis likewise test distributions, not means, so the \FSConcept{estimand} changes when we switch to them.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\begin{frame}{One Forbidden ``Remedy''}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{estimand} and the design must come first, as Topic 8.7 will emphasise.
+\item We must never ``fix'' the assumptions by \FSWarn{deleting inconvenient points} after we have seen the $p$-value.
+\item Deleting points for that reason is a forking path of the kind that Topic 8.8 warns against, because the reported $p$-value no longer means what it claims to mean.
+\item If a point is a genuine recording error, the correction must be justified from the data record, documented, and reported with a sensitivity analysis.
+\end{itemize}
+\FSID{8.6.3}
+\end{frame}
+
+\section{Tukey Follow-Up}
+\begin{frame}{Predict First: Three Pairs, One Error Rate?}
+\FSPredict{The joint test rejected equal means, and the observed gaps are B$-$A $=6$, C$-$A $=3$ and C$-$B $=-3$ marks. Predict: if you tested each pair at the $5\%$ level with no adjustment, would your chance of at least one false claim stay at $5\%$, rise to about \FSNum{$14\%$}, or fall? Which pairs do you expect to survive a proper adjustment?}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Which Pairs Differ? Pay for the Comparisons}
+\begin{itemize}\fsitems[0.9em]
+\item Rejecting the joint null hypothesis invites three pairwise questions, because the observed gaps are B$-$A $=6$ marks, C$-$A $=3$ marks, and C$-$B $=-3$ marks.
+\item If we tested each pair at the $5\%$ level without any adjustment, then we would inflate the chance of making at least one false claim.
+\item The inflation arises because we are giving ourselves three chances to find a ``significant'' gap, and we would report whichever chance happened to succeed.
+\item We therefore have to \FSKey{pay} for the comparisons that we make, and the next frames introduce the standard ways of paying.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{The Price of Three Unadjusted Tests}
+Error rates for three pairwise tests; middle bar: $1-0.95^3\approx14.3\%$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,ybar,bar width=18pt,bar shift=0pt,
+ xmin=0.4,xmax=3.6,ymin=0,ymax=17,xtick={1,2,3},
+ xticklabels={One test at 5\%,Three unadjusted tests, Bonferroni per-test},
+ ylabel={False-positive rate (\%)},nodes near coords,
+ nodes near coords style={font=\small},
+ title={Familywise rate about 14.3\% unadjusted; Bonferroni uses 1.67\% per test}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=x,y=pct,col sep=comma]{data/fig_fwer.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSKey{Bonferroni} tests each pair at $1.67\%$; \FSKey{Tukey HSD} models the largest gap directly.
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Tukey's HSD: Simultaneous Intervals for All Pairs}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Tukey's HSD}, where HSD stands for ``honestly significant difference'', builds simultaneous confidence intervals for \FSKey{all} of the pairwise differences at once.
+\item The intervals are calibrated so that the whole family of intervals covers the true differences with $95\%$ confidence --- this is \FSConcept{familywise} control, not per-interval control.
+\item The calibration uses the \FSConcept{studentised range} $q=(\max\bar x_i-\min\bar x_i)/\sqrt{MS_{\text{within}}/n}$, whose distribution under $H_0$ describes the biggest gap between group means.
+\item In other words, the method prices exactly the temptation to pick out the biggest observed gap and to test only that gap.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{What Tukey's Method Assumes, and When It Applies}
+\begin{itemize}\fsitems[0.9em]
+\item Tukey's method uses the pooled $MS_{\text{within}}$ together with its $N-k$ degrees of freedom, so it inherits all of the ANOVA assumptions, including the \FSConcept{common variance}.
+\item The method is designed for the all-pairs question, and it is not the right tool for one contrast that we planned in advance.
+\item When the group sizes are unequal, we use the \FSKey{Tukey--Kramer} variant, which gives each pair its own standard error.
+\item The Tukey--Kramer variant is approximate rather than exact, and it is generally conservative --- but it still pools the variance, so it does not fix unequal variances.
+\item Our quiz data have equal group sizes, so the exact equal-$n$ version of the method applies here.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Tukey Intervals for the Three Formats}
+\begin{definition}
+When every group has the same size $n$, each pairwise interval has the form $\;(\bar x_i-\bar x_j)\pm q_{0.05,\,k,\,N-k}\sqrt{MS_{\text{within}}/n}$. Here $q$ is the critical value of the studentised range, and we obtain it from a table or from software.
+\end{definition}
+\begin{solution*}
+In our example, the critical value is $q_{0.05,3,21}\approx3.56$, and this value was computed by software, so it is approximate. The common half-width of the three intervals is therefore
+\[
+\text{HSD}=3.56\sqrt{10.86/8}\approx4.15\text{ marks}.
+\]
+\end{solution*}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Reading the Three Tukey Intervals}
+\begin{itemize}\fsitems[0.9em]
+\item The interval for B$-$A is $6\pm4.15=(1.85,\,10.15)$ marks, and this interval \FSGood{excludes zero}.
+\item The interval for C$-$A is $3\pm4.15=(-1.15,\,7.15)$ marks, and this interval includes zero.
+\item The interval for C$-$B is $-3\pm4.15=(-7.15,\,1.15)$ marks, and this interval also includes zero.
+\item Only the B-versus-A difference is therefore established at the family-wise $95\%$ level.
+\item ``Includes zero'' does not prove the pair is equal; it says the data are compatible with differences from $-1.15$ to $7.15$ marks for C$-$A, which is a wide range at $n=8$ per group.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Only B$-$A Clears Zero}
+Simultaneous $95\%$ Tukey intervals; dashed line is no difference.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xmin=-8.5,xmax=11.5,ymin=0.4,ymax=3.6,
+ ytick={1,2,3},yticklabels={C$-$B,C$-$A,B$-$A},
+ xlabel={Difference in mean quiz score (marks)},
+ title={B$-$A $=6$ (1.85 to 10.15); the other gaps are unresolved}]
+\addplot[dashed,FSError,line width=1.2pt] coordinates {(0,0.4)(0,3.6)};
+\addplot[only marks,mark=*,mark size=3pt,FSNavy,
+ error bars/.cd,x dir=both,x explicit] table[x=diff,y=y,x error=half,col sep=comma]{data/fig_tukey_intervals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+``C sits in the middle'' is \FSWarn{not established}: C is compatible with both A and B.
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Tukey Versus Bonferroni Versus Unadjusted: Why They Differ}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Unadjusted} pooled $t$ intervals (df $21$) have half-width about $3.43$ marks; per-pair pooled $t$ intervals using only two groups (df $14$) have half-width about $3.53$ marks.
+\item \FSKey{Tukey HSD} intervals have half-width $4.15$ marks, and \FSKey{Bonferroni} pooled intervals have half-width about $4.29$ marks.
+\item The adjusted intervals are wider precisely because they buy \FSConcept{familywise} control: Tukey buys it exactly for all-pairs comparisons, while Bonferroni buys it for any family, at a slightly higher price here.
+\item Adjusted $p$-values tell the same story: for B$-$A, unadjusted pooled $p\approx0.0015$, Tukey $p_{\text{adj}}\approx0.0042$, Bonferroni $p_{\text{adj}}\approx0.0046$; for C$-$A, $0.083$, $0.187$ and $0.249$ respectively.
+\item None of these discrepancies is a software error; each number answers a different question about \FSKey{which error rate} is being controlled, so the method must always be named.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Analysis With AI}
+\FSPredict{You will ask Copilot for R and Python code for the ANOVA, the assumption checks and the Tukey follow-up. Predict: where will the two languages differ by default --- in the numbers, in the \FSKey{sign convention} of pairwise differences, or in which Welch variant is available? What must the prompt specify to make the outputs comparable?}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Weak:} ``Do ANOVA on my data and tell me which groups are significantly different.'' This names no file, no variables, no missing-value rule, no method (classic or Welch), no assumption checks and no multiplicity adjustment, so the tool must guess --- and its guess cannot be checked.
+\item \FSGood{Improved:} the two prompts in this section, which name the file, $n$, variables, types, units, missing codes, the exact methods, the packages, the assumption checks and the familywise error control.
+\item Both improved prompts are pasted after the \FSConcept{five-clause prompt contract} from Topic 1.4 (revisited in Topic 1.9), quoted verbatim on the next slide.
+\item Use Copilot with your CUHK account, with \FSKey{synthetic or approved open data only} \FSSynthetic{}; never upload personal or confidential data.
+\end{itemize}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{The Five-Clause Prompt Contract, Quoted}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small Copy-ready plain text: paste this contract, word for word, before each improved prompt. It is collected again in the appendix at the end of this deck.}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: ANOVA and Assumption Checks (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/anova_prompt.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide). Paste after the five-clause contract in Copilot (CUHK account).}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: ANOVA and Assumption Checks (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=18]{prompts/anova_prompt.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of this prompt).}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: ANOVA and Assumptions}
+AI-generated code, checked by running (\texttt{code/anova.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/anova.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints rows and missing cells \FSKey{before} any test, and fixes the factor level order A, B, C explicitly.
+\item \texttt{aov} is the \FSKey{classic pooled} test; \texttt{oneway.test} with \texttt{var.equal = FALSE} is \FSKey{Welch's ANOVA}.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: ANOVA and Assumptions (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=16]{code/anova.R}
+\begin{itemize}\fsitems[0.6em]
+\item Base R has no Levene test, so the code builds the \FSKey{Brown--Forsythe} version by hand: an ANOVA on $|x-\text{group median}|$.
+\item \texttt{shapiro.test} is applied to the \FSConcept{residuals}, not to the raw scores.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: ANOVA and Assumptions}
+AI-generated code, checked by running (\texttt{code/anova.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/anova.py}
+\begin{itemize}\fsitems[0.4em]
+\item scipy's \texttt{f\_oneway} is the \FSKey{classic pooled} test; scipy 1.11.4 has no unequal-variance option there, so Welch comes from statsmodels \texttt{anova\_oneway(use\_var="unequal")}.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: ANOVA and Assumptions (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=20]{code/anova.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{anova\_lm(typ=1)} is Type I (sequential) SS; with one factor Types I/II/III coincide, but multi-factor Type I depends on term order. scipy \texttt{levene} defaults to median-centred (Brown--Forsythe); stated explicitly anyway.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): ANOVA and Assumptions}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=14]{outputs/anova-R.txt}
+{\small Verbatim console output of \texttt{code/anova.R}; R 4.3.3 was actually used and is printed in the output.}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): ANOVA and Assumptions (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=15,lastline=27]{outputs/anova-R.txt}
+{\small Classic $F=6.632$, $p=0.00586$; Welch $F=6.3301$ on $(2,14)$, $p=0.01101$; Shapiro--Wilk $p=0.04162$ flags the residuals.}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): ANOVA and Assumptions (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=28,lastline=40]{outputs/anova-R.txt}
+{\small Bartlett $K^2=0$, $p=1$ and Brown--Forsythe $F=0$, $p=1$: identical variances by construction, as discussed in the assumptions section.}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): ANOVA and Assumptions}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/anova-python.txt}
+{\small Verbatim console output of \texttt{code/anova.py}; Python 3.12.3, scipy 1.11.4, statsmodels 0.15.0 were actually used.}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): ANOVA (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/anova-python.txt}
+{\small Welch, Shapiro--Wilk, Levene (median) and Bartlett values match the R output to the digits shown.}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}{Reading the ANOVA Output: R Versus Python}
+\begin{itemize}\fsitems[0.35em]
+\item The languages \FSGood{agree} on every number: classic $F(2,21)=6.6316$, $p=0.00586$; Welch $F(2,14)=6.3301$, $p=0.01101$; Shapiro--Wilk $W=0.9133$, $p=0.04162$.
+\item They differ in \FSKey{where the Welch variant lives}: base R has it in \texttt{oneway.test(var.equal = FALSE)}, while scipy 1.11.4's \texttt{f\_oneway} is pooled-only and statsmodels supplies Welch.
+\item They differ in \FSKey{sum-of-squares type options}: both defaults here are sequential Type I (harmless with one factor, order-dependent with several); statsmodels offers \texttt{typ=2/3}, R's \texttt{aov} does not.
+\item Read the checks, do not just run them: Levene/Bartlett $=0$ is a construction artefact; the Shapiro--Wilk flag is reported, not hidden.
+\item Agreement between languages checks the \FSConcept{arithmetic}; it does not check the design, the assumptions, or the interpretation.
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Tukey Follow-Up (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/tukey_prompt.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide). Paste after the five-clause contract in Copilot (CUHK account).}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Tukey Follow-Up (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=17]{prompts/tukey_prompt.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of this prompt). Note that the prompt asks for the sign convention to be stated.}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Tukey Follow-Up}
+AI-generated code, checked by running (\texttt{code/tukey.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=6]{code/tukey.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{TukeyHSD} reports differences as later level minus earlier level: B$-$A, C$-$A, C$-$B.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Tukey Follow-Up (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=7,lastline=11]{code/tukey.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{pairwise.t.test} with \texttt{pool.sd = TRUE} pools on $21$ df, matching the ANOVA denominator; only the adjustment method changes between the two calls.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Tukey Follow-Up}
+AI-generated code, checked by running (\texttt{code/tukey.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/tukey.py}
+\begin{itemize}\fsitems[0.6em]
+\item statsmodels \texttt{pairwise\_tukeyhsd} is the Tukey--Kramer procedure; with equal group sizes it reduces to the exact Tukey HSD.
+\item Its \texttt{meandiff} is group2 minus group1, so the row ``A B'' means B$-$A $=6$.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Tukey Follow-Up (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=18]{code/tukey.py}
+\begin{itemize}\fsitems[0.6em]
+\item The Bonferroni calculation is written out explicitly --- pooled $t$ on $21$ df, $p$ multiplied by $3$ --- so the method is visible rather than hidden in a default.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Tukey Follow-Up}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/tukey-R.txt}
+{\small Verbatim console output of \texttt{code/tukey.R} (R 4.3.3). Only B$-$A excludes zero at the familywise $95\%$ level.}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Tukey Follow-Up (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=23]{outputs/tukey-R.txt}
+{\small Bonferroni-adjusted pooled $p$-values: B$-$A $0.0046$, C$-$A and C$-$B $0.2487$.}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Tukey Follow-Up (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=24,lastline=33]{outputs/tukey-R.txt}
+{\small Unadjusted pooled $p$-values for contrast: $0.0015$ and $0.0829$ --- smaller because no familywise price has been paid.}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Tukey Follow-Up}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/tukey-python.txt}
+{\small Verbatim console output of \texttt{code/tukey.py} (Python 3.12.3, scipy 1.11.4, statsmodels 0.15.0).}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}{Reading the Tukey Output: Defaults and Sign Conventions}
+\begin{itemize}\fsitems[0.5em]
+\item R and Python \FSGood{agree} on the intervals: B$-$A $6$ marks, $95\%$ familywise interval $(1.85,10.15)$, adjusted $p\approx0.0042$; the other two pairs include zero.
+\item They differ in \FSKey{labelling}: R prints ``B-A'' with diff $6$, while statsmodels prints group1 $=$ A, group2 $=$ B with meandiff $6$, meaning group2 minus group1. Reading the Python row as A$-$B would flip the conclusion's direction.
+\item They differ in \FSKey{implementation}: R's \texttt{TukeyHSD} uses the studentised range on the fitted \texttt{aov} model; statsmodels uses the Tukey--Kramer standard errors, which coincide here because the group sizes are equal.
+\item With unequal group sizes the two can differ slightly, and neither fixes unequal variances --- that needs Welch pairwise tests or Games--Howell.
+\item The follow-up prompts on the next slide show how the output changes when the method changes.
+\end{itemize}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Follow-Up Prompts: Show the Output Change}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups.txt}
+{\small Copy-ready plain text. Each follow-up changes one thing at a time, so the change in output can be attributed to that change.}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{What the Follow-Ups Change}
+\begin{itemize}\fsitems[0.9em]
+\item Follow-up 1 (Welch instead of classic): the joint $p$-value moves from $0.0059$ to $0.011$, and the denominator df from $21$ to $14$; the conclusion at $5\%$ does not change, so the result is \FSGood{robust} to pooling here.
+\item Follow-up 2 (Bonferroni, then unadjusted): B$-$A adjusted $p$ moves $0.0042$ (Tukey) $\to$ $0.0046$ (Bonferroni) $\to$ $0.0015$ (unadjusted), while C$-$A moves $0.187\to0.249\to0.083$; only the unadjusted version pretends the familywise rate is still $5\%$.
+\item Follow-up 3 (debug and factor order): if the factor levels were read in a different order, every pairwise sign could flip while the $F$ statistic stayed identical --- a change no $p$-value would reveal.
+\item The lesson is that a follow-up prompt should ask \FSKey{what changed and why}, not merely for a new number.
+\end{itemize}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{AI and Verification: ``All Groups Differ Significantly''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``ANOVA $p=0.006$, so all three formats differ significantly from each other. B is best, C second, A worst. I also ran three $t$-tests to confirm each pair.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} We count $k=3$ groups with $n=8$ students each, so the total sample size is $N=24$ and the degrees of freedom must be $(2,21)$.
+\item \textbf{Recompute.} We recompute $F=72/10.86\approx6.63$ with $p\approx0.0059$, so the joint test is right, but the pairwise claim does not follow from it. \FSHcode{H4}
+\end{itemize}
+\FSID{8.6.2, 8.6.4}
+\end{frame}
+
+\begin{frame}{Checking the AI Claim with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} We check the follow-up in R and Python, and both give a Tukey HSD half-width of about $4.15$ marks, with only the B$-$A interval excluding zero.
+\item \textbf{Statistical principles.} We remind ourselves that rejecting the joint null hypothesis is not the same as establishing that every pair differs, and that unadjusted $t$-tests inflate the family-wise error rate to about $14.3\%$. \FSHcode{H2}
+\item \textbf{Sources and scope.} We remember that this was a pilot \FSSynthetic{}, so the data support no causal claim and no ranking claim beyond these three formats and this one quiz.
+\item The AI output therefore contains a correct calculation wrapped inside an incorrect conclusion, and only the verification steps separate the two.
+\end{itemize}
+\FSID{8.6.2, 8.6.4}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Exercise 1: Compute the ANOVA Table}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that an experiment has four groups with $n=6$ observations in each group. Suppose that the four group means are $10$, $12$, $13$, and $15$, and suppose that $SS_{\text{within}}=120$. Build the ANOVA table, compute the classic $F$ statistic and its $p$-value by using software or a table, and state your conclusion at the $5\%$ level.
+\end{enumerate}
+\FSID{8.6.1, 8.6.2, 8.6.4}
+\end{frame}
+
+\begin{frame}{Exercise 2: Tukey HSD Follow-Up}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item In Exercise 1, the studentised-range critical value is $q_{0.05,4,20}\approx3.96$. Compute the Tukey HSD, and decide whether each of the gaps $15-10$ and $15-12$ is established at the familywise $95\%$ level.
+\end{enumerate}
+\FSID{8.6.1, 8.6.2, 8.6.4}
+\end{frame}
+
+\begin{frame}{Exercise 3: Audit the Sums of Squares}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item A classmate reports $SS_{\text{between}}=90$, $SS_{\text{within}}=150$, and $SS_{\text{total}}=260$ for a three-group study with $N=30$. Without using any software, explain why at least one of these three numbers must be wrong, and state what else you would check in the table.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item You may use any result from this topic; the decomposition on the slide ``The Decomposition: Total $=$ Between $+$ Within'' is the result that you need.
+\end{itemize}
+\FSID{8.6.1, 8.6.2}
+\end{frame}
+
+\begin{frame}{Exercise 4: Assumptions in a Transfer Study}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item \textbf{Transfer (ecology).} Suppose that a study takes $12$ water samples from each of three lakes, and suppose that the mean nitrate levels differ with a classic $F$ test giving $p=0.03$. Suppose, however, that all of the samples from one lake were taken on a single day. Name the assumption that this design threatens, and state what design information you would need before you trusted the $p$-value.
+\end{enumerate}
+\FSID{8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Exercise 5: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item A report claims the following: ``ANOVA was significant, so the treatment with the highest mean beats every other treatment.'' Refuse or repair this sentence in one line, and name the follow-up analysis that could support a pairwise claim.
+\end{enumerate}
+\FSID{8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Method-Transfer Exercise: Canteen Queues}
+\begin{itemize}\fsitems[0.9em]
+\item A Hong Kong campus study \FSSynthetic{} records lunch queue waiting times (minutes) at three canteen outlets: North ($n=12$), Middle ($n=12$) and South ($n=6$), in the file \texttt{canteen\_queue\_synthetic.csv} (scoped: \texttt{T8\_6/canteen\_queue\_synthetic.csv}) with variables \texttt{outlet} and \texttt{wait\_min} and no missing codes.
+\item Modify the improved ANOVA prompt from this topic for this new dataset: state what you must change about group sizes, the choice between classic and Welch ANOVA, and the pairwise follow-up.
+\item Run your modified prompt's analysis in both R and Python, explain one default or assumption difference between the languages or methods, and finish with a one-sentence C.R.O.S.S. audit.
+\item The worked answer is in the self-study build; attempt the exercise before reading it.
+\end{itemize}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item Stop here and attempt every exercise question in full, in writing, before you look at any answer.
+\item In the self-study build, the worked answers follow this slide, one answer to a slide, so that no answer can be read by accident while you are still thinking.
+\item If you are working from the teaching build, attempt the questions first and check your work against the self-study answers afterwards.
+\end{itemize}
+\FSID{8.6.1, 8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 1}
+\FSAnswer{(1) The grand mean is $12.5$, so $SS_{\text{between}}=6(6.25+0.25+0.25+6.25)=78$ on $(3,20)$ df. The mean squares are $MS_{\text{between}}=26$ and $MS_{\text{within}}=6$, so $F\approx4.33$ with $p\approx0.017$, and we reject equal means under the classic pooled test.}
+\FSID{8.6.1, 8.6.2, 8.6.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 2}
+\FSAnswer{(2) The HSD is $3.96\sqrt{6/6}=3.96$. The gap $15-10=5$ exceeds the HSD, so that difference is established, whereas $15-12=3$ does not, so that difference is not established.}
+\FSID{8.6.1, 8.6.2, 8.6.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 3}
+\FSAnswer{(3) The decomposition requires $SS_{\text{total}}=90+150=240$, not $260$, and the identity holds for all data with no distributional assumptions, so at least one number is wrong. You would also check that the df add up ($2+27=29=N-1$) and that each MS equals its SS divided by its df, before interpreting any $F$ or $p$-value.}
+\FSID{8.6.1, 8.6.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 4}
+\FSAnswer{(4) The threatened assumption is independence, because samples taken within one lake on one day may be correlated, so the effective sample size is smaller than the nominal one. You would need the sampling dates and locations, and whether sampling days were randomised across lakes.}
+\FSID{8.6.3, 8.6.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 5}
+\FSAnswer{(5) Repaired: ``At least one mean differs under the named test; Tukey simultaneous intervals (or Bonferroni-adjusted pairwise tests) are needed before claiming any specific pair differs.''}
+\FSID{8.6.3, 8.6.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Answer: Classic Versus Welch (Self-Study)}
+\begin{itemize}\fsitems[0.8em]
+\item Group summaries: North mean $4.92$ min, sd $0.87$; Middle mean $5.88$, sd $0.96$; South mean $8.00$, sd $3.74$ --- the smallest group has by far the largest variance.
+\item The Brown--Forsythe Levene test gives $F=14.82$, $p\approx4.5\times10^{-5}$, so the common-variance assumption fails badly; Shapiro--Wilk on residuals gives $p\approx0.035$.
+\item Classic pooled ANOVA: $F(2,27)=5.81$, $p\approx0.0080$. Welch's ANOVA: $F(2,11.05)=4.49$, $p\approx0.037$. Both reject at $5\%$, but the classic $p$-value overstates the evidence because pooling understates South's noise.
+\item The prompt must therefore name Welch's ANOVA as primary, report the classic result only as a sensitivity check, and replace pooled Tukey intervals with Bonferroni-adjusted Welch $t$-tests (or Games--Howell).
+\end{itemize}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Answer: Pairwise Claims (Self-Study)}
+\begin{itemize}\fsitems[0.4em]
+\item Bonferroni-adjusted Welch $t$-tests: Middle$-$North diff $0.96$ min, adjusted $p\approx0.054$; South$-$North diff $3.08$, adjusted $p\approx0.300$; South$-$Middle diff $2.13$, adjusted $p\approx0.678$. No pair is established at familywise $5\%$, though Middle$-$North is borderline.
+\item Pooled Tukey--Kramer intervals would claim South$-$North differs (adjusted $p\approx0.0057$), but that claim rests on the pooled variance that the Levene test has just rejected --- a method/assumption mismatch, not a discovery.
+\item Default difference: R's \texttt{pairwise.t.test(pool.sd = FALSE)} does Welch + Bonferroni in one call; statsmodels' \texttt{pairwise\_tukeyhsd} always pools, so Python needs the Welch step requested explicitly.
+\item C.R.O.S.S. audit: counts and means check out in both languages, but the pooled-Tukey claim fails the principles check (unequal variances), so only the Welch joint conclusion, with no established pair, survives.
+\end{itemize}
+\FSID{8.6.3, 8.6.4}
+\end{frame}
+\fi
+
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item You can now decompose the total variation into a between-group part and a within-group part, and you can explain why that decomposition always holds.
+\item You can run a one-way ANOVA, name whether it is the classic pooled test or Welch's ANOVA, and audit the resulting table.
+\item You can check the three assumptions of the test, and you know that independence is the assumption that only the design record can verify.
+\item You can follow up a significant $F$ test with Tukey HSD intervals or Bonferroni-adjusted tests, state which familywise error rate you controlled, and avoid over-claiming which pairs differ.
+\item In Topic 8.7, we shall place ANOVA inside the wider decision tree for choosing a test.
+\end{itemize}
+\FSID{8.6.1, 8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: One-Way ANOVA (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/prompt_card.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide). Fill in the brackets; paste after the five-clause contract in Copilot (CUHK account).}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: One-Way ANOVA (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=15]{prompts/prompt_card.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of card). Synthetic or approved open data only.}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.9em]
+\item All scenarios, datasets and figures in this deck are original synthetic teaching constructions created for FlippedStat; no material is adapted from IMS2, Bruce et al., or any other textbook, and no external dataset is used.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9), quoted verbatim.
+\item Computations were run in R 4.3.3 (base R) and Python 3.12.3 with scipy 1.11.4 and statsmodels 0.15.0; the shipped code, verbatim outputs and figure data accompany this deck.
+\item The unequal-spread diagnostic example uses the script-generated synthetic file \texttt{data/diagnostic\_formats\_synthetic.csv} (fixed seed, generating values stated in the script); \texttt{data/verify\_T8\_6\_diagnostic.py} recomputes and asserts every number on those slides from the shipped file.
+\end{itemize}
+\FSID{8.6.1, 8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\section{Copy-Ready Prompts}
+\begin{frame}[fragile]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small Copy-ready plain text: paste word for word before each prompt below, in Copilot (CUHK account).}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: ANOVA and Assumptions (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/anova_prompt.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide).}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: ANOVA and Assumptions (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=18]{prompts/anova_prompt.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of this prompt).}
+\FSID{8.6.2, 8.6.3}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Tukey Follow-Up (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/tukey_prompt.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide).}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Tukey Follow-Up (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=17]{prompts/tukey_prompt.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of this prompt).}
+\FSID{8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups.txt}
+{\small Copy-ready plain text.}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: One-Way ANOVA (Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/prompt_card.txt}
+{\small Copy-ready plain text, part 1 of 2 (continued on the next slide).}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: One-Way ANOVA (Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=15]{prompts/prompt_card.txt}
+{\small Copy-ready plain text, part 2 of 2 (end of card).}
+\FSID{8.6.2, 8.6.3, 8.6.4}
+\end{frame}

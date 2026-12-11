@@ -3,9 +3,9 @@
 Five-clause prompt contract (Spec v3.5 §3.3): include it, or point to
 Topic 1.9, in every prompt below.
 
-## 1. Commute estimators and their simulation (commute_synthetic.csv)
+## 1. Commute estimators and their simulation (commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv))
 I am a non-statistics major using Copilot on my CUHK account, with
-synthetic data only. `commute_synthetic.csv` has 25 rows; `student_id`
+synthetic data only. `commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv)` has 25 rows; `student_id`
 is an integer ID and `commute_min` is a numeric one-way commute time in
 minutes; a blank cell is the only missing code, and there are none.
 Question: estimate the population mean mu and compare the rules Xbar,
@@ -35,8 +35,8 @@ Shipped code: code/commute_estimators.R/.py, code/simulate_estimators.R/.py
 Verbatim outputs: outputs/commute-R.txt, outputs/commute-python.txt,
 outputs/simulate-R.txt, outputs/simulate-python.txt.
 
-## 2. Method transfer (transfer_synthetic.csv)
-Modify prompt 1 for `transfer_synthetic.csv` (16 rows, `queue_min` in
+## 2. Method transfer (transfer_synthetic.csv (scoped: T7_5/transfer_synthetic.csv))
+Modify prompt 1 for `transfer_synthetic.csv (scoped: T7_5/transfer_synthetic.csv)` (16 rows, `queue_min` in
 minutes, no missing codes), shrinkage 0.75*Xbar+2.5 toward a prior guess
 of 10 minutes, teaching model sigma=4; run both languages, explain the
 R/NumPy divisor-default difference, price exact MSE at mu=11 and mu=16,
@@ -55,4 +55,4 @@ needed), report simulated bias, variance and MSE beside exact theory,
 and check [assumptions]. Give results, interpretation and assumptions
 separately, with no causal language unless the design supports it, and
 do not call any estimator "best" without the criterion and the
-parameter range. The five-clause prompt contract (Topic 1.9) applies.
+parameter range. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.

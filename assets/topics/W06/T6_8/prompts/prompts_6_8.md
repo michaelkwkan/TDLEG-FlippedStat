@@ -6,7 +6,7 @@
 uncheckable, and a reversed conditional or wrong tail looks identical
 to a correct answer.)
 
-## Improved prompt (paste after the five-clause contract from Topic 1.9)
+## Improved prompt (paste after the five-clause contract from Topic 1.4 (revisited in Topic 1.9))
 I am a non-statistics major checking my own hand-worked answers after
 the timer has stopped, using synthetic teaching inputs only. The file
 `data/helpdesk_format_synthetic.csv` has 2 rows (one per format,
@@ -26,7 +26,7 @@ so no seed is needed; do not rerun any simulation. State the model
 assumptions behind each quantity, report computed results,
 interpretation and assumptions in separate sections, use no causal
 language, and do not change any input. I paste the five-clause prompt
-contract from Topic 1.9 with this prompt.
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
 
 ## Follow-up prompts
 1. "Recompute Item 1 as natural frequencies per 10,000 people and show

@@ -1,0 +1,788 @@
+% Topic 10.1 The simple linear model | slide source v1.4
+% Wording kept from v1.2; Part B Prompt->Code->Result, copy-ready
+% prompts, scripted figures (data/verify_T10_1_v14.py).
+\begin{frame}[label=fs101-outcomes]{Topic 10.1: What You Will Be Able to Do}
+\FSLO{W10.1 --- fit a simple linear regression and interpret slope, intercept, residual SD and $R$-squared in context and units (this topic states the model; fitting and $R$-squared follow in Topics 10.2--10.3).}
+\begin{itemize}\fsitems[0.9em]
+\item You will state the \FSConcept{simple linear model} and read its line as a \FSKey{conditional mean}.
+\item You will name the four assumptions --- \FSKey{linearity}, \FSKey{independence}, \FSKey{equal variance} and \FSKey{normal errors} --- and say which claim each one protects.
+\item You will distinguish an observed \FSConcept{residual} from an unobserved \FSConcept{error}.
+\item You will prompt Copilot for R and Python code, run it, compare defaults, and audit the output with C.R.O.S.S.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\section{Model and Assumptions}
+
+\begin{frame}[label=fs101-predict]{Predict First: Model and Assumptions}
+\FSPredict{Twelve students report weekly study hours from $1$ to $12$, and their quiz scores tend to rise with the hours but never agree exactly. Before any formula: predict what a straight line through such a cloud is actually claiming --- every student's score, the average score at each number of hours, or the effect of studying one hour more. Commit to a reason.}
+We call this synthetic dataset \FSConcept{Study A}. It is the running example for Topics 10.1--10.3, and its fitted slope is $3.47$ marks per hour; later topics use different datasets, so keep Study A's numbers attached to Study A.
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-line-plus-noise]{A Line Plus Noise: What Are We Assuming?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that twelve CUHK students each report their weekly study hours, and suppose that we record these hours as the variable $x$ \FSSynthetic.
+\item Suppose also that each student sits the same quiz, and suppose that we record each student's quiz score, in marks, as the variable $y$.
+\item In these data, the scores tend to rise as the study hours rise, but no two students agree exactly.
+\item We therefore need a model that makes the word ``rise'' precise, and we need the same model to describe the disagreement between students honestly.
+\item The \FSConcept{simple linear model} is the model that does both of these jobs, and this topic states the model together with every assumption that the model quietly makes.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-model-stated]{The Simple Linear Model, Stated Carefully}
+\begin{definition}[Simple linear model]
+For student $i$, we call $x_i$ the \FSKey{predictor} and we call $y_i$ the \FSKey{outcome}, and the model writes the outcome as
+\begin{align*}
+y_i&=\beta_0+\beta_1x_i+\varepsilon_i,\\
+\E(y_i\mid x_i)&=\beta_0+\beta_1x_i .
+\end{align*}
+In this equation, the quantities $\beta_0$ and $\beta_1$ are \FSConcept{population parameters}, and the quantity $\varepsilon_i$ is the unobserved \FSConcept{error} for student $i$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A fitted line $\hat y=a+bx$ estimates the \FSKey{mean line} of the model, and the fitting itself is the subject of Topic 10.2.
+\item The fitted line does not promise any one student's score, because each student also carries an error term.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-data-table]{The Twelve Students, as a Table}
+The whole file fits on one slide, and you should always look at the raw rows before you quote a line \FSSynthetic.
+\begin{center}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+student & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+study hours $x$ (h) & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+quiz score $y$ (marks) & 49 & 39 & 54 & 52 & 51 & 69 & 60 & 70 & 77 & 67 & 82 & 80\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The sample size is \FSNum{$n=12$}, the mean study time is $\bar x=6.5$ hours, and the mean score is $\bar y=62.5$ marks.
+\item The hours were \FSWarn{self-selected} by the students, not assigned by an experimenter, and that fact will matter for every verb we are allowed to use.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-scatter]{The Data and Their Fitted Line}
+The fitted line for Study A is $\hat y=39.95+3.47x$, and we shall explain how such a line is fitted in Topic 10.2 \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.9cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={Mean score rises about 3.5 marks per study hour ($n=12$)},
+ xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},
+ xmin=0,xmax=13,ymin=30,ymax=90,legend pos=south east,
+ legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_scatter_line.csv};
+\addlegendentry{fitted line $\hat y=39.95+3.47x$}
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy] table[x=x,y=y,col sep=comma]{data/fig_scatter_points.csv};
+\addplot[FSError,dashed,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_scatter_residual.csv};
+\node[font=\small,FSError,anchor=east] at (axis cs:5.8,65)
+ {residual $e_i$ (Topic 10.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-residuals-errors]{Residuals Are Observed, but Errors Are Not}
+\begin{itemize}\fsitems[0.9em]
+\item The dashed gap in the figure on the slide ``The Data and Their Fitted Line'' is the \FSConcept{residual} $e_i$, and this residual measures the distance from the observed point to the fitted line.
+\item We can compute every residual from the data, because both the observed score and the fitted value are known numbers.
+\item By contrast, the \FSConcept{error} $\varepsilon_i$ measures the distance from the observed point to the true mean line, and this true line is never observed.
+\item We therefore never observe any error $\varepsilon_i$ directly, even though the assumptions of this topic are statements about the errors.
+\item Topic 10.3 will show how the residuals nevertheless let us judge whether those assumptions about the errors are plausible.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-conditional-mean]{The Line Is a Conditional Mean}
+\begin{proposition}
+Suppose that the errors satisfy $\E(\varepsilon_i\mid x_i)=0$ at every value of $x_i$. Then the model line is the \FSKey{mean outcome} at each value of $x$, so that $\E(y_i\mid x_i)=\beta_0+\beta_1x_i$, and the slope $\beta_1$ is the change in that mean for a unit increase in $x$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The phrase \FSConcept{conditional mean} means that we first fix the value of $x$, and we then average the outcome over all students who share that value.
+\item Every later interpretation in this block inherits this reading, which is always an average at a given value of $x$.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-proof]{Proof That the Line Is the Conditional Mean}
+\begin{proofup}
+We take the conditional expectation of both sides of the model equation, and we use the assumption that the conditional mean of the error is zero. The calculation is
+\begin{align*}
+\E(y_i\mid x_i)
+&=\E(\beta_0+\beta_1x_i+\varepsilon_i\mid x_i)\\
+&=\beta_0+\beta_1x_i+\E(\varepsilon_i\mid x_i)
+ =\beta_0+\beta_1x_i .
+\end{align*}
+It follows that $\E(y\mid x{+}1)-\E(y\mid x)=\beta_1$, and this difference is a statement about \FSKey{averages at two values of $x$}. The difference is not a statement about what would happen if one student studied for one hour more. \qed
+\end{proofup}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-possum-example]{Teaching Example: Possums}
+\begin{example}
+Suppose that a fitted line predicts the head length of brushtail possums, measured in millimetres, from their total length, measured in centimetres. Suppose further that the fitted line is $\widehat{\text{head}}=41+0.59\times\text{total}$. What does this line say about a possum whose total length is $80$ centimetres?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall answer this question by substituting the value $80$ into the fitted line.
+\item We shall then read the resulting number as a statement about an \FSKey{average}, which is the only reading the model licenses.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-possum-solution]{Solution: The Line Prices the Centre}
+\begin{solution*}
+We substitute the total length of $80$ centimetres into the fitted line, and we obtain $\hat y=41+0.59\times80=88.2$ millimetres. We read this number as a statement about the centre, so we say that possums of total length $80$ centimetres have \FSKey{average} head length about $88.2$ millimetres.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item One such possum may sit well above the line, and another such possum may sit well below the line.
+\item The line therefore prices the \FSConcept{centre} of the outcomes, and it does not price the individual animal.
+\item The same grammar applies to our CUHK line, where the predicted \FSKey{mean} score at $x=6.5$ hours is $62.5$ marks \FSSynthetic.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-linearity]{Assumption 1 --- Linearity: The Mean Really Is Straight}
+Revision hours often saturate, so the early hours usually help the most. Suppose that the means at $x=0,\ldots,10$ bend in this way, so that one straight mean line must misfit the bent means \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.9cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={Bent mean, straight fit: residuals run $--++++++---$},
+ xlabel={study hours $x$ (h)},ylabel={mean score (marks)},
+ xmin=0,xmax=10.5,ymin=25,ymax=85,legend pos=north west,
+ legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_bent_line.csv};
+\addlegendentry{straight fit $\hat y=40.45+4.24x$}
+\addplot[only marks,mark=*,mark size=2.4pt,FSError] table[x=x,y=y,col sep=comma]{data/fig_bent_points.csv};
+\node[font=\small,FSError,anchor=west] at (axis cs:0.2,32)
+ {points below, above, then below the line};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-reading-bent]{Reading the Bent Mean in the Residuals}
+\begin{itemize}\fsitems[0.9em]
+\item The first assumption is \FSConcept{linearity}, and this assumption says that the conditional mean really is a straight line.
+\item In the figure on the slide ``Assumption 1 --- Linearity'', the points first lie below the fitted line, they then lie above the fitted line, and they finally lie below the fitted line again.
+\item The residuals therefore run in the signed pattern $--++++++---$, and this signed run is the \FSKey{fingerprint} of a bent mean.
+\item No standard error can repair a mean whose shape is wrong, because the line is then estimating the wrong quantity.
+\item We must therefore check the shape of the mean before we trust any number that the line produces.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-independence]{Assumption 2 --- Independence Is a Design Property}
+\begin{itemize}\fsitems[0.9em]
+\item The errors are \FSConcept{independent} when one student's deviation tells you nothing about another student's deviation.
+\item A scatterplot cannot prove that the errors are independent, because the plot does not show how the students were sampled.
+\item Independence is therefore a property of the \FSKey{sampling design}, and it is not a property that the numbers alone can certify.
+\item Some Hong Kong designs break independence at once, and the next slide names three such designs.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-hk-designs]{Three Hong Kong Designs That Break Independence}
+\begin{itemize}\fsitems[0.9em]
+\item The first design samples students within a few tutorial groups, so that the sampled students share a tutor.
+\item The second design records repeated weeks from the same student, so that the same person contributes several errors.
+\item The third design samples friends who revise together, so that the friends may share the same blind spot.
+\item In each of these designs, the errors travel together, and the next slide explains why that travelling together misleads us.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-dependence]{Why Dependence Misleads, and How We Defend Against It}
+\begin{itemize}\fsitems[0.9em]
+\item Dependence usually makes the nominal standard errors \FSWarn{too small}, because the usual formulas credit the data with more information than the data really contain.
+\item Twelve correlated students carry less information than twelve independent students, whatever value the sample size $n$ appears to claim.
+\item The defence against dependence lies in the design and in the write-up, and it does not lie in the scatterplot.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-stating-design]{Stating the Design So That Readers Can Judge It}
+\begin{itemize}\fsitems[0.9em]
+\item You should therefore state the \FSKey{sampling unit}, and you should state any cluster structure or repeated structure that the design contains.
+\item You should then analyse the data in a way that respects that structure, although that analysis lies beyond this block.
+\item You should never write that the plot looked random, because such a sentence argues nothing about independence.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-equal-variance]{Assumption 3 --- Equal Variance: Same Spread at Every $x$}
+Suppose that the two schematic panels share the same mean line, namely the line $15+3x$. The panels differ only in their spread, so the comparison isolates the equal-variance assumption \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.2cm},
+ width=5.9cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={$x$},xmin=0,xmax=10,ymin=5,ymax=60]
+\nextgroupplot[title={Equal spread: $|e|$ about 3--4},ylabel={$y$}]
+\addplot[FSBlue,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_panel_line.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSGreen] table[x=x,y=y,col sep=comma]{data/fig_equal_points.csv};
+\nextgroupplot[title={Fan: spread grows with $x$}]
+\addplot[FSBlue,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_panel_line.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSError] table[x=x,y=y,col sep=comma]{data/fig_fan_points.csv};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-unequal-breaks]{What Unequal Variance Breaks, and What It Leaves Alone}
+\begin{itemize}\fsitems[0.9em]
+\item The third assumption is \FSConcept{equal variance}, and this assumption says that the spread of the errors is the same at every value of $x$.
+\item In the left panel of the slide ``Assumption 3 --- Equal Variance'', the residuals stay about $3$ to $4$ units from the line at every value of $x$.
+\item In the right panel, the points fan out as $x$ grows, so the spread is plainly not constant.
+\item Unequal variance leaves the fitted line centred on the conditional mean, so the line itself is not the casualty.
+\item Unequal variance instead breaks the usual \FSWarn{standard errors}, and it also breaks the usual prediction intervals of Topic 10.5.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-normal-slices]{Assumption 4 --- Normal Errors, Slice by Slice}
+Normality is a claim about the errors \FSKey{at each value of $x$}, and the error standard deviation here is $\sigma=6$ marks, which is about the value of $s_e$ that Topic 10.3 will compute. The claim is not about the pooled histogram of $y$ \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.9cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={A normal slice centred on the line at each $x$},
+ xlabel={study hours $x$ (h)},ylabel={score $y$ (marks)},
+ xmin=0,xmax=13,ymin=30,ymax=92,legend pos=south east,
+ legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_slice_line.csv};
+\addlegendentry{mean line}
+\addplot[FSTeal,line width=1.1pt] table[x=coord_x,y=score,col sep=comma]{data/fig_slice_3p0.csv};
+\addlegendentry{normal slices, $\sigma=6$}
+\addplot[FSTeal,line width=1.1pt] table[x=coord_x,y=score,col sep=comma]{data/fig_slice_6p5.csv};
+\addplot[FSTeal,line width=1.1pt] table[x=coord_x,y=score,col sep=comma]{data/fig_slice_10p0.csv};
+\node[font=\small,FSTeal,anchor=west] at (axis cs:0.3,86)
+ {slice centres 50.4, 62.5, 74.6};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-pooled-hist]{Why the Pooled Histogram of $y$ Is the Wrong Picture}
+\begin{itemize}\fsitems[0.9em]
+\item The fourth assumption says that the errors are \FSConcept{normal} within each slice, and each slice is centred on the mean line at its own value of $x$.
+\item In the figure on the slide ``Assumption 4 --- Normal Errors'', the three slice centres are $50.4$, $62.5$ and $74.6$ marks, and these centres march up the fitted line as $x$ grows.
+\item The outcome $y$ overall need not look normal, because its mean moves with $x$ and the pooled histogram mixes slices with different centres.
+\item Each slice around the line is therefore the claim that the normality assumption actually makes.
+\item A non-normal pooled histogram of $y$ is consequently \FSGood{no evidence} against the model at all.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-by-claim]{Which Assumption Protects Which Claim?}
+\begin{proposition}[Assumptions by claim]
+The assumptions protect different claims, and the three claims below need progressively more of them.
+\begin{enumerate}\fsitems[0.7em]
+\item[(i)] Suppose that linearity holds with $\E(\varepsilon\mid x)=0$. Then the line is the conditional mean, and the slope $\beta_1$ is the rate of change of that mean.
+\item[(ii)] Suppose that independence and equal variance also hold, with $x$ fixed or conditioned on. Then the usual standard errors for $a$ and $b$ are the right size.
+\item[(iii)] Suppose that the errors are also normal. Then exact $t$ inference is available in small samples, as Topic 10.4 will show, whereas without normality the large-sample approximations must carry the weight.
+\end{enumerate}
+\end{proposition}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-rents]{Ask Which Assumption Your Claim Rents}
+\begin{remark*}
+The advice to check the assumptions is incomplete advice, because it never says which assumption matters for the claim in front of you. You should ask instead which claim you are making, and you should then ask which assumption that claim \FSKey{rents}.
+\end{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item A claim about the mean line rents linearity, and it rents the condition $\E(\varepsilon\mid x)=0$.
+\item A claim about a standard error additionally rents independence, and it additionally rents equal variance.
+\item A claim about an exact small-sample $t$ interval additionally rents normal errors, as the slide ``Which Assumption Protects Which Claim?'' has just shown.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-not-licence-1]{What the Model Does Not Assume --- or Licence (I)}
+\begin{itemize}\fsitems[0.9em]
+\item The model gives \FSWarn{no causal licence}, because the study hours in our example are self-selected by the students themselves.
+\item Motivation, prior attainment and course load may sit behind both $x$ and $y$, and any of them could produce the association that the line describes.
+\item The model therefore describes \FSConcept{association} until the design of the study earns a stronger verb.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-not-licence-2]{What the Model Does Not Assume --- or Licence (II)}
+\begin{itemize}\fsitems[0.9em]
+\item The predictor $x$ itself need not be normal, and the predictor need not be measured without error either.
+\item Nevertheless, \FSConcept{classical} measurement error in $x$, in which the observed value equals the true value plus noise such as misremembered hours, shrinks the estimated slope toward zero.
+\item Berkson error does not attenuate the slope in this way, so you should name which kind of measurement error you fear.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-not-licence-3]{What the Model Does Not Assume --- or Licence (III)}
+\begin{itemize}\fsitems[0.9em]
+\item The model makes \FSWarn{no promise outside the data}, because the observed hours in our file run only from $1$ to $12$ \FSSynthetic.
+\item The model is consequently silent at $x=20$ hours, and Topic 10.2 will return to this silence.
+\item The model also assumes no single true line for subgroups, because one line may average over groups that genuinely differ.
+\item Colouring the possums by sex and by age is a check of exactly this kind, and Topics 11.2--11.3 will take up the subgroup question properly.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-sensor-example]{Transfer: Sensor Calibration in an Engineering Lab}
+\begin{example}
+Suppose that a temperature sensor reads $y$ at the true temperatures $x=0,10,20,30,40\,^\circ$C \FSSynthetic. Suppose that the corresponding readings are $y=1.2,11.0,20.8,31.5,41.1$, and suppose that the fitted line is $\hat y=1.06+1.003x$. What does this line say at a true temperature of $25\,^\circ$C, and what does its intercept mean?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall answer the first part by substituting the value $25$ into the fitted line.
+\item We shall answer the second part by asking whether the value $x=0$ was actually observed in this experiment.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-sensor-solution]{Solution: Context Decides What a Coefficient May Mean}
+\begin{solution*}
+We substitute the true temperature of $25\,^\circ$C into the fitted line, and we obtain $\hat y=1.06+25(1.003)=26.14\,^\circ$C. This number is the \FSKey{average} reading at that temperature, and the five residuals around the line are $0.14,-0.09,-0.32,0.35,-0.08$.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item In this experiment, the value $x=0$ was actually observed, so the intercept of $1.06\,^\circ$C is a real \FSConcept{zero-offset} of the sensor.
+\item In the study-hours example, by contrast, the intercept sits at an unobserved value of $x=0$, and Topic 10.2 will examine that contrast.
+\item The model is the same in both examples, but the licence is different, because the context decides what a coefficient may mean.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-checking-1]{A Checking Guide You Can Actually Run (I)}
+\begin{enumerate}\fsitems[0.9em]
+\item First, you should plot the data, and you should draw the fitted line on the scatterplot before you quote any number at all.
+\item In that plot, you should look for a bend in the mean, for a fan in the spread, for clusters of points, and for points that sit far from the rest.
+\item Secondly, you should examine the residuals, and you should use both the residual plot and the sign runs of Topics 10.3 and 10.5.
+\item A pattern in the residuals means that the story about the mean or the story about the spread is wrong, however good the value of $R^2$ may look.
+\end{enumerate}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-checking-2]{A Checking Guide You Can Actually Run (II)}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item Thirdly, you should interrogate the design, and you should ask who was sampled, in what groups they were sampled, and with what repeats they were sampled.
+\item Independence is argued from that design, and independence is never proved from a plot of the residuals.
+\item Finally, you should state the scope of your claim, and this statement should name the range of $x$, the population, and the verb that the evidence supports.
+\item The supported verbs are usually ``associated'' and ``predicts on average'', whereas the verb ``causes'' is supported only by an assigning design.
+\end{enumerate}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-weak-improved]{Weak vs Improved Prompt: The Model}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Fit a regression to study.csv and tell me how much each hour boosts the score.'' (The file name is illustrative; no such file ships with this topic.) This invites causal wording for self-selected hours, no units, no assumption check, and no statement of what the file cannot show.
+\item \FSGood{Improved:} the copy-ready prompt on the next slides, which names the file, the variables and units, the self-selected design, the exact quantities to print, the residual checks, and the ban on causal language.
+\item An AI tool is good at drafting the scatterplot and fitting code, and it is also good at listing the assumption checks that a file might support.
+\item The tool cannot see your design, however, so the prompting skill is to name the variables, their units and the exact deliverable, and to force the tool to declare what the file cannot show.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-prompt-1]{Prompt (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-prompt-2]{Prompt (Copy-Ready) (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-prompt-3]{Prompt (Copy-Ready) (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=24]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-rcode-1]{R Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/model.R}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-rcode-2]{R Code (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/model.R}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-rcode-3]{R Code (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=22]{code/model.R}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-pycode-1]{Python Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/model.py}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-pycode-2]{Python Code (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/model.py}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-pycode-3]{Python Code (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=30]{code/model.py}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-rout-1]{R Output (Verbatim)}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/model-R.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-pyout-1]{Python Output (Verbatim)}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/model-python.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-pyout-2]{Python Output (Verbatim) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=12]{outputs/model-python.txt}
+\FSID{10.1.1}
+\end{frame}
+
+
+\begin{frame}[label=fs101-reading-output]{Reading the Output: Defaults Decide}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages agree once the method is named: \FSNum{$a=39.9545$} marks and \FSNum{$b=3.4685$} marks per hour, fitted value $62.5000$ at $\bar x=6.5$, and residual $8.2343$ for student 6.
+\item R's \texttt{lm(quiz\_score \textasciitilde{} study\_hours)} reads \FSGood{outcome first}; numpy's \texttt{polyfit} returns the \FSWarn{slope first}, so \texttt{b, a = np.polyfit(...)} is the safe order and swapping it silently exchanges $39.95$ and $3.47$.
+\item The residual SD uses denominator $n-2$, giving $5.9212$ marks; numpy's \texttt{std} default \texttt{ddof=0}, and even \texttt{ddof=1} giving $5.6457$, both use the wrong denominator for a fitted line.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-reading-output-2]{Reading the Output: What Is Not Established}
+\begin{itemize}\fsitems[0.8em]
+\item The residual signs $+-+--+-++-+-$ show no long run of one sign, and the mean absolute residuals $5.5781$ and $4.2448$ in the two halves show no obvious fan, so neither linearity nor equal spread is contradicted by these twelve points.
+\item Independence and normality are \FSWarn{not established} by this output at all, because the first is a design property and the second needs the residual diagnostics of Topic 10.5.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-residual-plot]{The Residuals, Plotted}
+The residuals from the fitted line, redrawn from the R and Python output, scatter on both sides of zero with no long sign run and no fan \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.9cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={Residuals against study hours ($n=12$)},
+ xlabel={study hours $x$ (h)},ylabel={residual $e_i$ (marks)},
+ xmin=0,xmax=13,ymin=-10,ymax=10,legend pos=south east,
+ legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSGrey,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_zero_line.csv};
+\node[font=\small,FSGrey,anchor=west] at (axis cs:10.6,1.2) {zero};
+\addplot[only marks,mark=*,mark size=2.4pt,FSTeal] table[x=x,y=residual,col sep=comma]{data/fig_residuals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-followups-1]{Follow-Up Prompts (Copy-Ready)}
+Copy each follow-up into the same Copilot chat after the main prompt; all three are repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-followups-2]{Follow-Up Prompts (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{prompts/followups.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-followout-1]{Follow-Up Output (Python)}
+Verbatim output of the follow-up code, checked by running; note how each answer changes.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/followups-python.txt}
+\FSID{10.1.1}
+\end{frame}
+
+
+\begin{frame}[label=fs101-followup-reading]{What the Follow-Ups Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 changed a number into a refusal: the fitted value at $x=20$ is $109.3252$ marks, which lies outside the observed range from $1$ to $12$ hours and above the $100$-mark ceiling, so it must not be reported.
+\item Follow-up 2 changed the slope from $3.4685$ to $3.5545$ marks per hour when student 12 was removed, because a point at the edge of the $x$ range pulls the line toward itself.
+\item Follow-up 3 changed a vague ``residuals look fine'' into checkable quantities: the sign pattern $+-+--+-++-+-$ and the two mean absolute residuals $5.5781$ and $4.2448$ marks.
+\item Each follow-up therefore asks for a \FSKey{new quantity} or a \FSKey{scope check}, never merely for the same answer in nicer words.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-cross-1]{C.R.O.S.S. Audit of an Invented AI Answer (I)}
+\begin{fsai}
+``Each extra hour boosts your score by 3.47 marks, so study 20 hours to reach 109. The residuals look fine, so all assumptions hold.'' (Invented for diagnosis, not a real transcript.)
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{C --- Count:} we find that the sample size is $n=12$ and that the observed hours run from $1$ to $12$, so the recommended $20$ hours lie outside the data \FSHcode{H4}.
+\item \textbf{R --- Recompute:} we obtain $39.95+3.47(20)=109.33$ marks, which exceeds the $100$-mark ceiling of the quiz, so the arithmetic is right but the claim is impossible.
+\item \textbf{O --- Other tools:} a fresh chat that agrees with the first answer proves nothing, because agreement is not proof; the R and Python outputs above are the check that counts.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-cross-2]{C.R.O.S.S. Audit of an Invented AI Answer (II)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{S --- Statistical principles:} the verb ``boosts'' is causal language for self-selected hours, and independence cannot be read off the residuals, because independence is a property of the design.
+\item The sentence ``all assumptions hold'' also overclaims, because twelve residuals can at most fail to contradict linearity and equal spread, and they say nothing about independence.
+\item \textbf{S --- Sources and scope:} the file is a CUHK teaching file \FSSynthetic, so the supported scope is an average association over the range from $1$ to $12$ hours, and nothing stronger.
+\item A defensible rewrite is: ``Students reporting one more study hour average about $3.47$ marks higher in these twelve rows, over $1$ to $12$ hours; the design does not show that studying more would raise any student's score.''
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-card-1]{Prompt Card}
+Copy the whole listing and fill in the bracketed parts; it is repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-card-2]{Prompt Card (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=19]{prompts/prompt_card.txt}
+\FSID{10.1.1}
+\end{frame}
+
+
+\section{Exercises}
+
+\begin{frame}[label=fs101-exercises-predict]{Predict First: Exercises}
+\FSPredict{Before the exercises: for each fitted line below, predict which quantity is an average, which assumption the question is renting, and which verb the design supports. Which exercise is easiest to answer with a causal verb by accident?}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-exercises-1]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the fitted line is $\hat y=39.95+3.47x$ for the twelve students \FSSynthetic. Predict the mean score at $x=9$ hours, and state your reading of the prediction in one complete sentence.
+\item Suppose that a fitted line for a seedling is $\widehat{\text{height}}=6+0.9\times\text{days}$, with height in centimetres \FSSynthetic. Predict the height at $20$ days, and explain why the sentence ``every seedling is $24$ centimetres tall at $20$ days'' is wrong.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.1.1}
+\end{frame}
+
+% FS-ID: 10.1.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs101-exercises-1-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The predicted value is $\hat y=39.95+3.47(9)=71.17$ marks (more precisely $71.1713$ from the unrounded line), and the reading is that students who report $9$ hours per week average about $71.2$ marks in this file. One particular student may nevertheless differ from that average.}
+\item \FSAnswer{The predicted value of $6+0.9(20)=24$ centimetres is the predicted \emph{average} height at $20$ days. Individual seedlings vary around the line by their residuals, so the quoted sentence wrongly turns an average into a certainty.}
+\end{enumerate}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs101-exercises-2]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item Suppose that a classmate pools all the values of $y$, sees a non-normal histogram, and declares that the model is invalid. Refute the classmate's argument, or repair it into a correct statement.
+\item Suppose that trips record journey time against distance, and suppose that the trips cluster by MTR line \FSSynthetic. Which assumption is threatened by this clustering, and why can the scatterplot not settle the question?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.1.1}
+\end{frame}
+
+% FS-ID: 10.1.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs101-exercises-2-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The argument should be repaired rather than accepted, because normality concerns the errors at each value of $x$. The pooled values of $y$ mix slices with different means, so the pooled histogram need not be normal even when every slice is.}
+\item \FSAnswer{The threatened assumption is independence, together with the assumption that one line serves all groups, because trips on the same line share conditions. Dependence is a design property, so it is argued from how the trips were sampled and it is not proved by a plot.}
+\end{enumerate}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs101-exercises-3]{Exercises III}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{4}
+\item A classmate argues that linearity must hold because the residuals average to zero. Explain why you should refuse this argument.
+\end{enumerate}
+\begin{fsinterpret}
+The scope of this topic is a straight conditional mean together with stated error behaviour, over the observed range of $x$ and for the sampled population. The fitting of the line, the size of the residuals and the quantity $R^2$ follow in Topics 10.2--10.3, and the diagnostics follow in Topic 10.5. Causal verbs remain unearned until an assigning design earns them.
+\end{fsinterpret}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.1.1}
+\end{frame}
+
+% FS-ID: 10.1.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs101-exercises-3-answers]{Exercises III: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{You should refuse the argument, because fitted residuals average to zero by construction, as Topic 10.3 will show. Linearity is instead judged by the pattern of the residuals, and the sign runs on the slide ``Assumption 1 --- Linearity'' are one such pattern.}
+\end{enumerate}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs101-transfer-exercise]{Method-Transfer Exercise: Delivery Times}
+\begin{itemize}\fsitems[0.8em]
+\item A new file records $14$ delivery trips, with distance in kilometres as $x$ and delivery time in minutes as $y$ \FSSynthetic. The trips were observed, not assigned to distances.
+\item Modify the copy-ready prompt of this topic for the new file, keeping the variable names, units, design statement, residual checks and five-clause contract.
+\item Run the generated code in both R and Python, and report $a$ and $b$ with units, the fitted value at $\bar x$, the residual signs and the residual SD.
+\item Explain one default or assumption difference between the two languages, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-transfer-figure]{Method-Transfer Data: Delivery Times}
+The fourteen trips and their fitted line are plotted here so that you can check your own run against the picture \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.9cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={Delivery time rises about 3.3 minutes per kilometre ($n=14$)},
+ xlabel={distance $x$ (km)},ylabel={delivery time $y$ (minutes)},
+ xmin=0,xmax=15,ymin=0,ymax=60,legend pos=north west,
+ legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_transfer_line.csv};
+\addlegendentry{fitted line $\hat y=4.93+3.32x$}
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy] table[x=x,y=y,col sep=comma]{data/fig_transfer_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.1.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs101-transfer-answer]{Method-Transfer Answer}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages give \FSNum{$a=4.9341$} minutes and \FSNum{$b=3.3231$} minutes per kilometre, so trips one kilometre longer average about $3.32$ minutes more over $1$ to $14$ kilometres; the intercept is an extrapolation to zero distance and should not be read as a loading time without further evidence.
+\item The fitted value at $\bar x=7.5$ kilometres is $29.8571$ minutes, which equals $\bar y$, and the residual signs are $++-+--+--+--++$ with residual SD $0.7889$ minutes on denominator $n-2$.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fs101-transfer-answer-2]{Method-Transfer Answer (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item Default difference: numpy \texttt{polyfit} returns slope before intercept and its \texttt{std} with \texttt{ddof=1} gives $0.7579$ minutes, whereas R's \texttt{lm} names the coefficients and the residual SD needs denominator $n-2$ in both languages.
+\item C.R.O.S.S. audit: $14$ observed trips were counted once each, the line was recomputed in R and Python with matching coefficient order and denominator, the observational design was respected with no causal verb, and the conclusion stays within $1$ to $14$ kilometres \FSSynthetic.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs101-transfer-rout-1]{Transfer Answer: R Output}
+Verbatim output of the transfer R code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/transfer-R.txt}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs101-transfer-pyout-1]{Transfer Answer: Python Output}
+Verbatim output of the transfer Python code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/transfer-python.txt}
+\FSID{10.1.1}
+\end{frame}
+\fi
+
+
+\begin{frame}[label=fs101-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item You can now state the simple linear model and read its line as a conditional mean with units.
+\item You can name the four assumptions and say which claim each one protects.
+\item You can refuse the causal verb, the extrapolation and the pooled-histogram argument, because none of them follows from the model.
+\item You can prompt an AI assistant with the design and units stated, recognise the \texttt{polyfit} coefficient order and the residual-SD denominator, and audit the result with C.R.O.S.S.
+\item Copy-ready prompts, the follow-ups and the prompt card are collected in the appendix that follows.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[label=fs101-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The possum fitted line and the subgroup-colouring caution are adapted from \emph{Introduction to Modern Statistics} (IMS2), Cetinkaya-Rundel and Hardin, OpenIntro, CC BY-SA 3.0; wording, calculations and interpretation here are our own.
+\item All other datasets are synthetic teaching data shipped with this topic: the twelve study-hours rows, the bent means, the spread panels, the sensor readings and the delivery-transfer trips, together with the figure data files.
+\item Software outputs were produced by running the shipped R and Python code; versions are printed in each output.
+\end{itemize}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-prompt-1]{Appendix: Model Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-prompt-2]{Appendix: Model Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-prompt-3]{Appendix: Model Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=24]{prompts/model_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-followups-1]{Appendix: Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-followups-2]{Appendix: Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{prompts/followups.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-transfer-1]{Appendix: Transfer Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{prompts/transfer_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-transfer-2]{Appendix: Transfer Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{prompts/transfer_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-transfer-3]{Appendix: Transfer Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=15,lastline=21]{prompts/transfer_prompt.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-card-1]{Appendix: Copy-Ready Prompt Card}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{10.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs101-app-card-2]{Appendix: Copy-Ready Prompt Card (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=19]{prompts/prompt_card.txt}
+\FSID{10.1.1}
+\end{frame}

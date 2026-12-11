@@ -1,0 +1,1579 @@
+% RICH-DRAFT v0.6 | Topic 8.5 Chi-square and exact tests | outcome W8.2
+% All scenarios are synthetic teaching models.
+% Numbers verified in topics/W08/data/verify_T8_3_T8_5.py (asserting script).
+% Illustrative AI output is invented for diagnosis, not real Copilot output.
+% Style v1.4 PILOT (Kan, 10 Dec 2026): complete sentences; semantic colour
+% (FSKey/FSConcept/FSGood/FSWarn/FSNum, 2--5 per frame); a visual aid every
+% 4--5 frames; interdisciplinary worked examples (education, Hong Kong
+% transport, ecology, medicine, engineering).
+\begin{frame}{Topic 8.5: What You Will Be Able to Do}
+\FSLO{W8.2 --- carry out chi-square and Fisher's exact tests and check their conditions.}
+\begin{itemize}\fsitems[0.9em]
+\item You will test counts against a claimed distribution with a \FSConcept{goodness-of-fit} test.
+\item You will test association in a two-way table and report an \FSKey{effect size} with its method named.
+\item You will decide when the chi-square approximation is trustworthy and when an \FSConcept{exact} test is needed.
+\item You will use AI to start the analysis in R and Python, then verify the output with C.R.O.S.S.
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.3, 8.5.4}
+\end{frame}
+
+\section{Goodness of Fit}
+\begin{frame}{Predict First: Four Formats}
+\FSPredict{Counts of $42$, $58$, $50$ and $50$ out of $200$ students choose four revision formats. Before any formula: do you predict that this imbalance is ordinary noise, or evidence against equal popularity? Commit to an answer and a reason.}
+\FSID{8.5.1}
+\end{frame}
+% FS-ID: 8.5.1 | FS-STAGE: question
+\begin{frame}{Counts Against a Claimed Distribution}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we run a survey \FSSynthetic\ in which $200$ students
+each choose one of four revision formats.
+\item Suppose that the observed counts in the four formats are
+$42$, $58$, $50$ and $50$ respectively.
+\item The course team claims that the four formats are \emph{equally
+popular} among students.
+\item Is the imbalance in these counts evidence against that claim, or is
+it merely ordinary sampling noise?
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: question
+\begin{frame}{Why We Need the Chi-Square Family}
+\begin{itemize}\fsitems[0.55em]
+\item Means and $t$-tests do not apply here, because the data are
+\FSKey{counts in categories} rather than measurements on a numerical scale.
+\item The \FSConcept{chi-square} family of tests compares the observed counts
+$O$ with the counts $E$ that we would expect under a stated null model.
+\item Each discrepancy between an observed count and its expected count is
+scaled by the expected size of that count.
+\item In this topic, we shall study goodness of fit, independence in
+two-way tables, and the question of when the chi-square approximation can
+be trusted.
+\item We shall also study \FSConcept{Fisher's exact test}, which is the
+alternative that we use for small tables.
+\end{itemize}
+\begin{center}
+\scalebox{0.88}{\FSPipeline{{Counts $O$},{Expected $E$},{Statistic $\chi^2$},{Residuals},{Exact check}}}
+\end{center}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: concept
+\begin{frame}{The Chi-Square Statistic}
+\begin{definition}
+Suppose that we have categories $i=1,\dots,k$, and suppose that category
+$i$ has observed count $O_i$ and null-expected count $E_i$, where the
+observed and expected counts share the same total $n$. Pearson's
+\FSConcept{chi-square statistic} is then defined by
+\[
+\chi^2=\sum_{i=1}^{k}\frac{(O_i-E_i)^2}{E_i}.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Under the null hypothesis, and provided that the expected counts
+$E_i$ are not too small, the statistic $\chi^2$ is approximately
+\FSConcept{chi-square} distributed.
+\item The number of degrees of freedom of this distribution is $k-1-m$,
+where $m$ is the number of parameters that we estimated from the data in
+order to compute the expected counts $E_i$.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: concept
+\begin{frame}{Reading the Chi-Square Statistic}
+\begin{itemize}\fsitems[0.9em]
+\item Dividing each squared discrepancy by $E_i$ puts all of the
+discrepancies on a \FSKey{common scale}.
+\item For example, missing an expected count by $8$ matters much more when
+only $10$ were expected than it does when $1000$ were expected.
+\item A large value of $\chi^2$ is evidence \FSWarn{against} the null
+hypothesis, because large discrepancies are unlikely under that hypothesis.
+\item The test is therefore \FSKey{one-sided, in the right tail}, and the slide ``Why Only the Right Tail Counts'' explains why only the right tail can count against the null.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: concept
+\begin{frame}{Degrees of Freedom: What Is Spent}
+\begin{itemize}\fsitems[0.35em]
+\item One degree of freedom is spent because the counts must sum to the
+total $n$, so knowing $k-1$ of the counts together with the total
+determines the last count.
+\item Before you trust any software output, you should check how many
+parameters were estimated from these same data in order to obtain the
+expected counts $E_i$.
+\item Each such estimated parameter costs a further \FSKey{degree of
+freedom}, and the software may not know that you estimated it.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\large,align=center}]
+\foreach \x/\lab in {0/{A\\free},2.6/{B\\free},5.2/{C\\free}}{
+ \node[draw=FSGreen,fill=FSGreen!10,rounded corners=2pt,minimum width=20mm,minimum height=9mm] at (\x,0) {\lab};}
+\node[draw=FSError,fill=FSError!10,rounded corners=2pt,minimum width=20mm,minimum height=9mm] at (7.8,0) {D\\\FSWarn{determined}};
+\node[font=\normalsize] at (3.9,-1.05) {$k=4$ boxes, one fixed total $\Rightarrow$ \FSNum{df $=3$}};
+\end{tikzpicture}
+\end{center}
+\FSID{8.5.1}
+\end{frame}
+\begin{frame}{Estimated Parameters Cost Degrees of Freedom}
+\begin{itemize}\fsitems[0.9em]
+\item Estimated parameters can cost more than students expect.
+\item For instance, fitting a Poisson mean $\hat\lambda$ to $k$ count bins gives $\text{df}=k-1-1=k-2$.
+\item We flag such fitted-distribution tests here and defer them; the worked examples below use $m=0$, or margins as in the independence section.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: example
+\begin{frame}{Worked Example: Four Formats, Equal Popularity?}
+\begin{example}
+Suppose that the observed counts are $42$, $58$, $50$ and $50$, so that
+the total is $n=200$. If the four formats were equally popular, then the
+expected count in each format would be $E_i=50$.
+\end{example}
+\begin{solution*}
+We substitute the observed and expected counts into the definition, and
+we obtain Pearson's statistic (no Yates correction applies to goodness of fit)
+\begin{align*}
+\chi^2&=\frac{(42-50)^2}{50}+\frac{(58-50)^2}{50}
+     +\frac{(50-50)^2}{50}+\frac{(50-50)^2}{50}
+     =\frac{64+64}{50}=2.56,\\
+\text{df}&=4-1=3,\qquad p=P(\chi^2_3\ge2.56)\approx0.465.
+\end{align*}
+\end{solution*}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: visual, interpret
+\begin{frame}{Where $2.56$ Sits: The Right Tail Is the $p$-Value}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=3.95cm,xmin=0,xmax=12,ymin=0,ymax=0.27,
+ title={$\chi^2_3$ density: shaded right tail $P(\chi^2\ge2.56)=0.465$},
+ xlabel={$\chi^2$ (df $=3$)},ylabel={density},xtick={0,2.56,6,9,12},
+ xticklabels={$0$,$2.56$,$6$,$9$,$12$},ytick={0,0.1,0.2}]
+% Density values from data/make_figure_data.py (scipy chi2(3).pdf); see
+% outputs/figure_checks.txt: peak 0.242 at x=1, height 0.177 at x=2.56.
+\addplot[fill=FSError!35,draw=none] table[x=x,y=density,col sep=comma]
+ {data/fig_chi2_df3_tail.csv} \closedcycle;
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=density,col sep=comma]
+ {data/fig_chi2_df3.csv};
+\draw[FSError,line width=1.2pt,dashed] (axis cs:2.56,0)--(axis cs:2.56,0.177);
+\node[font=\small\bfseries,text=FSError,anchor=west] at (axis cs:4.6,0.13)
+ {shaded area $=$ \FSNum{$p=0.465$}};
+\node[font=\small,anchor=west] at (axis cs:0.35,0.252) {ordinary noise};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The observed statistic \FSNum{$\chi^2=2.56$} sits well inside the
+\FSKey{ordinary-noise} region of the null distribution.
+\item Almost half of all null repetitions, namely \FSNum{$46.5\%$} of them,
+produce a discrepancy at least this large.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+
+% FS-ID: 8.5.1 | FS-STAGE: example, interpret
+\begin{frame}{Interpreting the Four-Formats Example}
+\begin{itemize}\fsitems[0.9em]
+\item Recall that we obtained $\chi^2=\FSNum{2.56}$ on $3$ degrees of freedom, with
+$p\approx\FSNum{0.465}$.
+\item We therefore have \FSGood{no evidence} against the claim of equal
+popularity.
+\item As Topic 8.3 emphasised, however, having no evidence against a claim
+is not the same as having \FSWarn{proof} that the claim is true.
+\item The data are also compatible with modest preferences among the
+formats, and the test alone cannot rule those preferences out.
+\item You should therefore report the observed shares, which are $21\%$,
+$29\%$, $25\%$ and $25\%$, alongside the result of the test.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: concept
+\begin{frame}{Residuals Show Where the Misfit Lives}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{Pearson residual} in a category is defined as
+$(O-E)/\sqrt{E}$, and it measures the discrepancy in that category on a
+standardised scale.
+\item In the four-formats example, the four Pearson residuals are $-1.13$,
+$+1.13$, $0$ and $0$ respectively.
+\item As the slide ``Why the Statistic Is Chi-Square'' will show, the null standard deviation of these residuals is
+$\sqrt{1-0.25}\approx0.87$ rather than $1$.
+\item The squares of the residuals sum to the statistic itself, since
+$(-1.13)^2+(+1.13)^2+0+0$ reproduces $\chi^2=2.56$ up to rounding.
+\item You should always inspect the residuals, because one large residual
+tells a very different story from a uniform pattern of mild misfit.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: visual, concept
+\begin{frame}{Residuals, Pictured: A and B Carry the Misfit}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.1cm,
+ title={Pearson residuals: A and B carry all the misfit},
+ xlabel={format},ylabel={residual},xmin=0.4,xmax=4.6,ymin=-1.95,ymax=1.65,
+ xtick={1,2,3,4},xticklabels={A,B,C,D},ytick={-1,0,1}]
+\addplot[ybar,bar width=16pt,bar shift=0pt,fill=FSError!45,draw=FSError,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=-14pt}]
+ table[x=x,y=residual,meta=label,col sep=comma] {data/fig_residuals_neg.csv};
+\addplot[ybar,bar width=16pt,bar shift=0pt,fill=FSBlue!45,draw=FSNavy,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+ table[x=x,y=residual,meta=label,col sep=comma] {data/fig_residuals_pos.csv};
+\draw[FSGrey,line width=1pt] (axis cs:0.4,0)--(axis cs:4.6,0);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Formats C and D match expectation exactly, so their residuals are
+\FSNum{$0$} and they contribute nothing to $\chi^2$.
+\item The whole statistic comes from the \FSKey{mirror-image} pair
+$-1.13$ and $+1.13$.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: visual, concept
+\begin{frame}{The Four Formats, Plotted Against Expectation}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.0cm,bar width=16pt,xmin=0.4,xmax=4.6,
+  title={Counts vs expected $50$ each: $\chi^2=2.56$, df $=3$, $p=0.465$},
+  xlabel={revision format},ylabel={students},
+  ymin=0,ymax=72,xtick={1,2,3,4},
+  xticklabels={A,B,C,D},ytick={0,25,50}]
+\addplot[ybar,bar shift=0pt,fill=FSBlue!45,draw=FSNavy,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+ table[x=x,y=count,meta=label,col sep=comma] {data/fig_formats.csv};
+\addplot[FSError,line width=1.2pt,dashed,domain=0.4:4.6] {50};
+\node[font=\small\bfseries,text=FSError,anchor=west] at (axis cs:0.45,64)
+  {expected $50$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The statistic $\chi^2$ summarises the overall misfit, whereas the
+residuals and the observed shares explain where that misfit lives.
+\item A significant value of $\chi^2$ without any inspection of the residuals
+is a verdict without a story.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: concept, proof
+\begin{frame}{Why the Statistic Is Chi-Square}
+\begin{proposition}
+Suppose that the null hypothesis holds with fixed category probabilities
+$p_i$. Then each Pearson residual $(O_i-E_i)/\sqrt{E_i}$ is approximately
+normal with variance $1-p_i$, so its standard deviation here is
+approximately $0.87$ rather than $1$. The residuals are negatively
+correlated with one another, their weighted sum is zero, and the statistic
+$\chi^2$ is approximately chi-square on $k-1$ degrees of freedom.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{adjusted residual} $(O_i-E_i)/\sqrt{E_i(1-p_i)}$ is the
+version that is approximately standard normal.
+\item You must therefore not read ordinary Pearson residuals against a
+$N(0,1)$ yardstick, because that yardstick uses the wrong standard
+deviation.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: proof, concept
+\begin{frame}{Why Only the Right Tail Counts}
+\begin{proofup}[Proof idea]
+The counts follow a multinomial distribution, and the central limit
+theorem of Topic 7.3 therefore makes the residuals approximately normal.
+The statistic $\chi^2$ is the sum of the squares of these residuals, which is
+why it behaves like a chi-square variable, apart from the one dimension
+that the fixed total removes. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Squaring destroys the sign of each residual, so over-counts and
+under-counts both inflate the value of $\chi^2$.
+\item Only a large value of $\chi^2$ can therefore count as evidence
+\emph{against} the null hypothesis.
+\item A very small value of $\chi^2$ means that the fit is suspiciously
+\emph{good}, and it is not evidence in favour of the null hypothesis.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+\section{Test of Independence}
+\begin{frame}{Predict First: Study Mode and Passing}
+\FSPredict{Pass rates are $70\%$, $80\%$ and $75\%$ in three groups of $100$ students each. Predict: is that spread larger than independence would typically produce? What else, besides the $p$-value, will you report?}
+\FSID{8.5.2}
+\end{frame}
+% FS-ID: 8.5.2 | FS-STAGE: concept
+\begin{frame}{Independence: Expected Counts From the Margins}
+\begin{definition}
+Suppose that we have an $r\times c$ table with $r$ rows and $c$ columns.
+The null hypothesis $H_0$ states that the row variable and the column
+variable are \FSConcept{independent}. Under $H_0$, the expected count in cell
+$(i,j)$ is
+\[
+E_{ij}=\frac{(\text{row }i\text{ total})(\text{column }j\text{ total})}{n},
+\qquad \text{df}=(r-1)(c-1).
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The two totals in the numerator are called the \FSKey{margins} of the
+table, and the denominator is the grand total $n$.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: proof, concept
+\begin{frame}{Deriving the Expected Counts and the Degrees of Freedom}
+\begin{proofup}[Derivation]
+Independence means that $P(\text{row }i,\text{col }j)$ equals
+$P(\text{row }i)\,P(\text{col }j)$, as Topic 5.7 explained. If we estimate
+the margins by the sample shares, then we obtain
+$E_{ij}=n(R_i/n)(C_j/n)=R_iC_j/n$. Once the margins are fixed, we can fill
+in an $(r-1)\times(c-1)$ block of cells freely, and the remaining cells
+then follow, which is why the degrees of freedom equal $(r-1)(c-1)$.
+\qed
+\end{proofup}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\node[draw=FSNavy,fill=FSBlue!8,minimum width=24mm,minimum height=9mm] (a) at (0,0) {cell $(i,j)$\\$E_{ij}=R_iC_j/n$};
+\node[draw=FSGreen,fill=FSGreen!10,minimum width=20mm,minimum height=9mm] (r) at (-3.4,0) {row margin\\$R_i$};
+\node[draw=FSPurple,fill=FSPurple!10,minimum width=20mm,minimum height=9mm] (c) at (3.4,0) {column margin\\$C_j$};
+\draw[fsarrow] (r)--(a); \draw[fsarrow] (c)--(a);
+\node[font=\small] at (0,-1.05) {independence says: \FSKey{row share} $\times$ \FSKey{column share} $\times$ $n$};
+\end{tikzpicture}
+\end{center}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: concept
+\begin{frame}{Independence or Homogeneity?}
+\begin{itemize}\fsitems[0.9em]
+\item If the row totals are fixed by the design, for example at $100$
+students per group, then the procedure is strictly a test of
+\emph{homogeneity} rather than a test of independence.
+\item Only when the grand total $n$ alone is fixed is the procedure
+strictly a test of independence.
+\item The statistic and its degrees of freedom are nevertheless the same
+in both cases, so the arithmetic does not change.
+\item The idea of fixed margins will return in the Fisher section, where it becomes the
+basis of Fisher's exact test.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: example
+\begin{frame}{Worked Example: Study Mode and Passing}
+\begin{example}
+Suppose that we observe a cohort \FSSynthetic\ in which each of three
+study modes contains exactly $100$ students. The numbers of students who
+pass and fail in each mode are as follows.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+ & Pass & Fail & Total\\\midrule
+Online & 70 & 30 & 100\\
+In-person & 80 & 20 & 100\\
+Hybrid & 75 & 25 & 100\\\midrule
+Total & 225 & 75 & 300\\\bottomrule
+\end{tabular}
+\end{center}
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item Our question is whether the pass rate is associated with the study
+mode, or whether the three observed pass rates differ only by chance.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: example
+\begin{frame}{Study Mode: Computing the Statistic}
+\begin{solution*}
+Under the null hypothesis of independence, the expected number of passes
+in each row is $100\times225/300=75$, and the expected number of failures
+in each row is $25$. Substituting these expected counts into Pearson's definition (no Yates correction; the table is $3\times2$) gives
+\[
+\chi^2=\tfrac{25}{75}+\tfrac{25}{25}+\tfrac{25}{75}+\tfrac{25}{25}+0+0
+=2.667,\quad \text{df}=2,\quad p\approx0.264.
+\]
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the hybrid row contributes nothing to the statistic,
+because its observed counts of $75$ passes and $25$ failures agree
+exactly with expectation.
+\item The whole value of $\chi^2$ comes from the online and in-person rows,
+which deviate from expectation in opposite directions.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: example, interpret
+\begin{frame}{Study Mode: Effect Size and Interpretation}
+\begin{itemize}\fsitems[0.6em]
+\item Recall that the pass rates were $70\%$, $80\%$ and $75\%$, and that
+we obtained $\chi^2=2.667$ on $2$ degrees of freedom with $p\approx0.264$.
+\item The effect size known as \FSConcept{Cram\'er's $V$}, computed from the uncorrected Pearson $\chi^2$, is defined in general
+by $V=\sqrt{\chi^2/(n(\min(r,c)-1))}$, and in this example it equals
+approximately $0.094$.
+\item That general formula reduces to $\sqrt{\chi^2/n}$ here only because the
+smaller dimension of the table is $2$, whereas for a $3\times3$ table the
+two expressions would differ by a factor of $\sqrt2$.
+\item We therefore find no significant association, and the association
+that we observed is in any case \emph{small}.
+\item Moreover, students selected their own study mode, so even a
+significant result would not have been \FSWarn{causal}, as Topic 2.3 explained.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: visual, interpret
+\begin{frame}{Study Mode, Pictured: Rates Hover Around Expectation}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.1cm,
+ title={Pass rates ($n=100$ per mode) vs expected $75\%$},
+ ylabel={pass rate (\%)},ymin=0,ymax=98,xmin=0.4,xmax=3.6,xtick={1,2,3},
+ xticklabels={Online,In-person,Hybrid},ytick={0,25,50,75}]
+\addplot[ybar,bar width=20pt,bar shift=0pt,fill=FSBlue!45,draw=FSNavy,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+ table[x=x,y=rate,meta=label,col sep=comma] {data/fig_study_mode.csv};
+\addplot[FSError,line width=1.2pt,dashed,domain=0.4:3.6] {75};
+\node[font=\small\bfseries,text=FSError] at (axis cs:1.5,93)
+ {expected $75\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The online and in-person bars straddle the \FSKey{expected $75\%$}
+line symmetrically, and the hybrid bar sits exactly on it.
+\item That picture is what $\chi^2=\FSNum{2.667}$ and $p\approx\FSNum{0.264}$
+summarise in numbers.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: concept
+\begin{frame}{The $2\times2$ Case: Chi-Square Is a Squared $z$}
+\begin{proposition}
+For a $2\times2$ table, Pearson's statistic $\chi^2$ on $1$ degree of
+freedom equals the square of the two-proportion $z$ statistic that uses
+the pooled standard error of Topic 7.9. The chi-square test and the $z$
+test therefore agree with each other in this case.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The effect size that we should report for a $2\times2$ table is the
+\FSConcept{risk difference} of Topic 8.3.
+\item Cram\'er's $V=\sqrt{\chi^2/(n(\min(r,c)-1))}$ serves as its standardised
+companion, and it simplifies to $\sqrt{\chi^2/n}$ here because
+$\min(r,c)-1=1$.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: example, interpret
+\begin{frame}{The $2\times2$ Case in the Synthetic Trial}
+\begin{example}
+Recall the trial of Topic 8.3 \FSSynthetic, in which the event counts
+were $36$ out of $400$ in one group and $60$ out of $400$ in the other
+group. The expected counts under independence are $48$ events and $352$
+non-events in each row.
+\end{example}
+\begin{itemize}\fsitems[0.3em]
+\item These expected counts give Pearson's $\chi^2=6.818$ without Yates correction (the pooled two-proportion $z$ test gives the same $p$-value) on $1$ degree of freedom,
+with $p\approx0.009$, $\sqrt{\chi^2}=2.61$ and $V\approx0.092$.
+\item You should report the risk difference alongside the test, and here
+the risk difference is $-6$ percentage points with an unpooled Wald $95\%$ confidence interval from $-10.5$ to $-1.5$ points (unpooled standard error; the test above used the pooled standard error).
+\item The $p$-value tells us that the data are incompatible with
+independence, whereas the risk difference tells us \FSKey{by how much}
+the two groups differ.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: interpret
+\begin{frame}{Reading a Table Beyond Its $p$-Value}
+\begin{itemize}\fsitems[0.8em]
+\item You should compare the \FSKey{row percentages}, or the column
+percentages if those match the conditioning direction of your design, as
+Topic 3.1 discussed.
+\item You should also examine the standardised residuals, because they show
+which cells are driving the association.
+\item If you want to compare cells with one another, then you should use
+the adjusted residuals introduced in the slide ``Why the Statistic Is Chi-Square''.
+\item The statistic $\chi^2$ on its own hides both the \FSKey{pattern} and the
+\FSKey{direction} of any association in the table.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: interpret, transfer
+\begin{frame}{Confounding and Simpson Reversals}
+\begin{itemize}\fsitems[0.5em]
+\item Association in a table is not causation, and aggregating over a
+third variable can even reverse the direction of an association.
+\item You should therefore check whether a third variable, such as age,
+site or severity, stratifies the table before you interpret it.
+\item Such \FSConcept{Simpson-type reversals} live in exactly these tables, and
+Topic 9.2 will develop them in detail.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\node[draw=FSPurple,fill=FSPurple!10,rounded corners=2pt,minimum width=26mm] (z) at (0,1.3) {third variable\\(e.g. severity)};
+\node[draw=FSNavy,fill=FSBlue!8,rounded corners=2pt,minimum width=24mm] (x) at (-3.6,-0.7) {group in table};
+\node[draw=FSGreen,fill=FSGreen!10,rounded corners=2pt,minimum width=24mm] (y) at (3.6,-0.7) {outcome};
+\draw[fsarrow] (z)--(x); \draw[fsarrow] (z)--(y);
+\draw[fsdash] (x)--(y);
+\node[font=\small,fill=white,inner sep=2pt] at (0,-1.25)
+ {\FSWarn{association $\ne$ causation}};
+\end{tikzpicture}
+\end{center}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: transfer
+\begin{frame}{Transfer: Species Presence Across Habitats}
+\begin{itemize}\fsitems[1.0em]
+\item The same structure transfers to ecology, where species presence or
+absence across habitat types forms an $r\times2$ table.
+\item In that setting, the expected counts again come from the margins,
+and the residuals show which habitat is enriched for the species.
+\item The sampling design, and in particular whether the sites are
+independent, decides whether the standard error means anything at all.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: example, transfer
+\begin{frame}{Worked Example: Rain and the MTR in Hong Kong}
+\begin{example}
+Suppose that a transport survey \FSSynthetic\ records $200$ Hong Kong
+commuters, with $100$ surveyed on rainy days and $100$ on dry days. On
+rainy days, $68$ commuters choose the MTR and $32$ choose the bus. On dry
+days, $44$ choose the MTR and $56$ choose the bus.
+\end{example}
+\begin{solution*}
+The column totals are $112$ MTR riders and $88$ bus riders, so independence
+expects $56$ MTR riders and $44$ bus riders in each weather row. Hence Pearson's statistic without Yates correction is
+\[
+\chi^2=2\left(\frac{12^2}{56}+\frac{12^2}{44}\right)=11.69,\quad
+\text{df}=1,\quad p\approx0.0006.
+\]
+\end{solution*}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: visual, interpret
+\begin{frame}{Rain Shifts Commuters to the MTR: Effect, Not Just $p$}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.0cm,
+ title={MTR share by weather ($n=100$ per row)},
+ ylabel={MTR share (\%)},ymin=0,ymax=88,xmin=0.4,xmax=2.6,xtick={1,2},
+ xticklabels={Rainy,Dry},ytick={0,25,50,75}]
+\addplot[ybar,bar width=20pt,bar shift=0pt,fill=FSTeal!50,draw=FSTeal,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+ table[x=x,y=share,meta=label,col sep=comma] {data/fig_rain_rainy.csv};
+\addplot[ybar,bar width=20pt,bar shift=0pt,fill=FSAmber!55,draw=FSAmber,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+ table[x=x,y=share,meta=label,col sep=comma] {data/fig_rain_dry.csv};
+\addplot[FSError,line width=1.2pt,dashed,domain=0.4:2.6] {56};
+\node[font=\small\bfseries,text=FSError,anchor=east] at (axis cs:2.55,80)
+ {expected under independence: $56\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{risk difference} is \FSNum{$68\%-44\%=24$ percentage
+points} (unpooled Wald $95\%$ CI $10.6$ to $37.4$ points), and Cram\'er's $V$ from the uncorrected $\chi^2$ is \FSNum{$0.242$}, so the association is
+practically visible as well as statistically clear.
+\item Weather was \FSWarn{not randomised}, so this synthetic association
+still does not prove that rain caused every switch.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+
+\section{Expected-Count Rule}
+\begin{frame}{Predict First: A Zero Cell}
+\FSPredict{A cell has observed count $O=0$ and expected count $E=20$; another has $O=4$ and $E=2$. Predict which cell threatens the chi-square approximation, and why.}
+\FSID{8.5.3}
+\end{frame}
+% FS-ID: 8.5.3 | FS-STAGE: concept, verify
+\begin{frame}{When the Chi-Square Approximation Can Be Trusted}
+\begin{itemize}\fsitems[0.45em]
+\item The chi-square distribution that we use for $\chi^2$ is an
+\FSWarn{approximation}, and the quality of that approximation depends on the
+expected counts.
+\item The common guideline requires every expected count $E_{ij}$ to be at
+least $5$, although some texts allow a few cells to fall as low as $1$ in
+larger tables.
+\item This guideline is a \FSWarn{convention} about acceptable approximation
+error, and it is neither a theorem nor a condition on the observed counts.
+\item You must therefore check the expected counts rather than the observed
+counts.
+\item An observed count of $O=0$ is \FSGood{not a problem} when the expected count is $E=20$, because the rule concerns \FSKey{expected} counts, and $20$ is comfortably large; the zero is then strong evidence against the null, handled well by the approximation.
+\item By contrast, a cell with $O=4$ but $E=2$ is exactly where the
+approximation begins to wobble, because it is the small \emph{expected} count that matters.
+\end{itemize}
+\FSID{8.5.3}
+\end{frame}
+
+% FS-ID: 8.5.3 | FS-STAGE: concept, verify
+\begin{frame}{Remedies When Cells Are Sparse}
+\begin{itemize}\fsitems[0.25em]
+\item The most honest remedy for sparse cells is to collect more data,
+because larger expected counts make the approximation itself more accurate.
+\item You may combine categories only if the merged category still means
+something, and only if you specified that decision in advance.
+\item For a $2\times2$ table, you can instead use \emph{Fisher's exact
+test}, and for larger tables you can use simulation or exact methods.
+\item Combining categories after you have seen which cells are significant
+is \FSWarn{data snooping}, as Topic 8.8 will explain.
+\item The order of these remedies matters, because each later remedy asks
+you to give up more of the original question.
+\end{itemize}
+\vspace{-3mm}
+\begin{center}
+\FSPipeline{{More data},{Pre-specified merge},{Fisher / exact},{Simulation}}
+\end{center}
+\FSID{8.5.3}
+\end{frame}
+
+% FS-ID: 8.5.3 | FS-STAGE: example, verify
+\begin{frame}{Sparse Cells: Approximation Says $0.023$, Exact Says $0.072$}
+\begin{example}
+Suppose that we observe the small table \FSSynthetic
+$\begin{pmatrix}4&1\\1&6\end{pmatrix}$, whose total is $n=12$. The
+expected counts in its four cells are $2.08$, $2.92$, $2.92$ and $4.08$,
+so every expected count is below $5$.
+\end{example}
+\begin{solution*}
+Pearson's statistic without Yates correction for this table is $\chi^2=5.182$ on $1$ degree of
+freedom, and the chi-square approximation gives $p\approx\FSWarn{0.023}$, which
+looks significant. Fisher's exact two-sided $p$-value, which the Fisher section
+will derive, is instead approximately \FSGood{$0.072$}.
+\end{solution*}
+\FSID{8.5.3}
+\end{frame}
+
+% FS-ID: 8.5.3 | FS-STAGE: visual, verify
+\begin{frame}{Same Table, Two $p$-Values: Approximation Crosses the Line}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.1cm,
+ title={Sparse table ($n=12$, min expected $2.08$)},
+ ylabel={$p$-value},ymin=0,ymax=0.095,xmin=0.4,xmax=2.6,xtick={1,2},
+ xticklabels={Chi-square approx.,Fisher exact},ytick={0,0.05},yticklabels={$0$,$0.05$},scaled y ticks=false]
+\addplot[ybar,bar width=24pt,bar shift=0pt,fill=FSError!50,draw=FSError,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small\bfseries,text=FSError,yshift=2pt}]
+ table[x=x,y=p,meta=label,col sep=comma] {data/fig_sparse_approx.csv};
+\addplot[ybar,bar width=24pt,bar shift=0pt,fill=FSGreen!50,draw=FSGreen,
+ nodes near coords,point meta=explicit symbolic,
+ every node near coord/.append style={font=\small\bfseries,text=FSGreen,yshift=2pt}]
+ table[x=x,y=p,meta=label,col sep=comma] {data/fig_sparse_exact.csv};
+\addplot[FSNavy,line width=1.2pt,dashed,domain=0.4:2.6] {0.05};
+\node[font=\small\bfseries,text=FSNavy,anchor=west] at (axis cs:0.45,0.088)
+ {conventional $0.05$ line};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The approximation does not merely round the answer, because it moves
+the result across the \FSKey{$0.05$ line} that readers treat as decisive.
+\item The \FSConcept{exact} calculation is therefore the honest headline
+for this table.
+\end{itemize}
+\FSID{8.5.3}
+\end{frame}
+
+
+% FS-ID: 8.5.3 | FS-STAGE: example, verify
+\begin{frame}{Why the Sparse-Cell Approximation Misleads}
+\begin{itemize}\fsitems[0.9em]
+\item Recall that the chi-square approximation gave $p\approx0.023$ for
+the sparse table, whereas the exact calculation gave $p\approx0.072$.
+\item The approximation is \FSWarn{anti-conservative} here, because it
+manufactures a confidence that the counts themselves cannot support.
+\item Software will happily print the chi-square $p$-value for this table,
+and it will sometimes add only a footnote as a warning.
+\item Reading that warning is the analyst's job, because the footnote is
+part of the output rather than decoration. \FSHcode{H2}
+\end{itemize}
+\FSID{8.5.3}
+\end{frame}
+
+\section{Fisher's Exact Test}
+\begin{frame}{Predict First: Eight out of Ten}
+\FSPredict{A pilot trial gives $8/10$ successes on treatment and $3/10$ on control. Predict the two-sided $p$-value roughly: below $0.01$, near $0.07$, or above $0.3$? What will the odds-ratio interval look like?}
+\FSID{8.5.4}
+\end{frame}
+% FS-ID: 8.5.4 | FS-STAGE: concept
+\begin{frame}{Fisher's Exact Test: Condition on the Margins}
+\begin{proposition}
+Consider a $2\times2$ table in which both margins are fixed, and let $X$
+denote the count in the top-left cell. Under independence, the count $X$
+follows a \FSConcept{hypergeometric} distribution, and with row total $R_1$,
+column total $C_1$ and grand total $n$ its probabilities are
+\[
+P(X=x)=\frac{\binom{C_1}{x}\binom{n-C_1}{R_1-x}}{\binom{n}{R_1}}.
+\]
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The value $x$ can range only over the values that the margins allow,
+namely $\max(0,R_1+C_1-n)\le x\le\min(R_1,C_1)$.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: concept, verify
+\begin{frame}{What Fisher's $p$-Value Sums}
+\begin{itemize}\fsitems[0.9em]
+\item Fisher's $p$-value is the sum of the probabilities of all tables that
+are at least as extreme as the table that we observed.
+\item In this topic, the \FSKey{two-sided} $p$-value sums the probabilities
+of those tables whose probability is at most the probability of the
+observed table.
+\item Other definitions of a two-sided exact $p$-value also exist, and the
+defaults of different software packages can differ from one another.
+\item You must therefore state explicitly which definition you used,
+because your reader cannot guess it from the number alone.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: proof, verify
+\begin{frame}{Fisher's Exact Test: Why Conditioning Works}
+\begin{proofup}[Derivation]
+We fix both margins of the table. Choosing which $R_1$ of the $n$ units
+fall in the first row, independence makes every such choice equally
+likely. Exactly $x$ of the chosen units must come from the $C_1$ units in
+the first column, and the remaining $R_1-x$ units must come from the rest,
+so counting these choices gives the formula, as in Topic 5.4. No
+large-sample approximation is used anywhere in this argument. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The margins fix the \FSKey{support} of the distribution, because only
+the tables that the margins allow can possibly occur.
+\item You should always state the sidedness of your test and the two-sided
+definition that you used.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: example
+\begin{frame}{Worked Example: A Small Pilot Trial}
+\begin{example}
+Suppose that a pilot trial \FSSynthetic\ observes $8$ successes and $2$
+failures under treatment, and $3$ successes and $7$ failures under
+control. The total is $n=20$, the row margins are $10$ and $10$, and the
+column margins are $11$ and $9$.
+\end{example}
+\begin{solution*}
+Let $X$ denote the number of successes under treatment. The
+hypergeometric formula then gives
+$P(X=x)=\binom{11}{x}\binom{9}{10-x}/\binom{20}{10}$, and in particular
+the observed table has probability $P(X=8)\approx0.0322$.
+\end{solution*}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: example, interpret
+\begin{frame}{The Pilot Trial: $p$-Values and the Odds Ratio}
+\begin{itemize}\fsitems[0.8em]
+\item If the direction of the effect was specified in advance, then the
+one-sided $p$-value is $P(X\ge8)\approx0.0349$.
+\item If instead we use the two-sided definition, which sums the tables
+that are no more probable than the observed table, then the $p$-value is
+approximately $0.0698$.
+\item The observed \FSConcept{odds ratio} is $(8\times7)/(2\times3)$, which is
+approximately $9.33$.
+\item Its \FSConcept{Wald} $95\%$ interval (log-odds $\pm1.96$ standard errors) runs from about $1.19$ to $73.0$, so it \FSWarn{excludes} $1$.
+\item That appears to contradict Fisher's two-sided $p\approx0.070$, which does not reject at the $5\%$ level; the two do \FSWarn{not} tell the same story, and the Wald interval is the one at fault.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+\begin{frame}{Wald Versus Exact: Why They Disagree}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{exact conditional} $95\%$ interval from \texttt{fisher.test} runs from about $0.88$ to $127$, so it \FSGood{includes} $1$ and agrees with Fisher's $p$-value.
+\item The Wald interval fails here because its normal approximation on the log-odds scale is poor when cells are as small as $2$ and $3$: the sampling distribution of the log odds ratio is skewed and discrete, so a symmetric $\pm1.96$ SE interval is too narrow on the side towards $1$.
+\item Lesson: with small cells, report the exact conditional interval (or another small-sample method, named), never an unnamed ``95\% CI''.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: visual, example
+\begin{frame}{Fisher's $p$-Value, Pictured: Sum the Shaded Bars}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.0cm,ybar,bar width=13pt,
+ title={Pilot trial: $P(X=x)$, margins fixed ($n=20$); observed $x=8$},
+ xlabel={successes under treatment $x$},ylabel={probability},
+ xmin=0.4,xmax=10.6,ymin=0,ymax=0.38,xtick={1,2,3,4,5,6,7,8,9,10},
+ ytick={0,0.15,0.30},unbounded coords=jump]
+% bar shift=0pt on both plots centres every bar on its integer x;
+% probabilities from data/fig_fisher_hypergeom.csv (sum to 1, shaded
+% bars x=1,2,3,8,9,10 sum to Fisher p=0.0698; see figure_checks.txt).
+\addplot[fill=FSBlue!35,draw=FSNavy,bar shift=0pt]
+ table[x=x,y=prob,col sep=comma] {data/fig_fisher_central.csv};
+\addplot[fill=FSError!55,draw=FSError,bar shift=0pt]
+ table[x=x,y=prob,col sep=comma] {data/fig_fisher_shaded.csv};
+\node[font=\small\bfseries,text=FSError] at (axis cs:8,0.085) {observed};
+\node[font=\small] at (axis cs:5.5,0.352)
+ {shaded bars sum to \FSNum{$p=0.0698$}};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The red bars are exactly the tables whose probability is at most
+$P(X=8)=\FSNum{0.0322}$, on \FSKey{both} sides of the distribution.
+\item Fisher's two-sided $p$-value is the total height of those bars, and
+no bell-curve approximation enters the picture.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+
+% FS-ID: 8.5.4 | FS-STAGE: example, verify
+\begin{frame}{The Pilot Trial: Approximation and Sidedness}
+\begin{itemize}\fsitems[0.9em]
+\item Pearson's chi-square test without Yates correction on the same pilot table, whose expected counts
+are $5.5$ and $4.5$, gives $\chi^2=5.051$ with $p\approx0.025$.
+\item That approximate $p$-value lies well below the exact two-sided value
+of $0.070$ computed in the slide ``The Pilot Trial: $p$-Values and the Odds Ratio''.
+\item Choosing a one-sided test after you have seen the direction of the
+effect halves the $p$-value dishonestly, as Topic 8.1 warned.
+\item The sidedness of a test is a \FSKey{design decision}, and you must
+make it before the data can influence you.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: interpret, verify
+\begin{frame}{What ``Exact'' Does and Does Not Mean}
+\begin{itemize}\fsitems[0.8em]
+\item The word \FSConcept{exact} means that the calculation uses no chi-square
+approximation, conditional on both margins of the table.
+\item It does not mean that the design was exact, that the sample was
+representative, or that the effect was causal.
+\item Conditioning on margins that the design did not fix is a modelling
+choice, and it is usually a good but slightly conservative choice for
+$2\times2$ tables.
+\item An exact $p$-value therefore answers a precise probability question,
+and it leaves every design question exactly where it found it.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: interpret, verify
+\begin{frame}{Reporting an Exact Test Honestly}
+\begin{itemize}\fsitems[0.8em]
+\item Fisher's test is valid at any sample size $n$, although it can be
+conservative in small samples.
+\item With large counts, the chi-square test and Fisher's test agree
+closely, and the chi-square test generalises to $r\times c$ tables.
+\item When the cells of a larger table are sparse, exact or simulation
+methods take over from the chi-square approximation.
+\item Your report should include the table itself, the effect size as a
+risk difference and/or an odds ratio with a confidence interval, and a
+statement of which $p$-value you computed and why.
+\item A lone statement such as ``Fisher $p=0.07$'' hides the $8$ out of
+$10$ versus $3$ out of $10$ that your readers need in order to judge the
+result for themselves.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.3, 8.5.4 | FS-STAGE: example, transfer
+\begin{frame}{Transfer: Defects on Two Production Lines}
+\begin{example}
+Suppose that a factory \FSSynthetic\ inspects $50$ parts from each of
+two production lines. Line A produces $3$ defective parts, whereas Line B
+produces $11$ defective parts, so the defect rates are $6\%$ and $22\%$.
+\end{example}
+\begin{solution*}
+Independence expects $7$ defects and $43$ good parts on each line, giving Pearson's $\chi^2=5.32$ without Yates correction on $1$ degree of freedom with $p\approx0.021$ (with Yates correction, $\chi^2=4.07$, $p\approx0.044$). Because the
+expected defect count is only $7$, we also compute Fisher's exact
+two-sided $p$-value, which is approximately \FSNum{$0.041$}. The
+\FSConcept{risk difference} (Line B minus Line A) is \FSNum{$16$ percentage points} (unpooled Wald $95\%$ CI $2.8$ to $29.2$ points), and that
+effect size is what the factory manager should act on.
+\end{solution*}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+
+
+% FS-ID: 8.5.1, 8.5.2, 8.5.4 | FS-STAGE: concept, interpret
+\begin{frame}{Choosing Among Chi-Square, Fisher and Simulation}
+\begin{center}\small
+\begin{tabular}{@{}p{42mm}p{48mm}p{42mm}@{}}\toprule
+Situation & Method & Watch out for\\\midrule
+Counts vs claimed distribution & Goodness-of-fit $\chi^2$ & df lost to estimated parameters\\
+$r\times c$, expected counts adequate & Independence $\chi^2$ & residuals, row \%, confounding\\
+$2\times2$, sparse expected counts & Fisher exact & sidedness, wide effect CI\\
+Larger table, sparse cells & Exact / Monte Carlo $p$ & seed and replications (Topic 6.6)\\
+Percentages without counts & \FSWarn{Refuse} & $\chi^2$ needs counts and $n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Each row of this table pairs a data situation with the method whose
+assumptions that situation can actually support.
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.1, 8.5.2, 8.5.4 | FS-STAGE: concept, verify
+\begin{frame}{Why Percentages Alone Cannot Be Tested}
+\begin{itemize}\fsitems[0.9em]
+\item Percentages alone cannot be tested, because a percentage has thrown
+away the sample size that determines how much evidence it carries.
+\item For example, a contrast of $70\%$ against $80\%$ is decisive when
+$n=3000$, whereas exactly the same contrast is mere noise when $n=30$.
+\item You should therefore demand the underlying counts before you accept
+any chi-square claim. \FSHcode{H1}
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.1, 8.5.2, 8.5.4 | FS-STAGE: visual, verify
+\begin{frame}{Same Percentages, Different Evidence: $n$ Is the Story}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.1cm,
+ title={Difference $-10$ points, equal groups: unpooled Wald 95\% intervals},
+ xlabel={risk difference (percentage points)},ytick={1,2},
+ yticklabels={$n=3000$,$n=30$},xmin=-45,xmax=25,ymin=0.4,ymax=2.6,
+ xtick={-40,-20,0,20}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSError,line width=1.4pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=diff,y=y,x error plus expr=\thisrow{hi}-\thisrow{diff},
+       x error minus expr=\thisrow{diff}-\thisrow{lo},col sep=comma]
+ {data/fig_same_pct_n30.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSGreen,line width=1.4pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=diff,y=y,x error plus expr=\thisrow{hi}-\thisrow{diff},
+       x error minus expr=\thisrow{diff}-\thisrow{lo},col sep=comma]
+ {data/fig_same_pct_n3000.csv};
+\draw[FSNavy,dashed,line width=1pt] (axis cs:0,0.4)--(axis cs:0,2.6);
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:8,2.32) {\FSWarn{includes $0$: mere noise}};
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:8,1.32) {\FSGood{excludes $0$: decisive}};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Both intervals describe exactly the same \FSNum{$70\%$ versus $80\%$}
+contrast, split equally between the two groups.
+\item Only the \FSKey{sample size} changes, and it changes the verdict
+completely.
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Analysis With AI}
+\FSPredict{You will ask Copilot for R and Python code for the three analyses in this topic. Predict where the two languages will disagree by default in a $2\times2$ table, and what you must specify in the prompt to make the outputs comparable.}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Goodness of Fit}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic survey. The file
+formats_synthetic.csv has 4 rows (one per revision format A-D) and
+variables format (category) and count (number of students, total n=200, no
+missing-value codes). Question: are the four formats equally popular?
+Please write R code (base R) and Python code (pandas, scipy) that first
+print the number of rows, missing cells and total n, then run a chi-square
+goodness-of-fit test against equal probabilities, print expected counts
+and Pearson and adjusted residuals, and check the expected-count
+condition. Give computed results, interpretation and assumptions in
+separate sections, with no causal language. Name every method and default
+you use. There is no randomness, so no seed is needed. The five-clause
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Goodness of Fit}
+AI-generated code, checked by running (\texttt{code/gof.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=5]{code/gof.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{p = rep(0.25, 4)} states the claimed distribution explicitly; omitting \texttt{p} would silently test equal probabilities anyway.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Goodness of Fit (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=6,lastline=10]{code/gof.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{fit\$expected}, \texttt{fit\$residuals} and \texttt{fit\$stdres} expose the diagnostics, not only the $p$-value.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Goodness of Fit}
+AI-generated code, checked by running (\texttt{code/gof.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/gof.py}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints the rows, missing cells and total $n$ before any test, exactly as the prompt required.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Goodness of Fit (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/gof.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{chisquare} needs \texttt{f\_exp} in counts, not probabilities; passing $0.25$ four times is a classic silent error.
+\end{itemize}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Goodness of Fit}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/gof-R.txt}
+Verbatim console output of \texttt{code/gof.R}, shipped as \texttt{outputs/gof-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Goodness of Fit}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/gof-python.txt}
+Verbatim console output of \texttt{code/gof.py}, shipped as \texttt{outputs/gof-python.txt}; the Python and scipy versions actually used (Python 3.12.3, scipy 1.11.4) are printed in the output itself.
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Goodness-of-Fit Output}
+The two languages agree exactly: \FSNum{$\chi^2=2.56$}, df $=3$, $p\approx0.465$, expected counts all $50$, so the approximation condition is comfortably met. Full verbatim output is in \texttt{outputs/gof-R.txt} and \texttt{outputs/gof-python.txt}.
+\FSID{8.5.1}
+\end{frame}
+
+
+% FS-ID: 8.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Independence (1 of 2)}
+Copy-ready plain text (1 of 2): select the text in the box and paste it into Copilot; paste part 2 immediately after it.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data. The file
+study_mode_synthetic.csv has 3 rows (Online, In-person, Hybrid) and
+variables mode (category), pass and fail (counts, 100 students per row,
+n=300, no missing codes). Question: is pass/fail associated with study
+mode? Please write R code (base R) and Python code (pandas, scipy) that
+print rows, missing cells and total n first, run Pearson's chi-square test
+of independence, print expected counts and adjusted residuals, report
+Cramer's V from the uncorrected X-squared statistic, and check expected
+counts.
+\end{lstlisting}
+\FSID{8.5.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Independence (2 of 2, continued)}
+Copy-ready plain text (2 of 2, continued): paste immediately after part 1, joining the two parts with a single space.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+State whether Yates' correction was applied and why. Separate
+results, interpretation and assumptions; no causal language, because
+students chose their mode. There is no randomness, so no seed is needed.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. Then repeat for the
+2x2 file transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv) (Rainy/Dry by MTR/Bus, n=200), showing
+Yates' correction on and off.
+\end{lstlisting}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Independence}
+AI-generated code, checked by running (\texttt{code/independence.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/independence.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints the rows, missing cells, total $n$, expected counts and adjusted residuals before any interpretation.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/independence.R}
+\begin{itemize}\fsitems[0.6em]
+\item R applies \FSConcept{Yates' correction} by default only to $2\times2$ tables; the $3\times2$ study-mode test is uncorrected either way, and the transport table shows both versions.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Independence}
+AI-generated code, checked by running (\texttt{code/independence.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/independence.py}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints the rows, missing cells and total $n$ first, exactly as the prompt required.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=21]{code/independence.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{correction=True} is also the default for $2\times2$ tables, so both languages must be told explicitly which version matches your hand calculation.
+\end{itemize}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Independence}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/independence-R.txt}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{outputs/independence-R.txt}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=29]{outputs/independence-R.txt}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=30,lastline=38]{outputs/independence-R.txt}
+Verbatim console output of \texttt{code/independence.R}, shipped as \texttt{outputs/independence-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Independence}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/independence-python.txt}
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Independence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/independence-python.txt}
+Verbatim console output of \texttt{code/independence.py}, shipped as \texttt{outputs/independence-python.txt}; the Python and scipy versions actually used (Python 3.12.3, scipy 1.11.4) are printed in the output itself.
+\FSID{8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.2 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Independence Output}
+Study mode gives \FSNum{$\chi^2=2.667$}, $p\approx0.264$, $V\approx0.094$ in both languages. For transport, Yates shrinks $\chi^2$ from $11.688$ to $10.735$ in \FSKey{both} R and Python; turn it off in both to match the hand calculation, and say so in your report.
+\FSID{8.5.2}
+\end{frame}
+
+
+% FS-ID: 8.5.4 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Fisher's Exact Test}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic pilot trial. The file
+pilot_trial_synthetic.csv has 2 rows (Treatment, Control) and variables
+group, success and failure (counts 8/2 versus 3/7, n=20, no missing
+codes); two expected counts are below 5. Question: is success associated
+with group? Please write R code (base R fisher.test) and Python code
+(scipy fisher_exact, statsmodels Table2x2) that print rows, missing cells
+and total n first, give the two-sided Fisher exact p-value with its
+definition, the odds ratio with an exact conditional confidence interval
+in R and a Wald confidence interval in Python (labelled as such), and
+Pearson's chi-square test with Yates' correction on and off for
+comparison. Separate results, interpretation and assumptions; no causal
+claim beyond the pilot design. There is no randomness, so no seed is
+needed. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Fisher's Exact Test}
+AI-generated code, checked by running (\texttt{code/fisher.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=5]{code/fisher.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints the rows, missing cells, total $n$ and the table itself before any test.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Fisher's Exact Test (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=6,lastline=10]{code/fisher.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{fisher.test} returns an \FSConcept{exact conditional} CI and a conditional maximum-likelihood estimate, not the sample odds ratio.
+\item R also warns ``Chi-squared approximation may be incorrect''; that warning is part of the output.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Fisher's Exact Test}
+AI-generated code, checked by running (\texttt{code/fisher.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/fisher.py}
+\begin{itemize}\fsitems[0.6em]
+\item Rows, missing cells and total $n$ print first, as prompted.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Fisher's Exact Test (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/fisher.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy returns no CI; the statsmodels interval is \FSWarn{Wald}, so label it.
+\end{itemize}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Fisher's Exact Test}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/fisher-R.txt}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Fisher's Exact Test (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=24]{outputs/fisher-R.txt}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Fisher's Exact Test (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=25,lastline=37]{outputs/fisher-R.txt}
+Verbatim console output of \texttt{code/fisher.R}, shipped as \texttt{outputs/fisher-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Fisher's Exact Test}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/fisher-python.txt}
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Fisher's Exact Test (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=13]{outputs/fisher-python.txt}
+Verbatim console output of \texttt{code/fisher.py}, shipped as \texttt{outputs/fisher-python.txt}; the Python, scipy and statsmodels versions actually used (Python 3.12.3, scipy 1.11.4, statsmodels 0.15.0) are printed in the output itself.
+\FSID{8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.4 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Fisher Output: R Versus Python}
+Both languages give Fisher two-sided $p\approx0.070$. R's odds ratio $8.15$ is the conditional estimate; Python's $9.33$ is the sample odds ratio $(8\times7)/(2\times3)$. R's exact CI $0.88$--$127$ includes $1$ and agrees with Fisher; Python's Wald CI $1.19$--$73.0$ excludes $1$ and does not. Yates moves the chi-square $p$ from $0.025$ to $0.072$ in both languages.
+\FSID{8.5.4}
+\end{frame}
+
+
+% FS-ID: 8.5.1, 8.5.2, 8.5.4 | FS-STAGE: prompt, verify
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups}
+\begin{itemize}\fsitems[0.2em]
+\item \FSWarn{Weak:} ``Is there a relationship? Give me the $p$-value.'' This invites percentages without counts, an unnamed test, silent Yates correction and causal wording.
+\item \FSGood{Improved:} the prompts in this section, which name the file, $n$, variables, types, missing codes, method, packages, assumption checks, named defaults and separate interpretation.
+\item Follow-up 1 (debug): paste the exact error message and ask for a fix \emph{with an explanation} of what was wrong.
+\item Follow-up 2 (assumptions): ``Check the expected counts; if they fail, suggest an alternative test and rerun.''
+\item Follow-up 3 (cross-check): ``Write the same analysis in Python so I can cross-check, with Yates off in both.''
+\item Better prompts produce more correct, more checkable analyses; then C.R.O.S.S. audits the same output, as the next slides do.
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.2, 8.5.3 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification: Percentages In, Certainty Out}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Pass rates were $70\%$, $80\%$ and $75\%$. Chi-square test on the
+percentages gives $p=0.04$, so study mode significantly affects passing
+and in-person teaching should be mandated.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: the actual counts are $70/30$, $80/20$ and $75/25$
+with $n=300$, as the study-mode worked example showed, and feeding percentages to a count test
+invents a sample size.
+\item \textbf{R}ecompute: the expected counts are \FSNum{$75$ passes} and \FSNum{$25$}
+failures per row, which give $\chi^2=2.667$ on $2$ degrees of freedom with
+$p\approx0.264$ and $V\approx0.094$, and none of these numbers resembles
+$0.04$.
+\end{itemize}
+\FSID{8.5.2, 8.5.3}
+\end{frame}
+
+% FS-ID: 8.5.2, 8.5.3 | FS-STAGE: ai, verify
+\begin{frame}{Auditing the AI Claim to the End}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{O}ther tools: any statistical package that receives the count
+table will reproduce the value $2.667$.
+\item That agreement localises the error in the AI output to its inputs,
+because the arithmetic itself is not in dispute.
+\item \textbf{S}tatistical principles: students selected their own study
+mode, so the design cannot support the instruction to ``\FSWarn{mandate
+in-person}'' teaching even if the $p$-value had been small.
+\FSHcode{H2} \FSHcode{H4}
+\item \textbf{S}ources and scope: this is a synthetic cohort
+\FSSynthetic{}, so it supports no policy claim about real teaching modes
+at all.
+\end{itemize}
+\FSID{8.5.2, 8.5.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 8.5.1 | FS-STAGE: practice
+\begin{frame}{Exercise 1: Goodness of Fit}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a goodness-of-fit problem gives observed counts of
+$30$, $20$ and $50$, so that the total is $n=100$, and suppose that the
+claimed probabilities are $0.25$, $0.25$ and $0.50$.
+\begin{itemize}\fsitems[0.7em]
+\item Compute the expected counts, the statistic $\chi^2$, the degrees of
+freedom and the $p$-value for this problem.
+\item Compute the standardised residuals as well, and state your conclusion
+without claiming that the claimed distribution has been proven.
+\end{itemize}
+\end{enumerate}
+\FSID{8.5.1}
+\end{frame}
+
+% FS-ID: 8.5.1, 8.5.2 | FS-STAGE: practice
+\begin{frame}{Exercise 2: An Independence Table}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{1}
+\item Suppose that an independence problem gives the table
+$\begin{pmatrix}20&10\\10&20\end{pmatrix}$. Compute the expected counts,
+the statistic $\chi^2$, the degrees of freedom, the $p$-value and Cram\'er's
+$V$, and then give the row percentages and one reason why the association
+need not be causal here.
+\end{enumerate}
+\FSID{8.5.1, 8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.1, 8.5.2 | FS-STAGE: practice
+\begin{frame}{Exercise 3: Auditing a Percentages-Only Report}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{2}
+\item Suppose that a report gives only the statement ``$62\%$ vs $48\%$,
+chi-square $p=0.03$''. List what you must demand before you believe this
+report, and explain why each item on your list matters.
+\end{enumerate}
+\FSID{8.5.1, 8.5.2}
+\end{frame}
+
+% FS-ID: 8.5.3, 8.5.4 | FS-STAGE: practice
+\begin{frame}{Exercise 4: An Exact Test}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item Suppose that a Fisher exact problem gives the table
+$\begin{pmatrix}5&1\\1&5\end{pmatrix}$, whose margins are $6$ and $6$ in
+both directions.
+\begin{itemize}\fsitems[0.7em]
+\item Compute the one-sided $p$-value for the event $X\ge5$, and compute
+the two-sided $p$-value as well.
+\item Explain why these two $p$-values differ by exactly a factor of two.
+\end{itemize}
+\end{enumerate}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.3, 8.5.4 | FS-STAGE: practice
+\begin{frame}{Exercise 5: Transfer to Ecology}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{4}
+\item \FSConcept{Transfer (ecology).} Suppose that a new survey \FSSynthetic
+finds a species at $6$ of $8$ wetland sites and at $2$ of $9$ dry sites,
+and suppose that a Pearson chi-square test without Yates correction gives
+$p\approx0.030$, which the authors claim as a proven habitat effect.
+\begin{itemize}\fsitems[0.7em]
+\item Audit this claim by computing the expected counts and the exact
+$p$-value.
+\item State what else must hold for the authors' conclusion to follow.
+\end{itemize}
+\end{enumerate}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+
+% FS-ID: 8.5.3, 8.5.4 | FS-STAGE: practice
+\begin{frame}{Exercise 6: Refuse or Repair}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{5}
+\item \FSWarn{Refuse or repair.} Suppose that a report states ``We merged
+the two smallest categories after seeing they were non-significant, then
+$p=0.04$.'' Name the problem with this procedure, and give honest
+alternatives to it.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item You can now run and audit goodness-of-fit tests, independence tests
+and Fisher exact tests, and you can check expected counts and report
+tables together with their effects and residuals.
+\item Topic 8.6 will extend the comparison of groups to one-way analysis
+of variance.
+\end{itemize}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+
+\begin{frame}{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item Stop here and attempt every exercise question in full, in writing, before you look at any answer.
+\item In the self-study build, the worked answers follow this slide, one answer to a slide, so that no answer can be read by accident while you are still thinking.
+\item If you are working from the teaching build, attempt the questions first and check your work against the self-study answers afterwards.
+\end{itemize}
+\FSID{8.5.1, 8.5.2, 8.5.3, 8.5.4}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 1}
+\FSAnswer{(1) The expected counts are $25$, $25$ and $50$, and the statistic is $\chi^2=2.00$ on $2$ degrees of freedom with $p\approx0.368$. The residuals are $+1$, $-1$ and $0$, so we have no evidence against the claimed distribution.}
+\FSID{8.5.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 2}
+\FSAnswer{(2) The expected count in every cell is $15$, and the statistic is $\chi^2=6.667$ on $1$ degree of freedom with $p\approx0.0098$ and $V=0.333$. The row percentages are $67\%$ and $33\%$, and confounding or self-selection remains unaddressed.}
+\FSID{8.5.1, 8.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 3}
+\FSAnswer{(3) You must demand the counts, the sample size $n$, the expected counts, the degrees of freedom, the sidedness and the design, because percentages hide both $n$ and sparsity.}
+\FSID{8.5.1, 8.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 4}
+\FSAnswer{(4) The one-sided $p$-value is approximately $0.040$ and the two-sided $p$-value is approximately $0.080$. The equal margins make the mirror-image table exactly as probable as the observed table, which is why the two-sided value is twice the one-sided value.}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 5}
+\FSAnswer{(5) The expected counts are $3.76$, $4.24$, $4.24$ and $4.76$, all below $5$, so the chi-square approximation is not trustworthy. Fisher's exact two-sided $p$-value (probability-ordering definition) is approximately $0.057$, which does not reject at $5\%$; the sites must also be independent and comparably sampled, and association alone is not a proven habitat effect.}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 6}
+\FSAnswer{(6) Merging categories after seeing the results is data snooping, so you should instead pre-specify the categories, use exact or simulation methods, or report the unmerged analysis.}
+\FSID{8.5.3, 8.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 8.5.1, 8.5.2, 8.5.4 | FS-STAGE: prompt card
+\begin{frame}[fragile]{Prompt Card: Chi-Square and Exact Tests}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file],
+with [n] rows; [var1] is [type/unit], [var2] is [type/unit], and missing
+codes are [codes/none]. My question is [question]. Please write R code
+(base R) and Python code (pandas, scipy[, statsmodels]) to run
+[goodness-of-fit / independence / Fisher exact] that first prints
+rows, missing cells and total n, sets a seed only if simulation is
+used (otherwise states that no seed is needed), prints expected
+counts and residuals, states Yates' correction on or off and the
+exact-test definition, and reports [risk difference / odds ratio /
+Cramer's V] with a named interval method. Give results,
+interpretation and assumptions separately, with no causal language
+unless the design supports it. The five-clause prompt contract
+(Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}
+
+\section{Copy-ready prompts}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Goodness of Fit}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic survey. The file
+formats_synthetic.csv has 4 rows (one per revision format A-D) and
+variables format (category) and count (number of students, total n=200, no
+missing-value codes). Question: are the four formats equally popular?
+Please write R code (base R) and Python code (pandas, scipy) that first
+print the number of rows, missing cells and total n, then run a chi-square
+goodness-of-fit test against equal probabilities, print expected counts
+and Pearson and adjusted residuals, and check the expected-count
+condition. Give computed results, interpretation and assumptions in
+separate sections, with no causal language. Name every method and default
+you use. There is no randomness, so no seed is needed. The five-clause
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Independence (1 of 2)}
+Copy-ready plain text (1 of 2): select the text in the box and paste it into Copilot; paste part 2 immediately after it.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data. The file
+study_mode_synthetic.csv has 3 rows (Online, In-person, Hybrid) and
+variables mode (category), pass and fail (counts, 100 students per row,
+n=300, no missing codes). Question: is pass/fail associated with study
+mode? Please write R code (base R) and Python code (pandas, scipy) that
+print rows, missing cells and total n first, run Pearson's chi-square test
+of independence, print expected counts and adjusted residuals, report
+Cramer's V from the uncorrected X-squared statistic, and check expected
+counts.
+\end{lstlisting}
+\FSID{8.5.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Independence (2 of 2, continued)}
+Copy-ready plain text (2 of 2, continued): paste immediately after part 1, joining the two parts with a single space.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+State whether Yates' correction was applied and why. Separate
+results, interpretation and assumptions; no causal language, because
+students chose their mode. There is no randomness, so no seed is needed.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. Then repeat for the
+2x2 file transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv) (Rainy/Dry by MTR/Bus, n=200), showing
+Yates' correction on and off.
+\end{lstlisting}
+\FSID{8.5.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Fisher's Exact Test}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic pilot trial. The file
+pilot_trial_synthetic.csv has 2 rows (Treatment, Control) and variables
+group, success and failure (counts 8/2 versus 3/7, n=20, no missing
+codes); two expected counts are below 5. Question: is success associated
+with group? Please write R code (base R fisher.test) and Python code
+(scipy fisher_exact, statsmodels Table2x2) that print rows, missing cells
+and total n first, give the two-sided Fisher exact p-value with its
+definition, the odds ratio with an exact conditional confidence interval
+in R and a Wald confidence interval in Python (labelled as such), and
+Pearson's chi-square test with Yates' correction on and off for
+comparison. Separate results, interpretation and assumptions; no causal
+claim beyond the pilot design. There is no randomness, so no seed is
+needed. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Chi-Square and Exact Tests}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file],
+with [n] rows; [var1] is [type/unit], [var2] is [type/unit], and missing
+codes are [codes/none]. My question is [question]. Please write R code
+(base R) and Python code (pandas, scipy[, statsmodels]) to run
+[goodness-of-fit / independence / Fisher exact] that first prints
+rows, missing cells and total n, sets a seed only if simulation is
+used (otherwise states that no seed is needed), prints expected
+counts and residuals, states Yates' correction on or off and the
+exact-test definition, and reports [risk difference / odds ratio /
+Cramer's V] with a named interval method. Give results,
+interpretation and assumptions separately, with no causal language
+unless the design supports it. The five-clause prompt contract
+(Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.5.1, 8.5.2, 8.5.4}
+\end{frame}

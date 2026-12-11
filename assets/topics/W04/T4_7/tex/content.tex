@@ -1,0 +1,1513 @@
+% Topic 4.7 Reading AI-written code (Copilot lab) | style v1.4: Part A + Part B
+% Prompt-Code-Result. All examples original; survey data synthetic (60 rows),
+% shipped in data/w02_survey_synthetic.csv. Illustrative AI code is labelled
+% unverified; Part B code was checked by running (R 4.3.3, Python 3.12.3).
+% Every number asserted in data/verify_T4_7_v14.py; figures from its CSVs.
+% Copy-ready prompt listings: plain text only, no maths,
+% straight quotes, breaklines on, at least \\small; students copy from slides.
+\lstdefinestyle{fscopy}{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm,aboveskip=2mm,belowskip=2mm}
+\section{Default Arguments}
+% FS-ID: 4.7.1 | FS-STAGE: question, ai
+\begin{frame}[label=fs47-1]{Predict First: Default Arguments}
+\FSPredict{Copilot returns code that runs without error and prints a mean, a standard deviation and a quartile. Before we look: how many of the three numbers could still be wrong, and what would you inspect first --- the data, the code, or the defaults inside the functions it calls?}
+\FSID{4.7.1}
+\end{frame}
+
+\begin{frame}[label=fs47-2]{The Lab: Code That Runs Is Not Code That Is Right}
+\FSLO{W4.4 --- Join and reshape tables with a row-count ledger, and identify undocumented defaults in AI-written code.}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that Copilot returns Python code for the survey
+\FSSynthetic{}, and suppose that this code runs without any error.
+\item The code prints three plausible numbers for the commute times in the
+survey.
+\item Our question is which decisions the code made that nobody asked it
+to make.
+\item This lab is about reading code for its \emph{defaults}, which are the
+choices made by arguments that nobody typed.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: question, ai
+\begin{frame}[fragile,label=fs47-3]{The AI Code We Shall Audit}
+The following illustrative AI-written Python is unverified, and we shall
+audit it throughout this topic.
+\footnotesize
+\begin{verbatim}
+import pandas as pd, numpy as np
+d = pd.read_csv("data/w02_survey_synthetic.csv")
+x = d["commute_min"].dropna()
+print(x.mean(), np.std(x), x.quantile(0.25))
+\end{verbatim}
+\normalsize
+\begin{itemize}\fsitems[0.8em]
+\item The code produces no error and no warning when it runs.
+\item Nevertheless, we shall show that it prints the wrong mean, the wrong
+standard deviation, and the wrong quartile.
+\item Each of the three numbers is wrong for a different hidden reason.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-4]{What a Default Argument Is}
+\begin{definition}
+A \emph{default argument} is a value that a function uses for a parameter
+that the caller did not supply.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The call that you read is therefore shorter than the decision that is
+actually executed.
+\item For example, the written call \texttt{np.std(x)} means the executed
+call \texttt{np.std(x, ddof=0)}.
+\item This meaning holds whether or not the author of the code knew about
+the default.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-5]{The Written Text and the Executed Text}
+The diagram below contrasts the call as it is written with the call as it
+is executed.
+\par\relax{\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] at (0,1.5) {Every call is two texts: the one written, the one executed};
+\node[fsbox,text width=38mm] (a) at (-4.0,0) {written\\\texttt{np.std(x)}};
+\node[fswarn,text width=46mm] (b) at (3.7,0) {executed\\\texttt{np.std(x, ddof=0)}\\divide by $n$, not $n-1$};
+\draw[fsarrow,line width=1.2pt] (a) -- node[above,font=\small\bfseries,fill=white,inner sep=1pt]{defaults fill in} (b);
+\node[font=\small] at (0,-1.35) {Reading AI code $=$ reconstructing the right-hand text};
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.8em]
+\item The defaults fill in every argument that the written call leaves
+unspecified.
+\item Reading AI-written code therefore means reconstructing the executed
+text on the right-hand side.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-6]{Making Defaults Explicit Before Judging Them}
+\begin{itemize}\fsitems[0.9em]
+\item Defaults are not mistakes in themselves, and we should not treat
+every default as an error.
+\item The problem is with \emph{undocumented} defaults, because nobody has
+checked whether they match the intended analysis.
+\item We should therefore make each default explicit first, and only then
+judge whether it is appropriate.
+\item The procedure is to inspect the function rather than to guess what
+it does.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-7]{Inspecting a Function in Each Tool}
+\begin{itemize}\fsitems[0.9em]
+\item In R, we can inspect a function with \texttt{?sd} and with
+\texttt{args(sd)}.
+\item In Python, we can inspect a function with \texttt{help(np.std)} and
+with \texttt{inspect.signature}.
+\item In Excel, we can inspect a calculation in the formula bar and with
+the Evaluate Formula tool.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept, example
+\begin{frame}[label=fs47-8]{Numeric Defaults: Which Standard Deviation?}
+The table below shows which denominator each tool uses by default when it
+computes a standard deviation.
+\par\vspace{2.5mm}\relax{\centering\small
+\begin{tabular}{@{}p{38mm}p{48mm}p{48mm}@{}}\toprule
+ & Divides by $n-1$ (sample SD) & Divides by $n$ (population SD)\\\midrule
+Excel & \texttt{STDEV.S} & \texttt{STDEV.P}\\
+R & \texttt{sd(x)} & no base function: \texttt{sqrt(mean((x-mean(x))\^{}2))}\\
+Python & pandas \texttt{x.std()} (\texttt{ddof=1}) &
+NumPy \texttt{np.std(x)} (\texttt{ddof=0})\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.8em]
+\item The same data can therefore produce two different quantities that are
+both called the ``standard deviation''.
+\item The difference is entirely due to the default value of the
+\emph{denominator}.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept, example
+\begin{frame}[label=fs47-9]{The Two Standard Deviations on the Survey Data}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we use the $58$ valid commute times from the synthetic
+survey.
+\item The sample standard deviation of these values is $20.18$ minutes.
+\item The population standard deviation of the same values is $20.00$
+minutes.
+\item The ratio of the two quantities is
+$\sqrt{(n-1)/n}=\sqrt{57/58}\approx0.9913$, as we derived in Topic 3.5.
+\item This difference is small for the present sample size, but it becomes
+decisive when the sample size $n$ is small.
+\item We must therefore state which standard deviation we intend before we
+accept the number that a tool prints.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-10]{Numeric Defaults: Which Quartile Convention?}
+\begin{itemize}\fsitems[0.9em]
+\item Every quartile calculation hides a \emph{convention} for placing the
+quartile between two ordered observations.
+\item The pandas function \texttt{quantile}, the NumPy function
+\texttt{percentile}, the R function \texttt{quantile} with its type 7
+default, and the Excel function \texttt{QUARTILE.INC} all default to
+linear interpolation.
+\item With this convention, the first quartile of the commute times is
+$Q_1=32.5$ minutes after we recode the sentinel value $-99$ as missing.
+\item The other conventions that we met in Topic 3.4 give different answers
+on the same data.
+\item We should therefore name the convention that we use whenever we
+report a quartile.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-11]{The Same Convention Does Not Mean the Same Behaviour}
+\begin{itemize}\fsitems[0.9em]
+\item The missing-value behaviour of these functions still differs, even
+though their interpolation convention is the same.
+\item The NumPy function \texttt{percentile} propagates a \texttt{NaN}
+value into its result.
+\item The pandas function \texttt{quantile} skips a missing value instead
+of propagating it.
+\item The R function \texttt{quantile} raises an error unless we set
+\texttt{na.rm=TRUE} explicitly.
+\item The lesson is that a shared default convention never implies shared
+default behaviour.
+\item We must check each argument that touches missing values separately.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-12]{Means Differ in Direction as Well}
+\begin{itemize}\fsitems[0.9em]
+\item The R call \texttt{mean(x)} returns \texttt{NA} unless we set
+\texttt{na.rm=TRUE} explicitly.
+\item The pandas call \texttt{x.mean()} skips missing values unless we set
+\texttt{skipna=False} explicitly.
+\item One tool therefore shouts about the missing values, whereas the other
+tool whispers about them.
+\item Neither behaviour is wrong in itself, but each behaviour must be
+documented together with the sample size that was used.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-13]{Import Defaults: Decisions Made Before Line Two}
+The table below lists the decisions that the import functions make before
+the second line of code is reached.
+\par\vspace{2.5mm}\relax{\centering\small\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{@{}p{30mm}p{52mm}p{52mm}@{}}\toprule
+Decision & R \texttt{read.csv} & pandas \texttt{read\_csv}\\\midrule
+Header row & \texttt{header=TRUE} & first row is the header\\
+Missing strings & \texttt{na.strings="NA"} only; blanks become \texttt{NA}
+only in numeric/logical columns, stay \texttt{""} in text columns &
+a built-in list, incl.\ \texttt{NA}, \texttt{NULL}, empty\\
+Text columns & character (since R 4.0) & object / string dtype\\
+Sentinel $-99$ & kept as a number & kept as a number\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.8em]
+\item Both tools treat the first row of the file as a header row by default.
+\item Both tools also keep the sentinel value $-99$ as an ordinary number.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-14]{What the Import Functions Cannot Know}
+\begin{itemize}\fsitems[0.9em]
+\item Neither tool knows that the value $-99$ means missing, because that
+meaning lives in the codebook of Topic 2.2.
+\item Recoding the sentinel value is therefore \emph{your} line of code to
+write, and leaving the sentinel in the data as though it were a genuine
+commute is error \FSHcode{H1}.
+\item Omitting that line is itself a decision, and it is a decision that
+has been made by omission.
+\item The word \texttt{unknown} in the \texttt{sleep\_hours} column is
+likewise not a default missing string in either tool.
+\item We must declare this word as a missing string explicitly, or the
+whole column will be read as text.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-15]{Import and Missing Values in Excel}
+\begin{itemize}\fsitems[0.9em]
+\item The Excel function \texttt{AVERAGE} ignores empty cells and text
+cells in its range.
+\item The Excel function \texttt{COUNT} counts numbers only, and dates
+count as numbers whereas numbers stored as text do not.
+\item Errors in Excel propagate through a formula instead of being skipped
+silently.
+\item Excel therefore makes its own default decisions, and these decisions
+differ from the decisions that R and Python make.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs47-16]{Example: Three Defaults, Three Wrong Numbers}
+\begin{example}
+Suppose that we audit the opening code on the synthetic survey. Suppose
+further that the correct commute summaries, after we recode the sentinel
+value $-99$ as missing, are a sample size of $n=58$, a mean of $45.45$
+minutes, a sample standard deviation of $20.18$ minutes, and a first
+quartile of $Q_1=32.5$ minutes. What does the AI-written code print, and
+why does it print those values?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall answer this question by tracing what each default in the
+code decided.
+\item In particular, we shall check which values the code treated as data.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs47-17]{Solution: What the Code Actually Prints}
+\begin{solution*}
+The call \texttt{dropna()} removes missing values, but the value $-99$ is
+not missing to pandas, so the vector $x$ still contains $60$ values, and
+two of those values are equal to $-99$. The code therefore prints the
+following three numbers.
+\begin{align*}
+\text{mean}&=40.63 &&\text{(correct }45.45\text{)},\\
+\texttt{np.std}&=32.54 &&\text{(correct sample SD }20.18\text{)},\\
+Q_1&=30.75 &&\text{(correct }32.5\text{)}.
+\end{align*}
+\end{solution*}
+\FSID{4.7.1}
+\end{frame}
+
+% FS-ID: 4.7.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs47-18]{Solution: Why Two Defaults Conspired}
+\begin{itemize}\fsitems[0.9em]
+\item Two defaults conspired to produce the three wrong numbers on the slide ``Solution: What the Code
+Actually Prints''.
+\item The sentinel value was never recoded as missing, and this omission
+made both the mean and the quartile wrong.
+\item The default \texttt{ddof=0} divided by $n$ instead of by $n-1$, and
+this choice made the standard deviation wrong.
+\item The standard deviation would have been wrong even if the data had
+been clean, because the code would then have printed $20.00$ instead of
+the correct sample value of $20.18$.
+\end{itemize}
+\FSID{4.7.1}
+\end{frame}
+
+\section{Silent Removal of Missing Rows}
+% FS-ID: 4.7.2 | FS-STAGE: concept, example, verify
+\begin{frame}[label=fs47-19]{Predict First: Silent Removal of Missing Rows}
+\FSPredict{A file has $60$ rows; sleep is missing in $4$ rows and commute in $2$ rows, with no row missing both. Code deletes incomplete rows and then averages sleep. Predict the sample size it uses --- and say whether your answer changes if the missing values were never recoded from \texttt{unknown} and $-99$.}
+\FSID{4.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-20]{First, the Raw File: What Deletion Actually Deletes}
+Suppose that we run the obvious code on the raw synthetic survey, before
+we recode anything at all.
+\footnotesize
+\begin{verbatim}
+d = pd.read_csv("data/w02_survey_synthetic.csv")   # sleep_hours read as TEXT
+len(d.dropna())                  # 57, not 54
+len(d.dropna(subset=["sleep_hours"]))  # also 57
+d.dropna()["sleep_hours"].mean() # TypeError: text column
+\end{verbatim}
+\normalsize
+\begin{itemize}\fsitems[0.8em]
+\item Deletion deletes only what the import step recognised as missing.
+\item The result is therefore $57$ rows, and not the $54$ rows that we
+might have expected.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, example, verify
+\begin{frame}[label=fs47-21]{Why the Raw File Behaves in This Way}
+\begin{itemize}\fsitems[0.9em]
+\item Only the $3$ blank sleep cells were parsed as missing values when
+the file was imported.
+\item The word \texttt{unknown} kept the sleep column as text, and the
+value $-99$ remained an ordinary number.
+\item Deletion therefore removed only $3$ rows from the file.
+\item The mean then raises an error, because the sleep column is a text
+column, so no value of $6.93$ is produced at all.
+\item The R function \texttt{na.omit} behaves in the same way, because it
+cannot drop a value that was never encoded as \texttt{NA}.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, example, verify
+\begin{frame}[label=fs47-22]{Recode Explicitly Before Deleting Anything}
+\begin{itemize}\fsitems[0.9em]
+\item We must recode the missing values explicitly before we delete any
+rows.
+\item In Python, we declare \texttt{na\_values=["unknown"]} at import, and
+we then convert the sentinel value to \texttt{NaN}.
+\item In R, we declare the missing strings with \texttt{na.strings}, and
+we then replace the sentinel value.
+\item In Excel, we blank the offending entries in a copied column, so that
+the original column remains available for checking.
+\item From here on, the word ``missing'' means properly encoded missing
+values after that recode.
+\item Only after the recode do the sample size of $n=54$ and the mean of
+$6.93$ hours below exist at all.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, example
+\begin{frame}[fragile,label=fs47-23]{Any-Column Deletion in R and Python}
+Suppose that we have completed the recode described on the slide
+``Recode Explicitly Before Deleting Anything'', and
+suppose that we now delete incomplete rows.
+\footnotesize
+\begin{verbatim}
+# R:      d2 <- na.omit(d)        # drops a row missing ANYWHERE
+\end{verbatim}
+\normalsize
+\footnotesize
+\begin{verbatim}
+# Python: d2 = d.dropna()         # how="any" is the default
+# Safer:  d.dropna(subset=["sleep_hours"])   # keeps 56
+\end{verbatim}
+\normalsize
+\begin{itemize}\fsitems[0.8em]
+\item The R function \texttt{na.omit} drops a row that is missing a value
+anywhere in the row.
+\item The Python function \texttt{dropna()} does the same thing, because
+\texttt{how="any"} is its default.
+\item The safer call restricts the deletion to the \texttt{sleep\_hours}
+column, and it keeps $56$ rows.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, example
+\begin{frame}[label=fs47-24]{Three Different Sample Sizes from One File}
+The chart below shows the three sample sizes that the same file of $60$
+rows produces \FSSynthetic{}.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=3.9cm,ybar,bar width=34pt,ymin=0,ymax=72,
+ylabel={valid rows $n$},xtick={1,2,3},
+xticklabels={sleep valid,commute valid,both valid (complete-case)},
+nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=idx,y=n,col sep=comma]
+{data/fig_sample_sizes.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+{\small\begin{itemize}\fsitems[0.2em]
+\item The functions \texttt{na.omit} and \texttt{dropna()} default to
+deleting a row for a missing value in any column.
+\item That column may be a column that we are not even analysing.
+\item Any-column deletion therefore answers every question on the $54$
+complete cases, and it does so silently.
+\end{itemize}}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: example, proof
+\begin{frame}[label=fs47-25]{Example: A Sleep Mean on the Wrong 54 Students}
+\begin{example}
+Suppose that AI-written code deletes the incomplete rows, and suppose that
+it then reports the mean sleep of the remaining students. How does this
+mean compare with the mean over all of the valid sleep values?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The mean over all of the valid sleep values uses a sample size of
+$n=56$, and it equals $6.91$ hours.
+\item After any-column deletion on the recoded file, the sample size falls
+to $n=54$, and the mean becomes $6.93$ hours.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: example, proof
+\begin{frame}[label=fs47-26]{The Difference Is Small, and the Principle Is Not}
+\begin{itemize}\fsitems[0.9em]
+\item The deletion also removes $2$ students whose sleep values were valid
+but whose commute values were missing.
+\item The difference between the two means is small in this example, but
+the principle behind it is not small.
+\item The two means describe two different samples, even though their
+values happen to be close.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: example, proof
+\begin{frame}[label=fs47-27]{Deletion Replaces the Sample, and Perhaps the Target}
+\begin{itemize}\fsitems[0.9em]
+\item Deletion replaces the sample $S$ by the smaller sample
+$S'=\{i\in S:\text{row }i\text{ complete}\}$.
+\item Whether this replacement changes the \emph{target} of the analysis
+depends on why the rows are incomplete.
+\item If the incompleteness is unrelated to everything, then the target
+stays the same, and only the uncertainty becomes wider.
+\item If the incompleteness is related to sleep or to health, then the
+complete cases describe a different subpopulation, which is usually a
+healthier subpopulation, and bias appears.
+\item We must not let a default choose which of these two worlds we are
+in.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: example, proof
+\begin{frame}[label=fs47-28]{Print the Sample Size Before Any Result}
+\begin{remark*}
+We should print the sample size before we report any result, as we learned
+in Topic 1.7. In this example, printing \texttt{nrow(d2)} next to
+\texttt{nrow(d)} would have exposed the loss of $6$ of the $60$ rows at
+once. If rows must be deleted, then we should delete on the columns that
+appear in the analysis, by using \texttt{subset=}, which keeps $n=56$
+rows here. We should also record exactly which rows were deleted.
+\end{remark*}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, transfer
+\begin{frame}[label=fs47-29]{Silent Removal Wears Other Clothes: Joins and Filters}
+\begin{itemize}\fsitems[0.9em]
+\item An \emph{inner join} deletes the unmatched rows, as we saw in
+Topic 4.6, where enrolment $105$ vanished without any message.
+\item A join is therefore a deletion with good manners, and it deserves
+the same checking as any other deletion.
+\item Filtering behaves differently in the two tools, because the R
+expression \texttt{d[d\$sleep > 7, ]} keeps the all-\texttt{NA} rows where
+the test itself is \texttt{NA}.
+\item The corresponding pandas boolean filter drops those rows instead.
+\item The same code shape can therefore produce different rows in the two
+tools.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, transfer
+\begin{frame}[label=fs47-30]{Silent Removal Wears Other Clothes: Groups and Plots}
+\begin{itemize}\fsitems[0.9em]
+\item The pandas function \texttt{groupby} drops missing group keys by
+default, because its argument \texttt{dropna} defaults to \texttt{True}.
+\item The group total then fails to add up to the sample size $n$, and this
+failure is our clue that rows have gone missing.
+\item Points with a missing coordinate are not drawn on a plot, and
+ggplot2 at least warns us that it removed some rows, whereas base plots
+may not warn us at all.
+\item A scatterplot of sleep against commute therefore shows $54$ points,
+and not $60$ points.
+\item We should caption the plot so that the reader knows which sample
+size was actually plotted.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: concept, transfer
+\begin{frame}[label=fs47-31]{Assumptions and Limits: The Clinical Transfer}
+\begin{itemize}\fsitems[0.9em]
+\item The same mechanism becomes serious when we transfer it to a clinical
+file.
+\item In such a file, any-column deletion can remove exactly the sickest
+patients, because their records contain the most missing tests.
+\item The resulting bias is then not a rounding issue at all.
+\item Instead, the deletion has become a \emph{selection mechanism} of the
+kind that we studied in Topic 2.5.
+\item We must therefore state the missingness assumption before we delete,
+and not after we see the result.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-32]{AI and Verification: ``I Cleaned the Data''}
+The following statement is unverified AI output, and we shall check it
+with the C.R.O.S.S. check.
+\begin{quote}
+After recoding \texttt{unknown} and $-99$ as missing, I removed incomplete
+rows and found mean sleep $6.93$ hours among $54$ students.
+\end{quote}
+\begin{itemize}\fsitems[0.8em]
+\item The statement reports a mean and a sample size, so it looks complete
+at first sight.
+\item The phrase ``I removed incomplete rows'' nevertheless hides a choice
+that we must examine.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-33]{The C.R.O.S.S. Check: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.9em]
+\item For the \emph{count} step, we note that $60$ rows went in and $54$
+rows were analysed, so $6$ rows were removed without the claim naming
+which rows they were or why they went, and that silent removal in the
+audited claim is error \FSHcode{H1}.
+\item Of those $6$ removed rows, $2$ rows had valid sleep values, so the
+word ``cleaned'' hid a genuine choice.
+\item For the \emph{recompute} step, we find that the mean sleep over all
+$56$ valid values is $6.91$ hours.
+\item We should report both sample sizes, and we should state the
+missingness assumption that the earlier frames discussed.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-34]{The C.R.O.S.S. Check: The Other Tools Step}
+\begin{itemize}\fsitems[0.9em]
+\item For the \emph{other tools} step, we note that the Excel function
+\texttt{AVERAGE} over the sleep column uses the $56$ valid values.
+\item The disagreement between Excel and the AI-written number therefore
+locates the deletion for us.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-35]{The C.R.O.S.S. Check: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For the \emph{statistical principles} step, we recall that deletion
+is defensible only under a stated missingness assumption.
+\item Silence about the assumption is not itself an assumption, and it
+cannot justify the deletion.
+\item For the \emph{sources and scope} step, we note that the claim is
+about the complete cases in a synthetic file, and presenting that claim
+as though it described every student in the file would be the scope
+error coded \FSHcode{H4}.
+\item The claim is therefore not a claim about students' sleep in general.
+\item A correct report would name the complete-case sample, the sample
+size, and the assumption together.
+\end{itemize}
+\FSID{4.7.2}
+\end{frame}
+
+\section{Sorting Assumptions}
+% FS-ID: 4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-36]{Predict First: Sorting Assumptions}
+\FSPredict{Code sorts commute times in ascending order and reports the first five as the shortest commutes. If two rows still carry the missing code $-99$, predict the first value in the sorted list, and say what else could make a ``top five'' list arbitrary.}
+\FSID{4.7.3}
+\end{frame}
+
+\begin{frame}[label=fs47-37]{Sorting Is an Assumption, Not a Housekeeping Step}
+\begin{itemize}\fsitems[0.9em]
+\item Sorting looks like housekeeping, but every sort quietly makes
+several assumptions.
+\item We shall examine the assumptions about direction, about missing
+values, about ties, and about the type of the sorting key.
+\item Each of these assumptions is controlled by a default argument.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-38]{Sorting Defaults: Direction and Missing Values}
+\begin{itemize}\fsitems[0.9em]
+\item The default \emph{direction} is ascending in the R function
+\texttt{order}, in the pandas function \texttt{sort\_values}, and in
+Excel.
+\item Code that asks for the ``top $5$'' rows but forgets to request
+descending order therefore reports the bottom $5$ rows with complete
+confidence.
+\item The R function \texttt{order} puts \texttt{NA} values last, whereas
+the R function \texttt{sort(x)} removes \texttt{NA} values by default.
+\item These two R defaults are opposite to each other, so we must check
+which function the code actually calls.
+\item The pandas and Excel sorts put missing values and blanks last.
+\item The sentinel value $-99$ is missing to none of these tools, so it
+sorts \emph{first} in an ascending sort.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-39]{Sorting Defaults: Ties, Stability and Key Type}
+\begin{itemize}\fsitems[0.9em]
+\item Rows with equal keys have no natural order, so the treatment of
+\emph{ties} is itself an assumption.
+\item The R radix sort and the Excel sort are stable, which means that
+they preserve the previous order of tied rows.
+\item The pandas function \texttt{sort\_values} uses quicksort by default,
+and it is \emph{not} stable.
+\item We should never sort twice in the hope that the ties will remember
+the first sort.
+\item Instead, we should state the full list of keys, together with the
+tie-break, in a single sort.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-40]{Sorting Defaults: The Type of the Key}
+\begin{itemize}\fsitems[0.9em]
+\item Numbers that are stored as text sort lexicographically, so the text
+\texttt{"10"} comes before the text \texttt{"2"}.
+\item The level order of an R factor and the category order of a pandas
+categorical column likewise override alphabetical order.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example
+\begin{frame}[label=fs47-41]{Example: The Five Shortest Commutes That Were Not}
+\begin{example}
+Suppose that AI-written code sorts the synthetic survey by the column
+\texttt{commute\_min}, and suppose that it reports the first five rows as
+the shortest commutes. How should we audit this report?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item In the raw file, the sorted column begins with the values
+$-99,-99,5,6,9$.
+\item The reported ``shortest commutes'' are therefore missing codes, and
+not commutes at all.
+\item After we recode the sentinel values, the five smallest valid values
+are $5,6,9,12,17$ minutes.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example
+\begin{frame}[label=fs47-42]{Ties Remain After the Recode}
+\begin{itemize}\fsitems[0.9em]
+\item Ties remain in the data, because the value $91$ occurs twice and the
+value $34$ occurs four times.
+\item A cut through a tie therefore selects among equals arbitrarily.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example
+\begin{frame}[label=fs47-43]{The Sorted Head, Raw and Recoded}
+Sorted head, before and after recoding sentinels \FSSynthetic{}.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,ybar,bar width=16pt,ymin=-118,ymax=48,
+ylabel={commute (min)},xlabel={rank in ascending sort},
+xtick={1,2,3,4,5,6,7},
+legend style={font=\small,at={(0.98,0.04)},anchor=south east}]
+\addplot[fill=FSError!55,draw=FSError,bar shift=0pt] table[x=rank,y=value,col sep=comma]
+{data/fig_sorted_head_sentinel.csv};
+\addlegendentry{sentinel $-99$ (missing)}
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt,nodes near coords,
+nodes near coords style={font=\footnotesize}]
+table[x=rank,y=value,col sep=comma]
+{data/fig_sorted_head_valid.csv};
+\addlegendentry{valid commute}
+\end{axis}
+\end{tikzpicture}
+\par}
+{\small\begin{itemize}\fsitems[0.2em]
+\item We should recode the sentinel values before we sort the column.
+\item Sort by (value, \texttt{id}) so ties break deterministically.
+\item We should report the ties at every cut that we publish.
+\end{itemize}}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs47-44]{Transfer: Leaderboards Cut Through Ties}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a ``top $10$ schools'' table is cut through a tie at
+rank $10$.
+\item The cut then promotes some of the equal schools and demotes the
+others, even though their results are identical.
+\item We should publish the tie rule that the table uses.
+\item Alternatively, we should list every school that is tied at the cut,
+so that no equal school is hidden.
+\item The published list is only defensible when the reader can see how
+the ties were treated.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs47-45]{Transfer: ``First'' Rows and Spreadsheet Sorts}
+\begin{itemize}\fsitems[0.9em]
+\item Code that finds the ``first measurement per patient'' usually sorts
+by date and then takes the first row of each group.
+\item This code assumes that the dates are complete and that they are
+unique within each patient.
+\item Same-day duplicate measurements make the word ``first'' arbitrary,
+because either duplicate could come first.
+\item A spreadsheet sort that excludes the header row, or that wrongly
+includes it, moves one record to the wrong end of the file.
+\item We should check the row count and the header after sorting, just as
+we check them after joining.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs47-46]{The Scope of a Sorted List}
+\begin{itemize}\fsitems[0.9em]
+\item A sorted list is a description of this file under stated rules.
+\item Those rules include the direction of the sort, the placement of the
+missing values, and the tie-break.
+\item The list supports no claim about who is ``best'' until those rules
+are part of the claim itself.
+\item We should therefore publish the rules together with the list.
+\end{itemize}
+\FSID{4.7.3}
+\end{frame}
+
+\section{The Same Check in Excel, R and Python}
+% FS-ID: 4.7.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs47-47]{Predict First: The Same Check in Excel, R and Python}
+\FSPredict{Excel and AI-written Python report different means for the same column, with sample sizes $58$ and $60$. Before checking either number, predict which route is more likely to have kept a missing code as data, and what single ledger entry settles the question.}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[label=fs47-48]{The Tri-Tool Protocol}
+The diagram below summarises the protocol that we use to check a result in
+three independent tools.
+\par\relax{\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},node distance=4mm]
+\node[font=\small\bfseries,FSNavy] (t) {Same data, same definitions, three independent routes};
+\node[fsbox,text width=30mm,below=of t,xshift=-42mm] (a) {\textbf{Excel}\\formulas on the range};
+\node[fsbox,text width=30mm,below=of t] (b) {\textbf{R}\\explicit \texttt{na.rm}};
+\node[fsbox,text width=30mm,below=of t,xshift=42mm] (c) {\textbf{Python}\\explicit \texttt{ddof}, \texttt{skipna}};
+\node[fsver,text width=92mm,below=9mm of b] (d) {Agree? Evidence, not proof: check the shared inputs and recodes.\\Disagree? The disagreement \emph{is} the finding: find the default responsible.};
+\draw[fsarrow] (a) -- (d); \draw[fsarrow] (b) -- (d); \draw[fsarrow] (c) -- (d);
+\end{tikzpicture}
+\par}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs47-49]{Why Agreement Across Tools Is Evidence, Not Proof}
+\begin{itemize}\fsitems[0.7em]
+\item The three routes use the same data and the same definitions, but they reach the answer by independent implementations, so their agreement is genuine evidence that the stated computation was carried out as intended.
+\item Agreement across tools with \emph{different} defaults is evidence; it is not a proof that the method suits the question, and it is not a proof that the shared input was the right input.
+\item A shared input error makes every route agree on the same wrong number: if the sentinel value $-99$ is left unrecoded in Excel, in R and in Python alike, then all three tools faithfully average a missing-value code as though it were a commute, exactly as the raw-file example in this topic showed.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs47-49b]{Agreement, Disagreement, and Where Confidence Comes From}
+\begin{itemize}\fsitems[0.9em]
+\item Agreement across two chats that share the same defaults and the same unexamined input is weaker still, because the second chat repeats the first chat's assumptions instead of testing them.
+\item If the three tools disagree, then the disagreement itself \emph{is} the finding, and we must find the default that is responsible for the disagreement before we trust any one of the tools.
+\item Confidence is therefore earned by agreement together with the checks that agreement cannot perform for us, namely the expected sample size and expected values written down in advance, the recodes stated explicitly, and the defaults named in every route.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: example, verify
+\begin{frame}[label=fs47-50]{One Check: The Expected Answer Comes First}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we check the synthetic \texttt{commute\_min} column
+\emph{after} we recode the value $-99$ to missing or blank.
+\item Suppose further that the header row is excluded from every range and
+from every column.
+\item The expected sample size is then $n=58$, and the expected mean is
+$45.45$ minutes.
+\item The expected sample standard deviation is $20.18$ minutes, and the
+expected first quartile is $Q_1=32.5$ minutes.
+\item On an unrecoded Excel range, the functions \texttt{COUNT},
+\texttt{AVERAGE}, and \texttt{QUARTILE.INC} silently return the answers
+for $n=60$ instead.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: example, verify
+\begin{frame}[fragile,label=fs47-51]{One Check, Three Spellings}
+The three spellings below compute the same four quantities in Excel, in R,
+and in Python.
+\footnotesize
+Excel:
+\begin{verbatim}
+=COUNT(range)  =AVERAGE(range)
+=STDEV.S(range)  =QUARTILE.INC(range,1)
+\end{verbatim}
+R:
+\begin{verbatim}
+sum(!is.na(x)); mean(x, na.rm=TRUE)
+sd(x, na.rm=TRUE); quantile(x, .25, na.rm=TRUE)
+\end{verbatim}
+Python:
+\begin{verbatim}
+x.notna().sum(); x.mean()            # skipna=True
+x.std()          # ddof=1;  np.std(x, ddof=1)
+x.quantile(.25)  # linear interpolation
+\end{verbatim}
+\normalsize
+\begin{itemize}\fsitems[0.8em]
+\item Each spelling makes its missing-value and denominator choices
+explicit.
+\item The three spellings should therefore return the expected values from
+the slide ``One Check: The Expected Answer Comes First''.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: example, verify
+\begin{frame}[label=fs47-52]{Write the Expected Values Down Before Running the Code}
+\begin{itemize}\fsitems[0.9em]
+\item We should write the expected values down \emph{before} we run the
+AI-written code, as we learned in Topics 1.8 and 2.8.
+\item A check that is invented after we see the output checks nothing at
+all.
+\item Suppose that Excel reports a mean of $45.45$ with a sample size of
+$n=58$, whereas the AI-written Python reports a mean of $40.63$ with a
+sample size of $n=60$.
+\item We must not average these two numbers together.
+\item One of the two routes kept the sentinel values $-99$ as data, and
+the ledger of sample sizes, $58$ against $60$, decides which route it
+was.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: ai, example
+\begin{frame}[fragile,label=fs47-53]{Line-by-Line Audit: Planted Defaults}
+Suppose that the following illustrative AI-written Python is run on the
+\emph{raw} file, and suppose that we audit it against the expected values.
+\footnotesize
+\begin{verbatim}
+import pandas as pd, numpy as np
+d = pd.read_csv("data/w02_survey_synthetic.csv")            # line 1
+x = d["commute_min"].dropna()            # line 2
+print(x.mean(), np.std(x))               # line 3
+d2 = d.dropna()                          # line 4
+print(d2["sleep_hours"].mean(), len(d2)) # line 5
+print(d.sort_values("commute_min").head(5))  # line 6
+\end{verbatim}
+\normalsize
+\begin{itemize}\fsitems[0.8em]
+\item The code is unverified AI output, and it contains five planted
+default traps.
+\item You should try to find all five traps before you read the solution.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: ai, example
+\begin{frame}[label=fs47-54]{How to Audit Each Line}
+\begin{itemize}\fsitems[0.9em]
+\item For each line, we should ask what the defaults decided on that line.
+\item For each line, we should also ask which sample size the line uses.
+\item For each line, we should finally ask what Excel and R would say
+about the same quantity.
+\item Execution stops at line 5, because that line raises the
+\texttt{TypeError} that we met earlier.
+\item We must therefore audit line 6 statically, or we must audit it after
+we fix lines 1 to 5.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs47-55]{Audit Solution: The Traps on Lines 1 to 3}
+The table below gives the trap and the fix for each of the first three
+lines, together with the value that results after all of the fixes above
+it have been applied.
+\par\vspace{2.5mm}\relax{\centering\small
+\begin{tabular}{@{}p{14mm}p{58mm}p{62mm}@{}}\toprule
+Line & Trap & Fix; value \emph{after all fixes above}\\\midrule
+1 & \texttt{unknown}/$-99$ not declared missing; sleep read as text &
+\texttt{na\_values=["unknown"]}; recode $-99$ to \texttt{NaN}\\
+2 & $-99$ kept, so \texttt{dropna} removes nothing here &
+after recode: $n=58$, mean $45.45$\\
+3 & \texttt{np.std} defaults to \texttt{ddof=0} &
+\texttt{ddof=1}; SD $20.18$ (raw print was $32.54$)\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.8em]
+\item The first trap is an import trap, because the missing values were
+never declared.
+\item The second and third traps then follow from the values that the
+import step produced.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs47-56]{Audit Solution: The Traps on Lines 4 to 6}
+The table below completes the audit for the remaining lines of the code.
+\par\vspace{2.5mm}\relax{\centering\small
+\begin{tabular}{@{}p{14mm}p{58mm}p{62mm}@{}}\toprule
+Line & Trap & Fix; value \emph{after all fixes above}\\\midrule
+4--5 & raw: $57$ rows kept, sleep mean \texttt{TypeError}; recoded:
+any-column deletion $60\to54$ &
+\texttt{subset=["sleep\_hours"]}; $n=56$, mean $6.91$\\
+6 & $-99$ sorts first; ties unbroken &
+recode, sort by (commute, id); smallest $5,6,9,12,17$\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.8em]
+\item The deletion trap changes its appearance after the recode, because
+the raw file keeps $57$ rows and then raises an error.
+\item The sorting trap is the same sentinel trap that we met in the
+sorting section.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs47-57]{The Scope of the Corrected Code}
+\begin{itemize}\fsitems[0.9em]
+\item The corrected code describes this synthetic file, and it describes
+nothing beyond this file.
+\item The transferable skill is the \emph{audit habit} that we have
+practised throughout the topic.
+\item This habit makes the defaults explicit, prints the sample size, and
+runs one tri-tool check.
+\item The capstone log must show exactly this habit, as Topic 1.9
+requires.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Auditing with AI}
+% FS-ID: 4.7.4 | FS-STAGE: prompt
+\begin{frame}[label=fs47-58]{Prompt First: Ask for Explicit Defaults, Not Just an Answer}
+\FSPredict{Which prompt is more likely to produce checkable code --- ``Clean my survey data and tell me the average commute and sleep'' or a prompt that names the file, the variables, the missing-value codes and every default to make explicit?}
+{\small\begin{itemize}\fsitems[0.3em]
+\item So far, AI-written code has been the object of the audit. Now we use AI to \FSConcept{start} the corrected analysis, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} (next slide) that merely asks for the data to be cleaned and averaged names no file, no variable, no missing-value code and no method, so the tool must guess every default, and its guesses cannot be checked.
+\item An \FSGood{improved prompt} states the role, describes the data and its missing codes, states the question and the method, and asks for runnable code in both R and Python with every default made explicit. Every prompt is \FSKey{copy-ready in a plain-text block} and collected again in the appendix.
+\end{itemize}}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs47-prompt-weak]{The Weak Prompt, in Full (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Clean my survey data and tell me the average commute and sleep, and
+the five shortest commutes.
+\end{lstlisting}
+It names no file, no variable, no missing-value code and no method, so the tool must guess every default, and its guesses cannot be checked. This is exactly how the sentinel code $-99$ survives as data.
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs47-59]{The Improved Prompt, in Full (Part 1 of 3)}
+Copy this block first, then Parts 2 and 3 on the next slides, and paste the three parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a student in a Copilot lab learning to audit AI-written code,
+and I am analysing synthetic teaching data. The file
+w02_survey_synthetic.csv has 60 rows and 6 columns: id (integer),
+faculty (categorical), year (integer 1-4), sleep_hours (numeric,
+hours, with blank cells and the word unknown meaning missing),
+commute_min (numeric, minutes, with -99 meaning missing) and
+satisfaction_1to5 (integer 1-5).
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 3).}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-59b]{The Improved Prompt, in Full (Part 2 of 3)}
+\emph{Continued from the previous slide (Part 1 of 3).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+My question is: what are the mean, sample standard deviation and
+first quartile of commute time, the mean sleep under subset deletion
+and under complete-case deletion, and the five smallest valid
+commutes? Please write R code (base R) and Python code (pandas and
+numpy) that: (1) prints the number of rows and the missing count in
+each analysed column first; (2) recodes unknown, blanks and -99 as
+missing explicitly before any summary; (3) makes every default
+explicit - na.rm in R, ddof=1 for the sample standard deviation and
+linear interpolation (type 7) for the quartile in Python; (4) sorts
+by commute time and then id so ties are broken deterministically.
+\end{lstlisting}
+\emph{Continued on the next slide (Part 3 of 3).}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-59c]{The Improved Prompt, in Full (Part 3 of 3)}
+\emph{Continued from the previous slide (Part 2 of 3).} Copy this block after Part 2.
+\begin{lstlisting}[style=fscopy]
+There is no randomness, so no seed is needed; say so. State the
+missingness assumption behind each deletion, present computed
+results, interpretation and assumptions in separate sections, and
+use no causal language. Follow the five-clause prompt contract
+pasted above.
+\end{lstlisting}
+Paste the three parts together into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs47-60]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/audit_defaults.R}
+{\small\begin{itemize}\fsitems[0.3em]
+\item The import declares the missing strings, including \texttt{unknown}, and the sentinel $-99$ is recoded on its own line --- the two lines whose absence caused every trap in this topic.
+\item The row count and both missing counts are printed \FSKey{before} any statistic, exactly as the prompt required.
+\end{itemize}}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs47-61]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=19]{code/audit_defaults.R}
+\begin{itemize}\fsitems[0.4em]
+\item The three valid sample sizes are printed side by side, so the complete-case count of $54$ can never be mistaken for the sleep count of $56$.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-62]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=20,lastline=27]{code/audit_defaults.R}
+\begin{itemize}\fsitems[0.4em]
+\item Every call states its missing-value choice: \texttt{na.rm=TRUE} is written out, never left to the default that would return \texttt{NA}.
+\item The quartile names its convention, \texttt{type=7} linear interpolation, and the sort keys are commute then \texttt{id}, so ties cannot be ordered arbitrarily.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs47-63]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/audit_defaults.py}
+\begin{itemize}\fsitems[0.4em]
+\item The pandas import declares \texttt{na\_values=["unknown"]}, so the sleep column is numeric from the start and no \texttt{TypeError} can occur.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs47-64]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=18]{code/audit_defaults.py}
+\begin{itemize}\fsitems[0.4em]
+\item As in R, the sample sizes are printed first: rows in file, missing count per column, and the three valid sample sizes.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-65]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=23]{code/audit_defaults.py}
+\begin{itemize}\fsitems[0.4em]
+\item The complete-case mask \texttt{both} is built explicitly, so subset deletion and complete-case deletion can be reported side by side rather than confused.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-66]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=24,lastline=29]{code/audit_defaults.py}
+\begin{itemize}\fsitems[0.4em]
+\item The sample standard deviation states \texttt{ddof=1} explicitly, repairing the \texttt{np.std} default that printed $32.54$ on the raw file.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-67]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=30,lastline=34]{code/audit_defaults.py}
+\begin{itemize}\fsitems[0.4em]
+\item The sort states both keys and \texttt{na\_position="last"}, so missing commutes can never pose as the shortest commutes.
+\item The subset and complete-case sleep means are printed side by side, so the deletion choice stays visible in the output.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs47-68]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/audit_defaults_r.txt}
+This is the verbatim console output of running \texttt{code/audit\_defaults.R} with Rscript (R version 4.3.3, 2024-02-29); it is shipped as \texttt{outputs/audit\_defaults\_r.txt} and was not typed by hand.
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs47-69]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/audit_defaults_python.txt}
+This is the verbatim console output of running \texttt{code/audit\_defaults.py} with Python 3.12.3; it is shipped as \texttt{outputs/audit\_defaults\_python.txt} and was not typed by hand.
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: output
+\begin{frame}[label=fs47-70]{Reading the Output: The Ledger Comes First}
+\begin{itemize}\fsitems[0.25em]
+\item The \FSKey{diagnostics} come first: $60$ rows were read, sleep is missing in $4$ rows and commute in $2$ rows, so the valid sample sizes are $56$, $58$ and $54$ for both together. Every later number rests on these counts.
+\item The commute summaries --- mean \FSNum{45.45} minutes, sample standard deviation \FSNum{20.18} minutes and first quartile \FSNum{32.50} minutes --- are exactly the expected values we wrote down before running any code, on the slide ``One Check: The Expected Answer Comes First''.
+\item The two sleep means expose the deletion choice instead of hiding it: subset deletion gives \FSNum{6.91} hours on $n=56$, whereas complete-case deletion gives \FSNum{6.93} hours on $n=54$.
+\item The five smallest valid commutes, $5, 6, 9, 12, 17$ minutes, contain no sentinel code, because the recode happened before the sort.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: output
+\begin{frame}[label=fs47-71]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.25em]
+\item Here R and Python agree on every number, because the prompt forced both tools to state the same choices. Agreement across tools with \FSConcept{different} defaults is evidence; it is not a proof that the method suits the question.
+\item \FSWarn{Missing values shout in R and whisper in Python.} R defaults to \texttt{na.rm=FALSE}, so \texttt{mean(x)} returns \texttt{NA}; pandas defaults to \texttt{skipna=True}, so \texttt{x.mean()} silently uses the valid rows. The printed missing counts are what make the whisper audible.
+\item \FSWarn{The denominator differs within Python.} NumPy \texttt{np.std(x)} defaults to \texttt{ddof=0} and divides by $n$, whereas pandas \texttt{x.std()} and R \texttt{sd(x)} divide by $n-1$. Our code states \texttt{ddof=1}, so all three routes print the sample value $20.18$, not the population value $20.00$.
+\item \FSWarn{Quartile conventions must be named.} R \texttt{quantile} defaults to type 7, pandas and NumPy default to linear interpolation, and Excel \texttt{QUARTILE.INC} matches them here, giving $Q_1=32.50$; other types would give a different quartile on the same data, as Topic 3.4 showed.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs47-72]{Follow-Up Prompts: Making the Output More Checkable}
+\FSKey{Follow-up 1 --- Explain the defaults} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Explain each line of this code, and tell me what every default
+argument does - especially na.rm, ddof, skipna, how in dropna and
+the quartile interpolation type.
+\end{lstlisting}
+The output changes from bare numbers to an auditable list of decisions.
+
+\FSKey{Follow-up 2 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+On the raw file, d.dropna()['sleep_hours'].mean() raises a
+TypeError. Explain why, and show the corrected import.
+\end{lstlisting}
+The fix declares \texttt{na\_values=[\"unknown\"]}, after which the sleep mean exists at all --- $6.91$ hours on $n=56$ --- instead of an error.
+\FSID{4.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-72b]{Follow-Up Prompts (continued)}
+\FSKey{Follow-up 3 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Recompute the same quantities in Excel formulas (COUNT, AVERAGE,
+STDEV.S, QUARTILE.INC) on the recoded ranges, and compare the sample
+sizes.
+\end{lstlisting}
+Restricting deletion to the sleep column changes the answer from $n=54$, mean $6.93$, to $n=56$, mean $6.91$, and the Excel route is what locates that difference.
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-73]{Hand-Off to Verification: C.R.O.S.S. on This Output}
+We now run the \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\begin{itemize}\fsitems[0.25em]
+\item For the \FSKey{count} step, $60$ rows went in, and the analysed sample sizes $56$, $58$ and $54$ are printed before every result, so no row vanished silently. This check guards against the silent-row-loss error coded H1, and because the check passes here, no H1 badge is attached to it: in this course a badge marks an error found, not an error guarded against.
+\item For the \FSKey{recompute} step, the commute mean, sample standard deviation and quartile match the expected values written down in advance, and the sleep means match the hand audit of the deletion section.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-73b]{C.R.O.S.S. on This Output: Other Tools, Principles and Scope}
+The first two steps of the audit counted the rows and recomputed the quantities, and the remaining steps now compare the tools, ask whether the principles behind the computation were stated, and ask whether the claim stays inside the scope that the file can support.
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{other tools} step, R and Python agree exactly, and the Excel spellings on the slide ``One Check, Three Spellings'' give the same four quantities on the recoded ranges. That agreement is evidence about the implementations, and the shared recode of the sentinel value is what the count and recompute steps had to verify separately.
+
+\item For the \FSKey{statistical principles} step, each deletion carries its stated missingness assumption, and no causal language is used about sleep or commute.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+% FS-ID: 4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-73c]{C.R.O.S.S. on This Output: Sources and Scope}
+The audit ends where every claim in this course should end, namely with a statement of what the claim describes and what it does not describe, because a correct number attached to an over-wide claim is still a wrong report.
+\begin{itemize}\fsitems[0.9em]
+\item For the \FSKey{sources and scope} step, every claim describes this file \FSSynthetic{} under the stated recodes and defaults, and nothing beyond it. This check guards against the scope error coded H4, and because the claim stays inside its stated scope here, no H4 badge is attached to it.
+\item The same convention has applied throughout this audit, so an H-code badge anywhere in this deck marks an error that was actually found in the material under audit, while a check that guards against an error and passes is described in words and carries no badge.
+\end{itemize}
+\FSID{4.7.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 4.7.1, 4.7.2 | FS-STAGE: practice
+\begin{frame}[label=fs47-74]{Predict First: Exercises}
+\FSPredict{In Exercise 1 the data are $2,4,4,4,5,5,7,9$ and a script prints a standard deviation of $2.00$. Before computing, predict whether $2.00$ is the sample or the population standard deviation, and which default produced it.}
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[label=fs47-75]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the data are $x=2,4,4,4,5,5,7,9$, and suppose that an
+AI-written script prints a standard deviation of $2.00$ and calls it the
+sample standard deviation. Which default caused this result, and what is
+the sample standard deviation?
+
+\item Suppose that a file has $20$ rows, and suppose that $3$ of those rows
+have properly encoded missing values in at least one column. Suppose
+further that AI-written code runs \texttt{dropna()} and then analyses a
+complete column. What sample size does the code use, and what sample size
+should it have used?
+
+\end{enumerate}
+\FSID{4.7.1, 4.7.2}
+\end{frame}
+
+% FS-ID: 4.7.1, 4.7.3 | FS-STAGE: practice
+\begin{frame}[label=fs47-76]{Exercises (2 of 3)}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.8em]
+\item Suppose that the R code \texttt{mean(x)} returns \texttt{NA},
+whereas the pandas code \texttt{x.mean()} returns a number on the same
+data. Explain this difference, and state both defaults.
+
+\item Suppose that eight library stays last $96$, $142$, $88$, $142$,
+$121$, $105$, $142$ and $77$ minutes \FSSynthetic{}, and suppose that
+AI-written code reports the ``five longest stays'' by sorting in
+descending order and taking five rows. What must you check about ties
+before you quote the list?
+
+\end{enumerate}
+\FSID{4.7.1, 4.7.3}
+\end{frame}
+
+% FS-ID: 4.7.3, 4.7.4 | FS-STAGE: practice
+\begin{frame}[label=fs47-77]{Exercises (3 of 3)}
+\begin{enumerate}\setcounter{enumi}{4}\fsitems[0.8em]
+\item Suppose that Excel gives a mean study time of $38.20$ minutes
+with a sample size of $n=40$, whereas the AI-written Python gives a
+mean of $31.67$ minutes with a sample size of $n=42$ on a file where
+$-99$ means missing \FSSynthetic{}. A classmate suggests that we
+report the average of the two numbers. How should we respond?
+
+\item Write the one line that you would add to any AI-written script
+before its first summary statistic, and say why you would add it.
+
+\end{enumerate}
+\FSID{4.7.3, 4.7.4}
+\end{frame}
+
+% Attempt divider: every exercise question precedes this frame; answers follow
+% on separate frames in the self-study build only, so the teaching build
+% contains no exercise answers.
+\begin{frame}[label=fs47-attempt-divider]{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} and attempt every exercise question, including the method-transfer task where one is set, before you read any further.
+\item In the self-study build, the worked answers follow this divider on separate frames, one answer to a frame, so that you can compare your attempt with the answer only after you have committed to an attempt of your own.
+\item The teaching build contains no exercise answers at all, and the prompt card that follows the answers is a tool for your next attempt rather than a substitute for this one.
+\end{itemize}
+\FSID{4.7}
+\end{frame}
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-1]{Answers: Exercise 1 (Self-Study)}
+\FSAnswer{The script used \texttt{np.std} with its default
+\texttt{ddof=0}, so it printed the population standard deviation of
+$2.00$. The sample standard deviation is $s=2.14$, and we obtain it by
+setting \texttt{ddof=1} or by using the pandas call \texttt{x.std()}.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-2]{Answers: Exercise 2 (Self-Study)}
+\FSAnswer{The code uses $20-3=17$ rows, although the analysed column
+itself is complete, so a sample size of $n=20$ was available. We should
+use \texttt{dropna(subset=[...])} instead, or we should delete no rows at
+all.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-3]{Answers: Exercise 3 (Self-Study)}
+\FSAnswer{R defaults to \texttt{na.rm=FALSE}, so the missing values
+propagate into the result. The pandas function defaults to
+\texttt{skipna=True}, so the missing values are skipped instead. Neither
+default is wrong, but both defaults must be documented together with the
+sample size that was used.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-4]{Answers: Exercise 4 (Self-Study)}
+\FSAnswer{The five longest stays are $142$, $142$, $142$, $121$ and
+$105$ minutes, and the largest value is tied three ways, so the ranks
+within the tie are arbitrary without a secondary key. A ``top three''
+cut would also fall inside the tie. We should report the tie, and we
+should sort by the pair consisting of the stay and the \texttt{id}.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-5]{Answers: Exercise 5 (Self-Study)}
+\FSAnswer{We should not average the two numbers, because the Python
+route kept two sentinel codes of $-99$ as data: the valid values sum
+to $1528$, and $(1528-198)/42\approx31.67$. The ledger of sample
+sizes identifies the error, and the correct mean is $38.20$ minutes.
+Averaging a right computation and a wrong computation manufactures a
+third wrong computation.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% Answer on its own frame after the attempt divider, self-study build only.
+\ifFSselfstudy
+\begin{frame}[label=fs47-answer-6]{Answers: Exercise 6 (Self-Study)}
+\FSAnswer{We should print the row count and the valid sample size for
+each analysed column, for example with the line
+\texttt{print(len(d), d.notna().sum())}. Most of the default traps in this
+topic announce themselves as an unexpected sample size.}
+\FSID{4.7}
+\end{frame}
+\fi
+
+% FS-ID: 4.7 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs47-78]{Prompt Card: Reading AI-Written Code}
+Fill in the blanks in square brackets, then copy the completed block.
+\begin{lstlisting}[style=fscopy]
+I am [role] analysing [context] with synthetic or approved open
+data. The file [file] has [n] rows; [var1] is [type, unit, missing
+codes] and [var2] is [type, unit, missing codes]. My question is
+[summary / comparison / sorted list]. Please write R (base R) and
+Python (pandas, numpy) code that prints n and missing counts first,
+recodes every missing code explicitly, states every default (na.rm,
+ddof, skipna, deletion subset, sort keys and tie-break), and checks
+[assumptions]. There is no randomness, so no seed is needed [or: set
+seed ...]. Separate results, interpretation and assumptions; no
+causal language. Follow the five-clause prompt contract.
+\end{lstlisting}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the audit reproducible.
+\FSID{4.7}
+\end{frame}
+
+% Authentic case W4-2 (Casebook v6 section 5c), predict-then-reveal, before the appendix.
+\begin{frame}[label=fs47-case-w42]{Authentic Case W4-2: Find the Sentence That Contradicts the Example}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item This is a \FSKey{Type O} case, an over-claim: the draft slide stated that ``If the three tools agree, then we can report the result with confidence.''
+\end{itemize}
+\FSID{4.7}
+\end{frame}
+\begin{frame}[label=fs47-case-w42-task]{Authentic Case W4-2: Your Task}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Your task.} Find the sentence that contradicts this topic's own example. Recall what happens on the raw file when the sentinel value $-99$ is left unrecoded, ask what Excel, R and Python would each report if every route kept that code as data, and predict whether their agreement would then certify a correct mean or a shared mistake.
+\item A later slide in the same draft already contained the correct principle, so you should also predict which of the two sentences the corrected deck kept.
+\end{itemize}
+\FSPredict{When three tools agree, what exactly has been checked --- the arithmetic, the defaults, the recodes, the input file, or only some of those things?}
+\FSID{4.7}
+\end{frame}
+\begin{frame}[label=fs47-case-w42-reveal]{Authentic Case W4-2: The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item Three tools fed the same unrecoded sentinel value $-99$ agree on the same wrong mean, because each route faithfully averages a missing-value code as though it were a commute, so agreement by itself cannot distinguish a correct result from a shared input error.
+\item The corrected live slide \emph{Why Agreement Across Tools Is Evidence, Not Proof} therefore keeps the later, correct principle: agreement across tools with different defaults is evidence, and it is not a proof that the method suits the question or that the shared input was right.
+\item The C.R.O.S.S.\ steps that catch the over-claim are \FSGood{O: Other Tools}, read together with \FSGood{C: Count} and \FSGood{R: Recompute}, because the expected sample size and the expected values written down in advance are what expose a mistake that every tool shares.
+\end{itemize}
+\FSID{4.7}
+\end{frame}
+\begin{frame}[label=fs47-case-w42-lesson]{Authentic Case W4-2: The General Lesson}
+\begin{itemize}\fsitems[0.9em]
+\item The general lesson is that a fluent summary sentence deserves the same audit as fluent code, and the sharpest test is often the author's own worked example.
+\item Whenever a sentence promises confidence, you should ask what shared input, shared default or shared assumption could make every check agree while every check is wrong, and you should name the one check in the audit that does not share that assumption.
+\end{itemize}
+\FSID{4.7}
+\end{frame}
+
+\appendix
+
+\section{Copy-Ready Prompts}
+
+\begin{frame}[fragile,label=fs47-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Every prompt in this topic is collected here, complete, so that you can copy each one directly from the slide. The weak prompt below is shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Clean my survey data and tell me the average commute and sleep, and
+the five shortest commutes.
+\end{lstlisting}
+It names no file, no variable, no missing-value code and no method, so the tool must guess every default, and its guesses cannot be checked. This is exactly how the sentinel code $-99$ survives as data.
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-improved-1]{Copy-Ready Prompts: Improved Prompt (Part 1 of 3)}
+Copy this block first, then Parts 2 and 3 on the next slides, and paste the three parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a student in a Copilot lab learning to audit AI-written code,
+and I am analysing synthetic teaching data. The file
+w02_survey_synthetic.csv has 60 rows and 6 columns: id (integer),
+faculty (categorical), year (integer 1-4), sleep_hours (numeric,
+hours, with blank cells and the word unknown meaning missing),
+commute_min (numeric, minutes, with -99 meaning missing) and
+satisfaction_1to5 (integer 1-5).
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 3).}
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-improved-2]{Copy-Ready Prompts: Improved Prompt (Part 2 of 3)}
+\emph{Continued from the previous slide (Part 1 of 3).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+My question is: what are the mean, sample standard deviation and
+first quartile of commute time, the mean sleep under subset deletion
+and under complete-case deletion, and the five smallest valid
+commutes? Please write R code (base R) and Python code (pandas and
+numpy) that: (1) prints the number of rows and the missing count in
+each analysed column first; (2) recodes unknown, blanks and -99 as
+missing explicitly before any summary; (3) makes every default
+explicit - na.rm in R, ddof=1 for the sample standard deviation and
+linear interpolation (type 7) for the quartile in Python; (4) sorts
+by commute time and then id so ties are broken deterministically.
+\end{lstlisting}
+\emph{Continued on the next slide (Part 3 of 3).}
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-improved-3]{Copy-Ready Prompts: Improved Prompt (Part 3 of 3)}
+\emph{Continued from the previous slide (Part 2 of 3).} Copy this block after Part 2.
+\begin{lstlisting}[style=fscopy]
+There is no randomness, so no seed is needed; say so. State the
+missingness assumption behind each deletion, present computed
+results, interpretation and assumptions in separate sections, and
+use no causal language. Follow the five-clause prompt contract
+pasted above.
+\end{lstlisting}
+Paste the three parts together into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-followups1]{Copy-Ready Prompts: Follow-Ups 1 and 2}
+\FSKey{Follow-up 1 --- Explain the defaults} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Explain each line of this code, and tell me what every default
+argument does - especially na.rm, ddof, skipna, how in dropna and
+the quartile interpolation type.
+\end{lstlisting}
+The output changes from bare numbers to an auditable list of decisions.
+
+\FSKey{Follow-up 2 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+On the raw file, d.dropna()['sleep_hours'].mean() raises a
+TypeError. Explain why, and show the corrected import.
+\end{lstlisting}
+The fix declares \texttt{na\_values=[\"unknown\"]}, after which the sleep mean exists at all --- $6.91$ hours on $n=56$ --- instead of an error.
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-followups2]{Copy-Ready Prompts: Follow-Ups 3}
+\FSKey{Follow-up 3 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Recompute the same quantities in Excel formulas (COUNT, AVERAGE,
+STDEV.S, QUARTILE.INC) on the recoded ranges, and compare the sample
+sizes.
+\end{lstlisting}
+Restricting deletion to the sleep column changes the answer from $n=54$, mean $6.93$, to $n=56$, mean $6.91$, and the Excel route is what locates that difference.
+\FSID{4.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs47-app-card]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks in square brackets, then copy the completed block.
+\begin{lstlisting}[style=fscopy]
+I am [role] analysing [context] with synthetic or approved open
+data. The file [file] has [n] rows; [var1] is [type, unit, missing
+codes] and [var2] is [type, unit, missing codes]. My question is
+[summary / comparison / sorted list]. Please write R (base R) and
+Python (pandas, numpy) code that prints n and missing counts first,
+recodes every missing code explicitly, states every default (na.rm,
+ddof, skipna, deletion subset, sort keys and tie-break), and checks
+[assumptions]. There is no randomness, so no seed is needed [or: set
+seed ...]. Separate results, interpretation and assumptions; no
+causal language. Follow the five-clause prompt contract.
+\end{lstlisting}
+\FSID{4.7}
+\end{frame}

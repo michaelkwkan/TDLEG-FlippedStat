@@ -1,10 +1,10 @@
 # Topic 8.6 prompts: one-way ANOVA, assumptions, Tukey follow-up
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 (This file is the prompt source; students copy prompts from the slides.)
 
-## Five-clause prompt contract (verbatim, Topic 1.9)
+## Five-clause prompt contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 > 1. Use only the attached file. Before any analysis, report the rows and
 >    columns you read and the missing values in each column.
@@ -88,7 +88,7 @@ Shipped code: `code/tukey.R`, `code/tukey.py`. Verbatim outputs:
 
 ## Method-transfer exercise prompt (canteen queues)
 
-Modify improved prompt 1 for `canteen_queue_synthetic.csv` (30 rows;
+Modify improved prompt 1 for `canteen_queue_synthetic.csv (scoped: T8_6/canteen_queue_synthetic.csv)` (30 rows;
 outlet North/Middle/South with n = 12/12/6; wait_min numeric minutes,
 no missing codes): name Welch's ANOVA as primary because group sizes
 and variances are unequal, keep the classic test as a sensitivity

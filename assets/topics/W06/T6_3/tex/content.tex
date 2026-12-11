@@ -1,0 +1,1130 @@
+% Topic 6.3 Poisson distribution and rare events | style v1.4 (Kan 2026-12-10)
+% Part A + Part B Prompt-Code-Result. All scenarios original synthetic teaching
+% constructions (no IMS2/Bruce material); every number asserted by
+% data/verify_T6_3_v14.py; figures ddplot table from data/fig_*.csv;
+% R/Python outputs verbatim in outputs/.
+\section{Rate parameter}
+% FS-ID: 6.3.1 | FS-STAGE: predict
+\begin{frame}[label=fs63-predict-1]{Predict First: Rate parameter}
+\FSLO{W6.2 --- Choose and apply binomial, Poisson, exponential and normal models, and check whether their conditions hold.}
+\FSPredict{a switchboard averages $3.2$ calls per hour. Before any formula, predict: in what percentage of hours will $6$ or more calls arrive --- under $2\%$, about $10\%$, or over $25\%$? Keep your answer; we test it in this section.}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: question
+\begin{frame}[label=fs63-1]{How Many Calls in the Next Hour?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a clinic switchboard receives calls at an average rate of
+$3.2$ calls per hour, and suppose that we treat this rate as an
+\emph{illustrative} rate for the whole topic.
+\item We ask what the probability is that the switchboard will receive $6$
+or more calls in the next hour.
+\item This threshold matters because $6$ or more calls in an hour is the
+point at which one operator is overwhelmed.
+\item We therefore need a probability model for a \emph{count} of events in
+a fixed window of time.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: question
+\begin{frame}[label=fs63-2]{Why We Need a New Model for Counts}
+\begin{itemize}\fsitems[0.9em]
+\item The binomial model of Topic 6.2 does not fit this question directly,
+because there is no fixed number of trials $n$ in the clinic setting.
+\item The calls arrive in continuous time, and in principle any count
+$0,1,2,\ldots$ is possible during the hour.
+\item The \emph{Poisson distribution} is the model that we use for counts in
+a fixed window when the events occur at a steady average rate and occur
+independently of one another.
+\item By the end of this topic, you will be able to compute Poisson
+probabilities, to use the Poisson approximation to the binomial
+distribution, and to recognise counts that are too variable for either
+model.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs63-3]{The Poisson Distribution}
+\begin{definition}[Poisson distribution]
+We say that a count $X$ has a \emph{Poisson distribution with rate
+parameter} $\lambda>0$, and we write $X\sim\mathrm{Poisson}(\lambda)$,
+when the probability of each possible count $k$ is given by
+\[
+P(X=k)=\frac{e^{-\lambda}\lambda^{k}}{k!},\qquad k=0,1,2,\ldots
+\]
+In this formula, the parameter $\lambda$ is the \emph{expected number of
+events in the window}.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The parameter $\lambda$ is a mean count rather than a probability, so
+$\lambda$ may exceed $1$.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs63-4]{Reading the Definition Carefully}
+\begin{itemize}\fsitems[0.9em]
+\item The Poisson model is justified when the events occur at a
+\emph{constant rate}, when the events occur \emph{independently} of one
+another, and when two events never occur at exactly the same instant.
+\item Under those conditions, the expected count is proportional to the
+length of the window, and we shall use that proportionality when we halve the window
+below (``Remark: Halving the Window Halves $\lambda$'').
+\item These conditions are assumptions that we must check against the
+setting, and they are not facts that we may simply assert.
+\item The parameter $\lambda$ must always carry its window with it, because
+a rate of $3.2$ calls per hour and a rate of $3.2$ calls per day describe
+very different models.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fs63-5]{Larger $\lambda$ Shifts and Spreads the Count}
+The figure shows the Poisson probability mass functions for $\lambda=2$
+events per window and for $\lambda=4$ events per window.
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=4.7cm,ybar,bar width=9pt,
+  xlabel={Count $k$ in the window},ylabel={$P(X=k)$},ymin=0,ymax=0.32,
+  xtick={0,2,4,6,8,10},xmin=-0.7,xmax=10.7,legend pos=north east,legend style={font=\small},
+  title={Mean $=$ variance $=\lambda$: $\lambda=4$ is centred higher and wider}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=k_lambda2,y=p_lambda2] {data/fig_pmf_lambda2_lambda4.csv};
+\addlegendentry{$\lambda=2$}
+\addplot[fill=FSGreen!40,draw=FSGreen,bar shift=0pt] table[col sep=comma,x=k_lambda4,y=p_lambda4] {data/fig_pmf_lambda2_lambda4.csv};
+\addlegendentry{$\lambda=4$}
+\end{axis}\end{tikzpicture}\par}
+The takeaway is that even when $\lambda=4$, counts of $8$ or more still
+have probability about $0.05$, so a Poisson count is never simply
+``about $\lambda$, give or take nothing''.
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs63-6]{Mean and Variance Both Equal $\lambda$}
+\begin{proposition}
+If the count $X$ follows a $\mathrm{Poisson}(\lambda)$ distribution, then
+the mean of $X$ is $E[X]=\lambda$ and the variance of $X$ is
+$\mathrm{Var}(X)=\lambda$, so the standard deviation of $X$ is
+$\mathrm{SD}(X)=\sqrt{\lambda}$.
+\end{proposition}
+\begin{proofup}
+We first compute the mean, and we observe that the term for $k=0$ vanishes
+while every remaining term satisfies $k/k!=1/(k-1)!$. The calculation is
+\begin{align*}
+E[X]&=\sum_{k=0}^{\infty}k\,\frac{e^{-\lambda}\lambda^{k}}{k!}
+=\lambda e^{-\lambda}\sum_{k=1}^{\infty}\frac{\lambda^{k-1}}{(k-1)!}
+=\lambda e^{-\lambda}e^{\lambda}=\lambda.
+\end{align*}
+\end{proofup}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs63-7]{Completing the Variance Calculation}
+\begin{proofup}
+We next compute the factorial moment $E[X(X-1)]$ by the same kind of
+cancellation, and that computation gives $E[X(X-1)]=\lambda^{2}$.
+We then substitute this result into the variance identity, and we obtain
+\[
+\mathrm{Var}(X)=\lambda^{2}+\lambda-\lambda^{2}=\lambda.
+\]
+\end{proofup}
+\begin{remark*}
+The equality of the mean and the variance is the \emph{fingerprint} of the
+Poisson model, and it is also the model's most testable prediction.
+Section 6.3.3 will cover data that refuse to satisfy this prediction.
+\end{remark*}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example
+\begin{frame}[label=fs63-8]{Worked Example: Clinic Calls}
+\begin{example}
+Suppose that the number of calls in one hour is $X$, and suppose that $X$
+follows a $\mathrm{Poisson}(3.2)$ distribution, so that the mean rate is
+$3.2$ calls per hour.
+Find the probability of no calls, $P(X=0)$, the probability of at most two
+calls, $P(X\le2)$, and the probability of six or more calls, $P(X\ge6)$.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item We shall evaluate the first two probabilities directly from the
+probability mass function.
+\item We shall evaluate the third probability by using the complement rule,
+because the event $\{X\ge6\}$ contains infinitely many possible counts.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example
+\begin{frame}[label=fs63-9]{Solution: The Three Clinic Probabilities}
+\begin{solution*}
+We substitute $\lambda=3.2$ into the probability mass function, and we use
+the complement rule for the upper tail. The calculation is
+\begin{align*}
+P(X=0)&=e^{-3.2}=0.0408,\\[-3pt]
+P(X\le2)&=e^{-3.2}\left(1+3.2+\tfrac{3.2^{2}}{2}\right)=0.3799,\\[-3pt]
+P(X\ge6)&=1-P(X\le5)=1-0.8946=0.1054.
+\end{align*}
+We therefore conclude that about $10.5\%$ of hours bring $6$ or more calls.
+The standard deviation of the hourly count is $\sqrt{3.2}\approx1.79$ calls.
+\end{solution*}
+\FSID{6.3.1}
+\end{frame}
+
+
+% FS-ID: 6.3.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs63-clinic-fig]{The Tail That Overwhelms the Operator}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.4cm,ybar,bar width=16pt,
+  xlabel={Calls $k$ in one hour},ylabel={$P(X=k)$},ymin=0,ymax=0.26,
+  xtick={0,2,4,6,8,10},xmin=-0.7,xmax=11.7,legend pos=north east,legend style={font=\small},
+  title={Poisson($3.2$) clinic calls: red bars are the $6+$ tail, total $0.1054$}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=k,y=p_body] {data/fig_clinic_pmf.csv};
+\addlegendentry{$k\le5$}
+\addplot[fill=FSError!45,draw=FSError,bar shift=0pt] table[col sep=comma,x=k,y=p_tail] {data/fig_clinic_pmf.csv};
+\addlegendentry{$k\ge6$ (operator overwhelmed)}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The red bars sum to \FSNum{$0.1054$}, the complement calculation of the previous frame drawn as area: about one hour in ten overwhelms one operator under this model.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-10]{Remark: Halving the Window Halves $\lambda$}
+\begin{remark*}
+Suppose that we halve the window and consider only half an hour instead of
+a full hour.
+The expected count is proportional to the length of the window, so the
+count in half an hour follows a $\mathrm{Poisson}(1.6)$ distribution.
+For this shorter window, the probability of no calls is
+$P(X=0)=e^{-1.6}=0.2019$.
+For the same shorter window, the probability of four or more calls is
+$P(X\ge4)=0.0788$.
+\end{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The lesson is that we must rescale $\lambda$ whenever we change the
+window, and we must never reuse the old value of $\lambda$ unchanged.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-11]{Transfer: Seedlings in a Quadrat}
+\begin{example}
+Suppose that an ecologist models the number of seedlings in each
+$1\,\mathrm{m}^{2}$ quadrat as a $\mathrm{Poisson}(1.5)$ count, and suppose
+that this value of $\lambda$ is illustrative.
+What proportion of quadrats are empty, and what proportion of quadrats hold
+$4$ or more seedlings?
+\end{example}
+\begin{solution*}
+We substitute $\lambda=1.5$ into the probability mass function, and we again
+use the complement rule for the upper tail. The calculation gives
+$P(X=0)=e^{-1.5}=0.2231$ and
+$P(X\ge4)=1-e^{-1.5}(1+1.5+1.5^{2}/2+1.5^{3}/6)=0.0656$.
+\end{solution*}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-12]{Interpreting the Seedling Proportions}
+\begin{itemize}\fsitems[0.9em]
+\item The calculation says that about $22\%$ of quadrats are empty and that
+about $6.6\%$ of quadrats hold $4$ or more seedlings.
+\item Those proportions are exactly what a \emph{randomly scattered} pattern
+looks like under the Poisson model.
+\item If the seedlings were clumped instead, then we would expect to see
+more empty quadrats \emph{and} more crowded quadrats than the Poisson
+model predicts.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-13]{The Window Changes, the Mathematics Does Not}
+\begin{itemize}\fsitems[0.9em]
+\item The mathematics is the same as in the clinic example, and only the
+window has changed, because the window is now an area rather than a period
+of time.
+\item We must therefore always state the window together with the value of
+$\lambda$, whatever the discipline may be.
+\item A carefully scoped claim names the model explicitly, as in the
+sentence ``\emph{if} seedlings are Poisson with $\lambda=1.5$, then the
+empty proportion is about $22\%$'', and the data still have to earn that
+``if''.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\section{Poisson approximation to the binomial}
+% FS-ID: 6.3.2 | FS-STAGE: predict
+\begin{frame}[label=fs63-predict-2]{Predict First: Poisson approximation to the binomial}
+\FSPredict{$200$ items are each defective with probability $0.01$. Predict the probability of $5$ or more defectives, and predict whether a Poisson model with $\lambda=np=2$ will give nearly the same answer or a visibly different one.}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs63-14]{Many Trials, Each Rare}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a production line makes $n=200$ items in each batch, and
+suppose that each item is defective with probability $p=0.01$,
+independently of the other items.
+\item The number of defective items in a batch is then
+$X\sim\mathrm{Binomial}(200,0.01)$, and we want to find the probability
+$P(X\ge5)$ that a batch contains at least five defective items.
+\item The exact binomial calculation of this probability involves a sum with
+$196$ terms, one term for each count from $5$ to $200$, so we would like a
+simpler route to the same answer.
+\item The key observation is that the expected count $np=2$ is small even
+though the number of trials $n=200$ is large.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs63-15]{The Approximation Claim and Its Bridge to the Clinic}
+\begin{itemize}\fsitems[0.9em]
+\item We claim that when $n$ is large, when $p$ is small, and when the
+product $\lambda=np$ stays moderate, the $\mathrm{Binomial}(n,p)$
+distribution is well approximated by the $\mathrm{Poisson}(\lambda)$
+distribution.
+\item This approximation is attractive because the Poisson model has one
+parameter instead of two, and because it requires no $n$-term sums.
+\item The approximation also provides the bridge back to the clinic question
+in the opening frame, ``How Many Calls in the Next Hour?''.
+\item If we slice one hour into many tiny intervals, and if each tiny
+interval rarely contains a call, then the binomial count of occupied
+intervals tends to a Poisson count as the slicing becomes finer.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: concept
+\begin{frame}[label=fs63-16]{Why the Approximation Works: A Limit}
+\begin{proposition}[Poisson limit, idea]
+Fix the mean count $\lambda$ and fix the count $k$ whose probability we
+want. As the number of trials $n$ tends to infinity with the success
+probability set to $p=\lambda/n$, the binomial probability converges to
+the Poisson probability, in the sense that
+$\displaystyle\binom{n}{k}p^{k}(1-p)^{\,n-k}\;\longrightarrow\;
+\frac{e^{-\lambda}\lambda^{k}}{k!}$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The proposition keeps the product $np=\lambda$ fixed while $n$ grows,
+and this is exactly the regime of many trials in which each success is
+rare.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: concept
+\begin{frame}[label=fs63-17]{Proof Idea: Three Factors, Three Limits}
+\begin{proofup}
+We split the binomial probability into three factors, and we then examine
+the limit of each factor separately. The factorisation is
+\begin{align*}
+\binom{n}{k}\left(\frac{\lambda}{n}\right)^{k}
+\left(1-\frac{\lambda}{n}\right)^{n-k}
+&=\underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^{k}}}_{\to\,1}
+\cdot\frac{\lambda^{k}}{k!}
+\cdot\underbrace{\left(1-\frac{\lambda}{n}\right)^{n}}_{\to\,e^{-\lambda}}
+\cdot\underbrace{\left(1-\frac{\lambda}{n}\right)^{-k}}_{\to\,1}.
+\end{align*}
+The first factor tends to $1$ because it is a product of $k$ terms that
+each tend to $1$, and the last factor tends to $1$ for the same reason.
+The middle factor tends to $e^{-\lambda}$, and multiplying the three
+limits together gives the Poisson probability $e^{-\lambda}\lambda^{k}/k!$.
+\end{proofup}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: concept, example
+\begin{frame}[label=fs63-18]{Watching the Limit Converge Numerically}
+\begin{itemize}\fsitems[0.9em]
+\item We can watch the middle factor converge by setting $\lambda=2$ and by
+evaluating $(1-2/n)^{n}$ at increasing values of $n$.
+\item When $n=20$, the value of $(1-2/n)^{n}$ is $0.1216$.
+\item When $n=200$, the value of $(1-2/n)^{n}$ is $0.1340$.
+\item When $n=2000$, the value of $(1-2/n)^{n}$ is $0.1352$.
+\item These values are closing in on the limiting value
+$e^{-2}=0.1353$, exactly as the proof idea predicts.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+
+% FS-ID: 6.3.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fs63-limit-fig]{Watching the Limit Converge, Drawn}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=4.8cm,xmode=log,
+  xlabel={Number of trials $n$ (log scale)},ylabel={$(1-2/n)^n$},
+  ymin=0.08,ymax=0.145,legend pos=south east,legend style={font=\small},
+  title={$(1-2/n)^n$ closing in on $e^{-2}=0.1353$}]
+\addplot[FSBlue,mark=*,mark size=3pt,line width=1.2pt] table[col sep=comma,x=n,y=value] {data/fig_limit.csv};
+\addlegendentry{$(1-2/n)^n$}
+\addplot[FSError,dashed,line width=1.2pt] table[col sep=comma,x=n,y=limit] {data/fig_limit.csv};
+\addlegendentry{$e^{-2}$}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The points are the values of the previous frame ($0.1216$, $0.1340$, $0.1352$ at $n=20,200,2000$) plotted from the same script output; the gap to the dashed limit shrinks as $n$ grows with $np$ fixed.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: example
+\begin{frame}[label=fs63-19]{How Good Is It? Exact versus Poisson}
+The table compares the probability $P(X\ge5)$ computed exactly from the
+binomial distribution with the same probability computed from the Poisson
+approximation.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+Scenario & $n$ & $p$ & $\lambda=np$ & Exact & Poisson($\lambda$)\\\midrule
+Rare defects & $200$ & $0.01$ & $2$ & $0.0517$ & $0.0527$\\
+Moderate $p$ & $50$ & $0.10$ & $5$ & $0.5688$ & $0.5595$\\
+Large $p$ & $20$ & $0.25$ & $5$ & $0.5852$ & $0.5595$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Each row of the table holds the mean count $\lambda=np$ at the stated
+value while the success probability $p$ changes from row to row.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+
+% FS-ID: 6.3.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs63-approx-fig]{Exact versus Poisson, Drawn}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.4cm,ybar,bar width=22pt,
+  xlabel={Scenario},ylabel={$P(X\ge5)$},ymin=0,ymax=0.68,
+  xtick={1,2,3},xticklabels={{$n=200$, $p=0.01$},{$n=50$, $p=0.10$},{$n=20$, $p=0.25$}},
+  xmin=0.3,xmax=3.7,legend pos=north west,legend style={font=\small},
+  title={Same mean, larger $p$: the Poisson bar drifts from the exact bar}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=x_exact,y=exact] {data/fig_approx.csv};
+\addlegendentry{exact binomial}
+\addplot[fill=FSGreen!40,draw=FSGreen,bar shift=0pt] table[col sep=comma,x=x_poisson,y=poisson] {data/fig_approx.csv};
+\addlegendentry{Poisson($np$) approximation}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item In the first pair the bars are indistinguishable ($0.0517$ versus $0.0527$); in the third pair the gap is $0.026$, large enough to matter.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-20]{Reading the Errors in the Table}
+\begin{itemize}\fsitems[0.9em]
+\item In the first row, where $p=0.01$, the approximation error is about
+$0.001$, and an error of that size is negligible for any decision that we
+might base on the probability.
+\item In the third row, where $p=0.25$, the approximation error is about
+$0.026$, and an error of that size is large enough to matter.
+\item The comparison therefore shows that the quality of the approximation
+is governed by how small $p$ is, and not merely by how large $n$ is.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-21]{The Variance Diagnostic and the Rule of Thumb}
+\begin{itemize}\fsitems[0.9em]
+\item The diagnostic is visible in the variances, because the binomial
+variance is $np(1-p)$ whereas the Poisson variance is $\lambda=np$.
+\item When $p=0.25$, the Poisson \emph{variance} is $1/(1-p)=1.33$ times
+too large, and the corresponding standard deviation is $1.15$ times too
+large.
+\item When $p=0.01$, the variance ratio is only $1.01$, and the standard
+deviation ratio is only $1.005$.
+\item We should treat rules of thumb such as ``$n$ large and $p$ small'' as
+\emph{heuristics} rather than as theorems.
+\item Whenever the exact binomial probability is computable, we should
+compute it and compare it with the approximation instead of trusting the
+rule of thumb blindly.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-22]{Worked Example: One Thousand Items}
+\begin{example}
+Suppose that a batch contains $n=1000$ components, and suppose that each
+component is defective with probability $p=0.002$, independently of the
+other components, with these values understood as illustrative.
+Estimate the probability that the batch contains at least $5$ defective
+components.
+\end{example}
+\begin{solution*}
+The expected number of defective components is $\lambda=np=2$, so we
+approximate the count by a $\mathrm{Poisson}(2)$ distribution.
+The approximation then gives
+$P(X\ge5)=1-e^{-2}(1+2+2+4/3+2/3)=0.0527$.
+The exact binomial value is $0.0525$, so the approximation error is about
+$0.0002$, which is far below the uncertainty in the value of $p$ itself.
+\end{solution*}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-23]{Remark: Approximation Error Is Only One Error}
+\begin{remark*}
+The comparison in the previous solution illustrates a professional habit
+that we should adopt in every modelling task.
+The \emph{approximation error} is only one source of error in the final
+answer, and it is usually not the largest source of error.
+If we had estimated the probability $p$ from a small pilot batch, then the
+uncertainty in that estimate would move the answer by much more than
+$0.0002$.
+We should therefore always ask which source of error dominates before we
+spend effort on refining the smallest one.
+\end{remark*}
+\FSID{6.3.2}
+\end{frame}
+
+\section{Overdispersion warning}
+% FS-ID: 6.3.3 | FS-STAGE: predict
+\begin{frame}[label=fs63-predict-3]{Predict First: Overdispersion warning}
+\FSPredict{daily counts average $6.1$ but their variance is $26.9$. A Poisson model demands variance $=$ mean. Predict what the histogram will look like compared with Poisson($6.1$): too many quiet days, too many extreme days, or both?}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: question, example
+\begin{frame}[label=fs63-24]{When Counts Are Too Variable for Poisson}
+Suppose that we observe daily counts over $20$ days, and suppose that these
+counts are teaching data constructed for this topic. \FSSynthetic{}
+In the figure, the red bars show the observed numbers of days, and the blue
+bars show the expected numbers of days under a $\mathrm{Poisson}(6.1)$ model.
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=4.6cm,ybar,bar width=14pt,
+  xlabel={Daily count},ylabel={Days / expected days},
+  xtick={1,2,3,4,5},xticklabels={0--2,3--5,6--8,9--11,12+},ymin=0,ymax=11,xmin=0.3,xmax=5.7,
+  legend pos=north east,legend style={font=\small},
+  title={Too many quiet days and too many extreme days for Poisson($6.1$)}]
+\addplot[fill=FSError!35,draw=FSError,bar shift=0pt] table[col sep=comma,x=x_observed,y=observed] {data/fig_overdispersion.csv};
+\addlegendentry{observed days}
+\addplot[fill=FSBlue!40,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=x_expected,y=expected] {data/fig_overdispersion.csv};
+\addlegendentry{expected under Poisson($6.1$)}
+\end{axis}\end{tikzpicture}\par}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: question, example, interpret
+\begin{frame}[label=fs63-25]{What the Figure Is Telling Us}
+The observed mean of the daily counts is $6.1$, the observed variance is
+$26.9$, and the ratio of the variance to the mean is therefore $4.42$,
+whereas the Poisson model demands that this ratio should be $1$.
+\begin{itemize}\fsitems[0.35em]
+\item The observed data contain too many quiet days at the low end of the
+distribution, where the red bars rise well above the blue bars.
+\item The observed data also contain too many extreme days at the high end
+of the distribution, where the red bars again rise above the blue bars.
+\item The middle of the distribution is correspondingly depleted, because
+the observed days have been pushed out towards both extremes.
+\item The takeaway is that the data are too quiet \emph{and} too extreme
+for a Poisson model with a single fixed rate.
+\item This pattern is the signature of a rate that \emph{varies} from day to
+day, and the next frame makes that idea precise.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs63-26]{Overdispersion: A Rate That Varies}
+\begin{definition}[Overdispersion]
+We say that counts are \emph{overdispersed} when the variance of the counts
+exceeds the mean of the counts by more than sampling variation can explain.
+\end{definition}
+\begin{proposition}
+Suppose that the count satisfies $X\mid\Lambda\sim\mathrm{Poisson}(\Lambda)$,
+where the random rate $\Lambda$ has mean $E[\Lambda]=\mu$ and variance
+$\mathrm{Var}(\Lambda)=\tau^{2}>0$.
+Then the unconditional mean of the count is $E[X]=\mu$, and the
+unconditional variance of the count is
+$\mathrm{Var}(X)=\mu+\tau^{2}>\mu$.
+When $\tau^{2}=0$, the model reduces to the plain Poisson model.
+\end{proposition}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs63-27]{Proof and a Two-Rate Example}
+\begin{proofup}
+The law of total expectation gives $E[X]=E[\Lambda]=\mu$, because the
+conditional mean of $X$ given $\Lambda$ is $\Lambda$ itself.
+The law of total variance then gives
+$\mathrm{Var}(X)=E[\Lambda]+\mathrm{Var}(\Lambda)=\mu+\tau^{2}$, because
+the conditional variance of $X$ given $\Lambda$ is also $\Lambda$ itself.
+\end{proofup}
+\begin{example}
+Suppose that half of the days have rate $\lambda=1$ and that the other half
+of the days have rate $\lambda=7$.
+The overall mean count is then $4$, but the variance of the count is
+$\mathrm{Var}(X)=4+9=13$, so the ratio of the variance to the mean is
+$3.25$.
+\end{example}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs63-28]{What to Do When the Ratio Is Not 1: Check First}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Check before concluding.} We should report the ratio and the
+plot rather than a single verdict word, because the evidence should be
+visible to the reader.
+\item We can calibrate the ratio by noting that, under a Poisson model, the
+statistic $(n-1)s^{2}/\bar x$ has mean approximately $n-1=19$ in our
+setting.
+\item For these counts \FSSynthetic{}, this statistic takes the value
+$19(26.94)/6.1=83.9$, whereas a variance-to-mean ratio of $1.2$ would give
+the much smaller value $22.8$.
+\item A formal $\chi^{2}$ test will come later in the course, but a value
+of $83.9$ against an expected value of $19$ cannot be waved away as
+sampling variation.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs63-29]{What to Do Next: Structure, Not a Bigger $\lambda$}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Look for structure.} Different weekday and weekend rates,
+changing weather, a faulty sensor, and events that trigger further events
+through clustering can all produce $\tau^{2}>0$.
+\item Modelling the grouping that generates the varying rate often removes
+the overdispersion, because each group may be well described by its own
+Poisson rate.
+\item \textbf{Do not ``fix'' the problem by inflating $\lambda$.} A larger
+value of $\lambda$ raises the mean as well as the variance, and it still
+forces the variance-to-mean ratio to equal $1$.
+\item Inflating $\lambda$ would therefore under-predict the quiet days even
+more severely than the original model does.
+\item \textbf{Ignoring the problem is also costly.} The Poisson tails are
+too small when the counts are overdispersed, so an outcome such as $12$ or
+more incidents looks rarer than it really is, and we would under-staff the
+bad days \FSHcode{H4}.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: interpret
+\begin{frame}[label=fs63-30]{Choosing a Count Model: A Short Checklist}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=34mm] (a) {Is there a fixed number $n$ of trials, each ending in success or failure?};
+\node[fsok,text width=34mm,right=of a] (b) {Use the Binomial$(n,p)$ model, and check independence.};
+\node[fsbox,text width=34mm,below=6mm of a] (c) {Is the count taken in a window with a steady rate?};
+\node[fsok,text width=34mm,right=of c] (d) {Use the Poisson$(\lambda)$ model, with $\lambda$ stated per window.};
+\node[fswarn,text width=38mm,below=6mm of c] (e) {Is the variance much larger than the mean?};
+\node[fsbad,text width=42mm,right=of e] (f) {The counts are overdispersed, so model the varying rate rather than using Poisson.};
+\draw[fsarrow] (a) -- node[above,font=\small]{yes} (b);
+\draw[fsarrow] (c) -- node[above,font=\small]{yes} (d);
+\draw[fsarrow] (e) -- node[above,font=\small]{yes} (f);
+\end{tikzpicture}
+\end{center}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: interpret
+\begin{frame}[label=fs63-31]{Every Arrow Is an Assumption to Defend}
+\begin{itemize}\fsitems[0.9em]
+\item The diagram on the previous frame summarises the three modelling
+choices that we have met in this topic, and each arrow in the diagram
+represents an assumption.
+\item Every arrow in the checklist is an assumption that you are choosing
+to defend when you report a probability from the chosen model.
+\item You should therefore write the defence of that assumption next to the
+number that you report.
+\item If the defence is missing, then the number is not finished, however
+accurate the arithmetic behind it may be.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-32]{A Hong Kong Example: Messages in a Rainy Hour}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that messages arrive at a campus help desk \FSSynthetic{} at an average rate of $2.4$ messages per \FSKey{rainy hour}.
+\item If the arrivals follow a Poisson process, then the number of messages in one hour is $X\sim\mathrm{Poisson}(2.4)$.
+\item The probability of a quiet hour with no messages is $P(X=0)=e^{-2.4}\approx0.0907$.
+\item The mean and the variance are both equal to $2.4$, because that equality is a defining feature of the Poisson distribution.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fs63-33]{Busy Hours and Shorter Windows}
+\begin{itemize}\fsitems[0.8em]
+\item The probability of \FSKey{five or more messages} in the hour is $P(X\ge5)=1-P(X\le4)\approx0.0959$, so about one rainy hour in ten is that busy in this model.
+\item In a half-hour window, the mean count halves to $\lambda=1.2$, because the rate is proportional to the length of the window.
+\item The probability of no messages in that half hour is therefore $e^{-1.2}\approx0.3012$.
+\item If a typhoon signal makes messages arrive in bursts, then the constant-rate assumption fails and the Poisson tail would be too thin.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Poisson Counts with AI}
+% FS-ID: 6.3.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fs63-predict-prompt]{Predict First: Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce checkable code --- "Are the clinic calls Poisson? What is the chance of 6 or more? Analyse my data." or a prompt that names the file, the count variable, the missing code, the window and the exact tail definition?}
+\begin{itemize}\fsitems[0.7em]
+\item We return to the clinic worked example and now start from data: hourly call counts \FSSynthetic{} in \texttt{data/clinic\_hourly\_synthetic.csv}.
+\item The \FSWarn{weak prompt} above names no file, no variable, no missing-value code, no window and no tail definition, so the tool must guess --- and the commonest guess to get wrong is whether $P(X\ge6)$ subtracts $P(X\le5)$ or $P(X\le6)$.
+\item An \FSGood{improved prompt} states the role, describes the data, states the question and the method, and asks for runnable code in both R and Python.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs63-prompt-full]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-prompt-full2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs63-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/poisson_clinic.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows and the missing count \FSKey{before} any statistic, and it removes the $-99$ code explicitly.
+\item \texttt{var(x)} in R divides by $n-1$; remember this when we compare with Python below.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=15]{code/poisson_clinic.R}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSConcept{Fisher dispersion statistic} $D=(n-1)s^2/\bar x$ is computed before any probability: the model check comes first, and \texttt{pchisq} with \texttt{lower.tail=FALSE} gives the upper-tail $p$-value of the chi-square approximation.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=16,lastline=21]{code/poisson_clinic.R}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Endpoint trap:} \texttt{ppois(5, lam)} is $P(X\le5)$, \FSKey{inclusive} of $5$, so the $6$-or-more tail is \texttt{1 - ppois(5, lam)} --- writing \texttt{1 - ppois(6, lam)} would silently answer $P(X\ge7)$.
+\item The half-hour line divides $\lambda$ by $2$ \FSKey{before} calling \texttt{dpois}: the rate is rescaled for the window, never reused unchanged.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs63-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/poisson_clinic.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads $-99$ as an ordinary number, so the filter must be written out in full, exactly as in R.
+\item There is \FSGood{no randomness} in this calculation, so no seed is needed, exactly as the prompt required the code to state.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/poisson_clinic.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{numpy} \texttt{.var()} defaults to \texttt{ddof=0} (divide by $n$), so \texttt{ddof=1} is stated to match R's \texttt{var()}. The dispersion statistic then mirrors the R code line for line, and \texttt{chi2.sf} is the upper tail of the same chi-square approximation --- here \texttt{sf} is exactly the tail we want, with no off-by-one because the distribution is continuous.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=18,lastline=24]{code/poisson_clinic.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Endpoint trap, mirrored:} \texttt{poisson.sf(5, lam)} is the survival function $P(X>5)$, which for a count is the same event as $P(X\ge6)$; \texttt{sf(6)} would give $P(X\ge7)$. The argument is one \FSKey{less} than the tail threshold.
+\item \texttt{poisson.ppf(0.95, lam)} is the smallest count $k$ with $P(X\le k)\ge0.95$, matching R's \texttt{qpois}.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs63-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/poisson_clinic_r.txt}
+This is the verbatim console output of running \texttt{code/poisson\_clinic.R} with Rscript (R 4.3.3); it is shipped as \texttt{outputs/poisson\_clinic\_r.txt} and was not typed by hand.
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs63-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/poisson_clinic_python.txt}
+This is the verbatim console output of running \texttt{code/poisson\_clinic.py} (Python 3.12.3, scipy 1.11.4); it is shipped as \texttt{outputs/poisson\_clinic\_python.txt}.
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: output, interpret
+\begin{frame}[label=fs63-reading-output]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $63$ rows were read, $3$ were missing ($-99$), and the valid sample size is $n=60$ hourly counts. Every later number rests on these counts.
+\item The estimate is $\hat\lambda=$\FSNum{$3.2333$} calls per hour, close to the $3.2$ of the worked example, with variance $2.8938$ and variance-to-mean ratio \FSNum{$0.8950$} --- near the Poisson value $1$, and slightly under it.
+\item The \FSConcept{Fisher dispersion test} (chi-square approximation, $59$ degrees of freedom) gives $D=52.80$ with upper-tail $p=0.7018$: no evidence of overdispersion in these counts, which is a statement about compatibility, not proof that the rate is constant.
+\item Under Poisson($3.2333$), $P(X=0)=0.0394$, $P(X\le2)=0.3730$ and $P(X\ge6)=0.1092$; the half-hour rate is $1.6167$ with $P(X=0)=0.1986$, and the $95\%$ quantile is $6$ calls.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: output, compare
+\begin{frame}[label=fs63-compare]{Comparing R, Python and Excel: Same Tail, Different Endpoints}
+\begin{itemize}\fsitems[0.35em]
+\item \FSKey{R} \texttt{ppois(k, lam)} and \FSKey{Python} \texttt{poisson.cdf(k, lam)} are both $P(X\le k)$, \FSKey{inclusive} of $k$; the $6$-or-more tail is therefore \texttt{1 - ppois(5, lam)} in R.
+\item \FSKey{Python} \texttt{poisson.sf(k, lam)} is $P(X>k)$, so the same tail is \texttt{sf(5)}: the survival-function argument sits one below the threshold. \texttt{sf(6)} answers $P(X\ge7)$, the off-by-one error from the audit that follows.
+\item \FSKey{Excel} \texttt{POISSON.DIST(k, lam, TRUE)} is the cumulative $P(X\le k)$, inclusive like \texttt{ppois}, so the tail is \texttt{=1-POISSON.DIST(5,3.2333,TRUE)}; with \texttt{FALSE} it returns the single probability $P(X=k)$, like \texttt{dpois}/\texttt{pmf}.
+\item All three agree on $0.1092$ once the endpoint is named; agreement after naming the endpoint is the real cross-check.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: output, visual
+\begin{frame}[label=fs63-hourly-fig]{Observed Hours versus Poisson($\hat\lambda$) Expectation}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.4cm,ybar,bar width=16pt,
+  xlabel={Calls in one hour},ylabel={Hours / expected hours},ymin=0,ymax=17,
+  xtick={0,1,2,3,4,5,6,7,8},xmin=-0.7,xmax=8.7,legend pos=north east,legend style={font=\small},
+  title={60 synthetic hours against Poisson($3.2333$): no quiet/extreme excess}]
+\addplot[fill=FSError!35,draw=FSError,bar shift=0pt] table[col sep=comma,x=k_observed,y=observed] {data/fig_hourly_obs_exp.csv};
+\addlegendentry{observed hours}
+\addplot[fill=FSBlue!40,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=k_expected,y=expected] {data/fig_hourly_obs_exp.csv};
+\addlegendentry{expected under Poisson($\hat\lambda$)}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item Redrawn from the R/Python output values (PGFPlots from the shipped CSV): unlike the overdispersed daily counts, neither end of this distribution is in excess.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: prompt
+\begin{frame}[label=fs63-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed." Watch for a mean dragged down by $-99$ codes, or a variance that differs between R and Python because of \texttt{ddof}.
+\item \FSKey{Explain the endpoints:} "Explain each line, and for every cumulative or survival function state exactly which counts are included. Which line computes P(X>=6), and what would change if the argument were 6 instead of 5?" The output changes from one unnamed tail to the endpoint comparison we just read.
+\item \FSKey{Check assumptions:} "What would constant rate and independence look like in these data, and what can this file not tell you about them? What changes if the hours include both rush hours and quiet hours?" A good answer asks for timestamps and grouping variables instead of declaring the model proven.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\begin{frame}[label=fs63-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Plot it:} "Draw observed hours against Poisson(lambda-hat) expected hours, in both R and Python so I can cross-check." The previous figure is that plot, drawn by PGFPlots from a CSV generated from the same output values.
+\item \FSKey{Cross-check by hand:} "Recompute lambda-hat from the counts, and recompute P(X>=6) from the probability mass function by summing P(X=0) to P(X=5) and subtracting from 1. Do they match the code output to four decimals?" Here they do: $0.1092$ both ways.
+\item The lesson is that \FSGood{better prompts produce more checkable analyses}: every follow-up forces the tool to expose an endpoint, a default or an assumption that the first answer hid.
+\end{itemize}
+\FSID{6.3.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 6.3.3 | FS-STAGE: predict, ai, verify
+\begin{frame}[label=fs63-predict-cross]{Predict First: What Could Still Be Wrong?}
+\FSPredict{R and Python agree, the dispersion test is quiet, and the bars match. Name one thing that could still make the Poisson conclusion wrong, which no amount of re-running the code would reveal.}
+\begin{itemize}\fsitems[0.7em]
+\item We now run the \FSConcept{C.R.O.S.S.} audit on the \FSKey{same output} we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\item Agreement between tools checks arithmetic and endpoints; it cannot check whether the rate was constant across the hours that were recorded.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs63-cross-same]{C.R.O.S.S. Audit on the Clinic Output}
+\begin{itemize}\fsitems[0.35em]
+\item \FSKey{Count:} $63$ rows, $3$ missing ($-99$), valid $n=60$ hourly counts --- printed before any statistic, as the prompt required.
+\item \FSKey{Recompute:} by hand from the mass function, $P(X\ge6)=1-P(X\le5)=0.1092$ at $\hat\lambda=3.2333$, matching both outputs; the half-hour rate $1.6167$ is $\hat\lambda/2$, rescaled for the window.
+\item \FSKey{Other tools:} R (\texttt{1 - ppois(5, lam)}), Python (\texttt{poisson.sf(5, lam)}) and Excel (\texttt{1-POISSON.DIST(5,lam,TRUE)}) agree once each endpoint is named; their defaults differ in where the $5$ sits, and we have explained that difference rather than averaging it away.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+\begin{frame}[label=fs63-cross-same2]{C.R.O.S.S. Audit on the Clinic Output (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Statistical principles:} variance/mean $=0.8950$ and the Fisher dispersion test (chi-square approximation) gives $p=0.7018$, so overdispersion is not indicated; constant rate and independence remain assumptions about how the hours were chosen, not facts the test established.
+\item \FSKey{Sources and scope:} the dataset \FSSynthetic{}, and the claim is scoped to hours like those recorded, under a Poisson($3.2333$) model, with no causal reading.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs63-34]{AI and Verification: An Answer to Audit}
+\begin{fsai}[Illustrative AI answer (unverified)]
+``With $p=0.01$ the count is Poisson with $\lambda=0.01$, so
+$P(X\ge6)=1-P(X\le6)\approx0$. Six calls essentially never happen.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We shall audit this answer with the full C.R.O.S.S. check, and we
+shall take the five checks in turn over this frame and the next.
+\item The answer already looks suspicious, because it contradicts the clinic
+calculation in ``Solution: The Three Clinic Probabilities'', where six or more calls had probability $0.1054$.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs63-35]{The C.R.O.S.S. Check: Count and Recompute}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Count.} The mean count in the clinic setting is $3.2$ calls
+per hour, and the parameter $\lambda$ is always a mean count per window,
+so $\lambda$ is never the per-trial probability $p$ \FSHcode{H2}.
+\item \textbf{Recompute.} The correct tail calculation is
+$P(X\ge6)=1-P(X\le5)=0.1054$, as we found in ``Solution: The Three Clinic Probabilities''.
+\item The AI answer also mishandles the complement, because the quantity
+$1-P(X\le6)$ equals $P(X\ge7)$ rather than $P(X\ge6)$ \FSHcode{H3}.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs63-36]{The C.R.O.S.S. Check: Tools, Principles, Scope}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} A spreadsheet function such as
+\texttt{POISSON.DIST}, or an independent script, must reproduce the value
+$0.1054$, and such agreement checks our arithmetic rather than the fit of
+the model.
+\item \textbf{Statistical principles.} The constant-rate assumption and the
+independence assumption are assumptions that we must defend, and rush hours
+break both assumptions in the direction of \emph{more} extreme counts.
+\item \textbf{Sources and scope.} The defensible claim is that, under a
+$\mathrm{Poisson}(3.2)$ model, about $10.5\%$ of hours have $6$ or more
+calls, and this claim is not a promise about what this particular clinic
+will experience.
+\end{itemize}
+\FSID{6.3.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 6.3 | FS-STAGE: predict
+\begin{frame}[label=fs63-predict-exercises]{Predict First: Exercises}
+\FSPredict{in Exercise 1 the rate is $2.5$ messages per hour. Before computing, predict $P(X\ge5)$ roughly, and predict the $20$-minute value of $\lambda$: is it $2.5$, $0.833$, or $7.5$?}
+\FSID{6.3}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: practice
+\begin{frame}[label=fs63-37]{Exercises I}
+\begin{enumerate}\fsitems[1.0em]
+\item Suppose that messages arrive according to a Poisson process with rate
+$\lambda=2.5$ messages per hour, and suppose that this rate is illustrative.
+Find the probability $P(X=0)$ of no messages in one hour and the
+probability $P(X\ge5)$ of five or more messages in one hour, and state the
+value of $\lambda$ for a $20$-minute window.
+\end{enumerate}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3.2 | FS-STAGE: practice
+\begin{frame}[label=fs63-38]{Exercises II}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{1}
+\item A classmate models the number of defective items among $n=20$ items
+with defect probability $p=0.25$ by a $\mathrm{Poisson}(5)$ distribution,
+and the classmate justifies this choice by saying that $np=5$.
+Use the comparison in ``How Good Is It? Exact versus Poisson'' to explain what the error is and how large the
+error is for the probability $P(X\ge5)$.
+\end{enumerate}
+\FSID{6.3.2}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs63-39]{Exercises III}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{2}
+\item Suppose that a bus company models the number of breakdowns per week
+as a Poisson count, and suppose that the company finds a mean of $3.0$
+breakdowns per week and a variance of $9.6$ over a year of illustrative
+summary data.
+What do you conclude from these summaries, and what information do you ask
+for next?
+\end{enumerate}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs63-40]{Exercises IV}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{3}
+\item An AI tool reports the following claim about the clinic setting.
+``Since $\lambda=3.2$, the probability of exactly the average, $3.2$ calls,
+is the highest probability of all.''
+Refuse the claim or repair the claim, and justify your response.
+\end{enumerate}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: practice, prompt
+\begin{frame}[label=fs63-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\setcounter{enumi}{4}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_printer\_synthetic.csv} \FSSynthetic{} records printer jams per day for $40$ days (\texttt{day}, \texttt{jams}; no missing-value code). Modify the improved prompt of this topic for this dataset, run the generated code in both R and Python, and report: valid $n$, mean, variance and variance/mean; $P(X=0)$ and $P(X\ge3)$ under Poisson($\hat\lambda$); and one default or endpoint difference between the two languages that you had to name. Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{6.3.1}
+\end{frame}
+
+% FS-ID: 6.3 | FS-STAGE: gate
+\begin{frame}[label=fs63-exercises-gate]{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared yet.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on the next frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{6.3}
+\end{frame}
+
+% FS-ID: 6.3.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises I: Answer (Self-Study)}
+\FSAnswer{The probability of no messages in one hour is
+  $P(X=0)=e^{-2.5}=0.0821$.
+  The probability of five or more messages in one hour is
+  $P(X\ge5)=1-P(X\le4)=0.1088$.
+  Twenty minutes is a third of an hour, so the rate parameter for that
+  window is $\lambda=2.5/3=0.833$.}
+\FSID{6.3.1}
+\end{frame}
+\fi
+
+% FS-ID: 6.3.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises II: Answer (Self-Study)}
+\FSAnswer{The probability $p=0.25$ is not small, so the Poisson
+  approximation is not justified in this setting.
+  The binomial variance is $np(1-p)=3.75$, whereas the Poisson variance is
+  $5$, so the approximating distribution is too spread out.
+  The exact probability is $P(X\ge5)=0.5852$, whereas the Poisson
+  approximation gives $0.5595$, so the error is about $0.026$.
+  The error also lies in the tail direction that matters for the decision,
+  so we should use the exact binomial distribution here.}
+\FSID{6.3.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.3.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises III: Answer (Self-Study)}
+\FSAnswer{The ratio of the variance to the mean is $9.6/3.0=3.2$, and this
+  ratio is far from the value $1$ that the Poisson model requires.
+  The weekly counts are therefore overdispersed, so Poisson tail
+  probabilities for bad weeks are understated.
+  We should ask for the weekly series together with the dates and with
+  covariates such as the season, the fleet age, and the route, because
+  those data may reveal the varying rate.
+  We should not simply raise the value of $\lambda$, because doing so would
+  raise the mean as well as the variance.}
+\FSID{6.3.3}
+\end{frame}
+\fi
+
+% FS-ID: 6.3.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises IV: Answer (Self-Study)}
+\FSAnswer{We refuse the claim as it is stated, because counts are
+  integers, so the probability of exactly $3.2$ calls is $P(X=3.2)=0$.
+  The most likely single count is $3$ calls, and the probability of that
+  count is $P(X=3)=0.2226$ from the probability mass function.
+  Even that most likely count occurs in only about $22\%$ of hours, so the
+  average outcome is not the same thing as a typical outcome.}
+\FSID{6.3.3}
+\end{frame}
+\fi
+
+% FS-ID: 6.3.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Method Transfer: A New Dataset, Your Prompt: Answer (Self-Study)}
+\FSAnswer{Valid $n=40$ with no missing values; mean $\hat\lambda=1.05$ jams per day, variance $1.0744$, variance/mean $1.0232$, so overdispersion is not indicated. Under Poisson($1.05$), $P(X=0)=0.3499$ and $P(X\ge3)=0.0897$. In R the tail is \texttt{1 - ppois(2, 1.05)} because \texttt{ppois} is inclusive, whereas in Python it is \texttt{poisson.sf(2, 1.05)} because \texttt{sf} is $P(X>2)$; both arguments sit one below the threshold $3$, and Python's variance needs \texttt{ddof=1} to match R. C.R.O.S.S. audit: counts and endpoints were checked in both languages and the claim is scoped to days like those recorded, but constant rate and independence across days remain assumptions the file alone cannot prove.}
+\FSID{6.3.1}
+\end{frame}
+\fi
+
+% FS-ID: 6.3.3 | FS-STAGE: interpret
+\begin{frame}[label=fs63-41]{Scope: What a Poisson Probability Claims}
+\begin{itemize}\fsitems[0.9em]
+\item Poisson probabilities are statements made inside a model that has a
+stated window and a stated rate.
+\item Those probabilities become claims about the world only after the
+constant-rate check, the independence check, and the mean-equals-variance
+check have survived contact with the data.
+\item We should therefore report every Poisson probability together with its
+window, its rate, and the checks that support the model.
+\end{itemize}
+\FSID{6.3.3}
+\end{frame}
+
+% FS-ID: 6.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs63-prompt-card]{Prompt Card: Poisson Counts and Rare Events (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/prompt_card.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-prompt-card2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text. Ship the prompt, the code files, the verbatim outputs and the data together so the analysis is reproducible.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=17]{prompts/prompt_card.txt}
+\FSID{6.3}
+\end{frame}
+
+% FS-ID: 6.3 | FS-STAGE: credits
+\begin{frame}[label=fs63-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every scenario in this topic --- clinic calls, seedlings, defective items, the Hong Kong help desk, the daily counts and the exercises --- is an original teaching construction with invented numbers. \FSSynthetic{}
+\item No adapted third-party example or figure is used in this deck, so no external credit arises.
+\item The datasets shipped with this topic (\texttt{data/clinic\_hourly\_synthetic.csv}, \texttt{data/daily\_counts\_synthetic.csv} and \texttt{data/transfer\_printer\_synthetic.csv}) were generated for teaching and describe no real clinic, printer or incidents.
+\end{itemize}
+\FSID{6.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 6.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fs63-appendix-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which of the prompts in this appendix would you paste first for a new count dataset, and which single line of it protects you from the off-by-one tail error?}
+\FSID{6.3}
+\end{frame}
+
+% FS-ID: 6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs63-appendix-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-improved]{Copy-Ready Prompts: Improved Prompt}
+Paste after the five-clause contract (Topic 1.4; revisited in Topic 1.9) into Copilot (CUHK account); synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-improved2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-followups]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/followup_prompts.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-followups2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=17]{prompts/followup_prompts.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-transfer]{Copy-Ready Prompts: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/transfer_prompt.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-card]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/prompt_card.txt}
+\FSID{6.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs63-appendix-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=17]{prompts/prompt_card.txt}
+\FSID{6.3}
+\end{frame}

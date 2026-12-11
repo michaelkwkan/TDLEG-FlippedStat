@@ -12,7 +12,7 @@ It names no file, no variable, no coding and no method, and it asks for a
 proof that no finite record can give — so the tool must guess, and its
 guess cannot be checked.
 
-## Five-clause contract (paste first, from Topic 1.9)
+## Five-clause contract (paste first, from Topic 1.4 (revisited in Topic 1.9))
 
 1. Use only the attached file. Before any analysis, report the
 rows and columns you read and the missing values in each

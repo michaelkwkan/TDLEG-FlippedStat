@@ -1,0 +1,1447 @@
+% Topic 8.4 t-tests | outcome W8.2 | slide source v1.4
+% All scenarios are original synthetic teaching constructions; datasets in
+% data/*.csv generated and asserted by data/verify_T8_4_v14.py.
+% Illustrative AI output is invented for diagnosis, not real Copilot output.
+\begin{frame}{Topic 8.4: What You Will Be Able to Do}
+\FSLO{W8.2 --- carry out $t$-tests (one-sample, Welch two-sample and paired) and check their conditions.}
+\begin{itemize}\fsitems[0.9em]
+\item You will choose among the \FSConcept{one-sample}, \FSConcept{Welch}
+and \FSConcept{paired} $t$-tests from the study design, not from the
+$p$-value.
+\item You will compute and report each test with its effect, $95\%$
+$t$ interval, degrees of freedom and exact $p$-value.
+\item You will check \FSKey{independence}, approximate normality and
+influential outliers, and say what each failure costs.
+\item You will use AI to start the analysis in R and Python, then verify
+the output with C.R.O.S.S.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\section{One-Sample, Welch Two-Sample and Paired $t$-Tests}
+
+\begin{frame}{Predict First: Same Means, Different Designs}
+\FSPredict{A class mean is $68.2$ against a fixed value of $65$; two groups differ by $4$ marks; $20$ students gain $2.4$ marks on average. Predict which of the three gives the smallest $p$-value, and what besides the effect size decides it.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}{One Formula, Three Designs}
+\begin{itemize}\fsitems[0.8em]
+\item Every $t$-test in this topic has the same \FSConcept{skeleton}, which is
+\[
+t=\frac{\text{estimated effect}-\text{null value}}
+        {\text{standard error of the estimate}}.
+\]
+\item We compare the resulting value of $t$ with a $t$ distribution on a
+stated number of \FSConcept{degrees of freedom}.
+\item What changes across designs is the \FSKey{standard error}: the
+design may involve one sample against a fixed value, two independent
+groups, or paired differences.
+\item Choosing the wrong standard error is the commonest $t$-test error,
+and AI tools make it silently when the design is not stated.
+\item Our running examples \FSSynthetic{} use $s\approx9$ marks and effects
+of $3$ to $4$ marks, so every number can be checked by hand.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{One-Sample $t$: A Mean Against a Fixed Value}
+\begin{definition}
+Suppose that we observe a sample $x_1,\dots,x_n$, and suppose that this
+sample has mean $\bar x$ and standard deviation $s$. To test the null
+hypothesis $H_0:\mu=\mu_0$, we use the \FSConcept{one-sample $t$ statistic}
+\[
+t=\frac{\bar x-\mu_0}{s/\sqrt{n}},
+\]
+and we refer this statistic to a $t$ distribution on $n-1$ degrees of
+freedom.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The quantity $s/\sqrt{n}$ in the denominator is the \FSConcept{standard
+error} of the sample mean $\bar x$.
+\item The value $\mu_0$ in the numerator is a fixed number that the null
+hypothesis specifies, and it is not estimated from the sample.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Example: A Synthetic Class Against a Fixed Value}
+\begin{example}
+Suppose that a class \FSSynthetic{} of $n=36$ students has mean score
+$\bar x=68.2$ marks and standard deviation $s=9$ marks. We test
+$H_0:\mu=\mu_0$ with $\mu_0=65$ marks.
+\end{example}
+\begin{block}{Solution}
+We compute the standard error, the $t$ statistic and the interval:
+\begin{align*}
+\mathrm{SE}&=\frac{9}{\sqrt{36}}=1.5,\qquad
+t=\frac{68.2-65}{1.5}=2.13,\qquad \text{df}=35,\\
+p&\approx0.040\ \text{(two-sided)},\qquad
+95\%\ \mathrm{CI}=68.2\pm2.030(1.5)=(65.15,\,71.25).
+\end{align*}
+\end{block}
+\begin{itemize}\fsitems[0.7em]
+\item The interval excludes $65$ marks, which matches $p<0.05$.
+\item Yet effects as small as $0.15$ marks remain compatible with the
+data, so we must not overstate the effect's size.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Why $t$ and Not $z$: $s$ Is Estimated, Not Known}
+\begin{proposition}
+Suppose that we draw an independent sample from a normal population, and
+suppose that the population standard deviation $\sigma$ is unknown. Then
+the quantity $(\bar x-\mu)/(s/\sqrt{n})$ follows Student's $t$
+distribution on $n-1$ degrees of freedom exactly.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The $t$ distribution has \FSConcept{heavier tails} than the standard
+normal distribution, and these heavier tails price in the randomness of
+the estimated standard deviation $s$.
+\item As the number of degrees of freedom grows, the $t$ distribution
+approaches the standard normal distribution.
+\item The next frame shows this difference in the tails as a picture.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Heavier Tails Mean Larger $p$-Values}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Heavier tails: $P(|T|>2.13)$ is $0.086$ for $t_5$ but $0.033$ for $z$},
+  xlabel={$t$ value},ylabel={density},
+  xmin=-4.5,xmax=4.5,ymin=0,ymax=0.46,
+  xtick={-3,-2.13,0,2.13,3},
+  legend pos=north west]
+\addplot[FSError,fill=FSError!25,draw=none,forget plot] table[x=x,y=t5,col sep=comma]
+  {data/fig_t5_tail_left.csv} \closedcycle;
+\addplot[FSError,fill=FSError!25,draw=none,forget plot] table[x=x,y=t5,col sep=comma]
+  {data/fig_t5_tail_right.csv} \closedcycle;
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=normal,col sep=comma]
+  {data/fig_t5_normal.csv};
+\addlegendentry{normal}
+\addplot[FSError,line width=1.2pt] table[x=x,y=t5,col sep=comma]
+  {data/fig_t5_normal.csv};
+\addlegendentry{$t_5$ (shaded tails beyond $\pm2.13$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}\vspace{-4mm}
+\begin{itemize}\fsitems[0.4em]
+\item The plot is clipped at $\pm4.5$; the title quotes the full tail,
+truncated tail in figure checks.
+\item Using $z$ cut-offs with estimated $s$ understates $p$ ($0.033$
+instead of $0.040$ at df $35$; $0.086$ at df $5$): the \FSConcept{exact}
+$t$ distribution is the reported method.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}{Welch Two-Sample $t$: Independent Groups, Unequal Variances}
+\begin{definition}
+Suppose that we observe two independent groups, and suppose that group
+$i$ has sample size $n_i$, sample mean $\bar x_i$ and sample standard
+deviation $s_i$. Then \FSConcept{Welch's statistic} and its degrees of
+freedom are
+\[
+t=\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}},\qquad
+\text{df}=\frac{(v_1+v_2)^2}{v_1^2/(n_1-1)+v_2^2/(n_2-1)},
+\quad v_i=s_i^2/n_i.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The denominator is the \FSConcept{standard error} of the difference
+$\bar x_1-\bar x_2$, and it adds the two groups' contributions
+$s_1^2/n_1$ and $s_2^2/n_2$ separately.
+\item The degrees of freedom use the \FSKey{Welch--Satterthwaite} approximation, so they need not be an integer. Because the two variances enter separately, Welch's test does not assume that the two population variances are equal.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Example: Two Synthetic Groups Compared by Welch's Test}
+\begin{example}
+Suppose that group A \FSSynthetic{} contains $n_1=40$ students with a mean
+score of $\bar x_1=72$ marks and a standard deviation of $s_1=8$ marks.
+Suppose also that synthetic group B contains $n_2=35$ students with a
+mean score of $\bar x_2=68$ marks and a standard deviation of $s_2=10$
+marks. We compare the two group means with Welch's test.
+\end{example}
+\begin{block}{Solution}
+We first compute the standard error of the difference, and we then form
+the $t$ statistic and the confidence interval. The calculation is
+\begin{align*}
+\mathrm{SE}&=\sqrt{\tfrac{64}{40}+\tfrac{100}{35}}=\sqrt{4.46}\approx2.11,
+\qquad t=\frac{4}{2.11}=1.89,\qquad \text{df}\approx65.0,\\
+p&\approx0.063,\qquad
+95\%\ \mathrm{CI}=4\pm2.00(2.11)=(-0.22,\,8.22)\text{ marks}.
+\end{align*}
+\end{block}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Reading the Welch Result Without Over-Reading It}
+\begin{itemize}\fsitems[0.9em]
+\item The result in the Welch worked example is not significant at the $0.05$ level, because
+the $p$-value is approximately $0.063$.
+\item However, the confidence interval remains compatible with an
+advantage as large as $8$ marks for group A, so the data have not shown
+that the difference is small.
+\item We should therefore report the \FSConcept{confidence interval}, and we
+should not summarise the result with the phrase ``no difference''.
+\item The interval tells the reader both the estimated size of the
+effect and the precision with which we have estimated it.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Welch by Default; Pooling Is an Extra Assumption}
+\begin{itemize}\fsitems[0.8em]
+\item The pooled (Student) test assumes $\sigma_1=\sigma_2$, uses
+$s_p$ from Topic 8.3, and has standard error $s_p\sqrt{1/n_1+1/n_2}$.
+\item In the Welch worked example, $s_p\approx8.99$ and the pooled standard error is about
+$2.08$, close to Welch's $2.11$.
+\item The two are close because the standard deviations ($8$ and $10$
+marks) and sample sizes ($40$ and $35$) are similar.
+\item When variances or group sizes differ more, pooling can distort
+the standard error in either direction.
+\item Welch's test loses almost nothing when variances are equal and
+protects us when they are not, so it should be the \FSConcept{default}.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Equal Variances Are a Claim, Not a Software Default}
+\begin{itemize}\fsitems[0.9em]
+\item We should treat the claim of \FSConcept{equal variances} as a claim that
+needs justification, and we should not accept it merely because it is a
+software default.
+\item A preliminary variance test does not fix this problem, even though
+some workflows use such a test to choose between the pooled test and
+Welch's test.
+\item The preliminary test has low power exactly when the choice
+matters, and the two-stage procedure also distorts the error rates of
+the final test.
+\item We should therefore decide between the tests from the \FSConcept{design}
+of the study, and we should make this decision in advance.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Paired $t$: One Sample of Differences}
+\begin{definition}
+Suppose that we measure the same units twice, or suppose that we measure
+matched pairs of units. We form the \FSConcept{differences} $d_i=x_i-y_i$,
+and we then apply a one-sample $t$-test to these differences in order to
+test the null hypothesis $H_0:\mu_d=0$. The statistic is
+$t=\bar d/(s_d/\sqrt{n})$, and it is referred to a $t$ distribution on
+$n-1$ degrees of freedom.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The pairing must come from the \FSConcept{design} of the study, and we
+must declare the pairing before we see the outcomes.
+\item The sample size $n$ in this test counts the number of pairs, and
+it does not count the total number of measurements.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Example: Synthetic Pre/Post Gains}
+\begin{example}
+Suppose that $n=20$ students \FSSynthetic{} are measured before and after a
+programme, with mean gain $\bar d=2.4$ marks and $s_d=4.8$ marks. We
+test $H_0:\mu_d=0$.
+\end{example}
+\begin{block}{Solution}
+We compute the standard error, the $t$ statistic and the interval:
+\begin{align*}
+\mathrm{SE}&=\frac{4.8}{\sqrt{20}}\approx1.073,\quad
+t=\frac{2.4}{1.073}=2.24,\quad \text{df}=19,\quad p\approx0.038,\\
+95\%\ \mathrm{CI}&=2.4\pm2.093(1.073)=(0.15,\,4.65)\text{ marks}.
+\end{align*}
+\end{block}
+\begin{itemize}\fsitems[0.7em]
+\item The standardised gain is $d_z=\bar d/s_d=0.50$, so its
+standardiser is the standard deviation of the differences.
+\item It is therefore not comparable with a between-group $d$
+(Topic 8.3).
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{The Paired Gains, Plotted}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Paired gains (marks): every student is one point},
+  xlabel={gain $d_i$ (marks)},ylabel={},
+  ytick=\empty,ymin=0.6,ymax=1.4]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[x=gain,y=y,col sep=comma] {data/fig_paired_gains.csv};
+\addplot[FSError,line width=1.2pt] coordinates {(0,0.6) (0,1.4)};
+\node[font=\small\bfseries,text=FSError] at (axis cs:0.4,1.32) {no gain};
+\node[font=\small\bfseries,text=FSBlue] at (axis cs:2.4,0.72)
+  {mean gain $\bar d=2.4$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item All \FSNum{$20$} gains \FSSynthetic{} are plotted: the
+\FSConcept{differences} are the analysed sample.
+\item Most gains are positive; their spread ($s_d=4.8$) sets the SE.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}{Why Pairing Helps: Correlation Cancels in Differences}
+\begin{proposition}
+Suppose that the paired measurements have standard deviations
+$\sigma_1$ and $\sigma_2$ and correlation $\rho$. Then
+$\Var(d)=\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2$, and the exact
+sample version uses $s_1$, $s_2$, $r$ and $s_d$.
+\end{proposition}
+\begin{proofup}
+Expanding the variance gives
+$\Var(X-Y)=\Var(X)+\Var(Y)-2\Cov(X,Y)$, and the definition of
+correlation gives $\Cov(X,Y)=\rho\sigma_1\sigma_2$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item A positive correlation therefore shrinks $\Var(d)$.
+\item When $\rho=0$, the formula reduces to the independent-groups
+form, as it should.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{The Benefit of Pairing, and Its Cost}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that $s_1=8$, $s_2=10$ and the correlation is $r=0.6$.
+\item Then $\Var(d)=64+100-96=68$, so $s_d\approx8.25$.
+\item Treating the measurements as independent would give
+$\sqrt{164}\approx12.81$ and greatly overstate the standard error.
+\item Pairing helps because stable individual differences cancel, and
+only the change within each unit remains.
+\item The cost is that $n$ pairs give only $n-1$ degrees of freedom.
+\item Pairing invented after seeing the data, by sorting columns or
+matching ranks, fabricates correlation: pairing is a \FSConcept{design
+feature}, not an analysis trick.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Choosing the Test From the Design, Not the $p$-Value}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=34mm,minimum height=15mm,font=\small] (a)
+  {One sample vs a\\fixed value $\mu_0$};
+\node[fsbox,text width=34mm,minimum height=15mm,font=\small,right=of a] (b)
+  {Two independent\\groups};
+\node[fsbox,text width=34mm,minimum height=15mm,font=\small,right=of b] (c)
+  {Same units twice\\(or matched pairs)};
+\node[fsok,text width=34mm,minimum height=13mm,font=\small,below=of a] (a2)
+  {one-sample $t$\\df $=n-1$};
+\node[fsok,text width=34mm,minimum height=13mm,font=\small,below=of b] (b2)
+  {Welch $t$\\df by formula};
+\node[fsok,text width=34mm,minimum height=13mm,font=\small,below=of c] (c2)
+  {paired $t$ on $d_i$\\df $=n-1$};
+\draw[fsarrow,line width=1.2pt] (a)--(a2);
+\draw[fsarrow,line width=1.2pt] (b)--(b2);
+\draw[fsarrow,line width=1.2pt] (c)--(c2);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item We should first ask how many \FSConcept{independent units} the study
+contains, and we should also ask whether the design contains a natural
+pairing.
+\item The shape of the data file, whether it is long or wide, does not
+decide this question, because the study design decides it.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Do Not Shop Among the Three Tests}
+\begin{itemize}\fsitems[0.9em]
+\item The design diagram gives us one test for each design, and the
+design selects exactly one of the three tests.
+\item If we ran all three tests and reported the smallest $p$-value,
+then we would be practising \FSConcept{multiple testing} without any
+correction, as Topic 8.8 will discuss. \FSHcode{H4}
+\item We should therefore name the design first, and we should let the
+named design determine the standard error that we use.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Reporting a $t$-Test So Someone Can Audit It}
+\begin{itemize}\fsitems[0.7em]
+\item Our report must name the \FSConcept{design}, and it must say whether
+the test is one-sample, Welch or paired.
+\item Our report must give the sample size for each group, or the number
+of pairs in a paired design.
+\item Our report must give the means and standard deviations, or it must
+give $\bar d$ and $s_d$ in a paired design.
+\item Our report must give the estimated effect with its units, and it
+must accompany this effect with a $95\%$ confidence interval.
+\item Our report must give the value of $t$, the degrees of freedom and
+the \FSConcept{exact} $p$-value.
+\item Our report must give the standardised effect, and it must name the
+standardiser that we used to compute it.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{The Whole Report in One Sentence}
+\begin{itemize}\fsitems[0.8em]
+\item We can write the Welch result from the Welch worked example as a single sentence, and
+this sentence contains every element that the reporting checklist required.
+\item The sentence reads as follows: ``Welch two-sample $t$: A scored
+$4.0$ marks higher than B (95\% CI $-0.2$ to $8.2$; $t(65.0)=1.89$,
+$p=0.063$; $d=0.45$ using pooled SD $8.99$; $n=40/35$).''
+\item If we reported only ``$p<0.05$'', or only the verdict
+``significant'' or ``not significant'', then we would throw away the
+effect size and the precision that Topics 8.2--8.3 insist on.
+\item An exact $p$-value together with an interval lets each reader
+apply their own threshold to the same evidence.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Three Effects, Three Intervals}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Estimated effects with 95\% $t$ intervals (marks)},
+  xlabel={effect (marks)},ylabel={},
+  ytick={1,2,3},yticklabels={paired gain, Welch A$-$B, one-sample $\bar x-65$},
+  ymin=0.5,ymax=3.5]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+        x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+  {data/fig_effect_cis.csv};
+\addplot[FSError,line width=1.2pt] coordinates {(0,0.5) (0,3.5)};
+\node[font=\small\bfseries,text=FSError] at (axis cs:0.3,3.38) {null value};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Each row is a \FSKey{95\% $t$ interval} with its own df ($35$,
+$65.0$ Welch--Satterthwaite, $19$): three designs, not one.
+\item Only the Welch interval crosses zero, matching $p=0.040$, $0.063$
+and $0.038$.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\section{Conditions}
+
+\begin{frame}{Predict First: One Wild Difference}
+\FSPredict{Twelve paired gains are mostly $1$ to $7$ marks, but one is $-15$. Predict what happens to the mean, the SD, the $t$ statistic and the median if that one value is included.}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}{Conditions: Independence and the Sampling Distribution}
+\begin{itemize}\fsitems[0.45em]
+\item The first condition is \FSConcept{independence} of the units that
+contribute to the standard error.
+\item The units may be students rather than answers within students,
+or patients rather than repeated readings treated as new patients.
+\item Analysing clustered or repeated measurements as independent
+shrinks the standard error fictitiously.
+\item A large sample size cannot fix this, because more dependent
+observations do not create more independent units.
+\item The second condition is that the sampling distribution of the
+mean, or of $\bar d$ in a paired design, is \FSConcept{approximately
+normal}.
+\item It holds exactly for normal data, and approximately, by the
+central limit theorem (Topic 7.3), when $n$ is large relative to the
+skewness and outliers.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Conditions: Scope, and What Is Not Assumed}
+\begin{itemize}\fsitems[0.9em]
+\item The third group of conditions concerns the \FSConcept{scope} of our
+conclusions, and these conditions come from the way in which we obtained
+the data.
+\item Random sampling licenses us to generalise from the sample to the
+population, whereas random assignment licenses us to use causal
+language.
+\item A $t$-test on a convenience sample estimates that sample's
+contrast, and it does so however small the $p$-value is.
+\item Equal variances are \FSConcept{not} assumed by Welch's test or by the
+paired test, and this freedom is one reason why these tests are the
+defaults that we teach here.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Robustness: What Bends}
+\begin{itemize}\fsitems[0.9em]
+\item Mild non-normality with a moderate sample size usually bends the
+$t$ procedures rather than breaking them.
+\item As qualitative guidance, and not as a quantified guarantee, the
+coverage of a $t$ interval is then usually close to its nominal level.
+\item This happens because the central limit theorem works on $\bar x$
+and because $s$ stabilises.
+\item Skewness with a small sample size is dangerous, because the
+sampling distribution of $\bar x$ is still skewed.
+\item Equal-tailed intervals then miss asymmetrically, so the two tails
+do not share the error equally.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Robustness: Outliers Attack Twice}
+\begin{itemize}\fsitems[0.9em]
+\item Outliers attack the test twice, because an outlier both moves
+$\bar x$ and inflates $s$.
+\item One wild value can therefore create or destroy ``significance''.
+\item We should plot the data, or the differences in a paired design,
+before we test anything.
+\item Data that we have not plotted are data that we have not audited.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Robustness: What Breaks}
+\begin{itemize}\fsitems[0.8em]
+\item Dependence and biased sampling break the $t$-test rather than
+bending it.
+\item No sample size, no transformation and no non-parametric
+alternative repairs a standard error that we built from the wrong
+independent units. \FSHcode{H2}
+\item We should therefore match each remedy to the failure that it
+addresses, and we should state the price of each remedy.
+\item A transformation, as in Topic 4.3, changes the \FSConcept{estimand},
+because a mean of logarithms is not a mean of the original values.
+\item Modelling the clustering addresses dependence within the data,
+whereas redesigning the study addresses dependence at its source.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Rank and Permutation Methods Have Their Own Nulls}
+\begin{itemize}\fsitems[0.9em]
+\item Rank methods and permutation methods can help us when the data are
+skewed, but these methods test their own null hypotheses.
+\item In particular, a permutation test tests \FSConcept{exchangeability},
+which is the sharp null hypothesis that the two distributions are
+identical.
+\item A permutation test does not, by itself, test the equality of two
+means when the two distributions are unequal in other respects.
+\item The label ``non-parametric'' is therefore not a universal solvent,
+and we must still check that the method answers the question that we
+asked.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Worked Check: One Difference Can Flip the Verdict}
+\begin{example}
+Suppose that a paired study \FSSynthetic{} with $n=12$ pairs produces the
+gains $4,2,6,3,1,5,2,7,3,4,3,-15$ marks. We test the null hypothesis
+$H_0:\mu_d=0$.
+\end{example}
+\begin{block}{Solution}
+We first analyse all $12$ differences, and we then repeat the analysis
+without the value $-15$ in order to see how much that single value
+matters. With all $12$ differences, the mean gain is $\bar d=2.08$, the
+standard deviation is $s_d=5.65$, and the test gives $t=1.28$ on $11$
+degrees of freedom with $p\approx0.228$. Without the value $-15$, the
+mean gain is $\bar d=3.64$, the standard deviation is $s_d=1.80$, and
+the test gives $t=6.69$ with $p<0.001$. The median gain is $3$ marks
+either way.
+\end{block}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Plotting the Differences Exposes the Outlier}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={The 12 paired gains: one value sits far from the rest},
+  xlabel={gain (marks)},ylabel={},ytick=\empty,ymin=0.6,ymax=1.4]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+  table[x=gain,y=y,col sep=comma] {data/fig_conditions_gains.csv};
+\addplot[FSError,line width=1.2pt] coordinates {(0,0.6) (0,1.4)};
+\node[font=\small\bfseries,text=FSError] at (axis cs:-15,1.3) {$-15$};
+\node[font=\small\bfseries,text=FSBlue] at (axis cs:3,0.72)
+  {median gain $3$ marks};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{strip plot} of the differences \FSSynthetic{} exposes
+the influential $-15$.
+\item A normal Q--Q plot bends sharply at that point: one outlying
+difference.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}{One Influential Point Demands an Audit, Not a Deletion}
+\begin{itemize}\fsitems[0.8em]
+\item The value $-15$ in the worked check may be a data-entry error, it may be a
+genuine bad outcome, or it may come from a different subpopulation.
+\item Statistics cannot decide which of these explanations is correct,
+but the audit trail can.
+\item If we deleted the value merely because it spoils significance,
+then we would be practising fabrication by selection. \FSHcode{H1}
+\item Honest practice requires us to pre-specify how we will handle
+outliers, and it requires us to investigate the record behind any
+influential value.
+\item When one point controls the conclusion, we should report a
+\FSConcept{sensitivity analysis}, and this analysis should show both results.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Transfer: Paired Blood-Pressure Changes}
+\begin{example}
+Suppose that a clinic pilot \FSSynthetic{} measures the systolic blood
+pressure of $n=25$ patients before and after a programme, and suppose
+that the mean change is $\bar d=-6$ mmHg with a standard deviation of
+the changes of $s_d=10$ mmHg. We test the null hypothesis
+$H_0:\mu_d=0$, and we interpret the result.
+\end{example}
+\begin{block}{Solution}
+We first compute the standard error of the mean change, and we then form
+the $t$ statistic and the confidence interval. The calculation gives
+$\mathrm{SE}=10/\sqrt{25}=2$, so the statistic is $t=-6/2=-3.00$ on
+$24$ degrees of freedom with $p\approx0.006$, and the $95\%$ confidence
+interval is $-6\pm2.064(2)=(-10.13,-1.87)$ mmHg.
+\end{block}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\begin{frame}{Correct Arithmetic Is Not Causal Evidence}
+\begin{block}{Remark}
+The paired $t$-test in the blood-pressure transfer gives us correct arithmetic for the change
+in blood pressure, but this arithmetic is not evidence that the
+programme \FSConcept{caused} the fall.
+\end{block}
+\begin{itemize}\fsitems[0.8em]
+\item The pilot has no control group, so the design cannot separate the
+effect of the programme from other explanations of the fall.
+\item Regression to the mean, changes in medication and seasonal effects
+all remain unseparated, as Topic 2.3 explained.
+\item We should therefore put the design first and the test second, and
+this ordering applies in every discipline.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\begin{frame}{Refusals and Preferences: Ordinal Outcomes}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the outcome is \FSConcept{ordinal labels} with arbitrary
+spacing, such as codes $1$, $2$ and $3$ for low, medium and high.
+\item A mean of these codes is a mean of our numbering.
+\item This objection is a course stance, and it is not a theorem.
+\item We should summarise the distributions instead.
+\item We should prefer methods for ordinal data unless we can defend
+the spacing of the codes.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Refusals and Preferences: Binary Outcomes}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose instead that the outcome is \FSConcept{binary}, so the
+estimand is a risk difference or another proportion contrast.
+\item We should then prefer proportion methods, as in Topics 7.8--7.9
+and 8.5.
+\item We should report the contrast in percentage points, and we should
+accompany it with a suitable interval.
+\item A Welch $t$-test on $0/1$ data is asymptotically valid, and it
+estimates that same risk difference.
+\item Our objection therefore concerns the reporting, and it does not
+concern the arithmetic.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\begin{frame}{Refusals and Preferences: Causal Claims and Tiny Samples}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a pre/post study has no control group, and suppose
+that someone requests a causal claim from its paired $t$-test.
+\item The paired $t$-test describes the change, so we should refuse the
+causal sentence and keep the descriptive sentence, as the blood-pressure discussion showed.
+\item Suppose instead that the sample size $n$ is so small that the plot
+is effectively the analysis.
+\item With only a handful of units, we should show every point together
+with the interval, because a $p$-value would add false ceremony to so
+little evidence.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Analysis With AI}
+\FSPredict{You will ask Copilot for R and Python code for the three $t$-tests and the conditions check. Predict: which language pools variances by default in a two-sample test, and what must the prompt state so that the two outputs are comparable?}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Are the scores different? Give me the $p$-value.''
+This hides the \FSKey{design}, so the tool must guess the standard
+error, and it invites an unnamed test and causal wording.
+\item \FSGood{Improved:} the prompts on the next slides, which name the
+file, $n$, variables, types, units, missing codes, the exact test for
+each design, the packages, the defaults to state, assumption checks and
+separate interpretation.
+\item The design is stated \FSConcept{before} any output exists, so the
+choice of test cannot be shopped after seeing $p$-values.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Three $t$-Tests, Three Designs}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only the synthetic data files named here. There are three
+designs. (1) data/class_scores_synthetic.csv has 36 rows;
+variables student_id (ID) and score_marks (marks); no missing
+codes. Question: is the mean different from 65 marks? Use a
+one-sample t-test. (2) data/two_groups_synthetic.csv has 75
+rows; variables student_id, group (A or B, independent groups)
+and score_marks (marks); no missing codes. Question: compare
+the group means with Welch's two-sample t-test, and also show
+the pooled (Student) test only as a labelled comparison.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Three $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) (3) data/paired_scores_synthetic.csv (scoped: T8_4/paired_scores_synthetic.csv) has 20 rows,
+one per student; variables student_id, pre_marks, post_marks
+and gain_marks (marks); no missing codes. Question: is the
+mean gain different from zero? Use a paired t-test on the
+gains. Please write R code (base R) and Python code (pandas,
+scipy) that first print rows, missing cells and n, mean and SD
+for each sample or group. State every default you rely on:
+var.equal and paired in R, equal_var and the test function in
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Three $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) Python, alternative and conf.level. Report the estimate, SE,
+t, degrees of freedom with the df method named, exact p-value
+and 95 percent t interval for each test. Check independence,
+approximate normality and outliers, plotting the differences
+for the paired design. Give results, interpretation and
+assumptions in separate sections, with no causal language.
+There is no randomness, so no seed is needed. The five-clause
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Three $t$-Tests}
+AI-generated code, checked by running (\texttt{code/ttests.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/ttests.R}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/ttests.R}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=17]{code/ttests.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints \FSKey{rows and missing cells} for all three files
+before any test, exactly as the prompt required.
+\item \texttt{t.test} in R is \FSConcept{Welch by default}
+(\texttt{var.equal=FALSE}); the code states it anyway.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=18,lastline=25]{code/ttests.R}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Three $t$-Tests (continued) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=26,lastline=33]{code/ttests.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{paired=TRUE} is stated explicitly; omitting it would run
+the \FSWarn{wrong independent test} on paired data.
+\item The pooled and wrong-independent lines are labelled comparisons,
+never the headline result.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests}
+AI-generated code, checked by running (\texttt{code/ttests.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/ttests.py}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=16]{code/ttests.py}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=17,lastline=20]{code/ttests.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{ttest\_ind} is \FSWarn{pooled by default}
+(\texttt{equal\_var=True}), the opposite default from R.
+\item Standard deviations use \texttt{ddof=1}, matching R's \texttt{sd};
+\texttt{ddof=0} would shrink every SE.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=28]{code/ttests.py}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests (continued) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=29,lastline=36]{code/ttests.py}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Three $t$-Tests (continued) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=39]{code/ttests.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{ttest\_rel} is the paired test; \texttt{ttest\_ind} on the
+same columns is the labelled wrong analysis.
+\item The Welch--Satterthwaite df is computed explicitly, because scipy
+does not return it in this version.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Three $t$-Tests}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/ttests-R.txt}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=9]{outputs/ttests-R.txt}
+Verbatim console output of \texttt{code/ttests.R}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Three $t$-Tests}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/ttests-python.txt}
+
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Three $t$-Tests (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{outputs/ttests-python.txt}
+Verbatim console output of \texttt{code/ttests.py}; the scipy version actually used (1.11.4, Python 3.12.3) is printed in the output itself.
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}{Reading the Output: R Versus Python Defaults}
+\begin{itemize}\fsitems[0.8em]
+\item The languages \FSGood{agree exactly} once defaults are stated:
+one-sample $t=2.1333$, df $35$, $p=0.0400$; Welch $t=1.8947$, df
+$64.98$ (Welch--Satterthwaite), $p=0.0626$; paired $t=2.2361$, df $19$,
+$p=0.0375$.
+\item The \FSKey{default trap} is pooling: R's \texttt{t.test} defaults to
+Welch (\texttt{var.equal=FALSE}), while scipy's \texttt{ttest\_ind}
+defaults to pooled (\texttt{equal\_var=True}), giving $p=0.0584$ on
+$73$ df instead.
+\item Both default to two-sided alternatives and $95\%$ intervals
+(\texttt{alternative}, \texttt{conf.level} in R); state them anyway.
+\item The wrong independent analysis of the paired data gives
+$p=0.2136$, reproducing the invented AI error audited later.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+\begin{frame}{Welch Versus Pooled: A Small Gap Here, by Luck}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,ybar,bar width=28pt,
+  title={Two-sided $p$-values for groups A and B, by method},
+  ylabel={$p$-value},xtick={1,2},
+  xticklabels={Welch (df $64.98$), pooled (df $73$)},xmin=0.4,xmax=2.6,ymin=0,ymax=0.09,scaled y ticks=false,ytick={0,0.02,0.04,0.06,0.08}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=x,y=p,col sep=comma]
+  {data/fig_welch_pooled_p.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Welch $p=\FSNum{0.0626}$ vs pooled $p=\FSNum{0.0584}$ are close
+only because SDs and sizes are similar; the \FSKey{method} decides.
+\item With unequal variances and sizes the default trap can change the
+verdict too, as the transfer exercise shows.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Checking Conditions and Sensitivity}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only the synthetic file data/conditions_gains_synthetic.csv,
+which has 12 rows, one per pair; variables pair_id (ID) and
+gain_marks (marks); no missing codes. Question: check the
+conditions for a paired t-test of mean gain zero, and show how
+sensitive the conclusion is to any influential point. Please
+write R code (base R) and Python code (pandas, scipy) that
+first print rows, missing cells, n, mean, SD and median, list
+the gains, run a Shapiro-Wilk test on the differences, and
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Checking Conditions (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) describe the strip plot and normal Q-Q plot I should draw.
+Then run the paired t-test on all 12 gains and a sensitivity
+analysis without the most influential value, clearly labelled
+as an audit rather than a deletion. Report t, df, exact
+p-value and the median both ways. Give results, interpretation
+and assumptions separately, with no causal language. There is
+no randomness, so no seed is needed. The five-clause prompt
+contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Conditions Check}
+AI-generated code, checked by running (\texttt{code/conditions.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/conditions.R}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/conditions.R}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=17]{code/conditions.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{shapiro.test} checks normality of the \FSKey{differences},
+which is the paired condition, not normality of each column.
+\item The sensitivity line is labelled an \FSConcept{audit}, so the code
+itself refuses silent deletion.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Conditions Check}
+AI-generated code, checked by running (\texttt{code/conditions.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/conditions.py}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=16]{code/conditions.py}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=17,lastline=19]{code/conditions.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{shapiro} returns the same $W$ as R; the SD uses
+\texttt{ddof=1} to match R's \texttt{sd}.
+\item Both languages print the median alongside the mean, so the
+\FSKey{robust summary} is never an afterthought.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Conditions Check}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/conditions-R.txt}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{outputs/conditions-R.txt}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=13]{outputs/conditions-R.txt}
+Verbatim console output of \texttt{code/conditions.R} (R 4.3.3, printed in the output).
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Conditions Check}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/conditions-python.txt}
+
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Conditions Check (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=8]{outputs/conditions-python.txt}
+Verbatim console output of \texttt{code/conditions.py} (scipy 1.11.4, Python 3.12.3).
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}{Reading the Conditions Output}
+\begin{itemize}\fsitems[0.8em]
+\item Shapiro--Wilk on the $12$ differences gives $W=0.6259$,
+$p\approx0.0002$: strong evidence against normality, driven by the
+single gain of $-15$ marks that the strip plot already exposed.
+\item The paired $t$-test on all $12$ gains gives $p=0.2276$; the
+\FSKey{sensitivity analysis} without $-15$ gives $p\approx0.0001$, while
+the median gain is \FSNum{$3$ marks} either way.
+\item A normality test with $n=12$ has low power in general, so a
+non-significant Shapiro--Wilk result would not have \FSWarn{proved}
+normality; here the plot, the test and the sensitivity analysis agree.
+\item The honest report keeps both analyses and investigates the record
+behind $-15$, as the audit discussion required.
+\end{itemize}
+\FSID{8.4.2}
+\end{frame}
+\begin{frame}{Follow-Up Prompts That Change the Output}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 (defaults): ``Rerun the two-group comparison with
+pooling switched on in both languages and explain what changed.''
+Pooled $p=0.0584$ replaces Welch $p=0.0626$.
+\item Follow-up 2 (sidedness): ``What if the alternative were
+one-sided?'' The Welch $p$ halves to $0.0313$, which is legitimate
+only if the direction was \FSKey{pre-specified}.
+\item Follow-up 3 (level): ``Give a $99\%$ interval instead.'' The
+one-sample interval widens from $(65.15,71.25)$ to $(64.11,72.29)$.
+\item Each follow-up names the single change, so the output change is
+attributable; the verbatim follow-up output is on the next slide.
+\end{itemize}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Follow-Up Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=3]{outputs/followups-R.txt}
+
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=4]{outputs/followups-python.txt}
+Verbatim output of \texttt{code/followups.R} (R 4.3.3) and \texttt{code/followups.py} (Python 3.12.3, scipy 1.11.4); AI-generated code, checked by running.
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}{AI and Verification: The Wrong SE, Confidently}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Independent-samples $t$-test, pre/post ($20+20$ observations;
+difference $2.4$, SDs $6.0$, $6.0$): $p=0.21$, gain not significant.
+Pooling variances is standard; $p>0.05$ shows no programme effect.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We begin with the \textbf{C}ount, and we find that $20$ students
+measured twice give us $20$ pairs rather than $40$ independent
+observations, so the AI output has ignored the design.
+\item We then \textbf{R}ecompute the analysis, and we find that the
+wrong analysis reproduces itself, because
+$\mathrm{SE}=\sqrt{36/20+36/20}\approx1.90$ gives $t\approx1.27$ and
+$p\approx0.21$.
+\item The paired analysis in the paired worked example instead gives $t=2.24$ on $19$
+degrees of freedom with $p\approx0.038$ and a confidence interval of
+$(0.15,4.65)$, so the correct analysis reaches the opposite verdict.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\begin{frame}{Checking the AI Output: Tools, Principles and Scope}
+\begin{itemize}\fsitems[0.8em]
+\item We next consider \textbf{O}ther tools, and we note that Excel, R
+and Python all provide paired options for this design.
+\item We must specify the paired option ourselves and check that the
+tool has used it, because we must not let the tool guess the design.
+\item We then check the \textbf{S}tatistical principles, and we recall
+that independence is a property of the units rather than a property of
+the rows in the data file.
+\item The phrase ``not significant'' never proves that there is no
+effect, as Topic 8.3 explained. \FSHcode{H2} \FSHcode{H4}
+\item Finally, we check the \textbf{S}ources and the scope, and we note
+that the scores in this example \FSSynthetic{}, so the analysis supports
+no claim about a real programme.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\section{Exercises}
+
+\begin{frame}{Predict First: Before the Exercises}
+\FSPredict{In each exercise, first name the design and the standard error it forces, before computing anything. Which exercise is designed to punish choosing the test from the $p$-value?}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}{Exercise 1: One Sample Against a Fixed Value}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a one-sample study has $n=16$ observations with
+$\bar x=52$ and $s=8$, and suppose that we test the null value
+$\mu_0=50$.
+\item Compute the value of $t$, the degrees of freedom and the two-sided
+$p$-value.
+\item Why is the $z$-based $p$-value smaller, and which $p$-value
+should we report?
+\end{enumerate}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Exercise 2: Welch's Test and Its Report}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that group A has $n=30$ observations with a mean of $57$
+and $s=6$, and suppose that group B has $n=30$ observations with a mean
+of $54$ and $s=8$.
+\item Compute the standard error, the value of $t$, the approximate
+degrees of freedom and the $p$-value for Welch's test.
+\item Write the one-sentence report in the one-sentence report format, and include
+the $95\%$ confidence interval in your sentence.
+\end{enumerate}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Exercise 3: Paired Data Analysed as Independent}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a paired study has $n=16$ pairs with $\bar d=1.5$ and
+$s_d=3$.
+\item Compute the value of $t$ and the $p$-value for the paired test.
+\item A classmate instead runs a two-sample test on the $32$ values, so
+which assumption breaks?
+\item In which direction does the classmate's standard error err when
+$r>0$?
+\end{enumerate}
+\FSID{8.4.1}
+\end{frame}
+
+
+\begin{frame}{Exercise 4: Transfer to Engineering}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that one study \FSSynthetic{} compares two production lines
+with $30$ independent batches from each line.
+\item Suppose that another study \FSSynthetic{} measures the same $30$
+machines before and after recalibration.
+\item Which test should we use in each study, and what is the
+independent unit in each study?
+\item Which plot should we check in each study before testing?
+\end{enumerate}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\begin{frame}{Exercise 5: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]
+\item A report claims the following: ``$40$ answers, $8$ students,
+tested as $n=40$, $p=0.01$: method works for students generally.''
+\item What is every problem with this claim?
+\item What analysis do the data actually support?
+\end{enumerate}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+
+\begin{frame}{Exercise 6: Instructing the AI Tool in Advance}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that an AI tool pools the variances because the variances
+``look similar''.
+\item Write the two-sentence instruction that you would give before
+seeing any output in order to fix the analysis plan.
+\end{enumerate}
+\begin{itemize}\fsitems[0.7em]
+\item You can now choose among the one-sample, Welch and paired
+$t$-tests from the design, and you can compute and report these tests
+with intervals.
+\item You can also check independence, approximate normality and
+influential outliers, and Topic 8.5 will turn to categorical counts.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}{Method-Transfer Exercise: Hong Kong Commutes}
+\begin{enumerate}\fsitems[0.8em]
+\item The file \texttt{transfer\_commute\_synthetic.csv} \FSSynthetic{}
+records commute times in minutes for two independent groups:
+minibus ($n=26$, mean $18.4$, SD $3.1$) and walk-plus-bus ($n=18$,
+mean $21.2$, SD $6.8$).
+\item Modify the three-tests prompt for this single new dataset: state
+the design, the test, the defaults to declare in R and Python, and the
+assumption checks. Then run both languages.
+\item Explain the default/assumption difference between the languages
+for this dataset, where the variances and group sizes differ more
+than in the worked example.
+\item Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\begin{frame}{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item Stop here and attempt every exercise question in full, in writing, before you look at any answer.
+\item In the self-study build, the worked answers follow this slide, one answer to a slide, so that no answer can be read by accident while you are still thinking.
+\item If you are working from the teaching build, attempt the questions first and check your work against the self-study answers afterwards.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 1}
+\FSAnswer{The standard error is $2$, so $t=1.00$ on $15$ degrees of freedom with $p\approx0.333$. The $z$-based $p$-value is smaller because it ignores the estimation of $s$, so we report the $t$-based $p$-value.}
+\FSID{8.4.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 2}
+\FSAnswer{The standard error is approximately $1.83$, so $t=1.64$ on approximately $53.8$ degrees of freedom with $p\approx0.106$. The report reads: ``A scored 3.0 marks higher than B (95\% CI $-0.66$ to $6.66$; Welch $t(53.8)=1.64$, $p=0.106$; $n=30/30$)''.}
+\FSID{8.4.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 3}
+\FSAnswer{The standard error is $0.75$, so $t=2.00$ on $15$ degrees of freedom with $p\approx0.064$. The classmate's analysis breaks independence, and the standard error is overstated when $r>0$, as the pairing discussion showed.}
+\FSID{8.4.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 4}
+\FSAnswer{We use Welch's test for the batches and a paired test for the machines. The independent units are the batch and the machine respectively, and we check the plots for skewness and outliers in the batch values and in the machine differences respectively.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 5}
+\FSAnswer{The answers within each student are dependent, so the effective sample size is $8$ and the reported standard error is fictitious. The convenience scope also blocks the claim about students generally, so the data support student-level summaries with an honest statement of scope.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 6}
+\FSAnswer{The instruction should pre-specify Welch's test or the paired test according to the design. It should also require the sample sizes, the effect, the confidence interval, the value of $t$, the degrees of freedom, the exact $p$-value and a plot before any test.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile]{Method-Transfer Answer}
+{\color{FSGreen}\small\textbf{Answer.} Welch two-sample $t$ (independent
+groups): difference $-2.8$ minutes, $t=-1.6334$, df $21.94$
+(Welch--Satterthwaite), $p=0.1167$, 95\% CI $(-6.36,0.76)$. Pooled:
+$p=0.0718$, df $42$; pooling understates the SE here, and scipy pools
+by default (\texttt{equal\_var=True}) while R does not. C.R.O.S.S.:
+counts $26/18$, no missing cells; Welch $p$ recomputed in both
+languages; independence is a design claim; synthetic scope, so no
+claim about real Hong Kong commutes.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+\ifFSselfstudy
+\begin{frame}[fragile]{Method-Transfer Answer (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/transfer-R.txt}
+{\small Verbatim output of \texttt{code/transfer.R} (R 4.3.3);
+AI-generated code, checked by running.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+\ifFSselfstudy
+\begin{frame}[fragile]{Method-Transfer Answer (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/transfer-python.txt}
+{\small Verbatim output of \texttt{code/transfer.py} (Python 3.12.3,
+scipy 1.11.4); AI-generated code, checked by running.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+\fi
+
+\begin{frame}[fragile]{Prompt Card: $t$-Tests}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only [synthetic/approved open] data in [file], with [n]
+rows; [var1] is [type/unit], [var2] is [type/unit], and missing
+codes are [codes/none]. My design is [one sample against a
+fixed value / two independent groups / paired measurements],
+so my question is [question]. Please write R code (base R) and
+Python code (pandas, scipy) that first print rows, missing
+cells and n, mean and SD per sample or group, then run the
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) [one-sample / Welch two-sample / paired] t-test, stating
+var.equal, paired, equal_var, alternative and conf.level
+explicitly. Report the estimate, SE, t, df with the df method
+named, exact p-value and 95 percent t interval. Check
+independence, normality and outliers, plotting differences
+for paired data. Give results, interpretation and assumptions
+separately, with no causal language unless the design supports
+it. Set a seed only if randomness is used; otherwise state
+that no seed is needed. The five-clause prompt contract
+(Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.9em]
+\item All scenarios, datasets and figures in this deck are
+\FSKey{original synthetic teaching constructions} \FSSynthetic{} created
+for FlippedStat; no textbook example, figure or dataset is adapted or
+quoted.
+\item The datasets are generated deterministically (normal quantiles
+rescaled to the stated means and SDs) by the topic verification script,
+so every slide number is reproducible from the shipped CSV files.
+\item The illustrative AI output in the audit section is invented for
+diagnosis and is labelled as such; the R and Python code and outputs in
+the prompt section were actually run and are shown verbatim.
+\end{itemize}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\section{Copy-ready prompts}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Three $t$-Tests}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only the synthetic data files named here. There are three
+designs. (1) data/class_scores_synthetic.csv has 36 rows;
+variables student_id (ID) and score_marks (marks); no missing
+codes. Question: is the mean different from 65 marks? Use a
+one-sample t-test. (2) data/two_groups_synthetic.csv has 75
+rows; variables student_id, group (A or B, independent groups)
+and score_marks (marks); no missing codes. Question: compare
+the group means with Welch's two-sample t-test, and also show
+the pooled (Student) test only as a labelled comparison.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Three $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) (3) data/paired_scores_synthetic.csv (scoped: T8_4/paired_scores_synthetic.csv) has 20 rows,
+one per student; variables student_id, pre_marks, post_marks
+and gain_marks (marks); no missing codes. Question: is the
+mean gain different from zero? Use a paired t-test on the
+gains. Please write R code (base R) and Python code (pandas,
+scipy) that first print rows, missing cells and n, mean and SD
+for each sample or group. State every default you rely on:
+var.equal and paired in R, equal_var and the test function in
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Three $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) Python, alternative and conf.level. Report the estimate, SE,
+t, degrees of freedom with the df method named, exact p-value
+and 95 percent t interval for each test. Check independence,
+approximate normality and outliers, plotting the differences
+for the paired design. Give results, interpretation and
+assumptions in separate sections, with no causal language.
+There is no randomness, so no seed is needed. The five-clause
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Conditions Check}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only the synthetic file data/conditions_gains_synthetic.csv,
+which has 12 rows, one per pair; variables pair_id (ID) and
+gain_marks (marks); no missing codes. Question: check the
+conditions for a paired t-test of mean gain zero, and show how
+sensitive the conclusion is to any influential point. Please
+write R code (base R) and Python code (pandas, scipy) that
+first print rows, missing cells, n, mean, SD and median, list
+the gains, run a Shapiro-Wilk test on the differences, and
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Conditions Check (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) describe the strip plot and normal Q-Q plot I should draw.
+Then run the paired t-test on all 12 gains and a sensitivity
+analysis without the most influential value, clearly labelled
+as an audit rather than a deletion. Report t, df, exact
+p-value and the median both ways. Give results, interpretation
+and assumptions separately, with no causal language. There is
+no randomness, so no seed is needed. The five-clause prompt
+contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: $t$-Tests}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major using Copilot on my CUHK account.
+Use only [synthetic/approved open] data in [file], with [n]
+rows; [var1] is [type/unit], [var2] is [type/unit], and missing
+codes are [codes/none]. My design is [one sample against a
+fixed value / two independent groups / paired measurements],
+so my question is [question]. Please write R code (base R) and
+Python code (pandas, scipy) that first print rows, missing
+cells and n, mean and SD per sample or group, then run the
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: $t$-Tests (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+(continued) [one-sample / Welch two-sample / paired] t-test, stating
+var.equal, paired, equal_var, alternative and conf.level
+explicitly. Report the estimate, SE, t, df with the df method
+named, exact p-value and 95 percent t interval. Check
+independence, normality and outliers, plotting differences
+for paired data. Give results, interpretation and assumptions
+separately, with no causal language unless the design supports
+it. Set a seed only if randomness is used; otherwise state
+that no seed is needed. The five-clause prompt contract
+(Topic 1.9) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{8.4.1, 8.4.2}
+\end{frame}

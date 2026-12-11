@@ -1,0 +1,1222 @@
+% Topic 7.9 Intervals for differences | slide source v1.4.2
+% Learner-load trim: one full Prompt->Code->Result cycle (Welch, 7.9.1);
+% proportions and paired cycles summarised in the main path with full
+% listings/outputs in the appendix. Statistics unchanged from v1.4.1;
+% scripted figures (data/verify_T7_9_v14.py).
+\begin{frame}[label=fs79-outcomes]{Topic 7.9: What You Will Be Able to Do}
+\FSLO{W7.3 --- construct and interpret confidence intervals for a mean, a proportion and a difference.}
+\begin{itemize}\fsitems[0.9em]
+\item You will build a \FSConcept{Welch} interval for a difference of means and say why pooling needs a reason.
+\item You will build intervals for a difference of proportions, naming \FSKey{unpooled Wald}, \FSKey{Newcombe} and \FSKey{Yates} choices.
+\item You will analyse \FSConcept{paired} data as one sample of differences, with the pair as the unit.
+\item You will work one full prompt--code--result cycle (Welch), use summarised cycles for proportions and paired data (full listings in the appendix), compare defaults, and audit output with C.R.O.S.S.
+\end{itemize}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\section{Difference of Means (Welch)}
+
+\begin{frame}[label=fs79-predict-group-a-averages-72-marks]{Predict First: Difference of Means (Welch)}
+\FSPredict{Group A averages $72$ marks ($n_1=30$, $s_1=10$) and Group B averages $66$ marks ($n_2=24$, $s_2=14$). Before any formula: predict whether the $95\%$ interval for $\mu_1-\mu_2$ will contain $0$, and how wide it will be. Commit to a reason.}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-two-groups-one-difference-how-much-uncertainty]{Two Groups, One Difference: The Estimand}
+\begin{itemize}\fsitems[0.7em]
+\item Scores \FSSynthetic from two tutorial groups in a statistics course at a Hong Kong university (compared descriptively in Topic 4.1): Group A has $n_1=30$, mean $72$ marks, $s_1=10$; Group B has $n_2=24$, mean $66$ marks, $s_2=14$. The observed difference is $72-66=6$ marks.
+\item Our \emph{estimand} is the difference $\mu_1-\mu_2$ between the two population means: are the $6$ marks a real gap, or sampling noise?
+\item The difference needs its own standard error; its uncertainty is not read off from two separate intervals, and eyeballing their overlap is not a test (see ``Overlapping Intervals Prove Nothing'').
+\item The design decides the formula: independent groups, proportions and paired measurements share the same arithmetic shape but not the same standard error.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-the-tutorial-scores-plotted]{The Tutorial Scores, Plotted}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={tutorial group},ylabel={score (marks)},xtick={1,2},xticklabels={A ($n=30$),B ($n=24$)},xmin=0.4,xmax=2.6,ymin=35,ymax=100]
+\addplot[only marks,mark=*,mark size=1.8pt,FSBlue] table[x=x,y=score,col sep=comma] {data/fig_tutorial_scores.csv};
+\addplot[only marks,mark=-,mark size=14pt,FSError,line width=1.6pt] table[x=x,y=mean,col sep=comma] {data/fig_tutorial_means.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item Group B is both lower on average and more spread out, which is exactly the situation the \FSConcept{Welch} interval is built for.
+\item The red ticks are the group means $71.99$ and $65.99$ marks from the shipped data \FSSynthetic.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-standard-error-of-a-difference]{Standard Error of a Difference}
+\begin{proposition}
+Suppose that we draw two independent samples, with sample sizes $n_1$ and
+$n_2$ and population variances $\sigma_1^{2}$ and $\sigma_2^{2}$. Then the
+variance of the difference of the sample means is
+$\Var(\bar X_1-\bar X_2)=\sigma_1^{2}/n_1+\sigma_2^{2}/n_2$, and we
+estimate the corresponding standard error by
+\[
+\mathrm{SE}(\bar x_1-\bar x_2)=\sqrt{\frac{s_1^{2}}{n_1}+\frac{s_2^{2}}{n_2}}.
+\]
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The formula adds one variance contribution from each group.
+\item We obtain the estimated standard error when we substitute each sample
+standard deviation $s_i$ for the unknown population value $\sigma_i$.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-why-the-variances-add]{Why the Variances Add}
+\begin{proofup}
+Because the two samples are independent, the covariance term in the variance
+of the difference is $0$, as Topic 6.1 explained. We therefore have
+$\Var(\bar X_1-\bar X_2)=\Var(\bar X_1)+\Var(\bar X_2)$, and each term on
+the right-hand side equals $\sigma_i^{2}/n_i$. This completes the proof of
+the variance formula stated on the slide ``Standard Error of a Difference''.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the minus sign in the estimand does \emph{not} subtract
+the variances.
+\item The uncertainty from both groups adds, because both sample means
+fluctuate from sample to sample.
+\item Independence between the groups is the load-bearing assumption in
+this argument.
+\item Paired data violate that independence deliberately, and we shall
+handle paired data separately in Section 7.9.3, in the paired-differences section.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-welch-degrees-of-freedom]{Welch Degrees of Freedom}
+\begin{definition}[Welch interval]
+The \emph{Welch interval} for $\mu_1-\mu_2$ is the interval
+\[
+(\bar x_1-\bar x_2)\ \pm\ t^{*}_{\nu}\,
+\sqrt{\frac{s_1^{2}}{n_1}+\frac{s_2^{2}}{n_2}},
+\qquad
+\nu=\frac{\left(s_1^{2}/n_1+s_2^{2}/n_2\right)^{2}}
+{\dfrac{(s_1^{2}/n_1)^{2}}{n_1-1}+\dfrac{(s_2^{2}/n_2)^{2}}{n_2-1}},
+\]
+where $\nu$ denotes the \emph{Welch degrees of freedom}.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The centre of the interval is the observed difference
+$\bar x_1-\bar x_2$.
+\item The half-width of the interval is the product of a $t$ critical value
+and the estimated standard error from the slide ``Standard Error of a Difference''.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-why-the-degrees-of-freedom-need-approximation]{Why the Degrees of Freedom Need Approximation}
+\begin{itemize}\fsitems[0.9em]
+\item Unlike the one-sample setting of Topic 7.7, no exact $t$ pivot exists
+when $\sigma_1\ne\sigma_2$.
+\item The Welch--Satterthwaite choice of $\nu$ selects the $t$ distribution
+whose tail behaviour best matches the variability of the estimated standard
+error.
+\item The value of $\nu$ need not be an integer, because it is chosen to
+match a distribution rather than to count observations.
+\item The noisier and smaller group dominates the uncertainty in the
+difference.
+\item That dominant group therefore drags $\nu$ down towards its own
+degrees of freedom.
+\item Always, $\min(n_1-1,n_2-1)\le\nu\le n_1+n_2-2$; a value outside this range signals an arithmetic error (proof: \hyperlink{fs79-where-the-welch-degrees-of-freedom-must-lie}{appendix}).
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-solution-the-welch-interval-for-the-six-mark-gap]{Worked Example and Solution: The Six-Mark Gap}
+\begin{example}
+Group A: $n_1=30$, $\bar x_1=72$, $s_1=10$ marks. Group B: $n_2=24$, $\bar x_2=66$, $s_2=14$ marks (raw scores \FSSynthetic in \texttt{data/tutorial\_scores\_synthetic.csv} (scoped: \texttt{T7\_9/tutorial\_scores\_synthetic.csv})). What is the Welch $95\%$ interval for $\mu_1-\mu_2$?
+\end{example}
+\begin{solution*}
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\begin{align*}
+\mathrm{SE}&=\sqrt{10^{2}/30+14^{2}/24}=\sqrt{3.33+8.17}=3.39\text{ marks},\\
+\nu&=11.50^{2}/(3.33^{2}/29+8.17^{2}/23)\approx40.3,\quad t^{*}_{40.3}\approx2.021,\\
+\text{interval}&=6\pm2.021\times3.39=(-0.85,\ 12.85)\text{ marks}.
+\end{align*}
+\end{solution*}
+\begin{itemize}\fsitems[0.2em]
+\item Compatible with B ahead by $\approx1$ mark and A ahead by $\approx13$ marks: ``no significant difference'' $\ne$ ``no difference''. \FSHcode{H4}
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-where-the-welch-statistic-sits]{Where the Welch Statistic Sits}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={$t$},ylabel={density},xmin=-4.5,xmax=4.5,ymin=0,ymax=0.45,xtick={-1.77,0,1.77},xticklabels={$-1.77$,$0$,$1.77$}]
+\addplot[fill=FSError!35,draw=none] table[x=x,y=density,col sep=comma] {data/fig_welch_t_left.csv} \closedcycle;
+\addplot[fill=FSError!35,draw=none] table[x=x,y=density,col sep=comma] {data/fig_welch_t_right.csv} \closedcycle;
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=density,col sep=comma] {data/fig_welch_t_density.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The observed Welch statistic is \FSNum{$t=1.77$} on $40.3$ degrees of freedom, so the two shaded tails total $p=0.0844$.
+\item That is the same information as the interval containing $0$: the gap is suggestive, not decisive.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-the-pooled-interval-and-its-extra-assumption]{The Pooled Interval and Its Extra Assumption}
+\begin{itemize}\fsitems[0.9em]
+\item The \emph{pooled} interval assumes that $\sigma_1=\sigma_2$, and it
+merges the two sample standard deviations into a single pooled value.
+\item In our example, the pooled standard deviation is $s_p=11.94$ marks,
+the standard error is $3.27$ marks, and the interval is $(-0.56,12.56)$
+marks.
+\item This pooled interval is slightly narrower than the Welch interval on the slide ``Worked Example and Solution: The Six-Mark Gap''.
+\item That extra narrowness is bought with an equal-variance assumption,
+and the observed values $s_1=10$ and $s_2=14$ do not obviously support
+that assumption.
+\item If the equal-variance assumption is wrong, then the coverage of the
+pooled interval can be badly off, especially when the sample sizes are
+unequal.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-welch-by-default-pooled-only-with-a-reason]{Welch by Default; Pooled Only with a Reason}
+\begin{itemize}\fsitems[0.35em]
+\item Welch loses little when variances truly are equal, so our course default is the \FSKey{Welch} interval; pool only with a reason to believe variances are equal.
+\item Topic 7.7 conditions apply separately to each group: independent random samples (within and between groups), roughly normal data or large $n$, investigated outliers.
+\item Welch fixes unequal variances, but not dependence or biased sampling.
+\item Report both group summaries with the difference and name the method: ``Group A scored $72$ marks ($s=10$, $n=30$) and Group B scored $66$ marks ($s=14$, $n=24$), so the difference is $6$ marks with Welch $95\%$ confidence interval $(-0.9,12.9)$ marks.'' \FSSynthetic
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-example-stem-cells-and-sheep-hearts]{Example: Stem Cells and Sheep Hearts}
+\begin{example}
+In a study, sheep were randomly assigned to embryonic stem cell
+treatment or control ($n_1=n_2=9$). Mean change in heart pumping capacity
+was $3.50$ points ($s_1=5.17$) under treatment and $-4.33$ points
+($s_2=2.76$) under control. What interval should we report?
+\end{example}
+\begin{solution*}
+The difference is $7.83$ points with standard error
+$\sqrt{5.17^{2}/9+2.76^{2}/9}=1.95$ points and $\nu\approx12.2$, so the
+Welch $95\%$ interval is $(3.58,\ 12.08)$ points. A conservative textbook choice uses the
+$\nu=\min(n_1-1,n_2-1)=8$ without software, giving $(3.33,\ 12.33)$.
+\end{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Random assignment supports independence, the interval excludes $0$
+either way, and the conservative choice costs width but never understates
+uncertainty.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-welch-and-pooled-intervals-compared]{Welch and Pooled Intervals Compared}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={difference A $-$ B (marks)},ytick={1,2},yticklabels={pooled,Welch},xmin=-4,xmax=16,ymin=0.4,ymax=2.6]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,line width=1.4pt,
+error bars/.cd,x dir=both,x explicit]
+ table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+       x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+ {data/fig_welch_pooled_intervals.csv};
+\draw[FSNavy,dashed,line width=1pt] (axis cs:0,0.4)--(axis cs:0,2.6);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item Both intervals centre on the same $6$-mark difference; the \FSWarn{pooled} interval is narrower only because it assumes equal variances.
+\item The dashed line is $0$, which both intervals contain.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-overlapping-intervals-prove-nothing]{Overlapping Intervals Prove Nothing}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={marks},ytick={1,2},yticklabels={B mean 66,A mean 72},
+ xmin=57,xmax=79,ymin=0.4,ymax=2.6,xtick={60,65,70,75}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,line width=1.4pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+       x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+ {data/fig_group_mean_cis.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The separate $95\%$ intervals for the two group means overlap, but eyeballing that overlap is not a test of the difference.
+\item The correct object is the difference interval $(-0.85,12.85)$ marks itself; the next slides show the shortcut can mislead outright.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-overlap-can-coexist-with-a-difference-interval-e]{Overlap Can Coexist with a Difference Interval Excluding Zero}
+\begin{proposition}
+Separate $95\%$ intervals for two means can overlap, while the $95\%$
+interval for the difference of those means excludes $0$.
+\end{proposition}
+\begin{proofup}
+Consider a constructed large-sample case in which the two means are $0$
+and $2.8$, and in which each standard error equals $1$. The separate
+intervals are then $(-1.96,1.96)$ and $(0.84,4.76)$, and these intervals
+overlap on $(0.84,1.96)$. The difference nevertheless has standard error
+$\sqrt{1+1}=1.41$, so its interval is $2.8\pm1.96\times1.41=(0.03,5.57)$,
+and this interval excludes $0$.
+\end{proofup}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-the-counterexample-drawn]{The Counterexample, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={value},ytick={1,2,3},yticklabels={difference,mean 2,mean 1},xmin=-2.6,xmax=6.2,ymin=0.4,ymax=3.6]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,line width=1.4pt,
+error bars/.cd,x dir=both,x explicit]
+ table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+       x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+ {data/fig_overlap_counterexample.csv};
+\draw[FSNavy,dashed,line width=1pt] (axis cs:0,0.4)--(axis cs:0,3.6);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The two separate intervals overlap, yet the \FSKey{difference} interval $(0.03,5.57)$ excludes $0$.
+\item Why: $\mathrm{SE}_{\text{diff}}=\sqrt{\mathrm{SE}_1^{2}+\mathrm{SE}_2^{2}}<\mathrm{SE}_1+\mathrm{SE}_2$, so non-overlap demands more than the difference interval requires --- sufficient, far from necessary. Always construct the interval for the difference itself.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-prompt-welch-difference-of-means-copy-ready]{Prompt: Welch (Copy-Ready) (part 1 of 2)}
+Copy the whole listing into Copilot on your CUHK account; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/welch_prompt.txt}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-prompt-welch-difference-of-means-copy-ready-part2]{Prompt: Welch (Copy-Ready) (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/welch_prompt.txt}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-welch-difference-of-means]{R Code: Welch (part 1 of 2)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/welch.R}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-welch-difference-of-means-part2]{R Code: Welch (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=23]{code/welch.R}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-welch-difference-of-means]{Python Code: Welch (part 1 of 3)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/welch.py}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-welch-difference-of-means-part2]{Python Code: Welch (part 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/welch.py}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-welch-difference-of-means-part3]{Python Code: Welch (part 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/welch.py}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-r-output-verbatim-welch-difference-of-mea]{R Output (Verbatim): Welch (part 1 of 2)}
+Verbatim output of the R code above; R 4.3.3 is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/welch-R.txt}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-r-output-verbatim-welch-difference-of-mea-part2]{R Output (Verbatim): Welch (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=13]{outputs/welch-R.txt}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-python-output-verbatim-welch-difference-o]{Python Output (Verbatim): Welch}
+Verbatim output of the Python code above; Python 3.12.3, scipy 1.11.4, pandas 2.1.4 and numpy 1.26.4 are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/welch-python.txt}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-reading-the-welch-output-defaults-decide]{Reading the Welch Output: Defaults Decide}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages agree once the method is named: difference \FSNum{$6.0017$} marks, Welch SE $3.3917$, df $=40.30$, $p=0.0844$, $95\%$ CI $(-0.8516,12.8550)$ marks.
+\item R's \texttt{t.test} defaults to \FSGood{Welch} (\texttt{var.equal=FALSE}); scipy's \texttt{ttest\_ind} defaults to \FSWarn{pooled} (\texttt{equal\_var=True}), giving df $=52$ and CI $(-0.5590,12.5623)$.
+\item A degrees-of-freedom value of $52$ is therefore the fingerprint of the pooled default, not a rounding difference.
+\item In Excel, \texttt{T.TEST} type $3$ is Welch and type $2$ is pooled, and it returns a $p$-value rather than an interval, so the interval must be assembled from summaries.
+\item Report the Welch interval; the pooled interval is shown only to expose the default.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-weak-welch-difference-of-means]{Weak vs Improved Prompt: Welch}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Weak:} ``Is Group A better? Give me the $p$-value.'' This invites a pooled default in Python, no interval, and causal wording.
+\item \FSGood{Improved:} the copy-ready prompt above, which names the file, design, subtraction order, Welch arguments and separate interpretation.
+\item Follow-up (debug): paste the exact error and ask what caused it; the output change should be a fix plus an explanation, not new numbers.
+\item Follow-up (assumptions): ``Check normality and outliers in each group; if they fail, name an alternative and rerun.''
+\item Follow-up (cross-check): ``Repeat in the other language with matching variance choice and explain any difference.'' Matching Welch makes R and Python agree exactly.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\section{Difference of Proportions}
+
+\begin{frame}[label=fs79-predict-completion-is-84-200-42-in]{Predict First: Difference of Proportions}
+\FSPredict{Completion is $84/200=42\%$ in Group 1 and $63/180=35\%$ in Group 2. Predict the width of the $95\%$ interval for $p_1-p_2$ in percentage points, and whether it will contain $0$. What else must you report besides the interval?}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-difference-of-two-proportions]{Difference of Two Proportions}
+\begin{definition}
+Suppose that two independent groups have sample proportions
+$\hat p_1=x_1/n_1$ and $\hat p_2=x_2/n_2$. The \emph{Wald} interval for
+$p_1-p_2$ is the interval
+\[
+(\hat p_1-\hat p_2)\ \pm\ 1.96\,
+\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.3em]
+\item Centre $\hat p_1-\hat p_2$; multiplier $1.96$ for $95\%$; each group contributes Bernoulli variance $p_i(1-p_i)/n_i$, estimated by plugging in $\hat p_i$ (variance addition, as for means).
+\item The interval inherits the Wald boundary disease of Topic 7.8: if either count is near $0$ or $n_i$, prefer the score-based methods on the slide ``Better Methods, and What to Report''.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-conditions-independence-and-success-failure]{Conditions: Independence and Success--Failure}
+\begin{itemize}\fsitems[0.9em]
+\item The normal model for $\hat p_1-\hat p_2$ needs independence within
+and between the two groups, as in the means case.
+\item It also needs the \FSConcept{success--failure} condition in each group
+separately, which means at least $10$ successes and at least $10$ failures
+in group 1 and likewise in group 2.
+\item We check the four counts themselves, rather than checking only the
+two sample sizes.
+\item A large total sample size does not rescue a group in which almost
+every observation is a success or almost every observation is a failure.
+\item When the counts are too small, we should use the score-based methods
+from the slide ``Better Methods, and What to Report'' instead of the Wald interval.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-solution-the-interval-for-the-completion-rate-di]{Worked Example and Solution: Two Completion Rates}
+\begin{example}
+In data \FSSynthetic from a Hong Kong university's online module, $84$ of $200$ students in Group 1 complete it ($\hat p_1=0.42$) and $63$ of $180$ in Group 2 complete it ($\hat p_2=0.35$). What interval should we report for $p_1-p_2$?
+\end{example}
+\begin{solution*}
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\begin{align*}
+\mathrm{SE}&=\sqrt{\frac{0.42\times0.58}{200}+\frac{0.35\times0.65}{180}}
+=0.0498,\\
+\text{interval}&=0.07\pm1.96\times0.0498=0.07\pm0.098=(-0.028,\ 0.168).
+\end{align*}
+\end{solution*}
+\begin{itemize}\fsitems[0.2em]
+\item In percentage points (not percent; Topic 3.1): ahead by $7$ points, $95\%$ CI $-2.8$ to $16.8$; always report counts and denominators.
+\item Do not upgrade an observational gap into a causal effect of group membership. \FSHcode{H4}
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-three-intervals-for-the-same-difference]{Three Intervals for the Same Difference}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={difference $p_1-p_2$ (percentage points)},ytick={1,2,3},yticklabels={Yates (prop.test),Newcombe,Wald unpooled},xmin=-6,xmax=20,ymin=0.4,ymax=3.6]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,line width=1.4pt,
+error bars/.cd,x dir=both,x explicit]
+ table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+       x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+ {data/fig_completion_diff.csv};
+\draw[FSNavy,dashed,line width=1pt] (axis cs:0,0.4)--(axis cs:0,3.6);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{unpooled Wald} interval $(-2.8,16.8)$ points and the \FSKey{Newcombe} score interval $(-2.8,16.6)$ points nearly coincide here because counts are comfortably large.
+\item The Yates-corrected interval from \texttt{prop.test} is wider; name whichever method you report.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-example-blood-thinners-after-cpr]{Example: Blood Thinners after CPR}
+\begin{example}
+In an experiment, $14$ of $40$ blood-thinner patients survived at
+least $24$ hours after CPR, compared with $11$ of $50$ controls. What is a
+$90\%$ interval for the difference in survival proportions?
+\end{example}
+\begin{solution*}
+The proportions are $0.35$ and $0.22$, the difference is $0.13$, and the
+counts $14$, $26$, $11$, $39$ pass success--failure (see the slide ``Conditions: Independence and Success--Failure''). The standard
+error is $0.095$, so the $90\%$ interval is $0.13\pm1.645\times0.095=
+(-0.027,\ 0.287)$.
+\end{solution*}
+\begin{itemize}\fsitems[0.4em]
+\item The data are compatible with help of up to about $29$ points and
+with harm of about $3$ points, so random assignment licences the causal
+estimand but the interval is too wide to settle the question.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-boundary-counts-wald-versus-newcombe]{Boundary Counts: Wald Versus Newcombe}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={difference (percentage points), $0/40$ versus $8/40$},ytick={1,2},yticklabels={Newcombe,Wald unpooled},xmin=-40,xmax=0,ymin=0.4,ymax=2.6]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,line width=1.4pt,
+error bars/.cd,x dir=both,x explicit]
+ table[x=est,y=y,x error plus expr=\thisrow{hi}-\thisrow{est},
+       x error minus expr=\thisrow{est}-\thisrow{lo},col sep=comma]
+ {data/fig_boundary_diff.csv};
+
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item With $x_1=0$ ($0/40$) the first Wald variance term vanishes ($\hat p_1=0$), so the \FSWarn{Wald} interval $(-32.4,-7.6)$ points pretends Group 1 is known exactly; the same failure arises near $x_i=n_i$.
+\item The \FSGood{Newcombe} interval $(-34.8,-7.1)$ points keeps honest width at the boundary.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-better-methods-and-what-to-report]{Better Methods, and What to Report}
+\begin{itemize}\fsitems[0.45em]
+\item Score-based intervals for $p_1-p_2$, such as Newcombe's method
+(1998), which combines Wilson intervals, keep their coverage near the
+nominal level at the boundary, so we should name the method we used.
+\item For testing $p_1=p_2$, we \FSKey{pool} the proportions under the
+null, because the null says one common $p$ generated both groups.
+\item For an interval, the unpooled standard error from the slide ``Difference of Two Proportions'' is the
+matching choice, since no null value is being assumed.
+\item In our completion example the pooled standard error is $0.0500$,
+close to the unpooled $0.0498$, but closeness does not make pooling
+correct for an interval, and mixing the two up is a common AI error.
+\item At a minimum, we should report both counts, both denominators, the
+difference in percentage points, the interval, and the method.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-proportions-ai-summary]{Proportions with AI: Prompt and Result (Summary)}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Prompt (summary):} give counts and denominators ($84/200$ vs $63/180$, \FSSynthetic), name the interval methods, use the pooled SE only for the test of $p_1=p_2$, show Yates on and off, check success--failure in each group, and separate results, interpretation and assumptions with no causal language. Full text: \hyperlink{fs79-appendix-copy-ready-prompt-proportions}{appendix prompt}; code and verbatim output: \hyperlink{fs79-generated-r-code-difference-of-proportions}{appendix listings}.
+\item \FSKey{Interval:} unpooled Wald SE $0.049819$, $95\%$ CI $(-0.027644,0.167644)$; statsmodels \texttt{method="wald"} matches, and its default \FSConcept{Newcombe} interval is $(-0.027964,0.165605)$.
+\item \FSKey{Test:} pooled SE $0.050037$, $z=1.399$, $p=0.1618$ (statsmodels \texttt{proportions\_ztest} pools by default --- pooling belongs to the null).
+\item \FSWarn{Yates:} R \texttt{prop.test} and scipy \texttt{chi2\_contingency} apply Yates' correction by default in a $2\times2$ table: $\chi^2=1.6731$, $p=0.1958$, instead of $\chi^2=1.9571$, $p=0.1618$ without it. Neither pooling nor Yates should arrive silently.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-proportions-weak-summary]{Weak vs Improved Prompt: Proportions (Summary)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{Weak:} ``42\% versus 35\%, is it significant?'' Percentages without counts invite an unnamed test and a silent Yates correction.
+\item \FSGood{Improved:} the appendix prompt, which gives counts, denominators, named interval methods and the pooled-versus-unpooled distinction.
+\item Follow-ups: paste the exact error and ask which argument caused it; check the four success--failure counts and switch to Newcombe if any is small; list every default relied on, then rerun with Yates off in both languages ($p$ moves $0.1958\to0.1618$).
+\item Full reading of the output and follow-up wording: \hyperlink{fs79-reading-the-proportions-output-pooled-unpooled-y}{appendix}.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\section{Paired Differences}
+
+\begin{frame}[label=fs79-predict-the-same-18-students-score-b]{Predict First: Paired Differences}
+\FSPredict{The same $18$ students score before and after a module, and the mean gain is $3.2$ marks. Predict: is the sample size $18$ or $36$, and will treating the scores as two independent groups make the interval wider or narrower? Why?}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-paired-data-one-sample-of-differences]{Paired Data: One Sample of Differences}
+\begin{definition}[Paired differences]
+Suppose that each unit is measured twice, as in a before-and-after study or
+in matched pairs. We form the \emph{paired differences}
+$d_i=\text{after}_i-\text{before}_i$, and we apply the one-sample method
+of Topic 7.7 to these differences, which gives the interval
+\[
+\bar d\ \pm\ t^{*}_{\,n-1}\,\frac{s_d}{\sqrt{n}},
+\]
+where $n$ denotes the number of \emph{pairs}.
+\end{definition}
+\begin{itemize}\fsitems[0.3em]
+\item The centre is $\bar d$ and the standard error uses $s_d$, the standard deviation of the differences themselves.
+\item The \FSConcept{pair} is the unit ($n$ pairs): starting and ending high gives a small $d_i$, removing between-unit variability. Treating $2n$ measurements as independent invents sample size and breaks the SE. \FSHcode{H2}
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-before-versus-after-one-point-per-student]{Before Versus After, One Point per Student}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={before (marks)},ylabel={after (marks)},xmin=42,xmax=96,ymin=42,ymax=96]
+\addplot[FSGrey,dashed,line width=1pt] table[x=x,y=y,col sep=comma] {data/fig_identity.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=before,y=after,col sep=comma] {data/fig_paired_before_after.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item Points above the dashed line improved; the tight diagonal pattern is the \FSConcept{within-pair correlation} ($r=0.88$) that pairing exploits.
+\item Each point is one student \FSSynthetic, so there are $18$ independent units, not $36$.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-why-pairing-helps-correlation-subtracts]{Why Pairing Helps: Correlation Subtracts}
+\begin{proposition}
+Suppose that $\rho$ denotes the within-pair correlation between the two
+measurements. Then the variance of a paired difference $D$ is
+$\Var(D)=\sigma_1^{2}+\sigma_2^{2}-2\rho\,\sigma_1\sigma_2$. A positive
+value of $\rho$ therefore makes paired differences \emph{less} variable
+than independent ones.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The correlation term enters with a minus sign, so stronger positive
+correlation means a smaller variance for the difference.
+\item This subtraction is the precise sense in which pairing helps.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-proof-and-a-numerical-illustration]{Proof and a Numerical Illustration}
+\begin{proofup}
+Topic 6.1 gives $\Var(X_2-X_1)=\Var(X_2)+\Var(X_1)-2\Cov(X_1,X_2)$, and
+the covariance satisfies $\Cov=\rho\sigma_1\sigma_2$. Substituting this
+expression for the covariance gives the formula stated on the slide ``Why Pairing Helps: Correlation Subtracts''.
+\end{proofup}
+\begin{itemize}\fsitems[0.3em]
+\item Suppose that $s_1=s_2=10$ and that the sample correlation is
+$r=0.7$.
+\item The standard deviation of the differences is then
+$s_d=\sqrt{100+100-140}=7.75$.
+\item With $n=18$ pairs, the standard error is
+$7.75/\sqrt{18}=1.83$.
+\item If we wrongly treated the same measurements as independent groups,
+then the standard error would instead be $\sqrt{200/18}=3.33$.
+\item Pairing is a \emph{design} choice made before data collection: independent groups cannot be paired afterwards to claim the smaller standard error --- without pairing, Welch is the honest method.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-worked-example-before-and-after]{Worked Example: Before and After}
+\begin{example}
+Suppose that before-and-after scores \FSSynthetic for $n=18$ Hong Kong
+students have mean improvement $\bar d=3.2$ marks and standard deviation
+of improvements $s_d=6.0$ marks, as shipped in
+\texttt{data/paired\_scores\_synthetic.csv} (scoped: \texttt{T7\_9/paired\_scores\_synthetic.csv}). What interval should we report for the
+mean improvement?
+\end{example}
+\begin{solution*}
+The standard error is $6.0/\sqrt{18}=1.41$ marks, and the critical value is
+$t^{*}_{17}=2.110$. The margin of error is therefore
+$2.110\times1.41=2.98$ marks, so the interval is
+$3.2\pm2.98=(0.22,\ 6.18)$ marks.
+\end{solution*}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-the-18-differences-and-their-interval]{The 18 Differences and Their Interval}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={student},ylabel={difference (marks)},xmin=0,xmax=19,ymin=-12,ymax=16]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=i,y=diff,col sep=comma] {data/fig_paired_differences.csv};
+\draw[FSGrey,line width=1pt] (axis cs:0,0)--(axis cs:19,0);
+\addplot[FSError,line width=1.4pt] table[x=x,y=y,col sep=comma] {data/fig_paired_mean_line.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The red line is the mean difference $\bar d=3.20$ marks; individual gains vary widely around it ($s_d=6.00$).
+\item The paired $95\%$ interval from the raw pairs is $(0.21,6.19)$ marks; the hand interval $(0.22,6.18)$ used rounded summaries.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-conditions-and-causal-caution-for-paired-data]{Conditions and Causal Caution for Paired Data}
+\begin{itemize}\fsitems[0.9em]
+\item The conditions for the paired interval apply to the
+\emph{differences} themselves.
+\item We need the differences to be roughly normal, or we need a large
+number of pairs.
+\item We also need the pairs to be independent of one another, and we need
+to investigate outliers among the differences $d_i$.
+\item The word ``improvement'' is descriptive, because it only records that
+the second measurement is higher than the first.
+\item Without a control group, practice effects and regression to the mean
+remain rival explanations for the gain.
+\item The interval therefore does not certify that the intervention caused
+the gain. \FSHcode{H4}
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-choosing-the-method-from-the-design]{Choosing the Method from the Design}
+The table below summarises the three designs that this topic has covered,
+together with the estimand and the interval that each design requires.
+\begin{center}\small
+\begin{tabular}{@{}p{48mm}p{40mm}p{38mm}@{}}\toprule
+Design & Estimand & Interval\\\midrule
+Two independent groups, means & $\mu_1-\mu_2$ & Welch\\
+Two independent groups, proportions & $p_1-p_2$ & Wald (unpooled) / Newcombe score\\
+Same units twice / matched pairs & $\mu_d$ & one-sample $t$ on $d_i$ (paired)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Ask first what one independent unit is and how many such units there are; that answer --- not the shape of the data file --- selects the row. A difference interval containing $0$ is compatible with no difference \emph{and} with every other value in it, so quote the whole interval, not only the verdict on $0$.
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-transfer-seedling-growth-in-ecology]{Transfer: Seedling Growth in Ecology}
+\begin{example}
+Suppose that plots \FSSynthetic{} contain shaded seedlings with $n_1=20$, mean
+height $14.2$ cm, and $s_1=3.1$ cm. Suppose that the unshaded seedlings
+have $n_2=18$, mean height $11.8$ cm, and $s_2=4.4$ cm. What is the Welch
+interval for the difference in mean height?
+\end{example}
+\begin{solution*}
+The observed difference is $2.4$ cm, the standard error is $1.25$ cm, and
+the Welch degrees of freedom are $\nu\approx30.2$. The interval is
+therefore $2.4\pm2.55=(-0.15,\ 4.95)$ cm.
+\end{solution*}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-paired-ai-summary]{Paired Data with AI: Prompt and Result (Summary)}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Prompt (summary):} state one row per student ($18$ pairs, \FSSynthetic), the subtraction order after minus before, and the paired functions by name --- \texttt{paired=TRUE} in R, \texttt{ttest\_rel} in Python; neither is the default. Full text: \hyperlink{fs79-appendix-copy-ready-prompt-paired}{appendix prompt}; code and verbatim output: \hyperlink{fs79-generated-r-code-paired-differences}{appendix listings}.
+\item \FSKey{Result:} both languages agree: $\bar d=3.2000$ marks, $s_d=6.0038$, SE $=1.4151$, paired $t=2.2613$ on $17$ df, $p=0.0371$, $95\%$ CI $(0.2144,6.1856)$ marks; a positive value means improvement.
+\item \FSWarn{Unpaired is wrong here} in both languages (Welch in R, pooled by default in scipy): $p\approx0.42$ and an interval roughly twice as wide, because it throws away the correlation $r=0.8759$.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-paired-weak-summary]{Weak vs Improved Prompt: Paired (Summary)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{Weak:} ``Compare before and after scores.'' This invites two independent groups and $36$ invented observations.
+\item \FSGood{Improved:} the appendix prompt, which states one row per student, the subtraction order and the paired functions by name.
+\item Follow-ups: paste the exact error and ask whether the pairing argument or column order caused it; plot the differences and check shape and outliers; repeat in the other language as a paired test --- R and Python then agree to the digits shown.
+\item Full reading of the output and follow-up wording: \hyperlink{fs79-reading-the-paired-output-the-design-is-the-meth}{appendix}.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\section{Verification with AI}
+
+\begin{frame}[label=fs79-predict-you-ask-copilot-for-a-t-te]{Predict First: Verification with AI}
+\FSPredict{You ask Copilot for ``a $t$-test'' on the tutorial scores and on the before-after scores, without naming the design. Predict the two silent errors most likely to appear in the code, and how you would spot each from the output alone.}
+\FSID{7.9.1, 7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-prompting-ai-the-default-is-the-trap]{Prompting AI: The Default Is the Trap}
+\begin{itemize}\fsitems[0.8em]
+\item The three tools disagree about the \FSWarn{default} two-sample $t$ procedure,
+so the same prompt can silently produce two different intervals.
+\item In R, \texttt{t.test} uses the \FSGood{Welch} interval by default,
+because its argument \texttt{var.equal} defaults to \texttt{FALSE}.
+\item In Python, \texttt{scipy.stats.ttest\_ind} uses the \FSWarn{pooled}
+interval by default, because its argument \texttt{equal\_var} defaults to
+\texttt{True}.
+\item In Excel, \texttt{T.TEST} with type $3$ is Welch and type $2$ is
+pooled, and the function returns a $p$-value rather than an interval.
+\item The prompting skill is therefore to name the design, the estimand,
+and the variance assumption explicitly, and to demand the argument that
+encodes our choice.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-ai-and-verification-the-full-c-r-o-s-s-check]{AI and Verification: The Full C.R.O.S.S. Check}
+\begin{fsai}[Illustrative AI answer (unverified)]
+``The group CIs overlap, so there is no difference. The Python default
+pooled interval $(-0.56,12.56)$ and treating the before/after scores as
+$36$ independent observations confirm it.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We now audit this answer with the \emph{C.R.O.S.S.} checklist, and we
+begin by counting the independent units.
+\item \textbf{Count.} The independent groups contain $30$ and $24$
+students, whereas the paired study contains $18$ pairs rather than $36$
+independent observations. \FSHcode{H2}
+\item \textbf{Recompute.} The Welch difference is $6$ marks, CI $(-0.85,12.85)$ marks, and the paired improvement CI is $(0.21,6.19)$ marks from the raw pairs; the overlap argument is refuted by ``Overlapping Intervals Prove Nothing'' and the counterexample that follows it.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-ai-and-verification-continued]{AI and Verification, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} A calculation in Excel, R, or Python must match
+the Welch standard error of $3.39$ marks with $\nu\approx40.3$, as in the Welch output slides, and it must also match the paired standard error of $1.42$ marks. A degrees-of-freedom value of \FSNum{$52$} betrays the \FSWarn{pooled default}.
+\item \textbf{Statistical principles.} Pooling the standard deviations
+assumes equal variances, as the slide ``The Pooled Interval and Its Extra Assumption'' explained, and the Python default makes that assumption silently, as the slide ``Prompting AI: The Default Is the Trap'' explained, and an interval that contains
+$0$ does not prove equality. \FSHcode{H4}
+\item \textbf{Sources and scope.} Our conclusions cover only the two
+intervals above, they rest on data \FSSynthetic, and we have named the design
+in each case.
+\item The AI answer is therefore wrong about overlap, wrong about pooling,
+and wrong about the paired sample size.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}[label=fs79-exercises-i]{Exercises I}
+{\small Predict first: for each design in this topic, name the estimand, the standard error and the software argument that selects the method --- and which is easiest to get silently wrong in Python.}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that two groups \FSSynthetic{} each contain $25$ students, so that
+$n_1=n_2=25$. Suppose that their means are $58$ marks and $52$ marks, and
+suppose that their sample standard deviations are $s_1=12$ marks and
+$s_2=9$ marks. What is the Welch interval for the difference?
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.9.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I}
+\FSAnswer{The standard error is $\sqrt{144/25+81/25}=3.00$ marks, and the Welch degrees of freedom are $\nu\approx44.5$. The interval is therefore $6\pm6.04=(-0.04,12.04)$ marks. This interval just includes $0$, so we should quote the whole interval rather than claiming that there is no difference.}
+\FSID{7.9.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-exercises-i-continued]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Suppose that proportions \FSSynthetic{} are $30/120$ in one group and
+$18/120$ in the other group. What interval should we report for the
+difference, expressed in percentage points?
+
+\item Why can the value of $\nu$ in Welch's formula be smaller than both
+$n_1-1$ and $n_2-1$?
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.9.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Continued}
+\FSAnswer{The observed difference is $\hat p_1-\hat p_2=0.10$, and the standard error is $0.0512$. The unpooled Wald interval is therefore $(-0.0004,0.2004)$, which is about $0$ to $20$ percentage points.}
+
+\par\medskip
+\FSAnswer{It cannot be smaller than both values, because the appendix slide ``Appendix: Where the Welch Degrees of Freedom Must Lie'' showed that $\nu$ lies between $\min(n_1-1,n_2-1)$ and $n_1+n_2-2$. A smaller computed value therefore signals an arithmetic error.}
+\FSID{7.9.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-exercises-ii]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that paired data \FSSynthetic{} contain $n=16$ pairs, with mean
+difference $\bar d=2.0$ and standard deviation $s_d=4.5$. What interval
+should we report for $\mu_d$, and what is one claim that this interval does
+not support?
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.9.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II}
+\FSAnswer{The standard error is $4.5/4=1.125$, and the critical value is $t^{*}_{15}=2.131$, so the paired $t$ interval is $2.0\pm2.40=(-0.40,4.40)$. The interval does not support the claim that the intervention works, because the design has no control group, and it does not support a claim of no effect either, because values up to $4.4$ are included.}
+\FSID{7.9.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-exercises-ii-continued]{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item A hospital measures the pain scores of the same $40$ patients before
+and after a new protocol, but the analyst runs a Welch interval that treats
+the data as $40$ observations against $40$ observations. Diagnose the error,
+and repair the analysis.
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.9.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II, Continued}
+\FSAnswer{The analyst has chosen the wrong row of the design table on the slide ``Choosing the Method from the Design'', because the measurements are paired within each patient. We should therefore form $40$ differences and apply the paired method from the slide ``Paired Data: One Sample of Differences''. The Welch calculation on $80$ supposedly independent scores overstates the sample size and misstates the standard error. \FSHcode{H2}}
+\FSID{7.9.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-exercises-iii]{Exercises III}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{5}
+\item True or false, with a reason. (a) If a $95\%$ interval for
+$\mu_1-\mu_2$ contains $0$, then a $99\%$ interval from the same data also
+contains $0$. (b) If a $95\%$ interval contains $0$, then a $90\%$ interval
+from the same data also contains $0$.
+
+\item Two populations have means $15$ and $20$, standard deviations $20$
+and $10$, and sample sizes $50$ and $30$. Find the mean and standard
+deviation of $\bar x_2-\bar x_1$, and explain why the standard deviations
+do not simply add.
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.9.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises III}
+\FSAnswer{(a) True, because the $99\%$ interval is wider and has the same centre, so it still covers $0$. (b) False, because the $90\%$ interval is narrower and may exclude $0$ even when the $95\%$ interval includes it.}
+
+\par\medskip
+\FSAnswer{The mean is $20-15=5$. The standard deviations of the two sample means are $20/\sqrt{50}=2.83$ and $10/\sqrt{30}=1.83$, and independence makes the variances add, so the standard deviation of the difference is $\sqrt{400/50+100/30}=3.37$, not $2.83+1.83$.}
+\FSID{7.9.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-method-transfer]{Exercises IV: Method Transfer (Copilot)}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{7}
+\item \FSConcept{Method transfer.} A new dataset \FSSynthetic, \texttt{data/cycling\_transfer\_synthetic.csv} (scoped: \texttt{T7\_9/cycling\_transfer\_synthetic.csv}), records journey times in minutes for $22$ riverside-route riders and $20$ road-route riders who chose their own route.
+\begin{itemize}\fsitems[0.35em]
+\item Modify the Welch prompt from this topic for this dataset, keeping it copy-ready, and run the resulting R and Python code.
+\item Report the Welch interval for riverside minus road, and explain the default or assumption difference between the two languages.
+\item Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\end{enumerate}
+\FSID{7.9.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs79-method-transfer-answer]{Method Transfer: Answer}
+\begin{itemize}\fsitems[0.35em]
+\item Riverside: $n=22$, mean $27.850$ minutes, $s=4.4686$; road: $n=20$, mean $31.105$ minutes, $s=6.7038$ (data \FSSynthetic).
+\item The Welch difference is $-3.2550$ minutes with SE $1.7762$, $t=-1.8326$ on $32.63$ df, $p=0.0760$, and $95\%$ CI $(-6.8702,0.3602)$ minutes, identical in R (\texttt{var.equal=FALSE}, its default) and Python (\texttt{equal\_var=False}, which must be set because scipy pools by default, giving df $=40$ and CI $(-6.7779,0.2679)$).
+\item The interval contains $0$ and extends to about $6.9$ minutes faster by the riverside route, and because riders chose their route no causal claim about the route follows.
+\item C.R.O.S.S. audit: $42$ independent riders were counted once each, the Welch interval was recomputed in both languages with matching arguments, the design (independent groups, self-selected route) was respected, and the conclusion stays within this dataset \FSSynthetic.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs79-scope-of-this-topic]{Scope of This Topic}
+\begin{itemize}\fsitems[0.45em]
+\item You can now construct an interval for a difference of means by using
+the Welch method.
+\item You can also construct intervals for a difference of proportions and
+for paired measurements.
+\item You can choose among these three methods by reading the design of the
+study.
+\item You can refuse the overlap argument and the ``no difference''
+over-reading, because neither claim follows from the intervals that we have
+constructed.
+\item You can prompt an AI assistant with the design and the variance
+assumption stated, and you can recognise a pooled default from its degrees
+of freedom.
+\item Copy-ready prompts for all three designs, the follow-ups, the \hyperlink{fs79-appendix-copy-ready-prompt-card}{prompt card} and the full proportions/paired code and outputs are collected in the appendix (reference only --- not part of the main path).
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The stem-cell sheep, CPR blood-thinner and textbook-price examples, the conditions framing, the pooled-proportion-for-tests rule, and Exercises III are adapted from \emph{Introduction to Modern Statistics} (IMS2), Cetinkaya-Rundel and Hardin, OpenIntro, CC BY-SA 3.0; wording, calculations and interpretation here are our own.
+\item All other datasets are synthetic teaching data shipped with this topic: tutorial scores, completion counts, paired scores, cycling transfer times, and the exercise and figure data files.
+\item Software outputs were produced by running the shipped R and Python code; versions are printed in each output.
+\end{itemize}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+% AI-ERROR-CASEBOOK W7-5 (Pattern A24: mechanical rule application)
+\section{Authentic AI Error Case}
+\begin{frame}[label=fs79-case-w75]{Authentic Case W7-5: A Rule Applied Without Its Purpose}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original layout appears only inside this framed case.
+\item This is a \FSKey{Type O} case, a design and process flaw: a formatting rule that long code listings should be split was applied again to its own output, so the $23$-line Welch R script was spread over four slides showing $9$, $3$, $9$ and $2$ lines, and two of those slides were both titled ``continued 2 of 2''.
+\end{itemize}
+\FSPredict{Before the reveal: in what sense was the splitting rule obeyed, in what sense was it defeated, and how would you restate the rule so that this output fails it?}
+\FSID{7.9.1}
+\end{frame}
+\begin{frame}[label=fs79-case-w75-answer]{Authentic Case W7-5: The Reveal}
+\begin{itemize}\fsitems[0.6em]
+\item The letter of the rule was satisfied at every step, because no slide showed too many lines, but its purpose --- a readable listing that a student can follow and copy in order --- was defeated by fragments of two or three lines and by part labels that no longer counted the parts.
+\item The live listings in this deck are therefore rebalanced into balanced parts of at most twelve lines each, with no fragment parts, titled ``part $k$ of $m$'' with $m$ the true number of parts, and the same check was applied to the other code and output listings here, not only to the Welch script.
+\item The transferable rule is: \FSKey{state the purpose with every rule} --- split so that each slide is readable and no part is a fragment --- and judge the output against that purpose, not only against the letter.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\section{Appendix: Reference Detail and Listings}
+\begin{frame}[label=fs79-appendix-guide]{Appendix Guide (Reference Only)}
+\begin{itemize}\fsitems[0.7em]
+\item This appendix is \FSKey{not} part of the main learner path. It holds the detail and full listings summarised earlier, so nothing is lost by the shorter main path.
+\item Detail: \hyperlink{fs79-where-the-welch-degrees-of-freedom-must-lie}{Welch df bounds proof}, \hyperlink{fs79-completion-rates-plotted}{completion-rates plot}, \hyperlink{fs79-example-textbook-prices-are-paired}{textbook-prices paired example}.
+\item Proportions cycle in full: \hyperlink{fs79-generated-r-code-difference-of-proportions}{R/Python code, verbatim outputs, reading and weak-vs-improved}.
+\item Paired cycle in full: \hyperlink{fs79-generated-r-code-paired-differences}{R/Python code, verbatim outputs, reading and weak-vs-improved}.
+\item Copy-ready prompts for all three designs, method transfer, follow-ups and the prompt card follow the listings.
+\end{itemize}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-where-the-welch-degrees-of-freedom-must-lie]{Appendix: Where the Welch Degrees of Freedom Must Lie}
+\begin{itemize}\fsitems[0.8em]
+\item The value of $\nu$ always lies between $\min(n_1-1,n_2-1)$ and
+$n_1+n_2-2$.
+\item To see the lower bound, we write $a=s_1^{2}/n_1$ and
+$b=s_2^{2}/n_2$ for the two variance contributions.
+\item The denominator of $\nu$ then satisfies
+$a^{2}/(n_1-1)+b^{2}/(n_2-1)\le(a+b)^{2}/\min(n_1-1,n_2-1)$, and this
+inequality gives the lower bound.
+\item The upper bound follows from the Cauchy--Schwarz inequality.
+\item A computed value of $\nu$ outside this range therefore signals an
+arithmetic error, and Exercise 3 will return to this check.
+\end{itemize}
+\FSID{7.9.1}
+\end{frame}
+
+\begin{frame}[label=fs79-completion-rates-plotted]{Appendix: Completion Rates, Plotted}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+xlabel={group},ylabel={completion rate (\%)},xtick={1,2},xticklabels={Group 1,Group 2},xmin=0.4,xmax=2.6,ymin=0,ymax=52]
+\addplot[ybar,bar width=34pt,bar shift=0pt,fill=FSBlue!45,draw=FSNavy,nodes near coords,point meta=explicit symbolic,every node near coord/.append style={font=\small,yshift=2pt}] table[x=x,y=rate,meta=label,col sep=comma] {data/fig_completion_rates.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.35em]
+\item The bars show the counts behind the percentages in the data \FSSynthetic: $84/200$ against $63/180$.
+\item Percentages without denominators hide the sample size, so always report both counts.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-example-textbook-prices-are-paired]{Appendix: Example --- Textbook Prices Are Paired}
+\begin{itemize}\fsitems[0.9em]
+\item A study compares the price of the same textbook at a campus bookstore
+and online, so each book supplies both prices and the pair is the book.
+\item The analysis therefore reports summaries of the \FSNum{$68$} price
+differences themselves, rather than summaries of the two price columns
+separately.
+\item The subtraction order is fixed once and used for every pair, namely
+bookstore price minus online price, so a positive difference always means
+that the bookstore is dearer.
+\item With $s_{\text{diff}}=13.42$ dollars and $n=68$ pairs, the standard
+error of the mean difference is $13.42/\sqrt{68}=1.63$ dollars.
+\item Reversing the subtraction order would flip the sign of every
+difference and of the interval, so we state the order whenever we report
+a paired result.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-difference-of-proportions]{Appendix: R Code: Proportions (part 1 of 3)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/proportions.R}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-difference-of-proportions-part2]{Appendix: R Code: Proportions (part 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=21]{code/proportions.R}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-difference-of-proportions-part3]{Appendix: R Code: Proportions (part 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=22,lastline=31]{code/proportions.R}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-difference-of-proportions]{Appendix: Python Code: Proportions (part 1 of 3)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/proportions.py}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-difference-of-proportions-part2]{Appendix: Python Code: Proportions (part 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/proportions.py}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-difference-of-proportions-part3]{Appendix: Python Code: Proportions (part 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/proportions.py}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-r-output-verbatim-difference-of-proportio]{Appendix: R Output (Verbatim): Proportions}
+Verbatim output of the R code above; R 4.3.3 is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/proportions-R.txt}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-python-output-verbatim-difference-of-prop]{Appendix: Python Output (Verbatim): Proportions}
+Verbatim output of the Python code above; Python 3.12.3, scipy 1.11.4, pandas 2.1.4, numpy 1.26.4 and statsmodels 0.15.0 are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/proportions-python.txt}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-reading-the-proportions-output-pooled-unpooled-y]{Appendix: Reading the Output: Pooled, Unpooled, Yates}
+\begin{itemize}\fsitems[0.35em]
+\item For the \FSKey{interval}, the unpooled Wald SE is $0.049819$, giving $(-0.027644,0.167644)$; statsmodels \texttt{method="wald"} matches, and its default \FSConcept{Newcombe} interval is $(-0.027964,0.165605)$.
+\item For the \FSKey{test} of $p_1=p_2$, the pooled SE is $0.050037$, giving $z=1.399$ and $p=0.1618$; statsmodels \texttt{proportions\_ztest} pools by default.
+\item R \texttt{prop.test} and scipy \texttt{chi2\_contingency} both apply \FSWarn{Yates' correction} by default in a $2\times2$ table: $\chi^2=1.6731$, $p=0.1958$, instead of $\chi^2=1.9571$, $p=0.1618$ without it.
+\item Pooling belongs to the null hypothesis, Yates belongs to a named correction, and neither should arrive silently.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[label=fs79-weak-difference-of-proportions]{Appendix: Weak vs Improved Prompt: Proportions}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Weak:} ``42\% versus 35\%, is it significant?'' Percentages without counts invite an unnamed test and a silent Yates correction.
+\item \FSGood{Improved:} the copy-ready prompt above, which gives counts, denominators, named interval methods and the pooled-versus-unpooled distinction.
+\item Follow-up (debug): paste the exact error; ask which argument caused it and what output changed after the fix.
+\item Follow-up (assumptions): ``Check the four success-failure counts; if any is small, switch to Newcombe and rerun.''
+\item Follow-up (defaults): ``List every default you relied on, then rerun with Yates off in both languages.'' The $p$-value moves from $0.1958$ to $0.1618$.
+\end{itemize}
+\FSID{7.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-paired-differences]{Appendix: R Code: Paired (part 1 of 3)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/paired.R}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-paired-differences-part2]{Appendix: R Code: Paired (part 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/paired.R}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-r-code-paired-differences-part3]{Appendix: R Code: Paired (part 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=26]{code/paired.R}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-paired-differences]{Appendix: Python Code: Paired (part 1 of 3)}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/paired.py}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-paired-differences-part2]{Appendix: Python Code: Paired (part 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/paired.py}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-generated-python-code-paired-differences-part3]{Appendix: Python Code: Paired (part 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=29]{code/paired.py}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-r-output-verbatim-paired-differences]{Appendix: R Output (Verbatim): Paired}
+Verbatim output of the R code above; R 4.3.3 is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/paired-R.txt}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-actual-python-output-verbatim-paired-differences]{Appendix: Python Output (Verbatim): Paired}
+Verbatim output of the Python code above; Python 3.12.3, scipy 1.11.4, pandas 2.1.4 and numpy 1.26.4 are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/paired-python.txt}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-reading-the-paired-output-the-design-is-the-meth]{Appendix: Reading the Paired Output: The Design Is the Method}
+\begin{itemize}\fsitems[0.65em]
+\item Both languages agree: $\bar d=3.2000$ marks, $s_d=6.0038$, SE $=1.4151$, paired $t=2.2613$ on $17$ df, $p=0.0371$, $95\%$ CI $(0.2144,6.1856)$ marks.
+\item R needs \texttt{paired=TRUE} and Python needs \texttt{ttest\_rel}; neither is the default.
+\item The unpaired analysis is wrong here in both languages (Welch in R, pooled by default in scipy): $p\approx0.42$ and an interval roughly twice as wide, because it throws away the correlation $r=0.8759$.
+\item Subtraction order is after minus before throughout, so a positive value means improvement.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[label=fs79-weak-paired-differences]{Appendix: Weak vs Improved Prompt: Paired}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Weak:} ``Compare before and after scores.'' This invites two independent groups and $36$ invented observations.
+\item \FSGood{Improved:} the copy-ready prompt above, which states one row per student, the subtraction order and the paired functions by name.
+\item Follow-up (debug): paste the exact error; ask whether the pairing argument or the column order caused it.
+\item Follow-up (assumptions): ``Plot the differences and check shape and outliers; rerun only if the method must change.''
+\item Follow-up (cross-check): ``Repeat in the other language as a paired test.'' R and Python then agree to the digits shown.
+\end{itemize}
+\FSID{7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-welch]{Appendix: Copy-Ready Prompt --- Welch (part 1 of 2)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/welch_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-welch-part2]{Appendix: Copy-Ready Prompt --- Welch (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/welch_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-proportions]{Appendix: Copy-Ready Prompt --- Proportions (part 1 of 2)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{prompts/proportions_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-proportions-part2]{Appendix: Copy-Ready Prompt --- Proportions (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{prompts/proportions_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-paired]{Appendix: Copy-Ready Prompt --- Paired (part 1 of 2)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/paired_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-paired-part2]{Appendix: Copy-Ready Prompt --- Paired (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/paired_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-method-transfer]{Appendix: Copy-Ready Prompt --- Method Transfer (part 1 of 2)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/transfer_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-method-transfer-part2]{Appendix: Copy-Ready Prompt --- Method Transfer (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/transfer_prompt.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-follow-up-prompts]{Appendix: Copy-Ready Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/followups.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-card]{Appendix: Copy-Ready Prompt Card (part 1 of 2)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/prompt_card.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs79-appendix-copy-ready-prompt-card-part2]{Appendix: Copy-Ready Prompt Card (part 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/prompt_card.txt}
+\FSID{7.9.1, 7.9.2, 7.9.3}
+\end{frame}

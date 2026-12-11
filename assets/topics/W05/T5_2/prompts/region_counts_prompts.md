@@ -3,7 +3,7 @@
 Source only: students copy the prompts from the slides (main Part B
 frames and the Copy-ready prompts appendix), not from this file.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 The plain-text listings on the slides are prompts/weak_prompt.txt,
 prompts/contract_prompt.txt, prompts/improved_prompt.txt,
 prompts/followup_prompts.txt and prompts/prompt_card.txt, reproduced
@@ -18,7 +18,7 @@ It names no file, no variable, no coding and no region, so the tool must
 guess - and the guess it reaches for first, adding the two margins, is
 exactly the double count this topic warns against.
 
-## Five-clause contract (paste first, Topic 1.9)
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
 
 1. Use only the attached file. Before any analysis, report the
 rows and columns you read and the missing values in each

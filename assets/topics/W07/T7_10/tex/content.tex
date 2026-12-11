@@ -1,0 +1,1015 @@
+% RICH-DRAFT v1.4 | Topic 7.10 Sample size | outcome W7.4
+% All scenarios are synthetic teaching models (badge on slides), except the
+% two IMS2-adapted items credited on the final Credits slide.
+% Numbers verified in data/verify_T7_10_v14.py (asserting script) with
+% data/T7_10_v14_expected_values.txt; figures from data/make_figure_data.py
+% (CSV + \addplot table, checks in outputs/figure_checks.txt, manifest in
+% data/figure_manifest.md). Code/outputs/prompts shipped in code/, outputs/,
+% prompts/. Illustrative AI output is invented for diagnosis, not real
+% Copilot output. Style v1.4 (Kan, 10 Dec 2026): complete sentences,
+% emphasised keywords, itemized steps, split frames, no allotted-hours metadata,
+% no Read/Source lines, no hard-coded slide numbers.
+\begin{frame}{Topic 7.10: What You Will Be Able to Do}
+\FSLO{W7.4 --- plan a sample size for a target margin of error.}
+\begin{itemize}\fsitems[0.9em]
+\item You will plan $n$ for a \FSConcept{mean} and for a \FSConcept{proportion} at a stated confidence level.
+\item You will price what \FSKey{halving the margin} really costs, and what a larger $n$ does not buy.
+\item You will use AI to produce the plan in R and Python, then verify it with C.R.O.S.S.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\section{For a Mean and a Proportion}
+\begin{frame}{Predict First: A Thousand or a Hundred?}
+\FSPredict{A poll wants $\pm3$ percentage points at $95\%$ confidence. Predict the required sample size: about $100$, about $400$, or about $1000$? And if the margin target is halved, does $n$ double or quadruple? Commit to both answers before any formula.}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: question
+\begin{frame}{How Many Students Must We Ask?}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a Hong Kong university wants to estimate the mean commute
+time of its students, many of whom travel from Sha Tin and other districts, to within $\pm2$ minutes, and suppose that it wants about
+$95\%$ confidence in the resulting interval.
+\item Suppose also that a pilot study suggests that the population standard
+deviation is about $\sigma=12$ minutes.
+\item How large a random sample does the university need for this purpose?
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: question
+\begin{frame}{How Many Students Must We Ask? Continued}
+\begin{itemize}\fsitems[0.8em]
+\item The university also wants to estimate the proportion of students who
+support a new class timetable to within $\pm3$ percentage points.
+\item Does that second goal need a similar sample, or does it need a much
+larger sample?
+\item We decide the \FSKey{sample size} before we collect the data, and we
+base that decision on a target precision.
+\item In this topic, we turn the wish for a margin of $\pm E$ into a
+defensible value of $n$, and we also price what happens when $E$ is halved.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept
+\begin{frame}{The Planning Inputs, Named Before Any Formula}
+\begin{definition}
+The \emph{margin of error} $E$ is the designed half-width of the interval,
+so the planned interval has the form ``estimate $\pm E$''. Before we use any
+formula, we state four inputs in advance. These inputs are the target value
+of $E$, the confidence level, a \emph{planning value} for the variability,
+and the sampling design. In this topic, the confidence level is $95\%$, so
+the critical value is $z^*=1.96$. The planning value is $\sigma$ when we
+estimate a mean, and it is $p$ when we estimate a proportion.
+\end{definition}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept
+\begin{frame}{What the Planning Formulas Assume}
+\begin{itemize}\fsitems[0.75em]
+\item Our formulas assume that we draw a \emph{simple random sample} from a
+large population.
+\item Clustered designs and stratified designs need adjustments, as Topic
+2.4 explained, and no formula rescues a biased sample.
+\item A planning value is an assumption that comes from a pilot study or
+from earlier data.
+\item If that assumption is wrong, then the margin that we achieve will
+differ from the margin that we planned, so we check the sensitivity of the
+plan in the sensitivity table later in this section.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept
+\begin{frame}{What the Planning Formulas Assume, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item We always round the required sample size \emph{up}, because rounding
+down would plan to miss the target.
+\item These calculations are large-sample \emph{planning approximations},
+because the realised width uses $s$ or $\hat p$ and therefore varies around
+the plan.
+\item A plan for a mean with a small sample should use a $t$ value, and a
+proportion near the boundary needs the care that Topic 7.8 described.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept, verify
+\begin{frame}{Round Up, Never to the Nearest Integer}
+\begin{itemize}\fsitems[0.8em]
+\item The formula returns a \emph{raw} value, and that raw value is almost
+never a whole number of people.
+\item We must take the \FSKey{ceiling}, which is the next whole number at or
+above the raw value.
+\item Rounding to the nearest integer is a trap, because it rounds down
+whenever the fractional part is below one half.
+\item For example, a raw value of $138.30$ rounds to $138$ at the nearest
+integer, but $n=138$ gives a margin of about $2.002$ minutes and therefore
+misses a $\pm2$-minute target.
+\item Likewise, a raw value of $896.37$ rounds to $896$, but that sample
+gives a margin of about $3.0006$ percentage points and therefore misses a
+$\pm3$-point target.
+\item The miss is tiny in these examples, but the plan has still failed on
+its own terms, so we always round up.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept, proof
+\begin{frame}{Sample Size for a Mean}
+\begin{itemize}\fsitems[0.8em]
+\item For a mean, the planned margin of error is $E=z^*\sigma/\sqrt{n}$.
+\item We obtain the required sample size by solving this margin equation
+for $n$.
+\end{itemize}
+\begin{proposition}
+Suppose that we plan a $95\%$ margin of at most $E$ for a mean, and suppose
+that the planning standard deviation is $\sigma$. Then we should take a
+sample size $n$ that satisfies $n\ge (z^*\sigma/E)^2$, where $z^*=1.96$,
+and we should round the result up.
+\end{proposition}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept, proof
+\begin{frame}{Proof of the Mean Formula}
+\begin{proofup}
+We require the planned margin to be no larger than the target, so we require
+$z^*\sigma/\sqrt{n}\le E$. Because all of the quantities in this inequality
+are positive, we may rearrange it step by step, and we obtain
+\begin{align*}
+\frac{z^*\sigma}{\sqrt{n}}\le E
+&\iff \sqrt{n}\ge \frac{z^*\sigma}{E}
+\iff n\ge\left(\frac{z^*\sigma}{E}\right)^2. \qed
+\end{align*}
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the population size does not appear in this formula.
+\item We buy precision with the absolute sample size $n$, and we do not buy
+it with the sampling fraction.
+\item When the sampling fraction is large, we need the
+\emph{finite-population correction} instead.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example
+\begin{frame}{Worked Example: Commute Time Within $\pm2$ Minutes}
+\begin{example}
+Suppose that this planning problem \FSSynthetic\ has a planning standard
+deviation of $\sigma=12$ minutes. Suppose that the target margin is $E=2$
+minutes, and suppose that the confidence level is $95\%$. What sample size
+do we need, and how sensitive is that answer to a misjudged value of
+$\sigma$?
+\end{example}
+\begin{solution*}
+We substitute the planning values into the mean formula above, and the
+calculation is
+\begin{align*}
+n&\ge\left(\frac{1.96\times12}{2}\right)^2=(11.76)^2\approx138.3,
+\qquad\text{so } n=139 \text{ completed responses.}
+\end{align*}
+We therefore plan for $139$ completed responses.
+\end{solution*}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example
+\begin{frame}{Sensitivity to the Planning Value of $\sigma$}
+\begin{itemize}\fsitems[0.7em]
+\item The table below shows how the required sample size changes when we
+change the planning value of $\sigma$.
+\item The last column shows the margin that we would actually achieve if
+the true standard deviation were $12$ minutes.
+\end{itemize}
+\begin{center}\small\renewcommand{\arraystretch}{0.85}
+\begin{tabular}{@{}p{44mm}p{40mm}p{44mm}@{}}\toprule
+Planning $\sigma$ (min) & $n$ required & If $\sigma$ is really $12$\\\midrule
+$10$ (optimistic) & $97$ & margin $\approx2.39$: missed\\
+$12$ (pilot value) & $139$ & margin $2.00$: as planned\\
+$15$ (cautious) & $217$ & margin $\approx1.60$: better\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item An optimistic planning value therefore risks missing the target,
+whereas a cautious planning value buys a better margin at a higher cost.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept, proof
+\begin{frame}{Why Plan with $\sigma=12$ When $s$ Was $8.54$?}
+\begin{itemize}\fsitems[0.7em]
+\item In Topic 7.5, one synthetic MTR commute sample of $n=25$ had
+$s\approx8.54$ minutes. That $s$ estimates the spread of that sample's
+population; it is not a promise about the population this survey will draw
+from, and a sample of $25$ estimates $\sigma$ only imprecisely.
+\item Planning with $\sigma=12$ is therefore a deliberately cautious
+planning value: it is about $40\%$ larger than $8.54$, so its square, which
+is what drives $n$, is about twice as large.
+\item Had we planned with $\sigma=8.54$, the formula would give
+$n\ge(1.96\times8.54/2)^{2}\approx70.1$, so $71$ responses --- but if the
+true $\sigma$ were $12$, those $71$ responses would achieve a margin of
+about $2.79$ minutes and miss the $\pm2$-minute target.
+\item The sensitivity table is the honest compromise: state the planning
+value, price the optimistic and cautious alternatives, and do not confuse
+one pilot sample's $s$ with a known $\sigma$.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+\begin{frame}{Sample Size for a Proportion}
+\begin{itemize}\fsitems[0.75em]
+\item For a proportion, the planned margin of error is
+$E=z^*\sqrt{p(1-p)/n}$, where $p$ is the unknown population proportion.
+\item The same algebra as before gives $n\ge (z^*)^2p(1-p)/E^2$.
+\item The difficulty is that $p$ is exactly the quantity that we are trying
+to learn.
+\item We therefore ask which value of $p$ makes the required sample size
+largest.
+\end{itemize}
+\begin{proposition}
+For every value of $p$ in the interval $[0,1]$, we have
+$p(1-p)\le\tfrac14$, and equality holds at $p=\tfrac12$. Hence the choice
+$n\ge (z^*)^2/(4E^2)$ plans the target margin whatever value $p$ turns out
+to have, within the Wald planning formula.
+\end{proposition}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: concept, proof
+\begin{frame}{The Worst Case Is $p=\tfrac12$}
+\begin{proofup}
+We complete the square, and we obtain
+$p(1-p)=\tfrac14-(p-\tfrac12)^2\le\tfrac14$, because a square is always
+nonnegative. Equality holds exactly when $p=\tfrac12$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item We call the plan that uses $p=\tfrac12$ the \FSConcept{conservative plan}.
+\item This plan is safe for every value of $p$, but we pay for that safety
+with the largest sample size.
+\item A pilot estimate of $p$ can shrink the required sample size.
+\item When we use such an estimate, however, the plan gambles on the pilot
+study being right.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example
+\begin{frame}{The Worst Case Is $p=\tfrac12$, Drawn}
+\begin{itemize}\fsitems[0.35em]
+\item The curve plots $p(1-p)$ against $p$; its peak at $p=\tfrac12$ is why the \FSConcept{conservative plan} is the largest.
+\item The pilot value $p=0.30$ sits lower, at $0.21$, which is exactly the saving --- and exactly the gamble.
+\end{itemize}
+\vspace{-2.5mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={$p(1-p)$ is largest at $p=1/2$ (redrawn from script output)},
+  xlabel={planning proportion $p$},ylabel={$p(1-p)$},
+  xmin=0,xmax=1,ymin=0,ymax=0.28,xtick={0,0.25,0.5,0.75,1},
+  legend pos=north west]
+\addplot[FSBlue,line width=1.2pt] table[x=p,y=pq,col sep=comma]{data/fig_p_variance.csv};
+\addlegendentry{$p(1-p)$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSError]
+  table[x=p,y=pq,col sep=comma]{data/fig_p_marks.csv};
+\node[font=\small,anchor=west] at (axis cs:0.52,0.255) {$p=0.50$: $0.25$};
+\node[font=\small,anchor=east] at (axis cs:0.28,0.215) {$p=0.30$: $0.21$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{7.10.1}
+\end{frame}
+
+\begin{frame}{Worked Example: Support Within $\pm3$ Percentage Points}
+\begin{example}
+Suppose that we want to estimate the proportion of students who support a
+new timetable. Suppose that the target margin is $E=0.03$, and suppose that
+the confidence level is $95\%$. How does the conservative plan compare with
+a plan that uses a pilot estimate of $p\approx0.30$?
+\end{example}
+\begin{solution*}
+We substitute the two planning values into the proportion formula above, and the
+calculation is
+\begin{align*}
+\text{Conservative: } n&\ge\frac{1.96^2}{4(0.03)^2}\approx1067.1
+&&\Rightarrow n=1068,\\
+\text{Pilot }p=0.30\text{: } n&\ge\frac{1.96^2(0.30)(0.70)}{0.03^2}
+\approx896.4 &&\Rightarrow n=897.
+\end{align*}
+\end{solution*}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example
+\begin{frame}{Reading the Two Proportion Plans}
+\begin{itemize}\fsitems[0.8em]
+\item The pilot plan saves $171$ responses, because it requires $897$
+responses instead of $1068$ responses.
+\item The pilot plan nevertheless misses the target if the true value of
+$p$ is nearer to $\tfrac12$ than the pilot suggested.
+\item For example, if the true value is $p=0.5$, then the pilot plan
+achieves a margin of approximately $3.27$ percentage points.
+\item We should therefore plan at the end of the pilot interval that lies
+nearer to $\tfrac12$, and we should not plan at the pilot point estimate.
+\item This arithmetic explains why polls that promise $\pm3$ percentage
+points interview about a thousand people, and not about a hundred people.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example
+\begin{frame}{Adapted Example: Checking a Reported Poll Margin}
+\begin{example}
+A poll of $1{,}018$ randomly sampled adults found that $66\%$ favoured
+requiring older drivers to retake a road test, with a reported margin of
+$3$ percentage points at $95\%$ confidence. Is that margin consistent with
+the mathematical model?
+\end{example}
+\begin{solution*}
+Substituting $\hat p=0.66$ and $n=1018$ into the margin formula gives
+\[E=1.96\sqrt{\frac{0.66(0.34)}{1018}}\approx0.0291.\]
+The margin is therefore about $2.91$ percentage points, which the report
+rounds to $3$ percentage points.
+\end{solution*}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Poll Check}
+\begin{itemize}\fsitems[0.8em]
+\item A sample of about one thousand respondents is exactly the size that
+our conservative plan predicted for a margin near $\pm3$ percentage points.
+\item The realised margin is slightly smaller than $3$ points, because
+$\hat p=0.66$ is farther from $\tfrac12$ than the conservative planning
+value.
+\item A Hong Kong poll that wanted the same precision before knowing
+$\hat p$ should therefore budget for the conservative size, and it should
+not budget for a few hundred respondents.
+\item This check also shows why we must state the confidence level beside
+every reported margin, because the same $n$ gives a different margin at a
+different confidence level.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: visual
+\begin{frame}{Precision Is Bought at a Decreasing Rate}
+\begin{itemize}\fsitems[0.35em]
+\item The figure below plots the planned $95\%$ margin for a proportion
+against the sample size, and it uses the conservative planning value
+$p=\tfrac12$.
+\item Each doubling of $n$ divides the margin by $\sqrt2\approx1.41$, and
+it never divides the margin by $2$.
+\end{itemize}
+\vspace{-2.5mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Margin falls like $1/\sqrt{n}$ (redrawn from script output)},
+  xlabel={sample size $n$},ylabel={margin (percentage points)},
+  xmin=0,xmax=1700,ymin=0,ymax=11,xtick={0,400,800,1200,1600},
+  legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=n,y=margin_pp,col sep=comma,restrict y to domain=0:11]{data/fig_margin_curve.csv};
+\addlegendentry{$98/\sqrt{n}$ points}
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+  table[x=n,y=margin_pp,col sep=comma]{data/fig_margin_marks.csv};
+\node[font=\small,anchor=west] at (axis cs:430,5.6)
+  {$n=400$: $\pm4.90$ points};
+\node[font=\small,anchor=west] at (axis cs:860,2.2)
+  {$n=1600$: $\pm2.45$ points};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: visual, remark
+\begin{frame}{Reading the Precision Curve}
+\begin{itemize}\fsitems[0.85em]
+\item The curve in the figure ``Precision Is Bought at a Decreasing Rate'' flattens quickly as the sample size
+grows.
+\item Going from a margin of $\pm9.8$ percentage points to a margin of
+$\pm4.9$ percentage points costs $300$ extra responses.
+\item The next halving of the margin costs $1200$ extra responses.
+\item Precision therefore becomes more expensive at a decreasing rate of
+return, and each successive improvement costs more than the previous one.
+\end{itemize}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example, transfer
+\begin{frame}{Transfer: From Completed Responses to Invitations}
+\begin{example}
+\textbf{Transfer (field ecology).} Suppose that we want to estimate a mean
+seedling height to within $\pm1.2$ cm at $95\%$ confidence, and suppose
+that a pilot study gives $\sigma=7.5$ cm. Suppose also that the commute
+survey above expects a response rate of $70\%$. How should we plan both
+numbers? (The seedling numbers are new, so its answer should not simply
+repeat the commute answer.)
+\end{example}
+\begin{solution*}
+For the seedlings, we need $n\ge(1.96\times7.5/1.2)^2\approx150.1$, so we
+should measure $151$ seedlings. For the commute survey, we need $139$
+\emph{completed} responses, and a response rate of $70\%$ means that we
+need $139/0.70\approx198.6$ invitations, so we should invite at least $199$
+students.
+\end{solution*}
+\FSID{7.10.1}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: example, transfer
+\begin{frame}{What Inflating for Nonresponse Does Not Fix}
+\begin{remark*}
+Inflating the sample for nonresponse fixes the \emph{count} of responses,
+but it does not fix the bias. If the nonrespondents differ from the
+respondents, then we still estimate the mean for the respondents rather
+than the mean for the whole population. The arithmetic in this topic
+assumes that the design delivers the random sample that it promises, as
+Topics 2.4 and 3.7 explained.
+\end{remark*}
+\FSID{7.10.1}
+\end{frame}
+
+\section{The Cost of Halving the Margin of Error}
+\begin{frame}{Predict First: The Price of Precision}
+\FSPredict{Your $n=139$ plan gives $\pm2$ minutes. The client now wants $\pm1$ minute at the same confidence. Predict the new $n$ and the new bill if each response costs HK\$80. What would merely doubling $n$ actually deliver?}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept, proof
+\begin{frame}{Halving the Margin Quadruples the Sample}
+\begin{proposition}
+Suppose that we hold the confidence level and the variability fixed. Then
+the required sample size satisfies $n\propto1/E^2$, so halving the margin
+multiplies $n$ by $4$, and reducing the margin tenfold multiplies $n$ by
+$100$.
+\end{proposition}
+\begin{proofup}
+For a mean, we have $n=(z^*\sigma)^2E^{-2}$, and a proportion gives the same
+dependence on $E^{-2}$. When we replace $E$ by $E/2$, the calculation is
+\begin{align*}
+n_{\text{new}}=\left(\frac{z^*\sigma}{E/2}\right)^2
+=4\left(\frac{z^*\sigma}{E}\right)^2=4\,n_{\text{old}}. \qed
+\end{align*}
+\end{proofup}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{Halving the Margin, Drawn}
+\begin{itemize}\fsitems[0.35em]
+\item The curve plots the raw required $n$ for the commute mean ($\sigma=12$) against the target margin $E$.
+\item Moving from $E=2$ to $E=1$ minute climbs from $138.2976$ to $553.1904$: \FSNum{four times} the raw sample, before ceiling.
+\end{itemize}
+\vspace{-2.5mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Required $n$ grows like $1/E^2$ (redrawn from script output)},
+  xlabel={target margin $E$ (minutes)},ylabel={raw required $n$},
+  xmin=0,xmax=4.2,ymin=0,ymax=620,xtick={0,1,2,3,4},
+  legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=E_min,y=n_raw,col sep=comma,restrict y to domain=0:620]{data/fig_n_vs_E.csv};
+\addlegendentry{$(1.96\times12/E)^2$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSError]
+  table[x=E_min,y=n_raw,col sep=comma]{data/fig_n_vs_E_marks.csv};
+\node[font=\small,anchor=west] at (axis cs:1.08,545) {$E=1$: $n=554$};
+\node[font=\small,anchor=west] at (axis cs:2.08,150) {$E=2$: $n=139$};
+\node[font=\small,anchor=west] at (axis cs:3.55,60) {$E=4$: $n=35$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{7.10.2}
+\end{frame}
+
+\begin{frame}{What Doubling the Sample Buys}
+\begin{itemize}\fsitems[0.85em]
+\item Doubling the sample size shrinks the margin only by a factor of
+$1/\sqrt2\approx0.71$.
+\item That shrinkage is an improvement of about $29\%$, and it is not an
+improvement of $50\%$.
+\item This fact is the most misquoted fact in survey planning.
+\item Whenever someone promises to halve a margin, we should therefore ask
+whether the budget really allows four times as many responses.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: example
+\begin{frame}{Pricing Precision at Three Targets}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that each completed response costs HK\$80 in incentives and
+processing, and suppose that these are planning figures \FSSynthetic.
+\item Suppose also that the planning standard deviation is $\sigma=12$
+minutes, and that the confidence level is $95\%$.
+\item The table below prices the commute survey at three target margins.
+\end{itemize}
+\begin{center}\small\renewcommand{\arraystretch}{0.85}
+\begin{tabular}{@{}p{34mm}p{30mm}p{34mm}p{22mm}@{}}\toprule
+Target margin & $n$ required & Cost at HK\$80 each & vs previous\\\midrule
+$\pm4$ min & $35$ & HK\$2,800 & ---\\
+$\pm2$ min & $139$ & HK\$11,120 & $\approx4\times$\\
+$\pm1$ min & $554$ & HK\$44,320 & $\approx4\times$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: example
+\begin{frame}{Reading the Price of Precision}
+\begin{itemize}\fsitems[0.85em]
+\item Each halving of the margin roughly quadruples the bill, as the pricing table above shows.
+\item We may ask whether a margin of $\pm1$ minute is worth HK\$33,200 more
+than a margin of $\pm2$ minutes.
+\item That question is a value judgement, and statistics alone cannot
+answer it for us.
+\item Fixed costs do not scale with $n$, so the table prices only the
+per-response part of the budget.
+\item Every plan should therefore state clearly which costs it includes.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{Confidence Also Has a Price}
+\begin{itemize}\fsitems[0.7em]
+\item Raising the confidence level widens the margin when we hold the
+sample size fixed.
+\item Holding the margin $E$ fixed therefore costs sample size when we
+raise the confidence level.
+\item The table below keeps the commute target at $E=2$ minutes and the
+planning standard deviation at $\sigma=12$ minutes.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}p{40mm}p{34mm}p{40mm}@{}}\toprule
+Confidence & $z^*$ & $n$ required\\\midrule
+$90\%$ & $1.645$ & $98$\\
+$95\%$ & $1.960$ & $139$\\
+$99\%$ & $2.576$ & $239$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{Three Levers That Trade Against Each Other}
+\begin{itemize}\fsitems[0.8em]
+\item Moving from $95\%$ confidence to $99\%$ confidence at the same margin
+costs $100$ extra responses, because the sample size rises from $139$ to
+$239$.
+\item Neither confidence level is the ``correct'' level, so we should report
+the pair consisting of the confidence level and the margin together.
+\item We should never report the margin on its own.
+\item The three levers of margin, confidence and budget trade against each
+other through the formula $n=(z^*\sigma/E)^2$.
+\item A plan that specifies all three levers independently is usually
+over-constrained, so something in the plan must give.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept, interpret
+\begin{frame}{What a Larger $n$ Does Not Buy}
+\begin{itemize}\fsitems[0.85em]
+\item A larger sample does \textbf{not} buy freedom from bias.
+\item Nonresponse, a skewed sampling frame, or a leading question shifts
+the estimate by an amount that does not shrink as $n$ grows.
+\item A huge biased sample is therefore precisely wrong, because it gives a
+narrow interval around the wrong centre, as Topic 2.4 explained.
+\item A larger sample also does \textbf{not} buy a better question.
+\item If the word ``support'' is ambiguous, then a margin of $\pm3$
+percentage points around an ill-defined proportion is false precision.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept, interpret
+\begin{frame}{What a Larger $n$ Does Not Buy, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item A larger sample does \textbf{not} buy subgroup precision either.
+\item A plan that gives $\pm3$ percentage points overall gives roughly
+$\pm6$ percentage points in a subgroup that is one quarter of the size,
+because the subgroup sample size is quartered.
+\item We should therefore plan for the smallest group that we intend to
+report.
+\item A larger sample also does \textbf{not} buy certainty.
+\item The $95\%$ confidence level is a property of the procedure over
+reruns, as Topic 7.6 explained, and the realised interval either contains
+the parameter or it does not.
+\item We should spend on the design first and on $n$ second, because the
+formula prices only the random error.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{A Planning Checklist You Can Audit}
+\begin{enumerate}\fsitems[0.85em]
+\item We state the \emph{estimand} and the population, and we name the
+design, which in this topic is a simple random sample with independent
+responses.
+\item We choose the target margin $E$ and the confidence level from the
+needs of the decision, and we make that choice before we see the data.
+\item We source the planning value from a pilot study, from an earlier
+study, or from the conservative choice $p=\tfrac12$, and we run a
+sensitivity check like the one earlier in this topic.
+\end{enumerate}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{A Planning Checklist You Can Audit, Continued}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{3}
+\item We compute $n$ and round it up, and we then inflate it for the
+expected nonresponse or unusable responses at a rate that we state
+explicitly.
+\item We compute the cost from $n$, and if that cost is unaffordable, then
+we renegotiate $E$ or the confidence level explicitly.
+\item We never quietly shrink $n$ while keeping the claimed margin.
+\item We check the subgroup reporting against the same formula at the
+subgroup sample size.
+\end{enumerate}
+\begin{itemize}\fsitems[0.85em]
+\item Every number in the plan should be reproducible by a stranger who
+reads this list.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Plan With AI}
+\FSPredict{You will ask Copilot for R and Python code for these plans. Predict where a careless answer will go wrong: the rounding rule, the pilot value, or the cost of halving? What must the prompt specify to make the two languages comparable?}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``How many people do I need for a survey?'' This invites an invented margin, an unnamed confidence level, silent rounding to the nearest integer and a guarantee no pilot value can give.
+\item \FSGood{Improved:} the prompt on the next slide, which names the file, inputs, units, method, packages, rounding rule and assumption checks.
+\item We give the assistant every planning input, and we ask it to show the raw value before any rounding.
+\item We also ask it to state the rounding rule explicitly, because that rule is where sample-size answers most often go wrong.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Planning the Two Sample Sizes}
+Copy-ready prompt, part 1 of 2 (plain text, straight quotes, no maths notation):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/improved_prompt_part1.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Planning the Two Sample Sizes (continued)}
+Copy-ready prompt, part 2 of 2 (continued; self-contained restatement):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/improved_prompt_part2.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Sample Size}
+AI-generated code, checked by running (\texttt{code/sample\_size.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/sample_size.R}
+\begin{itemize}\fsitems[0.6em]
+\item Rows and missing cells print first; \texttt{z <- 1.96} is the slide value (\texttt{qnorm(0.975)} $=1.959964$ changes nothing after ceiling here).
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/sample_size.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{ceiling()} is the point of the code; \texttt{round()} is printed only to expose the trap. Excel's equivalent is \texttt{=CEILING((1.96*12/2)\textasciicircum{}2,1)}.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/sample_size.R}
+\begin{itemize}\fsitems[0.6em]
+\item The $t$ loop re-reads the critical value at df $=n-1$ until the ceiling stops moving; \texttt{power.t.test} answers a different question (see defaults slide).
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+
+\begin{frame}[fragile]{Generated R Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=31,lastline=37]{code/sample_size.R}
+\begin{itemize}\fsitems[0.6em]
+\item The last lines check half-to-even rounding and the power-function contrast; neither replaces ceiling.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Sample Size}
+AI-generated code, checked by running (\texttt{code/sample\_size.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/sample_size.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{math.ceil} mirrors R's \texttt{ceiling}; versions print in the output so the run is reproducible.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/sample_size.py}
+\begin{itemize}\fsitems[0.6em]
+\item The full planning table is shipped as \texttt{data/planning\_table\_synthetic.csv}; the verify script checks it.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=30]{code/sample_size.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{stats.t.ppf} plays the role of R's \texttt{qt}; both iterate to the same $t$-plan.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=31,lastline=37]{code/sample_size.py}
+\begin{itemize}\fsitems[0.6em]
+\item The Python ending mirrors the R ending line for line, so the outputs can be diffed directly.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Sample Size}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/sample_size-R.txt}
+Verbatim console output of \texttt{code/sample\_size.R}, shipped as \texttt{outputs/sample\_size-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Sample Size}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/sample_size-python.txt}
+Verbatim console output of \texttt{code/sample\_size.py}, shipped as \texttt{outputs/sample\_size-python.txt}; the Python, pandas and scipy versions actually used (3.12.3, 2.1.4, 1.11.4) are printed in the output itself.
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/sample_size-R.txt}
+Verbatim console output of \texttt{code/sample\_size.R} (continued), shipped as \texttt{outputs/sample\_size-R.txt}; R 4.3.3 actually used.
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Sample Size (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/sample_size-python.txt}
+Verbatim console output of \texttt{code/sample\_size.py} (continued), shipped as \texttt{outputs/sample\_size-python.txt}; Python 3.12.3 actually used.
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}{Reading the Output: Ceiling, Conservative $p$, Dropout}
+\begin{itemize}\fsitems[0.65em]
+\item The two languages agree exactly: \FSNum{$n=139$} for the mean, \FSNum{$n=1068$} conservative and \FSNum{$n=897$} pilot for the proportion.
+\item Three of the four headline raw values round \emph{down} at the nearest integer, so nearest-integer rounding would under-plan three times out of four; at $n=138$ the margin is $2.0022$ minutes and at $n=896$ it is $3.0006$ points.
+\item The conservative $p=\tfrac12$ plan costs $171$ more responses than the pilot plan, and that is the price of not gambling on the pilot.
+\item Dropout inflation divides by retention: $139/0.85=163.5294$, so enrol \FSNum{$164$}; multiplying by $1.15$ gives only $160$ and under-plans, just as invitations divide by the response rate ($139/0.70\to199$).
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}{Defaults Compared: $z$ vs $t$, Rounding, Power Functions}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{$z$ vs $t$ iteration:} for the small mean ($\sigma=4$, $E=2$) the $z$-plan is $16$, but iterating $t_{n-1}$ settles at \FSNum{$n=18$} (raw $17.8053$); small samples must pay for estimating $\sigma$.
+\item \FSKey{Ceiling vs rounding:} both languages' \texttt{round} uses half-to-even (\texttt{round(2.5)} $=2$, \texttt{round(3.5)} $=4$ in the output), and neither is the planning rule --- always ceiling.
+\item \FSKey{Power functions answer another question:} R's \texttt{power.t.test(delta=2, sd=12, power=0.80)} returns $n\approx284.49$ to \emph{detect} a 2-minute difference with $80\%$ power, not to estimate within $\pm2$ minutes.
+\item Python's statsmodels \texttt{NormalIndPower}/\texttt{TTestPower} likewise solve for power or effect size, so they were not used here; the margin formulas above, with ceiling, are the method for this topic.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}{Follow-Up Prompts, and What Changes}
+\begin{itemize}\fsitems[0.7em]
+\item Follow-up 1 (debug): paste the exact error message and ask for a fix \emph{with an explanation}; the printed rows/missing line should be unchanged after the fix.
+\item Follow-up 2 (assumptions): ``Recompute with $\sigma=15$ and with $p$ at the pilot-interval end nearer $\tfrac12$; show how $n$ changes.'' The output gains the sensitivity rows ($n=217$) instead of a single fragile number.
+\item Follow-up 3 (cross-check): ``Write the same plan in the other language and diff the raw values.'' Any disagreement localises a default --- rounding, $z$ vs $t$, or a power function used by mistake.
+\item Better prompts produce more checkable plans; then C.R.O.S.S. audits the same output, as the next slides do.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}{AI and Verification: ``Just Double the Sample''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Your $n=139$ gives $\pm2$ minutes. To halve the margin to $\pm1$ minute,
+double the sample to $n=278$. For the proportion, use
+$\hat p=0.30$ from your pilot in the formula; $n=897$ guarantees
+$\pm3$ points. Rounding $896.37$ to $896$ is fine, since it is the nearest
+whole number.''
+\end{fsai}
+\begin{itemize}\fsitems[0.75em]
+\item This answer contains three separate errors, and we will catch each
+one by recomputing rather than by trusting the prose.
+\item The errors concern the cost of halving, the meaning of a pilot value,
+and the rounding rule.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.2 | FS-STAGE: ai, verify
+\begin{frame}{Verifying the AI Answer With C.R.O.S.S.}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Count.} The claim moves the margin from $\pm2$ minutes to
+$\pm1$ minute, and it also promises $\pm3$ percentage points for the
+proportion.
+\item \textbf{Recompute.} Halving the margin needs $n\approx554$, and it
+does not need only $n=278$, which gives a margin of about $1.41$ minutes.
+\FSHcode{H3}
+\item \textbf{Other tools.} The R and Python code and verbatim outputs above confirm
+$n=139$, $n=1068$ and $n=897$, and it shows that $n=896$ gives a margin of
+about $3.0006$ points.
+\item \textbf{Statistical principles.} The required size satisfies
+$n\propto1/E^2$, and a pilot $\hat p$ guarantees nothing if the true $p$
+is nearer to $\tfrac12$. \FSHcode{H4}
+\item \textbf{Sources and scope.} The planning values are stated
+assumptions for a Hong Kong survey \FSSynthetic, and the plan makes no claim
+about any real population.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Before the Exercises}
+\FSPredict{For each exercise, first predict the direction of the answer: will $n$ be in the tens, hundreds or thousands, and will rounding to the nearest integer ever be safe? Then compute, and compare.}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+% FS-ID: 7.10.1 | FS-STAGE: practice
+\begin{frame}{Exercises (Questions 1--2)}
+\begin{enumerate}\fsitems[0.85em]
+\item Suppose that a clinic wants to estimate a mean waiting time to within
+$\pm3$ minutes at $95\%$ confidence, and suppose that a pilot study gives
+$\sigma=14$ minutes. What sample size does the clinic need? What sample
+size would a margin of $\pm1.5$ minutes need?
+\item Suppose that a poll wants to estimate a proportion to within $\pm5$
+percentage points at $95\%$ confidence, and suppose that the pollsters have
+no pilot information. What conservative sample size do they need? What
+margin does the ``standard'' sample size of $n=100$ actually plan?
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.10.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises (Questions 1--2)}
+\FSAnswer{(1) We need $n\ge(1.96\times14/3)^2\approx83.66$, so we plan for $84$ responses. Halving the margin quadruples the unrounded value $83.66$ to about $334.65$, so we plan for $335$ responses, and we do not simply take $4\times84$. (2) We need $n\ge1.96^2/(4\times0.05^2)=384.16$, so we plan for $385$ responses. A sample of $n=100$ plans a margin of $\pm9.8$ percentage points.}
+\FSID{7.10.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.10.1 | FS-STAGE: practice
+\begin{frame}{Exercises (Question 3)}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{2}
+\item Suppose that your plan needs $400$ completed responses, and suppose
+that you expect a response rate of $55\%$. How many invitations should you
+send? State one thing that this inflation does not fix.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.10.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises (Question 3)}
+\FSAnswer{(3) We need $400/0.55\approx727.3$ invitations, so we should send $728$ invitations. This inflation does not fix the nonresponse bias that arises if the respondents differ systematically from the nonrespondents.}
+\FSID{7.10.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.10.2 | FS-STAGE: practice
+\begin{frame}{Exercises (Question 4): Transfer}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{3}
+\item \textbf{Transfer (manufacturing).} Suppose that we must estimate a
+mean fill volume to within $\pm0.8$ mL at $99\%$ confidence, so the
+critical value is $z^*=2.576$. Suppose also that a pilot study gives
+$\sigma=4$ mL. What sample size do we need, and what is the cost if each
+measurement costs HK\$25?
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.10.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises (Question 4): Transfer}
+\FSAnswer{(4) We need $n\ge(2.576\times4/0.8)^2\approx165.9$, so we plan for $166$ measurements. The cost is $166\times25=$ HK\$4,150.}
+\FSID{7.10.2}
+\end{frame}
+\fi
+
+
+% FS-ID: 7.10.1 | FS-STAGE: practice
+\begin{frame}{Exercises (Question 5): A Very Small Margin}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{4}
+\item Suppose that a Hong Kong survey \FSSynthetic\ wants a margin of only
+$\pm0.5$ percentage points at $90\%$ confidence, so $z^*=1.645$ and
+$E=0.005$. A pilot study suggests that $p\approx0.12$. What sample size
+does the pilot value imply, and what sample size does the conservative
+value $p=\tfrac12$ imply? Comment on the difference.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.10.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises (Question 5): A Very Small Margin}
+\FSAnswer{(5) With $p=0.12$, we need $n\ge1.645^2(0.12)(0.88)/0.005^2\approx11430.25$, so we plan for $11{,}431$ responses. With $p=\tfrac12$, we need $n\ge1.645^2/(4\times0.005^2)\approx27060.25$, so we plan for $27{,}061$ responses. A half-point margin is therefore very expensive, and the conservative plan costs more than twice the pilot plan, so the pilot assumption must be defended before it is used.}
+\FSID{7.10.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.10.2 | FS-STAGE: practice
+\begin{frame}{Exercises (Question 6): Refusal}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} A report makes the following claim. ``We
+surveyed $20{,}000$ volunteers from our website, so our $\pm0.7$-point
+margin makes the result representative of all customers.'' Name every
+problem with this claim, and write the honest claim instead.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.10.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises (Question 6): Refusal}
+\FSAnswer{(6) The volunteers are self-selected rather than a random sample, so the margin formula prices only the random sampling error and says nothing about who chose to respond. The honest claim is the following. ``Among $20{,}000$ self-selected website respondents, support was $x\%$, and this result does not estimate all customers within $\pm0.7$ percentage points.''}
+\FSID{7.10.2}
+\end{frame}
+\fi
+
+% FS-ID: 7.10.2 | FS-STAGE: concept
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.85em]
+\item You can now plan the sample size $n$ for a target margin, whether you
+are estimating a mean or estimating a proportion.
+\item You can also price the cost of halving that margin.
+\item You can refuse precision claims that ignore the design and the bias.
+\item In Week 8, we turn from estimating parameters to testing claims about
+those parameters.
+\end{itemize}
+\FSID{7.10.2}
+\end{frame}
+
+\begin{frame}{Exercises: Method Transfer (Copilot)}
+\begin{enumerate}\fsitems[0.75em]\setcounter{enumi}{6}
+\item \FSConcept{Method transfer.} A new survey \FSSynthetic\ will estimate the proportion of students using a campus shuttle to within $\pm4$ percentage points at $95\%$ confidence; a pilot suggests $p\approx0.65$ and the expected response rate is $75\%$ (inputs in \texttt{data/transfer\_inputs\_synthetic.csv}). Modify this topic's prompt for the new inputs, run the plan in both R and Python, explain one default or assumption difference you had to control (ceiling vs rounding, or pilot vs conservative $p$), and finish with a one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Method Transfer (Self-Study Only)}
+\small (7) Pilot plan: $n\ge1.96^2(0.65)(0.35)/0.04^2=546.2275$, so $547$ completed responses; conservative $p=\tfrac12$ gives $600.25$, so $601$. Invitations: $\lceil547/0.75\rceil=730$. Rounding $546.2275$ to $546$ would give a margin of $4.0008$ points and miss the target, and if the true $p$ is $0.5$ the pilot plan achieves only about $4.19$ points, so the prompt must state ceiling and name which $p$ is being gambled on. C.R.O.S.S. audit: counts and inputs are stated, the raw values recompute in both languages, other tools agree, the Wald planning assumptions (random sample, stated response rate) are explicit, and the scope is a synthetic planning problem, not a claim about real shuttle use.
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+\fi
+
+\begin{frame}{Credits and data sources}
+\begin{itemize}\fsitems[0.8em]
+\item Two items are adapted from Introduction to Modern Statistics (IMS2), \c{C}etinkaya-Rundel \& Hardin, OpenIntro, CC BY-SA 3.0: the reported-poll margin check (Ch.~16, Ex.~18) and the very-small-margin exercise (Ch.~16, Ex.~26(b), recast synthetically).
+\item Every other scenario, dataset and number in this deck is an original synthetic teaching construction, shipped in \texttt{data/} with \texttt{data/verify\_T7\_10\_v14.py} and \texttt{data/T7\_10\_v14\_expected\_values.txt}.
+\item Figure data, checks and manifest: \texttt{data/fig\_*.csv}, \texttt{outputs/figure\_checks.txt}, \texttt{data/figure\_manifest.md}.
+\end{itemize}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: Sample Size}
+Copy-ready prompt card (plain text):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Copy-Ready Prompts --- Improved Prompt}
+Copy-ready prompt, part 1 of 2 (plain text):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/improved_prompt_part1.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Copy-Ready Prompts --- Improved Prompt (continued)}
+Copy-ready prompt, part 2 of 2 (continued; self-contained restatement):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/improved_prompt_part2.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Copy-Ready Prompts --- Weak and Follow-Ups}
+Copy-ready prompts (plain text):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_and_followups.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Copy-Ready Prompts --- Method Transfer}
+Copy-ready prompt (plain text):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/transfer_prompt.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Copy-Ready Prompts --- Prompt Card}
+Copy-ready prompt card (plain text):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{7.10.1, 7.10.2}
+\end{frame}

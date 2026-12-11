@@ -16,7 +16,7 @@ and Pearson and adjusted residuals, and check the expected-count
 condition. Give computed results, interpretation and assumptions in
 separate sections, with no causal language. Name every method and default
 you use. There is no randomness, so no seed is needed. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Are the formats equally popular? Give me the p-value."
 Improved: the prompt above (data dictionary, method, code, checks,
@@ -26,7 +26,7 @@ Follow-ups: (a) "Explain each line of this code." (b) "The expected
 counts are all 50; what would change if one format had expected count
 3?" (c) "Write the same analysis in Python so I can cross-check."
 
-## 2. Independence (study_mode_synthetic.csv, transport_synthetic.csv)
+## 2. Independence (study_mode_synthetic.csv, transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv))
 I am a non-statistics major analysing synthetic data. The file
 study_mode_synthetic.csv has 3 rows (Online, In-person, Hybrid) and
 variables mode (category), pass and fail (counts, 100 students per row,
@@ -38,8 +38,8 @@ Cramer's V from the uncorrected X-squared statistic, and check expected
 counts. State whether Yates' correction was applied and why. Separate
 results, interpretation and assumptions; no causal language, because
 students chose their mode. There is no randomness, so no seed is needed.
-The five-clause prompt contract (Topic 1.9) applies. Then repeat for the
-2x2 file transport_synthetic.csv (Rainy/Dry by MTR/Bus, n=200), showing
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. Then repeat for the
+2x2 file transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv) (Rainy/Dry by MTR/Bus, n=200), showing
 Yates' correction on and off.
 
 Weak version: "Is there a relationship between mode and passing?"
@@ -61,7 +61,7 @@ in R and a Wald confidence interval in Python (labelled as such), and
 Pearson's chi-square test with Yates' correction on and off for
 comparison. Separate results, interpretation and assumptions; no causal
 claim beyond the pilot design. There is no randomness, so no seed is
-needed. The five-clause prompt contract (Topic 1.9) applies.
+needed. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Is the treatment significant?"
 Follow-ups: (a) "Why do the Wald and exact intervals disagree about 1?"

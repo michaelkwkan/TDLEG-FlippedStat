@@ -13,7 +13,7 @@ rows; variables student_id, group (A or B, independent groups)
 and score_marks (marks); no missing codes. Question: compare
 the group means with Welch's two-sample t-test, and also show
 the pooled (Student) test only as a labelled comparison.
-(3) data/paired_scores_synthetic.csv has 20 rows,
+(3) data/paired_scores_synthetic.csv (scoped: T8_4/paired_scores_synthetic.csv) has 20 rows,
 one per student; variables student_id, pre_marks, post_marks
 and gain_marks (marks); no missing codes. Question: is the
 mean gain different from zero? Use a paired t-test on the
@@ -28,7 +28,7 @@ approximate normality and outliers, plotting the differences
 for the paired design. Give results, interpretation and
 assumptions in separate sections, with no causal language.
 There is no randomness, so no seed is needed. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Conditions check (8.4.2)
@@ -50,7 +50,7 @@ as an audit rather than a deletion. Report t, df, exact
 p-value and the median both ways. Give results, interpretation
 and assumptions separately, with no causal language. There is
 no randomness, so no seed is needed. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Prompt card

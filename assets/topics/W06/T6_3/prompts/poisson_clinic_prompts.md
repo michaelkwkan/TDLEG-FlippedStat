@@ -1,7 +1,7 @@
 # Topic 6.3 prompts: Poisson counts and rare events
 
 Use Copilot with your CUHK account. Synthetic or approved open data only.
-Paste the five-clause prompt contract (Topic 1.9) before the improved prompt.
+Paste the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
 
 ## Weak prompt (do not use)
 

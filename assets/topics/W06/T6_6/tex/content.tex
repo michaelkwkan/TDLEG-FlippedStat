@@ -1,0 +1,1270 @@
+% Topic 6.6 Simulation and the law of large numbers | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Adapted shuffle example credited on the final Credits slide only; all other examples original/synthetic.
+% Numbers asserted in data/verify_T6_6_v14.py; code/outputs/prompts/data shipped in this topic folder.
+% Illustrative AI output is invented for diagnosis, not real Copilot output.
+
+\section{Monte Carlo}
+
+% FS-ID: 6.6.1 | FS-STAGE: predict
+\begin{frame}[label=fs66-predict-mc]{Predict First: Monte Carlo}
+\FSPredict{Two fair dice are rolled and the sum is at least 10 with exact probability $1/6$. If we simulate $B=100$ pairs and get $\hat p=0.11$, is the code broken, or is that ordinary noise? Keep your answer; we test it in this topic.}
+\FSLO{W6.3 --- Approximate a probability by seeded simulation and state the Monte Carlo error.}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: question
+\begin{frame}[label=fs66-01]{A Probability You Can Check Two Ways}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we roll two fair dice, and suppose that we ask for the
+probability that the sum is at least $10$.
+\item We can answer this question by counting, because exactly six of the
+$36$ equally likely pairs give a sum of at least $10$.
+\item The six favourable pairs are $(4,6)$, $(5,5)$, $(6,4)$, $(5,6)$,
+$(6,5)$ and $(6,6)$.
+\item The exact probability is therefore $p=6/36=1/6\approx0.1667$.
+\item We shall keep this dice example throughout the topic, because its
+exact answer lets us check every simulation claim that we make.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: question
+\begin{frame}[label=fs66-02]{When Counting Is Impossible, We Simulate}
+\begin{itemize}\fsitems[0.9em]
+\item Now suppose that counting were impossible, as it often is for a queue,
+for a project network, or for a game with complicated rules.
+\item In such a problem, we could still \emph{simulate} the experiment many
+times, and we could count how often the event of interest happens.
+\item This topic makes that idea precise, and it does so in four steps.
+\item We first define the estimate itself, and we then measure how far the
+estimate can lie from the true probability $p$.
+\item We next learn how to choose the number of replications, and we finally
+examine what a seed does and does not guarantee.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs66-03]{One Replication, One Indicator}
+\begin{definition}
+We fix an event whose probability $p$ is unknown or hard to compute. One
+\emph{replication} is one complete simulated run of the experiment. For
+replication $i$, we define the \emph{indicator} $I_i$ to be $1$ if the event
+occurs in that replication, and we define $I_i$ to be $0$ otherwise.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Each replication therefore contributes exactly one indicator value,
+and that value records only whether the event happened.
+\item In the dice example, one replication consists of rolling both dice
+once, and the indicator records whether the sum reached $10$.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs66-04]{The Monte Carlo Estimator: Average the Indicators}
+\begin{definition}
+After $B$ independent replications, the \emph{Monte Carlo estimator} is the
+average of the $B$ indicators, and we write this average as
+\[
+\hat p_B=\frac{1}{B}\sum_{i=1}^{B} I_i=\frac{\text{number of hits}}{B}.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The symbol $B$ counts replications, and it does not count the
+observations inside one replication.
+\item In the dice example, the choice $B=1000$ therefore means $2000$ dice
+rolls, and those rolls are organised as $1000$ pairs.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs66-05]{A Random Variable Before, a Number After}
+\begin{itemize}\fsitems[0.9em]
+\item Before we run the simulation, the estimator $\hat p_B$ is a
+\emph{random variable}, because its value depends on the random stream that
+the generator will produce.
+\item After we run the simulation, the estimator is simply a number, and
+that number is the one realised value that our run happened to produce.
+\item Confusing those two states is the root of most simulation
+misreadings, so we shall keep the distinction explicit throughout.
+\item The standard error describes how the random variable varies over
+reruns, and it does not describe any uncertainty in the arithmetic that
+produced our number.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs66-06]{Unbiased, With Variance $p(1-p)/B$}
+\begin{proposition}
+Suppose that the replications are independent, and suppose that each
+replication satisfies $P(I_i=1)=p$. Then the Monte Carlo estimator satisfies
+$\E[\hat p_B]=p$, and its variance is $\Var(\hat p_B)=p(1-p)/B$. The
+\emph{Monte Carlo standard error} is $\mathrm{SE}=\sqrt{p(1-p)/B}$, and in
+practice we estimate this standard error by
+$\sqrt{\hat p_B(1-\hat p_B)/B}$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The expectation formula tells us where the estimator is centred, and
+the variance formula tells us how widely it varies from run to run.
+\item We prove both formulas on the next page, because the proof shows
+exactly which assumptions the formulas depend on.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: proof
+\begin{frame}[label=fs66-07]{Proof: Linearity for the Mean, Independence for the Variance}
+\begin{proofup}
+Each indicator $I_i$ is Bernoulli$(p)$, so Topics 6.1--6.2 give
+$\E[I_i]=p$ and $\Var(I_i)=p(1-p)$. Linearity of expectation then gives
+$\E[\hat p_B]=\frac1B\sum\E[I_i]=p$, and independence gives
+$\Var(\hat p_B)=\frac1{B^2}\sum\Var(I_i)=\frac{p(1-p)}{B}$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The word \emph{unbiased} means that the estimator is right on average
+over reruns, and it does not mean that the estimator is right in your
+particular run.
+\item Notice that the variance calculation used independence in an essential
+way, so dependent replications would need a different formula.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-08]{A Boundary Warning: Zero Hits Prove Nothing}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a simulation produces zero hits, so that the estimate is
+$\hat p_B=0$.
+\item The estimated standard error is then also $0$, because the formula
+$\sqrt{\hat p_B(1-\hat p_B)/B}$ collapses at the boundary.
+\item This degenerate standard error is \textbf{not} proof that $p=0$, and
+we must never report that ``$p=0$ exactly'' on such evidence.
+\item Instead, we should increase the number of replications $B$, as the
+relative standard error discussion in ``Rare Events Need Relative Precision'' will explain.
+\item Alternatively, we may use an exact bound, and either remedy is more
+honest than reporting a spurious exact zero.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example
+\begin{frame}[label=fs66-09]{Worked Example: $B=1000$ Dice Pairs, Seed 6606}
+\begin{example}
+Suppose that we run a seeded Python simulation of $B=1000$ dice pairs, as
+the code summary in ``The Same Simulation in Three Tools'' describes, and suppose that this run \FSSynthetic{} gives $159$ hits. We shall estimate the probability $p$ from these hits, and
+we shall also quantify the Monte Carlo uncertainty of the estimate.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The seed for this run is $6606$, and fixing the seed is what makes
+the run reproducible for anyone who repeats the same code.
+\item We shall compute the estimate first, and we shall then attach a
+standard error and an approximate interval to it.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example
+\begin{frame}[label=fs66-10]{Solution: The Estimate, Its Standard Error, Its Interval}
+\begin{solution*}
+We divide the number of hits by the number of replications, and we then
+apply the standard error formula. The calculation is
+\begin{align*}
+\hat p_{1000}=\frac{159}{1000}=0.159,\qquad
+\widehat{\mathrm{SE}}=\sqrt{\frac{0.159(0.841)}{1000}}\approx0.0116,\\
+\hat p\pm1.96\,\widehat{\mathrm{SE}}\approx0.159\pm0.023=(0.136,\;0.182).
+\end{align*}
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The exact probability $p=0.1667$ lies inside this interval, and it
+lies only $0.66$ standard errors from the estimate $\hat p$.
+\item Such a gap is ordinary Monte Carlo noise, and it is not evidence of a
+bug in the code.
+\item The normal approximation from Topic 6.5 is reasonable here, because
+$B$ is large and because $p$ is not near $0$ or $1$.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: visual
+\begin{frame}[label=fs66-11]{One Seeded Run Settling Down --- Not Monotonically}
+\begin{itemize}\fsitems[0.4em]
+\item We now extend the same seeded run to $B=2000$ replications, and the
+running estimate takes the values $\hat p_{100}=0.110$,
+$\hat p_{1000}=0.159$ and $\hat p_{2000}=0.167$ at the checkpoints shown \FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Running proportion approaches $p=1/6$ with wiggles (seed 6606)},
+  xlabel={replications $B$},ylabel={$\hat p_B$},
+  xmin=0,xmax=2100,ymin=0.09,ymax=0.19,
+  xtick={0,500,1000,1500,2000},legend pos=south east]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.2pt]
+  table[x=B,y=phat,col sep=comma]{data/fig_running_proportion.csv};
+\addlegendentry{running $\hat p_B$}
+\addplot[FSError,line width=1.2pt,dashed,domain=0:2100] {0.1667};
+\addlegendentry{exact $p=1/6\approx0.1667$}
+\node[font=\small,anchor=west] at (axis cs:60,0.104)
+  {$B=100$: $0.110$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fs66-12]{Reading the Picture Honestly}
+\begin{itemize}\fsitems[0.8em]
+\item The plotted points are checkpoints taken every $100$ replications and
+joined by straight segments, so the picture does not show the full running
+path, and the $y$-axis is zoomed to the range $0.09$--$0.19$.
+\item The picture shows one particular path, and we have labelled that path
+honestly with its seed and with its checkpoint spacing.
+\item A different seed would give a different path, and that second path
+would wiggle around the exact value in its own way.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fs66-13]{Why the Path Settles Down}
+\begin{itemize}\fsitems[0.9em]
+\item The early checkpoints move a great deal, because each new replication
+still carries a large weight when $B$ is small.
+\item The later checkpoints move much less, because each new replication is
+diluted among the many replications that came before it.
+\item \textbf{The standard error formula, not this picture, quantifies the
+typical distance from $p$.}
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example, ai
+\begin{frame}[fragile,label=fs66-14]{The Same Simulation in Three Tools}
+\begin{center}\small
+\begin{tabular}{@{}p{24mm}p{104mm}@{}}\toprule
+Python & We create the generator with \texttt{rng = random.Random(6606)},
+and we then repeat the test
+\texttt{rng.randint(1,6)+rng.randint(1,6) >= 10} exactly $B$ times before
+we report the ratio of hits to $B$.\\
+R & We set the seed with \texttt{set.seed(6606)}, and we then draw two
+length-$B$ samples from $1{:}6$ with replacement, add the two samples, and
+take \texttt{mean(... >= 10)}; because R uses a different stream, we expect
+a different value of $\hat p$.\\
+Excel & The function \texttt{RANDBETWEEN(1,6)} has no seed argument, and
+the worksheet recalculates its values, so Excel suits a quick look but not
+a reproducible reported number.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs66-15]{What ``the Same Seed'' Does and Does Not Reproduce}
+\begin{remark*}
+The phrase ``the same seed'' reproduces a run only inside the same software,
+with the same algorithm, and along the same code path. Across different
+tools, we judge agreement by the Monte Carlo standard error from ``Solution: The Estimate, Its Standard Error, Its Interval'', and
+we never judge agreement by expecting identical digits.
+\end{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item We should therefore record the tool and its version in the log, as
+Topic 1.9 requires, and we should record them alongside the seed and the
+value of $B$.
+\item A reader who knows all four items can repeat the run, whereas a
+reader who knows only the seed cannot.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example, transfer
+\begin{frame}[label=fs66-16]{Transfer: Estimating $\pi$ From Random Points}
+\begin{example}
+Suppose that we drop points uniformly in the unit square. A point $(X,Y)$
+falls in the quarter circle $X^2+Y^2\le1$ with probability $\pi/4$, so the
+quantity $\hat\pi=4\hat p_B$ estimates $\pi$. Suppose further that a seeded run \FSSynthetic{} with $B=10000$ points gives $7919$ hits, where the generator
+is \texttt{random.Random(6616)} and each point is the pair
+\texttt{(rng.random(), rng.random())}.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item This example transfers the same estimator to a geometric problem, and
+only the definition of a hit has changed.
+\item We shall estimate $\pi$ from the hits, and we shall then carry the
+standard error through the multiplication by $4$.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example, transfer
+\begin{frame}[label=fs66-17]{Solution: Multiplying by $4$ Multiplies the Error by $4$}
+\begin{solution*}
+The observed proportion is $\hat p=0.7919$, so the estimate of $\pi$ is
+$\hat\pi=3.1676$. The standard error of this estimate is
+$\widehat{\mathrm{SE}}(\hat\pi)=4\sqrt{0.7919(0.2081)/10000}\approx0.0162$,
+and the approximate interval is therefore
+$3.1676\pm1.96(0.0162)=(3.136,3.199)$.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item This interval contains the true value $\pi\approx3.1416$, so the
+simulation has performed exactly as the standard error said it would.
+\item Multiplying the estimate by $4$ multiplies its standard error by $4$
+as well, because a transformation of an estimate carries the uncertainty of
+that estimate along with it, as Topic 4.3 also showed.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+\section{Seeds}
+
+% FS-ID: 6.6.2 | FS-STAGE: predict
+\begin{frame}[label=fs66-predict-seeds]{Predict First: Seeds}
+\FSPredict{If two analysts use the same seed, 6606, one in R and one in Python, will they get the same $\hat p$ digit for digit? Predict yes or no, and say why.}
+\FSID{6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fs66-18]{What a Seed Is}
+\begin{itemize}\fsitems[0.8em]
+\item A computer produces its ``random'' numbers with a deterministic
+algorithm, and we call that algorithm a \emph{pseudo-random number
+generator}.
+\item The \emph{seed} is the starting state of that algorithm, so the same
+seed with the same algorithm and the same code always produces the same
+stream of numbers.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=24mm,minimum height=14mm,font=\small] (a) {Seed\\6606};
+\node[fsbox,text width=28mm,minimum height=14mm,font=\small,right=of a] (b) {PRNG stream\\deterministic};
+\node[fsbox,text width=28mm,minimum height=14mm,font=\small,right=of b] (c) {$B$ replications\\indicators $I_i$};
+\node[fsok,text width=24mm,minimum height=14mm,font=\small,right=of c] (d) {$\hat p_B$ + SE\\reported};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d);
+\node[font=\small\bfseries,FSNavy] at (5.9,1.45)
+  {Seed buys reproducibility, not correctness};
+\end{tikzpicture}
+\end{center}
+\FSID{6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs66-19]{What a Seed Is Not}
+\begin{itemize}\fsitems[0.9em]
+\item A seed does \textbf{not} make the sample representative, and it does
+not make the model right.
+\item A seed also does not make the estimate $\hat p_B$ close to the true
+probability $p$, because closeness is governed by the standard error.
+\item What the seed does is make the run \emph{repeatable}, so that a
+stranger can audit exactly what we did.
+\item We should therefore report the seed, the value of $B$, the tool and
+the version together, because any one of these items alone is useless.
+\end{itemize}
+\FSID{6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: example, verify
+\begin{frame}[label=fs66-20]{Same Seed, Different Seed}
+\begin{itemize}\fsitems[0.9em]
+\item With seed $6606$ and $B=1000$ replications, we obtained $159$ hits
+and the estimate $\hat p=0.159$.
+\item If we rerun the identical code, we obtain $159$ hits again, digit for
+digit, and that exact repetition is the audit trail working as intended.
+\item With seed $6607$ and the same $B=1000$ replications, we instead
+obtain $171$ hits, the estimate $\hat p=0.171$, and a standard error of
+approximately $0.0119$.
+\item The two estimates differ by $0.012$, and that difference lies well
+within Monte Carlo noise, so neither estimate is ``the'' answer.
+\end{itemize}
+\FSID{6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: verify
+\begin{frame}[label=fs66-21]{Seed Shopping: Selection Bias in a Costume}
+\begin{itemize}\fsitems[0.9em]
+\item We call it \emph{seed shopping} when an analyst tries seeds until the
+estimate $\hat p$ matches the exact value or crosses a desired threshold,
+and then reports only that chosen seed.
+\item Seed shopping is selection bias wearing a reproducibility costume,
+because the reported run was chosen precisely because it looked good.
+\item The reported standard error then understates the real uncertainty,
+since it ignores the selection that produced the run. \FSHcode{H4}
+\item Our defence is to fix the seed and the value of $B$ \emph{before} we
+run anything, and to log both choices in advance.
+\item If we do rerun the simulation, we should log every run that we make,
+and not only the run that we finally report.
+\end{itemize}
+\FSID{6.6.2}
+\end{frame}
+
+\section{Number of Replications}
+
+% FS-ID: 6.6.3 | FS-STAGE: predict
+\begin{frame}[label=fs66-predict-B]{Predict First: Number of Replications}
+\FSPredict{To halve a Monte Carlo standard error, must we double $B$, or multiply it by more? And for a rare event with $p=0.001$, is $B=1000$ generous or hopeless?}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs66-22]{Choosing $B$ From a Target Standard Error}
+\begin{itemize}\fsitems[0.9em]
+\item We should decide the precision that we need first, and only then
+should we choose the number of replications.
+\item Concretely, we require the standard error to satisfy
+$\sqrt{p(1-p)/B}\le s$ for our target value $s$, and solving this inequality
+for $B$ gives the condition $B\ge p(1-p)/s^2$.
+\item The factor $p(1-p)$ never exceeds $1/4$, and it attains that maximum
+at the worst case $p=1/2$.
+\item Planning with the worst case $p=1/2$ therefore gives a safe choice of
+$B$ for every possible value of $p$.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: example
+\begin{frame}[label=fs66-23]{How Large Must $B$ Be?}
+\begin{center}\small
+\begin{tabular}{@{}p{42mm}p{42mm}p{42mm}@{}}\toprule
+Target SE $s$ & $B$ needed (worst case) & $B$ if $p\approx1/6$\\\midrule
+$0.01$ & $2{,}500$ & $1{,}389$\\
+$0.005$ & $10{,}000$ & $5{,}556$\\
+$0.001$ & $250{,}000$ & $138{,}889$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Each row of the table comes from the same formula
+$B\ge p(1-p)/s^2$, and the two right-hand columns differ only in the value
+of $p$ that we plan with.
+\item Halving the target standard error multiplies the required value of
+$B$ by four, and the table shows this cost at every step.
+\item Choosing $B=1000$ merely because the number is round is not a
+precision argument, because at $p=1/6$ that choice buys a standard error of
+about $0.0118$, which is a margin of about $\pm0.023$ at the $95\%$ level.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-24]{Planning Values: Legitimate, but Not Guarantees}
+\begin{itemize}\fsitems[0.9em]
+\item We may legitimately use a planning value for $p$, whether that value
+comes from theory or from a small pilot run, because the planning value
+only sizes the run.
+\item The planning value must not smuggle the answer into the analysis, and
+we must still report the estimate that the full run actually produces.
+\item If the planning value turns out to be wrong, then the chosen value of
+$B$ can miss the standard error target, as happens when a pilot run suggests
+$p\approx0.16$ but the truth lies nearer to $1/2$.
+\item The worst-case column of the table in ``How Large Must $B$ Be?'' is the guarantee, whereas
+the planning-value column is only a calculated risk.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fs66-25]{Quadrupling $B$ Halves the Standard Error}
+\begin{proposition}
+If we quadruple the number of replications $B$, then we halve the Monte
+Carlo standard error. For a rare event, the \emph{relative} standard error
+is $\sqrt{(1-p)/(Bp)}\approx1/\sqrt{Bp}$, so what matters is the expected
+number of hits, which is $Bp$.
+\end{proposition}
+\begin{proofup}
+The first claim follows from the identity
+$\sqrt{p(1-p)/(4B)}=\tfrac12\sqrt{p(1-p)/B}$. The second claim follows from
+the identity $\mathrm{SE}/p=\sqrt{p(1-p)/B}/p=\sqrt{(1-p)/(Bp)}$, which is
+the definition of the relative standard error. \qed
+\end{proofup}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: example
+\begin{frame}[label=fs66-26]{Rare Events Need Relative Precision}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the event probability is $p=0.02$, and suppose that we
+run $B=1000$ replications.
+\item The expected number of hits is then only $20$, and the relative
+standard error is approximately $22\%$.
+\item If we want a relative standard error of $10\%$ for this event, then
+we need $B=4{,}900$ replications.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: example
+\begin{frame}[label=fs66-27]{Rarer Still: When the Absolute Error Misleads}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose instead that the event probability is $p=0.001$, so that the
+event is far rarer still.
+\item A relative standard error of $10\%$ then requires $B=99{,}900$
+replications, and a relative standard error of $5\%$ requires
+$B=399{,}600$ replications.
+\item An absolute standard error of $0.001$ sounds tiny in this setting, but
+it is useless here, because that standard error equals $p$ itself.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs66-28]{Diminishing Returns Are Real}
+\begin{itemize}\fsitems[0.9em]
+\item Each halving of the standard error costs four times as much
+computing, and this quadratic cost is the price of the $1/\sqrt{B}$ rate.
+\item We should therefore state the precision that we bought, and we should
+not report only the number of replications $B$ that we ran.
+\item A reader can judge a reported standard error immediately, whereas a
+bare value of $B$ means different things for common and for rare events.
+\item Choosing the target precision in advance, as ``Choosing $B$ From a Target Standard Error'' recommended, is
+what turns this trade-off into a deliberate decision.
+\end{itemize}
+\FSID{6.6.3}
+\end{frame}
+
+\section{Monte Carlo Error}
+
+% FS-ID: 6.6.4 | FS-STAGE: predict
+\begin{frame}[label=fs66-predict-err]{Predict First: Monte Carlo Error}
+\FSPredict{If we increase $B$ from $1000$ to $1{,}000{,}000$, which errors shrink: Monte Carlo error, a normal-approximation error, or a wrong-model error? Predict which of the three survive.}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: concept
+\begin{frame}[label=fs66-29]{Three Different Errors}
+\begin{center}\small\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}p{32mm}p{50mm}p{40mm}@{}}\toprule
+Error & Source & Shrinks with $B$?\\\midrule
+Monte Carlo error & The source is the finite value of $B$, since the error
+$\hat p_B-p$ has standard deviation $\sqrt{p(1-p)/B}$. & Yes, it shrinks at
+the rate $1/\sqrt{B}$.\\
+Approximation error & The source is an approximation, such as using a
+Poisson distribution for a binomial count or using a normal interval. & No,
+it does not shrink with $B$.\\
+Model error & The source is a wrong model, such as a wrong value of $p$,
+dependence between replications, or a wrong event definition. & No, it does
+not shrink with $B$.\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-30]{Only One of the Three Errors Shrinks With $B$}
+\begin{itemize}\fsitems[0.9em]
+\item The \emph{Monte Carlo error} of your run is the difference
+$\hat p_B-p$, and this difference is unknown, which is precisely why you
+simulated in the first place.
+\item The standard error estimates the typical size of that unknown
+difference over reruns, so reporting ``$\hat p=0.159$'' without a standard
+error or a value of $B$ hides the error from the reader. \FSHcode{H4}
+\item A huge value of $B$ merely simulates a wrong model very precisely,
+because precision is not the same thing as accuracy.
+\item We should therefore check the model, including the conditions from
+Topics 6.2--6.3, before we spend computing time on buying extra digits.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: concept
+\begin{frame}[label=fs66-31]{The Law of Large Numbers, Stated Carefully}
+\begin{proposition}[Weak law, indicator case]
+Suppose that the indicators $I_1,I_2,\dots$ are independent, and suppose
+that each indicator satisfies $P(I_i=1)=p$. Then, for every
+$\varepsilon>0$, the probability of a large deviation satisfies
+$P(|\hat p_B-p|\ge\varepsilon)\le \dfrac{p(1-p)}{B\varepsilon^2}
+\le\dfrac{1}{4B\varepsilon^2}$, and this bound tends to $0$ as
+$B\to\infty$. We say that $\hat p_B$ converges to $p$ \emph{in
+probability}, and we note that the strong law adds almost-sure convergence,
+although we use only the weak form here.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The proposition is a statement about a probability shrinking to
+zero, and it is not a promise about any single run.
+\item We sketch the proof on the next page, because the proof reuses the
+variance formula that we already have.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: proof, example
+\begin{frame}[label=fs66-32]{Proof Idea, and What the Bound Is Worth Numerically}
+\begin{proofup}
+The mean squared error satisfies
+$\E[(\hat p_B-p)^2]=\Var(\hat p_B)=p(1-p)/B$, as ``Unbiased, With Variance $p(1-p)/B$'' showed. For any random
+variable $X$, Markov's inequality applied to $X^2$ gives
+$P(|X|\ge\varepsilon)=P(X^2\ge\varepsilon^2)\le\E[X^2]/\varepsilon^2$, and we
+apply this inequality with $X=\hat p_B-p$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we take the tolerance to be $\varepsilon=0.05$, so that
+we ask how often the estimate misses $p$ by at least that much.
+\item The worst-case bound is then $0.10$ when $B=1000$, and the bound
+improves to $0.01$ when $B=10000$.
+\item This bound is loose, and the standard error interval from ``Solution: The Estimate, Its Standard Error, Its Interval'' remains
+the sharper tool for everyday work.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-33]{What the Law Does Not Say (1 of 2)}
+\begin{itemize}\fsitems[0.9em]
+\item The law does \textbf{not} promise monotone improvement, because the
+estimate $\hat p_B$ need not move closer to $p$ at every step.
+\item The wiggles in ``One Seeded Run Settling Down'' show this clearly, since the value
+$\hat p_{700}=0.1586$ lies farther from $p$ than the earlier value
+$\hat p_{500}=0.166$ does.
+\item The law also promises no compensation, because the dice are not
+``due'' for more hits after we observe only $11$ hits in the first $100$
+pairs.
+\item Each future replication still has probability $1/6$ of success, and
+the average recovers by dilution among later replications rather than by
+any payback.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-34]{What the Law Does Not Say (2 of 2)}
+\begin{itemize}\fsitems[0.9em]
+\item The law gives no promise at any fixed finite value of $B$, because
+whenever $0<p<1$ there is a positive probability of a misleading estimate
+$\hat p_B$.
+\item The law quantifies how that probability shrinks, through the standard
+error, but the error never becomes impossible.
+\item The law also offers no rescue when the model is wrong, because if the
+marginal probability is not $p$, then the estimate $\hat p_B$ converges
+politely to the wrong number.
+\item Dependence between replications is worse still, because the variance
+formula and the law can then fail entirely, and the estimate need not settle
+at all.
+\item In the extreme case where all the indicators $I_i$ are identical, the
+estimate $\hat p_B$ stays in the set $\{0,1\}$ forever.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Simulation with AI}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: prompt
+\begin{frame}[label=fs66-weak]{Prompt First: Weak Prompt, Improved Prompt}
+\FSPredict{Which prompt is more likely to produce checkable simulation code --- "Shuffle the labels and tell me the probability; use a seed so it is exact" or a prompt that pins the seed, $B$, the estimator and the standard error before any code is written?}
+\begin{itemize}\fsitems[0.25em]
+\item A \FSWarn{weak prompt} --- "Shuffle the labels and tell me the probability. Use a seed so it is exact." --- names no file, no variables, no value of $B$, no hit definition and no standard error, so the tool must guess every choice that changes the number, and "exact" is a claim no seed can support.
+\item An \FSGood{improved prompt} states the role, describes the data, pins the seed and $B$ in advance, defines the estimator and its Monte Carlo standard error, and asks for runnable code in both R and Python.
+\item We use the improved prompt below, after the five-clause contract, in Copilot on the CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: example
+\begin{frame}[label=fs66-37]{Worked Example: Shuffling 48 Files}
+\begin{example}
+We shuffle $48$ application files, of which $35$ are shortlisted and
+$13$ are not, and we deal $24$ files into each of two stacks. The setting
+is a Hong Kong summer-internship shortlisting exercise \FSSynthetic{},
+with no claim about any real Hong Kong employer.
+\end{example}
+\begin{itemize}\fsitems[0.5em]
+\item The file has $24$ male-labelled and $24$ female-labelled
+applications, and $35$ of the $48$ are shortlisted overall.
+\item Of these, $21$ male-labelled and $14$ female-labelled files are
+shortlisted, so the observed difference is $21/24-14/24=7/24\approx0.292$.
+\item We ask how often a difference at least this large arises when the
+shortlisted labels are shuffled at random.
+\end{itemize}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: example, verify
+\begin{frame}[label=fs66-38]{The Estimator, the Exact Referee, and Why $B=100$ Is Coarse}
+\begin{itemize}\fsitems[0.35em]
+\item One \emph{replication} shuffles the $35$ shortlisted and $13$
+non-shortlisted labels and deals $24$ labels to the male-labelled stack,
+and we write $X$ for the number of shortlisted labels in that stack.
+\item The simulated difference is $(2X-35)/24$, so a difference of at
+least $7/24$ is exactly the event $X\ge21$, and our estimator $\hat p_B$
+is the proportion of the $B$ shuffles in which that event occurs.
+\item Counting the equally likely deals gives the exact referee value
+$p\approx0.0245$, although the formal randomisation test belongs to a
+later topic.
+\item A first illustration might use only $100$ simulations, but at $B=100$
+the standard error near $p\approx0.0245$ is about $0.0155$, more than
+half of $p$ itself, so $100$ shuffles cannot pin down this tail.
+\item We therefore choose $B=10{,}000$ in advance, because the planning
+value $p\approx0.0245$ then gives a standard error of about $0.0015$.
+\end{itemize}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: ai, concept
+\begin{frame}[label=fs66-39]{How AI Helps Here, and the Prompting Skill It Demands}
+\begin{itemize}\fsitems[0.9em]
+\item AI is genuinely useful in this task, because it can draft the
+shuffle loop in R and in Python, translate between the two languages, and
+suggest checks that we might otherwise forget.
+\item AI is not useful as an oracle for the tail probability, because a
+fluent number without executed, seeded code is only text that
+\emph{looks} computed.
+\item The prompting skill is therefore to \emph{pin down} every choice
+that changes the number before any code is written, namely the seed, the
+value of $B$, the estimator, and the way in which the standard error must
+be reported.
+\item We also forbid the tool from changing the seed or the value of $B$
+after seeing a result, because that permission would invite the seed
+shopping warned against in ``Seed Shopping: Selection Bias in a Costume''.
+\end{itemize}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-40]{The Five-Clause Prompt Contract, Word for Word}
+Paste this contract, exactly as written, at the start of the prompt (Topic 1.4; revisited in Topic 1.9). Copy-ready text:
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+1. Use only the attached file. Before any analysis, report the rows
+   and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not
+   execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+   treatment. Do not introduce thresholds, sources or figures
+   that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting
+   this output.
+\end{lstlisting}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-prompt-full]{The Improved Prompt, in Full}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing synthetic teaching data
+only, with no claim about any real employer. The file
+T6_6_hk_shuffle_synthetic.csv has 48 rows and 3 columns: file_id
+(text ID), sex_label (categorical: male/female, 24 each) and
+shortlisted (0/1, 35 ones); there are no missing-value codes. My
+question: if the shortlisted labels were shuffled at random and 24
+dealt to the male-labelled stack, how often would at least 21 of
+them be shortlisted? Please write R code (base R) and Python code
+(numpy) that: (1) prints rows, columns, missing count and the
+\end{lstlisting}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-prompt-full2]{The Improved Prompt, in Full (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+number shortlisted first; (2) uses seed 6606 and B = 10000
+replications, both fixed in advance - do not change either after
+seeing results; (3) defines a hit as X >= 21 and reports hits,
+phat = hits/B, Monte Carlo SE = sqrt(phat(1-phat)/B) and phat +/-
+1.96 SE; (4) checks each shuffle is a permutation without
+replacement and labels are exchangeable under the null model.
+Separate results, interpretation and assumptions; no causal
+language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs66-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/shuffle_simulation.py}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs66-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=23]{code/shuffle_simulation.py}
+\begin{itemize}\fsitems[0.4em]
+\item Seed and $B$ are set \FSKey{before} the loop, never changed after results.
+\item \texttt{rng.permutation(y)} shuffles without replacement; $X$ counts go to the figure CSV.
+\end{itemize}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs66-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/shuffle_simulation.R}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs66-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/shuffle_simulation.R}
+\begin{itemize}\fsitems[0.4em]
+\item In R, \texttt{sample(y)} permutes by default: \texttt{replace = FALSE} and \texttt{size = length(y)} are the defaults doing the work.
+\item Excel's \texttt{RAND()} route stays a quick look only: it is volatile and accepts no seed, so it can never supply a reported number.
+\end{itemize}
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs66-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuffle_python.txt}
+This is the verbatim console output of running \texttt{code/shuffle\_simulation.py} with Python 3.12.3; it is shipped as \texttt{outputs/shuffle\_python.txt} and was not typed by hand.
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs66-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuffle_r.txt}
+This is the verbatim console output of running \texttt{code/shuffle\_simulation.R} with Rscript (R version 4.3.3); it is shipped as \texttt{outputs/shuffle\_r.txt} and was not typed by hand.
+\FSID{6.6.1, 6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.1 | FS-STAGE: visual, output
+\begin{frame}[label=fs66-fig-shuffle]{The Shuffle Distribution: Where the Tail Sits}
+\begin{itemize}\fsitems[0.3em]
+\item Each bar counts, among the $B=10{,}000$ Python shuffles \FSSynthetic{}, how often $X$ shortlisted labels landed in the male-labelled stack; the hit region $X\ge21$ holds $232$ shuffles. Redrawn from the Python output counts.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,ybar,bar shift=0pt,bar width=7pt,width=12.6cm,height=5.0cm,
+  xlabel={$X$ = shortlisted in male-labelled stack},ylabel={shuffles out of $10{,}000$},
+  xmin=11.4,xmax=24.6,ymin=0,ymax=2700,xtick={12,14,16,18,20,22,24},
+  legend pos=north west]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=count,col sep=comma]{data/fig_shuffle_x_counts.csv};
+\addlegendentry{all shuffles}
+\draw[FSError,line width=1.4pt,dashed] (axis cs:20.5,0)--(axis cs:20.5,2500);
+\node[font=\small\bfseries,text=FSError,anchor=west] at (axis cs:20.7,2350)
+  {hit: $X\ge21$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{6.6.1}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.4 | FS-STAGE: output
+\begin{frame}[label=fs66-reading]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first in both outputs: $48$ rows, $3$ columns, $0$ missing, $35$ shortlisted. Every later number rests on these counts, and a mismatch here means the wrong file was read.
+\item Python reports $232$ hits, $\hat p=0.0232$, Monte Carlo SE $0.00151$ and interval $(0.0202,0.0262)$; R reports $244$ hits, $\hat p=0.0244$, SE $0.00154$ and interval $(0.0214,0.0274)$.
+\item Both intervals contain the exact referee value $p\approx0.0245$, and the two estimates differ by $0.0012$, well within Monte Carlo noise.
+\item The \FSKey{interpretation} is narrow: under random shuffling of these labels, a split at least this uneven occurs about $2.4\%$ of the time. That is a statement about the shuffle model \FSSynthetic{}, not evidence about any real employer's behaviour, and no causal language is licensed.
+\end{itemize}
+\FSID{6.6.1, 6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: output, verify
+\begin{frame}[label=fs66-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Same seed, different streams.} R's \texttt{set.seed(6606)} and numpy's \texttt{default\_rng(6606)} start different pseudo-random streams, so $232$ versus $244$ hits is expected agreement within a few Monte Carlo SEs, never digit-for-digit agreement.
+\item \FSWarn{Replacement defaults differ.} R \texttt{sample(y)} samples \FSKey{without} replacement by default (\texttt{replace = FALSE}), which is the permutation we want. In numpy, \texttt{rng.choice(y, 24)} samples \FSKey{with} replacement by default (\texttt{replace=True}), which would deal the same label twice and break the shuffle; \texttt{rng.permutation} is the safe verb.
+\item \FSWarn{Size defaults differ too.} R \texttt{sample(y)} defaults to the full length of \texttt{y}; omitting the size in numpy \texttt{choice} returns a single draw. An AI reply that hides these defaults can silently simulate a different experiment.
+\end{itemize}
+\FSID{6.6.2}
+\end{frame}
+
+% FS-ID: 6.6.2 | FS-STAGE: prompt
+\begin{frame}[label=fs66-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give corrected code, showing what changed; rerun and show $n$ and missing counts again.'' The output changes from a guess to an explained fix you can re-run.
+\item \FSKey{Explain the code:} ``Explain each line, naming every default: what does \texttt{sample(y)} do by default in R, and what would \texttt{rng.choice(y, 24)} do by default in numpy?'' This is how the replacement-default trap would surface.
+\item \FSKey{Check assumptions:} ``Is each shuffle a permutation without replacement, are the labels exchangeable, and is $B$ large enough for a tail near $0.025$? Suggest a larger $B$ from a target Monte Carlo SE if not.''
+\item \FSKey{Cross-check:} ``Run the same specification in the other language with the same seed and $B$, and explain why the two $\hat p$ values should agree only within a few Monte Carlo SEs.''
+\end{itemize}
+\FSID{6.6.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+
+% FS-ID: 6.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs66-cross-handoff]{Hand-Off to Verification}
+\FSPredict{Before the audit: which single number in the outputs above would you recompute first, and what would a mismatch tell you?}
+We now run the \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs66-35]{AI and Verification: ``$B=100$ Is Plenty''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``I simulated $100$ dice pairs, got $\hat p=0.11$, so the probability is
+$11\%$. I reran with a few seeds and kept the run closest to theory.
+The seed makes the result exact.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We first \textbf{c}ount what the output actually contains, and we find
+that the run used $B=100$ replications with $11$ hits, whereas the expected
+number of hits is only about $16.7$.
+\item We next \textbf{r}ecompute the quantities ourselves, and we find that
+the exact probability is $p=1/6\approx0.1667$ with a standard error of
+$\sqrt{(1/6)(5/6)/100}\approx0.0373$, so the value $0.11$ lies about $1.5$
+standard errors too low and is noise rather than a discovery.
+\FSHcode{H3}
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs66-36]{AI and Verification: The Remaining Checks}
+\begin{itemize}\fsitems[0.9em]
+\item We then try \textbf{o}ther tools, and we expect a fresh chat or an R
+run to land within a few standard errors of $1/6$, rather than to reproduce
+the value $0.11$ digit for digit.
+\item We also check the \textbf{s}tatistical principles, and we find that
+the seed shopping in the output invalidates the reported standard error,
+while the seed itself gives reproducibility and never exactness.
+\FSHcode{H4}
+\item Finally, we check the \textbf{s}ources and the scope, and we conclude
+that the calculation concerns fair independent dice only, so it says nothing
+about real dice, about casinos, or about your next roll.
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+
+% FS-ID: 6.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs66-44]{Verification (1 of 2): Standard Error Is Not Standard Deviation}
+\begin{itemize}\fsitems[0.45em]
+\item The \emph{standard deviation} of one hit indicator is
+$\sqrt{\hat p(1-\hat p)}\approx0.154$ (at the R value $\hat p=0.0244$), and this quantity describes how a
+single shuffle varies, so it does not shrink as $B$ grows.
+\item The \emph{Monte Carlo standard error} of $\hat p_B$ is that
+standard deviation divided by $\sqrt{B}$, which gives
+$0.154/\sqrt{10{,}000}\approx0.00154$, and this is the quantity that
+belongs beside our reported estimate.
+\item A third quantity is the standard deviation of the simulated
+difference $(2X-35)/24$ itself, which is about $0.130$ under the shuffle
+model, and it describes the null distribution rather than our estimation
+error.
+\item An AI reply that reports $0.154$ or $0.130$ as the ``standard
+error'' has therefore answered a different question, and we reject that
+label even when the arithmetic behind it is correct. \FSHcode{H3}
+\end{itemize}
+\FSID{6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.2, 6.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs66-45]{Verification (2 of 2): Seeds, Tools, and Scope}
+\begin{itemize}\fsitems[0.8em]
+\item We fixed seed $6606$ and $B=10{,}000$ before running anything, and
+we report the run that those choices produced, because trying seeds until
+$\hat p$ sits closest to $0.0245$ would be seed shopping and would make
+the reported standard error dishonest. \FSHcode{H4}
+\item The Python estimate $0.0232$ lies about $0.86$ standard errors from
+the exact referee value $0.0245$, and the R estimate $0.0244$ lies about
+$0.06$ standard errors from it, so the code, the estimator, and the
+exact count all tell the same story.
+\item Across tools, two independent runs with $B=10{,}000$ each should
+typically agree to within about $1.96\sqrt{2}\,(0.00154)\approx0.0043$,
+so a larger disagreement sends us back to check the estimator definition
+rather than to average the two numbers blindly.
+\item Finally, the scope stays within the teaching model \FSSynthetic{}, because the shuffle estimates a
+probability inside our teaching model and says nothing about real
+shortlisting in Hong Kong or anywhere else.
+\end{itemize}
+\FSID{6.6.2, 6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fs66-46]{What the Shuffle Gives Us, and What This Topic Adds}
+\begin{itemize}\fsitems[0.9em]
+\item The shuffle itself builds the distribution of a statistic in a
+world where the labels carry no information.
+\item A picture of shuffles alone does not develop the Monte Carlo
+standard error of the resulting tail proportion, the choice of $B$ from a
+precision target, or the discipline of fixing and reporting a seed.
+\item Those three pieces of error accounting are what this topic adds,
+and they are what turn a convincing picture of $100$ shuffles into a
+number, $\hat p=0.0232$ with standard error $0.00151$ in Python ($0.0244$, $0.00154$ in R), that a reader can
+audit and rerun.
+\end{itemize}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+
+\section{Exercises}
+
+% FS-ID: 6.6 | FS-STAGE: predict
+\begin{frame}[label=fs66-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1, $B=400$ replications give $74$ hits. Before computing, guess whether the standard error is nearer $0.002$, $0.02$ or $0.2$.}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs66-47]{Exercises (1 of 6)}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a simulation with $B=400$ replications gives $74$ hits.
+Compute the estimate $\hat p$ and its estimated standard error, and give an
+approximate $95\%$ interval for $p$. A classmate says that the true value
+of $p$ ``must'' lie inside your interval, so correct that sentence.
+\item Suppose that you need a Monte Carlo standard error of at most
+$0.002$, and suppose that you know nothing about $p$. How large must $B$
+be, and what changes if a pilot run suggests that $p\approx0.16$?
+\end{enumerate}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs66-48]{Exercises (2 of 6)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Suppose that an event has probability $p\approx0.005$, and suppose
+that a colleague proposes $B=2000$ replications ``because the standard
+error will be under $0.002$''. Compute the relative standard error, compute
+the expected number of hits, and compute the value of $B$ that a relative
+standard error of $10\%$ requires. Who is right about what matters here?
+\end{enumerate}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+
+% FS-ID: 6.6.2, 6.6.4 | FS-STAGE: practice
+\begin{frame}[label=fs66-49]{Exercises (3 of 6): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item \textbf{Transfer (engineering).} Suppose that a project finishes on
+time only if two independent suppliers both deliver, and suppose that the
+two delivery probabilities are $0.8$ and $0.75$. A simulation with
+$B=2500$ replications estimates the on-time probability, so give the exact
+value, give the Monte Carlo standard error at that value, and say what one
+replication is in this problem.
+\end{enumerate}
+\FSID{6.6.2, 6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.2, 6.6.4 | FS-STAGE: practice
+\begin{frame}[label=fs66-50]{Exercises (4 of 6): Refusal}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item \textbf{Refuse or repair.} A report says the following: ``We tried
+seeds $1$ to $50$; seed $37$ gave $\hat p$ within $0.001$ of the textbook
+value, so we report seed $37$ with its SE.'' Name every problem with this
+report, and write the honest report instead.
+\end{enumerate}
+\FSID{6.6.2, 6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3, 6.6.4 | FS-STAGE: practice
+\begin{frame}[label=fs66-51]{Exercises (5 of 6): A Die-Matching Simulation}
+\begin{enumerate}\fsitems[0.15em]\setcounter{enumi}{5}
+\item Roll a fair die six times, and call it a \emph{success} if the
+face on roll $k$ equals $k$ for at least one $k$. The exact probability
+is $1-(5/6)^6\approx0.6651$. For a seeded simulation with $B=500$,
+compute the Monte Carlo standard error at the exact probability, the
+$B$ that a standard error of $0.01$ requires, and what one replication is.
+\end{enumerate}
+\begin{itemize}\fsitems[0.1em]
+\item You can now estimate a probability by seeded simulation, size $B$
+from a target standard error (relative for rare events), and state the
+Monte Carlo error without claiming exactness. Topic 6.7 audits an
+AI-written simulation against an exact rare-event answer.
+\end{itemize}
+\FSID{6.6.1, 6.6.3, 6.6.4}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.2, 6.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs66-transfer]{Exercises (6 of 6): Method Transfer with Copilot}
+\begin{enumerate}\fsitems[0.5em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} A new file \FSSynthetic{} has $40$ applications, $30$ shortlisted, dealt $20$ to each of two stacks; a hit is $X\ge18$ shortlisted in the first stack. Modify the improved prompt for this dataset (new file, $n$, variables, hit definition; seed and $B$ fixed in advance from a target Monte Carlo SE), run the code Copilot returns in both R and Python, explain one default or assumption difference between the two runs, and finish with a one-sentence C.R.O.S.S. audit of your result.
+\end{enumerate}
+\FSID{6.6.1, 6.6.2, 6.6.3}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: gate
+\begin{frame}[label=fs66-exercises-gate]{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared yet.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on the next frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (1 of 6): Answer (Self-Study)}
+\FSAnswer{(1) The estimate is $\hat p=0.185$ with an estimated standard error of about $0.0194$, and the approximate interval is $(0.147,0.223)$; the procedure covers $p$ in about $95\%$ of reruns, whereas this particular interval either contains $p$ or it does not. (2) The worst case requires $B\ge62{,}500$, whereas the planning value $p=0.16$ gives $B\ge33{,}600$, although that smaller choice misses the target if the planning value is wrong.}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 6.6.1, 6.6.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (2 of 6): Answer (Self-Study)}
+\FSAnswer{(3) The expected number of hits is $10$, and the relative standard error is about $31.5\%$, whereas a relative standard error of $10\%$ requires $B=19{,}900$. The absolute standard error of about $0.0016$ is a third of $p$ itself, so relative precision is the honest currency in this problem.}
+\FSID{6.6.1, 6.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 6.6.2, 6.6.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (3 of 6): Transfer: Answer (Self-Study)}
+\FSAnswer{(4) The exact on-time probability is $0.8\times0.75=0.60$, and the Monte Carlo standard error at that value is $\sqrt{0.6(0.4)/2500}\approx0.0098$. One replication simulates both suppliers once, and the indicator records whether both of them delivered.}
+\FSID{6.6.2, 6.6.4}
+\end{frame}
+\fi
+
+% FS-ID: 6.6.2, 6.6.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (4 of 6): Refusal: Answer (Self-Study)}
+\FSAnswer{(5) This report practises seed shopping, because the chosen run was selected for looking right, so its standard error understates the uncertainty and the apparent agreement is manufactured. The honest report fixes one seed and one value of $B$ in advance, sizes $B$ by the target standard error, reports $\hat p$ together with the standard error, the value of $B$, the seed, the tool and the version, and logs any reruns.}
+\FSID{6.6.2, 6.6.4}
+\end{frame}
+\fi
+
+% FS-ID: 6.6.1, 6.6.3, 6.6.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (5 of 6): A Die-Matching Simulation: Answer (Self-Study)}
+\FSAnswer{(6) The standard error at $B=500$ is $\sqrt{0.6651(0.3349)/500}\approx0.0211$. A standard error of $0.01$ requires $B\ge2{,}228$. One replication is six rolls; the indicator records any match.}
+\FSID{6.6.1, 6.6.3, 6.6.4}
+\end{frame}
+\fi
+
+% FS-ID: 6.6.1, 6.6.2, 6.6.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (6 of 6): Method Transfer with Copilot: Answer (Self-Study)}
+\FSAnswer{(7) Exact referee $p\approx0.0324$; planning value $0.03$ with target SE $0.002$ needs $B\ge7{,}275$, so fix $B=10{,}000$ in advance. Both languages should land within a few Monte Carlo SEs (about $0.0017$) of $0.0324$, not identical digits: R \texttt{set.seed} and numpy \texttt{default\_rng} are different streams, and R \texttt{sample} defaults to no replacement while numpy \texttt{choice} defaults to replacement. Audit: counted $40$ rows/$30$ shortlisted, recomputed $\hat p$, SE and exact $0.0324$, cross-checked languages, checked permutation/exchangeability, claim only this synthetic shuffle model.}
+\FSID{6.6.1, 6.6.2, 6.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-prompt-card]{Prompt Card: Seeded Simulation}
+Copy-ready card: fill in the blanks and reuse. Ship it with the code, verbatim outputs and data.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/approved open]
+data in [file] with [n] rows; [variables, types, missing codes].
+My question is [tail event under shuffling]. Please write R (base
+R) and Python (numpy) code that prints n and missing counts first,
+then runs a simulation with seed [seed] and B = [B] replications,
+both fixed in advance and never changed after seeing results,
+defines the estimator [hit definition, phat = hits/B] and reports
+hits, phat, Monte Carlo SE = sqrt(phat(1-phat)/B) and phat +/-
+1.96 SE, and checks [permutation without replacement /
+exchangeability / B against a target SE]. Separate results,
+interpretation and assumptions; no causal language. [Paste the
+five-clause contract.]
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: credits
+\begin{frame}[label=fs66-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The shuffle design and counts in the worked example ($48$ files, $35$ shortlisted, $24$ dealt to each stack, observed split $21$ versus $14$) are adapted from \IMSlic{}, Ch.~11 (randomisation simulation). The Hong Kong shortlisting context and the dataset are synthetic teaching material, with no claim about any real employer.
+\item That source is licensed under CC BY-SA 3.0; this deck's adaptation of that item is shared under the same licence.
+\item Every other example and dataset in this topic is original to FlippedStat, and invented datasets are marked as synthetic where they appear. The Monte Carlo standard error, choice of $B$ and seed discipline are this topic's additions.
+\end{itemize}
+\FSID{6.6}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-contract]{Appendix: Five-Clause Contract}
+Copy-ready text: paste first, before the task prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+1. Use only the attached file. Before any analysis, report the rows
+   and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not
+   execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+   treatment. Do not introduce thresholds, sources or figures
+   that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting
+   this output.
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only for contrast: this prompt pins nothing that changes the number.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Shuffle the labels and tell me the probability. Use a seed so it
+is exact.
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-improved]{Appendix: Improved Prompt}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing synthetic teaching data
+only, with no claim about any real employer. The file
+T6_6_hk_shuffle_synthetic.csv has 48 rows and 3 columns: file_id
+(text ID), sex_label (categorical: male/female, 24 each) and
+shortlisted (0/1, 35 ones); there are no missing-value codes. My
+question: if the shortlisted labels were shuffled at random and 24
+dealt to the male-labelled stack, how often would at least 21 of
+them be shortlisted? Please write R code (base R) and Python code
+(numpy) that: (1) prints rows, columns, missing count and the
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-improved2]{Appendix: Improved Prompt (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+number shortlisted first; (2) uses seed 6606 and B = 10000
+replications, both fixed in advance - do not change either after
+seeing results; (3) defines a hit as X >= 21 and reports hits,
+phat = hits/B, Monte Carlo SE = sqrt(phat(1-phat)/B) and phat +/-
+1.96 SE; (4) checks each shuffle is a permutation without
+replacement and labels are exchangeable under the null model.
+Separate results, interpretation and assumptions; no causal
+language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-followups]{Appendix: Follow-Up Prompts}
+Copy-ready follow-ups: paste one at a time after the first answer.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Debugging: Here is the error message I got: [paste it]. Explain
+what it means and give corrected code, showing what changed;
+rerun and show n and missing counts again.
+
+Explain the code: Explain each line, naming every default: what
+does sample(y) do by default in R, and what would
+rng.choice(y, 24) do by default in numpy?
+
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-followups2]{Appendix: Follow-Up Prompts (continued)}
+Copy-ready follow-ups (continued): paste one at a time after the first answer.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Check assumptions: Is each shuffle a permutation without
+replacement, are the labels exchangeable, and is B large enough
+for a tail near 0.025? Suggest a larger B from a target Monte
+Carlo SE if not.
+
+Cross-check: Run the same specification in the other language
+with the same seed and B, and explain why the two phat values
+should agree only within a few Monte Carlo SEs.
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}
+
+% FS-ID: 6.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs66-app-card]{Appendix: Prompt Card}
+Copy-ready card: fill in the blanks and reuse.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/approved open]
+data in [file] with [n] rows; [variables, types, missing codes].
+My question is [tail event under shuffling]. Please write R (base
+R) and Python (numpy) code that prints n and missing counts first,
+then runs a simulation with seed [seed] and B = [B] replications,
+both fixed in advance and never changed after seeing results,
+defines the estimator [hit definition, phat = hits/B] and reports
+hits, phat, Monte Carlo SE = sqrt(phat(1-phat)/B) and phat +/-
+1.96 SE, and checks [permutation without replacement /
+exchangeability / B against a target SE]. Separate results,
+interpretation and assumptions; no causal language. [Paste the
+five-clause contract.]
+\end{lstlisting}
+\FSID{6.6}
+\end{frame}

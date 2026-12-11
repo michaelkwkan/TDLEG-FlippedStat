@@ -1,0 +1,1438 @@
+% Topic 7.5 Point estimation | Style v1.4 (Kan 2026-12-10, incl. amendments
+% and figure protocol). Outcome W7.2. All datasets synthetic, badge-labelled,
+% shipped in data/*.csv. Every number asserted by verify_T7_5_v14.py
+% (expected_values.txt); statistical figures plot data/fig_*.csv via
+% \addplot table (see CHANGELOG_v1.4.md figure manifest).
+% Part B Prompt->Code->Result after the commute worked example, before
+% C.R.O.S.S.; code/*.R,*.py actually run (R 4.3.3, Python 3.12.3),
+% outputs/*.txt shown verbatim via \lstinputlisting.
+\begin{frame}{Topic 7.5: What You Will Be Able to Do}
+\FSLO{W7.2 --- describe estimators by bias, variance and mean squared error.}
+\begin{itemize}\fsitems[0.9em]
+\item You will distinguish an \FSConcept{estimator} (a rule) from an
+\FSConcept{estimate} (one number), and you will say which of the two a
+property such as bias belongs to.
+\item You will compute and interpret \FSConcept{bias}, \FSConcept{variance}
+and \FSConcept{mean squared error}, including cases where a deliberately
+biased rule wins.
+\item You will use AI to simulate estimators in R and Python, with every
+divisor and default named, and then verify the output with C.R.O.S.S.
+\end{itemize}
+\FSID{7.5.1, 7.5.2, 7.5.3, 7.5.4}
+\end{frame}
+
+\section{Estimator and estimate}
+
+\begin{frame}{Predict First: Mean, Median, or First Observation?}
+\FSPredict{You must estimate a population mean $\mu$ from $n=25$ observations. Predict which rule you would report --- the sample mean, the sample median, or simply the first observation --- and commit to one reason. What would have to be true about the population for your ranking to flip?}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: question
+\begin{frame}{One Number, and How Much to Trust It}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we have observed a sample from a population, and suppose
+that the population contains an unknown quantity $\theta$ that we wish to
+learn about.
+\item The unknown quantity might be a population mean $\mu$, it might be a
+population proportion $p$, or it might be a population variance
+$\sigma^{2}$.
+\item The central question of this topic is which single number we should
+report for $\theta$ after we have seen the sample.
+\item We shall also ask how much trust that reported number deserves.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: question
+\begin{frame}{Competing Rules Need Criteria}
+\begin{itemize}\fsitems[0.8em]
+\item Many different rules compete for the job of producing our reported
+number.
+\item For a population mean, for example, we could report the sample mean,
+we could report the median, we could report the first observation, or we
+could report a trimmed mean.
+\item Choosing between these rules requires explicit \FSKey{criteria}, and
+it cannot rest on taste alone.
+\item This topic builds the three standard criteria, which are called
+\FSConcept{bias}, \FSConcept{variance}, and \FSConcept{mean squared error}.
+\item We shall see that these criteria can disagree with one another.
+\item The phrase ``best estimator'' is therefore incomplete until we say
+best \emph{by which criterion} and best \emph{at which value of $\theta$}.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: concept
+\begin{frame}{Estimator versus Estimate}
+\begin{definition}[Estimator, estimate]
+An \FSConcept{estimator} $\hat\theta=\hat\theta(X_{1},\dots,X_{n})$ is a rule
+that converts a sample into a number, so the estimator is a function of the
+sample and is therefore a random variable before the sample is drawn. An
+\FSConcept{estimate} is the particular number that the rule produces when we
+apply it to the sample that we actually observed.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The distinction matters because an estimator can be studied over
+repeated samples, whereas an estimate is one fixed number.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: concept
+\begin{frame}{Properties Belong to the Rule}
+\begin{itemize}\fsitems[0.9em]
+\item The sample mean $\bar X$ is an \FSConcept{estimator} of the population
+mean $\mu$, because $\bar X$ is a rule that we apply to a sample.
+\item By contrast, suppose that one particular sample from Topic 7.4 gave
+the value $\bar x=52.4$. That value is an \FSConcept{estimate}, because it is the
+number that the rule produced on that occasion.
+\item Properties such as bias therefore belong to the \FSKey{rule} over
+repeated samples, and they never belong to the single observed number.
+\item We also need disciplined notation, so we write hats for estimators,
+as in $\hat p$ and $\hat\sigma^{2}$, and we write Greek letters for the
+unknown truth, as in $\mu$, $p$, and $\sigma^{2}$.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: concept
+\begin{frame}{Notation and the Sampling Distribution}
+\begin{itemize}\fsitems[0.9em]
+\item Confusing these two kinds of symbol is exactly how the false claim
+that ``the sample mean is the population mean'' slips into a report.
+\FSHcode{H4}
+\item Finally, every estimator has a \FSConcept{sampling distribution}, which
+was the theme of Week 7. Its bias is the mean-shift of that distribution,
+and its variance is the spread of that distribution.
+\item The next frame compares three sampling distributions directly, so
+that we can see aim and spread as separate features of a rule.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: example
+\begin{frame}{Three Estimators of $\mu$, Three Sampling Distributions}
+\begin{itemize}\fsitems[0.3em]
+\item Suppose that $\sigma=10$ and $n=25$ (illustrative). The sampling
+standard deviations are then $2.00$ for $\bar X$, approximately $2.51$
+for the median, and $10.0$ for $X_{1}$; all three curves are centred at
+the true $\mu$ and differ in spread, not aim.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={Estimate of $\mu$ (centred at true $\mu$)},ylabel={Density},
+  xmin=-12,xmax=12,ymin=0,ymax=0.22,
+  legend pos=north west]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=mean,col sep=comma] {data/fig_sampling_densities.csv};
+\addlegendentry{$\bar X$ (SD $2.00$)}
+\addplot[FSAmber,line width=1.2pt] table[x=x,y=median,col sep=comma] {data/fig_sampling_densities.csv};
+\addlegendentry{median (SD $\approx2.51$)}
+\addplot[FSError,line width=1.2pt] table[x=x,y=x1,col sep=comma] {data/fig_sampling_densities.csv};
+\addlegendentry{$X_{1}$ (SD $10.0$)}
+\draw[dashed,FSGrey,line width=1pt] (axis cs:0,0) -- (axis cs:0,0.20);
+\node[font=\small,anchor=east,fill=white,inner sep=1pt] at (axis cs:-0.3,0.205) {true $\mu$};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{7.5.1}
+\end{frame}
+
+% FS-ID: 7.5.1 | FS-STAGE: example
+\begin{frame}{Reading the Three Sampling Distributions}
+\begin{itemize}\fsitems[0.9em]
+\item All three sampling distributions in the figure on the slide ``Three Estimators of $\mu$, Three Sampling Distributions'' are centred at
+the true value $\mu$, so the three estimators do not differ in their
+\FSKey{aim}.
+\item The three distributions differ instead in their \FSKey{spread}, and
+the distribution of $\bar X$ is by far the narrowest of the three.
+\item Averaging is therefore a way of using information, because the sample
+mean $\bar X$ is $5$ times as precise, when we measure precision by the
+standard deviation, as a single observation is in this example.
+\item We now need separate names for aim and for spread, and the next two
+sections supply those names.
+\end{itemize}
+\FSID{7.5.1}
+\end{frame}
+
+\section{Bias}
+
+\begin{frame}{Predict First: Is Unbiased Always Better?}
+\FSPredict{A rule is unbiased for $\mu$ but wobbles enormously from sample to sample, while a second rule is slightly biased but very steady. Predict which rule you would rather report, and say what extra information your answer depends on.}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{Bias: Systematic Miss, Averaged over Samples}
+\begin{definition}[Bias]
+The \FSConcept{bias} of an estimator $\hat\theta$ is the difference
+$\mathrm{Bias}(\hat\theta)=E[\hat\theta]-\theta$ between the expected value
+of the estimator and the true value of the parameter. We call the estimator
+\FSGood{unbiased} for $\theta$ if $E[\hat\theta]=\theta$ holds for every
+possible value of $\theta$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Bias therefore measures the \FSKey{systematic} miss of a rule, after we
+have averaged that miss over all of the samples that the rule might receive.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{What Bias Does and Does Not Tell Us}
+\begin{itemize}\fsitems[0.9em]
+\item Bias is a property of the rule and of the true value $\theta$
+together, because the same rule can be unbiased at one value of $\theta$
+and biased at another value of $\theta$.
+\item Being unbiased does not mean that an estimator is usually close to
+the truth.
+\item The first observation $X_{1}$ illustrates this point, because $X_{1}$
+is unbiased for $\mu$ and yet it is nearly useless, as the wide red curve
+on the slide ``Three Estimators of $\mu$, Three Sampling Distributions'' showed.
+\item Aim and precision are therefore separate virtues, and an estimator
+needs both of them before we can call it good.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{Two Familiar Unbiased Estimators}
+\begin{itemize}\fsitems[0.9em]
+\item The sample mean $\bar X$ is unbiased for the population mean $\mu$,
+because linearity of expectation gives $E[\bar X]=\mu$, as Topic 6.1
+explained.
+\item This result holds for \emph{any} distribution that has a mean, so we
+do not need to assume that the population is normal.
+\item The sample proportion $\hat p$ is likewise unbiased for the
+population proportion $p$, because each observation contributes an unbiased
+indicator and averaging preserves that property.
+\item Unbiasedness is thus common, and it is not by itself a strong
+recommendation.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: example
+\begin{frame}{Why $s^{2}$ Divides by $n-1$}
+\begin{proposition}
+Suppose that the data are independent and identically distributed with
+variance $\sigma^{2}$. Then the expected sum of squared deviations from the
+sample mean satisfies
+$E\!\left[\sum (X_{i}-\bar X)^{2}\right]=(n-1)\sigma^{2}$. It follows that
+$s^{2}=\sum(X_{i}-\bar X)^{2}/(n-1)$ is an unbiased estimator of
+$\sigma^{2}$, whereas dividing the same sum by $n$ understates $\sigma^{2}$
+by a factor of $(n-1)/n$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The divisor $n-1$ is therefore not a convention that we memorise, but
+a correction that a bias calculation forces on us.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: example
+\begin{frame}{The Bias Calculation for $s^{2}$}
+\begin{proofup}[Proof idea]
+We begin by writing each deviation from the sample mean as
+$X_{i}-\bar X=(X_{i}-\mu)-(\bar X-\mu)$, and we then expand the square and
+sum over the sample. This expansion gives
+\begin{align*}
+\sum (X_{i}-\bar X)^{2}
+&=\sum (X_{i}-\mu)^{2}-n(\bar X-\mu)^{2},\\
+E[\,\cdot\,]&=n\sigma^{2}-n\cdot\frac{\sigma^{2}}{n}=(n-1)\sigma^{2}.
+\end{align*}
+The second line follows because the expected value of
+$\sum (X_{i}-\mu)^{2}$ is $n\sigma^{2}$, whereas the expected value of
+$n(\bar X-\mu)^{2}$ is $n$ times $\sigma^{2}/n$.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Estimating $\mu$ by $\bar X$ therefore ``uses up'' one
+\FSConcept{degree of freedom}, as Topic 7.4 described.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: example
+\begin{frame}{A Deliberately Biased Estimator: Laplace Smoothing}
+\begin{example}
+Suppose that we wish to estimate a population proportion from $n=20$
+trials, and suppose that we observe $k$ successes in those trials. We
+compare the sample proportion $\hat p=k/20$ with the smoothed estimator
+$\tilde p=(k+1)/22$. The smoothed estimator is often described in words as
+``add one success and one failure'', because it behaves as though we had
+seen one extra success and one extra failure before we began.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The smoothed estimator is deliberately biased, and we now compute
+exactly what that bias buys and what it costs.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: example
+\begin{frame}{Bias and Variance under Laplace Smoothing}
+\begin{solution*}
+We evaluate both estimators at two possible true values of $p$, and the
+table below reports the bias and the variance of each estimator at each
+value.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+True $p$ & Estimator & Bias & Variance\\\midrule
+$0.1$ & $\hat p$ & $0$ & $0.00450$\\
+$0.1$ & $\tilde p$ & $+0.036$ & $0.00372$\\
+$0.5$ & $\hat p$ & $0$ & $0.01250$\\
+$0.5$ & $\tilde p$ & $0$ & $0.01033$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{solution*}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: example
+\begin{frame}{Reading the Smoothing Table}
+\begin{itemize}\fsitems[0.9em]
+\item Smoothing pulls every estimate toward the value $0.5$, because the
+added success and the added failure balance each other at that point.
+\item When the true proportion is $p=0.5$, this pull costs nothing in bias,
+so the reduction in variance from $0.01250$ to $0.01033$ is a free gain.
+\item When the true proportion is instead $p=0.1$, the same pull creates a
+bias of $+0.036$, which is a relative bias of $36\%$.
+\item We cannot yet say whether the trade is worthwhile, because we need a
+single criterion that prices bias and variance together.
+\item Mean squared error will supply that criterion in the section ``Mean squared error''.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{Bias Warning: Transformations Do Not Preserve Unbiasedness}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Unbiasedness is not preserved by transformation.} We proved
+on the slide ``Why $s^{2}$ Divides by $n-1$'' that $s^{2}$ is unbiased for $\sigma^{2}$, but the square root
+$s=\sqrt{s^{2}}$ is nevertheless biased \emph{down} as an estimator of
+$\sigma$.
+\item Jensen's inequality from Topic 4.3 explains this fact, because it
+tells us that $E\sqrt{Y}<\sqrt{E[Y]}$ whenever $Y$ is non-degenerate.
+\item This downward bias is small when the sample size $n$ is large, but it
+is real when the sample size $n$ is small.
+\item We should therefore never assume that a transformed estimator inherits
+the unbiasedness of the estimator that we transformed.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{Bias Warning: Selection Creates Bias}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Selection creates bias that no formula can fix.} An estimator
+that is unbiased under random sampling becomes biased under convenience
+sampling, as Topic 2.4 explained.
+\item The reason is that the bias then lives in the \FSKey{design} of the
+study, and it does not live in the arithmetic that we perform afterwards.
+\FSHcode{H2}
+\item No correction to a divisor and no smoothing device can repair a sample
+that was drawn from the wrong population.
+\item We must therefore audit the design before we audit the formula.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+% FS-ID: 7.5.2 | FS-STAGE: concept
+\begin{frame}{Bias Warning: ``Biased'' Needs a Target and a Centre}
+\begin{itemize}\fsitems[0.7em]
+\item The sample median is \FSConcept{median}-unbiased for a population median,
+because the median of its own sampling distribution equals that population
+median.
+\item Its expected value need not equal the population median, however.
+\item Suppose, for example, that we take a sample of size $n=3$ from an
+Exp$(1)$ population, and let $M$ denote the sample median. Then the
+expected value of the median is $E[M]=1/3+1/2=0.833$, whereas the population
+median is $\ln2=0.693$.
+\item The sample median is also generally biased as an estimator of the mean
+of a skewed population.
+\item We should therefore always ask two questions before we accept a claim
+of unbiasedness. We should ask unbiased \emph{for what quantity}, and we
+should ask unbiased \emph{in which sense}.
+\end{itemize}
+\FSID{7.5.2}
+\end{frame}
+
+\section{Variance}
+
+\begin{frame}{Predict First: Quadrupling the Sample}
+\FSPredict{You quadruple the sample size, from $n=25$ to $n=100$. Predict by what factor the standard deviation of $\bar X$ shrinks: by $4$, by $2$, or by something else? Commit to an answer before the formula appears.}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept
+\begin{frame}{Variance: How Much the Rule Wobbles}
+\begin{definition}[Estimator variance]
+The \FSConcept{variance} of an estimator $\hat\theta$ is the expected squared
+distance from its own expected value, so we write
+$\mathrm{Var}(\hat\theta)=E[(\hat\theta-E\hat\theta)^{2}]$. The square root
+of this variance is the estimator's \emph{standard error}, as Topic 7.2
+defined it.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Variance therefore measures how much the rule \FSKey{wobbles} from one
+sample to the next, and it says nothing about where the rule is centred.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept
+\begin{frame}{The Variance of $\bar X$ and Diminishing Returns}
+\begin{itemize}\fsitems[0.9em]
+\item The variance of the sample mean is $\mathrm{Var}(\bar X)=\sigma^{2}/n$,
+so the standard deviation of $\bar X$ shrinks like $1/\sqrt n$.
+\item Suppose that the population standard deviation is $\sigma=10$. Then
+the standard deviation of $\bar X$ is $2.00$ when $n=25$, it is $1.00$ when
+$n=100$, and it is $0.50$ when $n=400$.
+\item Quadrupling the sample size therefore only halves the wobble, so
+diminishing returns are built into averaging itself.
+\item Among estimators that are all unbiased, the estimator with the smaller
+variance is strictly better, and we call the ratio of the two variances
+their \FSConcept{relative efficiency}.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept, figure
+\begin{frame}{Diminishing Returns, Drawn}
+\begin{itemize}\fsitems[0.3em]
+\item The curve shows $\mathrm{SD}(\bar X)=10/\sqrt n$ when $\sigma=10$, so
+it passes through \FSNum{$2.00$} at $n=25$, \FSNum{$1.00$} at $n=100$ and
+\FSNum{$0.50$} at $n=400$.
+\item Each halving of the wobble therefore costs a \FSKey{quadrupling} of
+the sample, however large the sample already is.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={Sample size $n$},ylabel={$\mathrm{SD}(\bar X)$},
+  xmin=0,xmax=400,ymin=0,ymax=4.6,legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=n,y=sd,col sep=comma] {data/fig_sd_vs_n.csv};
+\addlegendentry{$10/\sqrt n$}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept
+\begin{frame}{Efficiency of the Median, and When the Ranking Flips}
+\begin{itemize}\fsitems[0.9em]
+\item For normal data, the asymptotic variance of the sample median is
+$(\pi/2)\sigma^{2}/n$, so the efficiency of the median relative to $\bar X$
+is $2/\pi\approx0.64$.
+\item The median therefore needs about $57\%$ more data than the mean needs
+if it is to achieve the same precision, at least under normality.
+\item Under heavy tails, however, the ranking flips, because a few extreme
+observations can then damage the mean far more than they damage the median.
+\item This reversal is exactly why \FSConcept{robust estimators} exist, and it
+warns us that every efficiency claim carries the distribution that produced
+it.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept
+\begin{frame}{Consistency: Variance That Dies with $n$}
+\begin{definition}[Consistency]
+We call an estimator $\hat\theta$ \FSConcept{consistent} for $\theta$ if the
+probability $P(|\hat\theta-\theta|>\varepsilon)$ tends to $0$ as
+$n\to\infty$, and we require this convergence for every $\varepsilon>0$.
+\end{definition}
+\begin{proposition}
+Suppose that $\mathrm{Bias}(\hat\theta)\to0$ as $n\to\infty$, and suppose
+also that $\mathrm{Var}(\hat\theta)\to0$ as $n\to\infty$. Then the estimator
+$\hat\theta$ is consistent for $\theta$.
+\end{proposition}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: concept
+\begin{frame}{Why Vanishing Bias and Variance Give Consistency}
+\begin{proofup}[Proof idea]
+Chebyshev's inequality from Topic 6.6 bounds the probability that the
+estimator strays far from its own expected value, because it gives
+$P(|\hat\theta-E\hat\theta|>\varepsilon)\le
+\mathrm{Var}(\hat\theta)/\varepsilon^{2}$, and the right-hand side tends to
+$0$ as $n$ grows. The remaining gap then closes because
+$E\hat\theta\to\theta$ when the bias tends to $0$.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The sample mean $\bar X$ and the sample proportion $\hat p$ are both
+consistent, and this statement is simply the law of large numbers from Topic
+6.6 expressed in estimator language.
+\item The first observation $X_{1}$ is unbiased but it is \FSWarn{not}
+consistent, because its variance never dies as $n$ grows.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: example
+\begin{frame}{Transfer: Sensors, Averaging, and a Shared Error}
+\begin{example}
+Suppose that $25$ sensors each measure the same temperature, and suppose
+that each sensor has an independent measurement error with standard
+deviation $10$ units. This engineering example is illustrative. What does
+averaging the $25$ readings buy us, and what changes if all of the sensors
+share a calibration offset of $+3$ units?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We answer the two parts of the question separately, because averaging
+treats independent errors and shared errors in completely different ways.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: example
+\begin{frame}{Solution: What Averaging the Sensors Buys}
+\begin{solution*}
+When the errors are independent, the standard deviation of the average is
+$10/\sqrt{25}=2.0$ units, exactly as the figure on the slide ``Three Estimators of $\mu$, Three Sampling Distributions'' showed for the sample
+mean. When the sensors share a calibration offset, however, the average
+estimates $\mu+3$ instead of $\mu$, so the bias is $+3$ regardless of how
+many sensors we use. The variance still shrinks as we add sensors, even
+though the bias does not move.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item Adding more sensors then produces a very precise estimate of the wrong
+number.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+% FS-ID: 7.5.3 | FS-STAGE: example
+\begin{frame}{Remark: Sample Size Fixes Variance, Never Bias}
+\begin{remark*}
+The sensor example is the estimator version of the lesson from Topic 2.4,
+because sample size fixes variance and it never fixes bias. We should
+therefore report both the bias and the variance of an estimator, since a
+precision claim that reports only one of them will mislead its readers.
+\FSHcode{H4}
+\end{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item We now combine the two criteria into a single number, so that we can
+price a biased but precise estimator against an unbiased but wobbly one.
+\end{itemize}
+\FSID{7.5.3}
+\end{frame}
+
+\section{Mean squared error}
+
+\begin{frame}{Predict First: Pricing Bias Against Variance}
+\FSPredict{Estimator A is unbiased with standard deviation $2$; estimator B has bias $+1$ with standard deviation $1$. Predict which estimator is typically closer to $\theta$, and say how you would price the trade-off in a single number.}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept
+\begin{frame}{Mean Squared Error Prices Bias and Variance Together}
+\begin{definition}[Mean squared error]
+The \FSConcept{mean squared error} of an estimator $\hat\theta$ is
+$\mathrm{MSE}(\hat\theta)=E[(\hat\theta-\theta)^{2}]$, which is the expected
+squared distance between the estimator and the truth over repeated samples.
+\end{definition}
+\begin{proposition}[Bias--variance decomposition]
+The mean squared error of any estimator splits into a variance part and a
+squared-bias part, so we have
+$\mathrm{MSE}(\hat\theta)=\mathrm{Var}(\hat\theta)+
+\mathrm{Bias}(\hat\theta)^{2}$.
+\end{proposition}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept
+\begin{frame}{Proof of the Bias--Variance Decomposition}
+\begin{proofup}
+We add and subtract the expected value $E\hat\theta$ inside the square, and
+we then expand the resulting expression. The cross term vanishes, because
+the expected deviation $E[\hat\theta-E\hat\theta]$ is equal to $0$, and the
+expansion therefore gives
+\[
+E[(\hat\theta-\theta)^2]
+=E[(\hat\theta-E\hat\theta)^2]
++2(E\hat\theta-\theta)\underbrace{E[\hat\theta-E\hat\theta]}_{0}
++(E\hat\theta-\theta)^2
+=\mathrm{Var}+\mathrm{Bias}^2.
+\]
+The first term on the right-hand side is the variance of the estimator, and
+the last term is the square of its bias.
+\end{proofup}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{The Target Diagram, with Numbers}
+\begin{itemize}\fsitems[0.3em]
+\item Three estimators aim at $\theta$ (illustrative; horizontal axis is error in $x$): A unbiased, SD $2$;
+B bias $+1$, SD $1$; C bias $+2.5$, SD $0.5$.
+\end{itemize}
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.1cm},
+  width=3.95cm,height=4.25cm,xmin=-4.5,xmax=4.5,ymin=-4.5,ymax=4.5,
+  axis equal image,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries}]
+\nextgroupplot[title={A: MSE $=4.00$}]
+\addplot[FSGrey,thin] table[x=r1x,y=r1y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r2x,y=r2y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r3x,y=r3y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[only marks,mark=*,mark size=2pt,FSBlue] table[x=x,y=y,col sep=comma] {data/fig_target_A.csv};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:0,0) {$\theta$};
+\nextgroupplot[title={B: MSE $=2.00$}]
+\addplot[FSGrey,thin] table[x=r1x,y=r1y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r2x,y=r2y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r3x,y=r3y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[only marks,mark=*,mark size=2pt,FSAmber] table[x=x,y=y,col sep=comma] {data/fig_target_B.csv};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:0,0) {$\theta$};
+\nextgroupplot[title={C: MSE $=6.50$}]
+\addplot[FSGrey,thin] table[x=r1x,y=r1y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r2x,y=r2y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[FSGrey,thin] table[x=r3x,y=r3y,col sep=comma] {data/fig_target_rings.csv};
+\addplot[only marks,mark=*,mark size=2pt,FSError] table[x=x,y=y,col sep=comma] {data/fig_target_C.csv};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:0,0) {$\theta$};
+\end{groupplot}\end{tikzpicture}
+\end{center}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Reading the Target Diagram}
+\begin{itemize}\fsitems[0.55em]
+\item The diagram on the previous slide was schematic, because its points
+are a seeded illustrative scatter in two dimensions, but the mean squared
+errors printed above the targets are exact for the one-dimensional rules.
+\item Estimator B is slightly biased but precise, and it beats the unbiased
+but wobbly estimator A on mean squared error, because $2.00<4.00$.
+\item Estimator C is precise around the wrong place, and it loses to both of
+the other estimators, because its mean squared error is $6.50$.
+\item A small amount of bias can therefore be a good bargain when it buys a
+large reduction in variance.
+\item A large amount of bias is never rescued by precision, because the
+squared-bias term then dominates the decomposition proved on the slide ``Proof of the Bias--Variance Decomposition''.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Worked Example: The Best Divisor Is Not $n-1$}
+\begin{example}
+Suppose that the data are normal with variance $\sigma^{2}=25$, and suppose
+that this value is illustrative. We compare the three divisors $n-1$, $n$,
+and $n+1$ as ways of estimating $\sigma^{2}$, and we judge the three
+divisors by their mean squared error.
+\end{example}
+\begin{solution*}
+We compute the mean squared error of each divisor at three sample sizes, and
+the table below reports the results.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+$n$ & Divisor $n-1$ (unbiased) & Divisor $n$ & Divisor $n+1$\\\midrule
+$5$  & MSE $312.5$ & $225.0$ & $208.3$\\
+$10$ & MSE $138.9$ & $118.8$ & $113.6$\\
+$20$ & MSE $65.8$  & $60.9$  & $59.5$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{solution*}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Reading the Divisor Table}
+\begin{itemize}\fsitems[0.9em]
+\item Shrinking the estimate toward zero trades a little bias for a large
+reduction in variance, so the trade pays at every sample size in the table
+on the slide ``Worked Example: The Best Divisor Is Not $n-1$''.
+\item The unbiased divisor $n-1$ therefore has the \FSWarn{worst} mean squared
+error of the three divisors at every value of $n$ that the table shows.
+\item Under normality, the mean-squared-error-optimal divisor is in fact
+$n+1$.
+\item This ranking is a normal-theory result, however, and it is not a
+universal law that we may quote for other distributions.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept
+\begin{frame}{MSE Depends on the Unknown Truth: Smoothing Revisited}
+\begin{itemize}\fsitems[0.9em]
+\item We can now settle the Laplace smoothing question from the slides ``A Deliberately Biased Estimator: Laplace Smoothing'' to ``Reading the Smoothing Table'' by
+pricing both estimators with mean squared error.
+\item When the true proportion is $p=0.1$, the smoothed estimator has mean
+squared error $0.00504$, whereas the sample proportion $\hat p$ has mean
+squared error $0.00450$, so smoothing loses at that value of $p$.
+\item When the true proportion is instead $p=0.5$, the smoothed estimator has
+mean squared error $0.01033$, whereas the sample proportion $\hat p$ has mean
+squared error $0.01250$, so smoothing wins at that value of $p$.
+\item No estimator therefore wins everywhere, and every claim that an
+estimator is ``best'' must name the region of $\theta$ over which the claim
+is meant to hold.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept, figure
+\begin{frame}{Smoothing Wins Only in the Middle}
+\begin{itemize}\fsitems[0.3em]
+\item The curves plot exact mean squared error against the true $p$ when
+$n=20$, for $\hat p$ and for the Laplace estimator $\tilde p=(k+1)/22$.
+\item Smoothing wins near $p=0.5$, where its MSE is \FSNum{$0.01033$}
+against \FSNum{$0.01250$}, and it loses at $p=0.1$, where the values are
+\FSNum{$0.00504$} against \FSNum{$0.00450$}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={True proportion $p$},ylabel={Mean squared error},
+  xmin=0,xmax=1,ymin=0,ymax=0.014,legend pos=south east]
+\addplot[FSBlue,line width=1.2pt] table[x=p,y=mse_phat,col sep=comma] {data/fig_mse_vs_p.csv};
+\addlegendentry{$\hat p=k/20$ (unbiased)}
+\addplot[FSAmber,line width=1.2pt] table[x=p,y=mse_laplace,col sep=comma] {data/fig_mse_vs_p.csv};
+\addlegendentry{$\tilde p=(k+1)/22$ (smoothed)}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept
+\begin{frame}{MSE Depends on the Unknown Truth: Shrinkage}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we shrink the sample mean toward zero and report the
+estimator $\hat\mu=0.9\bar X$ instead of $\bar X$.
+\item Suppose further that the true mean is $\mu=50$ and that the variance of
+the sample mean is $\mathrm{Var}(\bar X)=4$.
+\item The mean squared error of the shrunken estimator is then
+$0.81\times4+5^{2}=28.24$, which is far worse than the value $4.00$ that the
+unshrunken sample mean achieves.
+\item Shrinking toward $0$ therefore helps only when $\mu$ is actually near
+$0$, and the optimal shrink factor depends on the unknown value of $\mu$
+itself.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: concept
+\begin{frame}{Squared Error Is Itself a Choice}
+\begin{itemize}\fsitems[0.9em]
+\item Squared error is a \FSKey{choice} of loss function, and it is not a law
+of nature.
+\item This choice punishes large misses heavily, because squaring magnifies
+a large error far more than it magnifies a small error.
+\item Absolute error, or a loss function that a particular decision demands,
+can therefore rank the same estimators in a different order.
+\item We should state the loss function before we crown a winner.
+\FSHcode{H4}
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Hong Kong Worked Example: MTR Commute to CUHK}
+\begin{example}
+Suppose that a survey \FSSynthetic\ records the one-way MTR commute time, in
+minutes, for $n=25$ CUHK students. The file
+\texttt{data/commute\_synthetic.csv} (scoped: \texttt{T7\_5/commute\_synthetic.csv}) ships these $25$ values. The invented times are $28, 32, 35, 38,
+40, 42, 44, 30, 36, 39, 41, 45, 48, 33, 37, 40, 43, 46, 52, 58, 34, 39,
+44, 50, 65$. We wish to estimate the population mean commute time $\mu$
+for the student population that this sample is meant to represent.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The survey \FSSynthetic\ illustrates the method only, and it
+describes no real CUHK students.
+\item The point-estimate question is which single number we should report
+for $\mu$, and how accurate that number is likely to be.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example, figure
+\begin{frame}{The Commute Sample, Drawn}
+\begin{itemize}\fsitems[0.3em]
+\item Each dot is one of the $25$ commute times in
+\texttt{data/commute\_synthetic.csv} (scoped: \texttt{T7\_5/commute\_synthetic.csv}), jittered vertically so that equal
+times do not hide one another.
+\item The long right tail, reaching \FSNum{$65$} minutes, is why the mean
+\FSNum{$41.56$} sits above the median \FSNum{$40$} in this sample.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={One-way MTR commute time (minutes)},ylabel={Jitter},
+  xmin=24,xmax=69,ymin=-0.6,ymax=0.6,ytick=\empty]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=commute_min,y=jitter,col sep=comma] {data/fig_commute_points.csv};
+\draw[dashed,FSError,line width=1pt] (axis cs:41.56,-0.55) -- (axis cs:41.56,0.55);
+\node[font=\small,anchor=west,fill=white,inner sep=1pt] at (axis cs:42,0.42) {$\bar x=41.56$};
+\draw[dashed,FSAmber,line width=1pt] (axis cs:40,-0.55) -- (axis cs:40,0.55);
+\node[font=\small,anchor=east,fill=white,inner sep=1pt] at (axis cs:39.6,-0.42) {median $40$};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Three Estimates from the Same Commute Sample}
+\begin{itemize}\fsitems[0.55em]
+\item The sample mean is $\bar x=41.56$ minutes, so the sample-mean rule
+reports the estimate $41.56$ for $\mu$.
+\item The sample median is $40$ minutes, but the median rule targets the
+population \emph{median}, which sits below $\mu$ if commute times are
+right-skewed, so the median is biased down for the mean.
+\item A prior guess of $40$ minutes suggests the \FSConcept{shrinkage}
+estimator $\tilde\mu=0.8\bar X+8$, which reports $41.25$ minutes here.
+\item The sample variance also depends on the divisor, because
+$s^{2}=73.01$ with divisor $n-1=24$, whereas the same sum of squared
+deviations divided by $n=25$ gives $70.09$.
+\item One sample cannot rank the rules, because that judgement needs
+their behaviour over repeated samples.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example
+\begin{frame}{Exact Bias, Variance and MSE for the Commute Rules}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose, as a teaching model \FSSynthetic, that commute times have
+standard deviation $\sigma=12$ minutes and that $n=25$, so
+$\mathrm{Var}(\bar X)=12^{2}/25=5.76$.
+\item The shrinkage rule has expectation $E[\tilde\mu]=0.8\mu+8$ and
+variance $0.8^{2}(5.76)=3.69$, so we can price it exactly at two possible
+true means.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}\toprule
+True $\mu$ & Estimator & Bias & Variance & MSE\\\midrule
+$42$ & $\bar X$ & $0$ & $5.76$ & $5.76$\\
+$42$ & $\tilde\mu=0.8\bar X+8$ & $-0.40$ & $3.69$ & $3.85$\\
+$55$ & $\bar X$ & $0$ & $5.76$ & $5.76$\\
+$55$ & $\tilde\mu=0.8\bar X+8$ & $-3.00$ & $3.69$ & $12.69$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Commute Table}
+\begin{itemize}\fsitems[0.9em]
+\item When the true mean is $\mu=42$ minutes, the prior guess of $40$
+minutes is nearly right, so shrinkage buys a variance reduction from
+$5.76$ to $3.69$ at the small bias cost of $-0.40$ minutes.
+\item Shrinkage therefore wins on mean squared error at $\mu=42$, because
+$3.85<5.76$.
+\item When the true mean is instead $\mu=55$ minutes, the same prior guess
+is badly wrong, so the bias grows to $-3.00$ minutes and shrinkage loses,
+because $12.69>5.76$.
+\item The estimator did not change between the two rows, but the unknown
+truth did, and that change alone reversed the ranking.
+\item We should therefore report shrinkage only together with the prior
+information that justifies it and the range of $\mu$ over which it helps.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example, interpret
+\begin{frame}{$\sigma=12$ Is the Model; $s=8.54$ Is This Sample}
+\begin{itemize}\fsitems[0.75em]
+\item The observed commute sample has $s=\sqrt{73.01}\approx8.54$ minutes,
+so a plug-in variance for $\bar X$ would be $s^{2}/25\approx2.92$.
+\item The exact table instead supposes a teaching model with
+$\sigma=12$ minutes, giving $\mathrm{Var}(\bar X)=12^{2}/25=5.76$, about
+twice as large. The value $12$ was not estimated from these $25$ times; it
+is a deliberately more spread-out population model, so that the MSE
+comparison is not tuned to one small sample.
+\item That distinction matters: $s$ describes this sample and would change
+in the next sample, whereas $\sigma$ is the population quantity that the
+exact bias, variance and MSE formulas condition on.
+\item If the true $\sigma$ were nearer $8.54$, every variance and MSE in the
+table would shrink, and the shrinkage comparison would have to be repriced
+rather than quoted unchanged.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: example, figure
+\begin{frame}{Shrinkage Wins Only Near the Prior Guess}
+\begin{itemize}\fsitems[0.3em]
+\item The curves plot exact mean squared error against the true $\mu$ in
+the teaching model with $\sigma=12$ and $n=25$.
+\item Shrinkage $\tilde\mu=0.8\bar X+8$ beats $\bar X$ only while $\mu$
+stays below about \FSNum{$47.2$} minutes, because beyond that point its
+squared bias overwhelms the variance it saves.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  xlabel={True mean commute time $\mu$ (minutes)},ylabel={Mean squared error},
+  xmin=30,xmax=60,ymin=0,ymax=14,legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=mu,y=mse_mean,col sep=comma] {data/fig_mse_vs_mu.csv};
+\addlegendentry{$\bar X$ (MSE $5.76$)}
+\addplot[FSAmber,line width=1.2pt] table[x=mu,y=mse_shrink,col sep=comma] {data/fig_mse_vs_mu.csv};
+\addlegendentry{$\tilde\mu=0.8\bar X+8$}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: ai, concept
+\begin{frame}{AI Prompting Skill: Pin the Estimator Before Simulating}
+\begin{itemize}\fsitems[0.8em]
+\item The prompting skill in this topic is to \FSKey{pin every definition}
+before we ask AI for a simulation, because an unpinned word such as
+``variance'' hides a divisor.
+\item We state the \FSConcept{estimand} and each estimator as a formula, so
+$\bar X$, $\tilde\mu=0.8\bar X+8$, $s^{2}$ with divisor $n-1$, and the
+divisor-$n$ version cannot be confused with one another.
+\item We state the data-generating model, the sample size, the number of
+repetitions, and the \FSKey{seed}, because a simulation without a seed is
+a story that nobody can rerun.
+\item We define simulated bias, variance and mean squared error as averages
+over the repetitions, and we require the exact theoretical values beside
+them for comparison.
+\item We forbid the word ``best'' unless the reply names the criterion and
+the values of $\mu$ over which the claim holds.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Simulate point estimators and tell me which is
+best.'' This leaves the estimand, every divisor, the model, the seed and
+the meaning of ``best'' for the AI to invent.
+\item \FSGood{Improved:} the prompt on the next slide, which pins the data
+file and dictionary, each estimator as a formula, the model, $B$ and the
+seed, and forbids ``best'' without a criterion and a $\mu$ range.
+\item The improved prompt is longer because every pinned detail is one
+fewer silent default that could change the answer.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Commute Estimators and Their Simulation (1 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major using Copilot on my CUHK
+account, with synthetic data only. The file
+commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv) has 25 rows; student_id is an
+integer ID and commute_min is a numeric one-way commute
+time in minutes; a blank cell is the only missing code,
+and there are none. Question: estimate the population
+mean mu and compare the rules Xbar, the median,
+shrinkage 0.8*Xbar+8, s2 with divisor n-1 and s2 with
+divisor n (estimating sigma squared).
+\end{lstlisting}
+(Continued on the next slide.)
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Commute Estimators and Their Simulation (2 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (numpy,
+pandas) that first print rows, missing cells and n,
+state every divisor argument explicitly, then simulate
+from Normal(mu=42, sigma=12) with n=25, B=20000
+repetitions and seed 7505 (randomness is used, so the
+seed matters), reporting simulated bias, variance and
+MSE as averages over the B repetitions beside the exact
+theory. Check the iid/normal assumptions of the
+simulation model. Give results, interpretation and
+assumptions separately, with no causal language, and do
+not call any estimator "best" without naming the
+criterion and the mu range. The five-clause prompt
+contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+(End of prompt; part 1 is on the previous slide.)
+\FSID{7.5.4}
+\end{frame}
+
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Commute Estimators}
+AI-generated code, checked by running (\texttt{code/commute\_estimators.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/commute_estimators.R}
+\begin{itemize}\fsitems[0.5em]
+\item Rows, missing cells and $n$ print first, as prompted, before any estimate.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Commute Estimators (continued)}
+AI-generated code, checked by running (\texttt{code/commute\_estimators.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=16]{code/commute_estimators.R}
+\begin{itemize}\fsitems[0.5em]
+\item R \texttt{var()} divides by $n-1$ by default, so the divisor-$n$ version is written out explicitly.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Commute Estimators}
+AI-generated code, checked by running (\texttt{code/commute\_estimators.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/commute_estimators.py}
+\begin{itemize}\fsitems[0.5em]
+\item The same checks print first in Python, so the two runs are directly comparable.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Commute Estimators (continued)}
+AI-generated code, checked by running (\texttt{code/commute\_estimators.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=23]{code/commute_estimators.py}
+\begin{itemize}\fsitems[0.5em]
+\item NumPy \texttt{var()} divides by $n$ unless \texttt{ddof=1} is set, the opposite default from R.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Commute Estimators}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/commute-R.txt}
+Verbatim console output of \texttt{code/commute\_estimators.R}, shipped as \texttt{outputs/commute-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Commute Estimators}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/commute-python.txt}
+Verbatim console output of \texttt{code/commute\_estimators.py}, shipped as \texttt{outputs/commute-python.txt}; the Python, numpy and pandas versions actually used (Python 3.12.3, numpy 1.26.4, pandas 2.1.4) are printed in the output itself.
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Simulating the Estimators}
+AI-generated code, checked by running (\texttt{code/simulate\_estimators.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/simulate_estimators.R}
+\begin{itemize}\fsitems[0.5em]
+\item The seed is set before any random draws, so this simulation can be rerun exactly.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Simulating the Estimators (continued)}
+AI-generated code, checked by running (\texttt{code/simulate\_estimators.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=16]{code/simulate_estimators.R}
+\begin{itemize}\fsitems[0.5em]
+\item Simulated bias, variance and MSE are defined as averages over the $B$ repetitions, exactly as prompted.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Simulating the Estimators}
+AI-generated code, checked by running (\texttt{code/simulate\_estimators.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/simulate_estimators.py}
+\begin{itemize}\fsitems[0.5em]
+\item Python uses its own seeded generator, so its stream differs from R even at the same seed value.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Simulating the Estimators (continued)}
+AI-generated code, checked by running (\texttt{code/simulate\_estimators.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=23]{code/simulate_estimators.py}
+\begin{itemize}\fsitems[0.5em]
+\item Both divisors appear side by side, with \texttt{ddof} stated in every variance call.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Simulation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/simulate-R.txt}
+Verbatim console output of \texttt{code/simulate\_estimators.R}, shipped as \texttt{outputs/simulate-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Simulation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/simulate-python.txt}
+Verbatim console output of \texttt{code/simulate\_estimators.py}, shipped as \texttt{outputs/simulate-python.txt}; the Python and numpy versions actually used (Python 3.12.3, numpy 1.26.4) are printed in the output itself.
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Simulation Output Against Theory}
+\begin{itemize}\fsitems[0.8em]
+\item In Python the simulated bias of $\bar X$ is \FSNum{$0.011$} minutes
+with Monte Carlo standard error about \FSNum{$0.017$}, so the simulation
+is consistent with the theoretical bias of $0$; R gives $0.009$, close
+but not identical, because its random-number stream differs.
+\item Shrinkage has simulated MSE \FSNum{$3.81$} in Python and $3.838$ in
+R, both near the exact $3.85$ and below the $5.76$ of $\bar X$ at
+$\mu=42$, exactly as the slide ``Exact Bias, Variance and MSE for the
+Commute Rules'' predicted.
+\item The divisor-$n$ estimator is biased down by about $5.76$, as the
+slide ``The Bias Calculation for $s^{2}$'' predicts, yet its simulated
+MSE ($1611.15$ in Python) is smaller than that of unbiased $s^{2}$
+($1712.18$) here.
+\item In Excel, \texttt{=VAR.S(A2:A26)} divides by $n-1$ and
+\texttt{=VAR.P(A2:A26)} divides by $n$, so the function name carries the
+divisor; Excel has no simulation seed, so seeded estimates must be
+pasted in.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt, verify
+\begin{frame}[fragile]{Follow-Up Prompts That Change the Output}
+Copy-ready follow-up prompts (plain text):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Follow-up 1 (debug): "Here is the exact error message:
+[paste]. Please fix the code and explain what was
+wrong, without changing any divisor or default."
+Follow-up 2 (assumptions): "Repeat the simulation with
+a right-skewed population with the same mu and sigma.
+Which rankings survive, and which change?"
+Follow-up 3 (cross-check): "Write the same analysis in
+the other language, with every divisor explicit, so I
+can cross-check the numbers."
+\end{lstlisting}
+\begin{itemize}\fsitems[0.4em]
+\item Each follow-up changes the output in a stated way; then C.R.O.S.S.
+audits the same output, as the next slides do.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: ai, verify
+\begin{frame}{Verification: Divisor Defaults Differ by Tool}
+\begin{itemize}\fsitems[0.8em]
+\item We first check the \FSKey{divisor default} in each tool, because R's
+\texttt{var} and \texttt{sd} divide by $n-1$, NumPy's \texttt{var} divides
+by $n$ unless we set \texttt{ddof=1}, and Excel separates
+\texttt{VAR.S} from \texttt{VAR.P}.
+\item The same data can therefore produce $73.01$ in one tool and $70.09$
+in another, as on the slide ``Three Estimates from the Same Commute Sample'', with neither tool making an arithmetic error.
+\item We next check the identity $\mathrm{MSE}=\mathrm{Var}+\mathrm{Bias}^{2}$
+in the simulation output, and we compare every simulated value with its
+exact theoretical counterpart before we believe any ranking.
+\item We finally rerun the seeded code and then increase $B$, because a
+ranking that flips when the seed changes was Monte Carlo noise rather
+than evidence. \FSHcode{H3}
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification: The Full C.R.O.S.S. Check}
+\begin{fsai}[Illustrative AI answer (unverified)]
+``Divisor-$n$ variance is the MLE, hence unbiased and best; the median
+is always more efficient than the mean.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We now audit this claim with the \FSConcept{C.R.O.S.S.} checklist, and we
+begin with the first two checks.
+\item \textbf{Count.} We first ask which divisor the software actually used,
+because different packages make different choices. \FSHcode{H1}
+\item \textbf{Recompute.} We next recompute the expected value, and the
+calculation on the slide ``The Bias Calculation for $s^{2}$'' gives
+$E[\sum(X_{i}-\bar X)^{2}/n]=(n-1)\sigma^{2}/n$, so the divisor-$n$ estimator
+is biased down whatever its likelihood pedigree may be. \FSHcode{H3}
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} We should check the claim in a fresh chat, and we
+should also compare software defaults, because Excel offers
+\texttt{VAR.S/P}, R uses the divisor $n-1$ in its
+\texttt{var} function, and NumPy uses the divisor $n$ in its \texttt{var}
+function.
+\item The divisors therefore differ between tools, and we must know which
+divisor produced any number that we report.
+\item \textbf{Statistical principles.} The word ``best'' needs both a
+criterion and a region of $\theta$, as the slide ``MSE Depends on the Unknown Truth: Smoothing Revisited'' showed, and the median efficiency
+of $0.64$ from the slide ``Efficiency of the Median, and When the Ranking Flips'' refutes the word ``always'' in the AI claim.
+\item \textbf{Sources and scope.} The calculations in this topic assume
+normality or independent and identically distributed data where we stated
+those assumptions, and heavy tails or dependence can reverse the rankings.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 7.5.1, 7.5.2 | FS-STAGE: practice
+\begin{frame}{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the population standard deviation is $\sigma=6$, and
+suppose that the sample size is $n=10$. Compare the variance
+$\mathrm{Var}((X_{1}+X_{2})/2)$ of the average of the first two observations
+with the variance $\mathrm{Var}(\bar X)$ of the full sample mean. Both
+estimators are unbiased for $\mu$, so which one would you report, and why is
+the other estimator still ``unbiased''?
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.5.1, 7.5.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I}
+\FSAnswer{The variance of the average of the first two observations is $36/2=18.0$, whereas the variance of the full sample mean is $36/10=3.6$. We should report $\bar X$, because it has the same aim as the other estimator and only one-fifth of its variance. Unbiasedness checks only the centre of the sampling distribution, and it says nothing about the spread of that distribution.}
+\FSID{7.5.1, 7.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 7.5.1, 7.5.2 | FS-STAGE: practice
+\begin{frame}{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item A colleague proposes the estimator $\hat\mu=0.9\bar X$ ``to be safe''.
+Suppose that the true mean is $\mu=40$, suppose that the sample size is
+$n=25$, and suppose that the population standard deviation is $\sigma=10$.
+Compute the bias and the mean squared error of the proposed estimator, and
+compare both quantities with those of $\bar X$.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.5.1, 7.5.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Continued}
+\FSAnswer{The bias of the proposed estimator is $0.9\times40-40=-4.0$, and its mean squared error is $0.81\times4+16=19.24$, whereas the sample mean $\bar X$ has mean squared error $4.00$. Shrinking toward $0$ is therefore only ``safe'' when $\mu$ is near $0$, and it is harmful at the value $\mu=40$ that this exercise supposes.}
+\FSID{7.5.1, 7.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 7.5.3, 7.5.4 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \textbf{Transfer (public health, illustrative).} Suppose that we are
+estimating a rare-event rate near $p=0.1$ from $n=20$ clinics, and suppose
+that a report uses Laplace smoothing ``because it has lower MSE''. Audit this
+justification by using the calculations on the slides ``Bias and Variance under Laplace Smoothing'', ``Reading the Smoothing Table'' and ``MSE Depends on the Unknown Truth: Smoothing Revisited''.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.5.3, 7.5.4}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II}
+\FSAnswer{When the true proportion is $p=0.1$, the mean squared error of the smoothed estimator is $0.00504$, which is larger than the value $0.00450$ for $\hat p$, and the smoothed estimator also carries a bias of $+0.036$, which is a relative bias of $36\%$. The lower-MSE claim holds near $p=0.5$, and it does not hold here. We should therefore refuse the justification as stated, and we should either use $\hat p$ or justify the prior information that the smoothing encodes.}
+\FSID{7.5.3, 7.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 7.5.3, 7.5.4 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Decide whether each of the following statements is true or false, and
+give one line of justification for each decision. Statement (a) says that an
+unbiased estimator must be consistent. Statement (b) says that a consistent
+estimator must be unbiased at every sample size $n$.
+\end{enumerate}
+
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.5.3, 7.5.4}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II, Continued}
+\FSAnswer{Statement (a) is false, because the first observation $X_{1}$ is unbiased and yet its variance never dies. Statement (b) is also false, because the divisor-$n$ variance estimator is biased at every finite $n$ and yet it is consistent, since both its bias and its variance tend to $0$.}
+\FSID{7.5.3, 7.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 7.5.3, 7.5.4 | FS-STAGE: practice, interpret
+% FS-ID: 7.5.4 | FS-STAGE: practice, method transfer
+\begin{frame}{Exercises III: Method Transfer to a New Dataset}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{4}
+\item \FSConcept{Method transfer.} A library queue survey \FSSynthetic\
+ships as \texttt{data/transfer\_synthetic.csv} (scoped: \texttt{T7\_5/transfer\_synthetic.csv}): $16$ rows, variable
+\texttt{queue\_min} in minutes, no missing codes. A prior guess of
+$10$ minutes suggests shrinkage $\tilde\mu=0.75\bar X+2.5$.
+\begin{itemize}\fsitems[0.6em]
+\item Modify the prompt on the slide ``Prompt: Commute Estimators and
+Their Simulation'' for this file, this $n$ and this shrinkage rule,
+keeping the five-clause contract, then run the generated code in both R
+and Python.
+\item Report $\bar x$, the median, the shrinkage estimate and $s^{2}$
+under both divisors, and explain any default difference between the
+languages.
+\item In the teaching model $\sigma=4$, price $\bar X$ against
+$\tilde\mu$ by exact MSE at $\mu=11$ and at $\mu=16$, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\end{enumerate}
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\FSID{7.5.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 7.5.4 | FS-STAGE: practice, method transfer answer
+\begin{frame}{Exercises III: Method Transfer Answer}
+{\color{FSGreen}\small\textbf{Answer.} (5) The sample gives $\bar x=10.625$ minutes, median $10$, shrinkage estimate $0.75(10.625)+2.5=10.47$, and $s^{2}=9.98$ with divisor $n-1=15$ against $9.36$ with divisor $n=16$; R \texttt{var()} defaults to $n-1$ while NumPy \texttt{var()} defaults to $n$ unless \texttt{ddof=1}, so the divisor must be named in both. With $\sigma=4$ and $n=16$, $\mathrm{Var}(\bar X)=1$; shrinkage has variance $0.5625$, bias $-0.25$ at $\mu=11$ (MSE $0.625$, so it wins) and bias $-1.50$ at $\mu=16$ (MSE $2.8125$, so it loses). C.R.O.S.S. audit: counts and $n=16$ were printed first, the estimates were recomputed in both languages with divisors named, the MSE ranking was checked against exact theory at two values of $\mu$, and the synthetic scope supports no claim about real library queues.}
+\FSID{7.5.4}
+\end{frame}
+\fi
+
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item Bias, variance, and mean squared error describe how an estimator
+behaves over repeated samples that are drawn from the stated model and the
+stated design.
+\item These criteria say nothing about a biased design, because a biased
+design moves the centre that every criterion is computed around.
+\item They also say nothing about a wrong target quantity, and they say
+nothing about a loss function that nobody has stated.
+\item We can now judge an estimator by its aim, by its wobble, and by the
+price that combines the two, and we know which questions each judgement
+still leaves open.
+\end{itemize}
+\FSID{7.5.3, 7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.1, 7.5.2, 7.5.3, 7.5.4 | FS-STAGE: prompt card
+\begin{frame}[fragile]{Prompt Card: Point Estimation (1 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/open]
+data in [file], with [n] rows; [variable] is
+[type/unit], missing codes are [codes/none]. My
+question is to estimate [parameter] and compare the
+rules [each estimator as a formula, divisors stated].
+Please write R code (base R) and Python code (numpy,
+pandas) that first print rows, missing cells and n,
+\end{lstlisting}
+(Continued on the next slide.)
+\FSID{7.5.1, 7.5.2, 7.5.3, 7.5.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: Point Estimation (2 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+state every divisor/default explicitly, set seed
+[value] if anything is simulated (otherwise state that
+no seed is needed), report simulated bias, variance
+and MSE beside exact theory, and check [assumptions].
+Give results, interpretation and assumptions
+separately, with no causal language unless the design
+supports it, and do not call any estimator "best"
+without the criterion and the parameter range. The
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+Fill every bracket before sending. (End of prompt card.)
+\FSID{7.5.1, 7.5.2, 7.5.3, 7.5.4}
+\end{frame}
+
+
+% FS-ID: 7.5.4 | FS-STAGE: credits
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.9em]
+\item The mean-and-median summary framing of the MTR commute worked example
+is adapted from IMS2 (\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to
+Modern Statistics}, OpenIntro, CC BY-SA 3.0), Ch.~5, ``Exploring numerical
+data''; the Hong Kong context, all data and all numbers are new and
+synthetic, and the bias, variance, MSE and shrinkage material is original
+to FlippedStat.
+\item Every dataset in this topic is original synthetic teaching data,
+shipped in \texttt{data/}; the verifying script
+\texttt{verify\_T7\_5\_v14.py} and \texttt{expected\_values.txt} sit in the
+topic folder beside these slides, not inside \texttt{data/}.
+\item Code and verbatim outputs ship in \texttt{code/} and
+\texttt{outputs/} beside these slides, and every prompt in this topic
+is reprinted copy-ready in the appendix that follows.
+\end{itemize}
+\FSID{7.5.4}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 7.5.4 | FS-STAGE: prompt appendix
+\begin{frame}[fragile]{Appendix Prompt: Commute Estimators (1 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major using Copilot on my CUHK
+account, with synthetic data only. The file
+commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv) has 25 rows; student_id is an
+integer ID and commute_min is a numeric one-way commute
+time in minutes; a blank cell is the only missing code,
+and there are none. Question: estimate the population
+mean mu and compare the rules Xbar, the median,
+shrinkage 0.8*Xbar+8, s2 with divisor n-1 and s2 with
+divisor n (estimating sigma squared).
+\end{lstlisting}
+(Continued on the next slide.)
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt appendix
+\begin{frame}[fragile]{Appendix Prompt: Commute Estimators (2 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (numpy,
+pandas) that first print rows, missing cells and n,
+state every divisor argument explicitly, then simulate
+from Normal(mu=42, sigma=12) with n=25, B=20000
+repetitions and seed 7505 (randomness is used, so the
+seed matters), reporting simulated bias, variance and
+MSE as averages over the B repetitions beside the exact
+theory. Check the iid/normal assumptions of the
+simulation model. Give results, interpretation and
+assumptions separately, with no causal language, and do
+not call any estimator "best" without naming the
+criterion and the mu range. The five-clause prompt
+contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+(End of prompt; part 1 is on the previous slide.)
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.4 | FS-STAGE: prompt appendix
+\begin{frame}[fragile]{Appendix Prompt: Follow-Ups}
+Copy-ready follow-up prompts (plain text):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Follow-up 1 (debug): "Here is the exact error message:
+[paste]. Please fix the code and explain what was
+wrong, without changing any divisor or default."
+Follow-up 2 (assumptions): "Repeat the simulation with
+a right-skewed population with the same mu and sigma.
+Which rankings survive, and which change?"
+Follow-up 3 (cross-check): "Write the same analysis in
+the other language, with every divisor explicit, so I
+can cross-check the numbers."
+\end{lstlisting}
+\FSID{7.5.4}
+\end{frame}
+
+% FS-ID: 7.5.1, 7.5.2, 7.5.3, 7.5.4 | FS-STAGE: prompt appendix
+\begin{frame}[fragile]{Appendix Prompt Card: Point Estimation (1 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/open]
+data in [file], with [n] rows; [variable] is
+[type/unit], missing codes are [codes/none]. My
+question is to estimate [parameter] and compare the
+rules [each estimator as a formula, divisors stated].
+Please write R code (base R) and Python code (numpy,
+pandas) that first print rows, missing cells and n,
+\end{lstlisting}
+(Continued on the next slide.)
+\FSID{7.5.1, 7.5.2, 7.5.3, 7.5.4}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix Prompt Card: Point Estimation (2 of 2)}
+Copy-ready prompt (plain text; copy both parts together):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+state every divisor/default explicitly, set seed
+[value] if anything is simulated (otherwise state that
+no seed is needed), report simulated bias, variance
+and MSE beside exact theory, and check [assumptions].
+Give results, interpretation and assumptions
+separately, with no causal language unless the design
+supports it, and do not call any estimator "best"
+without the criterion and the parameter range. The
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
+\end{lstlisting}
+Fill every bracket before sending. (End of prompt card.)
+\FSID{7.5.1, 7.5.2, 7.5.3, 7.5.4}
+\end{frame}

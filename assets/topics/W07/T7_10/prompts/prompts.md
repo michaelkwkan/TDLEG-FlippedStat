@@ -6,7 +6,7 @@ How many people do I need for a survey?
 ## Improved prompt
 I am a non-statistics major planning a survey (synthetic data) on my CUHK
 Copilot account; synthetic or approved open data only. The file
-`data/planning_inputs_synthetic.csv` has 4 rows and variables `plan`,
+`data/planning_inputs_synthetic.csv (scoped: T7_10/planning_inputs_synthetic.csv)` has 4 rows and variables `plan`,
 `estimand`, `planning_value` (sigma in minutes for a mean, p for a
 proportion), `E` (target margin, same units), `conf_level` and
 `response_rate`; no missing-value codes. Question: plan n at 95% confidence
@@ -19,7 +19,7 @@ margin achieved at n - 1, iterate a t critical value for the small mean
 (sigma = 4, E = 2), and name every method and default. There is no
 randomness, so no seed is needed. Give results, interpretation and
 assumptions separately, with no causal language. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Follow-ups
 - Debugging: Here is the error message [paste it]. Explain the cause and fix
@@ -47,4 +47,4 @@ for a small mean, compares conservative p = 1/2 with any pilot p, and
 inflates by dividing by the response/retention rate. State whether a seed
 is needed (only if randomness is used), name every method and default, and
 give results, interpretation and assumptions separately, with no causal
-language. The five-clause prompt contract (Topic 1.9) applies.
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.

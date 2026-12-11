@@ -1,0 +1,1137 @@
+% Topic 6.7 Copilot lab: rare-event risk by simulation | outcome W6.3
+% Style v1.4 (Kan, 2026-12-10): full wording kept; LO frame; predict-first
+% per section; Prompt->Code->Result for 6.7.1 and 6.7.2 before C.R.O.S.S.;
+% figures plotted from script-generated CSVs in data/ (see
+% outputs/figure_checks.txt); numbers asserted by
+% data/verify_T6_7_v14.py (read-only) and data/make_figure_data.py.
+% All scenarios are original synthetic teaching models; the illustrative
+% flawed AI output is invented for diagnosis, not a real Copilot run.
+\begin{frame}{Topic 6.7: What You Will Be Able to Do}
+\FSLO{W6.3 --- approximate a probability by seeded simulation and state the Monte Carlo error.}
+\begin{itemize}\fsitems[0.9em]
+\item You will write a \FSKey{precise prompt} that fixes the model, the event, the seed and the number of replications before any code is run.
+\item You will \FSConcept{audit AI-written simulation code} against that prompt, number by number.
+\item You will run the simulation yourself and judge its discrepancy from the exact answer in \FSKey{standard error units}.
+\item You will refuse claims --- thresholds, real-world risk, manufactured agreement --- that the model never contained.
+\end{itemize}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+\section{Copilot Writes a Seeded Simulation}
+\begin{frame}{Predict First: Rare per Item, Rare per Batch?}
+\FSPredict{Each of $1000$ items triggers an event with probability $0.001$. Before any calculation: do you predict that a batch containing at least four events is a one-in-a-million curiosity, a few percent likely, or more likely than not? Commit to an answer and a reason.}
+\FSID{6.7.1}
+\end{frame}
+% FS-ID: 6.7.1 | FS-STAGE: question
+\begin{frame}{The Lab Question: Four or More Rare Events}
+\begin{itemize}\fsitems[0.9em]
+\item We begin with a model \FSSynthetic, and we state every part of
+that model before we simulate anything.
+\item Suppose that one batch contains $n=1000$ independent items.
+\item Suppose also that each item triggers a rare event with probability
+$0.001$, and suppose that this probability is the same for every item.
+\item We write $X$ for the number of events in the batch.
+\item The model therefore says that $X\sim\mathrm{Binomial}(1000,0.001)$,
+and the expected number of events in one batch is $\E[X]=1$.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: question
+\begin{frame}{What We Are Asked, and How the Lab Is Designed}
+\begin{itemize}\fsitems[0.9em]
+\item Our question asks for the probability $P(X\ge4)$, which is the
+probability that one batch contains at least four rare events.
+\item An event can be rare for a single item and still be far from rare
+for a whole batch, so we must not answer from the word ``rare'' alone.
+\item In this lab, Copilot writes a \emph{seeded simulation}, and you run
+that simulation yourself.
+\item You then compare the simulated estimate with the exact binomial
+answer, which you compute independently.
+\item The simulation is the method under audit in this lab, and it is not
+a shortcut around the exact calculation.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: question
+\begin{frame}{Fixing the Seed and $B$ Before Running}
+\begin{itemize}\fsitems[0.9em]
+\item Following Topic 6.6, we fix the seed and the number of replications
+before we run anything, and we choose seed $6707$ with
+$B=100{,}000$ replications.
+\item We choose this value of $B$ because it gives a relative standard
+error of roughly $2$--$3\%$ at the probability we expect.
+\item Fixing both choices in advance means that the precision we claim
+later is the precision we designed for, and not a precision we selected
+after seeing a pleasing result.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: concept, example
+\begin{frame}{Exact Answer First: $P(X\ge4)\approx0.01893$}
+\begin{itemize}\fsitems[0.7em]
+\item You should compute the exact answer yourself \emph{before} you read
+any AI output.
+\item Computing the exact answer first gives the simulation an
+\emph{independent target}, and in class we reveal this target only after
+you have attempted the calculation.
+\item We obtain the exact probability by subtracting the probabilities of
+zero, one, two and three events from one, as the following calculation
+shows.
+\end{itemize}
+\begin{align*}
+P(X\ge4)&=1-\sum_{k=0}^{3}\binom{1000}{k}(0.001)^k(0.999)^{1000-k}\\
+&\approx1-\big(0.3677+0.3681+0.1840+0.0613\big)\\
+&\approx1-0.98107=0.01893.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item The last line of the calculation comes from the unrounded terms,
+so small differences in the final digits are only rounding differences.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: concept, example
+\begin{frame}{Checking the Exact Answer in Three Tools}
+\begin{itemize}\fsitems[0.9em]
+\item In Excel, you can check the exact answer by entering
+\texttt{=1-BINOM.DIST(3,1000,0.001,TRUE)}.
+\item In Python, you can check the same answer by summing the four terms
+with \texttt{math.comb}.
+\item In R, you can check the same answer by evaluating
+\texttt{1-pbinom(3,1000,0.001)}.
+\item The Poisson approximation with $\lambda=np=1$ gives the value
+$0.01899$, and this value is close to the exact answer.
+\item The Poisson value is nevertheless an \emph{approximation}, and its
+error is approximately $0.000061$, which is about $0.32\%$ in relative
+terms.
+\item You should keep approximation error and Monte Carlo error separate
+in your mind, as Topic 6.6 explained when it separated the two kinds of error.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, concept
+\begin{frame}{The Prompt: Contract Plus a Precise Task}
+\begin{itemize}\fsitems[0.9em]
+\item You begin by pasting the five-clause contract from Topic 1.4 (revisited in Topic 1.9), and
+you then paste the task itself.
+\item We adapt clause 1 for this lab because there is no data file, and
+the parameters in the prompt are the only inputs.
+\item Copilot must therefore not invent a report about a file that does
+not exist.
+\item Clause 2 does much of the heavy lifting because it requires Copilot
+to show its code and to state whether it executed that code.
+\item Clause 4 also does much of the heavy lifting because it forbids
+Copilot from introducing thresholds or sources of its own.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, concept
+\begin{frame}{You Run the Code, and You Log the Version}
+\begin{itemize}\fsitems[0.9em]
+\item You run the code yourself in your own Python installation with
+NumPy, rather than trusting any execution that Copilot claims to have
+performed.
+\item You also log the NumPy version, because the version is part of the
+record that makes your run reproducible.
+\item The prompt on the next slide is the exact task that follows the
+contract, and we shall read it word for word.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, concept
+\begin{frame}[fragile]{The Task Prompt, Word for Word}
+Copy-ready task prompt (paste after the contract):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+"Write Python code that estimates P(X >= 4) for X ~ Binomial(1000,
+0.001) by simulation with B = 100000 replications and seed 6707. One
+replication is one batch of 1000 items. Print the number of hits,
+phat, and the Monte Carlo standard error sqrt(phat(1-phat)/B). State
+whether you executed the code; if not, do not report a simulated
+value."
+\end{lstlisting}
+\begin{itemize}\fsitems[0.8em]
+\item The prompt contains every input that the code needs, namely the
+batch size $n$, the per-item probability $p$, the event $\ge4$, the number
+of replications $B$ and the seed.
+\item Because every input is stated in the prompt, you can detect any
+deviation that the returned code makes from those inputs. \FSHcode{H1}
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, example
+\begin{frame}[fragile]{Code That Would Pass the Audit}
+\begin{fsai}[Reference solution --- what correct AI-written code must contain]
+\begin{verbatim}
+import numpy as np
+rng = np.random.default_rng(6707)      # seed fixed in advance
+x = rng.binomial(1000, 0.001, size=100000)  # B replications
+hits = int((x >= 4).sum())
+phat = hits / 100000
+se = (phat * (1 - phat) / 100000) ** 0.5
+print("seed", 6707, "B", 100000, "numpy", np.__version__)
+print(hits, phat, se)
+\end{verbatim}
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item The code above is a \emph{reference solution}, and correct
+AI-written code must contain the same ingredients in some equivalent form.
+\item On the next slide, we read this code slowly and we identify the
+places where a wrong version could hide.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, example
+\begin{frame}{Reading the Code Before You Run It}
+\begin{itemize}\fsitems[0.9em]
+\item In R, the equivalent calculation is
+\texttt{set.seed(6707); mean(rbinom(100000,1000,0.001)>=4)}.
+\item The R code uses a different random stream from the Python code, so
+you should judge agreement between the two tools by the standard error
+rather than by identical digits.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, example
+\begin{frame}{Three Numbers, Three Places to Go Wrong}
+\begin{itemize}\fsitems[0.9em]
+\item The event in the code is \texttt{x >= 4}, and this event must match
+the event in the prompt exactly.
+\item The batch size in the code is $1000$, and this number must also
+match the prompt exactly.
+\item The per-item probability in the code is $0.001$, and this number
+must match the prompt exactly as well.
+\item These are three numbers in three places, and each of the three
+places is a place where the code can go wrong.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: verify
+\begin{frame}{Audit Checklist: Fingerprints of Wrong Code}
+\begin{itemize}\fsitems[0.7em]
+\item Before you run any code, you should read that code against the
+checklist in the table below.
+\item Each wrong variant in the table has a recognisable exact value, so
+the output itself can betray the bug.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}p{50mm}p{26mm}p{48mm}@{}}\toprule
+What the code actually computes & Exact value & Verdict\\\midrule
+$X\ge4$ with $n=1000$ and $p=0.001$, as intended & $0.01893$ & This is the correct target.\\
+$X\ge3$, with the threshold off by one & $0.08021$ & This is the wrong event. \FSHcode{H2}\\
+$X>4$, with a strict inequality & $0.00364$ & This is the wrong event. \FSHcode{H2}\\
+$n=100$ and $p=0.01$, with the same mean $\E[X]=1$ & $0.01837$ & This is the wrong model with a close value.\\
+$B=1000$ replications only & SE $\approx0.0043$ & This is too coarse, with $23\%$ relative SE.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: verify
+\begin{frame}{The Most Dangerous Row in the Checklist}
+\begin{itemize}\fsitems[0.9em]
+\item The row with $n=100$ and $p=0.01$ is the dangerous row in the slide
+``Audit Checklist: Fingerprints of Wrong Code''.
+\item That wrong model has the same mean as the intended model, because
+both models give $\E[X]=1$.
+\item Its exact answer is $0.01837$, and this answer looks plausible when
+you compare it with the intended answer $0.01893$.
+\item Admiring the output therefore cannot catch this bug, because the
+output looks like a success.
+\item Only reading the code catches this bug, because the code shows the
+wrong batch size and the wrong per-item probability in plain sight.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Illustrative Flawed Output: Diagnose Before Running}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``I ran $1000$ simulations and got $\hat p=0.019$, so the risk is $1.9\%$
+exactly and safely below the $2\%$ safety threshold. No seed is needed
+because the answer matches theory.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item The output above is \emph{invented} for this slide, and it is not
+the record of a real run.
+\item We shall diagnose this output on the next two slides, and we shall
+diagnose it before we consider running anything ourselves.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Diagnosing the Flawed Output: Precision}
+\begin{itemize}\fsitems[0.9em]
+\item The invented output used only $B=1000$ replications, and this
+number of replications gives an expected number of hits of approximately
+$18.9$.
+\item The same number of replications gives a relative standard error of
+approximately $23\%$, so the estimate is far less precise than it looks.
+\item The reported estimate $\hat p=0.019$ is therefore compatible with a
+wide range of values around the exact answer $0.01893$.
+\item The word ``exactly'' in the invented output is \emph{false
+precision}, because a simulation with this standard error cannot support
+an exact claim. \FSHcode{H4}
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Diagnosing the Flawed Output: Threshold and Audit}
+\begin{itemize}\fsitems[0.9em]
+\item The invented output compares its estimate with a $2\%$ ``safety
+threshold'', and this threshold appears in neither the prompt nor the
+model.
+\item The threshold is therefore an \emph{introduced threshold}, and
+introducing it breaches clause 4 of the contract: an invented threshold
+or benchmark is coded \FSHcode{H5}. The further judgement that the
+process is ``safely below'' it is a separate over-reach, coded
+\FSHcode{H4}.
+\item The invented output also gives no seed, shows no code and makes no
+statement about execution.
+\item Clause 2 and the lab protocol both fail for this output, so the
+reported number is unauditable however close to the exact answer it looks.
+\item Closeness to theory is not evidence that the code was right, as the
+audit-checklist slide already showed.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+\section{Learner Runs It and Compares With the Exact Answer}
+\begin{frame}{Predict First: How Close Should the Simulation Land?}
+\FSPredict{The exact answer is $0.01893$ and the seeded simulation uses $B=100{,}000$ replications. Predict roughly how far $\hat p$ will typically fall from $0.01893$, and state what discrepancy would make you suspect a bug rather than ordinary Monte Carlo noise.}
+\FSID{6.7.2}
+\end{frame}
+% FS-ID: 6.7.2 | FS-STAGE: example, visual
+\begin{frame}{Seeded Run: $\hat p=0.01851$ Against Exact $0.01893$}
+\begin{itemize}\fsitems[0.7em]
+\item Running the code from the slide ``Code That Would Pass the Audit''
+under the model \FSSynthetic, with seed
+$6707$ and $B=100{,}000$ replications, gives $1851$ hits.
+\item The same run gives a mean of $0.99894$ events per batch, and the
+model mean is $1$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,
+  title={Seed 6707, $B=100{,}000$: interval contains the exact value},
+  xlabel={probability},ylabel={},
+  xmin=0.0165,xmax=0.0205,ymin=0,ymax=2.6,ytick=\empty,
+  xtick={0.017,0.018,0.019,0.020},scaled x ticks=false,
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3},
+  legend pos=north west,
+  legend style={font=\small}]
+% points and interval from data/fig_interval.csv (data/make_figure_data.py)
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=phat,y expr=1.8,
+        x error plus expr=\thisrow{ci_hi}-\thisrow{phat},
+        x error minus expr=\thisrow{phat}-\thisrow{ci_lo},
+        col sep=comma] {data/fig_interval.csv};
+\addlegendentry{$\hat p$ (95\% interval)}
+\addplot[only marks,mark=diamond*,mark size=3.5pt,FSError]
+  table[x=exact,y expr=0.7,col sep=comma] {data/fig_interval.csv};
+\addlegendentry{exact value}
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:0.01851,1.95)
+  {$\hat p=0.01851$, SE $0.00043$};
+\node[font=\small,anchor=north] at (axis cs:0.01851,1.62)
+  {approx.\ 95\% interval $(0.01767,0.01935)$};
+\node[font=\small\bfseries,text=FSError,anchor=west] at (axis cs:0.01902,0.7)
+  {exact $0.01893$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: example, visual
+\begin{frame}{The Whole Simulated Distribution, Not Only the Tail}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,ybar,bar width=14pt,width=12.6cm,height=5.1cm,
+  xlabel={events $k$ in one batch},ylabel={batches out of $B=100{,}000$},
+  xtick={0,1,2,3,4,5,6,7,8},ymin=0,ymax=43000,scaled y ticks=false,
+  ytick={0,10000,20000,30000,40000},legend pos=north east,
+  legend style={font=\small}]
+% bars and exact expectations from data/fig_count_distribution.csv
+\addplot[fill=FSBlue!40,draw=FSNavy,bar shift=0pt]
+  table[x=events_k,y=simulated_batches,col sep=comma]
+  {data/fig_count_distribution.csv};
+\addlegendentry{simulated batches (seed 6707)}
+\addplot[only marks,mark=diamond*,mark size=3pt,FSError]
+  table[x=events_k,y=exact_expected_batches,col sep=comma]
+  {data/fig_count_distribution.csv};
+\addlegendentry{exact expected batches}
+\node[font=\small,anchor=west] at (axis cs:3.5,19000)
+  {bars for $k\ge4$ sum to the $1851$ hits};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The bars sum to $B=100{,}000$ batches, and the exact expected counts come from the binomial probabilities, so the whole distribution --- not only its tail --- can be audited against the model \FSSynthetic.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: example, interpret
+\begin{frame}{What the Seeded Run Does and Does Not Say}
+\begin{itemize}\fsitems[0.9em]
+\item The approximate $95\%$ interval from the seeded run is
+$(0.01767,0.01935)$, and this interval contains the exact value $0.01893$.
+\item The estimate $\hat p=0.01851$ lies about one standard error below
+the exact value, and the standard error itself is $0.00043$.
+\item You should report the estimate together with its standard error,
+the number of replications $B$ and the seed.
+\item You should never report the estimate as a bare ``$1.85\%$'',
+because a bare percentage hides the uncertainty and hides the protocol
+that produced it.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{Judging the Discrepancy in SE Units}
+\begin{itemize}\fsitems[0.7em]
+\item We judge the discrepancy between the estimate and the exact value
+in \emph{standard error units}, and the following calculation shows how
+we do this.
+\end{itemize}
+\begin{align*}
+\hat p-p_{\text{exact}}&=0.01851-0.01893=-0.00042,\\
+\frac{\hat p-p_{\text{exact}}}{\widehat{\mathrm{SE}}}
+&=\frac{-0.00042}{0.00043}\approx-0.98.
+\end{align*}
+\begin{itemize}\fsitems[0.8em]
+\item The estimate is about one standard error low, and a discrepancy of
+this size is entirely ordinary.
+\item Roughly a third of honest reruns land at least this far from the
+exact value, in one direction or in the other.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{Relative Discrepancy and the Choice of $B$}
+\begin{itemize}\fsitems[0.9em]
+\item The relative discrepancy in our run is approximately $2.2\%$, and
+this size of discrepancy is consistent with the design of the lab.
+\item Our choice of $B=100{,}000$ replications buys a relative standard
+error of approximately $2.3\%$ at this probability.
+\item A relative standard error of $5\%$ would need approximately
+$B\approx20{,}735$ replications.
+\item A relative standard error of $2\%$ would need approximately
+$B\approx129{,}588$ replications.
+\item These numbers show why we fixed $B$ in advance, because the
+precision that we can honestly claim is decided by that choice.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{The Poisson Value Inside the Interval}
+\begin{itemize}\fsitems[0.9em]
+\item The Poisson approximation value $0.01899$ also lies inside our
+interval $(0.01767,0.01935)$.
+\item Lying inside the interval does not make the Poisson value exact,
+because the Poisson value is still only an approximation.
+\item The approximation error of $0.000061$ is simply smaller than the
+Monte Carlo error in this run, so the interval cannot distinguish the two
+values.
+\item You should therefore state clearly which comparison you are making
+whenever you discuss agreement.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify
+\begin{frame}{If It Disagrees: A Decision Procedure, Not Seed Shopping}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbox,text width=27mm,minimum height=14mm,font=\small] (a) {Does rerunning the same seed give identical hits?};
+\node[fsbox,text width=27mm,minimum height=14mm,font=\small,right=of a] (b) {Does the code match the audit checklist on $n$, $p$, $\ge4$ and $B$?};
+\node[fsbox,text width=27mm,minimum height=14mm,font=\small,right=of b] (c) {How large is the discrepancy in SE units?};
+\node[fsok,text width=27mm,minimum height=14mm,font=\small,right=of c] (d) {Within $\approx$2--3 SE, you report the result and stop.};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d);
+\node[font=\small\bfseries,FSNavy] at (6.1,1.55)
+  {Check reproducibility, then code, then noise --- in that order};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The diagram shows the order in which you should investigate a
+disagreement, and the order itself is part of the method.
+\item You check reproducibility first, you check the code secondly, and
+you consider ordinary noise only after those two checks.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify
+\begin{frame}{What Each Branch of the Procedure Tells You}
+\begin{itemize}\fsitems[0.9em]
+\item If rerunning the same seed does not give identical hits, then the
+code or the environment has changed, and you should stop and find what
+changed.
+\item If the code is wrong, then you should fix the code and restart the
+protocol from the prompt.
+\item If the discrepancy is beyond approximately $3$ standard errors and
+the code is correct, then you should recompute the exact value and the
+model independently.
+\item Each branch therefore ends in a definite action, and none of the
+branches ends in quietly trying another seed.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: verify
+\begin{frame}{Why Seed Shopping Manufactures Agreement}
+\begin{itemize}\fsitems[0.9em]
+\item You must never rerun seeds until one of them agrees with the exact
+value, because doing so manufactures agreement, as Topic 6.6 explained in its discussion of seed shopping.
+\item A run with a larger value of $B$ that you decide on \emph{after}
+seeing a discrepancy is still data-dependent.
+\item If you make such a larger run, then you should report it
+\emph{alongside} the original run, with both runs logged and with the
+discrepancy investigated first.
+\item A clean decision to increase $B$ means that the larger size was
+fixed before any result was seen.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Same Seed, Same Answer?}
+\FSPredict{You will now rerun this lab formally in both R and Python, from a shipped parameter file, using seed $6707$ in each language. Predict whether the two languages will return identical hits, and what you must specify in the prompt so that the two outputs can be compared fairly.}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Writing the Seeded Simulation}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major running a simulation lab on synthetic
+parameters only, with no claim about any real batch. The file
+lab_parameters_synthetic.csv has 1 row and variables scenario
+(label), n_items (= 1000 items per batch), p_event (= 0.001 per
+item), threshold (= 4 events), replications_B (= 100000 batches) and
+seed (= 6707); there are no missing-value codes. My question:
+estimate P(X >= 4) for X ~ Binomial(1000, 0.001) by simulation.
+Please write R code (base R) and Python code (numpy, pandas) that
+\end{lstlisting}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Writing the Seeded Simulation (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+first prints the rows, missing cells and parameters, sets the seed
+before simulating, draws one replication per batch, and prints the
+hits, phat, the Monte Carlo standard error sqrt(phat(1-phat)/B), the
+mean events per batch and an approximate 95% interval. Check and
+state the assumptions (independence, constant p). Separate results,
+interpretation and assumptions; no causal language and no invented
+threshold. State whether you executed the code. Follow the five-
+clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Seeded Simulation}
+AI-generated code, checked by running (\texttt{code/simulate.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/simulate.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints rows, missing cells and parameters before simulating, exactly as the prompt required.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Seeded Simulation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/simulate.R}
+\begin{itemize}\fsitems[0.6em]
+\item In R, \texttt{rbinom(B, size=n, prob=p)} takes the number of replications first; swapping \texttt{B} and \texttt{n} is a silent way to simulate the wrong design.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Seeded Simulation}
+AI-generated code, checked by running (\texttt{code/simulate.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/simulate.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{default\_rng(seed)} fixes the stream in advance; the legacy global \texttt{np.random.seed} is a different generator and must not be mixed with it.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Seeded Simulation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=21]{code/simulate.py}
+\begin{itemize}\fsitems[0.6em]
+\item In Python, \texttt{rng.binomial(n, p, size=B)} takes the batch size first --- the mirror image of R's argument order, and a classic cross-language slip.
+\end{itemize}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Seeded Simulation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/simulate-R.txt}
+Verbatim console output of \texttt{code/simulate.R}, shipped as \texttt{outputs/simulate-R.txt}; the R version actually used (4.3.3) is printed in the output itself. R returns \FSNum{$1906$ hits}, $\hat p=0.01906$.
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Seeded Simulation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/simulate-python.txt}
+Verbatim console output of \texttt{code/simulate.py}, shipped as \texttt{outputs/simulate-python.txt}; the Python, numpy and pandas versions actually used (3.12.3, 1.26.4, 2.1.4) are printed in the output itself. Python returns \FSNum{$1851$ hits}, $\hat p=0.01851$, matching the worked run.
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Comparing With the Exact Answer}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major checking a synthetic simulation. The
+file lab_parameters_synthetic.csv has 1 row (n_items = 1000 items,
+p_event = 0.001 per item, threshold = 4, replications_B = 100000,
+seed = 6707, no missing codes) and simulated_summary_synthetic.csv
+has 1 row (seed, replications_B, hits = 1851, phat, mc_se,
+mean_events; no missing codes). My question: how well does phat
+agree with the exact P(X >= 4)? Please write R code (base R) and
+Python code (pandas, scipy) that first prints rows and missing cells
+\end{lstlisting}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Comparing With the Exact Answer (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+for both files, then computes the exact binomial tail, the
+Poisson(lambda = n p) approximation and its error, the discrepancy
+in Monte Carlo standard error units, and the B needed for 5% and 2%
+relative standard error. There is no randomness in this comparison,
+so no seed is needed. Separate results, interpretation and
+assumptions; keep approximation error and Monte Carlo error
+distinct; no causal language. Follow the five-clause prompt contract
+pasted above.
+\end{lstlisting}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Exact Comparison}
+AI-generated code, checked by running (\texttt{code/compare.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/compare.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{pbinom(k-1, ..., lower.tail=FALSE)} is $P(X\ge k)$; writing \texttt{pbinom(k, ...)} would silently compute $P(X>k)$, the strict-inequality fingerprint from the audit checklist.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Exact Comparison (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=19]{code/compare.R}
+\begin{itemize}\fsitems[0.6em]
+\item The comparison reads the logged hits from file, so the exact check audits the run that actually happened, not a rerun.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Exact Comparison}
+AI-generated code, checked by running (\texttt{code/compare.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/compare.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{binom.sf(k-1, n, p)} is the survival function $P(X>k-1)=P(X\ge k)$; \texttt{sf(k)} would again be the off-by-one error.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Exact Comparison (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/compare.py}
+\begin{itemize}\fsitems[0.6em]
+\item Both languages name the same quantities --- exact tail, Poisson approximation error, discrepancy in SE units --- so their outputs can be compared line by line.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Exact Comparison}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/compare-R.txt}
+Verbatim console output of \texttt{code/compare.R}, shipped as \texttt{outputs/compare-R.txt}; R 4.3.3 is printed in the output itself.
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Exact Comparison}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/compare-python.txt}
+Verbatim console output of \texttt{code/compare.py}, shipped as \texttt{outputs/compare-python.txt}; Python 3.12.3 and pandas 2.1.4 are printed in the output itself.
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Two Outputs: Defaults That Differ}
+\begin{itemize}\fsitems[0.8em]
+\item The exact comparison agrees to every printed digit in both languages: exact $0.01893$, Poisson approximation $0.01899$, discrepancy $-0.98$ SE units, because no randomness is involved.
+\item The simulations do \emph{not} agree digit for digit --- R gives $1906$ hits ($\hat p=0.01906$) and Python gives $1851$ hits ($\hat p=0.01851$) --- because the same seed number drives different generators: R's \texttt{set.seed} uses the Mersenne-Twister stream, while numpy's \texttt{default\_rng} uses PCG64.
+\item Both estimates lie within about one standard error ($0.00043$) of the exact value, so the correct cross-language check is \FSKey{agreement in SE units}, never identical digits.
+\item Argument order also differs by default: R's \texttt{rbinom(B, size, prob)} against Python's \texttt{binomial(n, p, size)}, and the tail functions \texttt{pbinom(k-1, lower.tail=FALSE)} against \texttt{binom.sf(k-1)} both encode $\ge k$ through $k-1$.
+\end{itemize}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt, verify
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups}
+\small
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Weak:} ``Simulate the rare-event risk and tell me if it is safe.'' This invites an invented threshold, an unseeded run, an unstated $B$ and a safety claim about a model \FSSynthetic.
+\item \FSGood{Improved:} the two prompts in this section, which name the files, $n$, variables, types, units, missing codes, method, packages, seed, assumption checks and separate interpretation.
+\item Follow-up 1 (debug): paste the exact error message and ask for a fix \emph{with an explanation} of what was wrong.
+\item Follow-up 2 (assumptions): ``What changes if items within a batch are positively dependent? Which line of the code encodes independence?''
+\item Follow-up 3 (cross-check): ``Write the same simulation in the other language with the same seed and $B$, and explain why the hits differ.''
+\item The improved prompts produce checkable output; C.R.O.S.S. now audits that same output, as the next slides do.
+\end{itemize}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. on the Lab Output: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.9em]
+\item For \textbf{C}ount, we record that the run used $B=100{,}000$
+replications and produced $1851$ hits.
+\item One replication in this lab is a batch of $1000$ items, and one
+replication is not a single item.
+\item For \textbf{R}ecompute, we computed the exact value $0.01893$ from
+the binomial sum, and we checked it with the Excel function
+\texttt{BINOM.DIST}, before we trusted the simulation.
+\item The standard error is
+$\sqrt{0.01851(0.98149)/100000}\approx0.00043$, and we recomputed this
+value as well.
+\item For \textbf{O}ther tools, an R run with its own seed should land
+within a few standard errors of $0.01893$.
+\item Identical digits between tools are not expected, and identical
+digits are not required.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. on the Lab Output: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For \textbf{S}tatistical principles, we remember that independence
+and a constant per-item probability $p$ are \emph{model assumptions}, and
+they are not facts that the simulation can verify.
+\item The relative standard error is the precision currency for rare
+events, because an absolute error that looks small can still be large
+relative to a small probability.
+\item The threshold in the event is $\ge4$, and the threshold is not
+$>4$. \FSHcode{H2}
+\item For \textbf{S}ources and scope, we remember that this model is \FSSynthetic\ only.
+\item Nothing in this lab estimates the risk of any real batch, product
+or patient.
+\item A real claim would need real data, and a real claim would also need
+a defended model.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: interpret
+\begin{frame}{Model Scope: A Wrong $p$ Defeats a Large $B$}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the per-item probability were $0.002$ instead of
+$0.001$.
+\item The exact probability $P(X\ge4)$ would then jump to approximately
+$0.14270$, and this value is more than seven times larger than our exact
+answer.
+\item No increase in the number of replications $B$ protects a conclusion
+from a wrong value of $p$.
+\item A larger simulation only estimates the wrong model more precisely,
+and greater precision about the wrong model is not greater knowledge.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: interpret
+\begin{frame}{Model Scope: Dependence and the Sensitivity Statement}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose instead that the items within a batch are positively
+dependent, so that a shared cause can trigger several events together.
+\item The binomial model itself would then fail, and batches with at
+least four events could become more likely than the value $0.01893$
+suggests.
+\item A simulation of the binomial model would still converge under those
+circumstances, but it would converge to the wrong number.
+\item Your memo should therefore contain a \emph{sensitivity statement},
+and that statement should say that the result is a property of
+$\mathrm{Binomial}(1000,0.001)$ under independence.
+\item Defending those inputs for any real system is separate work, and
+that work must be done with data.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: practice, interpret
+\begin{frame}{The Five-Line Memo: A Model for the Debrief}
+\begin{itemize}\fsitems[0.8em]
+\item The model memo below is for the debrief after submission, and each
+line of the memo does a separate job.
+\item We measured the probability $P(X\ge4)$ under
+$\mathrm{Binomial}(1000,0.001)$, and the model is \FSSynthetic.
+\item We dropped no replications, and the comparison rests on
+$B=100{,}000$ seeded replications with seed $6707$.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: practice, interpret
+\begin{frame}{The Five-Line Memo: Comparison and Conclusions}
+\begin{itemize}\fsitems[0.9em]
+\item Our estimate is $\hat p=0.01851$ with standard error $0.00043$, the
+exact value is $0.01893$, and the discrepancy is approximately one
+standard error.
+\item The supported conclusion is that the simulation is consistent with
+the exact model value.
+\item No claim about a real batch is supported, and no claim about a
+safety threshold is supported either.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: example, transfer
+\begin{frame}{Transfer: Designing the Next Simulation Yourself}
+\begin{example}
+Suppose that calls arrive as a Poisson process with mean $\lambda=2$ per
+hour, as in Topic 6.3. Design a simulation to estimate $P(X\ge6)$ with
+about $5\%$ relative standard error, and then state the exact check that
+you would use.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item You should decide the number of replications before you run
+anything, just as you did in the lab.
+\item You should also decide in advance what one replication means in
+this new setting.
+\end{itemize}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: example, transfer
+\begin{frame}{Transfer Solution: Plan $B$ From the Relative SE}
+\begin{solution*}
+The exact probability is
+$1-\sum_{k=0}^{5}e^{-2}2^k/k!\approx0.01656$. We plan with
+$p\approx0.0166$, and we require the relative standard error
+$\sqrt{(1-p)/(Bp)}$ to be at most $0.05$. This requirement needs
+$B\ge(1-0.01656)/(0.01656\times0.05^2)\approx23{,}750$ replications.
+\end{solution*}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: example, transfer
+\begin{frame}{Transfer Solution: Declare, Run and Report}
+\begin{solution*}
+We round the planned number of replications up to a pre-declared
+$B=25{,}000$ with a fixed seed. One replication is one simulated hour.
+We report the hits, the estimate $\hat p$, the standard error, the seed
+and the tool and version. We also report the discrepancy from $0.01656$
+in standard error units, because that discrepancy is the comparison with
+the exact check.
+\end{solution*}
+\FSID{6.7.2}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Auditing Without Running}
+\FSPredict{A classmate's simulation returns $\hat p$ about $1.7$ standard errors above the exact value. Before computing anything: do you predict a bug, or ordinary noise? What will you check first, and in what order?}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises (1 of 5)}
+\begin{enumerate}\fsitems[0.9em]
+\item A classmate's run has a logged seed and $B=20{,}000$ replications,
+and the run gives $412$ hits for the lab event. Compute the estimate
+$\hat p$ and its standard error, and compute the discrepancy from the
+exact value $0.01893$ in standard error units. Is this result evidence of
+a bug?
+\item Copilot returns code that contains
+\texttt{rng.binomial(100, 0.01, size=B)}, and the code gives
+$\hat p\approx0.0184$, which Copilot describes as ``matching theory''.
+Explain why the match proves nothing, and state what you check instead.
+\end{enumerate}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises (2 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Why does the lab fix $B=100{,}000$ replications in advance, rather
+than stopping ``when the estimate stabilises''? What goes wrong with the
+standard error if the stopping rule depends on the observed estimate
+$\hat p$?
+\end{enumerate}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises (3 of 5): Refusal and Reporting}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item \textbf{Refuse or repair.} A colleague writes that ``our simulation
+gave $0.01851<0.02$, so the batch process passes the safety standard''.
+Write the honest sentence that should replace this claim.
+\end{enumerate}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises (4 of 5): Your Own Five-Line Memo}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item Write the five-line memo for a run of your own, using any seed and
+a pre-declared number of replications with $B\ge20{,}000$. Include the
+comparison line with $n$ and $B$, and include one supported sentence and
+one unsupported sentence.
+\end{enumerate}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice, transfer
+\begin{frame}{Exercises (5 of 5): Method Transfer to a New Model}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{5}
+\item \FSConcept{Method transfer.} A new model \FSSynthetic\ has batches of $500$ items, each triggering an event with probability $0.004$, and asks for $P(X\ge5)$.
+\begin{itemize}\fsitems[0.7em]
+\item Modify the two prompts from this topic for the new parameters, with $B=50{,}000$ replications and seed $6717$ declared in advance, and run the simulation in both R and Python.
+\item Explain one default or assumption difference between the two runs, and finish with a one-sentence C.R.O.S.S. audit of your result.
+\end{itemize}
+\end{enumerate}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7 | FS-STAGE: gate
+\begin{frame}[label=fs67-exercises-gate]{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared yet.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on the next frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{6.7}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (1 of 5): Answer (Self-Study)}
+\FSAnswer{(1) $\hat p=0.0206$, SE $\approx0.00100$, discrepancy $\approx+1.67$ SE --- ordinary noise, not a bug; check the code anyway, following the decision-procedure slide. (2) $n=100,p=0.01$ has the same mean but exact $P(X\ge4)\approx0.01837$, close by design; only reading code against the prompt ($n=1000$) catches it.}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (2 of 5): Answer (Self-Study)}
+\FSAnswer{(3) Data-dependent stopping selects runs that look stable/close, so nominal SE understates uncertainty; pre-declared $B$ keeps it honest.}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (3 of 5): Refusal and Reporting: Answer (Self-Study)}
+\FSAnswer{(4) No safety standard was given and the model is \FSSynthetic: ``Under Binomial(1000,0.001) with independence, $\hat p=0.01851$ (SE $0.00043$, $B=100{,}000$, seed $6707$) is consistent with exact $0.01893$; this says nothing about any real process or standard.''}
+\FSID{6.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (4 of 5): Your Own Five-Line Memo: Answer (Self-Study)}
+\FSAnswer{(5) Memo: measured event/model, missing/dropped (none), $\hat p$ vs exact with $B$ and SE, supported consistency claim, unsupported real-world/threshold claim.}
+\FSID{6.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}{Exercises (5 of 5): Method Transfer to a New Model: Answer (Self-Study)}
+\FSAnswer{(6) Exact $P(X\ge5)\approx0.05229$ for Binomial$(500,0.004)$. Python (default\_rng, seed 6717, $B=50{,}000$): $2608$ hits, $\hat p=0.05216$, SE $0.00099$, discrepancy $-0.13$ SE. R (set.seed 6717, same $B$): $2580$ hits, $\hat p=0.05160$, SE $0.00099$, discrepancy $-0.70$ SE. The hits differ because the same seed number drives different generators (PCG64 against Mersenne-Twister), so agreement is judged in SE units. C.R.O.S.S.: counts and $B$ logged, exact value recomputed independently, both languages agree within 1 SE, independence and constant $p$ are assumptions, and the model is synthetic so no real-batch claim follows.}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: interpret
+\begin{frame}{What You Can Now Do}
+\begin{itemize}\fsitems[0.9em]
+\item You can now audit an AI-written seeded simulation against an exact answer, and you can judge the discrepancy in standard error units.
+\item You can also refuse threshold claims that the model never contained, and Topic 6.8 now removes the AI for Block B exam practice.
+\end{itemize}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt card
+\begin{frame}[fragile]{Prompt Card: Rare-Event Risk by Simulation}
+Copy-ready card: fill in the blanks and reuse.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/approved open]
+parameters in [file], with [1] row; [n_items] is [items per batch],
+[p_event] is [probability per item], [threshold] is [event count],
+missing codes are [codes/none]. My question is [estimate P(X >= k)
+by simulation / compare with the exact value]. Please write R code
+(base R) and Python code (numpy, pandas[, scipy]) that first prints
+rows, missing cells and parameters, sets seed [seed] and B
+[replications] before simulating (or, for an exact comparison with
+no randomness, states that no seed is needed), prints hits, phat,
+Monte Carlo SE and the exact tail, and states the tail convention
+(>= k through k - 1). Separate results, interpretation and
+assumptions; keep approximation and Monte Carlo error distinct; no
+causal language and no invented threshold unless the design supports
+it. [Paste the five-clause contract.]
+\end{lstlisting}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Five-Clause Contract}
+Copy-ready text: paste first, before the task prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+1. Use only the attached file. Before any analysis, report the rows
+   and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not
+   execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+   treatment. Do not introduce thresholds, sources or figures
+   that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting
+   this output.
+\end{lstlisting}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Weak Prompt (Do Not Use)}
+Shown only for contrast: this prompt pins nothing that changes the number and invites an invented safety threshold.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+"Simulate the rare-event risk and tell me if it is safe."
+\end{lstlisting}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Prompt for the Seeded Simulation}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major running a simulation lab on synthetic
+parameters only, with no claim about any real batch. The file
+lab_parameters_synthetic.csv has 1 row and variables scenario
+(label), n_items (= 1000 items per batch), p_event (= 0.001 per
+item), threshold (= 4 events), replications_B (= 100000 batches) and
+seed (= 6707); there are no missing-value codes. My question:
+estimate P(X >= 4) for X ~ Binomial(1000, 0.001) by simulation.
+Please write R code (base R) and Python code (numpy, pandas) that
+\end{lstlisting}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Prompt for the Seeded Simulation (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+first prints the rows, missing cells and parameters, sets the seed
+before simulating, draws one replication per batch, and prints the
+hits, phat, the Monte Carlo standard error sqrt(phat(1-phat)/B), the
+mean events per batch and an approximate 95% interval. Check and
+state the assumptions (independence, constant p). Separate results,
+interpretation and assumptions; no causal language and no invented
+threshold. State whether you executed the code. Follow the five-
+clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{6.7.1}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Prompt for the Exact Comparison}
+Copy-ready prompt, part 1 of 2: copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major checking a synthetic simulation. The
+file lab_parameters_synthetic.csv has 1 row (n_items = 1000 items,
+p_event = 0.001 per item, threshold = 4, replications_B = 100000,
+seed = 6707, no missing codes) and simulated_summary_synthetic.csv
+has 1 row (seed, replications_B, hits = 1851, phat, mc_se,
+mean_events; no missing codes). My question: how well does phat
+agree with the exact P(X >= 4)? Please write R code (base R) and
+Python code (pandas, scipy) that first prints rows and missing cells
+\end{lstlisting}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Prompt for the Exact Comparison (continued)}
+Copy-ready prompt, part 2 of 2 (continued): copy both parts together, after the five-clause contract, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+for both files, then computes the exact binomial tail, the
+Poisson(lambda = n p) approximation and its error, the discrepancy
+in Monte Carlo standard error units, and the B needed for 5% and 2%
+relative standard error. There is no randomness in this comparison,
+so no seed is needed. Separate results, interpretation and
+assumptions; keep approximation error and Monte Carlo error
+distinct; no causal language. Follow the five-clause prompt contract
+pasted above.
+\end{lstlisting}
+\FSID{6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Appendix: Follow-Up Prompts}
+Copy-ready follow-ups: paste one at a time after the first answer.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Debugging: Here is the error message I got: [paste it]. Explain
+what it means and give corrected code, showing what changed;
+print rows and missing cells again.
+
+Assumptions: What changes if items within a batch are positively
+dependent? Which line of the code encodes independence?
+
+Cross-check: Write the same simulation in the other language with
+the same seed and B, and explain why the hits differ.
+\end{lstlisting}
+\FSID{6.7.1, 6.7.2}
+\end{frame}
+
+% FS-ID: 6.7.1, 6.7.2 | FS-STAGE: prompt card
+\begin{frame}[fragile]{Appendix: Prompt Card}
+Copy-ready card: fill in the blanks and reuse.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [synthetic/approved open]
+parameters in [file], with [1] row; [n_items] is [items per batch],
+[p_event] is [probability per item], [threshold] is [event count],
+missing codes are [codes/none]. My question is [estimate P(X >= k)
+by simulation / compare with the exact value]. Please write R code
+(base R) and Python code (numpy, pandas[, scipy]) that first prints
+rows, missing cells and parameters, sets seed [seed] and B
+[replications] before simulating (or, for an exact comparison with
+no randomness, states that no seed is needed), prints hits, phat,
+Monte Carlo SE and the exact tail, and states the tail convention
+(>= k through k - 1). Separate results, interpretation and
+assumptions; keep approximation and Monte Carlo error distinct; no
+causal language and no invented threshold unless the design supports
+it. [Paste the five-clause contract.]
+\end{lstlisting}
+\FSID{6.7.1, 6.7.2}
+\end{frame}

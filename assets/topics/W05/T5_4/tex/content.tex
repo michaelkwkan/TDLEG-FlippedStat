@@ -1,0 +1,1125 @@
+\begin{frame}[label=fs54-counting-what-you-will-be-able-to-do]{Counting: What You Will Be Able to Do}
+\FSLO{W5.1 --- represent events with sample spaces, Venn diagrams and
+\FSKey{counting methods}.}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{5.4.1} Use the multiplication principle for stages and the
+addition rule for disjoint alternatives.
+\item \FSConcept{5.4.2} Count ordered arrangements with permutations and
+factorials, including repeated objects.
+\item \FSConcept{5.4.3} Count unordered selections with combinations, use
+symmetry and Pascal's rule, and turn counts into probabilities only when
+outcomes are \FSWarn{equally likely}.
+\item Throughout, prompt AI for counting code and audit the answer with
+enumeration and symmetry before trusting it.
+\end{itemize}
+\FSID{5.4}
+\end{frame}
+
+% Topic 5.4 Counting | outcome W5.1 | slide source v1.4
+% Numbers/figure CSVs: data/verify_T5_4_v14.py (+ expected values file).
+% Code/outputs/prompts in code/, outputs/, prompts/; datasets in data/.
+\section{Multiplication principle}
+\begin{frame}[label=fs54-before-we-count-add-or-multiply]{Before We Count: Add or Multiply?}
+\FSPredict{A meal offers $4$ mains, $3$ drinks and $2$ desserts. Before
+calculating, predict: is the number of complete meals closer to $4+3+2=9$
+or to $4\times3\times2=24$ --- and what feature of the question decides?}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind; the next slides test it against a tree
+diagram whose leaves we can count directly.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: question
+\begin{frame}[label=fs54-how-many-set-meals-and-how-many-pins]{How Many Set Meals, and How Many PINs?}
+\begin{fsquestion}
+Suppose that a canteen set meal consists of one of $4$ mains, one of $3$
+drinks and one of $2$ desserts. Suppose also that a PIN consists of $4$
+digits, and suppose that each digit can be any of the digits from $0$ to
+$9$. How many set meals are there, how many PINs are there, and why is
+neither answer found by adding?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.7em]
+\item Topics 5.2--5.3 gave us \emph{sample spaces}, \emph{events} and the
+probability axioms.
+\item When every outcome is equally likely, probability becomes a counting
+problem, because we then have $P(A)=|A|/|S|$.
+\item This topic therefore builds the counting tools that such problems
+require.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs54-stages-multiply]{Stages Multiply}
+\begin{itemize}\fsitems[0.7em]
+\item The set meal has $4\times3\times2=24$ possibilities, because we choose
+a main and then a drink and then a dessert.
+\item The PIN has $10\times10\times10\times10=10{,}000$ possibilities,
+because each of its four positions offers ten digits.
+\item The rest of this section explains \emph{when} we should multiply, and
+it also explains when adding is the right operation instead.
+\end{itemize}
+\begin{definition}[Multiplication principle]
+Suppose that a procedure is carried out in stages. Suppose that there are
+$n_1$ ways to carry out the first stage, and suppose that there are $n_2$
+ways to carry out the second stage \emph{for each} outcome of the first
+stage, and so on through all $k$ stages. Then the total number of outcomes
+is $n_1\times n_2\times\cdots\times n_k$.
+\end{definition}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs54-alternatives-add]{Alternatives Add}
+\begin{itemize}\fsitems[0.7em]
+\item The \emph{addition rule for counting} applies when we instead choose
+\emph{one} item from disjoint groups of sizes $n_1,\ldots,n_k$, where no
+item belongs to two groups.
+\item In that situation there are $n_1+\cdots+n_k$ choices in total.
+\item For example, choosing one main \emph{or} one drink gives $4+3=7$
+choices, whereas choosing a main \emph{and} a drink \emph{and} a dessert
+gives the $24$ set meals that we counted on the slide ``Stages Multiply''.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs54-alternatives-add-continued]{Alternatives Add, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item The test is grammatical before it is mathematical, because the phrase
+``and then'' between stages means that we multiply, whereas the word ``or''
+between disjoint alternatives means that we add.
+\item The counts $n_2,n_3,\ldots$ may depend on the earlier choices, as
+drawing without replacement will illustrate on the slide ``Solution: With and Without Repeats''.
+\item What matters is only that the \emph{number} of options at each stage
+is the same on every path through the procedure.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: visual
+\begin{frame}[label=fs54-a-tree-makes-the-multiplication-visible]{A Tree Makes the Multiplication Visible}
+\begin{itemize}\fsitems[0.5em]
+\item Suppose that a meal consists of one of three starters followed by one
+of two mains.
+\item Every path from the root of the tree to a leaf represents one complete
+meal.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Stealth,scale=1.02,transform shape,
+  stage/.style={draw=FSNavy,rounded corners=2pt,fill=FSBlue!8,
+    minimum width=13mm,minimum height=7mm,align=center},
+  leaf/.style={draw=FSGreen,rounded corners=2pt,fill=FSGreen!10,
+    minimum width=13mm,minimum height=4.5mm,align=center}]
+\node[stage] (root) at (0,0) {start};
+\foreach \s/\y in {A/1.2,B/0,C/-1.2}{
+  \node[stage] (s\s) at (4.0,\y) {starter \s};
+  \draw[fsarrow] (root) -- (s\s);
+  \foreach \m/\dy in {X/0.35,Y/-0.35}{
+    \node[leaf] at (8.8,\y+\dy) {\s\m};
+    \draw[fsarrow] (s\s) -- (8.15,\y+\dy);}}
+\node[font=\small\bfseries,text=FSGreen] at (8.8,2.0)
+  {$3\times2=6$ leaves: AX, AY, BX, BY, CX, CY};
+\end{tikzpicture}
+\end{center}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: visual
+\begin{frame}[label=fs54-reading-the-tree]{Reading the Tree}
+\begin{itemize}\fsitems[0.8em]
+\item Each of the $3$ starters branches into the same $2$ mains, so the
+leaves of the tree number $3\times2=6$, and they do not number $3+2$.
+\item The six leaves are AX, AY, BX, BY, CX and CY, and each leaf records
+one starter followed by one main.
+\item The takeaway is that we should count the leaves of the tree, because
+equal branching at each stage is exactly what licenses multiplication.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: example
+\begin{frame}[label=fs54-worked-example-a-course-code]{Worked Example: A Course Code}
+\begin{example}
+Suppose that a code consists of $2$ letters followed by $3$ digits, where
+each letter is chosen from A to Z and each digit is chosen from $0$ to $9$.
+How many codes are there when repeats are allowed? How many codes are there
+when no letter and no digit is repeated?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall treat the five positions of the code as five successive
+stages.
+\item In the first version, every stage keeps its full set of options,
+because repeats are allowed.
+\item In the second version, each choice removes one option from the next
+stage of the same kind, because repeats are forbidden.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: example
+\begin{frame}[label=fs54-solution-with-and-without-repeats]{Solution: With and Without Repeats}
+\begin{solution*}
+We multiply the numbers of options at the five stages, and we obtain
+\begin{align*}
+\text{(a)}\quad &26\times26\times10\times10\times10
+   =26^{2}\times10^{3}=676{,}000,\\
+\text{(b)}\quad &26\times25\times10\times9\times8=468{,}000.
+\end{align*}
+In part (b), the second letter has $25$ options \emph{whichever} first
+letter was chosen. The stage counts therefore stay fixed from path to path,
+and only the factors themselves shrink.
+\end{solution*}
+\begin{remark*}
+Replacement restores the option count at every stage, whereas sampling
+without replacement leaves each later stage with one fewer option. Topic
+5.6 will turn both of these counts into probabilities.
+\end{remark*}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs54-from-counting-to-probability]{From Counting to Probability}
+\begin{proposition}[Equally likely outcomes]
+Suppose that a sample space $S$ is finite, and suppose that every outcome
+in $S$ has the same probability. Then every event $A$ satisfies
+$P(A)=|A|/|S|$.
+\end{proposition}
+\begin{proofup}
+Each outcome has probability $1/|S|$, because the outcome probabilities sum
+to $1$ by the axioms of Topic 5.3. The event $A$ is the disjoint union of
+its $|A|$ outcomes, so we obtain
+$P(A)=|A|\times(1/|S|)=|A|/|S|$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item The proposition shows us why counting matters, because it reduces a
+probability calculation to two counts whenever the outcomes are
+\emph{equally likely}.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs54-an-example-with-pins]{An Example With PINs}
+\begin{itemize}\fsitems[0.8em]
+\item We return to the PINs from the opening question, and we suppose that a PIN is chosen
+uniformly at random from all $10{,}000$ PINs.
+\item Exactly $10^{3}=1{,}000$ of these PINs begin with the digit $0$,
+because the remaining three positions are completely free.
+\item The probability that a uniformly random PIN begins with $0$ is
+therefore $1000/10000=0.10$.
+\item Notice that the counting was easy, whereas the words ``uniformly at
+random'' carried the real assumption.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+% FS-ID: 5.4.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs54-counting-cannot-supply-its-own-assumption]{Counting Cannot Supply Its Own Assumption}
+\begin{itemize}\fsitems[0.8em]
+\item As a transfer to genetics, we note that a codon has $3$ positions and
+that each position holds one of $4$ bases, so there are $4^{3}=64$ codons
+in total.
+\item This count is exact, but whether the codons occur \emph{equally
+often} is a biological question that counting cannot answer.
+\item Counting gives us the denominator of the fraction $|A|/|S|$, and it
+gives us nothing more.
+\item The phrase ``equally likely'' is an assumption about the mechanism,
+such as fair dice, shuffled cards or random selection.
+\item We must therefore argue for that assumption in each application, and
+we must never assume it silently.
+\end{itemize}
+\FSID{5.4.1}
+\end{frame}
+
+\section{Permutations}
+\begin{frame}[label=fs54-before-we-count-how-many-podiums]{Before We Count: How Many Podiums?}
+\FSPredict{Eight runners race with no ties, and gold, silver and bronze are
+awarded. Predict whether the number of podiums is $8\times8\times8$,
+$8\times7\times6$, or something else --- and say what rules out a runner
+taking two medals.}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs54-when-order-matters]{When Order Matters}
+\begin{fsquestion}
+Suppose that eight runners finish a race with no ties. In how many ways can
+the gold, silver and bronze medals be awarded? Why is the answer not
+$8\times8\times8$?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item The three medals are distinct, so the \emph{order} in which the
+runners are chosen matters here.
+\item A runner who has already received a medal cannot receive a second
+medal, so the number of available runners shrinks at each stage.
+\item Arrangements of this kind are called \emph{permutations}, and we now
+define them precisely.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs54-permutations-defined]{Permutations, Defined}
+\begin{definition}[Permutation]
+A \emph{permutation} is an ordered arrangement. The number of ways to
+arrange $k$ distinct objects chosen from $n$ distinct objects, in order,
+where $0\le k\le n$, is
+\[
+P(n,k)=n(n-1)(n-2)\cdots(n-k+1)=\frac{n!}{(n-k)!},
+\qquad n!=n(n-1)\cdots2\cdot1,\ \ 0!=1.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item In the race from ``When Order Matters'', the gold medal can go to any of $8$ runners, the
+silver medal can go to any of the remaining $7$ runners, and the bronze
+medal can go to any of the remaining $6$ runners.
+\item There are therefore $P(8,3)=8\times7\times6=336$ possible podiums.
+\item The factors shrink because a runner cannot take two medals, so this
+is sampling without replacement once again.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs54-deriving-p-n-k-n-n-k]{Deriving $P(n,k)=n!/(n-k)!$}
+\begin{itemize}\fsitems[0.6em]
+\item Suppose that we fill $k$ ordered slots from $n$ distinct objects, and
+suppose that we never reuse an object.
+\item The numbers of choices at the successive slots are then forced, as
+the following display shows.
+\end{itemize}
+\begin{align*}
+\text{slot 1}&: n \text{ choices},\\
+\text{slot 2}&: n-1 \text{ choices (one object used)},\\
+&\ \vdots\\
+\text{slot }k&: n-k+1 \text{ choices}.
+\end{align*}
+\begin{itemize}\fsitems[0.6em]
+\item We multiply these stage counts by the multiplication principle from ``Stages Multiply'', and we thereby obtain the product
+$P(n,k)=n(n-1)\cdots(n-k+1)$.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs54-completing-the-factorial]{Completing the Factorial}
+\begin{itemize}\fsitems[0.7em]
+\item We now complete the factorial at the top and at the bottom of the
+fraction, and this step gives us the compact formula.
+\end{itemize}
+\begin{align*}
+P(n,k)&=n(n-1)\cdots(n-k+1)\\
+&=\frac{n(n-1)\cdots(n-k+1)\,(n-k)(n-k-1)\cdots1}{(n-k)(n-k-1)\cdots1}
+ =\frac{n!}{(n-k)!}.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item The edge case $P(n,0)=1$ records the single empty arrangement.
+\item The edge case $k=n$ gives $P(n,n)=n!/0!=n!$ orders, and this is
+exactly why we define $0!=1$.
+\item In particular, all $8$ runners from ``When Order Matters'' can finish in
+$8!=40{,}320$ different orders.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: visual
+\begin{frame}[label=fs54-factorials-explode]{Factorials Explode}
+\begin{itemize}\fsitems[0.5em]
+\item Ordering just a few more objects multiplies the count far beyond what
+intuition suggests.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.5cm,height=3.85cm,
+  title={Factorial growth: $8!=40{,}320$ orders from only 8 objects},
+  xlabel={$n$ objects arranged},ylabel={$n!$ (log scale)},
+  ymode=log,log basis y=10,ymin=1,ymax=200000,
+  xtick={1,2,3,4,5,6,7,8},point meta=explicit,
+  nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}},
+  nodes near coords style={font=\footnotesize}]
+\addplot[FSNavy,line width=1.2pt,mark=*,mark size=2.6pt,mark options={fill=FSBlue}]
+  table[x=n,y=factorial,meta=factorial,col sep=comma]{data/fig_factorial.csv};
+\end{axis}
+\end{tikzpicture}
+\\[0.5mm]{\footnotesize The vertical axis uses a log scale, so each gridline
+multiplies the count by $\times10$. On a linear scale, the first six points
+would hug the axis. We plot points rather than bars, because bar lengths on
+a log scale would encode nothing, as Topic 4.5 explained.}
+\end{center}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: visual
+\begin{frame}[label=fs54-reading-the-factorial-growth]{Reading the Factorial Growth}
+\begin{itemize}\fsitems[0.8em]
+\item The count grows by a larger factor at every step, because the new
+multiplier is itself larger than the previous multiplier.
+\item Exhaustive enumeration therefore dies very quickly, since $10!$
+already exceeds $3.6$ million.
+\item This explosive growth is why formulas replace listing, and it is also
+why simulation will replace listing later in Topic 6.6.
+\item We should consequently reach for a formula whenever a count involves
+ordering many distinct objects.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: example
+\begin{frame}[label=fs54-repeated-objects]{Repeated Objects}
+\begin{example}
+How many distinct arrangements are there of the letters of STATISTICS?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The word has $10$ letters in total, and these letters consist of
+S$\times3$, T$\times3$, I$\times2$, A and C.
+\item We begin by pretending that all $10$ letters are distinct, and under
+that pretence there are $10!$ arrangements.
+\item The pretence overcounts, however, because swapping identical letters
+among themselves does not change the visible word.
+\item Our task is therefore to work out how many times each distinct word
+has been counted.
+\end{itemize}
+\FSID{5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.2 | FS-STAGE: example
+\begin{frame}[label=fs54-solution-divide-out-the-indistinguishable-swaps]{Solution: Divide Out the Indistinguishable Swaps}
+\begin{solution*}
+Swapping the $3$ identical copies of S among themselves can be done in $3!$
+ways, and the same reasoning gives $3!$ swaps for the copies of T and $2!$
+swaps for the copies of I. Each distinct word has therefore been counted
+$3!\,3!\,2!$ times, so we divide and obtain
+\[
+\frac{10!}{3!\,3!\,2!}=\frac{3{,}628{,}800}{72}=50{,}400
+\quad\text{distinct arrangements.}
+\]
+\end{solution*}
+\begin{remark*}
+The general strategy is to count a labelled version first and then to divide
+by the number of labellings of each visible outcome. Exactly this strategy
+will produce the combinations of the next section. As a small check, the
+letters AAB have $3!/2!=3$ arrangements.
+\end{remark*}
+\FSID{5.4.2}
+\end{frame}
+
+\section{Combinations}
+\begin{frame}[label=fs54-before-we-count-committees-or-officers]{Before We Count: Committees or Officers?}
+\FSPredict{From $10$ students we choose $3$. Predict whether a committee and
+a chair--secretary--treasurer team have the same number of outcomes, and if
+not, predict the factor between them before any formula appears.}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs54-when-order-does-not-matter]{When Order Does Not Matter}
+\begin{fsquestion}
+Suppose that we choose $3$ students from a group of $10$ students. How many
+committees can we form? How many outcomes are there if the three chosen
+students instead take the distinct roles of chair, secretary and treasurer?
+Why do the two answers differ by a factor of $6$?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item A committee is defined by its membership alone, so the order in which
+we name its members is irrelevant.
+\item The three roles are distinct, so the order in which we name the
+officers does matter.
+\item Selections of the first kind are called \emph{combinations}, and we
+now define them precisely.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs54-combinations-defined]{Combinations, Defined}
+\begin{definition}[Combination]
+A \emph{combination} is an unordered selection. The number of ways to choose
+$k$ objects from $n$ distinct objects, when the order of the chosen objects
+is irrelevant, is
+\[
+\binom{n}{k}=\frac{P(n,k)}{k!}=\frac{n!}{k!\,(n-k)!},
+\]
+and we read this symbol as ``$n$ choose $k$'' and sometimes write it as
+${}^nC_k$.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The division by $k!$ removes the orderings, because each unordered
+selection of $k$ objects can be arranged in $k!$ orders.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs54-committees-versus-officers]{Committees Versus Officers}
+\begin{itemize}\fsitems[0.8em]
+\item The officers from ``When Order Does Not Matter'' can be chosen in $P(10,3)=720$ ways, because
+their roles are distinct.
+\item Each committee can assign the $3$ roles in $3!=6$ ways, so every
+committee has been counted six times among the officer assignments.
+\item The committees therefore number $720/6=\binom{10}{3}=120$, and the
+factor of $6$ in the question is exactly $3!$.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-two-identities-symmetry-and-pascals-rule]{Two Identities: Symmetry and Pascal's Rule}
+\begin{proposition}
+Suppose that $0\le k\le n$. Then the \emph{symmetry identity}
+$\dbinom{n}{k}=\dbinom{n}{\,n-k\,}$ holds. Suppose further that $0<k<n$.
+Then \emph{Pascal's rule}
+$\dbinom{n}{k}=\dbinom{n-1}{k-1}+\dbinom{n-1}{k}$ also holds.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The symmetry identity says that choosing the objects to include is
+the same act as choosing the objects to leave out.
+\item Pascal's rule says that one counting problem can be split into two
+smaller counting problems.
+\item We shall prove the two identities separately on the next two pages.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-proof-of-the-symmetry-identity]{Proof of the Symmetry Identity}
+\begin{proofup}
+Choosing the $k$ objects to \emph{include} is the same act as choosing the
+$n-k$ objects to \emph{leave out}, because each choice of included objects
+determines the complementary set of excluded objects. The two counts must
+therefore be equal. Algebraically, both sides also equal $n!/(k!(n-k)!)$,
+which confirms the same conclusion. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The identity is a labour-saving device, because it lets us replace a
+large value of $k$ by the smaller value $n-k$.
+\item We shall use it in exactly this way on the slide ``Stages Multiply''6.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-proof-of-pascals-rule]{Proof of Pascal's Rule}
+\begin{proofup}
+We fix one distinguished object, and we then split the $k$-subsets into two
+cases according to whether they contain that object. In the first case, the
+subset contains the distinguished object, so we choose the other $k-1$
+members from the remaining $n-1$ objects in $\binom{n-1}{k-1}$ ways. In the
+second case, the subset excludes the distinguished object, so we choose all
+$k$ members from the remaining $n-1$ objects in $\binom{n-1}{k}$ ways. The
+two cases are disjoint and exhaustive, so the counts add by the addition
+rule from ``Alternatives Add''. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Pascal's rule builds every coefficient from the row above it, as the
+triangle on the slide ``Stages Multiply''7 will display.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-using-the-symmetry-identity]{Using the Symmetry Identity}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we choose $8$ of $10$ students to go on a trip.
+\item Choosing the $8$ students who travel is the same act as choosing the
+$2$ students who stay behind.
+\item The symmetry identity from ``Proof of the Symmetry Identity'' therefore gives us
+$\binom{10}{8}=\binom{10}{2}=45$ possible travelling groups.
+\item We have replaced a choice of eight objects by a choice of two
+objects, and the arithmetic has become much easier.
+\item Pascal's rule performs the complementary service, because it builds
+every coefficient from the row above it.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: visual
+\begin{frame}[label=fs54-pascals-triangle]{Pascal's Triangle}
+\begin{center}
+\pgfplotstableread[col sep=comma]{data/fig_pascal.csv}{\pascaltable}
+\begin{tikzpicture}[font=\small,scale=0.9,
+  cell/.style={draw=FSNavy,rounded corners=2pt,fill=FSBlue!7,
+    minimum width=11mm,minimum height=7mm,align=center},
+  hot/.style={cell,draw=FSError,fill=FSError!12,font=\small\bfseries},
+  warm/.style={cell,draw=FSAmber,fill=FSAmber!18,font=\small\bfseries}]
+\pgfplotstablegetrowsof{\pascaltable}\pgfmathtruncatemacro{\nrows}{\pgfplotsretval-1}
+\foreach \r in {0,...,\nrows}{
+  \pgfplotstablegetelem{\r}{n}\of{\pascaltable}\pgfmathtruncatemacro{\nn}{\pgfplotsretval}
+  \pgfplotstablegetelem{\r}{k}\of{\pascaltable}\pgfmathtruncatemacro{\kk}{\pgfplotsretval}
+  \pgfplotstablegetelem{\r}{value}\of{\pascaltable}\pgfmathtruncatemacro{\vv}{\pgfplotsretval}
+  \pgfmathsetmacro{\x}{(\kk-\nn/2)*1.35}
+  \node[cell] at (\x,-\nn*0.82) {\vv};}
+\node[warm] at (-1.35,-3.28) {4};
+\node[warm] at (0,-3.28) {6};
+\node[hot] at (-0.675,-4.10) {10};
+\node[font=\small\bfseries,text=FSError,anchor=west] at (4.2,-3.7)
+  {$\binom{5}{2}=10=\binom{4}{1}+\binom{4}{2}=4+6$};
+\end{tikzpicture}
+\\[1mm]{\small Row $n$ lists the coefficients
+$\binom{n}{0},\binom{n}{1},\ldots,\binom{n}{n}$ in order. The symmetry
+identity from ``Proof of the Symmetry Identity'' appears in the figure as the left--right mirror symmetry of
+each row.}
+\end{center}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: visual
+\begin{frame}[label=fs54-reading-pascals-triangle]{Reading Pascal's Triangle}
+\begin{itemize}\fsitems[0.8em]
+\item Each entry of the triangle is the sum of the two entries above it,
+because Pascal's rule from ``Proof of Pascal's Rule'' says exactly that.
+\item The highlighted entry illustrates the rule, since we have
+$\binom{5}{2}=10=\binom{4}{1}+\binom{4}{2}=4+6$.
+\item The takeaway is that Pascal's rule turns one hard count into two
+smaller counts.
+\item This split-and-add idea will return as the addition law in Topic 5.5.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-preview-the-binomial-theorem]{Preview: The Binomial Theorem}
+\begin{proposition}[Binomial theorem]
+Suppose that $a$ and $b$ are any numbers, and suppose that $n$ is a
+non-negative integer. Then the expansion of $(a+b)^n$ is
+\[
+(a+b)^{n}=\sum_{k=0}^{n}\binom{n}{k}a^{\,n-k}b^{\,k}.
+\]
+\end{proposition}
+\begin{proofup}[Proof idea]
+Expanding $(a+b)^n$ means choosing either $a$ or $b$ from each of the $n$
+factors. A term $a^{n-k}b^{k}$ arises exactly when $b$ is chosen from a
+specific set of $k$ factors, and there are $\binom{n}{k}$ such sets. The
+coefficient of that term is therefore $\binom{n}{k}$. \qed
+\end{proofup}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs54-reading-the-binomial-expansion]{Reading the Binomial Expansion}
+\begin{itemize}\fsitems[0.8em]
+\item When we set $a=1$ and $b=x$ with $n=5$, the theorem gives us the
+expansion $(1+x)^5=1+5x+10x^2+10x^3+5x^4+x^5$.
+\item When we further set $x=1$, we obtain
+$2^5=32=1+5+10+10+5+1$.
+\item The right-hand side counts the subsets of a $5$-element set according
+to their sizes, and the left-hand side counts all of those subsets at once.
+\item As a preview, we note that these coefficients will count the
+sequences with $k$ successes in $n$ trials in Topic 6.2, where the
+\emph{binomial distribution} and its conditions are stated.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: example
+\begin{frame}[label=fs54-worked-example-probability-by-counting-subsets]{Worked Example: Probability by Counting Subsets}
+\begin{example}
+Suppose that a committee of $3$ people is chosen uniformly at random from a
+group of $4$ women and $6$ men \FSSynthetic. What is the probability that all
+three members are women? What is the probability that exactly two of the
+members are women?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item Every $3$-person subset of the group is equally likely, because the
+committee is chosen uniformly at random.
+\item The denominator of each probability is therefore the number of such
+subsets, and the numerator counts the subsets of the required kind.
+\item We compute both probabilities on the next page.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: example
+\begin{frame}[label=fs54-solution-counting-the-favourable-subsets]{Solution: Counting the Favourable Subsets}
+\begin{solution*}
+There are $\binom{10}{3}=120$ equally likely $3$-person subsets in total,
+so we count the favourable subsets and divide. The calculation is
+\begin{align*}
+\text{(a)}\quad P(\text{all women})
+  &=\frac{\binom{4}{3}}{\binom{10}{3}}=\frac{4}{120}=\frac1{30}\approx0.033,\\
+\text{(b)}\quad P(\text{exactly 2 women})
+  &=\frac{\binom{4}{2}\binom{6}{1}}{\binom{10}{3}}
+   =\frac{6\times6}{120}=0.30.
+\end{align*}
+We therefore conclude that an all-women committee occurs with probability
+about $0.033$, whereas a committee with exactly two women occurs with
+probability $0.30$.
+\end{solution*}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fs54-what-the-subset-example-teaches-us]{What the Subset Example Teaches Us}
+\begin{itemize}\fsitems[0.8em]
+\item In part (b), the numerator itself multiplies, because we choose the
+$2$ women \emph{and then} we choose the $1$ man.
+\item The stages from ``Stages Multiply'' have therefore reappeared inside a combination
+calculation.
+\end{itemize}
+\begin{remark*}
+The phrase ``uniformly at random'' is doing real work in this example. A
+committee picked by a manager who favours senior staff is not a uniform
+subset, and these fractions would not apply to such a committee. Counting
+never supplies its own randomness.
+\end{remark*}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: example
+\begin{frame}[label=fs54-hong-kong-example-a-society-team-with-at-least-one-senior]{Hong Kong Example: A Society Team With at Least One Senior}
+\begin{itemize}\fsitems[0.5em]
+\item Suppose that a CUHK student society has $12$ members, of whom $2$ members are seniors and $10$ members are not seniors \FSSynthetic.
+\item Suppose that a team of $3$ members is chosen uniformly at random, so that every $3$-person subset is equally likely.
+\item The total number of possible teams is $\binom{12}{3}=220$, because the order of the three chosen members does not matter.
+\item The number of teams with no senior is $\binom{10}{3}=120$, because such a team must be chosen entirely from the $10$ non-seniors.
+\item The number of teams with at least one senior is therefore $220-120=100$, by the complement idea that we met in Topic~5.3.
+\item The required probability is $100/220=5/11\approx0.455$, and this value is a little below one half.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: example
+\begin{frame}[label=fs54-counting-by-complement-drawn-as-a-bar]{Counting by Complement, Drawn as a Bar}
+\begin{itemize}\fsitems[0.7em]
+\item The bar below splits all \FSNum{220} possible teams into the two complementary groups that we counted.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.5cm,height=3.8cm,xbar stacked,bar width=16pt,
+  xlabel={teams},ytick={0},yticklabels={all teams},xmin=0,xmax=220,
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  legend style={at={(0.5,1.18)},anchor=south,legend columns=2,font=\small}]
+\addplot[fill=FSError!45,draw=FSNavy] table[x=teams,y expr=0,col sep=comma,
+  skip coords between index={1}{2}]{data/fig_complement.csv};
+\addlegendentry{no senior}
+\addplot[fill=FSGreen!45,draw=FSNavy] table[x=teams,y expr=0,col sep=comma,
+  skip coords between index={0}{1}]{data/fig_complement.csv};
+\addlegendentry{at least one senior}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{complement} group is easier to count, and subtraction then gives us the group that we actually want.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[label=fs54-prompt-weak-vs-improved]{Prompting AI for Counting: Weak Versus Improved}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt}, shown copy-ready on the next slide, never says how many seniors there are, whether \FSKey{order within a team matters}, or what file to use, so the assistant must guess the object being counted.
+\item The \FSGood{improved prompt} that follows names the file, the coding, the unordered object, the complement method and an enumeration cross-check, because the modelling decision is ours, not the assistant's.
+\item Use Copilot with your CUHK account, and upload only synthetic or approved open data \FSSynthetic; every prompt is shown copy-ready below and collected in the appendix at the end of the deck.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-prompt-weak]{The Weak Prompt, Copy-Ready (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item It never says how many seniors there are, whether order within a team matters, or what file to use, so the assistant must guess the object being counted --- exactly where ordered/unordered errors enter.
+\item The improved prompt follows, copy-ready; paste it into Copilot (CUHK account), using synthetic or approved open data only.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-prompt-full1]{The Improved Prompt, Copy-Ready}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=9]{prompts/improved_prompt.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-prompt-full2]{The Improved Prompt, Copy-Ready (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=10,lastline=18]{prompts/improved_prompt.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-prompt-full3]{The Improved Prompt, Copy-Ready (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=19,lastline=22]{prompts/improved_prompt.txt}
+Copy this prompt from these slides, or from the appendix at the end of the deck, into Copilot (CUHK account); synthetic or approved open data only.
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-ai-generated-r-code-checked-by-running-1-of-2]{AI-Generated R Code, Checked by Running (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/counting_teams.R}
+\begin{itemize}\fsitems[0.5em]
+\item The code prints rows and missing values before counting, exactly as
+the prompt demanded.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-ai-generated-r-code-checked-by-running-2-of-2]{AI-Generated R Code, Checked by Running (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=21]{code/counting_teams.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{combn} enumerates unordered teams, so the enumeration is an
+independent check on \texttt{choose}, not a restatement of it.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-ai-generated-python-code-checked-by-running-1-of-3]{AI-Generated Python Code, Checked by Running (1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/counting_teams.py}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-ai-generated-python-code-checked-by-running-2-of-3]{AI-Generated Python Code, Checked by Running (2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=21]{code/counting_teams.py}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-ai-generated-python-code-checked-by-running-3-of-3]{AI-Generated Python Code, Checked by Running (3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=22,lastline=29]{code/counting_teams.py}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{itertools.combinations} is unordered by construction, whereas
+\texttt{itertools.permutations} would count ordered triples.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-verbatim-r-output]{Verbatim R Output}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/counting_teams_r.txt}
+\begin{itemize}\fsitems[0.5em]
+\item This output was produced by running the shipped code with Rscript;
+the version line is part of the verbatim output.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs54-verbatim-python-output]{Verbatim Python Output}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/counting_teams_python.txt}
+\begin{itemize}\fsitems[0.5em]
+\item Python agrees with R on every count, including the enumeration check
+and the ordered-triple contrast of \FSNum{1320}.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[label=fs54-reading-the-output-defaults-that-matter-here]{Reading the Output: Defaults That Matter Here}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{R} \texttt{choose(n, k)} and \FSKey{Python} \texttt{math.comb(n, k)}
+both return exact integer counts for these small inputs, so no rounding
+hides in the totals \FSNum{220}, \FSNum{120} and \FSNum{100}.
+\item The dangerous default is not numerical but combinatorial:
+\texttt{combn}/\texttt{combinations} are unordered, while
+\texttt{permutations} in Python counts order and would return $1320$
+instead of $220$, a factor of $3!=6$ too many.
+\item Both programs print $P=0.4545$, matching the hand fraction $5/11$;
+the probability reading still rests on uniform selection, which no output
+can verify for us.
+\item In Excel, \texttt{=COMBIN(12,3)} returns $220$ as a third route, but
+agreement on a formula cannot make the ordered-versus-unordered decision.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-followups]{Follow-Up Prompts, Copy-Ready}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{debug} follow-up should bring the count down from $1320$ ordered triples to $220$ unordered teams, exactly the factor $3!$.
+\item The \FSKey{explain} follow-up makes the tool state when the complement trick helps and when it would not.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-followups2]{Follow-Up Prompts, Copy-Ready (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=9]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{cross-check} follow-up demands enumeration against the formula, with any disagreement reported rather than averaged away.
+\item The \FSKey{assumptions} follow-up exposes the uniform-selection assumption that turns the count $100/220$ into a probability.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs54-ai-and-verification-ordered-or-not]{AI and Verification: Ordered or Not?}
+\begin{itemize}\fsitems[0.6em]
+\item The following AI output is illustrative, and we have invented it for
+this exercise rather than taking it from a real transcript.
+\end{itemize}
+\begin{fsai}
+``The number of $3$-person committees from $10$ students is
+$10\times9\times8=720$, so the chance a given student serves is $3/720$,
+about $0.4\%$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The number $720=P(10,3)$ counts \emph{ordered} triples of students,
+whereas a committee has no order.
+\item The correct count is therefore $\binom{10}{3}=120$, as we found on
+the slide ``Combinations, Defined'', so the AI output has used the wrong method for the object that it
+named. \FSHcode{H2} \FSHcode{H3}
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs54-a-sanity-check-by-symmetry]{A Sanity Check by Symmetry}
+\begin{itemize}\fsitems[0.8em]
+\item We can sanity-check the probability independently, without using any
+counting formula at all.
+\item By symmetry, each of the $10$ students is equally likely to be among
+the $3$ students who are chosen.
+\item The probability that a given student serves is therefore
+$P(\text{serves})=3/10=30\%$.
+\item This value is nowhere near the $0.4\%$ that the AI output claimed, so
+the AI answer cannot be right.
+\item A symmetry argument of this kind is often the fastest way to catch a
+counting error.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fs54-auditing-the-output-with-c-r-o-s-s]{Auditing the Output With C.R.O.S.S.}
+\begin{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item The \emph{Count} step confirms that the file contains $12$ members, of whom exactly $2$ are coded as seniors.
+\item The \emph{Recompute} step gives $\binom{12}{3}=220$ and $\binom{10}{3}=120$ by hand, and the Python enumeration of all subsets agrees with both values.
+\item The \emph{Other tools} step notes that R, Python and Excel agree, although agreement on a formula cannot make the ordered-versus-unordered decision for us.
+\item The \emph{Statistical principles} step reminds us that the fraction $100/220$ is a probability only because the team is chosen uniformly at random.
+\item The \emph{Sources and scope} step restricts the conclusion to this society \FSSynthetic, because no real CUHK society was sampled.
+\end{itemize}
+\end{fsverify}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs54-ai-and-verification-checking-the-count]{AI and Verification: Checking the Count}
+\begin{fsverify}
+We audit the claim with the \textbf{C.R.O.S.S.} checklist. For the count, we
+note that there are $10$ students, that we choose $3$ of them, and that the
+order is irrelevant. When we recompute, we obtain $\binom{10}{3}=120$, and
+the symmetry check from ``A Sanity Check by Symmetry'' gives us $3/10$. Other tools agree with this
+recomputation, since Excel provides \texttt{COMBIN(10,3)} and R provides
+\texttt{choose(10,3)}, but agreement on the formula still requires us to
+make the ordered-versus-unordered decision ourselves. The statistical
+principle is that we must name the object before we count it. The scope of
+the conclusion covers uniform selection only.
+\end{fsverify}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs54-ai-and-verification-the-lesson]{AI and Verification: The Lesson}
+\begin{itemize}\fsitems[0.8em]
+\item The symmetry check needed no formula at all, and yet it exposed the
+error immediately.
+\item When a computed probability and a symmetry argument disagree by
+orders of magnitude, the counting model is the first suspect, and the
+ordered-versus-unordered decision is where we should look first.
+\end{itemize}
+\FSID{5.4.3}
+\end{frame}
+
+\begin{frame}[label=fs54-hong-kong-exercise-a-different-society]{Hong Kong Exercise: A Different Society}
+\begin{itemize}\fsitems[0.5em]
+\item A second CUHK student society has $14$ members, of whom $3$ are
+seniors \FSSynthetic. A $3$-person team is chosen uniformly at random.
+\end{itemize}
+\begin{enumerate}\fsitems[0.55em]
+\item How many teams contain exactly two seniors, and what is the
+probability that a uniformly chosen team does so?
+\item The society instead chooses a president, a secretary and a treasurer
+from the same $14$ members. How many ordered officer triples are possible,
+and why is this number exactly six times the number of $3$-person teams?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solution is on the next slide in the self-study build.}\par}
+\FSID{5.4.3}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Hong Kong Exercise: A Different Society
+\begin{frame}[label=fs54-hong-kong-exercise-a-different-society-sol]{Solution (Self-Study): Hong Kong Exercise: A Different Society}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{(1) Choose $2$ of the $3$ seniors and $1$ of the $11$ non-seniors:
+$\binom{3}{2}\binom{11}{1}=3\times11=33$ teams, out of $\binom{14}{3}=364$
+teams in total, so the probability is $33/364\approx0.091$. (2) The ordered
+officer triples number $14\times13\times12=2184$. Each unordered team can
+be assigned to the three offices in $3!=6$ ways, and indeed
+$364\times6=2184$.}
+\FSID{5.4.3}
+\end{frame}
+\fi
+
+
+\section{Exercises}
+\begin{frame}[label=fs54-before-the-exercises-name-the-object]{Before the Exercises: Name the Object}
+\FSPredict{For each exercise, first predict which object you are counting:
+stages in sequence, disjoint alternatives, an ordered arrangement, or an
+unordered selection. The formula follows that decision, never the reverse.}
+\FSID{5.4}
+\end{frame}
+
+% FS-ID: 5.4.1, 5.4.2 | FS-STAGE: practice
+\begin{frame}[label=fs54-exercises-i-stages-and-alternatives]{Exercises I: Stages and Alternatives}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a menu offers $5$ starters, $4$ mains and $3$ desserts.
+How many three-course set meals are there? How many choices does a diner
+have who orders only \emph{one} item from the whole menu? Explain why the
+two questions use different operations.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.4.1, 5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.1, 5.4.2 | FS-STAGE: practice
+\begin{frame}[label=fs54-exercises-i-continued-repeated-letters]{Exercises I, Continued: Repeated Letters}
+\begin{enumerate}\setcounter{enumi}{1}\fsitems[0.8em]
+\item How many distinct arrangements are there of the letters of BANANA?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.4.1, 5.4.2}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs54-exercises-ii-choosing-a-starting-five]{Exercises II: Choosing a Starting Five}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.8em]
+\item Suppose that a squad of $12$ players must pick a starting five, and
+suppose that the order of the five players is irrelevant. How many starting
+fives are there? How would the count change if the five players also had
+distinct positions?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs54-exercises-ii-continued-a-transfer-to-computing]{Exercises II, Continued: A Transfer to Computing}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.8em]
+\item As a transfer to computing, suppose that a system issues codes of $3$
+letters followed by $2$ digits, with repeats allowed. How many codes exist?
+What extra assumption do we need before we can compute the probability of
+guessing a code in one try?
+\end{enumerate}
+\begin{fsinterpret}
+Counting tells us how many outcomes there are, and probabilities follow
+only when the selection mechanism makes those outcomes equally likely. We
+must therefore justify the equal-likelihood assumption case by case.
+\end{fsinterpret}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.4.3}
+\end{frame}
+\ifFSselfstudy
+% Self-study solutions gate: attempt all exercises first
+\begin{frame}[label=fs54-selfstudy-solutions-gate]{Self-Study Solutions: Attempt First}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} if you have not yet attempted every exercise: go back and write an attempt for each one before you read any solution.
+\item The worked solutions follow, one slide for each exercise slide and in the same order.
+\item Mark the \FSKey{method and the denominator}, not only the final number, and note the first line where your attempt diverged from the solution.
+\end{itemize}
+\FSID{5.4.1, 5.4.2}
+\end{frame}
+\fi
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises I: Stages and Alternatives
+\begin{frame}[label=fs54-exercises-i-stages-and-alternatives-sol]{Solution (Self-Study): Exercises I: Stages and Alternatives}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{The set meal is chosen in stages, so we multiply and obtain $5\times4\times3=60$ set meals. The single item is chosen from disjoint alternatives, so we add and obtain $5+4+3=12$ choices.}
+\FSID{5.4.1, 5.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises I, Continued: Repeated Letters
+\begin{frame}[label=fs54-exercises-i-continued-repeated-letters-sol]{Solution (Self-Study): Exercises I, Continued: Repeated Letters}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{The word has $6$ letters, with A$\times3$ and N$\times2$, so we divide out the indistinguishable swaps as on the slide ``Solution: Divide Out the Indistinguishable Swaps'' and obtain $6!/(3!\,2!)=720/12=60$ distinct arrangements.}
+\FSID{5.4.1, 5.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises II: Choosing a Starting Five
+\begin{frame}[label=fs54-exercises-ii-choosing-a-starting-five-sol]{Solution (Self-Study): Exercises II: Choosing a Starting Five}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{There are $\binom{12}{5}=792$ starting fives, because the order of the five players is irrelevant. When the five positions are distinct, we multiply by $5!=120$ and obtain $P(12,5)=95{,}040$ line-ups.}
+\FSID{5.4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises II, Continued: A Transfer to Computing
+\begin{frame}[label=fs54-exercises-ii-continued-a-transfer-to-computing-sol]{Solution (Self-Study): Exercises II, Continued: A Transfer to Computing}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{There are $26^{3}\times10^{2}=1{,}757{,}600$ codes, because the five positions are filled in stages. The guessing probability $1/1{,}757{,}600$ additionally requires the codes to be issued uniformly at random and the guess to be uninformed, because human-chosen codes cluster and thereby break uniformity.}
+\FSID{5.4.3}
+\end{frame}
+\fi
+
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs54-prompt-card1]{Prompt Card, Copy-Ready: Counting With AI}
+Use this checklist before you paste a counting prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/prompt_card.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs54-prompt-card2]{Prompt Card, Copy-Ready: Counting With AI (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{prompts/prompt_card.txt}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{5.4.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-weak]{Copy-Ready Prompts: The Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+The improved prompt, the follow-up prompts and the prompt card follow, each complete and ready to copy from these slides.
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-improved1]{Copy-Ready Prompts: The Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=9]{prompts/improved_prompt.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-improved2]{Copy-Ready Prompts: The Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=10,lastline=18]{prompts/improved_prompt.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-improved3]{Copy-Ready Prompts: The Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=19,lastline=22]{prompts/improved_prompt.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-followup1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/followup_prompts.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs54-app-followup2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=9]{prompts/followup_prompts.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs54-app-card1]{Copy-Ready Prompts: Prompt Card}
+Use this checklist before you paste a counting prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/prompt_card.txt}
+\FSID{5.4.3}
+\end{frame}
+
+% FS-ID: 5.4.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs54-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{prompts/prompt_card.txt}
+\FSID{5.4.3}
+\end{frame}

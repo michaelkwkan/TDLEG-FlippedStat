@@ -1,0 +1,693 @@
+% Topic 8.7 Choosing a test | outcome W8.3 | slide source v1.4
+% All scenarios are original synthetic teaching constructions.
+% Numbers reproduced by data/verify_T8_7_v14.py (asserting script);
+% expected values in data/T8_7_v14_expected_values.txt.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\begin{frame}[label=fs87-outcomes]{Topic 8.7: What You Will Be Able to Do}
+\FSLO{W8.3 --- Select an appropriate test from the design and the outcome type.}
+\begin{itemize}\fsitems[0.9em]
+\item You will route a study to a test by asking, in order, about its \FSConcept{design}, its \FSConcept{outcome type} and its \FSKey{number of groups}.
+\item You will name the \FSConcept{estimand} that each candidate test targets, and refuse a test whose estimand is not your question.
+\item You will explain, in numbers, what goes wrong when \FSWarn{paired data are analysed as independent}.
+\item You will prompt AI to \FSKey{propose and justify} a test from a full design description, then verify the choice and the code with C.R.O.S.S.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Decision Tree by Design, Outcome Type and Number of Groups}
+\begin{frame}[label=fs87-predict-same-means]{Predict First: Same Means, Different Design}
+\FSPredict{Suppose that a synthetic class scores a mean of $70$ before a workshop and a mean of $73$ after it, with $n=25$ students and a standard deviation of $10$ each time. A second study compares two independent classes with the same means and standard deviations. Predict: should both studies use the same test? Commit to an answer and a reason.}
+\begin{itemize}\fsitems[0.8em]
+\item The two studies have identical means and identical standard deviations, so any difference in the correct analysis must come from something other than those summary numbers.
+\item We shall see that this something is the \FSConcept{design} of the study. \FSSynthetic
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-answer-depends]{The Answer Depends on the Design}
+\begin{itemize}\fsitems[0.9em]
+\item The answer is no, and the two studies should not use the same test.
+\item In the first study, each student is their own control, so the analysis unit is the \FSConcept{within-student difference}.
+\item In the second study, the students in one class tell us nothing about the students in the other class, because the two classes are \FSConcept{independent}.
+\item Choosing a test is therefore not a software-menu decision.
+\item Instead, we read the choice off three facts about the study, and we consider those facts in a fixed order.
+\item The three facts are the \FSKey{design}, which is paired or independent, the \FSKey{outcome type}, which is numerical or categorical, and the \FSKey{number of groups}.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-design-first]{Design First: What Is One Independent Unit?}
+\begin{definition}
+We say that data are \emph{paired} when each observation in one condition is linked to a specific observation in the other condition, as happens with the same student, with matched twins, or with the same plot measured before and after an intervention. Otherwise, we say that the groups are \emph{independent}. The \emph{estimand} is the population quantity that the test targets, and examples of estimands include a mean difference and a difference of proportions.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the definition of \FSConcept{pairing} refers to a link between specific observations, and not merely to the existence of two groups.
+\item We shall therefore ask about the \FSKey{link} before we ask about anything else.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-pairing-design]{Pairing Is a Property of the Design}
+\begin{itemize}\fsitems[0.9em]
+\item Pairing is a property of how the data were \FSConcept{collected}, and it is not a property of how the spreadsheet happens to be sorted.
+\item In particular, two columns that sit side by side in a spreadsheet are not automatically pairs.
+\item The test must match the \FSKey{independent unit}, so $25$ students who are measured twice give us $25$ differences, and they do not give us $50$ independent scores.
+\item If we get this point wrong, then we misstate the \FSWarn{standard error} before we have even chosen a formula, as the slides ``Solution: Analyse the Differences'' and ``The Cost of Ignoring Pairing, in Numbers'' will show.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-three-questions]{Three Questions, Asked in Order}
+\begin{itemize}\fsitems[0.9em]
+\item We should ask three questions in order, and we should only name a test after we have answered all three of them.
+\item The questions are what one \FSConcept{unit} is, what type the \FSConcept{outcome} is, and how many \FSConcept{groups or conditions} there are.
+\item The order matters, because the design decides what one observation is before the outcome type can decide which family of tests is even available.
+\item A fourth question then follows about \FSKey{assumptions and variants}: Welch or pooled, Yates or not, exact or asymptotic.
+\item Those variant choices refine a leaf of the tree; they never move us to a different leaf.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-decision-tree]{The Decision Tree: Design, Outcome, Groups}
+We answer the questions from the top down, settling the \FSKey{design} first.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,yscale=0.78]
+\node[fsbox,text width=38mm] (root) at (0,5.55) {1. Paired / linked units?};
+\node[fsbox,text width=34mm] (yes) at (-3.6,4.45) {2. Outcome and conditions?};
+\node[fsbox,text width=34mm] (no) at (3.6,4.45) {2. Outcome type?};
+\node[fsbox,text width=27mm] (pn) at (-5.15,3.15) {Numerical, 2 conditions};
+\node[fsbox,text width=27mm] (px) at (-2.05,3.15) {Binary, or $>2$ conditions};
+\node[fsbox,text width=27mm] (num) at (2.05,3.15) {Numerical: how many groups?};
+\node[fsbox,text width=27mm] (cat) at (5.15,3.15) {Categorical / binary};
+\node[fsok,text width=27mm] (l1) at (-5.15,1.55) {Paired $t$ on differences};
+\node[fswarn,text width=27mm] (l2) at (-2.05,1.55) {McNemar / repeated (beyond scope)};
+\node[fsok,text width=27mm] (l3) at (0.75,0.20) {Welch $t$ (2 groups)};
+\node[fsok,text width=27mm] (l4) at (3.85,0.20) {ANOVA + Tukey ($>2$ groups)};
+\node[fsok,text width=27mm] (l5) at (5.15,1.55) {Proportion difference / $\chi^2$};
+\draw[fsarrow] (root.south west) -- node[midway,above=1mm,font=\small]{yes} (yes.north);
+\draw[fsarrow] (root.south east) -- node[midway,above=1mm,font=\small]{no} (no.north);
+\draw[fsarrow] (yes.south west) -- (pn.north);
+\draw[fsarrow] (yes.south east) -- (px.north);
+\draw[fsarrow] (no.south west) -- (num.north);
+\draw[fsarrow] (no.south east) -- (cat.north);
+\draw[fsarrow] (pn) -- (l1); \draw[fsarrow] (px) -- (l2);
+\draw[fsarrow] (num.south) -- (l3.north east);
+\draw[fsarrow] (num.south east) -- (l4.north);
+\draw[fsarrow] (cat) -- (l5);
+\end{tikzpicture}
+\end{center}
+We cannot choose a test until the questions at the top are answered; small expected counts move the $\chi^2$ leaf to Fisher's exact test.
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-reading-tree]{Reading the Tree: What Each Leaf Targets}
+\begin{itemize}\fsitems[0.7em]
+\item The table below lists each leaf of the tree together with the \FSConcept{estimand} that the corresponding test targets.
+\end{itemize}
+\begin{center}\small\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}p{42mm}p{38mm}p{48mm}@{}}\toprule
+Design and outcome & Test & Estimand\\\midrule
+Paired, numerical & Paired $t$ & Mean of within-unit differences\\
+Independent, numerical, 2 groups & Welch $t$ & Difference of group means\\
+Independent, numerical, $>2$ groups & One-way ANOVA & Joint equality of $\mu_1,\dots,\mu_k$\\
+Independent, binary, 2 groups & Pooled $z$ / $\chi^2$ (2$\times$2) & Difference of proportions\\
+Independent, categorical & $\chi^2$ independence & Association in the table\\
+Small expected counts & Fisher's exact & Association, exact reference set\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-reading-tree-cont]{Reading the Tree, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item The leaves of the tree are the tests that we studied in Topics 8.4--8.6.
+\item The estimand column of the table is our \FSKey{audit}, because it tells us exactly which question each test answers.
+\item If the estimand in the table is not the question that we asked, then the $p$-value answers a \FSWarn{different question} from ours.
+\item One-sample problems use the same leaves with a single group, as we saw in Topics 8.4--8.5.
+\item Paired binary outcomes need McNemar's test, which is beyond the scope of this block, and they must not be analysed with a $\chi^2$ test.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Worked Routes Through the Tree}
+\begin{frame}[label=fs87-predict-routes]{Predict First: Routing Three Studies}
+\FSPredict{Three studies: (a) the same students before and after a workshop, scores numerical; (b) pass/fail in two independent cohorts; (c) numerical scores in three independent formats. Predict the leaf of the decision tree for each study, and name the estimand in words before you see the worked routes.}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-route1]{Worked Route 1: Before/After Is Paired}
+\begin{example}
+Suppose that a synthetic workshop class contains $n=25$ students. Suppose that the mean score rises from $70$ to $73$, that the standard deviation is $10$ at each time, and that the correlation between a student's two scores is $0.8$. We wish to test for a mean change. \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The design is \FSConcept{paired}, because the same students are measured before and after the workshop.
+\item The outcome is numerical, and there are two conditions, so the tree sends us to the \FSKey{paired $t$} leaf.
+\item We shall therefore analyse the within-student differences, as the next slide shows.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-route1-solution]{Solution: Analyse the Differences}
+\begin{solution*}
+We analyse the differences $D=\text{after}-\text{before}$, because those differences are the independent units. By the variance of a difference, which Topic 6.1 gave as $\Var(X-Y)=\Var(X)+\Var(Y)-2\,\mathrm{Cov}(X,Y)$, the sample standard deviation of the differences is $s_D=\sqrt{s_1^2+s_2^2-2rs_1s_2}$. In this example, we obtain
+\[
+s_D=\sqrt{10^2+10^2-2(0.8)(10)(10)}=\sqrt{40}\approx6.32.
+\]
+The standard error is therefore $\text{SE}=6.32/\sqrt{25}\approx1.26$, and the test statistic is $t=3/1.26\approx2.37$ on $24$ degrees of freedom, which gives $p\approx0.026$. Pairing does real work here, because the \emph{change} in a student's score is steadier than either score alone.
+\end{solution*}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-many-groups]{Number of Groups: Why Not Many $t$-Tests?}
+\begin{itemize}\fsitems[0.9em]
+\item When there are $k$ independent groups, there are $k(k-1)/2$ pairs of groups that we could compare.
+\item For example, there are $3$ pairs when $k=3$, there are $6$ pairs when $k=4$, and there are $10$ pairs when $k=5$.
+\item If we run a $t$-test for every pair at the $5\%$ level, then the \FSConcept{family-wise} false-positive rate grows with $k$.
+\item Topic 8.8 will quantify this growth, and it will show that $20$ independent tests give a family-wise rate of approximately $64\%$.
+\item ANOVA, which we studied in Topic 8.6, protects the \FSKey{joint question} first, and Tukey's method then prices all of the pairwise follow-ups into simultaneous intervals.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-many-groups-cont]{Number of Groups, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item There is one exception to the rule against separate tests, and the exception comes with a price tag.
+\item We may test \FSKey{one contrast} on its own, provided that we specified that contrast before we saw the data.
+\item A contrast that we specified after seeing which means look far apart is not that exception, because choosing it in that way is \FSWarn{selection}.
+\item Paired designs with more than two conditions also leave this tree, as happens when the same students try three formats.
+\item Such designs need repeated-measures methods, which are beyond this block, and it is wrong to pretend that the conditions are independent groups.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-route2]{Worked Route 2: Pass/Fail in Two Independent Groups}
+\begin{example}
+Suppose that two synthetic cohorts are taught in different formats. Suppose that format B passes $45$ of its $60$ students, and suppose that format A passes $30$ of its $60$ students. We wish to compare the pass proportions of the two formats. \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The outcome is \FSConcept{binary}, because each student either passes or fails.
+\item The groups are \FSConcept{independent}, because the two cohorts contain different students.
+\item The tree therefore sends us to the leaf for a \FSKey{difference of proportions}, and we shall need two different standard errors on the next two slides.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-route2-test]{Solution: The Test Pools Under $H_0$}
+\begin{solution*}
+The observed difference of proportions is $\hat p_B-\hat p_A=0.75-0.50=0.25$. We need two standard errors, because the test and the interval do two different jobs. For the \emph{test}, we use the \textbf{pooled} (score) standard error under the null hypothesis $H_0$, which gives the pooled proportion $\hat p=75/120=0.625$. The pooled standard error is $\text{SE}_0=\sqrt{0.625(0.375)(1/60+1/60)}\approx0.088$, so the test statistic is $z=0.25/0.088\approx2.83$. This pooled $z$ test is exactly Pearson's $2\times2$ $\chi^2$ test \textbf{without Yates correction}, because the expected counts are $37.5$ and $22.5$ in each group, and because $\chi^2=8.0=z^2$ with $p\approx0.005$.
+\end{solution*}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-route2-interval]{Solution Continued: The Interval Does Not Pool}
+\begin{solution*}
+For an \emph{interval}, we instead use the \textbf{unpooled Wald} standard error, which is $\sqrt{\tfrac{0.75(0.25)}{60}+\tfrac{0.50(0.50)}{60}}\approx0.085$. The unpooled Wald interval is therefore $0.25\pm1.96(0.085)\approx(0.08,\,0.42)$. The $z$ statistic that this standard error produces is approximately $2.93$, and its square is \emph{not} $8.0$, because the Wald procedure is not the same as the pooled score or $\chi^2$ procedure. We must not mix the two standard errors, and we should report the effect of $25$ percentage points together with its interval. The smallest expected count is $22.5$, which is comfortably large, as Topic 8.5 required.
+\end{solution*}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-assumptions]{Assumptions Choose Variants, Not New Questions}
+\begin{itemize}\fsitems[0.9em]
+\item When the variances of two groups are unequal, \FSKey{Welch's $t$ test} is the default leaf, and the pooled $t$ test is not.
+\item Welch's test costs almost nothing when the variances are equal, and it protects us when they are not, as Topic 8.4 explained.
+\item When the data are skewed or contain outliers and the sample size $n$ is small, we should check plots of the quantity that we actually analyse.
+\item For paired data, that quantity is the set of \FSConcept{differences}, and for ANOVA, it is the set of residuals.
+\item A transformation changes the \FSConcept{estimand}, as Topic 4.3 showed, so we must say explicitly if we use one.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-assumptions-cont]{Assumptions, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item When the expected counts are small, the $\chi^2$ approximations fail, and \FSKey{Fisher's exact test} from Topic 8.5, or another exact or simulation method, takes over.
+\item When the outcome is ordinal, as with Likert scales, treating the labels $1$--$5$ as equal-interval numbers is an assumption that we must defend, and it is not a default.
+\item Rank-based methods are the beyond-scope options for such ordinal outcomes.
+\item Assumption checks inform our choice of variant, but they do not license us to try tests until one of them gives $p<0.05$.
+\item That search is itself a form of \FSWarn{multiplicity}, and Topic 8.8 will price it.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-seedlings]{Transfer: Paired Seedlings in Ecology}
+\begin{example}
+Suppose that a synthetic field study uses $16$ plots, and suppose that each plot is split in half. One half of each plot receives mulch, and the other half does not. The mean height difference, computed as mulch minus control, is $2.4$ cm, and the standard deviation of the differences is $3.2$ cm. We wish to choose a test and to run it. \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The unit is the \FSConcept{plot}, because the two halves of a plot share the same soil and the same weather.
+\item The outcome is numerical, and the two conditions are paired within each plot.
+\item The tree therefore sends us to the \FSKey{paired $t$} leaf, and we shall apply it to the $16$ differences.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-seedlings-solution]{Solution: The Plot Is the Unit}
+\begin{solution*}
+We apply a paired $t$ test to the $16$ within-plot differences. The standard error is $\text{SE}=3.2/\sqrt{16}=0.8$ cm, so the test statistic is $t=2.4/0.8=3.00$ on $15$ degrees of freedom, which gives $p\approx0.009$. Splitting each plot removes the plot-to-plot soil variation from the comparison, and this removal is exactly the variance reduction that pairing is for. If we treated the $32$ halves as independent, then we would waste the design and misstate the standard error. Causal language still needs the mulch to have been assigned at random within plots, and the numbers alone cannot confirm that this happened.
+\end{solution*}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-three-arm]{Three-Arm Trials Enter at the ANOVA Leaf}
+\begin{itemize}\fsitems[0.9em]
+\item Consider the synthetic three-format pilot from Topic 8.6, in which the outcome is numerical and the groups are independent. \FSSynthetic
+\item Because the number of groups is $k=3$, the tree sends us to \FSKey{one-way ANOVA} first, and that test gave $F(2,21)\approx6.63$ with $p\approx0.006$.
+\item We then use \FSConcept{Tukey's method} for the follow-up comparisons, and only the B$-$A comparison was established.
+\item The tree and the worked example therefore agree, as they must.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-three-arm-cont]{Three-Arm Trials, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose instead that the same $24$ students had tried all three formats.
+\item The design would then be \FSConcept{paired, or repeated}, and the ANOVA leaf would be wrong.
+\item The numbers would be the same, but the study would be different, and so the analysis would have to be different as well.
+\item We should therefore always ask how the rows of the dataset were generated before we touch the values in those rows.
+\item If the outcome were binary with three arms, as with a pass rate for each format, then the tree would route us to the $\chi^2$ independence leaf.
+\item In that case, we would adjust any pairwise differences of proportions for \FSWarn{multiplicity} if we claimed them, as Topic 8.8 explains.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Prompt to Code to Result: Let AI Propose, Then Verify}
+\begin{frame}[label=fs87-predict-prompt]{Predict First: Driving the Choice With AI}
+\FSPredict{You will ask Copilot to propose a test for $26$ commuters who each timed a usual route and a new route. Predict what the AI will choose if you give it only the two columns of times, with no design description --- and what extra sentence in the prompt would change its answer.}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-weak-improved]{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak prompt:} ``Which test should I use? Here are two columns of journey times. Give me the $p$-value.'' This gives the AI no design information, so it must guess the one fact that decides the test.
+\item The likely guess is an \FSWarn{unpaired} two-sample test, because two columns look like two groups; the pairing, the estimand and the subtraction order all stay unstated.
+\item \FSGood{Improved prompt:} the prompt on the next two slides, which states the \FSKey{design first} (same commuters, paired by commuter, order not randomised), then the outcome type, units, file, $n$ and missing codes.
+\item It asks the AI to \FSConcept{propose and justify} the test before coding, and to run the deliberately wrong unpaired analysis only as a labelled comparison.
+\item The design sentence is not decoration: it is the input that moves the answer from the Welch leaf to the paired-$t$ leaf.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-prompt-choose]{Prompt: Propose a Test for the Commute Data}
+Copy-ready plain text (part 1 of 2): paste into Copilot (CUHK account) with part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{prompts/choose_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-prompt-choose-cont]{Prompt: Propose a Test for the Commute Data (continued)}
+Continued from the previous slide (part 2 of 2); copy both parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=27]{prompts/choose_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-verify-choice]{Verify the Choice Before the Code}
+\begin{itemize}\fsitems[0.8em]
+\item The correct proposal is a \FSKey{paired $t$ test} on the $26$ differences (new minus usual), because the design is paired, the outcome is numerical and there are two conditions.
+\item Check the AI's justification against the tree in that order: \FSConcept{design}, then outcome type, then number of conditions, then assumptions.
+\item Reject any proposal that treats the $52$ journey times as independent, however polished its code looks; that is the \FSWarn{wrong leaf}.
+\item The estimand is the \FSConcept{mean within-commuter change} in minutes, and the interval must be reported in minutes, not only as a $p$-value.
+\item Because route order was not randomised, the conclusion is about these matched journeys; it is not yet a causal claim about the route.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-code-r]{Generated R Code: Paired Commute}
+AI-generated code, checked by running (\texttt{code/choose.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/choose.R}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints rows, missing cells and the correlation before any test, exactly as the prompt required.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-code-r-cont]{Generated R Code: Paired Commute (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/choose.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{paired = TRUE} is the whole design in one argument; omitting it silently switches to the unpaired Welch test, which is R's default.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-code-py]{Generated Python Code: Paired Commute}
+AI-generated code, checked by running (\texttt{code/choose.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/choose.py}
+\begin{itemize}\fsitems[0.6em]
+\item The code prints rows and missing cells first, and \texttt{ddof=1} makes the sample standard deviation match R's \texttt{sd}.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-code-py-cont]{Generated Python Code: Paired Commute (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/choose.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{ttest\_rel} is scipy's paired test: the function name itself encodes the design.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-code-py-cont2]{Generated Python Code: Paired Commute (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/choose.py}
+\begin{itemize}\fsitems[0.6em]
+\item The wrong comparison uses \texttt{ttest\_ind}, and scipy \FSWarn{pools by default} (\texttt{equal\_var=True}), unlike R's Welch default.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-output-r]{Actual R Output (Verbatim): Paired Commute}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/choose-R.txt}
+Verbatim console output of \texttt{code/choose.R}, shipped as \texttt{outputs/choose-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-output-py]{Actual Python Output (Verbatim): Paired Commute}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/choose-python.txt}
+Verbatim console output of \texttt{code/choose.py}, shipped as \texttt{outputs/choose-python.txt}; the Python and scipy versions actually used (Python 3.12.3, scipy 1.11.4) are printed in the output itself.
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-reading-output]{Reading the Output: Same Estimate, Different Standard Error}
+\begin{itemize}\fsitems[0.45em]
+\item Both languages agree on the correct analysis: mean difference \FSNum{$-2.49$ minutes}, SE \FSNum{$0.69$}, paired $t=-3.61$ on $25$ df, $p\approx0.0013$, $95\%$ CI $(-3.91,\,-1.07)$ minutes. \FSSynthetic
+\item The deliberately wrong unpaired analysis keeps the same $-2.49$ estimate but inflates the SE to $2.12$, so $p$ rises to about $0.25$ and the interval covers $0$.
+\item The correlation of $0.91$ between a commuter's two times is why pairing helps so much here: commuters differ from each other far more than a commuter differs from themselves.
+\item \FSKey{Defaults differ:} R's wrong test is Welch ($48.55$ df), while scipy's wrong test is pooled ($50$ df) unless \texttt{equal\_var=False} is set; here the two $p$-values nearly coincide, but the method must still be named.
+\item The differences range from $-12.2$ to $4.0$ minutes with median $-2.4$, so we check the difference plot next rather than trusting the $p$-value alone.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-commute-scatter]{The Pairing, Pictured: Each Commuter Twice}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=5.2cm,xmin=24,xmax=66,ymin=24,ymax=66,
+ xlabel={Usual route (minutes)},ylabel={New route (minutes)},
+ title={26 commuters: most points below the identity line},
+ legend pos=north west]
+\addplot[only marks,mark=*,mark size=2.2pt,color=FSNavy] table[x=usual,y=new,col sep=comma] {data/fig_commute_scatter.csv};
+\addlegendentry{commuter}
+\addplot[color=FSError,thick] table[x=x,y=y,col sep=comma] {data/fig_identity.csv};
+\addlegendentry{new = usual}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Points below the line are commuters who were faster on the new route ($20$ of $26$); the tight diagonal band is the pairing correlation of $0.91$. \FSSynthetic
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-followups]{Follow-Up Prompts: What Changes and Why}
+\begin{itemize}\fsitems[0.45em]
+\item Follow-up 1 (wrong-design check) is already in the output: treating the columns as independent moves $p$ from \FSNum{$0.0013$} to about \FSNum{$0.25$}, because the SE more than triples, from $0.69$ to $2.12$ minutes.
+\item Follow-up 2 (assumptions): the $26$ differences have median $-2.4$ minutes and one large saving of $-12.2$ minutes; a Shapiro--Wilk check on the differences gives $p\approx0.54$, and the sign count is $20$ faster against $6$ slower (exact sign-test $p\approx0.009$).
+\item Those checks support the paired-$t$ conclusion without deleting the extreme commuter from the main analysis.
+\item Follow-up 3 (dichotomising): recoding to faster/slower throws away the sizes of the changes, and the paired binary counts would need McNemar's test, not a $\chi^2$ test on $20$ versus $6$.
+\item A one-sided $p$-value would halve to about $0.0007$, but choosing one side after seeing the direction is \FSWarn{selection}, so we keep the pre-specified two-sided test.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Wrong Turns, Verification and a Checklist}
+\begin{frame}[label=fs87-predict-wrong]{Predict First: Which Error Is Cheapest to Fix?}
+\FSPredict{Five common wrong turns are listed next. Predict which of them can be detected before any software is opened, purely from the design description --- and which one the software will never warn you about.}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-wrong-turns]{Common Wrong Turns}
+\begin{itemize}\fsitems[0.7em]
+\item The table below lists five wrong turns that we meet again and again, together with the reason why each one misleads us.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}p{52mm}p{76mm}@{}}\toprule
+Wrong turn & Why it misleads\\\midrule
+Paired data analysed as independent & SE too large if pairing correlation is positive (power wasted); too \emph{small} if negative --- pairing does not always help\\
+Independent groups paired by row order & Invented pairs; SE arbitrary, depends on sort order\\
+Many $t$-tests instead of ANOVA & Family-wise error inflates with number of pairs\\
+$\chi^2$ on percentages without counts & $\chi^2$ needs counts; $75\%$ of 60 and of 6000 are different evidence\\
+Test chosen because it gave $p<0.05$ & Selection invalidates the $p$-value (Topic 8.8)\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-wrong-turns-cont]{Wrong Turns Are Design Errors}
+\begin{itemize}\fsitems[0.9em]
+\item Each of these wrong turns is an error about the \FSConcept{design} or about the \FSConcept{estimand}, and none of them is an arithmetic error.
+\item The software will happily compute every one of them, and it will report the results to many decimal places.
+\item Correct arithmetic therefore cannot rescue an analysis that answers the \FSWarn{wrong question}.
+\item We should check the design and the estimand before we open the software, because that is the stage at which these errors are still cheap to fix.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-cost-pairing]{The Cost of Ignoring Pairing, in Numbers}
+We compare the correct paired analysis with the wrong one for the workshop example.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=5.0cm,ybar,bar width=42pt,bar shift=0pt,xmin=0.25,xmax=2.75,ymin=0,ymax=3.4,
+ xtick={1,2},xticklabels={Paired $t$ (correct),Independent $t$ (wrong)},
+ ylabel={SE of mean change (marks)},
+ title={Same 3-mark gain: SE 1.26 vs 2.83},
+ nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSGreen!45,draw=FSNavy] table[x=x,y=se,col sep=comma] {data/fig_se_paired.csv};
+\addplot[fill=FSError!40,draw=FSNavy] table[x=x,y=se,col sep=comma] {data/fig_se_independent.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Ignoring the pairing more than doubles the standard error, so the $p$-value rises from $0.026$ to $0.294$ and the evidence is erased. \FSSynthetic
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-cross-1]{AI and Verification: ``Just Run a $t$-Test''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``I ran an independent-samples $t$-test on the before and after scores: $p=0.29$, so the workshop had no effect. I also tried a paired test, $\chi^2$ on pass/fail, and subgroup $t$-tests; the paired one was significant.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We now audit this output with the \FSKey{C.R.O.S.S.} checklist, and we begin by counting and recomputing.
+\item \textbf{Count.} The $25$ students were each measured twice, so we have $25$ pairs, and we do not have $50$ independent scores. \FSHcode{H1}
+\item \textbf{Recompute.} The paired test gives $t\approx2.37$ with $p\approx0.026$, whereas the independent test gives $t\approx1.06$ with $p\approx0.294$, as the worked route and the cost-of-pairing chart showed.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-cross-2]{AI and Verification, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} A paired procedure applied to the differences in another tool should reproduce the standard error of approximately $1.26$; our commute analysis showed R and Python agreeing to four decimals when the design argument matched.
+\item \textbf{Statistical principles.} The design selects the test first, and reporting only the one try that came out significant is a form of \FSWarn{multiplicity}. \FSHcode{H2}
+\item \textbf{Sources and scope.} The class in this example is synthetic \FSSynthetic, and the claim of ``no effect'' over-claims what $p=0.29$ can tell us. \FSHcode{H4}
+\item In particular, an absence of evidence is not evidence of absence, and we should never report it as though it were.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-checklist]{A Pre-Analysis Checklist You Can Actually Use}
+\begin{enumerate}\fsitems[0.9em]
+\item First, identify the \FSConcept{unit} by asking what one independent observation is, and by asking whether any observations are linked by pairing, clustering, or repetition.
+\item Secondly, identify the \FSConcept{outcome} as numerical, binary, categorical, or ordinal, and record it as it was actually recorded rather than as you wish it had been recorded.
+\item Thirdly, count the \FSConcept{groups} by asking how many conditions there are, and by asking whether the question is a joint question about any difference or a question about one pre-specified contrast.
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-checklist-cont]{The Checklist, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Fourthly, write down the \FSConcept{estimand} in words, together with its units, before you name any test.
+\item Fifthly, settle the \FSKey{assumptions} by deciding which variant you will use, such as Welch, Fisher, or Tukey, and by deciding which plots and checks you will report.
+\item Sixthly, count the \FSWarn{multiplicity} by asking how many tests and claims the analysis will make, and by asking how the error rate will be controlled, as Topic 8.8 discusses.
+\end{enumerate}
+\begin{itemize}\fsitems[0.7em]
+\item Writing these six lines before we analyse the data is \FSKey{pre-specification} in miniature, and Topic 8.8 develops the idea.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fs87-predict-exercises]{Predict First: Route Before You Compute}
+\FSPredict{For each exercise that follows, predict the leaf of the decision tree and the estimand in words before touching any numbers. Which exercise is designed so that the correct answer is to refuse the analysis as reported?}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-exercise-1]{Exercise 1: Route a Paired Study}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the blood pressure of $20$ patients is measured before and after a drug is given. Suppose that the mean fall is $1.8$ units, and suppose that the standard deviation of the falls is $4$. Name the test that you would use, compute the value of $t$ and the $p$-value from software or from a table, and state the estimand. \FSSynthetic
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-exercise-2]{Exercise 2: Route Four Teaching Methods}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Suppose that four teaching methods are used in independent classes, and suppose that the outcome is a numerical exam score. Name the first test that you would run and the follow-up procedure that you would use for pairwise claims, and explain why six $t$-tests are not the plan.
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-exercise-3]{Exercise 3: A Sparse $2\times2$ Table}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Suppose that a $2\times2$ table has a smallest expected count of $3$. Which leaf of the decision tree applies to this table, and what goes wrong with the $\chi^2$ approximation if we use it anyway?
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-exercise-4]{Exercise 4: Transfer to Manufacturing}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item \FSConcept{Transfer (manufacturing).} Suppose that two production lines are compared, and suppose that each of $200$ items per line is recorded as defective or not defective. Route this analysis through the decision tree, and name the effect size that you would report.
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-exercise-5]{Exercise 5: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item \FSWarn{Refuse or repair.} A report makes the following claim. ``We had three groups; ANOVA gave $p=0.08$, so we ran pairwise $t$-tests and found one pair at $p=0.03$, which we report as significant.'' Identify every problem with this claim.
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-method-transfer]{Method Transfer: A New Design, a Modified Prompt}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \FSConcept{Method transfer.} A new dataset \FSSynthetic, \texttt{data/tutorial\_completion\_synthetic.csv}, records completion ($1$/$0$) for $60$ online-tutorial students and $60$ in-person-tutorial students, who chose their own format.
+\begin{itemize}\fsitems[0.35em]
+\item Modify the commute prompt from this topic for this dataset, keeping it copy-ready: state the new design, outcome type and number of groups before asking AI to propose a test.
+\item Run the resulting R and Python code, and report the chosen test with its method named, the effect estimate and a named interval.
+\item Explain the default or assumption difference between the two languages for this design.
+\item Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\end{enumerate}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item Stop here and attempt every exercise question in full, in writing, before you look at any answer.
+\item In the self-study build, the worked answers follow this slide, one answer to a slide, so that no answer can be read by accident while you are still thinking.
+\item If you are working from the teaching build, attempt the questions first and check your work against the self-study answers afterwards.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 1}
+\FSAnswer{(1) We use a paired $t$ test on the falls, because the same patients are measured twice. The standard error is $4/\sqrt{20}\approx0.894$, so $t\approx2.01$ on $19$ degrees of freedom and $p\approx0.059$, and the estimand is the mean within-patient fall.}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 2}
+\FSAnswer{(2) We run a one-way ANOVA first, and we then use Tukey simultaneous intervals for the pairwise claims. Six unadjusted $t$-tests are not the plan, because they would inflate the family-wise error rate.}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 3}
+\FSAnswer{(3) Fisher's exact leaf applies to this table. The expected count of $3$ is below $5$, so the $\chi^2$ approximation to the tail probability is unreliable, and we should use the exact reference set instead.}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 4}
+\FSAnswer{(4) The outcome is binary and the groups are independent, so we estimate the difference of the defect proportions together with its standard error and interval, which is equivalently a $2\times2$ $\chi^2$ test if the expected counts allow it. We report the percentage-point difference with a named interval method, and we do not report only the $p$-value.}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercise 5}
+\FSAnswer{(5) The authors shopped for a test after the joint test was not significant, and the unadjusted pairwise $p$-value ignores both that selection and the multiplicity of the comparisons. We repair the analysis by pre-specifying the contrasts, or by using Tukey-adjusted intervals, and in either case we report all of the comparisons.}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fs87-method-transfer-answer]{Method Transfer: Answer}
+\begin{itemize}\fsitems[0.5em]
+\item The design is \FSConcept{independent} groups with a \FSConcept{binary} outcome and two groups, so the tree gives a difference of proportions, tested by Pearson's $\chi^2$ test on the $2\times2$ table. \FSSynthetic
+\item Completion was $38/60=63.3\%$ online and $47/60=78.3\%$ in-person, a difference of $15.0$ percentage points with unpooled Wald $95\%$ CI $(-1.0,\,31.0)$ percentage points.
+\item Expected counts are $42.5$ and $17.5$ per group, so the $\chi^2$ approximation is comfortable and Fisher's exact test is not needed.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-method-transfer-answer-cont]{Method Transfer: Answer (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Default difference:} both R's \texttt{chisq.test} and scipy's \texttt{chi2\_contingency} apply Yates correction by default in a $2\times2$ table, giving $\chi^2=2.58$, $p\approx0.108$; switching Yates off in both gives $\chi^2=3.27$, $p\approx0.071$, whose square root is the pooled $z=1.81$.
+\item The interval includes $0$, and because students chose their format no causal claim about format follows.
+\item C.R.O.S.S. audit: $120$ independent students were counted once each, the $\chi^2$ statistic was recomputed in both languages with the Yates setting named, the independent-groups design was respected, and the conclusion stays within this dataset \FSSynthetic.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs87-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item You can now route a study to a test by using its \FSConcept{design}, its outcome type, and its number of groups.
+\item You can also defend the \FSConcept{estimand} that the chosen test targets, and you can refuse the analyses that the design does not support.
+\item You can prompt AI with the design stated first, verify its proposed test against the tree, and name the defaults that differ between R and Python.
+\item In Topic 8.8, we shall price the error rate that arises when many tests or many analysis paths are tried.
+\item Copy-ready prompts, the follow-ups and the prompt card are collected in the appendix that follows.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[label=fs87-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item All scenarios and datasets in this topic are original synthetic teaching constructions \FSSynthetic, shipped with this topic: the workshop, pass/fail and seedling summaries, the paired commute times, the tutorial-completion transfer data, and the exercise and figure data files.
+\item No material is adapted from IMS2 or from any other textbook, and no external data source is used.
+\item Software outputs were produced by running the shipped R and Python code; versions are printed in each output.
+\end{itemize}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-prompt-card]{Prompt Card: Choosing a Test}
+\begin{fspromptcard}
+Copy the whole listing and fill in the bracketed parts, design first; it is repeated in the appendix.
+\end{fspromptcard}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-prompt-card-cont]{Prompt Card: Choosing a Test (continued)}
+Continued from the previous slide; copy both parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{prompts/prompt_card.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\section{Copy-Ready Prompts}
+\begin{frame}[fragile,label=fs87-appendix-choose]{Appendix: Copy-Ready Prompt --- Choosing a Test}
+Copy-ready (part 1 of 2): paste into Copilot together with part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{prompts/choose_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-choose-cont]{Appendix: Copy-Ready Prompt --- Choosing a Test (continued)}
+Continued from the previous slide (part 2 of 2); copy both parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=27]{prompts/choose_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-followups]{Appendix: Copy-Ready Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{prompts/followups.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-transfer]{Appendix: Copy-Ready Prompt --- Method Transfer}
+Copy-ready (part 1 of 2): select the listing text from the PDF and paste it into Copilot, together with part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{prompts/transfer_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-transfer-cont]{Appendix: Copy-Ready Prompt --- Method Transfer (continued)}
+Continued from the previous slide (part 2 of 2); copy both parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=25]{prompts/transfer_prompt.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-card]{Appendix: Copy-Ready Prompt Card}
+Copy-ready (part 1 of 2): select the listing text from the PDF and paste it into Copilot, together with part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{8.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs87-appendix-card-cont]{Appendix: Copy-Ready Prompt Card (continued)}
+Continued from the previous slide (part 2 of 2); copy both parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{prompts/prompt_card.txt}
+\FSID{8.7.1}
+\end{frame}

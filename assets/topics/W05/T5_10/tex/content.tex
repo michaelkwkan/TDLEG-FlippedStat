@@ -1,0 +1,1298 @@
+% Topic 5.10 Audit lab: two conditionals | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Lab, rubric and model memo preserved. Model code/outputs are debrief material,
+% shown after submission; the audit prompt itself is for use during the lab.
+% All scenarios are original synthetic teaching constructions; no real test,
+% operator or population. Illustrative AI output invented for the lab.
+% Numbers asserted in data/verify_T5_10_v14.py; figure CSVs generated there.
+\section{Positive Predictive Value at Two Prevalences}
+% FS-ID: 5.10.1 | FS-STAGE: predict
+\begin{frame}[label=fs510-1]{Predict First: Positive Predictive Value at Two Prevalences}
+\FSPredict{A test detects $95\%$ of cases. In a population where only $1\%$ of people have the condition, what percentage of \FSKey{positive results} do you predict are true positives --- near $95\%$, near $50\%$, or far below $50\%$? Write your prediction down; the lab will test it, and your memo will be marked partly on whether you can refuse the tempting answer.}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: question, ai
+\begin{frame}[label=fs510-2]{The Claim to Audit: ``95\% Accurate, So 95\% Certain''}
+\begin{fsai}[Illustrative AI summary (invented for this lab; synthetic test)]
+``The test detects $95\%$ of cases and is $90\%$ specific, so it is about $95\%$
+accurate. A person who tests positive therefore has a $95\%$ chance of having
+the condition, in any population. Screening everyone is clearly worthwhile.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item This summary makes three separate assertions, and we shall audit each
+of them in turn.
+\item The first assertion is a claim about the overall \emph{accuracy} of the
+test.
+\item The second assertion is a claim about the probability that a person who
+tests positive has the condition.
+\item The third assertion is a policy recommendation, and it says that we
+should screen everyone.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: question
+\begin{frame}[label=fs510-3]{What This Lab Asks You to Do}
+\FSLO{W5.4 --- Explain how prevalence changes the predictive value of a test and refuse a statement that swaps the conditionals.}
+\begin{itemize}\fsitems[0.5em]
+\item Outcome W5.4 asks you to explain how the \FSKey{prevalence} of a
+condition changes the predictive value of a test.
+\item The same outcome also asks you to refuse any statement that \FSWarn{swaps} the
+two conditionals that we are about to distinguish.
+\item Each of the three assertions in the opening claim needs a different
+kind of evidence, so we must not let one number answer all three questions.
+\item We shall use the same synthetic test in two synthetic populations, and
+nothing about the test itself will change between them.
+\item In the first population, which represents general screening, the
+prevalence is $1\%$.
+\item In the second population, which represents a referred clinic, the
+prevalence is $20\%$.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept, warning
+\begin{frame}[label=fs510-swap-warning]{Warning: Sensitivity and Specificity Deliberately Swapped}
+\begin{center}\small
+\begin{tabular}{@{}p{52mm}p{38mm}p{38mm}@{}}\toprule
+& Topic 5.9 test & This lab (5.10)\\\midrule
+Sensitivity $P(+\mid D)$ & $0.90$ & $0.95$\\
+Specificity $P(-\mid D^{c})$ & $0.95$ & $0.90$\\
+False-positive rate $P(+\mid D^{c})$ & $0.05$ & $0.10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.45em]
+\item The two numbers have been \FSWarn{deliberately swapped} relative to
+Topic 5.9. This is not a misprint, and it is not the same test, so do not
+carry over the Topic 5.9 counts or its positive predictive value of about
+$15\%$ at $1\%$ prevalence into this lab.
+\item The swap is the lesson in miniature: sensitivity is higher here, yet
+the false-positive rate has doubled, and at low prevalence those false
+positives are drawn from the very large group without the condition.
+\item Predict, before we count Population A, whether its positive
+predictive value at $1\%$ prevalence will be higher or lower than in
+Topic 5.9, and commit to a reason that names a denominator.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs510-4]{Two Conditionals, Two Different Denominators}
+\begin{definition}[Sensitivity, specificity, predictive values]
+We write $D$ for the event that the condition is present, and we write $+$
+for the event that a person tests positive. The \FSKey{sensitivity} of the
+test is $P(+\mid D)$, and the \emph{specificity} of the test is
+$P(-\mid D^c)$. The \FSKey{positive predictive value} is
+$\mathrm{PPV}=P(D\mid +)$, and the \emph{negative predictive value} is
+$\mathrm{NPV}=P(D^c\mid -)$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Sensitivity and specificity condition on whether the condition is
+really present, so they describe the behaviour of the test within each
+\emph{row} of a two-by-two table.
+\item The predictive values condition on the test result instead, so they
+describe the composition of each \emph{column} of that table.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs510-5]{Reading the Four Quantities Side by Side}
+\begin{center}
+\renewcommand{\arraystretch}{0.9}\begin{tabular}{@{}p{35mm}p{39mm}p{50mm}@{}}\toprule
+Quantity & Conditions on & Answers\\\midrule
+Sensitivity $0.95$ & people with $D$ & of cases, how many test $+$?\\
+Specificity $0.90$ & people without $D$ & of non-cases, how many test $-$?\\
+PPV (to compute) & people testing $+$ & of positives, how many have $D$?\\
+NPV (to compute) & people testing $-$ & of negatives, how many lack $D$?\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{remark*}
+The sensitivity and the positive predictive value condition in opposite
+directions. Reading one of them as though it were the other is exactly the
+\emph{swap} that this lab asks you to audit. \FSHcode{H3}
+\end{remark*}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example
+\begin{frame}[label=fs510-6]{Population A: Natural Frequencies per 10,000 People}
+\begin{itemize}\fsitems[0.6em]
+\item Suppose that the prevalence in Population A is $1\%$, and suppose that
+we consider $10{,}000$ synthetic people from this population.
+\item Then $100$ of these people have the condition, and the remaining
+$9{,}900$ people do not have it.
+\item We now apply the rates of the test within each row of the table.
+\end{itemize}
+\begin{center}
+\begin{tabular}{@{}p{34mm}p{28mm}p{28mm}p{34mm}@{}}\toprule
+& Tests $+$ & Tests $-$ & Row total\\\midrule
+Condition present & $95$ (true $+$) & $5$ (false $-$) & $100$\\
+Condition absent & $990$ (false $+$) & $8{,}910$ (true $-$) & $9{,}900$\\\midrule
+Column total & $1{,}085$ & $8{,}915$ & $10{,}000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example
+\begin{frame}[label=fs510-7]{Reading Population A Row by Row and Column by Column}
+\begin{itemize}\fsitems[0.9em]
+\item We can check the sensitivity by reading along the first row, because
+$95$ of the $100$ people with the condition test positive, and
+$95/100=0.95$.
+\item We can likewise check the specificity by reading along the second row,
+because $8{,}910$ of the $9{,}900$ people without the condition test
+negative, and $8910/9900=0.90$.
+\item A person who has just tested positive, however, sits in the positive
+\FSKey{column} of the table rather than in either of its rows.
+\item In that column, the $990$ false positives outnumber the $95$ true
+positives by more than ten to one, since $990/95\approx10.42$.
+\item The lesson is that we should count first, because the column, and not
+the row, is what answers the patient's question.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs510-8]{Population A: PPV Is 8.8\%, Not 95\%}
+\begin{solution*}
+We first read down the positive column of the table. We then repeat the
+same calculation with Bayes' theorem from Topic 5.8, and the two routes
+agree with each other.
+\begin{align*}
+\mathrm{PPV}&=P(D\mid +)=\frac{95}{95+990}=\frac{95}{1085}\approx0.0876,\\
+&=\frac{P(+\mid D)P(D)}{P(+\mid D)P(D)+P(+\mid D^c)P(D^c)}
+=\frac{0.0095}{0.0095+0.0990}\approx0.0876.
+\end{align*}
+We therefore conclude that only about \FSNum{$8.8\%$} of the people who test
+positive in Population A actually have the condition. Every predictive value
+in this lab is an \FSKey{exact count ratio} from the stated table; no
+confidence interval or hypothesis test is computed, so no Wald, exact,
+pooled or Yates choice arises.
+\end{solution*}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs510-9]{Population A: What a Negative Result Means}
+\begin{itemize}\fsitems[0.9em]
+\item We obtain the negative predictive value by reading down the negative
+column, and this gives $\mathrm{NPV}=8910/8915\approx0.9994$.
+\item A negative result is therefore very reassuring in Population A, and
+this is because the condition was rare in that population to begin with.
+\item The overall \FSKey{accuracy} of the test in Population A is \FSNum{$0.9005$},
+and this number is dominated by the very large number of true negatives.
+\item That accuracy figure is neither $95\%$ nor the probability
+$P(D\mid +)$, so it answers neither of the first two assertions in the AI
+summary.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example
+\begin{frame}[label=fs510-10]{Population B: Same Test, Prevalence 20\%}
+\begin{itemize}\fsitems[0.6em]
+\item Suppose now that we consider $10{,}000$ synthetic referred patients
+from Population B, where the prevalence is $20\%$.
+\item Then $2{,}000$ of these patients have the condition, and the remaining
+$8{,}000$ patients do not have it.
+\item We apply exactly the same test, with exactly the same sensitivity and
+specificity, within each row of the new table.
+\end{itemize}
+\begin{center}
+\begin{tabular}{@{}p{34mm}p{28mm}p{28mm}p{34mm}@{}}\toprule
+& Tests $+$ & Tests $-$ & Row total\\\midrule
+Condition present & $1{,}900$ & $100$ & $2{,}000$\\
+Condition absent & $800$ & $7{,}200$ & $8{,}000$\\\midrule
+Column total & $2{,}700$ & $7{,}300$ & $10{,}000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example
+\begin{frame}[label=fs510-11]{Population B: The Predictive Values}
+\begin{itemize}\fsitems[0.6em]
+\item We read the positive predictive value down the positive column, and
+we read the negative predictive value down the negative column.
+\item We also compute the overall accuracy, so that we can compare it with
+the corresponding figure for Population A.
+\end{itemize}
+\begin{align*}
+\mathrm{PPV}&=\frac{1900}{2700}\approx0.7037,
+&\mathrm{NPV}&=\frac{7200}{7300}\approx0.9863,\\
+\text{accuracy}&=\frac{1900+7200}{10000}=0.9100.
+\end{align*}
+\begin{itemize}\fsitems[0.6em]
+\item The positive predictive value has risen from \FSNum{$8.8\%$} in Population A
+to \FSNum{$70.4\%$} in Population B.
+\item The sensitivity and the specificity, by contrast, have not moved at
+all, because we held the test itself fixed.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: visual
+\begin{frame}[label=fs510-12]{What a Positive Result Is Made Of}
+\begin{itemize}\fsitems[0.45em]
+\item Each bar in the figure represents everyone who tests positive in one
+of the two populations.
+\item Only the green part of each bar consists of people who actually have
+the condition.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  title={Positive results per 10,000: PPV 8.8\% vs 70.4\%},
+  ybar stacked,bar width=34pt,ymin=0,ymax=3100,ytick={0,1000,2000,3000},
+  xtick={1,2},xticklabels={A: prevalence 1\%,B: prevalence 20\%},
+  ylabel={people testing positive},enlarge x limits=0.35,
+  legend pos=north west,legend style={font=\small}]
+\addplot[fill=FSGreen!55,draw=FSNavy,line width=1pt] table[x=position,y=true_positives,col sep=comma] {data/fig_positive_stack.csv};
+\addplot[fill=FSError!45,draw=FSNavy,line width=1pt] table[x=position,y=false_positives,col sep=comma] {data/fig_positive_stack.csv};
+\legend{true positives,false positives}
+\node[font=\small\bfseries] at (axis cs:1,1250) {95 of 1,085};
+\node[font=\small\bfseries] at (axis cs:2,2900) {1,900 of 2,700};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small Redrawn in TikZ from the counts in \texttt{data/audit\_counts\_synthetic.csv} \FSSynthetic{}.}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fs510-13]{Reading the Two Bars}
+\begin{itemize}\fsitems[0.9em]
+\item In Population A, only $95$ of the $1{,}085$ people who test positive
+have the condition, so the green part of the first bar is barely visible.
+\item In Population B, $1{,}900$ of the $2{,}700$ people who test positive
+have the condition, so the green part dominates the second bar.
+\item The prevalence has therefore changed the \FSConcept{mixture} of people
+inside the positive column, even though the test has not changed at all.
+\item This change of mixture is the whole explanation for the change in the
+positive predictive value.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs510-14]{Odds Form: The Test Multiplies Odds by 9.5}
+\begin{definition}[Likelihood ratio for a positive result]
+The \FSKey{likelihood ratio} for a positive result is the ratio of the two
+row-wise probabilities of testing positive, and for our synthetic test it is
+\[
+\mathrm{LR}_+=\dfrac{P(+\mid D)}{P(+\mid D^c)}
+=\dfrac{\text{sensitivity}}{1-\text{specificity}}=\dfrac{0.95}{0.10}=9.5.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The number $9.5$ says that a positive result is $9.5$ times as likely
+to arise from a person with the condition as from a person without it.
+\item In the derivation that follows, we shall see that this single number is exactly the
+factor by which a positive result multiplies the \FSKey{odds} of the
+condition.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs510-15]{Deriving the Odds Form of Bayes' Theorem}
+\begin{proofup}[Derivation]
+We divide Bayes' theorem for the event $D$ by the corresponding statement
+for the event $D^c$. The common denominator $P(+)$ then cancels, and we
+obtain
+\begin{align*}
+\frac{P(D\mid +)}{P(D^c\mid +)}
+&=\frac{P(+\mid D)P(D)}{P(+\mid D^c)P(D^c)}
+=\mathrm{LR}_+\times\frac{P(D)}{P(D^c)}.
+\end{align*}
+In words, the \emph{posterior odds} of the condition after a positive
+result are equal to $9.5$ times the \emph{prior odds} of the condition
+before the test.
+\end{proofup}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs510-16]{Checking the Odds Form Against the Counts}
+\begin{itemize}\fsitems[0.9em]
+\item In Population A, the prior odds are $1/99$, so the posterior odds are
+$9.5/99\approx0.0960$.
+\item We convert these odds back into a probability by computing
+$0.0960/1.0960\approx0.0876$, and this matches the value that we obtained
+from the counts.
+\item In Population B, the prior odds are $0.25$, so the posterior odds are
+$9.5\times0.25=2.375$.
+\item We again convert the odds back into a probability by computing
+$2.375/3.375\approx0.7037$, and this also matches the value that we obtained
+from the counts.
+\item The odds form and the natural frequencies therefore tell exactly the
+same story, and each of them checks the other.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs510-sequential-twist]{Sequential Testing Twist: Two Positives in a Row}
+\begin{itemize}\fsitems[0.35em]
+\item Suppose that everyone who tests positive in Population A is tested
+again with the same synthetic test. \FSWarn{Assume, for this calculation
+only,} that the second result is conditionally independent of the first
+given the true status, with the same sensitivity and specificity. Each
+positive result then multiplies the odds by $\mathrm{LR}_+=9.5$ again.
+\end{itemize}
+\vspace{-2mm}\begin{center}\small\renewcommand{\arraystretch}{0.85}
+\begin{tabular}{@{}p{44mm}p{38mm}p{44mm}@{}}\toprule
+Population A ($\pi=1\%$) & Posterior odds & $P(D\mid\text{results})$\\\midrule
+One positive ($+$) & $0.0960$ & $8.8\%$\\
+Two positives ($++$) & $0.9116$ & $47.7\%$\\
+Three positives ($+++$) & $8.660$ & $89.6\%$\\
+\bottomrule
+\end{tabular}
+\end{center}\vspace{-2mm}
+\begin{itemize}\fsitems[0.35em]
+\item The counts agree: per $10{,}000$ people, $++$ leaves an expected
+$90.25$ true positives against $99$ false positives, so even two positives
+are still slightly more likely to be false in Population A.
+\item Where the condition is common the same $++$ means far more, and
+requiring $++$ misses more cases; both points follow on the next slide.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: interpret, caution
+\begin{frame}[label=fs510-sequential-cost]{Sequential Testing: Cost and the Independence Trap}
+\begin{itemize}\fsitems[0.7em]
+\item In Population B ($\pi=20\%$), two positives give posterior odds
+$22.56$ and $P(D\mid ++)\approx95.8\%$, because the prior odds were
+already $0.25$ before any testing. Sequential results multiply the odds;
+they do not replace the prevalence.
+\item Requiring $++$ also has a cost: specificity rises to
+$1-0.10^2=0.99$, but sensitivity falls to $0.95^2=0.9025$, so $9.75\%$ of
+cases are missed by the two-positive rule.
+\item A confirmatory pathway therefore trades false positives against
+missed cases, and that trade-off cannot be read from the positive
+predictive value alone.
+\end{itemize}
+\begin{fscaution}
+Conditional independence is a strong assumption. Repeating the same test,
+on the same sample or with the same cause of a false positive, can make
+the errors correlated, so the odds may not multiply by the full $9.5$ each
+time. A confirmatory pathway needs different evidence, not merely a repeat.
+\end{fscaution}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs510-17]{Proposition: PPV Increases with Prevalence}
+\small\begin{proposition}
+Suppose that the test is fixed, that its sensitivity is greater than $0$,
+and that its specificity is less than $1$. Then the positive predictive
+value increases strictly as the prevalence $\pi$ increases over the interval
+$(0,1)$. Moreover, the positive predictive value tends to $0$ as
+$\pi\to0$, and it tends to $1$ as $\pi\to1$.
+\end{proposition}\normalsize
+\vspace{-3mm}{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  title={Same test (sens.\ 0.95, spec.\ 0.90): PPV depends on population too},
+  xlabel={prevalence $\pi$},ylabel={PPV},xmin=0,xmax=0.5,ymin=0,ymax=1,
+  xtick={0,0.1,0.2,0.3,0.4,0.5},ytick={0,0.25,0.5,0.75,1},title style={font=\footnotesize\bfseries,yshift=-1mm},xticklabel style={yshift=1mm}]
+\addplot[FSBlue,line width=1.4pt] table[x=prevalence,y=ppv,col sep=comma] {data/fig_ppv_curve.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSError]
+  table[x=prevalence,y=ppv,col sep=comma] {data/fig_ppv_points.csv};
+\node[font=\small\bfseries,anchor=west] at (axis cs:0.04,0.17) {A: $\pi=1\%$, PPV $8.8\%$};
+\node[font=\small\bfseries,anchor=west] at (axis cs:0.23,0.42) {B: $\pi=20\%$, PPV $70.4\%$};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs510-18]{Why the Proposition Is True}
+\begin{proofup}[Proof idea]
+The prior odds $\pi/(1-\pi)$ increase as the prevalence $\pi$ increases.
+Because the likelihood ratio $\mathrm{LR}_+$ is fixed and positive,
+multiplying by it preserves this order, so the posterior odds increase as
+well. A probability increases whenever its odds increase, and therefore the
+positive predictive value increases with the prevalence. The two limits
+follow in the same way, because the prior odds tend to $0$ as $\pi\to0$ and
+they tend to $\infty$ as $\pi\to1$.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The two marked points on the curve are Population A, where
+$\pi=1\%$ and the positive predictive value is $8.8\%$, and Population B,
+where $\pi=20\%$ and the positive predictive value is $70.4\%$.
+\item Both points lie on the same curve, because both populations use the
+same test.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+
+\section{The Test Did Not Change}
+% FS-ID: 5.10.2 | FS-STAGE: predict
+\begin{frame}[label=fs510-19]{Predict First: The Test Did Not Change}
+\FSPredict{The prevalence rises from $1\%$ to $20\%$ while sensitivity and specificity stay fixed. Before looking at the summary table, predict which of these move and which do not: \FSKey{PPV}, \FSKey{NPV}, overall \FSKey{accuracy}, and false positives per true positive.}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs510-20]{What Changed, and What Did Not}
+\begin{center}
+\begin{tabular}{@{}p{52mm}p{38mm}p{38mm}@{}}\toprule
+& A: prevalence $1\%$ & B: prevalence $20\%$\\\midrule
+Sensitivity / specificity & $0.95$ / $0.90$ & $0.95$ / $0.90$\\
+False $+$ per true $+$ & $10.42$ & $0.42$\\
+PPV & $8.8\%$ & $70.4\%$\\
+NPV & $99.94\%$ & $98.63\%$\\
+Overall accuracy & $90.05\%$ & $91.00\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The table collects every quantity that we have computed for the two
+populations, so that we can compare them directly.
+\item The slides that follow explain which rows of this table were free to move
+and which rows were not.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs510-21]{The Rows Stayed Fixed, but the Columns Did Not}
+\begin{itemize}\fsitems[0.9em]
+\item The row-wise behaviour of the test is identical in the two populations,
+and it is identical \emph{by the assumption of this lab}, because we held
+the sensitivity and the specificity fixed.
+\item The population mixture that feeds the columns is not identical,
+however, and that is why the predictive values moved so much.
+\item In a real referred population, the spectrum of cases and the case mix
+can shift the sensitivity and the specificity as well.
+\item The \FSWarn{transportability} of the row-wise rates must therefore be
+argued for in any real application, and it must never simply be assumed.
+\item The slogan that ``the test is $95\%$ accurate'' hides every one of
+these distinctions, and that is why we refuse to use it.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs510-22]{Neither PPV Licenses ``Screen Everyone''}
+\begin{itemize}\fsitems[0.9em]
+\item Neither of the two positive predictive values, on its own, licenses
+the recommendation that we should screen everyone.
+\item A screening decision also depends on the costs of the programme, and
+none of those costs appear in our numbers.
+\item It also depends on the harms that false positives cause to the people
+who receive them, and those harms do not appear in our numbers either.
+\item It further depends on the capacity that is available for follow-up,
+and on the benefit that earlier detection actually delivers.
+\item Because none of this evidence is present, the policy assertion in the
+AI summary over-reaches what the numbers can support. \FSHcode{H4}
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: example
+\begin{frame}[label=fs510-23]{Transfer: A Plagiarism Flag Is Not a Verdict}
+\begin{itemize}\fsitems[0.6em]
+\item Suppose that a synthetic plagiarism detector has sensitivity $0.90$
+and specificity $0.98$.
+\item Suppose also that $2\%$ of $10{,}000$ submissions genuinely breach the
+rules, so that $200$ submissions are breaches and $9{,}800$ are not.
+\end{itemize}
+\begin{solution*}
+The detector flags $200\times0.90=180$ of the genuine breaches, so there are
+$180$ true flags. It also flags $9{,}800\times0.02=196$ of the honest
+submissions, so there are $196$ false flags. Hence we obtain
+\[
+P(\text{breach}\mid\text{flagged})=\frac{180}{180+196}
+=\frac{180}{376}\approx0.4787.
+\]
+Fewer than half of the flagged submissions are therefore breaches, under
+these synthetic rates. A flag can trigger a review, but it can never justify
+a penalty by itself.
+\end{solution*}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs510-24]{What the Transfer Example Teaches Us}
+\begin{remark*}
+The arithmetic in the plagiarism example is identical to the arithmetic in
+the screening example, and only the labels have changed. Whenever a rare
+event is flagged by an imperfect instrument, we should ask for the
+\FSKey{base rate} before we interpret the flag.
+\end{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item In both examples, the instrument looked impressive when we read it
+row by row.
+\item In both examples, the column told a much less impressive story,
+because the event that we were hunting for was rare.
+\item The habit that protects us in both settings is the same habit, and it
+is the habit of counting the whole column before we believe the headline.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: verify
+\begin{frame}[label=fs510-25]{The C.R.O.S.S. Audit, Applied}
+\begin{center}
+\begin{tabular}{@{}p{32mm}p{98mm}@{}}\toprule
+\textbf{Count} & Per $10{,}000$ people, Population A has $95$ true positives
+and $990$ false positives, and Population B has $1{,}900$ true positives and
+$800$ false positives. We have stated every denominator explicitly.\\
+\textbf{Recompute} & The positive predictive values are
+$95/1085\approx8.8\%$ and $1900/2700\approx70.4\%$. We obtained both values
+from the counts and from Bayes' theorem, and the odds form agrees with
+them.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The first checks in the audit concern the numbers themselves, and they
+ask whether we have counted and recomputed those numbers correctly.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: verify
+\begin{frame}[label=fs510-26]{The C.R.O.S.S. Audit, Applied, Continued}
+\begin{center}
+\begin{tabular}{@{}p{32mm}p{98mm}@{}}\toprule
+\textbf{Other tools} & The check that you perform is to recompute one
+positive predictive value in Excel or in R or Python, starting from the four
+counts. Such agreement checks the arithmetic, and it does not check the
+scope of the claim.\\
+\textbf{Principles} & We have $P(+\mid D)\neq P(D\mid +)$ \FSHcode{H3}, and
+the recommendation to ``screen everyone'' over-reaches the evidence
+\FSHcode{H4}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The \emph{Principles} check is the check that names the swapped
+conditional, and it is the check that the AI summary fails most clearly.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: verify
+\begin{frame}[label=fs510-27]{The C.R.O.S.S. Audit, Applied, Concluded}
+\begin{center}
+\begin{tabular}{@{}p{32mm}p{98mm}@{}}\toprule
+\textbf{Sources/scope} & All of the rates in this lab are synthetic values.
+We therefore make no claim about any real test, any real condition, or any
+real screening policy.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The \emph{Sources and scope} check limits what we may claim, and it
+prevents a synthetic lab exercise from turning into a screening policy.
+\item The remaining checks in the audit therefore concern the meaning of the
+numbers, rather than the arithmetic that produced them.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs510-28]{Where the Audit Catches the Swap}
+\begin{itemize}\fsitems[0.9em]
+\item The \emph{Count} step catches the swap first, because counting the
+positive column forces us to name the denominator that the patient actually
+sits in.
+\item The \emph{Principles} step catches it again, because it reminds us
+that $P(+\mid D)$ and $P(D\mid +)$ are different quantities.
+\item Both of these checks happen before any discussion of policy, and that
+ordering is deliberate.
+\item We should never debate whether to screen everyone until we have first
+established what a positive result actually means.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: stop gate
+\begin{frame}[label=fs510-debrief-gate]{Stop: Submit Your Memo Before the Debrief}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} until your own five-line memo is written and submitted, with the two conditionals kept apart and every number recomputed from the counts.
+\item The frames that follow are the \FSKey{debrief}: a model memo and what it refuses, so reading them first would replace your judgement with ours.
+\item When you do read on, compare line by line, and note especially any claim your memo made that the model memo refuses.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs510-29]{Debrief (After Submission): Model Five-Line Memo}
+\begin{fsinterpret}[Memo: two conditionals (synthetic lab scenario)]
+1. \textbf{Measured.} We studied a synthetic test with sensitivity $0.95$
+and specificity $0.90$, at prevalences of $1\%$ and $20\%$, using counts per
+$10{,}000$ people.\\
+2. \textbf{Missing.} We have no real population, no costs, no harms, and no
+follow-up data, and we have no evidence that the row-wise rates transport to
+another population. No screening programme follows from these numbers.\\
+3. \textbf{Comparison.} The positive predictive value is
+$95/1085\approx8.8\%$ at $1\%$ prevalence, whereas it is
+$1900/2700\approx70.4\%$ at $20\%$ prevalence. The negative predictive values
+are $99.94\%$ and $98.63\%$ respectively.
+\end{fsinterpret}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs510-30]{Debrief, Continued: What the Memo Refuses}
+\begin{fsinterpret}[Memo: two conditionals (synthetic lab scenario)]
+4. \textbf{Supported.} With this test, a positive result means very
+different things in the two populations, although the test itself did not
+change.\\
+5. \textbf{Not supported.} The numbers do not support the claim that a
+positive person has a $95\%$ chance of having the condition. They also do
+not support the claim that screening everyone is worthwhile.
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item The fifth line of the memo is the line that earns the marks.
+\item It earns them because it refuses the swapped conditional explicitly,
+rather than merely reporting the correct numbers.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: practice
+\begin{frame}[label=fs510-31]{Lab Rubric (10 Marks, Proposed)}
+\begin{center}
+\begin{tabular}{@{}p{104mm}p{24mm}@{}}\toprule
+You present natural-frequency tables for both prevalences, and you state
+every denominator explicitly. & 3\\
+You recompute the positive and negative predictive values, from the counts
+or from Bayes' theorem, and your values match $8.8\%$ and $70.4\%$ for the
+positive predictive value and $99.94\%$ and $98.63\%$ for the negative
+predictive value. & 3\\
+You name the swapped conditional and refuse it, and you correct the claim
+about accuracy. & 2\\
+You write a scoped memo in which the rates are described as synthetic and
+no policy claim goes beyond the numbers. & 2\\\midrule
+\textbf{Total} & \textbf{10}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: practice
+\begin{frame}[label=fs510-32]{How the Rubric Is Applied}
+\begin{itemize}\fsitems[0.9em]
+\item A memo that repeats the claim of a ``$95\%$ chance'' for a positive
+person scores at most half marks, however neat its arithmetic may be.
+\item A memo that recommends screening likewise scores at most half marks,
+because the numbers in this lab cannot support that recommendation.
+\item You should attach the transcript of your conversation with the AI tool
+as an appendix, and that appendix may be at most one page long.
+\item You should also attach your own recomputation, so that a reader can
+check every number that your memo reports.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+
+\section{Lab Extension: Transfer and AI Audit}
+% FS-ID: 5.10.2 | FS-STAGE: predict
+\begin{frame}[label=fs510-33]{Predict First: Lab Extension: Transfer and AI Audit}
+\FSPredict{A fare-inspection flag has sensitivity $0.90$ and specificity $0.99$, and the base rate of evasion is $0.5\%$. Predict $P(\text{evaded}\mid\text{flagged})$ before counting: above $90\%$, near $50\%$, or well below $50\%$?}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: example, ai
+\begin{frame}[label=fs510-34]{Lab Extension (Hong Kong): A Fare-Inspection Flag}
+\begin{itemize}\fsitems[0.7em]
+\item We now transfer the audit to a Hong Kong setting, and every rate in
+this extension is synthetic \FSSynthetic{}.
+\item The scenario describes no real operator, no real passenger and no
+real inspection programme, and it reports no Hong Kong statistic.
+\item Suppose that a handheld system flags suspected fare evasion, with
+sensitivity $0.90$ and specificity $0.99$.
+\item Suppose also that the \FSKey{base rate} of evasion is $0.5\%$ among
+$20{,}000$ synthetic passengers.
+\end{itemize}
+\begin{fsai}[Claim to audit (invented for this lab; synthetic flag)]
+``The system is about $99\%$ accurate, so a flagged passenger almost
+certainly evaded the fare. A penalty can therefore follow the flag alone.''
+\end{fsai}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: example, verify
+\begin{frame}[label=fs510-35]{Counting the Flagged Column}
+\begin{itemize}\fsitems[0.6em]
+\item Of the $20{,}000$ synthetic passengers, $100$ evaded the fare and
+$19{,}900$ did not.
+\item We apply the row-wise rates of the flag within each row of the table.
+\end{itemize}
+\begin{center}
+\begin{tabular}{@{}p{34mm}p{28mm}p{28mm}p{34mm}@{}}\toprule
+& Flagged & Not flagged & Row total\\\midrule
+Evaded fare & $90$ (true flag) & $10$ & $100$\\
+Did not evade & $199$ (false flag) & $19{,}701$ & $19{,}900$\\\midrule
+Column total & $289$ & $19{,}711$ & $20{,}000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{solution*}
+Reading down the flagged column gives
+$P(\text{evaded}\mid\text{flagged})=90/289\approx0.3114$, so only about
+\FSNum{$31.1\%$} of flagged passengers evaded the fare. The overall accuracy is
+nevertheless $(90+19{,}701)/20{,}000=0.98955$, or about $99.0\%$.
+\end{solution*}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: interpret, practice
+\begin{frame}[label=fs510-36]{Your Audit Item: What the Flag Can and Cannot Do}
+\begin{itemize}\fsitems[0.8em]
+\item In this synthetic scenario, $199$ of the $289$ flags are false flags,
+and $199/289\approx68.9\%$ of flagged passengers did not evade the fare.
+\item A flag can therefore justify a polite check and a request for
+evidence, but it cannot justify a penalty by itself.
+\item The relevant base rate is the base rate among the passengers who are
+actually inspected, and targeted inspection can change that population.
+\item The sensitivity and the specificity must also be shown to
+\emph{transport} across passenger groups and devices before any real use.
+\item Your audit item is to write one sentence that refuses the claim, and
+one sentence that names the evidence you would request first.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[label=fs510-37]{How AI Helps Here, and Where It Stops}
+\FSWarn{Timing.} The prompt frames that follow may be used during the lab.
+The model code and verbatim outputs after them are \FSKey{debrief material},
+shown after submission, so that they cannot substitute for your own audit.
+\begin{itemize}\fsitems[0.4em]
+\item An AI tool can help by building the count table, by drafting code, and
+by restating a headline claim as separate conditional probabilities.
+\item The tool cannot supply the \emph{base rate}, because no base rate for
+any real Hong Kong population has been given to it in this lab.
+\item The tool also cannot decide whether a penalty or a screening
+programme is justified, because that decision needs evidence about harms,
+costs and due process.
+\item The prompting skill is to give the tool \FSGood{counts and
+denominators}, rather than the headline word ``accurate''.
+\item We also require the tool to name the \FSKey{conditioning event} for
+every probability, and to end with an explicit refusal where the claim
+over-reaches.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[label=fs510-38]{The Five-Clause Contract, Pasted Verbatim}
+\begin{fsconcept}[Prompt contract, pasted at the start of every Copilot lab (Topic 1.4; revisited in Topic 1.9)]
+\small
+\begin{enumerate}\fsitems[0.1em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}
+\end{fsconcept}
+\begin{itemize}\fsitems[0.2em]
+\item We paste the contract from Topic~1.4 (revisited in Topic~1.9) \emph{word for word}, and our
+task line then states that no file is attached in this lab.
+\item Clause~1 therefore becomes a check that the tool reports the counts
+that it read from the prompt, before it computes anything.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs510-39]{The Audit Prompt, Copy-Ready}
+We paste the five-clause contract first, and we then add the following task exactly as written.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/audit_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Every number that the answer needs is already present in the prompt, so any extra figure in the output is visible invention. \FSHcode{H5}
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[label=fs510-40]{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSWarn{weak prompt}, shown copy-ready on the next slide, names no file, no prevalence and no conditioning event, so the tool must guess the very denominator this lab is auditing.
+\item An \FSGood{improved prompt} names the file, every variable and its type,
+the question and the method, and asks for runnable R and Python code whose
+output can be checked line by line against the hand counts.
+\item The copy-ready audit prompt on the previous slide is the lab prompt; the file-based improved prompt that follows the weak prompt is its debrief counterpart, using the shipped counts file \texttt{data/audit\_counts\_synthetic.csv} \FSSynthetic{}.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-prompt-weak]{The Weak Prompt, Copy-Ready (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item It names no file, no prevalence and no conditioning event, so the tool must guess the very denominator this lab is auditing.
+\item We paste the \FSKey{five-clause contract} in full first. The improved, file-based prompt follows, copy-ready, over the next two slides; paste it into Copilot (CUHK account) after the contract, using synthetic or approved open data only.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-41]{The Improved Prompt, Copy-Ready}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=9]{prompts/improved_prompt.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-41b]{The Improved Prompt, Copy-Ready (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=10,lastline=17]{prompts/improved_prompt.txt}
+Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only.
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-42]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/audit_conditionals.R}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-43]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/audit_conditionals.R}
+\begin{itemize}\fsitems[0.4em]
+\item The loop reads each scenario's \FSKey{counts} and divides down the
+positive and negative \FSKey{columns}; it never divides by the row totals
+when computing a predictive value.
+\item \texttt{sprintf("\%.4f")} fixes four decimal places, so R and Python
+outputs can be compared digit by digit.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-44]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=21]{code/audit_conditionals.R}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSGood{recovery check} recomputes sensitivity and specificity for
+Population A from the counts, so a transposed table would be caught.
+\item The prevalence for PPV $=0.50$ comes from the odds form:
+$\pi=1/(1+\mathrm{LR}_+)=1/10.5\approx0.0952$.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-45]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=7]{code/audit_conditionals.py}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-46]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=8,lastline=14]{code/audit_conditionals.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the same file, and \texttt{iterrows()} walks the
+four scenarios in file order, exactly as the R loop does.
+\item In Python, \texttt{/} is true division even for integers, so
+\texttt{tp/(tp+fp)} is a proportion; \texttt{//} would floor it to $0$ and
+silently destroy the audit.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs510-47]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=15,lastline=21]{code/audit_conditionals.py}
+\begin{itemize}\fsitems[0.4em]
+\item The f-string format \texttt{:.4f} matches R's \texttt{sprintf} here,
+including the Hong Kong accuracy $0.98955$ rounding to \FSNum{$0.9896$}.
+\item Both programs state that there is \FSKey{no randomness}, so no seed
+is needed and the outputs must match exactly on every run.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs510-48]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/audit_conditionals_r.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs510-49]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{outputs/audit_conditionals_r.txt}
+This is the verbatim console output of running \texttt{code/audit\_conditionals.R} with Rscript (R version 4.3.3, 2024-02-29); it is shipped as \texttt{outputs/audit\_conditionals\_r.txt} and was not typed by hand.
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs510-50]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/audit_conditionals_python.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs510-51]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{outputs/audit_conditionals_python.txt}
+This is the verbatim console output of running \texttt{code/audit\_conditionals.py} with Python 3.12.3; it is shipped as \texttt{outputs/audit\_conditionals\_python.txt} and was not typed by hand.
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[label=fs510-52]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $4$ rows were read and $0$ cells
+were missing, so every scenario in the file entered the computation.
+\item Population A's PPV of \FSNum{$0.0876$} and Population B's PPV of
+\FSNum{$0.7037$} reproduce the hand counts, while their accuracies,
+$0.9005$ and $0.9100$, barely differ --- accuracy is the wrong headline.
+\item The plagiarism flag's PPV of \FSNum{$0.4787$} and the Hong Kong flag's
+PPV of \FSNum{$0.3114$} likewise match the transfer examples, even though
+both instruments look excellent row by row.
+\item The recovery check returns sensitivity $0.9500$ and specificity
+$0.9000$ for Population A, confirming the table was read the right way round.
+\item $\mathrm{LR}_+=9.5000$ and the PPV $=0.50$ prevalence of $0.0952$
+confirm the odds-form exercise answer of about $9.5\%$.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: output
+\begin{frame}[label=fs510-53]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.5em]
+\item Here R and Python agree on every digit, because both compute the same
+\FSKey{exact count ratios} and both print with an explicit four-decimal
+format. Agreement checks arithmetic, not scope.
+\item \FSWarn{Rounding defaults differ if you let them.} Bare
+\texttt{round()} in both languages uses round-half-to-even, and default
+printing drops trailing zeros; the explicit \texttt{\%.4f} / \texttt{:.4f}
+format is what makes $0.9100$ and $0.9896$ comparable at a glance.
+\item \FSWarn{Division differs.} R's \texttt{/} and Python's \texttt{/} are
+both true division, but Python's \texttt{//} floors --- an AI that writes
+\texttt{tp//(tp+fp)} returns $0$ for every PPV here.
+\item \FSWarn{No interval is being computed.} If a tool adds a confidence
+interval for a predictive value, it must name the method (for example Wald
+or exact) and justify it; silently adding one changes the question.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-54]{Follow-Up Prompts, Copy-Ready}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{debugging} follow-up changes the output from a guess to a fix you can re-run.
+\item The \FSKey{explain-the-code} follow-up is how a row-wise division masquerading as a PPV would surface.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-54b]{Follow-Up Prompts, Copy-Ready (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=11]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item A good \FSKey{check-assumptions} answer names spectrum, case mix and base rate, rather than defending the headline.
+\item The stacked-bar and PPV-curve figures in this topic are the \FSKey{cross-check}, redrawn in TikZ from the same counts.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+
+% FS-ID: 5.10.2 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs510-55]{Verifying the Output, and Hunting Discrepancies}
+\begin{itemize}\fsitems[0.8em]
+\item The code output matches the hand counts, because $95/1085\approx
+0.0876$, $1900/2700\approx0.7037$ and $90/289\approx0.3114$.
+\item An Excel check gives the same first value, since the formula
+\texttt{=95/(95+990)} also returns approximately $0.0876$.
+\item If the tool instead returns $0.95$, it has reported the
+\emph{sensitivity}, and it has swapped the conditional. \FSHcode{H3}
+\item If the tool returns $0.9005$ for Population~A, it has reported the
+overall \emph{accuracy}, and it has answered the wrong question.
+\item Agreement between the code and the counts checks the arithmetic only,
+and it does not check the base rate, the transportability of the rates, or
+any policy claim. \FSHcode{H4}
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: verify
+\begin{frame}[label=fs510-56]{C.R.O.S.S. Audit of the Code Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count.} The output states $4$ rows and $0$ missing cells, and
+each PPV divides by its positive column: $1{,}085$, $2{,}700$, $376$ and
+$289$ respectively.
+\item \textbf{Recompute.} Hand counts, Bayes' theorem, the odds form and
+both programs all give $0.0876$, $0.7037$, $0.4787$ and $0.3114$.
+\item \textbf{Other tools.} R and Python agree digit by digit, and an Excel
+formula such as \texttt{=95/(95+990)} agrees too; agreement checks
+arithmetic only.
+\item \textbf{Principles.} $P(+\mid D)\neq P(D\mid+)$ \FSHcode{H3}: the
+recovery check ($0.9500$, $0.9000$) is the row-wise pair, and it must never
+be reported as a predictive value.
+\item \textbf{Sources/scope.} Every rate is synthetic \FSSynthetic{}; no
+real test, screening policy or penalty follows from this output
+\FSHcode{H4}.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 5.10.2 | FS-STAGE: predict
+\begin{frame}[label=fs510-57]{Predict First: Exercises}
+\FSPredict{Exercise II uses a fraud alert with sensitivity $0.99$, specificity $0.99$ and fraud prevalence $0.1\%$. Predict what fraction of alerts are genuine before you count --- and note which denominator your prediction is using.}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: practice
+\begin{frame}[label=fs510-58]{Exercises I: Retrieve and Recompute}
+\begin{enumerate}\fsitems[0.9em]
+\item In Population A, a classmate says the following. ``There are $990$
+false positives out of $10{,}000$ people, and that is under $10\%$, so a
+positive result is probably real.'' Identify the wrong denominator in this
+argument, and give the correct proportion of positive results that are
+false.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.1 | FS-STAGE: practice
+\begin{frame}[label=fs510-59]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Use the odds form of Bayes' theorem to find the prevalence at which
+the positive predictive value of this test equals $50\%$.
+\item Explain why the negative predictive value falls as the prevalence
+rises, even though the test itself is unchanged.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.10.1}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: practice
+\begin{frame}[label=fs510-60]{Exercises II: Transfer}
+\begin{enumerate}\fsitems[0.9em]
+\item \textbf{Fraud alerts (synthetic).} Suppose that a bank's alert system
+catches $99\%$ of all fraud, so that its sensitivity is $0.99$. Suppose also
+that it flags $1\%$ of honest transactions, so that its specificity is
+$0.99$. Suppose finally that the prevalence of fraud is $0.1\%$. Working per
+$100{,}000$ transactions, how many of the alerts are genuine, and what is
+the positive predictive value?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: practice
+\begin{frame}[label=fs510-61]{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item The bank now proposes that it should automatically block every
+transaction that triggers an alert. Write the one-sentence refusal of this
+proposal, and cite your numbers in that sentence.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs510-62]{Exercises III: Refuse the Claim}
+\begin{enumerate}\fsitems[0.9em]
+\item An AI summary of Population B says the following. ``The positive
+predictive value is $70.4\%$, so in the general population a person who
+tests positive has a $70.4\%$ chance of having the condition.'' Name the
+error in this sentence, and then correct the sentence.
+\item State, in one sentence each, what the sensitivity conditions on and
+what the positive predictive value conditions on.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first. Write your attempt before advancing; the worked solutions are on separate slides after all the exercises in the self-study build.}\par}
+\FSID{5.10.2}
+\end{frame}
+\ifFSselfstudy
+% Self-study solutions gate: attempt all exercises first
+\begin{frame}[label=fs510-selfstudy-solutions-gate]{Self-Study Solutions: Attempt First}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} if you have not yet attempted every exercise: go back and write an attempt for each one before you read any solution.
+\item The worked solutions follow, one slide for each exercise slide and in the same order.
+\item Mark the \FSKey{method and the denominator}, not only the final number, and note the first line where your attempt diverged from the solution.
+\end{itemize}
+\FSID{5.10.1}
+\end{frame}
+\fi
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises I: Retrieve and Recompute
+\begin{frame}[label=fs510-58-sol]{Solution (Self-Study): Exercises I: Retrieve and Recompute}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{The denominator for a person who has tested positive is the
+$1{,}085$ positive results, and it is not the $10{,}000$ people in the whole
+population. The correct proportion is therefore $990/1085\approx91.2\%$, so
+about $91.2\%$ of the positive results are false.}
+\FSID{5.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises I, Continued
+\begin{frame}[label=fs510-59-sol]{Solution (Self-Study): Exercises I, Continued}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{We need the posterior odds to equal $1$, so we solve
+$1=9.5\pi/(1-\pi)$ and obtain $\pi/(1-\pi)=1/9.5$. This gives
+$\pi=1/10.5\approx9.5\%$. Below that prevalence, most positive results are
+false.}
+\par\vspace{2mm}
+\FSAnswer{As cases become more common, the negative column gains false
+negatives faster than it gains true negatives. In Population A, only $5$ of
+the $8{,}915$ negative results come from people with the condition, whereas
+in Population B, $100$ of the $7{,}300$ negative results do.}
+\FSID{5.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises II: Transfer
+\begin{frame}[label=fs510-60-sol]{Solution (Self-Study): Exercises II: Transfer}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{There are $100$ fraudulent transactions, and the system alerts on
+$99$ of them. There are $99{,}900$ honest transactions, and the system flags
+$999$ of them. The positive predictive value is therefore
+$99/(99+999)=99/1098\approx9.0\%$. About nine alerts in ten are false
+alarms, despite the ``$99\%$'' headline.}
+\FSID{5.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises II, Continued
+\begin{frame}[label=fs510-61-sol]{Solution (Self-Study): Exercises II, Continued}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{Under these synthetic rates, about $91\%$ of the alerts are honest
+transactions, so automatic blocking would mostly block legitimate customers.
+The alerts can prioritise a review, but they cannot decide it.}
+\FSID{5.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% Self-study solution (attempt first): Exercises III: Refuse the Claim
+\begin{frame}[label=fs510-62-sol]{Solution (Self-Study): Exercises III: Refuse the Claim}
+{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing.}\par}
+\vspace{2mm}
+\FSAnswer{The positive predictive value is specific to a population, and the
+value of $70.4\%$ holds only at $20\%$ prevalence. At $1\%$ prevalence, the
+same test gives a positive predictive value of approximately $8.8\%$.
+Transporting a predictive value across prevalences is the over-reach that
+we must refuse. \FSHcode{H4}}
+\par\vspace{2mm}
+\FSAnswer{The sensitivity conditions on the person having the condition. The
+positive predictive value conditions on the person testing positive.}
+\FSID{5.10.2}
+\end{frame}
+\fi
+
+
+% FS-ID: 5.10.2 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs510-63]{Scope of This Lab}
+\begin{fsinterpret}[Scope]
+This lab shows how the predictive values of a fixed synthetic test depend
+on the prevalence of the condition. It estimates the performance of no real
+test, and it recommends no screening policy. Those questions would need
+sourced rates, together with evidence about costs and harms.
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item You can now compute a predictive value from natural frequencies, from
+Bayes' theorem, and from the odds form, and you can check each route against
+the others.
+\item You can also refuse a statement that swaps the conditionals, and you
+can say exactly which denominator the statement has confused.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs510-64]{Prompt Card: Auditing Two Conditionals}
+Fill in the blanks and reuse:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/prompt_card.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs510-64b]{Prompt Card: Auditing Two Conditionals (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{prompts/prompt_card.txt}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the audit reproducible.
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: credits
+\begin{frame}[label=fs510-65]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item Every scenario, count and dataset in this topic is original to
+FlippedStat and synthetic \FSSynthetic{}: the screening test, the plagiarism
+flag, the Hong Kong fare-inspection flag and the fraud-alert exercise
+describe no real test, operator, institution or population.
+\item The illustrative AI summaries are invented for this lab, and the
+five-clause prompt contract is FlippedStat's own (Topic 1.4; revisited in Topic 1.9).
+\item Datasets ship as \texttt{data/audit\_counts\_synthetic.csv} and \texttt{data/exercise\_counts\_synthetic.csv}, with code and verbatim outputs alongside this deck; every prompt is reproduced copy-ready in the appendix that follows.
+\end{itemize}
+\FSID{5.10.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-audit]{Copy-Ready Prompts: The Audit Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/audit_prompt.txt}
+The weak prompt, the improved prompt, the follow-up prompts and the prompt card follow, each complete and ready to copy from these slides.
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-weak]{Copy-Ready Prompts: The Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-improved1]{Copy-Ready Prompts: The Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=9]{prompts/improved_prompt.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-improved2]{Copy-Ready Prompts: The Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=10,lastline=17]{prompts/improved_prompt.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-followup1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/followup_prompts.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs510-app-followup2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=11]{prompts/followup_prompts.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs510-app-card]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/prompt_card.txt}
+\FSID{5.10.2}
+\end{frame}
+
+% FS-ID: 5.10.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs510-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{prompts/prompt_card.txt}
+\FSID{5.10.2}
+\end{frame}

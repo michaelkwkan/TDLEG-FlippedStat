@@ -34,7 +34,7 @@ needed. Give computed results, interpretation and assumptions in separate
 sections, with no causal language and no claim about real CUHK students.
 The five-clause prompt contract below applies.
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
    columns you read and the missing values in each column.
@@ -78,4 +78,4 @@ ddof, quantile definition), check [assumptions], and set a seed only if
 simulation is used (otherwise state that no seed is needed). Give computed
 results, interpretation and assumptions separately, with no causal language
 unless the design supports it and no claim beyond the rows. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.

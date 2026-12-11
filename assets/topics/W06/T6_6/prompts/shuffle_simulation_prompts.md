@@ -1,6 +1,6 @@
 # Topic 6.6 prompts (synthetic data only, Copilot CUHK account)
 
-## Five-clause contract (paste first, Topic 1.9)
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.

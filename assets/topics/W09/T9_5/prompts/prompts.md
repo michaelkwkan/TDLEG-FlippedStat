@@ -12,7 +12,7 @@ improvement is significant.
 ```text
 I am a student checking my submitted Block C practice in the debrief.
 Use Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is postcheck_gains_synthetic.csv with 44 rows,
+teaching file. The file is postcheck_gains_synthetic.csv (scoped: T9_5/postcheck_gains_synthetic.csv) with 44 rows,
 one row per starter. Columns: learner_id (text ID) and gain_points
 (numeric paired gain in points on a 0 to 100 scale). The value -999
 means missing because the learner did not complete the post-check;
@@ -33,7 +33,7 @@ results, interpretation and assumptions in separate sections. Do not
 claim the labs caused any gain: there is no comparison group.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -72,7 +72,7 @@ states the attrition, and makes no causal claim about the labs.
 ```text
 I am a student checking a new synthetic cohort in the debrief. Use
 Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is transfer_gains_synthetic.csv with 46
+teaching file. The file is transfer_gains_synthetic.csv (scoped: T9_5/transfer_gains_synthetic.csv) with 46
 rows, one row per starter. Columns: learner_id (text ID) and
 gain_points (numeric paired gain in points on a 0 to 100 scale).
 The value -999 means missing because the learner did not complete

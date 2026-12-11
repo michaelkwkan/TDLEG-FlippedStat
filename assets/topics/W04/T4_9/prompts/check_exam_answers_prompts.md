@@ -4,7 +4,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 AI is used only after the hand-worked attempt, to check the arithmetic.
 
 ## Weak prompt (do not use)
@@ -26,7 +26,7 @@ cannot be checked, and a matching answer would prove nothing.
 > categorical A/B/C, study_hours numeric hours, score numeric points, no
 > missing values); income_synthetic.csv (40 rows: household integer,
 > monthly_income_hkd_thousand numeric, HK$ thousand, no missing values);
-> postcheck_gains_synthetic.csv (43 rows: id integer, gain_points numeric
+> postcheck_gains_synthetic.csv (scoped: T4_9/postcheck_gains_synthetic.csv) (43 rows: id integer, gain_points numeric
 > points out of 100, blank for 3 non-completers). My question is:
 > recompute the Item 3 within-group proportions and their difference in
 > percentage points, the Item 4 mean, sample standard deviation and type-7

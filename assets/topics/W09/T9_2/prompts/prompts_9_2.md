@@ -3,7 +3,7 @@
 Source copy of the copy-ready plain-text prompts and prompt cards shown on
 the slides (including the "Copy-ready prompts" appendix). Keep in sync with
 content.tex; students copy from the slides. Paste the five-clause prompt
-contract from Topic 1.9 with each prompt, as stated in the prompt text.
+contract from Topic 1.4 (revisited in Topic 1.9) with each prompt, as stated in the prompt text.
 
 ## 9.2.1 Weak prompt (do not use)
 Is the new treatment better? Analyse the recovery data.
@@ -25,7 +25,7 @@ plus a Cochran-Mantel-Haenszel test naming any continuity correction.
 Check the smallest cell count. Separate results, interpretation and
 assumptions, name every method and default, and use no causal language
 because randomisation was not stated. I paste the five-clause prompt
-contract from Topic 1.9 with this prompt.
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
 
 ## 9.2.1 Follow-up prompts
 Follow-up 1: Repeat the standardisation with weights 0.25 young and

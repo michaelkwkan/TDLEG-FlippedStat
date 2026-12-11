@@ -1,0 +1,1172 @@
+% Topic 9.1 Copilot lab: a three-arm trial | style v1.4 (Kan 2026-12-10)
+% All datasets are original synthetic teaching constructions, shipped in
+% data/ with verify_T9_1_v14.py; illustrative AI output is invented for
+% diagnosis, not a real run. No third-party adapted material.
+\section{Copilot Recommends and Runs Tests}
+
+% FS-ID: 9.1.1 | FS-STAGE: predict
+\begin{frame}[label=fs91-predict1]{Predict First: Copilot Recommends and Runs Tests}
+\FSPredict{Three independent arms give raw pairwise $p$-values of $0.042$, $0.008$ and $0.474$. Before any debrief: how many of the three pairs would you claim differ, and what could change your answer? Commit to a claim and a reason.}
+\FSLO{W9.1 --- Validate an AI-recommended test by checking its design assumptions and recomputing its result.}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: question
+\begin{frame}[label=fs91-lab]{The Lab: Three Arms, Two Outcomes, One AI}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we have a trial \FSSynthetic{} in which \FSNum{$120$ participants} are randomised to arm A, arm B or arm C.
+\item Arm A is the \FSKey{control} arm, and each of the three arms contains $40$ participants.
+\item We record two outcomes for every participant, namely a numerical \FSConcept{improvement score} and a yes-or-no \FSConcept{responder status}.
+\end{itemize}
+{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Arm & $n$ & Mean improvement & SD & Responders\\\midrule
+A control & 40 & 5.2 & 4.0 & 18/40 = 45.0\%\\
+B & 40 & 7.1 & 4.2 & 26/40 = 65.0\%\\
+C & 40 & 7.8 & 4.5 & 29/40 = 72.5\%\\
+\bottomrule
+\end{tabular}\par}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: question
+\begin{frame}{The Design, Drawn}
+The \FSKey{design} is the first fact to check: \FSNum{$120$} participants, randomised once, measured once, in \FSKey{three independent arms} \FSSynthetic{}.
+\begin{center}
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=30mm] (p) {120 participants\\randomised};
+\node[fsbox,text width=30mm,right=14mm of p,yshift=16mm] (a) {Arm A control\\$n=40$};
+\node[fsbox,text width=30mm,right=14mm of p] (b) {Arm B\\$n=40$};
+\node[fsbox,text width=30mm,right=14mm of p,yshift=-16mm] (c) {Arm C\\$n=40$};
+\node[fsver,text width=34mm,right=12mm of b] (o) {improvement score\\+ responder 0/1};
+\draw[fsarrow] (p) -- (a); \draw[fsarrow] (p) -- (b); \draw[fsarrow] (p) -- (c);
+\draw[fsarrow] (a) -- (o); \draw[fsarrow] (b) -- (o); \draw[fsarrow] (c) -- (o);
+\node[font=\small,text=FSError] at (3.2,-2.6) {\FSWarn{no participant appears in two arms: nothing is paired}};
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: question
+\begin{frame}{Your Task in the Lab}
+\begin{itemize}\fsitems[0.9em]
+\item In this lab, Copilot \FSKey{recommends} the tests and runs the tests for you.
+\item Your job is to \FSConcept{validate} every recommendation that Copilot makes.
+\item In particular, you must check the \FSKey{design}, the \FSKey{outcome type}, the \FSKey{assumptions} and the handling of \FSConcept{multiplicity}.
+\item You must also \FSGood{recompute} every number yourself before you accept any conclusion.
+\item You should first validate the illustrative AI output on the slide ``Illustrative AI Output: Diagnose Before Accepting'' yourself, because the diagnosis is withheld until after your attempt.
+\item You should likewise compute your own answers before you read the debrief, which begins on the slide ``Debrief: ANOVA From the Summary Statistics''.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: ai, concept
+\begin{frame}[fragile,label=fs91-taskprompt]{The Prompt: Contract Plus a Precise Task}
+You should paste the \FSConcept{five-clause prompt contract} from Topic 1.4 (revisited in Topic 1.9) first, and you should then paste the task itself. Clause 2 and clause 4 do the heavy lifting: clause 2 requires the AI to \FSKey{show its code} and say whether it executed that code, while clause 4 \FSWarn{forbids} invented thresholds, sources or design facts. Copy-ready plain text:
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+The attached file trial_synthetic.csv has one row per participant:
+participant_id, arm (A/B/C, 40 per arm, independent groups),
+improvement (numerical score) and responder (0/1); no missing-value
+codes. Recommend a test for (i) mean improvement across the three
+arms and (ii) responder proportion across the three arms. Justify
+each choice from the design and outcome type, state assumptions,
+handle the three pairwise comparisons, report effect sizes with
+confidence intervals, and show runnable code. State whether you
+executed it. Paste the five-clause contract before this prompt.
+\end{lstlisting}
+{\small Select the text in the box and paste it into Copilot (CUHK account), after the contract; synthetic or approved open data only.}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: ai, concept
+\begin{frame}{Why This Prompt Makes Errors Detectable}
+\begin{itemize}\fsitems[0.9em]
+\item The prompt states explicitly that the three arms are \FSKey{independent groups}.
+\item The prompt also states the \FSKey{type} of each outcome, and it states that each arm contains \FSNum{$40$ participants}.
+\item The prompt therefore contains \FSGood{every fact} that is needed to choose a test.
+\item For this reason, a wrong recommendation is \FSConcept{detectable}, because you can compare the recommendation against facts that were given in advance.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=32mm] (f) {facts given\\in advance};
+\node[fsai,text width=32mm,right=of f] (r) {AI recommendation};
+\node[fsver,text width=32mm,right=of r] (v) {your check:\\match or mismatch};
+\draw[fsarrow] (f) -- (r); \draw[fsarrow] (r) -- (v);
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs91-aiout]{Illustrative AI Output: Diagnose Before Accepting}
+\begin{itemize}\fsitems[0.9em]
+\item The box below reproduces an illustrative AI output that was \FSWarn{invented} for this slide, and it is \FSWarn{not a real run}.
+\item You should \FSKey{diagnose} this output yourself before you turn to the next page.
+\end{itemize}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``I ran paired $t$-tests for B vs A ($p=0.042$), C vs A ($p=0.008$) and C vs B ($p=0.474$). B and C both significantly beat control, so both treatments work. Responders also differ significantly. No adjustment is needed because each test is at the $5\%$ level.''
+\end{fsai}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: ai, verify
+\begin{frame}{Diagnosis of the Illustrative Output}
+\begin{itemize}\fsitems[0.9em]
+\item The output uses the \FSWarn{wrong design}, because the three arms are \FSKey{independent}, so a paired test is a design error even when its arithmetic resembles the arithmetic of a two-sample test. \FSHcode{H2}
+\item The output also \FSWarn{ignores multiplicity}, because three pairwise tests that are each carried out at the $5\%$ level do not together give a $5\%$ \FSConcept{family error rate}, as Topics 8.8--8.9 explained.
+\item Finally, the output \FSWarn{over-claims}, because the claim that both treatments work spends an unadjusted $p$-value of \FSNum{$0.042$} as though it were settled evidence, and the output reports \FSWarn{no effect size} and \FSWarn{no interval}. \FSHcode{H4}
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: concept
+\begin{frame}{Choosing the Test From the Design}
+\begin{fsconcept}[Choosing a test]
+We choose a test by considering the \FSKey{design}, the \FSKey{outcome type} and the \FSKey{question}, in that order, and we make this choice \FSGood{before} we look at any $p$-values.
+\end{fsconcept}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{design} tells us whether the groups are independent or paired.
+\item The \FSConcept{outcome type} tells us whether we are comparing means or proportions.
+\item The \FSConcept{question} tells us whether we need an overall comparison, a pairwise comparison, or both.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: concept
+\begin{frame}{The Choice, Drawn as a Flowchart}
+Start from the \FSKey{design}, not from the $p$-value: \FSWarn{paired} methods need paired units, and this lab has \FSKey{independent} arms.
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=30mm] (d) {design?\\independent arms};
+\node[fsbox,text width=30mm,right=of d] (o) {outcome?\\score / responder};
+\node[fsok,text width=34mm,right=of o,yshift=12mm] (m) {score: ANOVA, then\\Welch + Holm};
+\node[fsok,text width=34mm,right=of o,yshift=-12mm] (r) {responder: chi-square,\\risk differences + Holm};
+\node[fsbad,text width=30mm,below=10mm of d] (p) {paired $t$: \FSWarn{refused here}};
+\draw[fsarrow] (d) -- (o); \draw[fsarrow] (o) -- (m); \draw[fsarrow] (o) -- (r);
+\draw[fsdash] (d) -- (p);
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: concept
+\begin{frame}{The Appropriate Route for Each Question}
+The table below summarises the \FSGood{appropriate route} for each question that this lab asks; every method is \FSKey{named}, including its adjustment.
+\begin{center}\small
+\begin{tabular}{@{}p{38mm}p{62mm}p{24mm}@{}}\toprule
+Question & Appropriate route & Here\\\midrule
+Means, 3 independent arms & Classic one-way ANOVA omnibus $F$ test (pooled within-arm variance), then pairwise comparisons with adjustment & $F$ test\\
+Which pairs differ? & \FSConcept{Welch} $t$ per pair $+$ \FSConcept{Holm} (Tukey HSD: pooled-variance alternative) & pairwise\\
+Proportions, 3 arms & \FSConcept{Pearson chi-square} test on $3\times2$ table (no Yates correction: Yates is $2\times2$ only); \FSConcept{risk differences} with unpooled Wald CIs & responders\\
+Paired $t$ / signed-rank & Only for paired measurements on the same units & \FSWarn{Not here}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example
+\begin{frame}[label=fs91-anova]{Debrief: ANOVA From the Summary Statistics}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{grand mean} of the three arms is $\bar x_{\cdot\cdot}=\FSNum{6.7}$.
+\item We can rebuild both the \FSKey{between-arm} sum of squares and the \FSKey{within-arm} sum of squares from the sample sizes, the means and the standard deviations alone.
+\item The calculation is as follows.
+\end{itemize}
+\begin{align*}
+SS_B&=\sum_i n_i(\bar x_i-\bar x_{\cdot\cdot})^2
+=40\big[(5.2-6.7)^2+(7.1-6.7)^2+(7.8-6.7)^2\big]=\FSNum{144.8},\\
+SS_W&=\sum_i (n_i-1)s_i^2
+=39\big(4.0^2+4.2^2+4.5^2\big)=\FSNum{2101.71},\\
+F&=\frac{SS_B/2}{SS_W/117}=\frac{72.4}{17.96}\approx\FSNum{4.03},
+\qquad p\approx\FSNum{0.0203}\ \text{on }(2,117)\text{ df}.
+\end{align*}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example
+\begin{frame}{The ANOVA Tail, Drawn}
+The shaded tail is the \FSConcept{$p$-value}: under the null hypothesis of equal means, an $F$ statistic at least as large as \FSNum{$4.03$} occurs with probability about \FSNum{$0.0203$}. Redrawn from the verified calculation; the curve is plotted from a script-generated CSV.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,xlabel={$F$ statistic on $(2,117)$ df},ylabel={density},xmin=0,xmax=8,ymin=0,legend pos=north east]
+\addplot[FSBlue,thick] table[col sep=comma,x=x,y=density]{data/fig_f_density.csv};
+\addlegendentry{$F(2,117)$ density}
+\addplot[fill=FSError!45,draw=FSError] table[col sep=comma,x=x,y=density]{data/fig_f_tail.csv} \closedcycle;
+\addlegendentry{tail $p=0.0203$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the ANOVA Result}
+\begin{itemize}\fsitems[0.9em]
+\item The value of $\eta^2$ is $\eta^2=SS_B/(SS_B+SS_W)\approx\FSNum{0.064}$, so about \FSNum{$6\%$} of the variance in the scores lies between the arms.
+\item This is a \FSKey{modest} signal, and it is not a transformation of the outcome.
+\item The \FSConcept{omnibus test} tells us that the three means are not all equal.
+\item The omnibus test does \FSWarn{not} tell us which pairs of arms differ.
+\item We therefore answer the pairwise question separately, where we handle \FSConcept{multiplicity} explicitly.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs91-means]{Debrief: Means With Intervals}
+The figure below shows the mean improvement in each arm together with a \FSNum{$95\%$} \FSConcept{confidence interval} for that mean, plotted from a script-generated CSV. The trial is \FSSynthetic{}, each arm contains $n=40$ participants, and each interval uses the $t_{39}$ distribution.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.6cm,xlabel={mean improvement score},ylabel={},xmin=3,xmax=10,ymin=-0.6,ymax=2.6,ytick={0,1,2},yticklabels={A control,B,C}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,error bars/.cd,x dir=both,x explicit,error bar style={FSTeal,line width=1.4pt}] table[col sep=comma,x=mean,y=arm,x error plus=err_hi,x error minus=err_lo]{data/fig_trial_means.csv};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:5.2,0.12) {$5.2$};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:7.1,1.12) {$7.1$};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:7.8,2.12) {$7.8$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Means and Their Intervals}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{ordering} of the three means is clear, because arm A lies below arm B and arm B lies below arm C.
+\item In other words, the estimated means increase in the order A $<$ B $<$ C, so arm C \FSGood{separates} from the control arm while arm B still overlaps it.
+\item However, overlapping individual confidence intervals do \FSWarn{not} constitute a pairwise test.
+\item We therefore carry out the \FSConcept{pairwise comparisons} properly on the next slides.
+\item Which of these gaps survive \FSConcept{multiplicity adjustment} is a separate question, and the figure alone does not answer it.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs91-pairwise]{Debrief: Pairwise Welch Tests, Holm-Adjusted}
+The table below reports a \FSConcept{Welch test} for each pair of arms, and it reports both the \FSKey{raw} $p$-value and the \FSConcept{Holm-adjusted} $p$-value for each pair. Intervals are unadjusted Welch $95\%$ intervals, labelled as such.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+Pair & Diff. & 95\% CI (unadj.) & Welch $t$ (df) & Raw $p$ & Holm $p$\\\midrule
+B $-$ A & $+1.9$ & $(0.07,\ 3.73)$ & $2.07$ ($77.8$) & $0.0416$ & \FSNum{$0.0832$}\\
+C $-$ A & $+2.6$ & $(0.70,\ 4.50)$ & $2.73$ ($76.9$) & $0.0078$ & \FSNum{$0.0235$}\\
+C $-$ B & $+0.7$ & $(-1.24,\ 2.64)$ & $0.72$ ($77.6$) & $0.4742$ & $0.4742$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Pairwise Differences, Drawn}
+Each point is a \FSConcept{Welch difference} with its unadjusted $95\%$ interval, plotted from a script-generated CSV; the dashed line is \FSKey{no difference}. Only C $-$ A stays clear of zero after \FSConcept{Holm} adjustment.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.6cm,xlabel={difference in mean improvement},ylabel={},xmin=-2,xmax=5,ymin=-0.6,ymax=2.6,ytick={0,1,2},yticklabels={B$-$A,C$-$A,C$-$B}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,error bars/.cd,x dir=both,x explicit,error bar style={FSTeal,line width=1.4pt}] table[col sep=comma,x=diff,y=pair,x error plus=err_hi,x error minus=err_lo]{data/fig_trial_diffs.csv};
+\draw[dashed,FSError,thick] (axis cs:0,-0.6) -- (axis cs:0,2.6);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Raw Versus Holm-Adjusted $p$-Values}
+\FSConcept{Holm adjustment} moves B $-$ A across the \FSNum{$0.05$} line and leaves C $-$ A below it; bars are plotted from a script-generated CSV.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,ybar,bar width=14pt,ylabel={$p$-value},xmin=-0.6,xmax=2.6,ymin=0,ymax=0.55,xtick={0,1,2},xticklabels={B$-$A,C$-$A,C$-$B},legend pos=north west]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[col sep=comma,x=pair,y=raw]{data/fig_trial_pvalues.csv};
+\addlegendentry{raw Welch $p$}
+\addplot[fill=FSError!45,draw=FSError] table[col sep=comma,x=pair,y=holm]{data/fig_trial_pvalues.csv};
+\addlegendentry{Holm-adjusted $p$}
+\draw[dashed,FSError,thick] (axis cs:-0.6,0.05) -- (axis cs:2.6,0.05);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Reading the Pairwise Results}
+\begin{itemize}\fsitems[0.8em]
+\item To apply the \FSConcept{Holm adjustment}, we first order the raw $p$-values from smallest to largest.
+\item We then multiply the smallest raw $p$-value by \FSNum{$3$}, the next raw $p$-value by \FSNum{$2$}, and the largest raw $p$-value by \FSNum{$1$}.
+\item We also enforce \FSKey{monotonicity}, so that a larger raw $p$-value never receives a smaller adjusted $p$-value.
+\item After this adjustment, only the comparison of arm C against arm A \FSGood{survives} at the $5\%$ level.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{What the Adjustment Does to the Claim}
+\begin{itemize}\fsitems[0.9em]
+\item The illustrative AI claim that both treatments work rested on the \FSWarn{unadjusted} $p$-value of \FSNum{$0.042$} for arm B.
+\item Once we adjust that $p$-value, it becomes \FSNum{$0.083$}, so the evidence for arm B is \FSKey{suggestive} rather than settled.
+\item You should report the \FSConcept{differences} together with their \FSConcept{confidence intervals}, and you should not report significance stars instead.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{An Apparent Contradiction, Resolved}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{unadjusted} $95\%$ confidence interval for the difference between arm B and arm A excludes $0$.
+\item At the same time, the \FSConcept{Holm-adjusted} $p$-value for that comparison is \FSNum{$0.083$}, which is above $0.05$.
+\item These two statements do \FSGood{not contradict} each other, because the interval and the adjusted test answer at \FSKey{different error rates}.
+\item You should therefore label such intervals as unadjusted, or you should use \FSConcept{simultaneous} intervals instead.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs91-responders]{Debrief: Responders and the Chi-Square Test}
+\begin{itemize}\fsitems[0.8em]
+\item The numbers of responders are \FSNum{$18/40$} in arm A, \FSNum{$26/40$} in arm B and \FSNum{$29/40$} in arm C.
+\item If the three responder proportions were equal, then we would expect $24.33$ responders and $15.67$ non-responders in each arm.
+\item Every \FSConcept{expected count} is above $5$, so the usual condition for the chi-square approximation is \FSGood{satisfied} here.
+\item The \FSConcept{Pearson chi-square} calculation (no Yates correction, which applies only to $2\times2$ tables) is as follows.
+\end{itemize}
+\begin{align*}
+\chi^2&=\sum\frac{(O-E)^2}{E}\approx\FSNum{6.79}\quad\text{on }2\text{ df},
+\qquad p\approx\FSNum{0.0336}.
+\end{align*}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Responder Percentages by Arm}
+Responder percentages rise from \FSNum{$45.0\%$} to \FSNum{$72.5\%$} \FSSynthetic{}; the dashed line is the \FSKey{common percentage} expected under equal proportions, and bars are plotted from a script-generated CSV.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,ybar,bar width=26pt,bar shift=0pt,ylabel={responders (\%)},xmin=-0.6,xmax=2.6,ymin=0,ymax=92,xtick={0,1,2},xticklabels={A control,B,C},legend pos=north east]
+\addplot[fill=FSTeal!50,draw=FSTeal,bar shift=0pt] table[col sep=comma,x=arm,y=pct]{data/fig_trial_responders.csv};
+\addlegendentry{observed \%}
+\draw[dashed,FSError,thick] (axis cs:-0.6,60.83) -- (axis cs:2.6,60.83);
+\node[font=\footnotesize,anchor=south west] at (axis cs:-0.55,62) {expected under $H_0$: $60.8\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{The Chi-Square Tail, Drawn}
+The shaded tail is the \FSConcept{$p$-value} for responders: a chi-square statistic at least as large as \FSNum{$6.79$} on $2$ df occurs with probability about \FSNum{$0.0336$} under equal proportions. The curve is plotted from a script-generated CSV.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,xlabel={$\chi^2$ statistic on $2$ df},ylabel={density},xmin=0,xmax=15,ymin=0,legend pos=north east]
+\addplot[FSBlue,thick] table[col sep=comma,x=x,y=density]{data/fig_chi2_density.csv};
+\addlegendentry{$\chi^2_2$ density}
+\addplot[fill=FSError!45,draw=FSError] table[col sep=comma,x=x,y=density]{data/fig_chi2_tail.csv} \closedcycle;
+\addlegendentry{tail $p=0.0336$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Responder Risk Differences, Pair by Pair}
+Each \FSConcept{risk difference} below uses an \FSKey{unpooled Wald} $95\%$ interval and the matching unpooled Wald $z$-test; a pooled score test would give slightly different $p$-values ($0.072$, $0.013$, $0.469$), so the method must be named.
+\begin{itemize}\fsitems[0.8em]
+\item B $-$ A: \FSNum{$+0.200$}, $95\%$ CI $-0.014$ to $+0.414$, raw $p\approx0.0665$.
+\item C $-$ A: \FSNum{$+0.275$}, $95\%$ CI $+0.068$ to $+0.482$, raw $p\approx0.0093$.
+\item C $-$ B: \FSNum{$+0.075$}, $95\%$ CI $-0.127$ to $+0.277$, raw $p\approx0.4678$.
+\item Within the responder family, the \FSConcept{Holm-adjusted} $p$-values are $0.0278$ (C vs A), $0.1329$ (B vs A) and $0.4678$ (C vs B).
+\item Only C against A \FSGood{survives} the adjustment, just as it did for the improvement scores.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{Declare the Family in Advance}
+\begin{itemize}\fsitems[0.9em]
+\item You must declare the \FSConcept{family} of comparisons \FSKey{in advance}, before you see which comparisons look favourable.
+\item In the analysis above, the improvement scores and the responder statuses form \FSKey{two pre-specified families}, and we apply the Holm adjustment within each family separately.
+\item If instead we treated all six comparisons as one family, then the smallest raw $p$-value, \FSNum{$0.0078$} for scores C vs A, would receive a Holm-adjusted value of $6\times0.0078\approx\FSNum{0.047}$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=38mm] (a) {score family:\\3 Welch tests};
+\node[fsbox,text width=38mm,right=of a] (b) {responder family:\\3 Wald tests};
+\node[fsver,text width=38mm,right=of b] (c) {or one family of 6:\\declare it first};
+\draw[fsarrow] (a) -- (c); \draw[fsarrow] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: example, verify
+\begin{frame}{One Family of Six, Checked}
+\begin{itemize}\fsitems[0.9em]
+\item That adjusted value is still below \FSNum{$0.05$} in this lab, so the main conclusion would \FSGood{not change} here.
+\item Choosing the outcome only after you have seen that it looks better is a different matter, and Topic 8.9 discusses that \FSConcept{selection} territory.
+\item The honest report states the \FSKey{family}, the \FSKey{method} and the \FSKey{effect size} together, so a reader can re-derive every claim.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Weak Prompt, Improved Prompt}
+\FSWarn{Weak prompt} (shown only for contrast; it pins nothing that changes the number):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Analyse my trial data and tell me which treatment works best.
+Give me the p-values.
+\end{lstlisting}
+\begin{itemize}\fsitems[0.6em]
+\item The weak prompt invites a \FSWarn{paired test} on independent arms, unadjusted $p$-values and a causal ``works best'' claim.
+\item The \FSGood{improved prompt} on the next slide names the file, $n$, variables, types, missing codes, \FSKey{methods}, packages, assumption checks and named defaults, and it requires separate interpretation.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs91-prompt1]{Improved Prompt: Recommend and Run the Tests}
+Copy-ready (CUHK Copilot; synthetic/approved open data only):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic three-arm trial. The
+file trial_synthetic.csv has 120 rows, one per participant, and
+variables participant_id, arm (A/B/C, 40 each, independent groups),
+improvement (numerical score) and responder (0/1); no missing codes.
+Questions: do mean improvement and responder proportion differ by arm?
+Write R code (base R) and Python code (pandas, scipy) that print rows,
+missing cells and n per arm first, run one-way ANOVA and a Welch ANOVA
+sensitivity check, Welch pairwise t-tests with Holm adjustment, Pearson
+chi-square on the 3x2 responder table and unpooled Wald risk differences
+with 95% intervals, and check shape and variance assumptions. Name every
+method and default. Separate results, interpretation and assumptions; no
+causal claim beyond this synthetic randomised design. No randomness, so
+no seed is needed. The five-clause prompt contract applies; paste it
+first.
+\end{lstlisting}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Three-Arm Trial}
+AI-generated code, checked by running (\texttt{code/trial\_tests.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/trial_tests.R}
+\begin{itemize}\fsitems[0.6em]
+\item Rows, missing cells and arm sizes print \FSKey{before} any test, exactly as prompted; R's \texttt{sd} uses denominator $n-1$.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/trial_tests.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{oneway.test} with \texttt{var.equal=FALSE} is the \FSConcept{Welch ANOVA} sensitivity check; \texttt{t.test} is \FSConcept{Welch} by default in R.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=29]{code/trial_tests.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{chisq.test} applies \FSConcept{Yates' correction} only to $2\times2$ tables, so this $3\times2$ test is uncorrected; \texttt{p.adjust} applies \FSConcept{Holm}.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Three-Arm Trial}
+AI-generated code, checked by running (\texttt{code/trial\_tests.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/trial_tests.py}
+The \FSConcept{Holm} adjustment is explicit, so every multiplier is checkable.
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/trial_tests.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{np.std} defaults to \FSWarn{ddof=0}; the code sets \FSKey{ddof=1} to match R and the slide summaries.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=35]{code/trial_tests.py}
+\begin{itemize}\fsitems[0.6em]
+\item scipy's \texttt{ttest\_ind} defaults to \FSWarn{pooled} (\texttt{equal\_var=True}); \texttt{equal\_var=False} gives the \FSConcept{Welch} test that matches R.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Three-Arm Trial}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/trial_tests-R.txt}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{outputs/trial_tests-R.txt}
+Verbatim console output of \texttt{code/trial\_tests.R}, shipped as \texttt{outputs/trial\_tests-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Three-Arm Trial}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/trial_tests-python.txt}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Three-Arm Trial (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{outputs/trial_tests-python.txt}
+Verbatim console output of \texttt{code/trial\_tests.py}, shipped as \texttt{outputs/trial\_tests-python.txt}; the Python and scipy versions actually used (Python 3.12.3, scipy 1.11.4) are printed in the output itself.
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Output: R Versus Python}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages reproduce the debrief exactly: \FSNum{$F(2,117)=4.030$}, $p=0.0203$, $\eta^2=0.0645$, Welch raw $p$-values $0.0416/0.0078/0.4742$, Holm $0.0832/0.0235/0.4742$, and $\chi^2(2)=6.785$, $p=0.0336$.
+\item The \FSConcept{Welch ANOVA} sensitivity check gives $F=4.120$ on about $77.8$ denominator df with $p=0.0199$, so the omnibus conclusion does \FSGood{not} hinge on equal variances.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Output: Defaults That Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Defaults differ}: R \texttt{t.test} is Welch by default, scipy \texttt{ttest\_ind} is pooled by default; here equal arm sizes make the $p$-values agree to four decimals either way, but the method must still be named.
+\item \texttt{np.std} defaults to ddof $=0$ (giving $3.950/4.147/4.443$) while R \texttt{sd} and pandas use ddof $=1$; \FSConcept{Yates' correction} is $2\times2$-only in both languages and does not touch this $3\times2$ table.
+\item Shape checks on the shipped file \FSSynthetic{} give Shapiro $p$-values $0.751/0.497/0.621$; R's \FSConcept{Bartlett} test ($p=0.762$) and Python's \FSConcept{Levene} test with median centre ($p=0.857$) are different variance checks, so name which one you ran.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: prompt, verify
+\begin{frame}{Follow-Up Prompts and What Changes}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Debug}: paste the exact error message and ask for a fix \emph{with an explanation} of what was wrong, then rerun and show rows and missing counts again.
+\item \FSKey{Defaults}: ``Which defaults did your code use, and what changes if you flip them?'' Flipping to pooled $t$-tests leaves these $p$-values unchanged to four decimals (equal $n$), while flipping the risk-difference test from unpooled Wald to pooled score moves $p$ from $0.0665$ to \FSNum{$0.0722$} for B vs A.
+\item \FSKey{Assumptions}: ``Which checks can the summaries alone not perform?'' Shape, outliers, clustering and dropouts need the raw file, not the means.
+\item \FSKey{Cross-check}: ``Write the same analysis in the other language, Welch and Holm in both, and compare every number.'' Agreement localises any remaining error to the \FSConcept{design choice}, not the arithmetic.
+\end{itemize}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit of the Trial Output}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}\small
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{C}ount: \FSNum{$120$} rows, $40$ per arm, responders $18/26/29$, three pairwise comparisons per family.
+\item \textbf{R}ecompute: $F\approx4.03$, Holm $0.0832/0.0235$, $\chi^2\approx6.79$ all reproduce from summaries and counts.
+\item \textbf{O}ther tools: R and Python agree line by line once defaults are named.
+\item \textbf{S}tatistical principles: independent arms, so \FSWarn{no paired test}; multiplicity adjusted before any pairwise claim.
+\item \textbf{S}ources and scope: a synthetic trial \FSSynthetic{}, so no real efficacy claim is supported.
+\end{itemize}
+\end{column}
+\begin{column}{0.40\textwidth}
+\centering\scalebox{0.66}{\FSCross[0]}
+\end{column}
+\end{columns}
+\FSID{9.1.1}
+\end{frame}
+
+\section{Learner Validates Each One}
+
+% FS-ID: 9.1.2 | FS-STAGE: predict
+\begin{frame}[label=fs91-predict2]{Predict First: Validating, Not Admiring}
+\FSPredict{An AI output has correct arithmetic, four-decimal $p$-values and a confident conclusion, but it used a paired test on independent arms. Predict: at which step of a validation protocol does it fail, and does any later correct number rescue it?}
+\FSLO{W9.1 --- Validate an AI-recommended test by checking its design assumptions and recomputing its result.}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify
+\begin{frame}[label=fs91-protocol]{The Validation Protocol}
+The diagram below summarises the five steps of the \FSConcept{validation protocol} that you should apply to every AI recommendation, \FSKey{in order}.
+\begin{center}
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=22mm] (a) {1. Design:\\independent?};
+\node[fsbox,text width=22mm,right=of a] (b) {2. Outcome\\type};
+\node[fsbox,text width=22mm,right=of b] (c) {3. Assumptions\\checkable?};
+\node[fsver,text width=22mm,right=of c] (d) {4. Recompute\\every number};
+\node[fsok,text width=22mm,right=of d] (e) {5. Scope the\\conclusion};
+\draw[fsarrow] (a) -- (b); \draw[fsarrow] (b) -- (c);
+\draw[fsarrow] (c) -- (d); \draw[fsarrow] (d) -- (e);
+\end{tikzpicture}
+\end{center}
+Stop at the \FSWarn{first failure} and fix that failure, rather than admiring the later numbers.
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify
+\begin{frame}{Reading the Validation Protocol}
+\begin{itemize}\fsitems[0.9em]
+\item You should validate the output in the \FSKey{order} that the protocol gives.
+\item You should stop at the \FSWarn{first failure} and fix that failure, rather than admiring the later numbers.
+\item \FSConcept{Multiplicity} sits inside step $3$ of the protocol, because that step asks how many comparisons, outcomes and subgroups belonged to the family that was actually examined.
+\item A correct $p$-value for the \FSWarn{wrong design} fails at step $1$, however many decimal places that $p$-value carries.
+\item The paired test in the illustrative output is exactly such a failure, because the arms in that output were \FSKey{independent}.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify, concept
+\begin{frame}{Assumptions Audit: Independence and Shape}
+\begin{itemize}\fsitems[0.9em]
+\item The synthetic design states that the participants were randomised and that the arms are \FSKey{independent}.
+\item In a real file, however, you must verify that there is \FSKey{one row per participant} and that there is no clustering, for example by class or by clinic, before you use these tests.
+\item The means and standard deviations cannot show us the \FSConcept{normality} of the scores, and they cannot show us any outliers.
+\item When you have the raw data, you should \FSGood{plot} the scores in each arm.
+\item When you have summaries only, the honest statement is that normality and outliers are \FSWarn{not checkable} from what was supplied.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify, concept
+\begin{frame}{Assumptions Audit: Variances and Missing Data}
+\begin{itemize}\fsitems[0.9em]
+\item The three standard deviations are $4.0$, $4.2$ and $4.5$, so the \FSConcept{variances} of the three arms are similar.
+\item The \FSConcept{Welch} pairwise tests do not assume that the variances are equal, whereas the classic ANOVA $F$ test does assume equality, although only mildly in this case.
+\item The \FSConcept{Welch ANOVA} sensitivity check closes that loop: $F=4.120$, $p=\FSNum{0.0199}$, against the classic $p=0.0203$.
+\item The summaries tell us that $40$ participants were analysed in each arm, but they do not tell us whether anyone dropped out or how any dropout was handled.
+\item You should therefore ask about \FSConcept{missing data} and about the intention-to-treat principle, and you should not simply assume an answer. \FSHcode{H1}
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example
+\begin{frame}[label=fs91-hk]{Interdisciplinary Example: Hong Kong Revision Formats}
+Suppose a Hong Kong secondary-school study \FSSynthetic{} compares three revision-support formats in Sha Tin, with \FSNum{$30$ students} per format, a numerical \FSConcept{score gain} and a yes-or-no \FSConcept{passed} outcome. Students chose their format, so the design is \FSWarn{observational}, not randomised.
+{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Format & $n$ & Mean gain & SD & Passed\\\midrule
+Self-study & 30 & 4.8 & 3.6 & 14/30 = 46.7\%\\
+Peer circle & 30 & 6.0 & 3.8 & 20/30 = 66.7\%\\
+Tutor-led & 30 & 6.4 & 4.0 & 22/30 = 73.3\%\\
+\bottomrule
+\end{tabular}\par}
+Validate an AI claim that ``tutor-led teaching works'' against this table before reading on.
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example, interpret
+\begin{frame}{Hong Kong Revision: Means With Intervals}
+Mean gains with $t_{29}$ $95\%$ intervals, plotted from a script-generated CSV: the ordering favours tutor-led, but every interval \FSKey{overlaps} the others and the omnibus test is \FSWarn{not significant}.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.6cm,xlabel={mean score gain},ylabel={},xmin=2.5,xmax=9,ymin=-0.6,ymax=2.6,ytick={0,1,2},yticklabels={self-study,peer circle,tutor-led}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,error bars/.cd,x dir=both,x explicit,error bar style={FSTeal,line width=1.4pt}] table[col sep=comma,x=mean,y=grp,x error plus=err_hi,x error minus=err_lo]{data/fig_hk_means.csv};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:4.8,0.12) {$4.8$};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:6.0,1.12) {$6.0$};
+\node[font=\small\bfseries,text=FSBlue,anchor=south] at (axis cs:6.4,2.12) {$6.4$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example, interpret
+\begin{frame}{Hong Kong Revision: Pass Percentages}
+Pass percentages \FSSynthetic{} against the common percentage expected under equal proportions, plotted from a script-generated CSV; the raw gap looks larger than the adjusted evidence supports.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,ybar,bar width=26pt,bar shift=0pt,ylabel={passed (\%)},xmin=-0.6,xmax=2.6,ymin=0,ymax=95,xtick={0,1,2},xticklabels={self-study,peer circle,tutor-led},legend pos=north east]
+\addplot[fill=FSTeal!50,draw=FSTeal,bar shift=0pt] table[col sep=comma,x=grp,y=pct]{data/fig_hk_pass.csv};
+\addlegendentry{observed \%}
+\draw[dashed,FSError,thick] (axis cs:-0.6,62.22) -- (axis cs:2.6,62.22);
+\node[font=\footnotesize,anchor=south west] at (axis cs:-0.55,63.5) {expected under $H_0$: $62.2\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example, verify
+\begin{frame}{Reading the Hong Kong Example}
+\begin{itemize}\fsitems[0.8em]
+\item Classic one-way ANOVA: $F(2,87)=\FSNum{1.438}$, $p=0.2430$, $\eta^2=0.032$; Welch pairwise Holm $p$-values are $0.429$, $0.327$ and $0.693$, so \FSWarn{no pair} of formats is shown to differ in mean gain.
+\item Pearson chi-square on the $3\times2$ pass table: $\chi^2(2)=4.916$, $p=\FSNum{0.0856}$, with expected counts $18.67$ passed and $11.33$ not passed per format.
+\item The tutor-led versus self-study \FSConcept{risk difference} is $+0.267$ (unpooled Wald $95\%$ CI $+0.028$ to $+0.505$, raw $p=0.0285$), but its \FSConcept{Holm-adjusted} $p$-value within the pass family is \FSNum{$0.0854$}.
+\item Students \FSWarn{chose} their format, so even a surviving difference would be association, not proof that tutor-led teaching works.
+\item The validated conclusion is therefore \FSKey{suggestive at most}, and it is limited to this synthetic cohort \FSSynthetic{}.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify, example
+\begin{frame}{Recompute in a Second Tool}
+\begin{itemize}\fsitems[0.9em]
+\item Your recomputation must not share the \FSWarn{code path} that the AI used.
+\item Recompute from the \FSKey{summaries and counts} alone, in a second tool, so a shared bug cannot reproduce itself.
+\item Check the \FSConcept{design facts} in the file as well: rows, unique ids, missing cells and group sizes.
+\item If the AI's numbers match a \FSWarn{different test} --- paired, one-sided or unadjusted --- then that match itself diagnoses the error.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: verify, example
+\begin{frame}{Fingerprints Your Recomputation Must Match}
+\begin{itemize}\fsitems[0.8em]
+\item ANOVA: $F(2,117)\approx\FSNum{4.03}$ with $p\approx0.0203$, rebuilt from $SS_B=144.8$ and $SS_W=2101.71$.
+\item Responders: $\chi^2(2)\approx\FSNum{6.79}$ from the counts $18/26/29$, with $p\approx0.0336$ and minimum expected count $15.67$.
+\item Holm: B vs A is \FSNum{$0.0832$} for scores and \FSNum{$0.1329$} for responders; C vs A is $0.0235$ and $0.0278$.
+\item One family of six: the smallest Holm $p$-value is \FSNum{$0.0469$}, still below $0.05$.
+\item A fingerprint that matches a paired or unadjusted calculation is \FSWarn{evidence of the error}, not a rounding difference.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Weak Prompt, Improved Prompt: Validation}
+\FSWarn{Weak prompt} (contrast only): ``Check this AI answer and tell me if it is right.'' It supplies no design facts, so the checker can repeat the \FSWarn{same paired-test error} with fresh confidence.
+\begin{itemize}\fsitems[0.7em]
+\item The \FSGood{improved prompt} on the next slide states the \FSKey{design}, the \FSKey{claim being audited} and the \FSKey{independent recomputation} required.
+\item It also forces the family definition --- two families of three, or one of six --- into the open.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs91-prompt2]{Improved Prompt: Validate Each Recommendation}
+Copy-ready (CUHK Copilot; synthetic/approved open data only):
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am validating an AI analysis of a synthetic three-arm trial. The
+file trial_synthetic.csv has 120 rows: participant_id, arm (A/B/C,
+40 each, independent groups), improvement (score), responder (0/1);
+no missing codes. The AI claimed paired t-tests show B and C both
+beat control. Write R code (base R) and Python code (pandas, scipy)
+that independently check rows, unique ids, missing cells and n per
+arm, recompute the ANOVA F and chi-square statistic from the group
+summaries and counts, apply Holm adjustment within each family of
+three pairwise tests and within one family of six, and state why a
+paired test does or does not fit this design. Name every method
+and default. Separate results, interpretation and assumptions; no
+real-world efficacy claim. No randomness, so no seed is needed.
+The five-clause prompt contract applies; paste it first.
+\end{lstlisting}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Independent Validation}
+AI-generated code, checked by running (\texttt{code/validate.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/validate.R}
+\begin{itemize}\fsitems[0.6em]
+\item The recomputation starts from \FSKey{summaries and counts}, not from the AI's code path, and it checks unique ids first.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Independent Validation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/validate.R}
+\begin{itemize}\fsitems[0.6em]
+\item Raw $p$-values enter at six decimals, so \FSConcept{Holm} rounding cannot drift from the debrief fingerprints.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Independent Validation}
+AI-generated code, checked by running (\texttt{code/validate.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/validate.py}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSConcept{Holm} helper is explicit again: order, multiply, enforce monotonicity, cap at $1$.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Independent Validation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/validate.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{chi2\_contingency} is told \texttt{correction=False}; for this $3\times2$ table \FSConcept{Yates} would not apply either way, and saying so is part of the audit.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Independent Validation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=33]{code/validate.py}
+\begin{itemize}\fsitems[0.6em]
+\item Both family definitions are computed, so the \FSKey{declared family} --- not convenience --- decides the headline.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Validation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/validate-R.txt}
+Verbatim console output of \texttt{code/validate.R}, shipped as \texttt{outputs/validate-R.txt}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Validation}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/validate-python.txt}
+Verbatim console output of \texttt{code/validate.py}, shipped as \texttt{outputs/validate-python.txt}; the Python version actually used (3.12.3) is printed in the output itself.
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Validation Output}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages hit every \FSKey{fingerprint}: $SS_B=144.8$, $SS_W=2101.71$, $F(2,117)=4.030$, $p=0.0203$, $\chi^2(2)=6.785$, $p=0.0336$.
+\item Holm values match the debrief: scores $0.0832/0.0235/0.4742$, responders $0.1329/0.0278/0.4678$, and one family of six gives smallest Holm $p=\FSNum{0.0469}$.
+\item \FSKey{Default to name}: R \texttt{chisq.test} and scipy \texttt{chi2\_contingency} both apply Yates' correction by default only to $2\times2$ tables; neither touches this $3\times2$ table.
+\item The design check is the decisive line: \FSNum{$120$ unique ids}, $40$ per arm, so \FSWarn{no pairing exists} for a paired test to use.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: prompt, verify
+\begin{frame}{Follow-Up Prompts for Validation}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Debug}: ``Here is the error message: [paste it]. Explain it, show the corrected code, and rerun the id and missing-value checks.''
+\item \FSKey{Explain}: ``Explain each line and name every default: Welch or pooled, Yates on or off, ddof $0$ or $1$, and which variance test you ran.''
+\item \FSKey{Assumptions}: ``Which assumptions did you check from the raw file, and which remain uncheckable from summaries?'' The honest list names shape, outliers, clustering and dropouts.
+\item \FSKey{Cross-check}: ``Repeat in the other language from the summaries alone.'' Here both languages agree exactly, so the paired-test claim fails on \FSConcept{design}, not arithmetic; flipping the responder test to a pooled score $z$ would move B vs A from $0.0665$ to $0.0722$ and change no conclusion.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. on the Lab Output: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{C}ount: each arm contains \FSNum{$40$ participants} and the trial contains $120$ in total, the numbers of responders are $18$, $26$ and $29$, and each family contains three pairwise comparisons.
+\item \textbf{R}ecompute: the ANOVA statistic is $F\approx\FSNum{4.03}$ from the summaries, the Welch and Holm values match the pairwise debrief, and the chi-square statistic is $\chi^2\approx\FSNum{6.79}$ from the counts.
+\item \textbf{O}ther tools: R and Python validation outputs agree line by line, but agreement on arithmetic does \FSWarn{not} validate the choice of design.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. on the Lab Output: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{S}tatistical principles: the arms are \FSKey{independent}, so no paired test is appropriate \FSHcode{H2}, we must adjust for \FSConcept{multiplicity} before we claim that any pair differs, and an omnibus result is not the same thing as a pairwise result.
+\item \textbf{S}ources and scope: we have synthetic summaries and a synthetic file \FSSynthetic{}, so no claim about any real treatment, any real patient or any real efficacy is supported.
+\item The assumptions that cannot be checked from the summaries are stated \FSGood{openly}, and they are not assumed away.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 9.1.2 | FS-STAGE: interpret
+\begin{frame}{Debrief (After Submission): Model Memo, First Half}
+\begin{enumerate}\fsitems[0.8em]
+\item \textbf{Claim audited:} the illustrative AI output claimed that B and C both significantly beat control, using paired tests.
+\item \textbf{Count and recompute:} each arm contains $n=40$ participants, the ANOVA statistic is $F(2,117)\approx\FSNum{4.03}$ with $p\approx0.0203$, and the raw Welch $p$-values are $0.0416$ for B against A and $0.0078$ for C against A.
+\item \textbf{Principles:} the arms are \FSKey{independent}, so the paired test was wrong, and three comparisons require a multiplicity adjustment, which gives Holm-adjusted $p$-values of $0.0832$ for B against A and $0.0235$ for C against A.
+\end{enumerate}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: interpret
+\begin{frame}{Debrief (After Submission): Model Memo, Second Half}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \textbf{Supported conclusion:} in these synthetic data \FSSynthetic{}, arm C exceeds arm A by $2.6$ points (unadjusted Welch $95\%$ CI $0.70$ to $4.50$) and by $0.275$ in responder proportion (Holm $p=0.0278$ within the responder family), whereas the gains for arm B are only \FSKey{suggestive} after adjustment (Holm $p=0.0832$ for scores, $0.1329$ for responders).
+\item \textbf{Scope and refusal:} these data support \FSWarn{no real-world efficacy claim}, and normality, outliers and the handling of dropouts are not checkable from the summaries that were supplied.
+\end{enumerate}
+\FSID{9.1.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.2 | FS-STAGE: interpret
+\begin{frame}{What a Complete Validation Memo Contains}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{claim audited}, quoted exactly, and the design facts it must answer to.
+\item \FSKey{Counts} first: rows, unique ids, group sizes, missing cells and the declared family of comparisons.
+\item \FSKey{Recomputed fingerprints}: omnibus statistic, pairwise effects with named interval methods, raw and adjusted $p$-values.
+\item \FSKey{Principles}: why the chosen tests fit the design and outcome types, and which assumptions were checked or remain uncheckable.
+\item A \FSGood{scoped conclusion} that refuses any claim the design, adjustment or synthetic scope cannot support.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: Three Fertiliser Blends}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we move to an agriculture example \FSSynthetic{}, in which three fertiliser blends are applied to independent plots.
+\item We record the \FSConcept{yield} of each plot in kilograms, and we also record whether each plot reaches \FSConcept{marketable grade}.
+\item An AI then recommends a \FSWarn{paired} $t$-test, on the grounds that the plots come in rows.
+\item You should ask whether those rows are genuinely pairs, in the sense that the same plot was measured twice, or whether they are merely \FSKey{blocks}.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: The Same Protocol Applies}
+\begin{itemize}\fsitems[0.9em]
+\item You should run the \FSConcept{validation protocol} in order, exactly as you did for the trial.
+\item If each plot received only one blend, then the plots are \FSKey{independent units}, and any pairing must be justified by the design rather than by the layout of the spreadsheet.
+\item The statistics then transfer unchanged, because we use ANOVA, or Welch pairwise tests with adjustment, for the yield, and we use a chi-square test and risk differences for the grade.
+\item We report \FSConcept{effect sizes} together with intervals in both cases.
+\item The scope of any conclusion is limited to these plots and to this season.
+\end{itemize}
+\FSID{9.1.2}
+\end{frame}
+
+\section{Exercises}
+
+% FS-ID: 9.1.1, 9.1.2 | FS-STAGE: predict
+\begin{frame}{Predict First: Before the Exercises}
+\FSPredict{In each exercise, first predict which step of the validation protocol decides the answer --- design, outcome type, assumptions, recomputation or scope --- and only then calculate. Which step do you expect to decide most of them?}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: practice
+\begin{frame}{Exercises I: Validate the Recommendation}
+\begin{enumerate}\fsitems[0.8em]
+\item A new study \FSSynthetic{} with three independent arms gives raw pairwise Welch $p$-values of $0.030$ (B vs A), $0.004$ (C vs A) and $0.400$ (C vs B), and an AI concludes that B and C both work. Write the two-sentence correction, with Holm-adjusted $p$-values.
+\end{enumerate}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: practice
+\begin{frame}{Exercises I: The Omnibus Test}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item A different three-arm study \FSSynthetic{} gives a significant ANOVA result with $p=0.010$, and the estimated C $-$ B difference is $+0.3$ with raw Welch $p=0.55$. Why does the ANOVA result not by itself license the claim that C beats B?
+\end{enumerate}
+\FSID{9.1.1}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: practice
+\begin{frame}{Exercises II: Recompute}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \textbf{Recompute.} Suppose two independent arms \FSSynthetic{} have means of $14$ and $17$, each arm has a standard deviation of $6$, and each arm contains $n=30$ participants. What are the Welch $t$ statistic, the degrees of freedom and the $p$-value?
+\end{enumerate}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.2 | FS-STAGE: practice
+\begin{frame}{Exercises II: Refuse the Over-Claim}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \textbf{Refuse.} A report on synthetic lab data \FSSynthetic{} states responder rates of $50\%$, $62\%$ and $64\%$ in arms A, B and C and claims they prove C is the best treatment for patients generally. Give three reasons to refuse that claim as stated.
+\end{enumerate}
+\FSID{9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.1, 9.1.2 | FS-STAGE: practice
+\begin{frame}[label=fs91-transfer]{Exercises III: Method Transfer With Copilot}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \textbf{Method transfer.} A new file \texttt{hk\_cycling\_transfer\_synthetic.csv} \FSSynthetic{} has $75$ Hong Kong riders in three independent training plans (steady, intervals, mixed; $25$ each), with \texttt{speed\_gain} (numerical) and \texttt{target\_met} (0/1) and no missing codes. Modify the improved prompt for this dataset, run the code Copilot returns in both R and Python, explain one default or assumption difference between the two runs, and finish with a one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+{\small The answers to Exercises 1--5 appear on the next frames in the self-study build. Attempt each exercise in full, including the correction or refusal in words, before you read its answer.}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises I: Answer to Exercise 1 (Self-Study)}
+Exercise 1 asked for the two-sentence correction when raw Welch $p$-values of $0.030$, $0.004$ and $0.400$ were used to claim that both B and C work.
+
+\FSAnswer{Holm adjustment gives $0.060$ for B vs A, $0.012$ for C vs A and $0.400$ for C vs B, so only C against A is supported at the $5\%$ level while the evidence for B is suggestive. Report the differences with their confidence intervals, not significance alone.}
+\FSID{9.1.1}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises I: Answer to Exercise 2 (Self-Study)}
+Exercise 2 asked why a significant omnibus ANOVA result does not by itself license a claim about the C $-$ B pair.
+
+\FSAnswer{The omnibus null hypothesis states that all three means are equal, so rejecting it does not identify which pairs differ. Here the C $-$ B comparison itself is small and non-significant, so the claim about that pair is unsupported however small the omnibus $p$-value is.}
+\FSID{9.1.1}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises II: Answer to Exercise 3 (Self-Study)}
+Exercise 3 asked you to recompute the Welch $t$ statistic, degrees of freedom and $p$-value for means of $14$ and $17$, standard deviations of $6$ and $n=30$ in each arm.
+
+\FSAnswer{The standard error is $\sqrt{36/30+36/30}\approx1.549$, so $t=3/1.549\approx1.94$ on $58$ degrees of freedom, and the two-sided $p$-value is approximately $0.0577$. There is therefore no significant difference at the $5\%$ level, and the difference of $3$ points should be reported with its interval.}
+\FSID{9.1.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises II: Answer to Exercise 4 (Self-Study)}
+Exercise 4 asked for three reasons to refuse the claim that responder rates of $50\%$, $62\%$ and $64\%$ in synthetic lab data prove that C is the best treatment for patients generally.
+
+\FSAnswer{These are synthetic lab data rather than data from patients, the C $-$ B gap is only two percentage points and would need its counts, interval and adjusted $p$-value before any ranking, and generalisation would need a real sampled population, a pre-specified outcome and assumptions checked on the raw data.}
+\FSID{9.1.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.1, 9.1.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises III: Answer to Exercise 5 (Self-Study)}
+Exercise 5 was the method-transfer task on the Hong Kong cycling file: modify the improved prompt, run the returned code in both R and Python, explain one default or assumption difference, and finish with a one-sentence C.R.O.S.S. audit.
+
+\FSAnswer{Referee values: means $18.0/21.0/20.0$, SDs $5.0/5.5/6.0$, target counts $10/15/13$ of $25$; ANOVA $F(2,72)=1.918$, $p=0.1544$; Welch intervals-vs-steady diff $+3.0$, raw $p=0.0492$ but Holm $p=0.1477$, so no pair survives adjustment; chi-square $\chi^2(2)=2.027$, $p=0.3629$. A typical default difference: R t.test is Welch by default while scipy ttest\_ind is pooled unless equal\_var=False, and np.std defaults to ddof=0. Audit: counted 75 rows and 25 per plan, recomputed F, Welch/Holm and chi-square, cross-checked both languages, checked independence and expected counts, and claimed only a suggestive synthetic association.}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.1.1, 9.1.2 | FS-STAGE: prompt card
+\begin{frame}[fragile,label=fs91-card]{Prompt Card: Validate a Three-Group Analysis}
+Copy-ready card: fill in the blanks and reuse, after the five-clause contract; synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/approved open]
+data in [file] with [n] rows; [group] has [k] independent groups
+of [sizes], [outcome 1] is [type/unit], [outcome 2] is [type],
+and missing codes are [codes/none]. My question is [question].
+Write R code (base R) and Python code (pandas, scipy) that print
+rows, missing cells and group sizes first, choose tests from the
+design and outcome types, state assumptions and check them,
+adjust for [family] comparisons with [Holm], report effect sizes
+with named interval methods, and name every default. Separate
+results, interpretation and assumptions; no causal language
+unless the design supports it. Set a seed only if randomness is
+used. Paste the five-clause contract first.
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+% FS-ID: 9.1.1, 9.1.2 | FS-STAGE: credits
+\begin{frame}[label=fs91-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every example and dataset in this topic is \FSGood{original} to FlippedStat: the three-arm trial, the Hong Kong revision formats, the fertiliser transfer, the cycling method-transfer file and all exercise numbers are synthetic teaching constructions \FSSynthetic{}, with no claim about any real treatment, school, farm or rider.
+\item The illustrative AI outputs are \FSWarn{invented} for diagnosis and are labelled as not real runs where they appear.
+\item Datasets, code, verbatim outputs and prompts ship with this deck; every number is reproduced by the shipped verification script.
+\end{itemize}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+\begin{frame}[fragile]{Appendix: Five-Clause Contract}
+Copy-ready plain text: paste first, before any task prompt, into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+1. Use only the attached file. Before any analysis, report the rows
+   and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not
+   execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+   treatment. Do not introduce thresholds, sources or figures
+   that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting
+   this output.
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Task Prompt}
+Copy-ready plain text: paste after the five-clause contract.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+The attached file trial_synthetic.csv has one row per participant:
+participant_id, arm (A/B/C, 40 per arm, independent groups),
+improvement (numerical score) and responder (0/1); no missing-value
+codes. Recommend a test for (i) mean improvement across the three
+arms and (ii) responder proportion across the three arms. Justify
+each choice from the design and outcome type, state assumptions,
+handle the three pairwise comparisons, report effect sizes with
+confidence intervals, and show runnable code. State whether you
+executed it. Paste the five-clause contract before this prompt.
+\end{lstlisting}
+\FSID{9.1.1}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Improved Prompt --- Recommend and Run}
+Copy-ready plain text: paste after the five-clause contract.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic three-arm trial. The
+file trial_synthetic.csv has 120 rows, one per participant, and
+variables participant_id, arm (A/B/C, 40 each, independent groups),
+improvement (numerical score) and responder (0/1); no missing codes.
+Questions: do mean improvement and responder proportion differ by arm?
+Write R code (base R) and Python code (pandas, scipy) that print rows,
+missing cells and n per arm first, run one-way ANOVA and a Welch ANOVA
+sensitivity check, Welch pairwise t-tests with Holm adjustment, Pearson
+chi-square on the 3x2 responder table and unpooled Wald risk differences
+with 95% intervals, and check shape and variance assumptions. Name every
+method and default. Separate results, interpretation and assumptions; no
+causal claim beyond this synthetic randomised design. No randomness, so
+no seed is needed. The five-clause prompt contract applies; paste it
+first.
+\end{lstlisting}
+\FSID{9.1.1}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Improved Prompt --- Validate}
+Copy-ready plain text: paste after the five-clause contract.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am validating an AI analysis of a synthetic three-arm trial. The
+file trial_synthetic.csv has 120 rows: participant_id, arm (A/B/C,
+40 each, independent groups), improvement (score), responder (0/1);
+no missing codes. The AI claimed paired t-tests show B and C both
+beat control. Write R code (base R) and Python code (pandas, scipy)
+that independently check rows, unique ids, missing cells and n per
+arm, recompute the ANOVA F and chi-square statistic from the group
+summaries and counts, apply Holm adjustment within each family of
+three pairwise tests and within one family of six, and state why a
+paired test does or does not fit this design. Name every method
+and default. Separate results, interpretation and assumptions; no
+real-world efficacy claim. No randomness, so no seed is needed.
+The five-clause prompt contract applies; paste it first.
+\end{lstlisting}
+\FSID{9.1.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Weak Prompt (Do Not Use)}
+Shown only for contrast: this prompt pins nothing that changes the number.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Analyse my trial data and tell me which treatment works best.
+Give me the p-values.
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Follow-Up Prompts}
+Copy-ready plain text: paste one at a time after the first answer.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Debugging: Here is the error message I got: [paste it]. Explain
+what it means, give corrected code showing what changed, rerun
+it, and show rows and missing counts again.
+
+Defaults: Which defaults did your code use for the t-tests, the
+chi-square test and the standard deviations in R and in Python?
+Rerun with the other choice and show how each p-value changes.
+
+Assumptions: Check independence, shape, variances, expected
+counts and missing data. Which checks can the summaries alone
+not perform, and what would you need to perform them?
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Follow-Up Prompts (continued)}
+Copy-ready plain text (continued): paste one at a time after the first answer.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Cross-check: Write the same analysis in the other language,
+with Welch tests and Holm adjustment in both, and compare every
+number line by line.
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}
+
+\begin{frame}[fragile]{Appendix: Prompt Card}
+Copy-ready plain text: fill in the blanks, paste the contract first.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/approved open]
+data in [file] with [n] rows; [group] has [k] independent groups
+of [sizes], [outcome 1] is [type/unit], [outcome 2] is [type],
+and missing codes are [codes/none]. My question is [question].
+Write R code (base R) and Python code (pandas, scipy) that print
+rows, missing cells and group sizes first, choose tests from the
+design and outcome types, state assumptions and check them,
+adjust for [family] comparisons with [Holm], report effect sizes
+with named interval methods, and name every default. Separate
+results, interpretation and assumptions; no causal language
+unless the design supports it. Set a seed only if randomness is
+used. Paste the five-clause contract first.
+\end{lstlisting}
+\FSID{9.1.1, 9.1.2}
+\end{frame}

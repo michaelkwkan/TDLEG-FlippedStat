@@ -1,0 +1,1344 @@
+% Topic 9.7 Correlation and its limits | v1.4 (Kan 2026-12-10)
+% Datasets in data/*.csv; code/ outputs/ prompts/ shipped; numbers in
+% topics/W09/T9_7/data/verify_T9_7_v14.py;
+% figure CSVs (data/fig_*.csv) generated+asserted by data/verify_T9_7_figures.py
+% (figure protocol: \addplot table only for the fixed statistical figures).
+\section{Pearson's $r$}
+% FS-ID: 9.7.1 | FS-STAGE: outcomes, predict
+\begin{frame}{Topic 9.7: Outcomes and a Prediction}
+\FSLO{W9.5 --- Describe association with Pearson's $r$ and Spearman's
+$\rho_s$ and state their limits (subtopics 9.7.1--9.7.5).}
+\FSPredict{Two variables follow an exact curve, yet their correlation is
+$0$. Before reading on, predict the shape of the curve and say what a
+rank correlation would give.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind: the nonlinearity section will test it
+against $y=x^2$ and $y=\ln x$.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+% FS-ID: 9.7.1 | FS-STAGE: question, concept
+\begin{frame}{One Number for Linear Association --- With Fine Print}
+\begin{itemize}\fsitems[0.9em]
+\item In Topic 4.2, we met Pearson's $r$ as a \FSKey{description} of paired
+data.
+\item In Block D, we need $r$ again, but this time we need it as
+\FSConcept{machinery} for the arguments that follow.
+\item The purpose of this topic is therefore to state exactly what $r$
+measures, and to state just as carefully what $r$ does not measure.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+% FS-ID: 9.7.1 | FS-STAGE: question, concept
+\begin{frame}{Signpost: What Is Recap, and What Is New}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Signpost.} The definition of $r$, its basic properties and
+the Cauchy--Schwarz proof deliberately revisit Topic 4.2, where $r$
+was a description of a scatterplot; they are restated here in full so
+that the later arguments stand on their own, not because they are new.
+\item What is \FSConcept{new} here is the use of that machinery: the
+slope identity $b=r\,s_y/s_x$, Spearman's $\rho_s$ with ties, and the
+limits set by nonlinearity, restriction of range and single points.
+If Topic 4.2 is secure, read the recap as a checklist and spend your
+time on those new uses; we shall see that the fine print matters as
+much as the number itself.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: definition, concept
+\begin{frame}{Pearson's Correlation, Defined}
+\begin{definition}[Pearson's correlation]
+Suppose that we have paired data $(x_i,y_i)$ for $i=1,\ldots,n$, and
+suppose that the two sample means are $\bar x$ and $\bar y$. We define
+the three sums of squares and products by
+\begin{align*}
+S_{xy}&=\sum_i (x_i-\bar x)(y_i-\bar y),\qquad
+S_{xx}=\sum_i (x_i-\bar x)^2,\qquad
+S_{yy}=\sum_i (y_i-\bar y)^2,
+\end{align*}
+and we then define \FSConcept{Pearson's correlation} $r$ by the formula
+\begin{align*}
+r&=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}.
+\end{align*}
+\end{definition}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: concept
+\begin{frame}{Reading the Definition of $r$}
+\begin{itemize}\fsitems[0.85em]
+\item There is an equivalent formula, namely
+$r=\frac{1}{n-1}\sum_i z_{x,i}z_{y,i}$, where the $z$-scores are formed
+with the sample standard deviations.
+\item In this formula, points in the \FSGood{same-direction} quadrants push
+$r$ upwards, whereas points in the opposite quadrants push $r$ downwards.
+\item The correlation $r$ is \FSKey{unit-free}, so changing the units of
+either variable does not change its magnitude.
+\item The correlation $r$ is also \FSKey{symmetric}, so exchanging the
+roles of $x$ and $y$ leaves the value unchanged.
+\item Finally, the definition needs both $S_{xx}>0$ and $S_{yy}>0$, because
+a constant variable has no spread to correlate with anything.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}{Efficiency Under Normality, Robustness Otherwise}
+\begin{itemize}\fsitems[0.9em]
+\item Under \FSConcept{bivariate normality}, Pearson's $r$ is the more
+\FSKey{efficient} estimator, with smaller sampling variance for the same
+$n$, because it uses the actual distances between points.
+\item Those same distances make $r$ \FSWarn{less robust} than $\rho_s$
+when outliers or heavy tails appear, because ranks cap each point's pull.
+\item Efficiency is therefore a model-based virtue, whereas robustness is
+insurance when the model is wrong; the plot tells us which we need.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: visual, concept
+\begin{frame}{Why Quadrants Decide the Sign of $r$}
+\begin{itemize}\fsitems[0.45em]
+\item Each point contributes the product $(x_i-\bar x)(y_i-\bar y)$ to
+$S_{xy}$, so the \FSKey{quadrant} of the point decides the sign of its
+contribution.
+\item \FSGood{Same-direction} quadrants push $r$ up, whereas
+\FSWarn{opposite-direction} quadrants push $r$ down.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\fill[FSError!12] (-4.6,0) rectangle (0,1.42);
+\fill[FSError!12] (0,-1.42) rectangle (4.6,0);
+\fill[FSGreen!14] (0,0) rectangle (4.6,1.42);
+\fill[FSGreen!14] (-4.6,-1.42) rectangle (0,0);
+\draw[->,line width=1pt] (-4.8,0)--(4.9,0) node[right]{$x-\bar x$};
+\draw[->,line width=1pt] (0,-1.6)--(0,1.6) node[above]{$y-\bar y$};
+\node[align=center] at (-2.3,-0.72) {\FSGood{below, below}\\product $+$};
+\node[align=center] at (2.3,0.72) {\FSGood{above, above}\\product $+$};
+\node[align=center] at (2.3,-0.72) {\FSWarn{above, below}\\product $-$};
+\node[align=center] at (-2.3,0.72) {\FSWarn{below, above}\\product $-$};
+\foreach \a/\b in {-4.05/-1.05,-4.05/-0.35,4.05/0.35,4.05/1.05,4.05/-1.05,-4.05/1.05}
+  {\fill[FSNavy] (\a,\b) circle (2.6pt);}
+\end{tikzpicture}
+\end{center}
+The sign of $r$ is a \FSKey{vote} among quadrants, weighted by distance
+from the two means.
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: proposition
+\begin{frame}{Properties of $r$}
+\begin{proposition}
+The correlation $r$ has the following three properties.
+\begin{enumerate}
+\item We always have $-1\le r\le1$, and we have $|r|=1$ exactly when the
+points lie on a \FSKey{straight line}, provided that $S_{xx}>0$ and $S_{yy}>0$.
+\item Rescaling by $x\mapsto a+bx$ and $y\mapsto c+dy$, where $b\neq0$
+and $d\neq0$, leaves $|r|$ unchanged, and it \FSWarn{flips the sign} of $r$
+exactly when $bd<0$.
+\item The \FSKey{least-squares slope} $b$ of $y$ on $x$ satisfies the identity
+$b=r\,s_y/s_x$.
+\end{enumerate}
+\end{proposition}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: proof
+\begin{frame}{Proof of the Properties of $r$}
+\begin{proofup}
+We prove the three properties in the frame \emph{Properties of $r$} in turn.
+\begin{itemize}\fsitems[0.7em]
+\item For property (i), we apply the \FSConcept{Cauchy--Schwarz} inequality to
+the two deviation vectors, and we obtain $S_{xy}^2\le S_{xx}S_{yy}$, with
+equality exactly when the deviations are proportional, which means that
+the points lie on a line.
+\item For property (ii), we observe that $S_{xy}$ scales by the factor
+$bd$, whereas $\sqrt{S_{xx}S_{yy}}$ scales by the factor $|bd|$, and the
+claim follows at once.
+\item For property (iii), we write the slope as $b=S_{xy}/S_{xx}$, and we
+then rearrange this fraction as
+$b=\big[S_{xy}/\sqrt{S_{xx}S_{yy}}\big]\big[\sqrt{S_{yy}}/\sqrt{S_{xx}}\big]
+=r\,s_y/s_x$. \qed
+\end{itemize}
+\end{proofup}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: remark
+\begin{frame}{A Remark on Slopes and Correlations}
+\begin{itemize}\fsitems[0.9em]
+\item Property (iii) in \emph{Properties of $r$} carries a warning that we should remember
+throughout this topic.
+\item The correlation $r$ alone \FSWarn{never} gives us a \FSKey{slope}, because the
+two standard deviations $s_x$ and $s_y$ are part of the claim as well.
+\item This is the lesson of the pre-check, and we have now proved the
+identity that lies behind that lesson.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: visual, interpret
+\begin{frame}{The Correlation Scale, With Landmarks}
+\begin{itemize}\fsitems[0.45em]
+\item The correlation $r$ always lies between \FSNum{$-1$} and
+\FSNum{$+1$}, and the two ends mean an exact straight line.
+\item The middle value \FSNum{$0$} means no \FSKey{linear} association,
+and it does not mean no relationship at all.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[line width=2.2pt,FSBlue] (-5.2,0)--(-2.6,0);
+\draw[line width=2.2pt,FSGrey] (-2.6,0)--(2.6,0);
+\draw[line width=2.2pt,FSGreen] (2.6,0)--(5.2,0);
+\foreach \x/\lab in {-5.2/-1,-2.6/-0.5,0/0,2.6/0.5,5.2/1}
+  {\draw[line width=1pt] (\x,-0.16)--(\x,0.16);
+   \node[below=2mm] at (\x,0) {$\lab$};}
+\node[align=center,above=4mm] at (-5.2,0) {exact line\\falling};
+\node[align=center,above=4mm] at (0,0) {no linear\\association};
+\node[align=center,above=4mm] at (5.2,0) {exact line\\rising};
+\fill[FSError] (0,0) circle (3pt);
+\node[below=9mm,text=FSError] at (0,0) {\textbf{$y=x^2$ lives here too}};
+\fill[FSNavy] (4.68,0) circle (3pt);
+\node[below=9mm] at (4.68,0) {hand example $r=0.9$};
+\end{tikzpicture}
+\end{center}
+Words such as ``weak'' and ``strong'' are \FSWarn{labels}, whereas the
+plot and the context carry the meaning.
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: example
+\begin{frame}{Worked Example: $r$ by Hand (Synthetic)}
+\begin{example}
+Suppose that we have five students \FSSynthetic{}. Suppose that their
+study hours are $x=1,2,3,4,5$, and suppose that their scores are
+$y=2,3,5,4,6$. Compute \FSConcept{Pearson's $r$} for these data, and compute the
+least-squares slope as well.
+\end{example}
+\begin{itemize}\fsitems[0.85em]
+\item We shall compute the deviations from the two means first.
+\item We shall then form the three sums $S_{xy}$, $S_{xx}$ and $S_{yy}$
+from those deviations.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: solution
+\begin{frame}{Solution: Computing $r$ by Hand}
+\begin{solution*}
+The two \FSKey{means} are $\bar x=3$ and $\bar y=4$, and the deviations and their
+products are as follows.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$x_i-\bar x$ & $-2$ & $-1$ & $0$ & $1$ & $2$\\
+$y_i-\bar y$ & $-2$ & $-1$ & $1$ & $0$ & $2$\\
+product & $4$ & $1$ & $0$ & $0$ & $4$\\\bottomrule
+\end{tabular}
+\end{center}
+We therefore obtain $S_{xy}=9$ and $S_{xx}=S_{yy}=10$, so the correlation
+is $r=9/\sqrt{10\times10}=\FSNum{0.9}$, and the \FSKey{slope} is $b=9/10=\FSNum{0.9}$ score
+points per hour. The two numbers coincide here only because $s_x=s_y$ in
+this example. If we rescale the scores, then the slope $b$ moves, whereas
+the correlation $r$ does not move, as property (ii) in \emph{Properties of $r$} promised.
+\end{solution*}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: visual, example
+\begin{frame}{The Hand Example, Drawn}
+The dashed lines mark $\bar x=3$ and $\bar y=4$: three points sit in
+\FSGood{same-direction} quadrants, while $(3,5)$ and $(4,4)$ lie on a
+mean line (orange squares) with product $0$; products $4,1,0,0,4$
+give $r=0.9$ ($n=5$) \FSSynthetic{}.
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Study hours and scores: $r=0.9$ ($n=5$)},
+  xlabel={Study hours $x$},ylabel={Score $y$},
+  xmin=0.4,xmax=5.6,ymin=1.2,ymax=6.8,xtick={1,2,3,4,5}]
+\addplot[FSError,dashed,line width=1pt] table[col sep=comma,x=x,y=y]
+  {data/fig_hand_xmean_line.csv};
+\addplot[FSError,dashed,line width=1pt] table[col sep=comma,x=x,y=y]
+  {data/fig_hand_ymean_line.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSBlue] table[col sep=comma,x=x,y=y]
+  {data/fig_hand_same.csv};
+\addplot[only marks,mark=square*,mark size=3.4pt,FSAmber]
+  table[col sep=comma,x=x,y=y] {data/fig_hand_on_mean.csv};
+\node[font=\small,text=FSError,anchor=west,fill=white,inner sep=1pt]
+  at (axis cs:3.1,6.5) {$\bar x=3$};
+\node[font=\small,text=FSError,anchor=east,fill=white,inner sep=1pt]
+  at (axis cs:5.55,4.42) {$\bar y=4$};
+\node[font=\small,text=FSAmber,anchor=east] at (axis cs:2.82,5.38)
+  {$(3,5)$ on $\bar x$: product $0$};
+\node[font=\small,text=FSAmber,align=center] at (axis cs:4.8,2.9)
+  {$(4,4)$ on $\bar y$\\product $0$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: transfer, example
+\begin{frame}{Transfer: Hong Kong Heat and Electricity Demand}
+For $n=10$ summer days in Hong Kong \FSSynthetic{}, afternoon
+temperature ($^\circ$C) against an electricity-demand index: the points
+rise together, but not in perfect order.
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.8cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Temperature and demand: $r=0.963$ ($n=10$)},
+  xlabel={Temperature ($^\circ$C)},ylabel={Demand index},ymax=108]
+\addplot[only marks,mark=*,mark size=2.8pt,FSAmber]
+  table[col sep=comma,x=temp_c,y=demand_index]
+  {data/heat_demand_synthetic.csv};
+\addplot[FSBlue,line width=1.2pt]
+  table[col sep=comma,x=temp_c,y=demand_index]
+  {data/fig_heat_fit.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.1}
+\end{frame}
+
+% FS-ID: 9.7.1 | FS-STAGE: transfer, solution
+\begin{frame}{Reading the Energy Example}
+\begin{solution*}
+Pearson's correlation for these days is
+$r\approx\FSNum{0.963}$ \FSSynthetic{}, so a straight line summarises the cloud very
+well. The least-squares slope is about \FSNum{$4.35$} demand-index points
+per degree Celsius, and that slope, unlike $r$, carries \FSKey{units}.
+The correlation alone does not prove that heat \FSWarn{causes} the extra
+demand, because humidity, holidays, and the day of the week could move
+both variables. An engineer who must plan generating capacity needs the
+slope and its uncertainty, whereas a headline that quotes only $r=0.963$
+hides the size of the effect.
+\end{solution*}
+\FSID{9.7.1}
+\end{frame}
+
+\section{Spearman's rho}
+\begin{frame}{Opening Question: Spearman's rho}
+\FSPredict{Satisfaction is scored 1--5 with many ties. Predict whether Pearson or Spearman is safer, and what ties do to the shortcut formula.}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.2 | FS-STAGE: question, definition
+\begin{frame}{When Order Matters More Than Distance: Ranks}
+\begin{fsquestion}
+Suppose that \FSKey{satisfaction} is recorded on the scale $1,2,3,4,5$. Is the
+``distance'' from $1$ to $2$ really the same as the distance from $4$ to
+$5$? What should we do when only the \FSKey{order} of the values is
+trustworthy?
+\end{fsquestion}
+\begin{definition}[Spearman's rho]
+We replace each value by its \FSKey{rank} within its own variable, where
+the smallest value receives rank $1$. We then define \emph{Spearman's
+rho} $\rho_s$ to be Pearson's $r$ computed on the two sets of ranks, so
+that $\rho_s$ measures \FSKey{monotone} association, whatever the spacing
+of the original values may be.
+\end{definition}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: definition, concept
+\begin{frame}{Ties and Midranks}
+\begin{itemize}\fsitems[0.85em]
+\item Tied values share the \FSKey{average} of the ranks that they span, and
+these averaged ranks are called \FSConcept{midranks}.
+\item For example, two values that span ranks $2$ and $3$ both receive the
+midrank $2.5$.
+\item This averaging keeps the sum of the ranks equal to $n(n+1)/2$, just
+as it would be without any ties.
+\item The definition that we should trust is therefore Pearson's $r$
+computed on the midranks, and it is not any shortcut formula.
+\end{itemize}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: proposition
+\begin{frame}{The Shortcut Formula --- and When It Lies}
+\begin{proposition}
+Suppose that there are \FSGood{no ties} in either variable, and write
+$d_i=\text{rank}(x_i)-\text{rank}(y_i)$ for each observation. Then
+Spearman's rho is given by the shortcut formula
+\[
+\rho_s=1-\frac{6\sum_i d_i^2}{n(n^2-1)}.
+\]
+If there are ties, then this shortcut is \FSWarn{not exact}, and we must instead
+use Pearson's $r$ on the midranks.
+\end{proposition}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: proof, remark
+\begin{frame}{Proof of the Shortcut Formula}
+\begin{proofup}
+Suppose first that there are \FSGood{no ties}, so that each set of ranks is
+$1,\ldots,n$. Each set of ranks then satisfies
+$\sum_i(r_i-\bar r)^2=S$, where we write $S:=n(n^2-1)/12$. Expanding the
+squared differences gives us
+$\sum_i d_i^2=2S-2\sum_i(r_i-\bar r)(s_i-\bar s)$, and we therefore obtain
+$\rho_s=1-\sum_i d_i^2/(2S)=1-6\sum_i d_i^2/[n(n^2-1)]$, as claimed.
+When ties are present, however, the \FSKey{rank variance} shrinks below $S$, and
+the last steps of this argument fail. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The output of the shortcut on tied data is therefore a quiet
+\emph{approximation}, and we should always check what our tool actually
+computes, as the next example will show.
+\end{itemize}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: example
+\begin{frame}{Worked Example With Ties (Synthetic)}
+\begin{example}
+Suppose that we have seven students \FSSynthetic{}. Suppose that their
+study hours are $2,4,4,6,8,8,10$, and suppose that their scores are
+$50,55,60,60,70,75,80$. Compute \FSConcept{Spearman's $\rho_s$} for these data, and
+compute it correctly in the presence of the ties.
+\end{example}
+\begin{itemize}\fsitems[0.85em]
+\item We shall assign the midranks to the hours and to the scores first.
+\item We shall then compute Pearson's $r$ on those two sets of midranks.
+\end{itemize}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: solution
+\begin{frame}{Solution: Spearman's Rho With Ties}
+\begin{solution*}
+The midranks of the hours are $1,2.5,2.5,4,5.5,5.5,7$, because the two
+values of $4$ share ranks $2$--$3$, and the two values of $8$ share ranks
+$5$--$6$. The midranks of the scores are $1,2,3.5,3.5,5,6,7$, because the
+two scores of $60$ share ranks $3$--$4$. Pearson's $r$ on these \FSKey{midranks}
+then gives us
+\begin{align*}
+\rho_s\approx0.963,\qquad\text{whereas Pearson's } r\approx0.967
+\text{ on the raw values.}
+\end{align*}
+The shortcut formula in \emph{The Shortcut Formula --- and When It Lies} would instead give
+$1-6(2.0)/(7\times48)\approx0.964$, which is close because there are few
+ties, but which is not the defined quantity. When there are many ties,
+only the \FSGood{midrank calculation} is defensible, and we should always report
+which quantity our tool computed.
+\end{solution*}
+\FSID{9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.2 | FS-STAGE: visual, interpret
+\begin{frame}{Ranks as a Ladder: The Ties Example Drawn}
+\begin{itemize}\fsitems[0.45em]
+\item Each synthetic student appears once on the hours ladder and once on
+the scores ladder, and the line joins the two \FSKey{midranks}.
+\item Nearly parallel lines mean that the two orderings agree, which is
+why Spearman's rho is \FSNum{$\rho_s\approx0.963$}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\foreach \r in {1,2.5,3.5,4,5.5,7}
+  {\draw[gray!35] (0,\r*0.42)--(9,\r*0.42);}
+\node[font=\small\bfseries] at (0,3.45) {Hours midrank};
+\node[font=\small\bfseries] at (9,3.45) {Score midrank};
+\foreach \a/\b in {1/1,2.5/2,2.5/3.5,4/3.5,5.5/5,5.5/6,7/7}
+  {\draw[FSBlue,line width=1.1pt] (0,\a*0.42)--(9,\b*0.42);
+   \fill[FSNavy] (0,\a*0.42) circle (2.6pt);
+   \fill[FSGreen] (9,\b*0.42) circle (2.6pt);}
+\foreach \a in {1,2.5,4,5.5,7}
+  {\node[left=2mm] at (0,\a*0.42) {$\a$};}
+\foreach \b in {1,2,3.5,5,6,7}
+  {\node[right=2mm] at (9,\b*0.42) {$\b$};}
+\end{tikzpicture}
+\end{center}
+Tied students share a rung of the ladder, and that sharing is exactly
+what the \FSWarn{shortcut formula} fails to respect.
+\FSID{9.7.2}
+\end{frame}
+
+\section{Nonlinearity}
+\begin{frame}{Opening Question: Nonlinearity}
+\FSPredict{A dose--response curve rises at every dose but saturates. Predict $\rho_s$ exactly, and whether $r$ is larger or smaller.}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.3 | FS-STAGE: visual, example
+\begin{frame}{$r=0$ Can Hide a Perfect Relationship}
+Two \FSKey{exact}, \FSWarn{constructed} relationships: $y=x^2$ for
+$x=-5,\ldots,5$ (left) and $y=\ln x$ for $x=1,\ldots,8$ (right).
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.2cm},
+  width=6.4cm,height=4.5cm,axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries}]
+\nextgroupplot[title={$y=x^2$: $r=0$, $\rho_s=0$},xlabel={$x$},ylabel={$y$}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[col sep=comma,x=x,y=y] {data/fig_exact_square.csv};
+\nextgroupplot[title={$y=\ln x$: $r=0.959$, $\rho_s=1$},xlabel={$x$},ylabel={$y$}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSGreen]
+  table[col sep=comma,x=x,y=y] {data/fig_exact_log.csv};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: visual, interpret
+\begin{frame}{Reading the Two Exact Relationships}
+\begin{itemize}\fsitems[0.85em]
+\item Pearson's $r$ sees \FSKey{linearity}, because the symmetric U-shape
+of $y=x^2$ gives $r=0$, even though the relationship is exact.
+\item Spearman's $\rho_s$ sees \emph{monotone order}, because the curve
+$y=\ln x$ gives $\rho_s=1$, even though the curve bends and Pearson's
+$r$ is only $0.959$.
+\item A U-shape defeats both coefficients, because $y=x^2$ gives
+$\rho_s=0$ as well as $r=0$.
+\item The practical lesson is therefore simple: we should always
+\FSGood{plot the data first}, before we quote any coefficient at all.
+\end{itemize}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: proposition, proof
+\begin{frame}{What $\rho_s=\pm1$ Does and Does Not Say}
+\begin{proposition}
+Suppose that $y$ is a \FSKey{strictly increasing} function of $x$, and suppose
+that $x$ has no ties. Then we have $\rho_s=1$, whatever the shape of the
+curve may be. Conversely, if $\rho_s=1$ and there are no ties, then the
+two rankings are \FSGood{identical}.
+\end{proposition}
+\begin{proofup}
+An increasing function $y$ preserves the order of the values, so the two
+sets of ranks match exactly, and Pearson's $r$ on those ranks is $1$.
+Conversely, the equality $\rho_s=1$ forces the ranks to be equal, by
+property (i) in \emph{Properties of $r$}. \qed
+\end{proofup}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: concept, interpret
+\begin{frame}{Three Cautions About Perfect Coefficients}
+\begin{itemize}\fsitems[0.85em]
+\item The equality $\rho_s=1$ does \FSWarn{not} mean that the relationship
+is \FSWarn{linear, proportional, or causal}, because both $y=\ln x$ and $y=x^{10}$
+give $\rho_s=1$ for positive $x$.
+\item A value of $r$ near $\pm1$ means that a line summarises these points
+well in this range, and it is not proof that the relationship is
+``really'' linear.
+\item When ties are present, the equality $\rho_s=1$ requires identical
+midrank patterns, and this is a stronger demand than being ``roughly
+monotone''.
+\end{itemize}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: example, solution
+\begin{frame}{Transfer: A Saturating Dose--Response (Synthetic)}
+\begin{example}
+Suppose that we run a plant-growth trial \FSSynthetic{}. Suppose that
+the doses are $0,1,2,4,8,16$ units, and suppose that the corresponding
+mean heights are $10,18,24,30,34,36$ cm. Each doubling of the dose adds
+less height than the previous doubling, so the response shows
+\FSConcept{diminishing returns}.
+\end{example}
+\begin{solution*}
+The heights strictly increase with the dose, so Spearman's rho is
+$\rho_s=1$ exactly. Pearson's correlation is instead $r\approx\FSNum{0.826}$,
+because a straight line is a mediocre summary of a curve that bends.
+Neither number is ``wrong'' here, because the two numbers answer
+different questions.
+\end{solution*}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: visual, interpret
+\begin{frame}{The Dose--Response Curve, Drawn}
+\begin{itemize}\fsitems[0.45em]
+\item The synthetic heights rise at every dose, so the ordering is
+perfect and $\rho_s=\FSNum{1}$.
+\item The dashed straight line misses the \FSKey{saturation}, which is
+why Pearson's correlation is only $r\approx\FSNum{0.826}$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9.8cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=none,
+    at={(1.03,1)},anchor=north west,legend cell align=left},
+  title={Saturating response: $\rho_s=1$, $r=0.826$ },
+  xlabel={Dose (units)},ylabel={Mean height (cm)},
+  ymin=0,ymax=44,xmin=-1,xmax=17]
+\addplot[FSGreen,line width=1.2pt,smooth,mark=none]
+  table[col sep=comma,x=dose,y=mean_height_cm]
+  {data/dose_response_synthetic.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSGreen]
+  table[col sep=comma,x=dose,y=mean_height_cm]
+  {data/dose_response_synthetic.csv};
+\addplot[FSError,dashed,line width=1pt]
+  table[col sep=comma,x=dose,y=mean_height_cm]
+  {data/fig_dose_fit_line.csv};
+\legend{curve through means, observed means, straight-line fit}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: solution, remark
+\begin{frame}{The Shape Is the Scientific Statement}
+\begin{itemize}\fsitems[0.85em]
+\item The scientific statement in this example is the \FSKey{shape} itself,
+namely the saturation of the response, and a \FSConcept{transformation} or a curved
+model must carry that shape, as Topic 10.5 will show.
+\item If we quote $r=0.826$ alone, then we invite the reader to
+extrapolate linearly into doses where the growth has already levelled
+off.
+\end{itemize}
+\begin{remark*}
+We should choose the coefficient only after looking at the plot, and we
+should say which question the coefficient answers: the question of linear
+fit, which $r$ answers, or the question of monotone order, which
+$\rho_s$ answers.
+\end{remark*}
+\FSID{9.7.3}
+\end{frame}
+
+\section{Restriction of range}
+\begin{frame}{Opening Question: Restriction of range}
+\FSPredict{A test predicts performance with $r=0.6$ among all applicants. Predict what happens to $r$ among admitted students only.}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.4 | FS-STAGE: question, visual
+\begin{frame}{The Admitted-Students Trap, Drawn (Synthetic)}
+\begin{itemize}\fsitems[0.45em]
+\item The figure shows applicants with $n=60$ \FSSynthetic{}, and the
+correlation over the full range is $r=\FSNum{0.816}$.
+\item Admitting only $x\ge55$ (blue, $n=20$) gives $r=0.610$ from the
+same points, because only the $x$-range has changed.
+\end{itemize}
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.2cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=none,
+    at={(1.03,1)},anchor=north west,legend cell align=left},
+  title={Full range $r=0.816$; admitted slice $r=0.610$ },
+  xlabel={Entrance score $x$},ylabel={Performance $y$},
+  xmin=28,xmax=78,ymin=30,ymax=90]
+\addplot[only marks,mark=*,mark size=2.4pt,FSInk!55]
+  table[col sep=comma,x=x,y=y] {data/fig_applicants_below.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue]
+  table[col sep=comma,x=x,y=y] {data/fig_applicants_admitted.csv};
+\addplot[FSError,dashed,line width=1pt]
+  table[col sep=comma,x=x,y=y] {data/fig_applicants_cutoff_line.csv};
+\legend{below cut-off, admitted $x\ge55$, cut-off}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: definition, concept
+\begin{frame}{Restriction of Range: Definition}
+\begin{definition}[Restriction of range]
+We say that \FSConcept{restriction of range} occurs when the data at hand cover
+a narrower spread of a variable than the population that the claim is
+about. This narrowing arises because of selection, for example through
+admission, hiring, survival, or the eligibility rules of a study. We write
+$u=\text{SD}(x\text{ restricted})/\text{SD}(x\text{ unrestricted})$ for
+the ratio of the two standard deviations, so that $0<u\le1$. In the
+example in \emph{The Admitted-Students Trap, Drawn}, the standard deviation of $x$ (dividing by $n$) falls from $9.26$ to
+$5.39$ in the admitted slice, and we therefore have
+$u=5.39/9.26\approx0.58$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A correlation computed in the admitted slice therefore answers a
+\FSWarn{narrower question} than a correlation computed over the full range.
+\end{itemize}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: concept
+\begin{frame}{The Assumptions Behind the Next Formula}
+\begin{itemize}\fsitems[0.45em]
+\item The formula on the next page is \FSWarn{model-based}, so we must state
+its assumptions explicitly before we use it.
+\item The first assumption is that the selection is \FSKey{directly on $x$},
+for example through a cut-off or through sampling that depends only on
+$x$, and not through selection on $y$ or on both variables.
+\item The second assumption is that the regression of $y$ on $x$ is linear,
+with the same slope and the same residual variance in the restricted
+population as in the unrestricted population.
+\item This is the classical \FSConcept{direct restriction-of-range}
+setting, and the derivation on the following slides stands on these
+stated assumptions alone.
+\end{itemize}
+\FSID{9.7.4}
+\end{frame}
+% FS-ID: 9.7.4 | FS-STAGE: proposition
+\begin{frame}{How Restriction Shrinks $r$}
+\begin{proposition}
+Suppose that the assumptions in \emph{The Assumptions Behind the Next Formula} hold. Suppose that the unrestricted
+correlation is $\rho$, and suppose that $u$ is the ratio of the restricted
+standard deviation to the unrestricted standard deviation. Then the
+\FSConcept{restricted correlation} is
+\[
+r_{\text{restr}}=\frac{u\rho}{\sqrt{1-\rho^2+u^2\rho^2}}.
+\]
+This restricted correlation has the same sign as $\rho$, and it has
+\FSWarn{smaller magnitude} than $\rho$ whenever $u<1$ and $0<|\rho|<1$.
+\end{proposition}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: proof
+\begin{frame}{Derivation: How Restriction Shrinks $r$}
+\begin{proofup}
+We model the relationship by $y=\alpha+\beta x+\varepsilon$, and we write
+$\Var(x)=S^2$ for the unrestricted variance of $x$. The residual variance
+is then $\sigma_\varepsilon^2=\beta^2S^2(1-\rho^2)/\rho^2$ when
+$\rho\neq0$, and the case $\rho=0$ is immediate. \FSKey{Selection on $x$} leaves
+both $\beta$ and $\sigma_\varepsilon^2$ unchanged, by the assumptions in \emph{The Assumptions Behind the Next Formula}, and it sets $\Var(x)=u^2S^2$ in the restricted population. We
+therefore obtain
+\[
+r_{\text{restr}}^2
+=\frac{\beta^2u^2S^2}{\beta^2u^2S^2+\sigma_\varepsilon^2}
+=\frac{u^2\rho^2}{u^2\rho^2+(1-\rho^2)}.
+\]
+Taking square roots, and keeping the sign of $\beta$, gives us the stated formula, and the same algebra shows that $|r_{\text{restr}}|<|\rho|$
+whenever $u<1$. \qed
+\end{proofup}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: example
+\begin{frame}{Numbers: Restriction in Action}
+\begin{example}
+Suppose that the correlation in the applicant pool is $\rho=0.6$. As the
+selection tightens and $u$ falls, the formula in \emph{How Restriction Shrinks $r$} gives the following
+restricted correlations.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+$u$ & 1.0 & 0.8 & 0.6 & 0.5 & 0.4\\\midrule
+$r_{\text{restr}}$ & 0.600 & 0.514 & 0.410 & 0.351 & 0.287\\\bottomrule
+\end{tabular}
+\end{center}
+\FSWarn{Halving} the standard deviation of $x$, which means taking $u=0.5$, turns
+the correlation $0.6$ into $0.351$. The restricted value would be called
+\FSWarn{``weak''} by the usual labels, even though the underlying relationship has
+not changed at all.
+\end{example}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: visual, interpret
+\begin{frame}{Restriction Shrinks $r$ Smoothly}
+Restricted $r$ from the formula at applicant-pool $\rho=\FSNum{0.6}$:
+halving the spread of $x$ already drags $r$ down to \FSNum{$0.351$},
+although the underlying relationship has not changed.
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.8cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Restricted $r$ against $u$ when $\rho=0.6$},
+  xlabel={$u=$ SD ratio (restricted / unrestricted)},
+  ylabel={Restricted $r$},xmin=0.15,xmax=1.02,ymin=0,ymax=0.68]
+\addplot[FSBlue,line width=1.4pt,smooth]
+  table[col sep=comma,x=u,y=r_restricted] {data/fig_restricted_r.csv};
+\addplot[only marks,mark=*,mark size=2.8pt,FSError]
+  table[col sep=comma,x=u,y=r_restricted] {data/fig_restricted_point.csv};
+\node[font=\small,anchor=west] at (axis cs:0.54,0.27)
+  {$u=0.5$: $r=0.351$};
+\addplot[FSGrey,dashed,line width=1pt]
+  table[col sep=comma,x=u,y=r_restricted] {data/fig_restricted_ref.csv};
+\node[font=\small,anchor=east] at (axis cs:0.99,0.64)
+  {unrestricted $\rho=0.6$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: concept, interpret
+\begin{frame}{Correction for Restriction --- and Its Limits}
+\begin{itemize}\fsitems[0.8em]
+\item We can invert the formula in \emph{How Restriction Shrinks $r$}, and the inversion gives us the
+estimate $\hat\rho=(r/u)/\sqrt{1-r^2+r^2/u^2}$.
+\item This inversion is a \FSConcept{sensitivity calculation}, and it is not a
+rescue of the original claim.
+\item The calculation assumes the conditions in \emph{The Assumptions Behind the Next Formula}, it needs the
+unrestricted standard deviation, and it \FSWarn{amplifies} whatever errors are
+present in the inputs.
+\item Selection on $y$ changes $r$ in ways this formula does not
+describe; selecting both extremes can inflate $r$, and selecting on a
+collider can create or reverse an association.
+\item We should therefore always report the range and the standard
+deviation of $x$ beside any correlation that we quote.
+\end{itemize}
+\FSID{9.7.4}
+\end{frame}
+
+\section{Outliers}
+\begin{frame}{Opening Question: Outliers}
+\FSPredict{Ten points give $r=0.27$. Predict what one far aligned point can do to $r$, and whether ranks protect you completely.}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.5 | FS-STAGE: visual, example
+\begin{frame}{One Point Can Manufacture --- or Destroy --- $r$}
+A cloud of $n=10$ points \FSSynthetic{} has $r=0.267$ and
+$\rho_s=0.264$; we add one far point and watch both coefficients.
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=13.2cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Base $r=0.267$; far point: $r=\FSNum{0.903}$ or $-0.642$},
+  xlabel={$x$},ylabel={$y$},xmin=0,xmax=27,ymin=-6,ymax=34,
+  ytick={0,10,20,30},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.9,text opacity=1,at={(0.02,0.98)},anchor=north west}]
+\addplot[only marks,mark=*,mark size=2.8pt,FSBlue]
+  table[col sep=comma,x=x,y=y] {data/fig_base_cloud.csv};
+\addplot[only marks,mark=star,mark size=4.5pt,FSError]
+  table[col sep=comma,x=x,y=y] {data/fig_aligned_far.csv};
+\addplot[only marks,mark=triangle*,mark size=4.5pt,FSAmber]
+  table[col sep=comma,x=x,y=y] {data/fig_opposed_far.csv};
+\node[font=\small,text=FSError,anchor=east] at (axis cs:24.3,30) {$(25,30)$};
+\node[font=\small,text=FSAmber,anchor=east] at (axis cs:24.3,-2.6) {$(25,0)$};
+\legend{base cloud ($n=10$), aligned far point, opposed far point}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: visual, interpret
+\begin{frame}{Reading the Outlier Figure}
+\begin{itemize}\fsitems[0.85em]
+\item Adding the aligned far point $(25,30)$ raises the correlation to
+$r=0.903$, so one point has \FSWarn{manufactured} an apparently strong
+relationship.
+\item Adding the opposed far point $(25,0)$ instead lowers the correlation
+to $r=\FSNum{-0.642}$, so one point has \FSWarn{destroyed} and reversed the original
+relationship.
+\item The mechanism in both cases is \FSConcept{leverage}, because distance in
+the $x$-direction gives a single point a weight that outweighs the whole
+cloud.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: definition, example
+\begin{frame}{Measuring Influence: Leave-One-Out Change}
+\begin{definition}[Leave-one-out change]
+For each point $i$, we define the \FSConcept{leave-one-out change} by
+$\Delta_i r=r-r_{(-i)}$, where $r_{(-i)}$ is the correlation recomputed
+without point $i$. A large value of $|\Delta_i r|$ flags a point that the
+conclusion depends on. Such dependence is called \FSKey{influence}, and
+influence is not the same thing as error.
+\end{definition}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Data  & $n$ & Pearson $r$ & Spearman $\rho_s$\\\midrule
+Base cloud & 10 & 0.267 & 0.264\\
+Base $+$ aligned $(25,30)$ & 11 & 0.903 & 0.450\\
+Base $+$ opposed $(25,0)$ & 11 & $-0.642$ & $-0.055$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Influence Table}
+\begin{itemize}\fsitems[0.85em]
+\item The aligned point has $\Delta r=0.903-0.267=+0.636$ for Pearson's
+correlation, but it has only $\Delta\rho_s=0.450-0.264=+0.186$ for
+Spearman's rho.
+\item The reason is that ranks \FSGood{cap} a point's pull at the ``largest rank'',
+so Spearman's $\rho_s$ moves less than Pearson's $r$ moves.
+\item Spearman's rho still moves, however, because it is \FSKey{resistant}
+rather than immune.
+\item With a small sample size $n$, even one rank swap is a large step, so
+we should not overstate the protection that ranks provide.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: visual, interpret
+\begin{frame}{One Point, Two Coefficients, Very Different Pulls}
+\begin{itemize}\fsitems[0.45em]
+\item The bars show the leave-one-out change caused by the aligned far
+point $(25,30)$ in the cloud \FSSynthetic{}.
+\item Pearson's $r$ moves by \FSNum{$+0.636$}, whereas Spearman's
+$\rho_s$ moves by only \FSNum{$+0.186$}, because ranks cap the pull.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=4.5cm,axis lines=left,
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},ybar,bar width=16pt,ymin=0,ymax=0.72,
+  xtick={1,2},xticklabels={Pearson $r$,Spearman $\rho_s$},xmin=0.3,xmax=2.7,
+  ylabel={Leave-one-out change $\Delta$},
+  title={Influence of one far point },
+]
+\addplot[fill=FSError!55,draw=FSError,bar shift=0pt]
+  table[col sep=comma,x=x,y=delta] {data/fig_influence_pearson.csv};
+\addplot[fill=FSGreen!55,draw=FSGreen,bar shift=0pt]
+  table[col sep=comma,x=x,y=delta] {data/fig_influence_spearman.csv};
+\node[font=\small\bfseries] at (axis cs:1,0.68) {0.636};
+\node[font=\small\bfseries] at (axis cs:2,0.23) {0.186};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: transfer, example
+\begin{frame}{Transfer: Possession and Points in Football}
+\begin{example}
+Suppose that eight football teams \FSSynthetic{} record the following
+average possession percentages and league points:
+$(38,44)$, $(43,31)$, $(46,38)$, $(49,42)$, $(52,47)$, $(55,50)$,
+$(58,54)$ and $(64,57)$. The first team is a counter-attacking side that
+wins points without the ball. Compute what that one team does to the
+correlation.
+\end{example}
+\begin{solution*}
+With all eight teams, Pearson's correlation is
+$r\approx\FSNum{0.813}$ and Spearman's rho is
+$\rho_s\approx\FSNum{0.857}$. Without the counter-attacking team, the
+correlation rises to $r\approx\FSNum{0.975}$. The team is not an error to
+delete, because it is evidence that possession is only one route to
+points, and the honest report names the team and gives both numbers.
+\end{solution*}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: transfer, interpret
+\begin{frame}{Transfer: A Typhoon Day in Transport Data}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a synthetic Hong Kong transport dataset
+\FSSynthetic{} records the daily rainfall in millimetres and the average
+bus delay in minutes for eight ordinary days.
+\item On those days, Pearson's correlation is $r\approx\FSNum{0.970}$ and
+Spearman's rho is $\rho_s\approx\FSNum{0.929}$.
+\item Adding one typhoon day with $95$ mm of rain and a $55$-minute delay
+pushes Pearson's correlation to $r\approx\FSNum{0.997}$, because that
+single day sits far from the rest of the cloud.
+\item Spearman's rho moves much less, to $\rho_s\approx\FSNum{0.950}$,
+because the typhoon day is merely the largest rank.
+\item The typhoon day is \FSKey{real information} about extreme weather,
+so we report it explicitly rather than deleting it or hiding it.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: concept, interpret
+\begin{frame}{What to Do About an Influential Point}
+\begin{itemize}\fsitems[0.8em]
+\item \FSGood{Verify first.} We should ask whether the point is a
+transcription error, whether it uses the wrong units, or whether it comes
+from a different population, as when the ``student'' is actually a class
+average. We fix genuine errors with a logged correction, and we never
+delete a point silently.
+\item \FSGood{Report both.} We should give $r$ with the point and $r$
+without the point, we should name the point, and we should let the
+conclusion carry the resulting uncertainty. If the headline flips when the
+point is removed, then the headline was the point.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: concept, interpret
+\begin{frame}{Choosing the Coefficient Honestly}
+\begin{itemize}\fsitems[0.85em]
+\item \FSGood{Choose the coefficient honestly.} We use $\rho_s$ when the
+question concerns monotone order or when the data are heavy-tailed, and we
+use $r$ when the linear summary is the question. Switching coefficients
+\FSWarn{because} one of them gives the answer that we want is selection, and
+it is not robustness.
+\item \FSConcept{Transfer.} One large ward can dominate a
+staffing--waiting correlation in exactly the way that $(25,30)$ dominates
+the cloud in \emph{One Point Can Manufacture --- or Destroy --- $r$}, so we should always check the \FSKey{unit of analysis}.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Opening Question: Prompt to Code to Result}
+\FSPredict{You ask Copilot ``is temperature related to demand?'' Predict
+what is missing from that prompt before any code can be trusted.}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.1, 9.7.2, 9.7.4, 9.7.5 | FS-STAGE: prompt
+\begin{frame}{Weak Prompt Versus Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Is there a relationship?'' It names no file, no
+variables, no method, and no checks, so any number returned is
+uncheckable.
+\item \FSGood{Improved:} the prompt on the next slide names the role, the
+file, $n$, variables, types and units, the method, the code language and
+packages, and the checks to print first.
+\item The lesson is that better prompts produce more correct, more
+\FSKey{checkable} analyses; the prompt is part of the method.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{The Prompt to Copilot (CUHK Account)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic teaching data only. The
+file is heat_demand_synthetic.csv with n=10 rows; temp_c is numeric
+temperature in degrees C and demand_index is a numeric index; there are no
+missing-value codes. Question: how strong is the linear and the monotone
+association? Please write R code (base R) and Python code (pandas, scipy,
+matplotlib) that first prints n and missing counts and plots the data
+(there is no randomness, so no seed is needed), checks linearity and
+outliers, then computes Pearson's r and Spearman's rho with tests. Report
+computed results, interpretation and assumptions in separate sections,
+with no causal language. I paste the five-clause prompt contract from
+Topic 1.9 with this prompt.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (1 of 2)}
+AI-generated code, checked by running; full file
+\texttt{code/correlation\_9\_7.R} (lines 1--12). Note
+\texttt{exact=FALSE} in \texttt{cor.test} (normal approximation for
+Spearman) and that \texttt{sd()} divides by $n-1$. There is no
+randomness, so no seed is needed.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=1,lastline=12]{code/correlation_9_7.R}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code, Checked by Running (2 of 2)}
+\texttt{code/correlation\_9\_7.R} (lines 13--23): the same code then
+checks restriction of range and the outlier cloud.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=13,lastline=23]{code/correlation_9_7.R}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running; full file
+\texttt{code/correlation\_9\_7.py} (lines 1--12). There is no
+randomness, so no seed is needed.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=1,lastline=12]{code/correlation_9_7.py}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (2 of 3)}
+\texttt{code/correlation\_9\_7.py} (lines 13--24). Note \texttt{np.std}
+divides by $n$ unless \texttt{ddof=1}, whereas pandas \texttt{.std()}
+divides by $n-1$.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=13,lastline=24]{code/correlation_9_7.py}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (3 of 3)}
+\texttt{code/correlation\_9\_7.py} (lines 25--34): restriction of range
+and the outlier cloud are checked.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=25,lastline=34]{code/correlation_9_7.py}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim (1 of 3)}
+Verbatim from \texttt{outputs/correlation\_9\_7\_R.txt} (lines 1--11),
+run by us with R version 4.3.3, not typed by hand.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/correlation_9_7_R.txt}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim (2 of 3)}
+Verbatim from \texttt{outputs/correlation\_9\_7\_R.txt} (lines 12--21),
+run by us with R version 4.3.3.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{outputs/correlation_9_7_R.txt}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output, Verbatim (3 of 3)}
+Verbatim from \texttt{outputs/correlation\_9\_7\_R.txt} (lines 22--31),
+run by us with R version 4.3.3.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=22,lastline=31]{outputs/correlation_9_7_R.txt}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim from \texttt{outputs/correlation\_9\_7\_python.txt}
+(lines 1--5), run by us with Python 3.12.3, scipy 1.11.4, pandas 2.1.4
+and numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/correlation_9_7_python.txt}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output, Verbatim (2 of 2)}
+Verbatim from \texttt{outputs/correlation\_9\_7\_python.txt}
+(lines 6--11), run by us with Python 3.12.3, scipy 1.11.4, pandas 2.1.4
+and numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=6,lastline=11]{outputs/correlation_9_7_python.txt}
+The scatter in \emph{Transfer: Hong Kong Heat and Electricity Demand} is
+the TikZ redrawn from R/Python output of the same ten points.
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}{Reading the Output, R Versus Python}
+\begin{itemize}\fsitems[0.75em]
+\item The number answering the question is $r=\FSNum{0.963}$ (Fisher-$z$
+95\% CI $0.847$--$0.991$ in R's \texttt{cor.test}); $\rho_s=0.952$ is the
+monotone check, and the $p$-values test $\rho=0$ under their stated
+models, not causation.
+\item R and Python agree to all printed digits here because both use the
+same $t$ approximation for Pearson and, with \texttt{exact=FALSE}, the
+same normal approximation for Spearman; exact Spearman $p$-values in R
+(default for small $n$ without ties) can differ slightly.
+\item Defaults to watch: \texttt{sd()} and pandas \texttt{.std()} divide
+by $n-1$ (applicant SD $9.34$), whereas \texttt{np.std} divides by $n$
+($9.26$); quantile defaults (R type 7, numpy linear) agree here but must
+be named when quartiles are reported.
+\item The same code gives restriction ($0.816\to0.610$) and outlier
+($0.267\to0.903$, $\rho_s$ $0.264\to0.450$) numbers, so one prompt
+sequence checks three sections of this topic.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+\begin{frame}{Follow-Up Prompts That Improve the Analysis}
+\begin{itemize}\fsitems[0.8em]
+\item Debugging: ``Here is the error message [paste it]. Explain the cause
+and fix only that line, then rerun and show $n$ again.''
+\item ``Explain each line of this code, naming every default argument.''
+\item ``Check linearity, outliers and restricted range; suggest an
+alternative coefficient if the assumptions fail, with reasons.''
+\item ``Write the same analysis in Python so I can cross-check the R
+output number by number.''
+\item Each follow-up changes the output from a bare coefficient to an
+auditable result; we then run the \FSConcept{C.R.O.S.S.} audit on that
+same output in the next section.
+\end{itemize}
+\FSID{9.7.1}
+\end{frame}
+% FS-ID: 9.7.5 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification: ``Strong Correlation Found''}
+\begin{itemize}\fsitems[0.6em]
+\item The box below shows \FSWarn{illustrative} AI output, and this output is
+invented for the slide.
+\item The output concerns the data in \emph{One Point Can Manufacture --- or Destroy --- $r$}, with the aligned far point
+included.
+\end{itemize}
+\begin{fsai}
+``$r=0.90$ confirms a very strong linear relationship. $(25,30)$ was
+excluded from the plot for clarity; Spearman not computed --- Pearson
+is more powerful.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We now audit this claim with the \FSConcept{C.R.O.S.S.} checklist.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: ai, verify
+\begin{frame}{Auditing the AI Claim: Count and Recompute}
+\begin{itemize}\fsitems[0.85em]
+\item \FSKey{Count.} The sample size is $n=11$, but the plot shows only
+$10$ points, so the decisive point has been hidden from the reader.
+\FSHcode{H1}
+\item \FSKey{Recompute.} Without the point $(25,30)$, the correlation is
+$r=0.267$, and the leave-one-out change is $\Delta r=+0.636$, so the whole
+claim rests on one point. \FSHcode{H4}
+\item \FSKey{Other tools.} A fresh chat or a second tool should also find
+that $\rho_s=0.450$, which indicates moderate monotone order rather than
+``very strong'' linearity.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: ai, verify
+\begin{frame}{Auditing the AI Claim: Principles and Scope}
+\begin{itemize}\fsitems[0.85em]
+\item \FSKey{Statistical principles.} We must report the influence of the
+far point, and the claim that Pearson is ``more powerful'' needs a stated
+model before it means anything. \FSHcode{H2}
+\item \FSKey{Sources and scope.} These are synthetic teaching data
+\FSSynthetic{}, so no claim about any real population follows from them.
+\item The AI output is therefore wrong in its headline, in its plot, and
+in its justification, and the checklist catches each of these failures.
+\end{itemize}
+\FSID{9.7.5}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Opening Question: Exercises}
+\FSPredict{Before computing, predict which exercise needs midranks rather than the shortcut formula, and why.}
+\begin{itemize}\fsitems[0.8em]
+\item Each answer sits on its own following frame in the
+\FSKey{self-study build} only, so attempt the exercise before you
+turn to that frame.
+\end{itemize}
+\FSID{9.7}
+\end{frame}
+% FS-ID: 9.7.1, 9.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises I: Compute and Choose}
+\begin{enumerate}\fsitems[0.85em]
+\item Suppose that the synthetic data are $x=2,4,6,8,10$ and
+$y=3,5,4,8,9$. Compute \FSConcept{Pearson's $r$} and \FSConcept{Spearman's $\rho_s$} for these
+data, and say in one sentence why the two values differ.
+\item Suppose that a synthetic survey records income in bands and
+satisfaction on the scale $1$--$5$, with many ties in both variables.
+Suppose that a tool reports $\rho_s$ from the shortcut formula
+$1-6\sum d_i^2/(n(n^2-1))$. What do you ask for instead, and why do you
+ask for it?
+\end{enumerate}
+
+\FSID{9.7.1, 9.7.2}
+\end{frame}
+
+% FS-ID: 9.7.1, 9.7.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs97-ex1-answer]{Exercises I: Compute and Choose: Answer (Self-Study)}
+\FSAnswer{(1) Pearson's correlation is $r\approx0.916$, and Spearman's rho is $\rho_s=0.900$. The one order swap, where $y=5$ is followed by $y=4$, costs $\rho_s$ a fixed rank step, whereas $r$ also weighs the spacing of the values. (2) We ask for Pearson's $r$ computed on the midranks. With ties present, the rank-variance step in the proof in \emph{Proof of the Shortcut Formula} fails, so the shortcut value is an approximation of unknown size.}
+\FSID{9.7.1, 9.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 9.7.3 | FS-STAGE: practice
+\begin{frame}{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.85em]
+\setcounter{enumi}{2}
+\item Suppose that a relationship is exactly $y=x^3$ for $x=-3,\ldots,3$.
+Without computing anything, state the value of \FSNum{$\rho_s$}, and state
+whether $r$ equals $1$. Justify both of your answers.
+\end{enumerate}
+
+\FSID{9.7.3}
+\end{frame}
+
+% FS-ID: 9.7.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs97-ex2-answer]{Exercises I, Continued: Answer (Self-Study)}
+\FSAnswer{(3) Spearman's rho is $\rho_s=1$, because the function $y=x^3$ is strictly increasing, as \emph{What $\rho_s=\pm1$ Does and Does Not Say} showed. Pearson's correlation satisfies $r<1$, because the points lie on a curve rather than on a line, as property (i) in \emph{Properties of $r$} showed.}
+\FSID{9.7.3}
+\end{frame}
+\fi
+
+% FS-ID: 9.7.4 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II: Transfer (Hiring)}
+\begin{enumerate}\fsitems[0.85em]
+\setcounter{enumi}{3}
+\item \FSConcept{Transfer (hiring).} Suppose that a firm validates its
+aptitude test only on the people whom it hired, and suppose that it finds
+$r=0.35$ for the correlation with job performance. Suppose that the
+standard deviation of the test among the hires is half of its standard
+deviation among all applicants, so that $u=0.5$. Using the restriction-of-range frames,
+estimate the \FSKey{correlation in the applicant pool}, and list the assumptions
+that your number depends on.
+\end{enumerate}
+
+\FSID{9.7.4}
+\end{frame}
+
+% FS-ID: 9.7.4 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs97-ex3-answer]{Exercises II: Transfer (Hiring): Answer (Self-Study)}
+\FSAnswer{(4) The corrected estimate is $\hat\rho=0.7/\sqrt{1.3675}\approx0.60$. This estimate assumes that the selection was on the test score, that the slope and the residual variance are unchanged, and that the unrestricted standard deviation is trustworthy. The result is therefore a sensitivity estimate, and it is not a rescue of the original claim.}
+\FSID{9.7.4}
+\end{frame}
+\fi
+
+% FS-ID: 9.7.5 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II: Refusal}
+\begin{enumerate}\fsitems[0.85em]
+\setcounter{enumi}{4}
+\item \FSWarn{Refuse or repair.} A report claims the following. ``We
+removed the \FSWarn{outlier} and $r$ rose from $0.27$ to $0.90$, proving the strong
+relationship.'' Name every problem with this claim, using the outlier frames.
+\end{enumerate}
+
+\begin{fsinterpret}
+You can now compute and choose between $r$ and $\rho_s$, including the
+case of ties, and you can state how nonlinearity, restriction of range,
+and single points limit each coefficient. Topic 10.1 comes next.
+\end{fsinterpret}
+\FSID{9.7.5}
+\end{frame}
+
+% FS-ID: 9.7.5 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs97-ex4-answer]{Exercises II: Refusal: Answer (Self-Study)}
+\FSAnswer{(5) In the example in \emph{One Point Can Manufacture --- or Destroy --- $r$}, that point \emph{created} the value $0.90$, so a claim that removing the point raised $r$ misreports either the point or the arithmetic. Silent deletion is indefensible, and the word ``proving'' is indefensible as well. The honest procedure is to verify the point, to report the correlation both with and without it, and to name the point explicitly.}
+\FSID{9.7.5}
+\end{frame}
+\fi
+
+\section{Prompt Card and Data Appendix}
+\begin{frame}{Opening Question: Prompt Card and Data Appendix}
+\FSPredict{Which three checks will you paste into every correlation
+prompt from now on?}
+\FSID{9.7}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card for Correlation}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file] with
+[n] rows; [var1] is [type, unit], [var2] is [type, unit], and missing
+codes are [codes]. Please write R code (base R) and Python code (pandas,
+scipy) that prints n and missing counts first, plots the data, states
+whether a seed is needed (only if randomness is used), checks linearity,
+outliers, ties and restricted range, then computes Pearson's r and
+Spearman's rho with tests and intervals, naming every default. Separate
+results, interpretation and assumptions; no causal language. [Paste the
+five-clause contract.]
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{9.7}
+\end{frame}
+\begin{frame}{Data Appendix: Every Dataset Shipped}
+\begin{itemize}\fsitems[0.7em]
+\item \texttt{data/heat\_demand\_synthetic.csv} ($n=10$),
+\texttt{data/typhoon\_transport\_synthetic.csv} ($8+1$ days),
+\texttt{data/football\_synthetic.csv} ($n=8$).
+\item \texttt{data/applicants60\_synthetic.csv} ($n=60$, admitted flag),
+\texttt{data/base\_cloud\_synthetic.csv} ($10$ base $+$ far points),
+\texttt{data/ties\_synthetic.csv} ($n=7$),
+\texttt{data/hand\_example\_synthetic.csv} ($n=5$),
+\texttt{data/dose\_response\_synthetic.csv} (scoped: \texttt{T9\_7/dose\_response\_synthetic.csv}) ($n=6$);
+\texttt{data/fig\_*.csv} are plotting subsets generated and asserted by
+\texttt{data/verify\_T9\_7\_figures.py}.
+\item Code in \texttt{code/} and verbatim console output in
+\texttt{outputs/}; the prompt and this card are repeated as copy-ready
+plain text in the appendix that follows. All data are synthetic
+\FSSynthetic{}; every number is script-reproduced.
+\end{itemize}
+\FSID{9.7}
+\end{frame}
+
+\section{Copy-ready prompts}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Correlation}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic teaching data only. The
+file is heat_demand_synthetic.csv with n=10 rows; temp_c is numeric
+temperature in degrees C and demand_index is a numeric index; there are no
+missing-value codes. Question: how strong is the linear and the monotone
+association? Please write R code (base R) and Python code (pandas, scipy,
+matplotlib) that first prints n and missing counts and plots the data
+(there is no randomness, so no seed is needed), checks linearity and
+outliers, then computes Pearson's r and Spearman's rho with tests. Report
+computed results, interpretation and assumptions in separate sections,
+with no causal language. I paste the five-clause prompt contract from
+Topic 1.9 with this prompt.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{9.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Correlation}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file] with
+[n] rows; [var1] is [type, unit], [var2] is [type, unit], and missing
+codes are [codes]. Please write R code (base R) and Python code (pandas,
+scipy) that prints n and missing counts first, plots the data, states
+whether a seed is needed (only if randomness is used), checks linearity,
+outliers, ties and restricted range, then computes Pearson's r and
+Spearman's rho with tests and intervals, naming every default. Separate
+results, interpretation and assumptions; no causal language. [Paste the
+five-clause contract.]
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot.}
+\FSID{9.7}
+\end{frame}

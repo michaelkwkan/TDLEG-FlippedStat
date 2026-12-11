@@ -4,7 +4,7 @@
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, 1 to 12), quiz_marks (marks out of 100). There are
 no missing-value codes.
@@ -17,7 +17,7 @@ standard deviations. State which value each function returns
 first. Check linearity and outliers from a scatterplot summary.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -26,7 +26,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week), quiz_marks (marks out of 100). No missing codes.
 Question: refit the least squares line with study time in
@@ -38,7 +38,7 @@ time. Explain percentage points versus percent. Check that the
 fitted values are unchanged apart from the rescaling.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -47,7 +47,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, 1 to 12, so 0 was not observed), quiz_marks (marks
 out of 100). There are no missing-value codes.
@@ -59,7 +59,7 @@ slope with units. Say which intercepts may be interpreted and
 why, and confirm the slope and SSE do not change.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -68,7 +68,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, observed range 1 to 12), quiz_marks (marks out of
 100, so 100 is a ceiling). There are no missing-value codes.
@@ -80,7 +80,7 @@ missing cells and the observed range. Warn me if a prediction
 breaks the mark ceiling, and refuse to interpret it.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -89,7 +89,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/cycling_transfer_synthetic.csv has 14
+The synthetic file data/cycling_transfer_synthetic.csv (scoped: T10_2/cycling_transfer_synthetic.csv) has 14
 rows, one per rider. Variables: rider_id (ID), training_hours
 (hours per week, 2 to 11), time_10km_min (minutes for 10 km).
 There are no missing-value codes.
@@ -101,7 +101,7 @@ missing cells and the observed range, then intercept, slope,
 correlation and SSE. Flag any prediction outside 2 to 11 hours.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```

@@ -1,0 +1,893 @@
+\begin{frame}{Topic 7.7: What You Will Be Able to Do}
+\FSLO{W7.3 --- construct and interpret confidence intervals for a mean, a proportion and a difference.}
+\begin{itemize}\fsitems[0.9em]
+\item You will construct a \FSConcept{$t$ interval} for one population mean and name the method and its conditions.
+\item You will judge when skew or dependence makes the nominal \FSKey{coverage} untrustworthy.
+\item You will use AI to start the analysis in R and Python, then verify the output with C.R.O.S.S.
+\end{itemize}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
+
+% Topic 7.7 Interval for a mean | Style v1.4 (Kan 2026-12-10)
+% Numbers/figures: data/make_figure_data.py (+ data/expected_values.txt).
+% Part B code in code/, verbatim outputs in outputs/, prompts in prompts/.
+\section{$t$ interval}
+\begin{frame}{Predict First: Plus or Minus What?}
+\FSPredict{A sample of $n=25$ has $\bar x=42.6$ and $s=12.5$ minutes. Predict the margin of a $95\%$ interval for $\mu$: about $2.5$, $4.9$, $5.2$ or $12.5$ minutes? Commit to an answer and a reason.}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: question
+\begin{frame}{A Mean Commute, Plus or Minus What?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a survey \FSSynthetic of $n=25$ students gives a
+mean commute of $\bar x=42.6$ minutes.
+\item Suppose also that the sample standard deviation in this survey is
+$s=12.5$ minutes.
+\item The population mean $\mu$ is not $42.6$ minutes exactly, because
+another sample of $25$ students would give a different value of $\bar x$.
+\item In Topic 7.6, we asked for an interval procedure with a stated
+\FSConcept{coverage} level.
+\item In this topic, we build that procedure for a population mean.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: question
+\begin{frame}{Two Uncertainties Must Be Priced In}
+\begin{itemize}\fsitems[0.9em]
+\item The first uncertainty is that the sample mean $\bar x$ varies from
+sample to sample.
+\item The second uncertainty is that the sample standard deviation $s$
+only \emph{estimates} the population standard deviation $\sigma$.
+\item We must price both of these uncertainties into the interval that we
+report.
+\item The second uncertainty is the reason why the multiplier in our
+interval is not $1.96$.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{The $t$ Pivot: Standardising with an Estimated SD}
+\begin{definition}[$t$ statistic]
+Consider a sample $x_1,\dots,x_n$ whose mean is $\bar x$ and whose sample
+standard deviation is $s$. We define the \emph{$t$ statistic} by
+\[
+T=\frac{\bar x-\mu}{s/\sqrt{n}}.
+\]
+The denominator $s/\sqrt{n}$ is the \FSKey{standard error} of $\bar x$, and
+we write this standard error as $\mathrm{SE}(\bar x)$.
+\end{definition}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Why the Pivot Follows a $t$ Distribution}
+\begin{itemize}\fsitems[0.9em]
+\item If the population standard deviation $\sigma$ were known, then the
+quantity $(\bar x-\mu)/(\sigma/\sqrt{n})$ would be standard normal for
+normal data, as Topics 6.5 and 7.4 explained.
+\item When we replace $\sigma$ by the random quantity $s$, we add extra
+variability to the statistic, and this extra variability appears mostly
+in the tails.
+\item The statistic $T$ therefore follows a \FSConcept{$t$ distribution} on
+$n-1$ degrees of freedom, as Topic 7.4 described.
+\item This distributional result is exact when the population is normal
+and the sample is independent.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Inverting the Pivot Gives the Interval}
+\begin{proposition}
+Let $t^{*}$ be the $97.5$th percentile of the $t_{\,n-1}$ distribution.
+Then the interval $\bar x\pm t^{*}\,s/\sqrt{n}$ is a $95\%$ confidence
+interval for $\mu$, and this statement is exact for independent normal
+data.
+\end{proposition}
+\begin{proofup}
+We start from the probability statement about $T$, and we then rearrange
+that statement step by step. The rearrangement is
+\begin{align*}
+0.95&=P\!\left(-t^{*}\le\frac{\bar x-\mu}{s/\sqrt{n}}\le t^{*}\right)
+     =P\!\left(-t^{*}\frac{s}{\sqrt{n}}\le\bar x-\mu\le t^{*}\frac{s}{\sqrt{n}}\right)\\
+    &=P\!\left(\bar x-t^{*}\frac{s}{\sqrt{n}}\le\mu\le\bar x+t^{*}\frac{s}{\sqrt{n}}\right).
+\end{align*}
+\end{proofup}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{What Is Random in the Pivot Argument?}
+\begin{itemize}\fsitems[0.9em]
+\item In the probability statement in the slide ``Inverting the Pivot Gives the Interval'', the randomness lies in
+$\bar x$ and in $s$.
+\item The population mean $\mu$ itself is \emph{fixed}, so it does not
+vary from sample to sample.
+\item \emph{Coverage} is therefore a property of the procedure, as
+Topic 7.6 explained.
+\item Coverage is not a probability statement about the particular
+interval that we have computed.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{$t$ Has Heavier Tails Than Normal}
+\begin{itemize}\fsitems[0.7em]
+\item When we estimate $\sigma$ from only a few observations, we pay for
+that estimation with extra tail probability.
+\item The figure compares the normal curve with the $t$ curve on $4$
+degrees of freedom.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.8cm,height=4.7cm,
+  xlabel={$t$ (standard errors from $\mu$)},ylabel={Density},
+  xmin=-4,xmax=4,ymin=0,ymax=0.45,
+  title={$t_4$ critical value $2.776$ vs normal $1.960$},
+  legend pos=north west]
+\addplot[FSError!25,fill=FSError!25,draw=none,forget plot] table[x=x,y=t4,col sep=comma]{data/fig_t4_tail_right.csv} \closedcycle;
+\addplot[FSError!25,fill=FSError!25,draw=none,forget plot] table[x=x,y=t4,col sep=comma]{data/fig_t4_tail_left.csv} \closedcycle;
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=normal,col sep=comma]{data/fig_t4_normal.csv};
+\addlegendentry{normal}
+\addplot[FSError,line width=1.2pt] table[x=x,y=t4,col sep=comma]{data/fig_t4_normal.csv};
+\addlegendentry{$t$ on $4$ df}
+\draw[FSError,dashed,line width=1pt] (axis cs:2.776,0) -- (axis cs:2.776,0.10);
+\draw[FSBlue,dashed,line width=1pt] (axis cs:1.960,0) -- (axis cs:1.960,0.10);
+\node[font=\footnotesize,anchor=east] at (axis cs:1.88,0.055) {$z=1.960$};
+\node[font=\footnotesize,anchor=east] at (axis cs:2.70,0.20) {$t^{*}_{4}=2.776$};
+\node[font=\footnotesize,anchor=west] at (axis cs:2.85,0.055) {$2.5\%$ tail};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Reading the Heavier Tails}
+\begin{itemize}\fsitems[0.8em]
+\item The critical value $t^{*}$ falls towards $1.96$ as the degrees of
+freedom grow.
+\item The value of $t^{*}$ is $2.776$ when there are $4$ degrees of
+freedom, and it is $2.262$ when there are $9$ degrees of freedom.
+\item The value of $t^{*}$ is $2.064$ when there are $24$ degrees of
+freedom, and it is $2.000$ when there are $60$ degrees of freedom.
+\item Small samples therefore pay for estimating $\sigma$, and they pay
+with \emph{wider} intervals.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: example
+\begin{frame}{Worked Example: The Commute Interval}
+\begin{example}
+Suppose that a commute survey \FSSynthetic has sample size $n=25$.
+Suppose that the sample mean commute is $\bar x=42.6$ minutes, and
+suppose that the sample standard deviation is $s=12.5$ minutes. Construct
+a $95\%$ interval for the population mean commute.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item We shall first compute the standard error of $\bar x$.
+\item We shall then multiply that standard error by the appropriate
+$t$ critical value.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: example
+\begin{frame}{Solution: The Commute Interval}
+\begin{solution*}
+We first compute the standard error, and we find that
+$\mathrm{SE}(\bar x)=s/\sqrt{n}=12.5/\sqrt{25}=2.50$ minutes. We next
+compute the margin, and we find that the margin is
+$t^{*}_{24}\times\mathrm{SE}=2.064\times2.50=5.16$ minutes. The interval
+is therefore $42.6\pm5.16=(37.44,\ 47.76)$ minutes.
+\end{solution*}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: example
+\begin{frame}{Solution Continued: Why Not $1.96$?}
+\begin{itemize}\fsitems[0.9em]
+\item If we used the multiplier $1.96$, then we would obtain a margin of
+$4.90$ minutes.
+\item That margin is narrower than the data justify, because $s$ is
+itself only an \emph{estimate} of $\sigma$.
+\item We should therefore report the result in the following way.
+\item The mean commute is $42.6$ minutes, and the $95\%$ confidence
+interval runs from $37.4$ to $47.8$ minutes, based on a sample \FSSynthetic
+of size $n=25$.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: interpret
+\begin{frame}{Reading the Interval Without Over-Reading It}
+\begin{itemize}\fsitems[0.9em]
+\item The data support the conclusion that values of $\mu$ between about
+$37$ and $48$ minutes are \emph{compatible} with these data at the $95\%$
+level.
+\item The procedure captures $\mu$ in $95\%$ of repeated samples, and
+that repeated-sampling statement is what the $95\%$ level means.
+\item The \emph{width} of the interval is itself information.
+\item A wide interval is an honest answer from a small or variable
+sample, and it is not a failed analysis.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: interpret
+\begin{frame}{Readings That the Interval Does Not Support}
+\begin{itemize}\fsitems[0.8em]
+\item The interval does \textbf{not} support the claim that there is a
+$95\%$ probability that $\mu$ lies in $(37.44,47.76)$. \FSHcode{H4}
+\item Once we have computed this interval, it either contains $\mu$ or
+it does not contain $\mu$.
+\item The interval also does \textbf{not} support the claim that $95\%$
+of students commute between $37$ and $48$ minutes.
+\item That second claim is a statement about \emph{individuals}, whose
+spread is $s=12.5$ minutes.
+\item Our interval is instead a statement about the \emph{mean}, whose
+standard error is $2.50$ minutes.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Width Shrinks Like $1/\sqrt{n}$, Not $1/n$}
+\begin{proposition}
+Suppose that the sample standard deviation $s$ stays fixed. Then the
+margin $t^{*}s/\sqrt{n}$ is roughly proportional to $1/\sqrt{n}$.
+Quadrupling the sample size $n$ therefore halves the margin, whereas
+doubling $n$ cuts the margin only by a factor of about
+$1/\sqrt{2}\approx0.71$.
+\end{proposition}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Why the Margin Falls Slightly Faster Than $1/\sqrt{n}$}
+\begin{proofup}
+The standard error satisfies $\mathrm{SE}=s/\sqrt{n}$, so the standard
+error itself falls exactly like $1/\sqrt{n}$. The critical value $t^{*}$
+also shrinks slowly as the degrees of freedom grow, so the margin falls
+slightly faster than $1/\sqrt{n}$. When $n$ rises from $25$ to $100$ at
+fixed $s$, the margin ratio is therefore $0.48$, and it is not exactly
+$0.50$. With $s=12.5$, the standard error is $2.50$ minutes when $n=25$,
+and it is $1.25$ minutes when $n=100$.
+\end{proofup}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: concept
+\begin{frame}{Precision Is Bought at Diminishing Returns}
+\begin{remark*}
+We buy precision at \emph{diminishing returns}, because each halving of
+the margin costs roughly four times as much data. Halving a margin that
+is already small can therefore cost four times the fieldwork. Topic 7.10
+turns this observation into a sample-size calculation, and we carry out
+that calculation \emph{before} we collect the data.
+\end{remark*}
+\FSID{7.7.1}
+\end{frame}
+
+\section{Conditions}
+\begin{frame}{Predict First: Which Failure Hurts Most?}
+\FSPredict{Three samples all have $n=18$: one is strongly skewed, one was collected in whole tutorial groups, and one contains a single extreme outlier. Predict which failure most damages the $t$ interval, and which you could detect from the data file alone.}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: concept
+\begin{frame}{Conditions: What the Formula Assumes}
+\begin{itemize}\fsitems[0.7em]
+\item The table lists the conditions that the $t$ interval formula
+assumes, together with the reason for each condition and a way to check
+it.
+\end{itemize}
+\relax{\centering\small
+\begin{tabular}{@{}p{36mm}p{54mm}p{36mm}@{}}\toprule
+Condition & Why it matters & How to check\\\midrule
+Random, independent sample & The standard error formula assumes independent draws from the target population. & We check the sampling design, not the data.\\
+Finite variance, with no extreme outliers dominating & Extreme values pull both $\bar x$ and $s$. & We plot the data, as in Block A.\\
+Population roughly normal, \emph{or} $n$ large enough for the CLT (Topic 7.3) & The exact $t$ result needs normality, while a large $n$ makes $\bar x$ nearly normal. & We use a histogram or a QQ plot (Topic 6.5), and we compare the skewness with $n$.\\
+\bottomrule
+\end{tabular}\par}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: concept
+\begin{frame}{Reading the Conditions}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Independence} is a property of the sampling design, and we
+cannot repair a failure of independence after we have collected the data.
+\item The \emph{shape} of the population is a property of the data, and
+we can inspect that shape directly.
+\item We should therefore check both independence and shape.
+\item We should also say what we found when we checked them.
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{What Breaks, and How Badly}
+\begin{itemize}\fsitems[0.35em]
+\item Suppose that the observations are \emph{dependent}, as they are
+when we sample students in whole tutorial groups or when we treat
+repeated measures as independent.
+\item Such designs usually induce positive within-cluster correlation, so
+the true standard error exceeds $s/\sqrt{n}$, and the coverage falls
+below $95\%$ invisibly.
+\item Stratification can instead reduce the standard error, but the
+formula assumes neither dependence nor stratification.
+\item No larger value of $t^{*}$ can fix a wrong sampling design.
+\item Suppose instead that the population is strongly skewed and $n$ is
+small, as with waiting times or incomes.
+\item The sampling distribution of $\bar x$ is then still skewed, so a
+symmetric interval misses more often on one side, as the slide ``Robustness: Coverage When Normality Fails'' will measure.
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{What Breaks, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that the sample contains one \emph{extreme outlier}.
+\item That single point inflates both $|\bar x-\mu|$ and $s$, so the
+interval widens but it is centred in the wrong place.
+\item We should investigate the point before we delete anything, and we
+should ask whether it is an error or a genuine observation, as
+Topic 3.7 discussed.
+\item A non-random sample, such as a sample of volunteers only, estimates
+the volunteers' mean, however correct the arithmetic may be.
+\FSHcode{H4}
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{Deciding on a Skewed Sample}
+\begin{example}
+Suppose that we observe clinic waiting times \FSSynthetic for a
+sample of size $n=18$. Most of the waits are under $15$ minutes, but two
+of the waits are over $60$ minutes. A colleague reports a $t$ interval
+for the mean wait, and the colleague then stops there. What should we
+say about this report?
+\end{example}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{Solution: The Skewed Waiting Times}
+\begin{solution*}
+The interval is not automatically wrong, but a sample of size $n=18$ with
+this much skew is exactly where the coverage degrades, as the robustness simulation will show. The \emph{mean} may not even be the quantity that the managers
+need. We therefore need a report that shows more than the interval alone.
+\end{solution*}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{Solution Continued: A Defensible Report}
+\begin{itemize}\fsitems[0.8em]
+\item A defensible report shows the distribution of the waiting times.
+\item The report gives the median and the interquartile range alongside
+the interval, as Topic 3.4 described.
+\item The report states clearly that the $t$ interval is
+\emph{approximate}.
+\item The report also checks whether the long waits are recording errors
+or whether they come from a separate process.
+\item If we transform the data, as in Topic 4.3, then we change the
+estimand to a geometric mean, and we must say so when we do it.
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+\section{Robustness}
+\begin{frame}{Predict First: Does $n=40$ Fix Skew?}
+\FSPredict{A nominal $95\%$ $t$ interval is used on strongly skewed lognormal data. Predict its true coverage at $n=10$ and at $n=40$: near $95\%$ both times, or well below? Commit to numbers before the simulation.}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: concept
+\begin{frame}{Robustness: Coverage When Normality Fails}
+\begin{itemize}\fsitems[0.3em]
+\item We ran a seeded simulation with seed $7707$, and we drew
+$20{,}000$ samples in each case.
+\item We drew the samples from $N(0,1)$, whose skewness is $0$, from
+$\mathrm{Exp}(1)$, whose skewness is $2$, and from
+$\mathrm{LogNormal}(0,1)$, whose skewness is approximately $6.2$.
+\item We asked how often the nominal $95\%$ $t$ interval contains the
+true mean.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.8cm,height=4.5cm,
+  ylabel={Coverage (\%)},ymin=0,ymax=122,xmin=0.4,xmax=3.6,
+  xtick={1,2,3},xticklabels={Normal,Exponential,Lognormal},
+  title={Skew costs coverage at $n=10$; $n=40$ only partly repairs it},
+  area legend,legend pos=north east]
+\addplot[ybar,bar width=16pt,bar shift=-8pt,fill=FSError!55,draw=FSError] table[x=x,y=coverage,col sep=comma]{data/fig_coverage_n10.csv};
+\addlegendentry{$n=10$}
+\addplot[ybar,bar width=16pt,bar shift=8pt,fill=FSBlue!45,draw=FSBlue] table[x=x,y=coverage,col sep=comma]{data/fig_coverage_n40.csv};
+\addlegendentry{$n=40$}
+\draw[FSTeal,dashed,line width=1.2pt] (axis cs:0.5,95) -- (axis cs:3.5,95);
+\node[font=\footnotesize,rotate=90] at (axis cs:0.92,88) {95.1};
+\node[font=\footnotesize,rotate=90] at (axis cs:1.08,88) {94.8};
+\node[font=\footnotesize,rotate=90] at (axis cs:1.92,83) {90.3};
+\node[font=\footnotesize,rotate=90] at (axis cs:2.08,86) {93.4};
+\node[font=\footnotesize,rotate=90] at (axis cs:2.92,77) {84.2};
+\node[font=\footnotesize,rotate=90] at (axis cs:3.08,82) {89.2};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: concept
+\begin{frame}{Reading the Coverage Simulation}
+\begin{itemize}\fsitems[0.7em]
+\item For normal data, the coverage is $95.1\%$ when $n=10$ and $94.8\%$
+when $n=40$, so the interval delivers what it promised.
+\item The Monte Carlo standard error is approximately $0.15$ percentage
+points, so the gap between those two values is noise, as Topic 6.6
+explained.
+\item For strongly skewed lognormal data, the coverage is only $84.2\%$
+when $n=10$.
+\item Even when $n=40$, the coverage for the lognormal data is still only
+$89.2\%$.
+\item The rule ``$n\ge30$'' is therefore a \emph{heuristic}, and it is
+not a guarantee.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: interpret
+\begin{frame}{Living with Imperfect Conditions}
+\begin{itemize}\fsitems[0.8em]
+\item The word \FSConcept{robust} means that the coverage degrades
+gracefully, and it does not mean that the coverage is exact.
+\item Mild skew with a moderate sample size is usually fine.
+\item Strong skew with a small sample size is not fine, as the robustness simulation showed.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: interpret
+\begin{frame}{Options When the Conditions Are Imperfect}
+\begin{itemize}\fsitems[0.8em]
+\item Our first option is to collect more data.
+\item Our second option is to report a median-based summary as well as
+the interval for the mean.
+\item Our third option is to transform the data, and we must then name
+the new \emph{estimand} that the transformation creates.
+\item Our fourth option is to use a resampling interval, such as a
+bootstrap interval, although that method lies beyond this block.
+\item Even when we use a resampling interval, we must still check how it
+behaves under skew.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: interpret
+\begin{frame}{What We Must Never Do to Repair Coverage}
+\begin{itemize}\fsitems[0.9em]
+\item We must \textbf{never} repair the coverage by silently trimming
+inconvenient points.
+\item Silent trimming changes the population that we are describing.
+\FSHcode{H1}
+\item Whatever option we choose, our report names the condition that we
+were worried about.
+\item Our report also states what we did about that condition.
+\item That sentence is part of the result, and it is not an optional
+extra.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: example
+\begin{frame}{Transfer: Battery Lifetime in Engineering}
+\begin{example}
+Suppose that a bench test \FSSynthetic examines $n=16$ batteries.
+Suppose that the mean lifetime is $\bar x=8.42$ hours, and suppose that
+the sample standard deviation is $s=0.96$ hours. Suppose also that the
+lifetimes are roughly symmetric. Construct an interval for the mean
+lifetime.
+\end{example}
+\begin{solution*}
+We first compute the standard error, and we find that
+$\mathrm{SE}=0.96/\sqrt{16}=0.24$ hours. The critical value is
+$t^{*}_{15}=2.131$, so the margin is $2.131\times0.24=0.51$ hours. The
+interval is therefore $8.42\pm0.51=(7.91,\ 8.93)$ hours.
+\end{solution*}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.3 | FS-STAGE: example
+\begin{frame}{Remarks on the Battery Example}
+\begin{remark*}
+We have used the same formula in a different discipline, and we meet the
+same traps in this new setting. Batteries from one production batch are
+not independent draws from all batches, so the independence condition
+still needs checking. A claim that \emph{every} battery lasts $7.91$
+hours confuses the mean with individual batteries. \FSHcode{H4}
+\end{remark*}
+\FSID{7.7.3}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: example
+\begin{frame}{Worked Example: Mercury in Fish Fillets}
+\begin{example}
+Consider a Hong Kong teaching laboratory that measures mercury in fish
+fillets \FSSynthetic, so nothing here is a claim about fish sold in Hong
+Kong. Suppose that the laboratory records mercury, in parts
+per million, for $n=20$ fillets that we imagine were sampled
+independently. The summaries are $\bar x=0.366$ ppm, $s=0.112$ ppm, a
+median of $0.355$ ppm, and a range from $0.18$ ppm to $0.61$ ppm.
+Check the conditions, and construct a $95\%$ interval for the mean.
+\end{example}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.2 | FS-STAGE: example
+\begin{frame}{Solution: Checking the Conditions First}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Independence} is an assumption about how the fillets were
+sampled, and no summary statistic can verify it for us.
+\item If several fillets came from the same fish or the same stall, then
+the effective sample size would be smaller than $20$, and
+$s/\sqrt{n}$ would understate the standard error.
+\item The largest value, $0.61$ ppm, lies about $2.18$ sample standard
+deviations above the mean, so there is no extreme outlier.
+\item The sample skewness is about $0.40$, and the median of $0.355$ ppm
+sits close to the mean of $0.366$ ppm, so the shape is only mildly
+right-skewed.
+\item With $n=20$ and mild skew, the $t$ interval is a reasonable
+\emph{approximation}, and we shall report it with that word attached.
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: example
+\begin{frame}{Solution: The Mercury Interval}
+\begin{solution*}
+The standard error is
+$\mathrm{SE}(\bar x)=s/\sqrt{n}=0.1119/\sqrt{20}=0.0250$ ppm. The
+degrees of freedom are $19$, so the critical value is
+$t^{*}_{19}=2.093$, and the margin is $2.093\times0.0250=0.0524$ ppm.
+The $95\%$ interval is therefore
+$0.366\pm0.052=(0.314,\ 0.418)$ ppm.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item We read the interval as a range of plausible values for the
+\emph{mean} mercury level in the population that the sample represents.
+\item We must not read it as saying that $95\%$ of individual fillets
+lie between $0.314$ ppm and $0.418$ ppm, because individual fillets
+vary with standard deviation $s=0.112$ ppm.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Analysis With AI}
+\FSPredict{You will ask Copilot for R and Python code for a $t$ interval, a conditions check and a coverage simulation. Predict where the two languages will disagree by default: the standard deviation, the skewness, the critical value, or the simulation? Commit to an answer.}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: The Mercury $t$ Interval}
+\begin{fsprompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/mercury_prompt.txt}
+\end{fsprompt}
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Mercury Interval}
+AI-generated code, checked by running (\texttt{code/mercury.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/mercury.R}
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Mercury Interval}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/mercury.py}
+AI-generated code, checked by running.
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Mercury Interval}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/mercury-R.txt}
+Verbatim console output of \texttt{code/mercury.R}; the R version actually used (4.3.3) is printed in the output itself.
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Mercury Interval}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/mercury-python.txt}
+Verbatim console output of \texttt{code/mercury.py}; the Python and scipy versions actually used (Python 3.12.3, scipy 1.11.4) are printed in the output itself.
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}{Reading the Mercury Output: Defaults That Matter}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages give \FSNum{$n=20$}, mean $0.3660$ ppm, $s=0.1119$ ppm, $\mathrm{SE}=0.0250$ ppm and the $95\%$ interval $(0.3136,\ 0.4184)$ ppm, matching the hand calculation.
+\item In R, \texttt{t.test} defaults to \texttt{conf.level = 0.95}; we state it explicitly so the level cannot drift silently.
+\item In Python, \texttt{stats.t.interval} takes the confidence level first, then degrees of freedom $n-1$, with \texttt{loc} the mean and \texttt{scale} the standard error --- swapping \texttt{loc} and \texttt{scale} is a classic silent error.
+\item The sample SD uses \texttt{ddof=1} in pandas and in \texttt{stats.sem}; \texttt{ddof=0} (like Excel \texttt{STDEV.P}) gives $0.1091$ ppm and a too-narrow interval, whereas \texttt{STDEV.S} matches $s$.
+\item In Excel the margin is \texttt{=CONFIDENCE.T(0.05, s, n)} $=0.0524$ ppm and the critical value is \texttt{=T.INV.2T(0.05, 19)} $=2.093$.
+\end{itemize}
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Checking the Conditions}
+\begin{fsprompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/conditions_prompt.txt}
+\end{fsprompt}
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Conditions Check}
+AI-generated code, checked by running (\texttt{code/conditions.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/conditions.R}
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Conditions Check}
+AI-generated code, checked by running (\texttt{code/conditions.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/conditions.py}
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Conditions Check}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/conditions-R.txt}
+Verbatim console output of \texttt{code/conditions.R} (R 4.3.3, printed in the output).
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Conditions Check}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/conditions-python.txt}
+Verbatim console output of \texttt{code/conditions.py} (Python 3.12.3, scipy 1.11.4, printed in the output).
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}{Reading the Conditions Output: Two Skewnesses}
+\begin{itemize}\fsitems[0.8em]
+\item The median $0.3550$ ppm sits close to the mean $0.3660$ ppm, the quartiles are $0.2875$ and $0.4350$ ppm, and the maximum is $2.18$ SDs above the mean: mild right skew, no extreme outlier.
+\item R has no base skewness function, so the code writes the adjusted Fisher--Pearson formula explicitly and gets \FSNum{$0.3961$}.
+\item scipy's \texttt{stats.skew} defaults to \texttt{bias=True} and gives $0.3658$; only \texttt{bias=False} matches the adjusted value $0.3961$. Naming the default is what makes the outputs comparable.
+\item Neither language can check \FSKey{independence}: that lives in how the fillets were sampled, not in the file.
+\end{itemize}
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Robustness Simulation}
+\begin{fsprompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/robustness_prompt.txt}
+\end{fsprompt}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Robustness Simulation}
+AI-generated code, checked by running (\texttt{code/robustness.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/robustness.R}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Robustness Simulation}
+AI-generated code, checked by running (\texttt{code/robustness.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/robustness.py}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Robustness}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/robustness-R.txt}
+Verbatim console output of \texttt{code/robustness.R} (R 4.3.3, printed in the output).
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Robustness}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/robustness-python.txt}
+Verbatim console output of \texttt{code/robustness.py} (Python 3.12.3, scipy 1.11.4, printed in the output). The coverage figure earlier in this topic plots these Python values.
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}{Reading the Robustness Output: Same Seed, Different Stream}
+\begin{itemize}\fsitems[0.8em]
+\item Python gives coverage $95.1\%$ and $94.8\%$ for normal data, $90.3\%$ and $93.4\%$ (rounded) for exponential data, and $84.2\%$ and $89.2\%$ for lognormal data at $n=10$ and $n=40$.
+\item R, with the same seed $7707$, gives slightly different values (for example $89.7\%$ rather than $90.3\%$ for exponential data at $n=10$), because the two languages use different random-number streams: a seed makes a run reproducible \emph{within} a language, not identical across languages.
+\item Both languages agree on the conclusion: \FSWarn{strong skew costs coverage}, and $n=40$ only partly repairs it.
+\item The Monte Carlo standard error is about $0.15$ percentage points, so small R--Python gaps are noise, while the lognormal shortfall is not.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups}
+\begin{itemize}\fsitems[0.15em]
+\item \FSWarn{Weak:} ``Give me the confidence interval.'' This invites a $z$ multiplier, an unnamed SD definition, no count of rows or missing values, and an interpretation about individuals.
+\item \FSGood{Improved:} the prompts in this section, which name the file, $n$, variables, types, units, missing codes, method, packages, defaults, assumption checks and separate interpretation.
+\item Follow-up 1 (debug): paste the exact error message and ask for a fix \emph{with an explanation} of what was wrong.
+\item Follow-up 2 (assumptions): ``Check the skewness and the largest value; if conditions look poor, say what you would report instead and rerun.''
+\item Follow-up 3 (cross-check): ``Write the same analysis in Python so I can cross-check, stating \texttt{ddof} and the skewness definition.''
+\item Better prompts produce more checkable analyses; then C.R.O.S.S. audits the same output, as the next slides do.
+\end{itemize}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
+
+\begin{frame}{AI and Verification: The Full C.R.O.S.S. Check}
+\begin{fsai}[Illustrative AI answer --- invented for this slide, not a real run]
+``Mean mercury $0.366$ ppm, $95\%$ CI $0.366\pm1.96\times0.0250=(0.317,0.415)$ ppm, so $95\%$ of fillets are in this range and Hong Kong fish are safe.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: $n=20$ rows, no missing values, $s=0.1119$ ppm and $\mathrm{SE}=0.0250$ ppm are right, as the verbatim outputs show.
+\item \textbf{R}ecompute: $\sigma$ is estimated and $n=20$ is small, so the multiplier is $t^{*}_{19}=2.093$, the margin is $0.0524$ ppm rather than $0.0490$ ppm (about $6.8\%$ wider), and the interval is $(0.314,\ 0.418)$ ppm. \FSHcode{H3}
+\end{itemize}
+\FSID{7.7.1, 7.7.3}
+\end{frame}
+
+\begin{frame}{Auditing the AI Claim to the End}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{O}ther tools: R \texttt{t.test} with \texttt{conf.level = 0.95}, Python \texttt{stats.t.interval} and Excel \texttt{CONFIDENCE.T} all reproduce $(0.314,\ 0.418)$ ppm; agreement checks arithmetic, not the sampling design.
+\item \textbf{S}tatistical principles: the interval concerns the \emph{mean}, not individual fillets (whose SD is $0.112$ ppm), and mild skew makes it approximate. \FSHcode{H4}
+\item \textbf{S}ources and scope: the sample is \FSSynthetic, so it supports no claim that real Hong Kong fish are safe or unsafe.
+\item The same audit refuses the commute version: $42.6\pm1.96\times2.5$ uses $z$ where $t^{*}_{24}=2.064$ is needed, and no $95\%$ probability attaches to the computed interval.
+\end{itemize}
+\FSID{7.7.1, 7.7.3}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Wider or Narrower?}
+\FSPredict{Before computing: if the confidence level rises from $95\%$ to $99\%$ at fixed $n$ and $s$, does the interval widen or narrow, and roughly by what percentage? Commit to an answer.}
+\FSID{7.7.1}
+\end{frame}
+
+% FS-ID: 7.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a sample \FSSynthetic has size $n=36$, sample mean
+$\bar x=51.2$, and sample standard deviation $s=9.0$. Construct the $95\%$
+and the $99\%$ $t$ intervals, and explain why the second interval is
+wider than the first interval.
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.7.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I}
+\FSAnswer{The standard error is $9/6=1.50$. The $95\%$ interval has margin $3.05$, so it is $(48.15,54.25)$. The $99\%$ interval has margin $4.09$, so it is $(47.11,55.29)$. Higher coverage demands a larger critical value, and that larger critical value makes the interval wider.}
+\FSID{7.7.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item A report states that $\bar x=30$ and that the $95\%$ confidence
+interval is $(28,32)$, and the report then concludes that $95\%$ of the
+observations lie between $28$ and $32$. Refuse or repair this claim.
+
+\item Why does the $t$ interval use $n-1$ degrees of freedom rather than
+$n$ degrees of freedom?
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.7.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Continued}
+\FSAnswer{We must refuse the claim, because the interval concerns $\mu$ and its width is set by $s/\sqrt{n}$. The spread of individual observations is set by $s$, and that spread is typically far wider.}
+
+\par\medskip
+\FSAnswer{We compute $s$ around $\bar x$, so we use one degree of freedom to estimate $\mu$. The statistic $T$ then follows the $t_{\,n-1}$ distribution, as Topic 7.4 explained.}
+\FSID{7.7.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.7.3 | FS-STAGE: practice
+\begin{frame}{Exercises II}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that we have river-flow readings \FSSynthetic from a
+sample of size $n=12$. Suppose that the readings are strongly
+right-skewed, and suppose that one reading is a flood value. What do you
+report, and what do you refuse to claim?
+
+\item Suppose that your margin is $6$ units when $n=20$, and suppose that
+a funder wants a margin of $3$ units. Roughly what sample size is needed,
+if other things stay equal?
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.7.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II}
+\FSAnswer{We plot the data first. We report the median and the interquartile range, together with a clearly labelled approximate $t$ interval at most. We refuse to claim exact $95\%$ coverage, because the robustness simulation shows that skew at a small sample size leads to under-coverage. We investigate the flood value, and we do not delete it.}
+
+\par\medskip
+\FSAnswer{The margin is approximately proportional to $1/\sqrt{n}$, so halving the margin needs about $4\times20=80$ observations by that approximation. Solving exactly, while allowing for the shrinking value of $t^{*}$, gives $n=73$, and Topic 7.10 makes this calculation precise.}
+\FSID{7.7.3}
+\end{frame}
+\fi
+
+% FS-ID: 7.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises III: The Mercury Data Again}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item Using the mercury summaries \FSSynthetic in the mercury worked example, construct a $90\%$
+$t$ interval for the mean, and explain why it is narrower than the
+$95\%$ interval in the slide ``Solution: The Mercury Interval''. Then refuse or repair the claim that $90\%$ of
+fillets have mercury levels inside your interval.
+
+\end{enumerate}
+{\small (Answer on the next frame in the self-study build.)}
+\FSID{7.7.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises III: The Mercury Data Again}
+\FSAnswer{The standard error is still $0.0250$ ppm, and the critical value falls to $t^{*}_{19}=1.729$ at the $90\%$ level. The margin is therefore $1.729\times0.0250=0.0433$ ppm, so the interval is $(0.323,0.409)$ ppm. Lower coverage demands a smaller critical value, and that smaller critical value makes the interval narrower. We must refuse the claim about individual fillets, because the interval concerns the mean, whereas individual fillets vary with $s=0.112$ ppm.}
+\FSID{7.7.1}
+\end{frame}
+\fi
+
+% FS-ID: 7.7.3 | FS-STAGE: practice
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item You can now build a $t$ interval for one mean, and you can read
+that interval without over-reading it.
+\item You can also state the conditions that the interval assumes.
+\item You can judge when skew or dependence makes the nominal coverage
+untrustworthy.
+\item Proportions need different machinery, and Topic 7.8 introduces that
+machinery.
+\end{itemize}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}{Exercises IV: Method Transfer to Library Loans}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{6}
+\item \FSConcept{Method transfer.} A new file \texttt{library\_loan\_synthetic.csv} \FSSynthetic\ has $18$ rows with variables \texttt{loan\_id} and \texttt{loan\_days} (numeric, days, no missing codes). Modify the mercury prompt for this file, run the analysis in both R and Python, explain one default or assumption difference between the languages, and finish with a one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+\FSID{7.7.1, 7.7.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Method Transfer: Answer}
+Modified prompt: same structure with the new file, $n=18$, variable \texttt{loan\_days} in days, one-sample $t$ interval, rows/missing first, \texttt{conf.level} and \texttt{loc}/\texttt{scale} named, skewness definition stated, results/interpretation/assumptions separate, no causal or real-library claim, five-clause contract, no seed needed. Running it gives mean $18.06$ days, $s=6.25$ days, $\mathrm{SE}=1.47$ days, $t^{*}_{17}=2.110$ and $95\%$ CI $(14.95,\ 21.17)$ days, with adjusted skewness $0.44$ (mild right skew, so the interval is approximate). Default difference: scipy \texttt{stats.skew} needs \texttt{bias=False} to match the adjusted R formula, and pandas \texttt{std} needs \texttt{ddof=1} stated to match R \texttt{sd}. C.R.O.S.S. audit: count $18$ with no missing values, recompute $18.06\pm2.110\times1.47$, cross-check in the other language, note mild skew and unverifiable independence, and claim nothing about real library loans because the data are synthetic.
+\FSID{7.7.1, 7.7.2}
+\end{frame}
+\fi
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.4em]
+\item Mercury example/exercise: setting adapted from \emph{Introduction to Modern Statistics} (OpenIntro, CC BY-SA 3.0), Ch.~19; Hong Kong context, data, wording and figures are new and synthetic.
+\item Commute, clinic, battery, river-flow and library-loan material: original synthetic teaching material for this topic. No other adapted material is used.
+\end{itemize}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: Interval for a Mean}
+\begin{fspromptcard}[Prompt card --- Topic 7.7]
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\end{fspromptcard}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
+
+\section{Copy-Ready Prompts Appendix}
+\begin{frame}[fragile]{Copy-Ready Prompt: Mercury Interval}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/mercury_prompt.txt}
+\FSID{7.7.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Conditions Check}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/conditions_prompt.txt}
+\FSID{7.7.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Robustness Simulation}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/robustness_prompt.txt}
+\FSID{7.7.3}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Interval for a Mean}
+Fill the brackets, then copy into Copilot (CUHK account).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{7.7.1, 7.7.2, 7.7.3}
+\end{frame}
