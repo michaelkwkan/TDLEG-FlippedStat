@@ -1,0 +1,42 @@
+I am a student analysing a synthetic early-alert validation file.
+Use Copilot with my CUHK account and only the attached synthetic
+teaching file. The file is early_alert_validation_synthetic.csv
+with 400 rows, one row per held-out student. Columns: student_id
+(text ID), score (numeric ensemble score between 0 and 1, no
+unit), need_support (0 or 1; 1 means the student later needed
+support), and half (text: fit for rows 1 to 200, eval for rows
+201 to 400). There are no missing-value codes; report any missing
+values you find instead of dropping rows silently.
+Decision structure, fixed before analysis: a false positive
+costs 1 unit, a false negative costs 5 units, correct decisions
+cost 0, and the support team can flag at most 120 students.
+Question: at which threshold should students be flagged under
+these costs and this capacity, and are the raw scores calibrated
+enough to read as probabilities?
+Please write R code (base R only) and Python code (pandas, numpy
+and statsmodels) that first prints the number of rows, the
+missing count and the number with need_support equal to 1.
+Then, flagging a student when score is greater than or equal to
+the threshold, report flagged, true positives, false positives,
+false negatives, true negatives and total cost at thresholds
+0.2, 0.3, 0.4 and 0.5, plus the capacity threshold given by the
+120th largest score. Report counts, not only rates, and do not
+choose a threshold by accuracy.
+Then check calibration in the fixed bins [0, 0.2), [0.2, 0.3),
+[0.3, 0.45), [0.45, 0.6) and [0.6, 1.01), printing the count,
+mean score and observed rate in each bin. Fit Platt scaling
+(logistic regression of need_support on the logit of score) and
+isotonic regression on the fit rows only, and report the Brier
+score of the raw, Platt and isotonic scores on the eval rows
+only. State every default you rely on: greater-than-or-equal
+versus greater-than at the threshold, which bin edge is closed,
+how tied scores are handled, how scores of exactly 0 or 1 are
+clipped before the logit, and how isotonic predictions outside
+the fit range are extrapolated. The analysis has no randomness,
+so no seed is needed. Check the assumptions you can check from
+the file and say which you cannot, including that the cost ratio
+and capacity are decisions, not quantities estimated from data.
+Report computed results, interpretation and assumptions in
+separate sections. Nothing was assigned or randomised, so do not
+use causal language and do not claim the threshold or the
+calibration holds for real students or future cohorts.
