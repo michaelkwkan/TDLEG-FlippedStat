@@ -1,6 +1,6 @@
 You are my statistics workbench in Copilot Chat (CUHK
 account). I attach one synthetic teaching file only:
-transfer_workshop_synthetic.csv, 180 rows, 4 columns.
+transfer_workshop_synthetic.csv (scoped: T13_7/transfer_workshop_synthetic.csv), 180 rows, 4 columns.
 baseline = baseline quiz (points, complete).
 practice = practice hours per week (blank = missing).
 attended = 1 if the workshop was attended, else 0.

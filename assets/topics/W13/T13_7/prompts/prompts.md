@@ -73,7 +73,7 @@ score sits exactly on a bin edge."
 
 You are my statistics workbench in Copilot Chat (CUHK
 account). I attach one synthetic teaching file only:
-transfer_workshop_synthetic.csv, 180 rows, 4 columns.
+transfer_workshop_synthetic.csv (scoped: T13_7/transfer_workshop_synthetic.csv), 180 rows, 4 columns.
 baseline = baseline quiz (points, complete).
 practice = practice hours per week (blank = missing).
 attended = 1 if the workshop was attended, else 0.
@@ -109,6 +109,6 @@ delete; correlations on stated rows, exploratory.
 Forbid silent deletion, modelling and causal verbs.
 Demand runnable R and Python code before results,
 results separated from interpretation/assumptions.
-Append the five-clause contract (Topic 1.9) verbatim.
+Append the five-clause contract (Topic 1.4; revisited in Topic 1.9) verbatim.
 Audit with C.R.O.S.S. before believing any sentence.
 

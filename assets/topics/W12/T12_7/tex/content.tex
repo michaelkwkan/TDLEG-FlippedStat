@@ -1,0 +1,971 @@
+% Topic 12.7 Audit lab: equally accurate, therefore fair? | v1.4 upgrade 2026-12-10
+% Vendor claim, counts, rubric and memo are illustrative/proposed and labelled so.
+% Numbers: data/verify_T12_7.py (expected values in data/T12_7_expected_values.txt).
+\section{Design figures versus file figures}
+% FS-ID: 12.7.1 | FS-STAGE: question
+\begin{frame}[label=fs127-lo]{Audit Lab: Where This Topic Sits}
+\FSLO{\textbf{W12.4} --- compare fairness definitions, explain why they
+conflict when base rates differ, and identify sources of bias.}
+\begin{itemize}\fsitems[0.8em]
+\item This audit lab covers two subtopics in order: \FSConcept{design
+figures versus file figures} and \FSConcept{base rates}.
+\item You will audit one vendor claim on screening counts \FSSynthetic,
+recompute the figures yourself, and only then compare your memo with
+the debrief.
+\item Later, we shall reproduce the audit in R and Python with Copilot
+prompts, and we shall check the output before believing it.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: question
+\begin{frame}[label=fs127-predict1]{Predict First: Equal Accuracy, Equal Burden?}
+\FSPredict{A vendor's screening model is $90\%$ accurate in both groups,
+with equal sensitivity and specificity, but the prevalence differs
+between the groups in the file. Predict: is a flagged person equally
+likely to be a true case in the two groups? Commit to an answer before
+the counts.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep \FSKey{accuracy} and the meaning of a \FSKey{flag} separate in
+your prediction, because they condition on different denominators.
+\item The whole lab turns on which quantity the vendor chose to quote.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: question
+\begin{frame}[label=fs127-vendor]{The Vendor Claim (Illustrative, Invented)}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a vendor makes the following claim about a screening
+model, and suppose that this claim is \emph{illustrative} and invented for
+this audit lab.
+\item The vendor says: ``Our screening model is $90\%$ accurate in both
+groups, with equal sensitivity and specificity. Therefore it is fair.''
+\item Every number in that sentence will turn out to be correct.
+\item The failure in the sentence is instead one of
+\FSConcept{criterion substitution}, because accuracy and error rates are
+silently swapped for the fairness criterion that matters to flagged
+people.
+\item Your job in this lab is to recompute the figures from the counts, to
+name the criterion that you are using, and to write the \FSKey{defensible
+sentence}.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: example
+\begin{frame}[label=fs127-design]{Design World: Prevalence 50\% in Both Groups}
+\begin{itemize}\fsitems[0.8em]
+\item We begin with design data \FSSynthetic, and we suppose that each
+group contains $n=1000$ people.
+\item We further suppose that the \FSConcept{prevalence} is $0.50$ in each
+group, and that the sensitivity and the specificity are both equal to
+\FSNum{$0.90$}.
+\item The resulting counts for each group are shown in the table below.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & TP & FN & FP & TN & Acc. & PPV\\\midrule
+Each group & 450 & 50 & 50 & 450 & 0.90 & 0.90\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: example
+\begin{frame}[label=fs127-design-read]{Reading the Design World}
+\begin{itemize}\fsitems[0.9em]
+\item In the design world, the \FSConcept{selection rate} is
+$500/1000=0.50$ in both groups, because each group has $450$ true
+positives and $50$ false positives.
+\item In the design world, every fairness criterion therefore agrees with
+every other criterion.
+\item This agreement is exactly why \FSKey{design figures} must never be
+quoted as if they were \FSKey{file figures}.
+\item The design world was constructed with equal prevalence in the two
+groups, and that construction hides the difficulty that this lab is about.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: example
+\begin{frame}[label=fs127-transport]{Moving from the Design World to the File World}
+\begin{itemize}\fsitems[0.9em]
+\item We now transport the same sensitivity and the same specificity from
+the design world to the file.
+\item This transport is an \FSWarn{assumption}, and we must state it openly
+rather than smuggle it into the argument.
+\item We suppose that group A is unchanged, so the prevalence in group A
+remains $0.50$.
+\item We suppose instead that the prevalence in group B is only
+\FSNum{$0.10$} in the file, even though it was $0.50$ in the design.
+\item The next slides show what this single change does to the counts.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: figure
+\begin{frame}[label=fs127-diagram]{One Assumption Carries the Design into the File}
+\begin{center}
+\begin{tikzpicture}[node distance=8mm]
+\node[fsbox,text width=32mm] (d) {\textbf{Design world}\\ prevalence $0.50$ both\\ Se $=$ Sp $=0.90$};
+\node[fsbox,text width=32mm,right=of d] (t) {\textbf{Transport}\\ Se and Sp carried\\ over unchanged};
+\node[fsbox,text width=32mm,right=of t] (f) {\textbf{File world}\\ A: prevalence $0.50$\\ B: prevalence $0.10$};
+\draw[fsarrow] (d) -- (t);
+\draw[fsarrow] (t) -- (f);
+\node[font=\small,below=6mm of t,text width=80mm,align=center]
+{Only the prevalence changes; every rate that conditions on the
+flag can still move.};
+\end{tikzpicture}
+\end{center}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: example
+\begin{frame}[label=fs127-file]{File World: Group B Prevalence Is 10\%}
+\begin{itemize}\fsitems[0.8em]
+\item The table below gives the file counts for the two groups
+\FSSynthetic, and it also gives the accuracy, the positive predictive
+value, and the selection rate for each group.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & TP & FN & FP & TN & Acc. & PPV & Sel.\\\midrule
+A ($\pi=0.50$) & 450 & 50 & 50 & 450 & 0.90 & 0.90 & 0.50\\
+B ($\pi=0.10$) & 90 & 10 & 90 & 810 & 0.90 & 0.50 & 0.18\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the two rows contain the same total number of people,
+because each row sums to $1000$.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: example
+\begin{frame}[label=fs127-file-read]{Reading the File World}
+\begin{itemize}\fsitems[0.9em]
+\item The accuracy still matches across the two groups, because the
+accuracy is $0.90$ in group A and it is also $0.90$ in group B.
+\item The true positive rate also still matches, because the
+\FSConcept{TPR} is $0.90$ in both groups.
+\item The false positive rate also still matches, because the
+\FSConcept{FPR} is $0.10$ in both groups.
+\item However, half of the flagged members of group B are
+\FSWarn{false flags}, because the positive predictive value in group B is
+only \FSNum{$0.50$}.
+\item Moreover, group B is selected at a rate of $0.18$, whereas group A
+is selected at a rate of $0.50$.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: figure
+\begin{frame}[label=fs127-bars]{Equal Accuracy, Unequal Burden}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.8cm,ybar,bar width=11pt,
+  ymin=0,ymax=1.12,ytick={0,0.5,1},ylabel={rate},xtick={1,2,3},
+  xticklabels={accuracy,PPV,selection},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\footnotesize,at={(0.98,0.98)},anchor=north east},
+  nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue,bar shift=-6pt] table[col sep=comma,x=x,y=y]{data/fig_rates_A.csv};
+\addlegendentry{group A}
+\addplot[fill=FSAmber,bar shift=6pt] table[col sep=comma,x=x,y=y]{data/fig_rates_B.csv};
+\addlegendentry{group B}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small File figures \FSSynthetic; redrawn from the verified counts.}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: figure
+\begin{frame}[label=fs127-bars-read]{Reading the Figure}
+\begin{itemize}\fsitems[0.9em]
+\item The first pair of bars shows that the \FSConcept{accuracy} is $0.90$
+in both groups, so those two bars match exactly.
+\item The second pair of bars shows that the \FSConcept{positive
+predictive value} is $0.90$ in group A but only $0.50$ in group B.
+\item The third pair of bars shows that the \FSConcept{selection rate} is
+$0.50$ in group A but only $0.18$ in group B.
+\item \textbf{Takeaway:} the vendor's bars match only where the vendor
+chose to look.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+\section{Base rates}
+% FS-ID: 12.7.2 | FS-STAGE: question
+\begin{frame}[label=fs127-predict2]{Predict First: Must PPV Move with Prevalence?}
+\FSPredict{Keep sensitivity and specificity fixed at $0.90$ and let the
+prevalence fall from $0.50$ towards $0.05$. Predict the direction of the
+positive predictive value, and predict whether the accuracy moves by as
+much. Commit before the proposition.}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{flagged group} shrinks and changes composition as the
+prevalence falls, even though the test itself has not changed.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: proposition
+\begin{frame}[label=fs127-prop]{Why PPV Must Move with Prevalence}
+\begin{proposition}
+Suppose that the sensitivity satisfies $0<\text{Se}$, suppose that the
+specificity satisfies $\text{Sp}<1$, and suppose that the prevalence
+$\pi$ lies in the interval $(0,1)$. Then the positive predictive value
+\[
+\text{PPV}=\dfrac{\text{Se}\,\pi}{\text{Se}\,\pi+(1-\text{Sp})(1-\pi)}
+\]
+is strictly increasing in the prevalence $\pi$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The proposition says that the \FSConcept{positive predictive value}
+is not a property of the test alone.
+\item The proposition says instead that the positive predictive value must
+move whenever the \FSConcept{prevalence} moves.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: proof
+\begin{frame}[label=fs127-proof]{Proof of the Proposition}
+\begin{proofup}
+We rewrite the statement in odds form:
+\[
+\frac{\text{PPV}}{1-\text{PPV}}
+=\frac{\pi}{1-\pi}\times\frac{\text{Se}}{1-\text{Sp}}.
+\]
+The posterior odds are therefore equal to the prior odds multiplied by
+$\text{Se}/(1-\text{Sp})$. The prior odds increase as the prevalence
+$\pi$ increases, and the positive predictive value increases as the
+posterior odds increase. It follows that the positive predictive value
+is strictly increasing in $\pi$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item In our example, the \FSConcept{likelihood ratio} is $0.9/0.1=9$.
+\item When the prevalence is $\pi=0.50$, this likelihood ratio gives a
+positive predictive value of $0.90$; when $\pi=0.10$, it gives only
+\FSNum{$0.50$}.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: figure
+\begin{frame}[label=fs127-curve]{PPV Rises with Prevalence at Fixed Sensitivity}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.8cm,xlabel={prevalence $\pi$},
+  ylabel={PPV},xmin=0,xmax=0.55,ymin=0,ymax=1.05,
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\footnotesize,at={(0.98,0.04)},anchor=south east}]
+\addplot[FSBlue,thick] table[col sep=comma,x=pi,y=ppv,restrict x to domain=0:0.55]{data/fig_ppv_curve.csv};
+\addlegendentry{Se $=$ Sp $=0.90$}
+\addplot[only marks,mark=*,mark size=2.2pt,FSError]
+  table[col sep=comma,x=pi,y=ppv]{data/fig_ppv_points.csv};
+\addlegendentry{$\pi=0.05,0.10,0.25,0.50$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small Points: PPV $0.3214$, $0.5000$, $0.7500$, $0.9000$ at the four
+prevalences shown.}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs127-criteria]{Name the Criterion Before the Verdict}
+\begin{itemize}\fsitems[0.8em]
+\item The table below names three different fairness criteria, and it
+states what each criterion requires.
+\item The last column of the table records whether each criterion holds
+in our file world.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Criterion & Requires & Here\\\midrule
+Equalised odds & equal TPR and FPR & holds ($0.90$, $0.10$)\\
+Predictive parity & equal PPV & fails ($0.90$ vs $0.50$)\\
+Demographic parity & equal selection & fails ($0.50$ vs $0.18$)\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs127-criteria-read]{Reading the Three Criteria}
+\begin{itemize}\fsitems[0.9em]
+\item The criterion of \FSConcept{equalised odds} holds in our example,
+because the true positive rate is $0.90$ in both groups and the false
+positive rate is $0.10$ in both groups.
+\item The criterion of \FSConcept{predictive parity} fails in our example,
+because the positive predictive value is $0.90$ in group A and $0.50$ in
+group B.
+\item The criterion of \FSConcept{demographic parity} also fails in our
+example, because the selection rate is $0.50$ in group A and $0.18$ in
+group B.
+\item With unequal base rates and an imperfect test, the criteria cannot
+all hold at once, apart from degenerate cases, and Topic 12.5 states the
+hypotheses for that result.
+\item The word ``fair'' without a named criterion is therefore
+\FSWarn{not a statistical claim} at all.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: example
+\begin{frame}[label=fs127-worked]{Worked Example: Prevalence for PPV $=0.75$}
+\begin{example}
+Suppose that the sensitivity and the specificity are both equal to
+$0.90$. What prevalence would give a positive predictive value of
+$0.75$?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item We shall answer this question by working with \FSConcept{odds},
+because the proof on the slide titled ``Proof of the Proposition''
+already put the problem into odds form.
+\item We first convert the target positive predictive value into posterior
+odds.
+\item We then divide by the likelihood ratio in order to recover the
+prior odds.
+\item Finally, we convert those prior odds back into a prevalence.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs127-solution]{Solution to the Worked Example}
+\begin{block}{Solution}
+The target positive predictive value of $0.75$ corresponds to posterior
+odds of $3$. The likelihood ratio is $9$, so the prior odds must be
+$3/9=1/3$. Prior odds of $1/3$ correspond to a prevalence of $\pi=0.25$.
+As a check, we compute $0.25(0.9)/[0.25(0.9)+0.75(0.1)]$, and this
+expression is equal to $0.75$, as required.
+\end{block}
+\begin{itemize}\fsitems[0.8em]
+\item The answer is therefore a prevalence of \FSNum{$0.25$}.
+\item Notice that this prevalence lies between the prevalence of $0.10$
+in group B and the prevalence of $0.50$ in group A, just as the
+proposition leads us to expect.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs127-threshold]{A Remark on Thresholding Group B Harder}
+\begin{block}{Remark}
+Suppose that we try to raise the positive predictive value in group B by
+thresholding group B harder, and suppose that the desired positive
+predictive value is reachable at some threshold. Then this harder
+threshold lowers the true positive rate in group B, and it also lowers
+the selection rate in group B. Parity in one criterion is therefore
+bought with disparity in another criterion. That trade-off is a
+\FSConcept{policy choice}, and it is not an arithmetic discovery.
+\end{block}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: transfer
+\begin{frame}[label=fs127-plag]{Transfer: Plagiarism Flags at CUHK}
+\begin{itemize}\fsitems[0.9em]
+\item We now transfer the same reasoning to an example about plagiarism
+flags at CUHK \FSSynthetic.
+\item Suppose that the prevalence is $5\%$, suppose that the sensitivity
+is $0.90$, and suppose that the specificity is $0.95$.
+\item Suppose further that we consider $10{,}000$ submissions in total.
+\item In that case, the counts are $450$ true positives, $50$ false
+negatives, $475$ false positives, and $9025$ true negatives.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: figure
+\begin{frame}[label=fs127-plag-fig]{Who Is Inside the Flagged Group?}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=4.6cm,ybar stacked,bar width=26pt,
+  ymin=0,ymax=1080,ylabel={flagged submissions},xtick={1},
+  xticklabels={flagged},enlarge x limits=0.7,
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\footnotesize,at={(0.98,0.98)},anchor=north east},
+  nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue,bar shift=0pt] table[col sep=comma,x=cat,y=tp]{data/fig_flagged.csv};
+\addlegendentry{true flags (TP)}
+\addplot[fill=FSAmber,bar shift=0pt] table[col sep=comma,x=cat,y=fp]{data/fig_flagged.csv};
+\addlegendentry{false flags (FP)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small Of $925$ flagged submissions, $475$ are false flags
+\FSSynthetic.}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: transfer
+\begin{frame}[label=fs127-plag-read]{Reading the Plagiarism Example}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{accuracy} in this example is $0.9475$, and that
+accuracy sounds excellent when it is quoted on its own.
+\item However, the \FSConcept{positive predictive value} is
+$450/925\approx0.487$, so over half of the flagged students are false
+flags.
+\item We should therefore report the \FSKey{burden on flagged people}, and
+we should not report only the accuracy.
+\item This example is a Hong Kong classroom version of the same
+\FSConcept{base-rate trap}, because the low prevalence makes the false
+flags dominate the flagged group.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+\section{Audit lab: protocol, prompt, code, result}
+% FS-ID: 12.7.2 | FS-STAGE: question
+\begin{frame}[label=fs127-predict3]{Predict First: Auditing with AI}
+\FSPredict{We are about to ask Copilot to audit this claim from the raw
+file. Predict the single most likely way its answer could mislead us
+even if every number it prints is correct.}
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant builds the by-group table well, but it will happily
+repeat the word ``fair'' without naming a criterion.
+\item Our defence is to enumerate the criteria ourselves and to forbid
+the unqualified verdict in advance.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, protocol
+\begin{frame}[label=fs127-protocol1]{Audit Protocol (Proposed)}
+\begin{enumerate}\fsitems[0.8em]
+\item You should \FSKey{count first}, and you should record the true
+positives, the false negatives, the false positives, and the true
+negatives separately for each group, taking those counts from the file.
+\item You should state your \FSConcept{transport assumptions} explicitly,
+and you should say whether the sensitivity and the specificity were
+carried over from the design.
+\item You should compute all five quantities, namely the accuracy, the
+true positive rate, the false positive rate, the positive predictive
+value, and the selection rate.
+\end{enumerate}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, protocol
+\begin{frame}[label=fs127-protocol2]{Audit Protocol (Proposed), Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item You should name the \FSConcept{fairness criterion} that you are
+applying, and you should say who bears the false flags.
+\item You should write the \FSKey{defensible sentence}, and you should
+refuse the vendor's ``therefore''.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item Complete your own audit and submit your memo before the debrief,
+because the model memo follows only after submission.
+\item The proposed rubric is shown in advance later in this deck, so you
+know exactly what your memo will be judged on.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, variables, definitions, denominators or checks,
+so any verdict returned is \FSWarn{uncheckable}.
+\item It also asks ``is it fair?'', which invites the assistant to choose
+the criterion for us.
+\item \FSGood{Improved:} the prompt on the next slides, which states
+the role, the file, the variables and types, the definitions to use, the
+packages, the counts to print first, the interval method to name, and the
+separation of results, interpretation and assumptions. The prompting
+skill is to write a five-clause contract and to forbid the word ``fair''
+until a criterion has been named.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-prompt1]{The Improved Prompt, in Full (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste all parts together
+into Copilot (CUHK account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-prompt2]{The Improved Prompt, in Full (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued): paste immediately
+after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-prompt3]{The Improved Prompt, in Full (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued): paste immediately
+after part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=29]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append word for word.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.35em]
+\item Clause 2 is why the next slides show code and verbatim output, not
+just a verdict.
+\item Clause 4 is why no sentence here cites a law or threshold that the
+prompt did not supply.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs127-code-r1]{Generated R Code: Audit Metrics (1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=14]{code/audit_metrics.R}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs127-code-r2]{Generated R Code (2 of 2, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only), continued
+from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=27]{code/audit_metrics.R}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs127-code-py1]{Generated Python Code: Audit Metrics (1 of 3)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/audit_metrics.py}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs127-code-py2]{Generated Python Code (2 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/audit_metrics.py}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs127-code-py3]{Generated Python Code (3 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=30]{code/audit_metrics.py}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs127-out-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_metrics_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The count check comes first: \FSNum{$2{,}000$ rows}, no missing
+values, counts matching the file table; the last interval is R's
+\texttt{prop.test} with its default \FSConcept{Yates} correction.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs127-out-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_metrics_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees with R on every rate and every
+\FSConcept{Wald} interval (normal approximation, no continuity
+correction), because both programs implement the same named method.
+\item Python additionally prints the \FSConcept{unpooled Wald} interval
+for the PPV difference: $0.4000$, from $0.3224$ to $0.4776$.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs127-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.35em]
+\item \textbf{The rates:} both languages print accuracy $0.9000$ in
+both groups, PPV $0.9000$ versus $0.5000$, selection $0.5000$ versus
+$0.1800$, matching our hand calculations.
+\item \textbf{Means of 0/1 columns:} R and pandas \texttt{mean()} both
+average the indicator directly, giving prevalence and selection.
+\item \textbf{The interval default:} our Wald intervals use \emph{no}
+continuity correction because we named that method in the prompt; R's
+\texttt{prop.test} applies a \FSConcept{Yates} correction by default
+(\texttt{correct = TRUE}) and gives $(0.3186,\,0.4814)$ for the PPV
+difference, slightly wider than the unpooled Wald interval
+$(0.3224,\,0.4776)$. The discrepancy is the correction, not an error.
+\item \textbf{Excel:} \texttt{=(90+810)/1000}, \texttt{=90/(90+90)}
+and \texttt{=(90+90)/1000} return $0.9$, $0.5$, $0.18$ for group B.
+\item If PPV comes out equal in the two groups, the conditioning was
+flipped in the code; look for that error before believing the output.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-followups]{Follow-Up Prompts: Sweep, Defaults, Burden}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+Follow-up 1 turns the proposition into numbers (next slide).
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs127-followup-out]{What Follow-Up 1 Returns (Verbatim)}
+AI-generated code, checked by running (R 4.3.3); output verbatim.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/audit_followup.R}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_followup_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The sweep reproduces the curve points exactly, so the output has
+changed from a verdict about two groups to the \FSKey{mechanism}.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs127-cross1]{C.R.O.S.S. Audit of the Vendor Claim, Part I}
+\begin{itemize}\fsitems[0.9em]
+\item[\textbf{C}] We begin by \FSKey{counting}, and we use the file counts
+from the slide titled ``File World: Group B Prevalence Is 10\%'',
+because the design world is not the file world (H1).
+\item[\textbf{R}] We then \FSKey{recompute} the positive predictive value
+and the selection rate directly from those counts (H3).
+\item[\textbf{O}] We next consult \FSKey{other tools}, for example by using
+a fresh chat or a second tool, and we remember that agreement between
+tools is not a proof.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs127-cross2]{C.R.O.S.S. Audit of the Vendor Claim, Part II}
+\begin{itemize}\fsitems[0.9em]
+\item[\textbf{S}] We then appeal to \FSKey{principles}, and in particular
+we use the proposition that the positive predictive value rises with
+prevalence, together with the conflict between the criteria from
+Topic 12.5.
+\item[\textbf{S}] Finally, we check the \FSKey{scope} of the claim, and we
+ask about the prevalence in deployment, about the transport of the
+sensitivity and the specificity, and about the burden on the flagged
+group.
+\item We refuse the conclusion ``therefore fair'' (H4), and we also refuse
+any stigmatising reading of group B (H6).
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-card]{Prompt Card: Auditing ``Equally Accurate, Therefore Fair''}
+Copy-ready prompt card; keep it beside the keyboard during the lab.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: debrief
+\begin{frame}[label=fs127-debrief-gate]{Debrief --- After Submission}
+\begin{itemize}\fsitems[0.9em]
+\item Submit your audit memo before reading the model memo: the debrief
+is a comparison with your own verdict, not a substitute for it.
+\item In the self-study build, the two model-memo slides follow this one;
+in class, they are shown only after submission.
+\item The proposed rubric on the next teaching slide is shown to you in
+advance, and it is labelled \emph{proposed}.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.7.2 | FS-STAGE: debrief
+\begin{frame}[label=fs127-memo1]{Model Memo (Proposed, Self-Study)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Claim:} the vendor claims that equal accuracy, namely an
+accuracy of $0.90$ in both groups, implies fairness.
+\item \textbf{Counts:} the counts \FSSynthetic are $450/50/50/450$ for
+group A, and they are $90/10/90/810$ for group B.
+\item \textbf{Recompute:} the positive predictive value is $0.90$ in
+group A and $0.50$ in group B, the selection rate is $0.50$ in group A
+and $0.18$ in group B, and the true positive rate and the false positive
+rate are equal across the groups.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: debrief
+\begin{frame}[label=fs127-memo2]{Model Memo (Proposed), Continued (Self-Study)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Principle:} the positive predictive value rises with the
+prevalence, and the fairness criteria conflict with one another apart
+from degenerate cases.
+\item \textbf{Verdict:} \FSConcept{equalised odds} holds by construction
+in this example, whereas predictive parity and demographic parity both
+fail.
+\item The word ``fair'' is therefore refused until a criterion and its
+costs have been chosen explicitly.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 12.7.2 | FS-STAGE: assessment
+\begin{frame}[label=fs127-rubric]{Proposed Rubric (10 Marks)}
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Counts and design/file distinction & 2\\
+Recomputed PPV, selection, TPR/FPR & 3\\
+Named criterion and conflict stated & 2\\
+Burden/transport assumptions discussed & 2\\
+Defensible final sentence & 1\\\midrule
+Total & 10\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Your mark is capped at $5/10$ if you repeat the claim that equal
+accuracy therefore implies fairness without naming a criterion.
+\item The rubric is shown to you in advance, and it is labelled
+\emph{proposed}.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 12.7.1 | FS-STAGE: question
+\begin{frame}[label=fs127-predict4]{Predict First: Before the Exercises}
+\FSPredict{At prevalence $0.20$ with sensitivity and specificity both
+$0.90$, predict whether the PPV is closer to $0.50$, to $0.69$ or to
+$0.90$, and predict the accuracy. Then start Exercise 1.}
+\begin{itemize}\fsitems[0.8em]
+\item Use the curve from the slide titled ``PPV Rises with Prevalence at
+Fixed Sensitivity'' as your prior, then compute exactly.
+\end{itemize}
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: practice
+\begin{frame}[label=fs127-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the prevalence is $0.20$, and suppose that the
+sensitivity and the specificity are both equal to $0.90$. What are the
+positive predictive value and the accuracy in this case?
+\item Suppose that a vendor raises the threshold for group B until the
+positive predictive value matches $0.90$, and suppose that this value is
+reachable at some threshold. What happens to the true positive rate and
+to the selection rate in group B?
+\item Explain in two sentences why a test that is $90\%$ accurate can
+flag mostly innocent people when the prevalence is low.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{12.7.1}
+\end{frame}
+
+% FS-ID: 12.7.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs127-ex1-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The positive predictive value is $0.18/0.26\approx0.692$, and
+the accuracy is still $0.90$.}
+\item \FSAnswer{Both the true positive rate and the selection rate fall,
+because parity is traded rather than created.}
+\item \FSAnswer{The false positives come from the large negative majority, so
+they can outnumber the true positives. The positive predictive value
+depends strongly on the prevalence, whereas the accuracy barely depends
+on it.}
+\end{enumerate}
+\FSID{12.7.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.7.2 | FS-STAGE: practice
+\begin{frame}[label=fs127-ex2]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Which fairness criterion does the vendor claim actually establish?
+\item Refuse or repair the following claim: ``The positive predictive
+value differs, so the model is biased against group B and must be
+withdrawn.''
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs127-ex2-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{The vendor claim establishes equalised odds, together with
+equal accuracy, and it establishes nothing more.}
+\item \FSAnswer{We repair the claim as follows: the disparity in the positive
+predictive value follows from the base rates under equal sensitivity and
+specificity, so withdrawal would need a chosen criterion and a cost
+analysis.}
+\end{enumerate}
+\FSID{12.7.2}
+\end{frame}
+\fi
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, scope
+\begin{frame}[label=fs127-scope]{Scope of This Lab}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{scope} of this lab is the base-rate arithmetic and
+the naming of criteria in audits.
+\item Choosing the governing fairness criterion is a
+\FSConcept{policy decision}, and that decision lies beyond this lab.
+\item What this lab does require is that the choice be made explicitly,
+and that its costs be stated honestly.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs127-transfer-ex]{Method-Transfer Exercise: Early-Alert Flags}
+\begin{itemize}\fsitems[0.8em]
+\item A CUHK early-alert system flags students who may need tutorial
+support, in two faculties X and Y \FSSynthetic; the file
+\texttt{transfer\_synthetic.csv} (scoped: \texttt{T12\_7/transfer\_synthetic.csv}) has $1600$ rows, $800$ per faculty,
+with columns \texttt{faculty}, \texttt{needs\_support} and
+\texttt{flagged}.
+\item Modify the improved prompt for this new file (a copy-ready version
+is in the appendix), run the generated code in both R and Python, and
+report prevalence, accuracy, TPR, FPR, PPV and selection by faculty.
+\item Explain one default or assumption difference between the two
+languages, or between the design and file settings.
+\item End with a one-sentence \FSKey{C.R.O.S.S.} audit naming the
+criterion you used and refusing any unqualified ``fair''.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.7.2 | FS-STAGE: practice, transfer, solution
+\begin{frame}[fragile,label=fs127-transfer-ans]{Method-Transfer Exercise: Answer, R (Self-Study)}
+AI-generated code, checked by running (R 4.3.3, base R only); the output
+is verbatim.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Count first: $1{,}600$ rows, no missing values, $800$ students in
+each faculty, exactly as the prompt stated.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, transfer, solution
+\begin{frame}[fragile,label=fs127-transfer-ans-py]{Method-Transfer Exercise: Answer, Python (Self-Study)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4); the
+output is verbatim and agrees with R on every rate.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_python.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: practice, transfer, solution
+\begin{frame}[label=fs127-transfer-ans2]{Method-Transfer Exercise: Reading the Answer (Self-Study)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{Equalised odds} holds: TPR is $0.8000$ and FPR is
+$0.1000$ in both faculties, yet accuracy differs slightly ($0.8750$
+versus $0.8950$) because prevalence differs ($0.2500$ versus $0.0500$).
+\item \FSConcept{Predictive parity} fails: PPV is $0.7273$ in faculty X
+but only $0.2963$ in faculty Y, so most flagged students in Y are false
+flags. \FSConcept{Demographic parity} also fails: selection is $0.2750$
+versus $0.1350$.
+\item Default/assumption note: both languages average the 0/1 columns
+directly, and neither adds a continuity correction unless a function
+such as R's \texttt{prop.test} is called; transport, not software,
+carries sensitivity and specificity across faculties.
+\item One-sentence C.R.O.S.S. audit: counting and recomputing from the
+file, equalised odds holds while predictive and demographic parity fail,
+so ``fair'' is refused until a criterion and its costs are chosen.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}
+\fi
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-weak]{Appendix: Weak Prompt}
+Copy-ready weak prompt (for diagnosis only):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-card]{Appendix: Prompt Card}
+Copy-ready prompt card:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-improved1]{Appendix: Improved Prompt (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste all parts together
+into Copilot (CUHK account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-improved2]{Appendix: Improved Prompt (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued): paste immediately
+after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-improved3]{Appendix: Improved Prompt (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued): paste immediately
+after part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=29]{prompts/improved_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-contract]{Appendix: Five-Clause Contract}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-followups]{Appendix: Follow-Up Prompts}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-transfer1]{Appendix: Method-Transfer Prompt (1 of 2)}
+Copy-ready (1 of 2): paste both parts into Copilot, file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/transfer_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs127-app-transfer2]{Appendix: Method-Transfer Prompt (2 of 2, Continued)}
+Copy-ready prompt, part 2 of 2 (continued from the previous slide):
+paste immediately after part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/transfer_prompt.txt}
+\FSID{12.7.2}
+\end{frame}
+
+% FS-ID: 12.7.2 | FS-STAGE: credits
+\begin{frame}[label=fs127-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The base-rate and conditioning framing of this lab is adapted from
+IMS2, \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0.
+\item All counts, datasets and figures in this deck are original
+constructions \FSSynthetic, shipped with the topic files together with
+the verification script and expected values.
+\item The vendor claim is illustrative and invented for this lab; the
+audit protocol, model memo and rubric are proposed teaching materials,
+not official CUHK policy.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9)
+contract, quoted verbatim.
+\end{itemize}
+\FSID{12.7.2}
+\end{frame}

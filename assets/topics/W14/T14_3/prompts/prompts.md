@@ -13,7 +13,7 @@ headline for the memo.
 ```text
 I am a student writing my capstone report. Use Copilot with my
 CUHK account and only the attached synthetic teaching file. The
-file is capstone_synthetic.csv with 240 rows, one row per
+file is capstone_synthetic.csv (scoped: T14_3/capstone_synthetic.csv) with 240 rows, one row per
 student, identical to the Topic 14.1 capstone file. Columns:
 id (integer ID), hours (numeric, revision hours), prior
 (numeric, prior attainment points), tutor (0/1, tutored or
@@ -43,7 +43,7 @@ hours and tutoring were observed, not assigned, so do not use
 causal language and do not draft a policy headline.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and

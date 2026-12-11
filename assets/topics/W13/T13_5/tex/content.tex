@@ -1,0 +1,1519 @@
+% Topic 13.5 Capstone: data audit | outcome W13.4 | slide source v1.4
+% One subtopic 13.5.1. All datasets are original synthetic teaching
+% constructions shipped in data/; every number is asserted in
+% data/verify_T13_5.py and reproduced by code/ (R 4.3.3, Python 3.12.3).
+% Headline counts preserved from the verified v1.2 deck: 252 rows,
+% 12 duplicates, 240 students, 213 complete cases. (The seed-137 file
+% with 205 complete cases belongs to Topic 13.7 and is not used here.)
+% The six-pass protocol and rubric are PROPOSED course design, labelled
+% proposed on student slides; instructor-confirmation items are logged in
+% docs/INSTRUCTOR_LOG.md. Data protection is awareness-level only: no
+% CUHK policy or legal requirement is stated (Topics 1.4/2.7 on HOLD).
+\section{Rows, Coding and Missingness}
+% FS-ID: 13.5.1 | FS-STAGE: question
+\begin{frame}[label=fs135-opening]{Auditing the Capstone Audit Cohort Before Any Modelling}
+\FSLO{W13.4 --- Audit and explore a capstone dataset with every number checked.}
+\FSPredict{A course file arrives with $252$ rows. Predict: how many
+students does it contain, and how many complete cases will survive to a
+first analysis? Write both guesses down before the next slide.}
+\begin{itemize}\fsitems[0.55em]
+\item This topic audits the \FSKey{capstone audit cohort} \FSSynthetic{}
+(\texttt{capstone\_audit\_raw\_synthetic.csv}) from end to end:
+\FSKey{rows}, \FSKey{coding}, \FSConcept{missingness},
+protection and the \FSGood{freeze}.
+\item This audit cohort is \FSWarn{not} the same file as Topic 13.7's
+\FSKey{capstone exploration cohort (seed 137)}: they are two different
+synthetic cohorts, and their numbers must not be carried across. The
+next two slides contrast the two cohorts explicitly.
+\item Every count will be \FSKey{reconciled} by hand and then reproduced
+by code in both R and Python.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: concept
+\begin{frame}{Continuity: Two Capstone Cohorts, Two Different Files}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Continuity warning.} This topic and Topic 13.7 use \FSKey{two different synthetic capstone cohorts in two different files}. They are not the same students, they are not earlier and later versions of one file, and the exploration cohort is not the audit cohort after cleaning.
+\item The two cohorts differ on purpose, because they teach different jobs. The \FSKey{audit cohort} was built with faults to find and reconcile --- duplicate rows, coding faults and missing values --- whereas the \FSKey{exploration cohort (seed 137)} was built for exploration and for preparing later modelling, with distributions, missingness patterns and candidate relationships to describe. Auditing a file without planted faults would teach little auditing, and exploring a file still full of audit faults would contaminate every summary.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: concept
+\begin{frame}{Continuity, Continued: The Two Cohorts Side by Side}
+\begin{itemize}\fsitems[0.3em]
+\item \FSWarn{Do not carry numbers across the two topics.} The $213$ complete cases belong only to the audit cohort, the $205$ only to the exploration cohort. Even $240$ differs: in Topic 13.5 it is students left after $12$ duplicates are removed from $252$ rows; in Topic 13.7 the file starts with $240$ rows for $240$ students.
+\end{itemize}
+\begin{center}\footnotesize\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}p{66mm}ccc@{}}\toprule
+Cohort and file \FSSynthetic{} & Rows & Students & Complete cases\\\midrule
+\FSKey{Audit cohort} (Topic 13.5)\\\texttt{capstone\_audit\_raw\_synthetic.csv} & $252$ & $240$ & $213$\\
+\FSKey{Exploration cohort, seed 137} (Topic 13.7)\\\texttt{capstone\_exploration\_synthetic.csv} & $240$ & $240$ & $205$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.3em]
+\item We state these counts up front, before deriving them in either topic, so the cohorts can never be confused. Quote the \FSKey{cohort name and scoped file} (\texttt{T13\_5/capstone\_audit\_raw\_synthetic.csv} or \texttt{T13\_7/capstone\_exploration\_synthetic.csv}) with every capstone number; if a denominator will not reconcile, check which cohort you are in.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+
+% FS-ID: 13.5.1 | FS-STAGE: question
+\begin{frame}{252 Rows --- but How Many Students?}
+\begin{fsquestion}
+A CUHK course dataset \FSSynthetic{} arrives with $252$ rows. A teammate
+says: ``Great, $n=252$ students --- let us model the outcome.'' What must be
+checked before that sentence is allowed?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.9em]
+\item The teammate has quietly assumed that every row is \FSKey{one student}.
+\item That assumption is exactly what a \FSConcept{data audit} must check before
+any modelling begins.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: question, concept
+\begin{frame}{Why the Row Count Cannot Be Trusted Yet}
+\begin{itemize}\fsitems[0.9em]
+\item Rows are not automatically students, because \FSWarn{duplicates},
+\FSWarn{coding faults} and \FSWarn{missing values} can each change the $n$
+behind every later number.
+\item This topic therefore audits one file from end to end, and it follows
+the file from $252$ rows to $240$ students and then to $213$ complete cases.
+\item Every step in that journey is \FSKey{reconciled}, so that no student
+appears or disappears without an explanation.
+\item The \FSConcept{scope} is deliberately narrow: all of the numbers describe
+this file only, and they support no claim about real CUHK
+students.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs135-funnel]{The Audit Funnel: Rows, Students, Complete Cases}
+\begin{itemize}\fsitems[0.6em]
+\item The three bars are the journey of this topic: \FSNum{252} rows
+become \FSNum{240} students once duplicates are removed, and
+\FSNum{213} complete cases once missingness is faced.
+\item Each drop must be explained by a named, counted reason; an
+unexplained drop is an \FSWarn{audit failure}, not a rounding issue.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=34pt,
+  ymin=0,ymax=285,ylabel={count},
+  xtick={1,2,3},xticklabels={rows in file,students,complete cases},
+  xmin=0.4,xmax=3.6,tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={Every drop in the funnel needs a counted reason}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=count] {data/fig_row_funnel.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{A Six-Pass Audit Protocol (Proposed)}
+\begin{itemize}\fsitems[0.9em]
+\item The order on the next page is a \FSKey{proposed} course protocol for
+this capstone exercise, and it is not presented as an official requirement.
+\item The six passes move from provenance to rows, then to
+coding, then to missingness, then to protection, and
+finally to the \FSGood{freeze}.
+\item Each pass uses only what the earlier passes have already established,
+so a later conclusion never rests on a count that has not yet been checked.
+\item We shall now work through the passes in that order, and we shall keep
+every count visible as we go.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, visual
+\begin{frame}{The Six Passes at a Glance (Proposed)}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows the six proposed passes in the order in
+which we shall apply them.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[scale=0.87]
+\node[font=\small\bfseries,text=FSBlue,align=center,text width=11.5cm] at (5.25,1.85)
+  {Proposed: provenance $\to$ rows $\to$ coding\\$\to$ missingness $\to$ protection $\to$ freeze};
+\node[fsbox,text width=17mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (a) at (0,0)
+  {\textbf{1}\\Provenance\\source, unit};
+\node[fsbox,text width=14mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (b) at (2.1,0)
+  {\textbf{2 Rows}\\duplicates,\\row count};
+\node[fsbox,text width=14mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (c) at (4.2,0)
+  {\textbf{3 Coding}\\types, ranges,\\sentinels};
+\node[fsbox,fill=FSAmber!14,text width=14mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (d) at (6.3,0)
+  {\textbf{4}\\Missingness\\patterns};
+\node[fsbox,fill=FSError!8,text width=14mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (e) at (8.4,0)
+  {\textbf{5 Protection}\\identifiers\\kept apart};
+\node[fsok,text width=14mm,minimum height=16mm,inner sep=2pt,font=\footnotesize] (f) at (10.5,0)
+  {\textbf{6 Freeze}\\version,\\audit log};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d); \draw[fsarrow,line width=1.2pt] (d)--(e);
+\draw[fsarrow,line width=1.2pt] (e)--(f);
+\node[font=\small\bfseries,text=FSTeal,align=center] at (5.25,-1.75)
+  {Takeaway: count and clean first; model only after the freeze.};
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The message of the diagram is that we count and clean first, and we
+model only after the freeze.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Passes One and Two: Provenance and Rows}
+\begin{definition}[Unit, duplicate, audit]
+The \FSConcept{unit of observation} is what one row should represent, and here
+one row should represent one student. A \FSWarn{duplicate row} repeats a unit
+that is already present. A \FSConcept{data audit} is the documented checking of
+rows, coding and missingness before analysis begins.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The first pass asks where the file came from and what one row is
+supposed to represent.
+\item The second pass then checks whether the rows in the file actually
+match that definition, one row for each student.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example
+\begin{frame}{Example: From Rows to Students}
+\begin{example}
+The file \FSSynthetic{} has $252$ rows, and checking the student identifier
+finds $12$ duplicate rows. How many students are there?
+\end{example}
+\begin{solution*}
+We subtract the duplicate rows from the total number of rows, and the
+calculation is
+\begin{align*}
+\text{students} &= \text{rows} - \text{duplicate rows}
+                 = 252 - 12 = 240 .
+\end{align*}
+Every later \FSConcept{denominator} therefore starts from \FSNum{240}, and not from $252$.
+The duplicates are removed \FSKey{by script} from a \FSKey{copy} of the file, because the
+raw file is never edited by hand.
+\end{solution*}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example
+\begin{frame}{Pass Three: Coding Faults Hide as Data}
+\begin{itemize}\fsitems[0.7em]
+\item The third pass checks whether the values in each column are \FSKey{coded} in
+the way that the \FSConcept{codebook} promises.
+\item The table below lists the three faults that this file
+contains, together with the proposed course action for each fault.
+\end{itemize}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{54mm}@{}}\toprule
+Fault found & Count & Audit action (proposed course rule)\\\midrule
+Text code \texttt{'SCI'} in a numerically coded column & $9$ rows &
+Flag the rows, and check the codebook before recoding anything\\
+Sleep recorded as $-99$ & $7$ rows &
+Treat the value as a sentinel for missing, once this is confirmed\\
+Ages $0$ and $150$ & $2$ rows &
+Flag the values as implausible, and verify them at source without silently replacing them\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs135-faults-fig]{Coding Faults, Counted by Type}
+\begin{itemize}\fsitems[0.6em]
+\item The bars count \FSKey{faults by type} in the $240$ students:
+\FSNum{9} text codes, \FSNum{7} sentinel sleep codes and \FSNum{2}
+implausible ages.
+\item Because one row can carry two faults, the bars must not be added
+into a count of \FSWarn{affected rows}; that count is $15$, as the next
+slide explains.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=34pt,
+  ymin=0,ymax=11,ylabel={rows with this fault},
+  xtick={1,2,3},xticklabels={\texttt{'SCI'} code,sleep $-99$,age $0$/$150$},
+  xmin=0.4,xmax=3.6,tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={Fault counts by type (rows can appear in two bars)}]
+\addplot[fill=FSError!35,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=count] {data/fig_coding_faults.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, caution
+\begin{frame}{Reading the Coding Table Without Over-Counting}
+\begin{itemize}\fsitems[0.9em]
+\item These are \FSKey{distinct faults}, and one row can carry two of them
+at the same time.
+\item We must therefore not add $9+7+2$ and call the result ``$18$
+affected rows'', because that sum counts faults rather than rows.
+\item The number of rows affected is a separate count, and it must be
+counted directly from the file: here it is \FSNum{15} affected rows,
+because three rows carry both the \texttt{'SCI'} code and the $-99$
+sleep code.
+\item Likewise, a value of $-99$ left inside a mean is not a small sleep
+value at all.
+\item It is a \FSWarn{code} that is pretending to be a \FSConcept{measurement},
+and it will drag any average that contains it far away from the truth.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, visual
+\begin{frame}{Pass Four: Missingness Is Uneven Across Groups}
+\begin{itemize}\fsitems[0.7em]
+\item Groups A and B \FSKey{partition} the $240$ students, and each group
+contains $120$ students.
+\item The outcome is missing for $18$ students in total, but the chart
+shows that these missing values are not spread \FSWarn{evenly} across the groups.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=34pt,
+  ymin=0,ymax=12,ytick={0,5,10},ylabel={Outcome missing (\%)},
+  xtick={1,2},xticklabels={Group A,Group B},xmin=0.4,xmax=2.6,
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={Takeaway: outcome missing twice as often in Group A}]
+\addplot[fill=FSAmber!55,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=pct] {data/fig_missing_by_group.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Missingness Chart}
+\begin{itemize}\fsitems[0.9em]
+\item In Group A, the outcome is missing for \FSNum{12} of the $120$ students,
+so the missing rate is $12/120=10.0\%$.
+\item In Group B, the outcome is missing for \FSNum{6} of the $120$ students, so
+the missing rate is $6/120=5.0\%$.
+\item The two counts reconcile with the total, because $12+6=18$ students
+have a missing outcome altogether.
+\item The outcome is therefore missing twice as often in Group A as it is
+in Group B.
+\item Complete cases will consequently \FSWarn{over-represent} Group B,
+unless this imbalance is faced explicitly in the analysis.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Can Observed Checks Prove the Missingness Mechanism?}
+\begin{definition}[MCAR]
+Missingness is \FSConcept{missing completely at random (MCAR)} if whether a
+value is missing depends on neither the observed values nor the
+unobserved values.
+\end{definition}
+\begin{proposition}
+No check that uses only observed variables can prove MCAR.
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item The next page proves this proposition, and the proof turns on what
+the word \FSKey{unobserved} means.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: proof
+\begin{frame}{Proof: Why MCAR Cannot Be Proved From Observed Data}
+\begin{proofup}
+MCAR also forbids dependence on the \FSWarn{missing values themselves}, and
+those values are by definition unobserved. The same observed data are
+compatible with a mechanism that ignores the outcome, and they are equally
+compatible with a mechanism that depends on the unseen outcome values.
+Observed checks can therefore at most find evidence \FSWarn{against} MCAR,
+and they can never provide proof of it. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item This limit is not a weakness of any particular test, because it
+follows from the definition of missingness itself.
+\item We may gather evidence about the mechanism, but we must never claim
+to have proved it from the observed columns alone.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, interpret
+\begin{frame}{What the Observed Data Do Tell Us}
+\begin{itemize}\fsitems[0.9em]
+\item The prior score has no missing values of its own, so we can compare
+it between the students whose outcome is observed and the students whose
+outcome is missing.
+\item The prior score averages \FSNum{61.4} for the $222$ students with an
+observed outcome, whereas it averages \FSNum{57.0} for the $18$ students without
+an observed outcome.
+\item The gap between the two averages is therefore $61.4-57.0=4.4$
+points.
+\item That gap \FSWarn{warns} us against assuming \FSConcept{MCAR}, because the two groups
+already differ on an observed variable.
+\item The gap does not, however, prove any particular mechanism, and we
+must report it as a \FSWarn{warning} rather than as a conclusion.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs135-prior-fig]{Prior Score by Whether the Outcome Is Observed}
+\begin{itemize}\fsitems[0.6em]
+\item The bars redraw the two means from the previous slide:
+\FSNum{61.4} points for the $222$ students with an observed outcome and
+\FSNum{57.0} points for the $18$ students without one.
+\item The \FSWarn{4.4-point gap} is a warning against assuming MCAR; it
+is not proof of any particular \FSConcept{missingness mechanism}.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=34pt,
+  ymin=0,ymax=72,ylabel={mean prior score (points)},
+  xtick={1,2},xticklabels={outcome observed ($n=222$),outcome missing ($n=18$)},
+  xmin=0.4,xmax=2.6,tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={The two groups already differ on an observed variable}]
+\addplot[fill=FSTeal!45,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=mean] {data/fig_prior_means.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, proposition
+\begin{frame}{Reconciling Exclusions: Inclusion--Exclusion}
+\begin{proposition}[Complete-case identity]
+Let $A$ be the set of students who are missing the outcome, and let $B$
+be the set of students who are missing study hours, among $N$ students in
+total. The number of \FSConcept{complete cases}, meaning the students who are
+observed on both variables, is
+\begin{align*}
+N - |A| - |B| + |A\cap B| .
+\end{align*}
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item The final term, $|A\cap B|$, is the part of the \FSConcept{identity} that is
+most often forgotten.
+\item The next page proves the identity, and it explains why that final
+term must be added back.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: proof
+\begin{frame}{Proof of the Complete-Case Identity}
+\begin{proofup}
+The students who are excluded are exactly those who belong to $A\cup B$.
+By inclusion--exclusion, we have
+$|A\cup B|=|A|+|B|-|A\cap B|$, because the students who are missing both
+variables were subtracted twice and must be added back once. The complete
+cases are the students who remain, and their number is $N-|A\cup B|$.
+\qed
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item This identity is the audit's \FSGood{checksum}, because it can be
+computed by hand before any software is trusted.
+\item Any software count of complete cases that \FSWarn{disagrees} with the
+identity has a bug or uses a different definition, and we must find out
+which of the two it is.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example
+\begin{frame}{Worked Example: From 240 Students to 213 Complete Cases}
+\begin{example}
+Of the $240$ students, the outcome is missing for $18$ students, study
+hours are missing for $15$ students, and both variables are missing for
+$6$ students. How many \FSConcept{complete cases} are there, and what share of the
+students is that?
+\end{example}
+\begin{solution*}
+We apply the identity from the slide ``Reconciling Exclusions: Inclusion--Exclusion'', and the calculation is
+\begin{align*}
+\text{complete cases}
+  &= 240 - 18 - 15 + 6 = 213,\\
+\text{share complete}
+  &= \frac{213}{240} = 0.8875 \approx 88.8\%.
+\end{align*}
+\end{solution*}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading the Complete-Case Count}
+\begin{itemize}\fsitems[0.9em]
+\item A complete-case analysis therefore uses \FSNum{213} students, and it sets
+aside $240-213=27$ students.
+\item The number set aside is not $18+15=33$, because the $6$ students who
+are missing both variables form one set of students rather than two.
+\item We must report the \FSNum{88.8\%} share alongside any complete-case
+result, so that the reader knows how much of the file the result rests on.
+\item We must also report who was set aside, because the slides ``Pass Four: Missingness Is Uneven Across Groups''
+and ``What the Observed Data Do Tell Us'' showed that the missingness is uneven across groups and across prior
+scores.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs135-partition]{Where the 240 Students Go: A Partition}
+\begin{itemize}\fsitems[0.6em]
+\item The stacked bar partitions all \FSNum{240} students into four
+disjoint groups, so the segments must sum to $240$ exactly.
+\item Only the \FSGood{complete} segment, $213$ students, enters a
+complete-case analysis; the other three segments are reported, not
+hidden.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar stacked,
+  bar width=44pt,ymin=0,ymax=260,ylabel={students},
+  xtick={1},xticklabels={all 240 students},xmin=0.4,xmax=1.6,
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.9,
+    text opacity=1,at={(0.98,0.98)},anchor=north east},
+  title={213 + 12 + 9 + 6 = 240: nobody is lost in the arithmetic}]
+\addplot[fill=FSGreen!50,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=x,y=complete] {data/fig_missing_partition.csv};
+\addplot[fill=FSAmber!60,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=x,y=outcome_only] {data/fig_missing_partition.csv};
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=x,y=hours_only] {data/fig_missing_partition.csv};
+\addplot[fill=FSError!45,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=x,y=both] {data/fig_missing_partition.csv};
+\legend{complete (213),outcome only (12),hours only (9),both missing (6)}
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example
+\begin{frame}{Joining a Second File: Reconcile Every Identifier}
+\begin{example}
+A second file \FSSynthetic{}, such as an attendance file, holds $238$
+identifiers, and those identifiers have been checked to be unique within
+that file. Matching the second file to the $240$ capstone students gives
+$235$ matched students. Account for the rest.
+\end{example}
+\begin{solution*}
+We subtract the matched count from each file in turn, and the calculation
+is
+\begin{align*}
+\text{capstone-only} &= 240 - 235 = 5,\\
+\text{second-file-only} &= 238 - 235 = 3.
+\end{align*}
+There are therefore \FSNum{five} capstone students with no match, and there are
+\FSNum{three} identifiers in the second file that match no capstone student.
+\end{solution*}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, caution
+\begin{frame}{Why the Join Must Be a Left Join}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSKey{left join} from the audit-cohort file keeps all $240$ rows, and
+it leaves the $5$ unmatched students visibly missing in the new columns.
+\item An \FSWarn{inner join} would silently drop those students, and the
+file would shrink to $235$ rows without any warning.
+\item Because the second file's identifiers are unique, the left join
+cannot multiply rows, so each capstone student still appears exactly once.
+\item We nevertheless verify that the row count is still $240$ after
+joining, and we perform that check every time we join.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs135-join-fig]{The Join in Three Bars}
+\begin{itemize}\fsitems[0.6em]
+\item The audit-cohort file contributes \FSNum{240} students and the second
+file \FSNum{238} identifiers, of which \FSNum{235} match.
+\item A \FSKey{left join} keeps the first bar intact at $240$ rows; an
+\FSWarn{inner join} would silently shrink the file to the third bar.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=34pt,
+  ymin=0,ymax=270,ylabel={identifiers / students},
+  xtick={1,2,3},xticklabels={capstone students,second-file ids,matched},
+  xmin=0.4,xmax=3.6,tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={235 matched, 5 capstone-only, 3 second-file-only}]
+\addplot[fill=FSPurple!40,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=count] {data/fig_join_counts.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\section{Protection, Freeze, Rubric and Transfer}
+% FS-ID: 13.5.1 | FS-STAGE: question
+\begin{frame}[label=fs135-protect-predict]{Predict First: What May Leave Your Hands?}
+\FSPredict{An AI tool offers to check duplicates for you if you paste the
+identifier column. Predict: is that acceptable for this capstone, and
+what could you send instead that still gets the check done?}
+\begin{itemize}\fsitems[0.8em]
+\item This section covers the last two proposed passes,
+\FSConcept{protection} and the \FSGood{freeze}, then the proposed rubric
+and a transfer example.
+\item The protection rules are \FSKey{awareness-level course rules} for
+this exercise; this deck states no official policy and no legal
+requirement.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+\begin{frame}{Pass Five: Protection at Course-Rule Level (Proposed)}
+\begin{itemize}\fsitems[0.9em]
+\item The rules on this page and the next are \FSKey{proposed} course rules
+for this capstone exercise.
+\item They are awareness-level working rules only, and this deck states
+no official policy and no legal requirement; when a real dataset is
+involved, ask the instructor which current guidance applies.
+\item The first rule is that we work on a \FSConcept{de-identified extract}, so
+the identifiers that are needed for joining are kept apart from the
+analysis columns.
+\item Those identifiers are never averaged and never modelled, because
+they exist only to link records together.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Protection Rules: Identifiers and AI Tools (Proposed)}
+\begin{itemize}\fsitems[0.9em]
+\item The second rule is that we \FSWarn{never upload} identifiers, or rows that
+could identify a student, to an AI tool.
+\item We may ask an AI tool about \FSGood{structure and code}, but we must not ask
+it about \FSWarn{named records}.
+\item The distinction is between asking how a check should be performed
+and handing over the records that the check is about.
+\item The first kind of question is welcome, whereas the second kind is
+exactly what the rule forbids.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Protection Rules, Continued (Proposed)}
+\begin{itemize}\fsitems[0.9em]
+\item The third rule is that we report \FSKey{aggregates}, so our tables
+and examples describe groups of students rather than individuals.
+\item We pause to \FSKey{ask the instructor} whenever a table or an example might
+single out an \FSWarn{individual student}.
+\item The fourth rule is that, if we are unsure whether something may be
+shared, we stop and ask before we share it.
+\item That decision is not the analyst's to improvise, because a sharing
+mistake cannot be undone once the data have left our hands.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs135-separation]{Keeping Identifiers Apart From Analysis}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram shows the proposed separation: \FSWarn{identifiers}
+live only in the linking file, and the analysis extract carries
+\FSKey{aggregates} and de-identified columns.
+\item Questions about \FSGood{structure and code} may go to an AI tool;
+rows that could identify a student may not.
+\end{itemize}
+{\centering
+\begin{tikzpicture}[node distance=11mm]
+\node[fsbad,text width=30mm] (id) {\textbf{Linking file}\\identifiers only\\never uploaded};
+\node[fsok,right=of id,text width=34mm] (an) {\textbf{Analysis extract}\\de-identified columns\\aggregates reported};
+\node[fsai,right=of an,text width=30mm] (ai) {\textbf{AI tool}\\structure and code\\questions only};
+\draw[fsarrow] (id) -- node[above=2mm,font=\footnotesize]{join locally} (an);
+\draw[fsarrow] (an) -- node[above=2mm,font=\footnotesize]{approved data} (ai);
+\node[font=\small\bfseries,text=FSTeal] at (4.6,-1.9)
+  {Takeaway: link locally, analyse de-identified, ask about code.};
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Pass Six: Freeze, Version and Pre-Commit (Proposed)}
+\begin{itemize}\fsitems[0.9em]
+\item Under the \FSKey{proposed} protocol, we freeze the raw file
+unchanged.
+\item We version every cleaned copy, so that each stage of the cleaning
+can be traced back to the file that produced it.
+\item We also \FSConcept{pre-commit} our audit decisions, such as what counts
+as a duplicate, what counts as a sentinel and what counts as a complete
+case.
+\item Those decisions are made before we look at outcome-by-group results,
+so that the results cannot quietly reshape the rules.
+\item The next page shows what an extract from the resulting audit log
+might look like.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example
+\begin{frame}{An Audit-Log Extract (Proposed)}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}p{42mm}>{\raggedright\arraybackslash}p{44mm}@{}}\toprule
+Step & Decision & Rows after\\\midrule
+Duplicates & The script removes $12$ duplicate rows & $252\to240$\\
+Coding & The codes \texttt{'SCI'} and $-99$ and the ages $0/150$ are flagged, and none of them is overwritten & $240$\\
+Missingness & The complete cases are defined by the inclusion--exclusion identity & $213$ of $240$\\
+Join & We use a left join, and the $5$ unmatched students are kept visible & $240$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{Reproducing Every Number From the Log}
+\begin{itemize}\fsitems[0.9em]
+\item Anyone who has the \FSKey{frozen file}, the \FSKey{script} and this \FSKey{log} should be
+able to \FSGood{reproduce} every number exactly.
+\item The frozen file fixes the starting point, because it shows exactly
+which rows the audit began with.
+\item The script fixes every transformation, because it shows exactly how
+each count was obtained.
+\item The log fixes every decision, because it records why each row was
+kept, flagged or set aside.
+\item If a number \FSWarn{cannot be reproduced} from those three items, then the
+audit is not yet finished.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs135-freeze-fig]{From Raw File to Frozen Audit}
+\begin{itemize}\fsitems[0.7em]
+\item The pipeline keeps the \FSKey{raw file} untouched and puts every
+transformation in a versioned \FSKey{script}, with decisions in the
+\FSKey{audit log}.
+\item If any arrow cannot be retraced, the audit is not finished and
+modelling does not begin.
+\end{itemize}
+{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=26mm] (a) {\textbf{Raw file}\\frozen,\\252 rows};
+\node[fsbox,right=of a,text width=26mm] (b) {\textbf{Script}\\deduplicate,\\flag, join};
+\node[fsbox,right=of b,text width=26mm] (c) {\textbf{Audit log}\\decisions,\\counts};
+\node[fsok,right=of c,text width=26mm] (d) {\textbf{Analysis}\\213 complete\\cases};
+\draw[fsarrow] (a) -- (b); \draw[fsarrow] (b) -- (c);
+\draw[fsarrow] (c) -- (d);
+\node[font=\small\bfseries,text=FSTeal] at (4.4,-1.9)
+  {Takeaway: frozen file + script + log reproduce every number.};
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{A Proposed 10-Mark Audit Rubric, Part One}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{52mm}>{\raggedright\arraybackslash}p{50mm}c@{}}\toprule
+Criterion (Proposed) & Evidence expected & Marks\\\midrule
+Provenance/rows & The source and the unit are stated, and the count $252\to240$ is reconciled & $2$\\
+Coding & The faults are flagged, and nothing is silently overwritten & $2$\\
+Missingness & The by-group rates are reported, and no mechanism is over-claimed & $2$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}{A Proposed 10-Mark Audit Rubric, Part Two}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{52mm}>{\raggedright\arraybackslash}p{50mm}c@{}}\toprule
+Criterion (Proposed) & Evidence expected & Marks\\\midrule
+Join & The $235$ matched students are counted, and the $5+3$ unmatched identifiers are explained & $1$\\
+Protection & No identifier is uploaded to any tool & $1$\\
+Freeze and log & The files are versioned, and the script is reproducible & $2$\\\midrule
+\textbf{Total} & & $\mathbf{10}$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, interpret
+\begin{frame}{Reading the Proposed Rubric}
+\begin{itemize}\fsitems[0.9em]
+\item The marks sum to the stated total, because $2+2+2+1+1+2=10$.
+\item The rubric is \FSKey{proposed} course design, so it describes what
+this exercise intends to reward rather than an official requirement.
+\item It rewards \FSGood{documented checking}, and it does not reward a
+modelling conclusion.
+\item A student who audits carefully and models modestly can therefore
+earn full marks, whereas a student who models first and audits never
+cannot.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs135-rubric-fig]{The Proposed Rubric at a Glance}
+\begin{itemize}\fsitems[0.6em]
+\item The six bars are the proposed mark allocations, and they sum to
+the stated total of \FSNum{10} marks.
+\item No bar rewards a modelling conclusion: every mark is for
+\FSGood{documented checking} that another student could reproduce.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,ybar,bar width=30pt,
+  ymin=0,ymax=2.6,ytick={0,1,2},ylabel={proposed marks},
+  xtick={1,2,3,4,5,6},
+  xticklabels={provenance/rows,coding,missingness,join,protection,freeze/log},
+  xmin=0.3,xmax=6.7,tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  title={Proposed audit rubric: 2 + 2 + 2 + 1 + 1 + 2 = 10}]
+\addplot[fill=FSGreen!45,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=marks] {data/fig_rubric_marks.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: Auditing a Hospital Admissions File}
+\begin{example}
+A hospital file \FSSynthetic{} lists admissions together with a patient
+identifier, a ward, a length of stay and a discharge outcome. Apply the
+six proposed passes to this file.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item We begin with the \FSConcept{unit}, because the unit decides what a
+duplicate even means in this file.
+\item If one row should be one \FSKey{admission}, then a patient who was
+admitted twice contributes two legitimate rows.
+\item If one row should instead be one \FSKey{patient}, then those same
+rows are duplicates that must be resolved.
+\item The definition decides the question, and the software does not.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: example, interpret
+\begin{frame}{Transfer, Continued: The Remaining Passes}
+\begin{itemize}\fsitems[0.9em]
+\item In the coding pass, \FSWarn{sentinel codes} and \FSWarn{impossible} lengths of stay
+are \FSKey{flagged}, and none of them is silently replaced.
+\item In the missingness pass, the missingness of the discharge outcome is
+compared across wards before any ward ranking is attempted.
+\item In the join step, laboratory results are left-joined to the
+admissions file, and the row counts are checked after the join.
+\item In the protection pass, patient identifiers stay \FSKey{apart} from the
+analysis columns, and they are \FSWarn{never uploaded} to any tool.
+\item Finally, the decisions are logged and the file is frozen before the
+analysis begins, exactly as in the capstone audit.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: 13.5.1 | FS-STAGE: question, ai
+\begin{frame}[label=fs135-partb-predict]{Predict First: Will R and Python Agree?}
+\FSPredict{We are about to run the same audit in R and in Python.
+Predict: will every printed number agree, or will some default differ
+between the two languages? If a default differs, where will it show?}
+\begin{itemize}\fsitems[0.8em]
+\item The worked audit is now checked by code, because a number we
+cannot \FSKey{recompute} is a number we should not yet believe.
+\item The sequence is \FSConcept{prompt}, then \FSConcept{code}, then
+\FSConcept{result}, and only then the C.R.O.S.S. audit of an AI answer.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai
+\begin{frame}[label=fs135-ai-help]{How AI Helps: Drafting the Audit Code}
+\begin{itemize}\fsitems[0.7em]
+\item AI is good at drafting repetitive audit code, and it is also good
+at translating that code between R and Python.
+\item You nevertheless remain responsible for the \FSConcept{definitions},
+for the \FSWarn{deletions} and for the \FSConcept{protection} of the data.
+\item The shipped files are \texttt{data/capstone\_audit\_raw\_synthetic.csv}
+($252$ rows) and \texttt{data/attendance\_synthetic.csv} ($238$ rows)
+\FSSynthetic.
+\item To use AI well here, you paste the improved prompt on the coming
+slides into Copilot (CUHK account), with only the synthetic files
+attached, and you append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) word
+for word.
+\item The prompting skill lies in the order of the instructions, because
+the rows and the missing values are requested \FSKey{first}, and the ban
+on silent deletion is stated \FSKey{before} any code appears.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, variables, units, missing codes or checks, so
+any number returned is \FSWarn{uncheckable}.
+\item Worse, ``delete anything that looks wrong'' authorises exactly the
+\FSWarn{silent deletion} that an audit exists to prevent.
+\item \FSGood{Improved:} the prompt on the next three slides, which
+states the role, the files, the row meaning, every variable and unit,
+the suspected sentinel code, the methods, the packages, the counts to
+print first, the defaults to declare and the separation of results,
+interpretation and assumptions.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-prompt1]{The Improved Prompt, in Full (1 of 3)}
+Copy-ready prompt, part 1 of 3 (paste all three parts together):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-prompt2]{The Improved Prompt, in Full (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued; paste after part 1):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=28]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-prompt3]{The Improved Prompt, in Full (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued; then append the contract):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=29,lastline=41]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Clause 1 is why the output begins with rows and missing values,
+before any analysis.
+\item Clause 4 is why no sentence in this topic claims that group
+membership \FSWarn{causes} the missingness pattern.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-r1]{Generated R Code: Rows First (1 of 4)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=13]{code/audit_capstone.R}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-r2]{Generated R Code: Missingness and Groups (2 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=26]{code/audit_capstone.R}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-r3]{Generated R Code: Coding Faults (3 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3), continued. Faults are
+\FSKey{flagged}, never overwritten.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=27,lastline=39]{code/audit_capstone.R}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-r4]{Generated R Code: Prior Scores and Join (4 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3), continued.
+\texttt{all.x = TRUE} makes this a \FSKey{left join}.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=40,lastline=50]{code/audit_capstone.R}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-py1]{Generated Python Code: Rows First (1 of 4)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=14]{code/audit_capstone.py}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-py2]{Generated Python Code: Missingness and Groups (2 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=15,lastline=28]{code/audit_capstone.py}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-py3]{Generated Python Code: Coding Faults (3 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=29,lastline=42]{code/audit_capstone.py}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs135-code-py4]{Generated Python Code: Prior Scores and Join (4 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=43,lastline=56]{code/audit_capstone.py}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs135-output-r]{Actual R Output (Verbatim) (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/audit_capstone_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The count check comes first: \FSNum{252} rows, \FSNum{12}
+duplicates, \FSNum{240} students and \FSNum{213} complete cases,
+exactly as reconciled by hand before any code was run.
+\item The by-group lines already show the uneven missingness: $10.0\%$
+in Group A against $5.0\%$ in Group B.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs135-output-r2]{Actual R Output (Verbatim) (2 of 2, Continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/audit_capstone_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The fault line separates the three fault counts from the
+\FSNum{15} distinct affected rows.
+\item The last two lines are the defaults to interrogate: the outcome
+mean is \texttt{NA}, and the prior-score standard deviation uses the
+$n-1$ denominator.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs135-output-py]{Actual Python Output (Verbatim) (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/audit_capstone_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees with R on every count so far, line for line.
+\item Agreement between two languages is a check on the
+\FSConcept{definitions}, not proof that the definitions were right.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs135-output-py2]{Actual Python Output (Verbatim) (2 of 2, Continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{outputs/audit_capstone_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python prints one extra line, because its two standard-deviation
+defaults differ; the next slides read that difference.
+\item Its outcome mean is a number, not \texttt{NA}, because pandas
+skips missing values by default.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs135-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.35em]
+\item \textbf{Counts:} \texttt{duplicated()} in R and
+\texttt{duplicated(subset="id")} in pandas both mark the later copies,
+so both report \FSNum{12} duplicates and keep the first copy of each id.
+\item \textbf{Missing values in a mean:} R \texttt{mean()} uses
+\texttt{na.rm = FALSE} by default and returns \texttt{NA} for the
+outcome, whereas pandas \texttt{mean()} uses \texttt{skipna=True} by
+default and averages the $222$ observed outcomes to $69.5811$. Neither
+is wrong; the \FSConcept{denominator} must be stated.
+\item \textbf{Standard deviation:} R \texttt{sd()} and pandas
+\texttt{std()} divide by $n-1$ (ddof $=1$) and give $5.1741$ points for
+prior score, whereas numpy \texttt{std()} divides by $n$ (ddof $=0$) by
+default and gives $5.1633$ points.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs135-defaults2]{Reading the Output: Defaults Compared, Continued}
+\begin{itemize}\fsitems[0.5em]
+\item \textbf{Join:} R \texttt{merge(..., all.x = TRUE)} and pandas
+\texttt{merge(..., how="left")} both keep all $240$ students; pandas
+additionally checks key uniqueness when \texttt{validate} is set.
+\item \textbf{Excel:} \texttt{=COUNTIF(\$A\$2:A2,A2)>1} filled down the
+identifier column flags the same $12$ later copies, and
+\texttt{=AVERAGE} skips blanks like pandas, so the tool must be named
+beside the number.
+\item \textbf{Takeaway:} every disagreement between tools in this audit
+traced back to a named \FSConcept{default} or definition, never to a
+different dataset.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-followups]{Follow-Up Prompts: Making the Output More Checkable}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+Each follow-up targets one place where a plausible first answer can
+still mislead: a fault sum, an unstated default, or a silent join.
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs135-followup-output]{What the Follow-Ups Change (Verbatim Output)}
+AI-generated follow-up code, checked by running in both languages.
+R output:
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_followups_r.txt}
+Python output:
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_followups_python.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The affected-row count becomes \FSNum{15}, not $18$; the outcome
+mean acquires its denominator, $222$ observed values; and the join
+choice becomes visible as \FSNum{240} rows kept rather than $235$.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs135-verifying]{Verifying the Output Before You Believe It}
+\begin{itemize}\fsitems[0.4em]
+\item \textbf{Count:} the file contains $252$ rows and $240$ students,
+and the attendance file contains $238$ identifiers, so every later
+denominator can be traced to one of those three numbers.
+\item \textbf{Recompute:} $240-18-15+6=213$ complete cases by the
+inclusion--exclusion identity, and $213/240=88.8\%$, matching both
+outputs without trusting either program.
+\item \textbf{Other tools:} R, Python and Excel agree on the duplicate
+count once the ``later copies'' definition is matched, so no tool has
+quietly changed a definition.
+\item \textbf{Statistical principles:} the by-group missingness gap and
+the $4.4$-point prior-score gap warn against assuming MCAR, and neither
+gap licenses a causal sentence about group membership.
+\item \textbf{Sources and scope:} the data are synthetic, so the output
+checks the audit method and says nothing about real CUHK students.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, verify
+\section{AI and Verification}
+% FS-ID: 13.5.1 | FS-STAGE: question, ai
+\begin{frame}[label=fs135-cross-predict]{Predict First: Auditing an AI Answer}
+\FSPredict{An AI assistant is about to summarise this audit in three
+sentences. Predict: which of our reconciled numbers is it most likely
+to get wrong, and what will it ask you to upload?}
+\begin{itemize}\fsitems[0.8em]
+\item Keep the five \FSConcept{C.R.O.S.S.} audit words in order:
+\textbf{C}ount, \textbf{R}ecompute, \textbf{O}ther tools,
+\textbf{S}tatistical principles, \textbf{S}ources and scope.
+\item The next slide shows an invented AI answer that fails several of
+those checks at once.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+\begin{frame}{AI and Verification: Auditing the Auditor}
+\begin{itemize}\fsitems[0.7em]
+\item The following AI output is \FSWarn{illustrative} and invented for this
+slide, and it concerns the opening file \FSSynthetic.
+\end{itemize}
+\begin{fsai}[Illustrative AI output (invented)]
+``You have $252$ students; $33$ rows incomplete, so $219$ complete cases;
+missingness is completely at random. Upload the student IDs and I will match
+attendance.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We now audit this output with the \FSConcept{C.R.O.S.S.} checklist, and
+the next page works through the five checks in order.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, verify
+\begin{frame}{The C.R.O.S.S. Checks, One by One}
+\begin{enumerate}\fsitems[0.4em]
+\item \textbf{Count:} the file has $252$ rows but only $240$ students,
+because $12$ of the rows are duplicates. \FSHcode{H1}
+\item \textbf{Recompute:} the sum $18+15$ double-counts the $6$ students
+who are missing both variables, so the identity gives
+$240-18-15+6=213$ complete cases rather than $219$.
+\item \textbf{Other tools:} a fresh chat or a second tool that agrees
+with $219$ only repeats the same double count, and agreement is not proof.
+\item \textbf{Statistical principles:} observed checks cannot prove MCAR,
+as the MCAR proof showed, and the by-group chart together with the
+prior-score comparison warn against
+assuming it here. \FSHcode{H2} \FSHcode{H4}
+\item \textbf{Sources and scope:} the numbers describe this file
+only, and we \FSWarn{refuse} the identifier upload, because the matching must
+be done locally on de-identified extracts, as the proposed protection
+rules required.
+\end{enumerate}
+\FSID{13.5.1}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 13.5 | FS-STAGE: question, practice
+\begin{frame}[label=fs135-ex-predict]{Predict First: Transfer, Not Repetition}
+\FSPredict{The exercises use new numbers and new contexts, not the
+capstone file. Predict: which exercise will tempt you to add two counts
+that overlap, and which will tempt you to hand identifiers to a tool?}
+\begin{itemize}\fsitems[0.8em]
+\item Outcome \FSKey{W13.4} asks you to audit and explore a capstone
+dataset with every number checked.
+\item Attempt each exercise before opening the self-study build, where
+the worked answers appear.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice
+\begin{frame}{Exercises (Outcome W13.4)}
+\begin{enumerate}\fsitems[0.7em]
+\item A file \FSSynthetic{} has $500$ rows, of which $20$ rows are
+duplicates. Among the remaining students, the outcome is missing for $30$
+students, a predictor is missing for $25$ students, and both variables are
+missing for $10$ students. How many complete cases are there, and what
+share of the students is that?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.5}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercise 1
+\begin{frame}{Solution (Self-Study): Exercise 1}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{The number of students is $500-20=480$. The number of complete
+cases is $480-30-25+10=435$, and this is
+$435/480=0.90625\approx90.6\%$ of the students.}
+\FSID{13.5}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.5 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W13.4)}
+\begin{enumerate}\setcounter{enumi}{1}\fsitems[0.7em]
+\item In the join worked earlier in this topic, a teammate uses an inner join ``because it is
+cleaner'', and the teammate then reports $n=235$ without comment. What has
+been \FSWarn{lost}, and what should the \FSKey{audit log} record instead?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.5}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercise 2
+\begin{frame}{Solution (Self-Study): Exercise 2}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{The $5$ capstone students who have no match have been silently
+dropped, and the $3$ second-file-only identifiers have been hidden. The
+log should instead record the left join, the $240$ rows that were kept,
+the $235$ students who were matched and the $5+3$ unmatched identifiers,
+together with a reason sought for each unmatched identifier.}
+\FSID{13.5}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.5 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W13.4)}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.7em]
+\item \textbf{Ecology transfer.} A field-survey file \FSSynthetic{} has
+one row for each plot visit, and some plots were visited twice. The
+species count is missing more often at remote plots. State the \FSConcept{unit}
+question, give two \FSKey{audit checks}, and say whether the missingness mechanism
+can be proved from the observed columns.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.5}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercise 3
+\begin{frame}{Solution (Self-Study): Exercise 3}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{The unit question is whether one row represents one visit or
+one plot, because that decision determines whether the repeat visits are
+data or duplicates. Two checks are to compare the duplicate plot
+identifiers against the visit log, and to compare the missingness of the
+count across remoteness and the other observed variables. The mechanism
+cannot be proved from the observed columns, as the MCAR proof showed,
+because
+field logs may make one explanation more plausible while dependence on the
+unobserved counts themselves stays untestable.}
+\FSID{13.5}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.5 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W13.4)}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.7em]
+\item An AI tool asks you to paste the student identifier column ``so it
+can check duplicates properly''. Write your \FSWarn{refusal}, and write a
+\FSGood{replacement request} that still gets the duplicate check done.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.5}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercise 4
+\begin{frame}{Solution (Self-Study): Exercise 4}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{We refuse the identifier upload under the proposed course rules in
+this topic, and we do not paste the column. Instead, we ask the tool
+for duplicate-checking code, such as the \texttt{duplicated()} and
+\texttt{COUNTIF} patterns shown earlier, so that the code can run locally
+on the de-identified extract and report counts only.}
+\FSID{13.5}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai
+\begin{frame}[label=fs135-ex-transfer]{Exercises, Continued: Method Transfer With AI}
+\begin{enumerate}\setcounter{enumi}{4}\fsitems[0.7em]
+\item \textbf{Method transfer.} The shipped file
+\texttt{data/workshop\_transfer\_synthetic.csv} (scoped: \texttt{T13\_5/workshop\_transfer\_synthetic.csv}) \FSSynthetic{} has $96$
+rows; one row should represent one workshop participant, with
+\texttt{mode} (online or in person), \texttt{rating} (satisfaction
+score, blank means missing) and \texttt{minutes} (minutes attended,
+blank means missing). Modify the \FSKey{improved audit prompt} for this file
+(the copy-ready version is in the appendix), run the resulting code in
+both R and Python, explain one \FSConcept{default} or assumption difference between
+the languages, and finish with a one-sentence \FSConcept{C.R.O.S.S.} audit of your
+own output.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.5}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercise 5, Method Transfer
+\begin{frame}{Solution (Self-Study): Exercise 5, Method Transfer}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{The audit finds $4$ duplicate rows, $92$ participants, rating
+missing for $9$, minutes missing for $7$, both missing for $3$, and
+$92-9-7+3=79$ complete cases ($85.9\%$). R returns \texttt{NA} for the
+mean rating by default, whereas pandas averages the $83$ observed
+ratings to $4.0120$; the worked code, verbatim outputs and audit
+sentence are in the self-study build.}
+\FSID{13.5}
+\end{frame}
+\fi
+
+
+\ifFSselfstudy
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-r]{Transfer Answer (Self-Study): R Code (1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/transfer_audit.R}
+\begin{itemize}\fsitems[0.6em]
+\item Duplicates are counted before removal, exactly as in the capstone
+audit, and only a copy is deduplicated.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-r2]{Transfer Answer (Self-Study): R Code (2 of 2, Continued)}
+AI-generated code, checked by running (R 4.3.3), continued:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/transfer_audit.R}
+\begin{itemize}\fsitems[0.6em]
+\item The identity $92-9-7+3=79$ is the hand check on the printed
+complete-case count.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-py]{Transfer Answer (Self-Study): Python (1 of 2)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/transfer_audit.py}
+\begin{itemize}\fsitems[0.6em]
+\item The Python audit mirrors the R audit count for count.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-py2]{Transfer Answer (Self-Study): Python (2 of 2, Continued)}
+AI-generated code, checked by running (Python 3.12.3), continued:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/transfer_audit.py}
+\begin{itemize}\fsitems[0.6em]
+\item Note the two mean lines: the default and the explicit
+\texttt{skipna=False} version tell different stories.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-out-r]{Method Transfer: Verbatim R Output (Self-Study)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_audit_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item R reports $96$ rows, $4$ duplicates, $92$ participants and $79$
+complete cases, and its default mean rating is \texttt{NA}.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs135-transfer-out-py]{Method Transfer: Verbatim Python Output (Self-Study)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_audit_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees on every count, and its default mean rating
+averages the $83$ observed ratings to $4.0120$.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+
+% FS-ID: 13.5 | FS-STAGE: practice, ai, answer
+\begin{frame}[label=fs135-transfer-audit]{Method Transfer: Default Difference and Audit (Self-Study)}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Default difference:} R \texttt{mean()} keeps missing
+values unless \texttt{na.rm = TRUE} is set, so it returns \texttt{NA};
+pandas \texttt{mean()} skips missing values by default
+(\texttt{skipna=True}), so it averages the $83$ observed ratings to
+$4.0120$. The numbers agree once the \FSConcept{denominator} is stated.
+\item \textbf{Assumption check:} deduplication assumes the four repeated
+ids are copies of the same participant, which the unit definition, not
+the software, must justify.
+\item \textbf{One-sentence C.R.O.S.S. audit:} Count $96\to92\to79$,
+recompute $92-9-7+3=79$ by hand, confirm R and Python agree once the
+mean default is matched, claim no mechanism and no mode effect, and
+remember the file is synthetic, so the audit checks the method only.
+\end{itemize}
+\FSID{13.5}
+\end{frame}
+\fi
+
+\section{Prompt Card and Copy-Ready Appendix}
+% FS-ID: 13.5.1 | FS-STAGE: question, ai
+\begin{frame}[label=fs135-card-predict]{Predict First: Your Prompt Card}
+\FSPredict{Which three \FSKey{checks} will you paste into every future audit
+prompt: one about rows, one about missing values, and one about what
+must never be uploaded?}
+\begin{itemize}\fsitems[0.8em]
+\item The prompt card generalises this topic's audit into a reusable
+template with bracketed fields to fill in.
+\item The appendix then collects every prompt from this topic in
+copy-ready form, so nothing has to be retyped from a screenshot.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-card1]{Prompt Card: Auditing a Dataset by Code (1 of 2)}
+Copy-ready prompt card (fill in every bracket):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-card2]{Prompt Card: Auditing a Dataset by Code (2 of 2, Continued)}
+Copy-ready prompt card, part 2 of 2 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=23]{prompts/prompt_card.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-weak]{Appendix: Weak Prompt (Copy-Ready)}
+Copy-ready weak prompt, shown only so that its faults can be recognised:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Do not use this prompt: it authorises \FSWarn{silent deletion} and
+asks for a sample size with no reconciliation.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-improved1]{Appendix: Improved Prompt (1 of 3)}
+Copy-ready improved prompt, part 1 of 3: paste all three parts together.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-improved2]{Appendix: Improved Prompt (2 of 3, Continued)}
+Copy-ready improved prompt, part 2 of 3 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=28]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-improved3]{Appendix: Improved Prompt (3 of 3, Continued)}
+Copy-ready improved prompt, part 3 of 3 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=29,lastline=41]{prompts/improved_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-contract]{Appendix: Five-Clause Contract (Copy-Ready)}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-transfer1]{Appendix: Method-Transfer Prompt (1 of 2)}
+Copy-ready transfer prompt, part 1 of 2 (paste both parts):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/transfer_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-transfer2]{Appendix: Method-Transfer Prompt (2 of 2, Continued)}
+Copy-ready transfer prompt, part 2 of 2 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=27]{prompts/transfer_prompt.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-card1]{Appendix: Prompt Card (Copy-Ready) (1 of 2)}
+Copy-ready prompt card, part 1 of 2: fill in every bracket.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs135-app-card2]{Appendix: Prompt Card (Copy-Ready) (2 of 2, Continued)}
+Copy-ready prompt card, part 2 of 2 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=23]{prompts/prompt_card.txt}
+\FSID{13.5.1}
+\end{frame}
+
+% FS-ID: 13.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs135-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.45em]
+\item All datasets in this topic are original \FSKey{synthetic} teaching
+constructions, shipped with the topic: the capstone audit file
+($252$ rows), the attendance file ($238$ rows) and the workshop
+transfer file ($96$ rows) \FSSynthetic.
+\item The scripted-cleaning workflow --- count first, clean by script
+from a copy, never edit the raw file by hand --- follows the general
+approach of AI-assisted data-science texts; all wording, examples and
+numbers here are our own.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9)
+contract, quoted verbatim.
+\item The illustrative AI output in the verification section was
+invented for diagnosis and is labelled as such where it appears.
+\item \FSGood{No external dataset}, figure or reading is reproduced in this
+topic, and the protection rules are proposed awareness-level course
+rules, not a statement of official policy.
+\end{itemize}
+\FSID{13.5.1}
+\end{frame}

@@ -42,7 +42,7 @@ the word "fair" without naming the criterion, and do not
 cite any law, threshold or policy that is not in this prompt.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -98,7 +98,7 @@ Prompt card: auditing "equally accurate, therefore fair"
 You are helping a statistics student audit an early-alert
 flag for tutorial support. Use Copilot with my CUHK account
 and only the attached file, which is synthetic teaching data.
-File: transfer_synthetic.csv, 1600 rows, one row per student.
+File: transfer_synthetic.csv (scoped: T12_7/transfer_synthetic.csv), 1600 rows, one row per student.
 Columns: faculty (text, "X" or "Y", 800 rows each),
 needs_support (0 or 1, the true need status), flagged
 (0 or 1, whether the system flagged the student). No units

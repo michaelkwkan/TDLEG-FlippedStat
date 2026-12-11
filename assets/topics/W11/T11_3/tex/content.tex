@@ -1,0 +1,1012 @@
+% Topic 11.3 Confounding in regression | v1.4 (Kan 2026-12-10)
+% Subtopics 11.3.1-11.3.3; LO W11.2. Datasets in data/*.csv; code/,
+% outputs/, prompts/ shipped; every number asserted by
+% data/verify_T11_3_v14.py (figure CSVs plotted via addplot table only).
+% Simpson structure adapted: credited only on the Credits slide.
+\lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,
+ columns=fullflexible,keepspaces=true,upquote=true,frame=single,
+ rulecolor=\color{FSGrey!50},xleftmargin=2mm}
+\pgfplotsset{fslegend/.style={legend image code/.code={\draw[#1] (0cm,-0.1cm) rectangle (0.35cm,0.1cm);}}}
+\section{How adjustment changes coefficients}
+% FS-ID: 11.3.1 | FS-STAGE: outcomes, predict
+\begin{frame}[label=fs113-outcomes]{Topic 11.3: Outcomes and a Prediction}
+\FSLO{W11.2 --- Explain how \FSKey{adjustment} changes a coefficient and
+what it \FSWarn{cannot fix} (subtopics 11.3.1--11.3.3).}
+\FSPredict{Adding one variable to a regression moves a slope from
+$6.18$ to $1.84$. Predict whether one of the two numbers must be a
+computing error, and what extra slope would let you check.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind: the \FSConcept{omitted-variable
+identity} will price the change exactly.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: question
+\begin{frame}[label=fs113-1]{One Slope, Two Answers: 6.18 or 1.84?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we study a sample of $n=\FSNum{400}$ students
+\FSSynthetic{}, and we regress each student's score on study effort
+$x$ alone.
+\item The slope from that \FSKey{short regression} is $\FSNum{6.18}$, so
+students who report more effort also tend to score higher.
+\item Suppose we then add prior attainment $z$ to the regression, so
+that the model contains both effort and prior attainment.
+\item The slope for effort becomes $\FSNum{1.84}$ in this larger model,
+and the slope for prior attainment is $\FSNum{5.10}$.
+\item We therefore have to ask which of these two effort slopes
+deserves to be called ``the'' association between effort and score.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: question
+\begin{frame}[label=fs113-2]{Both Slopes Answer Different Questions}
+\begin{itemize}\fsitems[0.9em]
+\item Both slopes are \FSGood{correct arithmetic}, because both models
+were fitted to exactly the same rows of data.
+\item The two slopes nevertheless answer \FSKey{different questions}, so
+neither number can simply replace the other.
+\item The short slope mixes the association of effort $x$ with the
+association of prior attainment $z$, because effort and prior
+attainment move together in the sample.
+\item This topic first prices that mixing exactly, using an identity
+that relates the short slope to the \FSConcept{adjusted slope}.
+\item The topic then asks what adjustment can fix, and it also asks
+what adjustment \FSWarn{cannot fix}.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs113-3]{A Confounder Is a Causal Role}
+\begin{definition}
+A \FSConcept{confounder} is a \FSKey{pre-treatment common cause} of
+$x$ and $y$, or it is a proxy for such a common cause.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item A confounder will usually be associated with both $x$ and $y$,
+because it helps to cause both variables.
+\item That association is a \FSKey{consequence} of the causal role, and
+it is not the definition of a confounder.
+\item We must therefore argue about the direction of the arrows before
+we decide whether a variable belongs in the model.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs113-4]{Association Alone Cannot Certify a Confounder}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{collider}, which satisfies $x\to c\leftarrow y$, is
+also associated with both $x$ and $y$.
+\item An \FSConcept{instrument} is likewise associated with both
+variables, yet adjusting for a collider or an instrument can harm the
+analysis or mislead the reader, as we shall see in \emph{Bad Controls:
+Confounder, Mediator, Collider}.
+\item Prior attainment plausibly causes both study effort and the final
+score, so prior attainment is a reasonable \FSKey{confounder
+candidate} in our example.
+\item The causal diagram must be argued from \FSKey{subject-matter
+knowledge}, because no regression output can certify that a variable
+is a confounder.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs113-5]{The Omitted-Variable Identity}
+\begin{proposition}
+Suppose that every regression is fitted to the same rows and includes
+an intercept. If the long regression of $y$ on $x$ and $z$ has slopes
+$b_x$ and $b_z$, and if regressing $z$ on $x$ gives the slope
+$\delta$, then the short slope satisfies
+$b_{\text{short}}=b_x+b_z\delta$.
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item The term $b_z\delta$ is the \FSConcept{confounding term}, because
+it measures how much the omitted variable moves the short slope.
+\item The identity is \FSKey{exact in the sample}, so it holds for the
+fitted numbers themselves rather than only approximately.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: proof
+\begin{frame}[label=fs113-6]{Why the Identity Holds}
+\begin{proofup}
+We first write the regression of $z$ on $x$ as
+$z=\hat\alpha+\delta x+e$, where the residual $e$ is
+sample-orthogonal to $x$ by the construction of that regression.
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item We next substitute this expression for $z$ into the long fitted
+model for $y$.
+\item The coefficient of $x$ then collects the two contributions $b_x$
+and $b_z\delta$, so the collected coefficient is $b_x+b_z\delta$.
+\item The leftover term involves the residual $e$, and that leftover
+term is \FSKey{orthogonal} to $x$.
+\item An orthogonal leftover term cannot move the short slope, so the
+short slope must equal $b_x+b_z\delta$ \FSGood{exactly}.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: example
+\begin{frame}[label=fs113-7]{Checking the Identity with Our Numbers}
+\begin{itemize}\fsitems[0.9em]
+\item In our sample \FSSynthetic{}, the slope from regressing prior
+attainment $z$ on effort $x$ is $\delta=\FSNum{0.85}$.
+\item The identity therefore gives
+$1.84+5.10(0.85)=\FSNum{6.18}$, and this calculation reproduces the
+short slope exactly.
+\item The population version of the same calculation uses
+$\delta=0.80$, so the short slope tends towards $2+5(0.8)=6.0$ in a
+large sample.
+\item The adjusted population slope remains $2$, so the difference
+between $6.0$ and $2$ is entirely the \FSConcept{confounding term}.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: visual
+\begin{frame}[label=fs113-fig-scatter]{The Short Slope, Drawn}
+\begin{itemize}\fsitems[0.6em]
+\item The points are the $n=\FSNum{400}$ students \FSSynthetic{}, and
+the line is the \FSKey{short fit} with slope $6.18$; the adjusted
+slope $1.84$ compares students at equal prior attainment, so it is not
+a second line through this cloud.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,xmin=-3.4,xmax=3.6,
+ ymin=-16,ymax=36,xlabel={effort $x$ (index)},ylabel={score $y$},
+ legend style={at={(0.03,0.97)},anchor=north west,fill=white,fill opacity=0.9,text opacity=1}]
+\addplot[only marks,mark=*,mark size=1.1pt,FSBlue,opacity=0.55]
+ table[x=effort,y=score,col sep=comma]{data/fig_scatter.csv};
+\addlegendentry{students}
+\addplot[FSError,line width=1.4pt]
+ table[x=effort,y=fit,col sep=comma]{data/fig_short_line.csv};
+\addlegendentry{short fit, slope 6.18}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: visual
+\begin{frame}[label=fs113-8]{Bias Needs Both Links}
+\small Adjustment needs both links, $b_z\neq0$ and $\delta\neq0$;
+here $b_z=5$ and the adjusted slope is $2$.\normalsize
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.8cm,height=4.5cm,xmin=-1.1,xmax=1.1,ymin=-3,ymax=7,
+  xlabel={$\delta$: slope of $z$ on $x$},ylabel={short slope},
+  xtick={-0.8,0,0.8},ytick={-2,2,6}]
+\addplot[FSBlue,line width=1.4pt]
+ table[x=delta,y=short,col sep=comma]{data/fig_sign_line.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy]
+ table[x=delta,y=short,col sep=comma]{data/fig_sign_points.csv};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt] at (axis cs:0.52,6.3) {$\delta=0.8$: $6$};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt] at (axis cs:-0.12,3.6) {$\delta=0$: $2$};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt] at (axis cs:-0.58,-0.1) {$\delta=-0.8$: $-2$ (sign flip)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Takeaway:} confounding can \FSWarn{inflate, mask, or
+reverse} a slope; ``adjusted is smaller'' is not a law.}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: example
+\begin{frame}[label=fs113-9]{Hong Kong Reading: Tutoring and Prior Attainment}
+\begin{example}
+Suppose we examine data from a Hong Kong tutorial centre
+\FSSynthetic{}. Students with higher prior attainment both buy more
+tutoring hours and score higher on the final assessment.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{crude slope} for tutoring hours therefore mixes the
+association of tutoring with the association of prior attainment.
+\item In effect, the crude slope largely re-labels prior attainment as
+though it were tutoring.
+\item We must consequently report the crude slope and the
+\FSConcept{adjusted slope} as answers to two different questions.
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: example
+\begin{frame}[label=fs113-10]{Reporting Both Tutoring Slopes Honestly}
+\begin{solution*}
+We should report both slopes together with the question that each
+slope answers.
+\end{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item The crude slope is $\FSNum{6.18}$, and it describes descriptively
+which students score higher in the sample.
+\item The adjusted slope is $\FSNum{1.84}$, and it describes the
+association among students who have \FSKey{equal prior attainment}.
+\item Neither slope licenses the claim that tutoring \FSWarn{causes}
+higher scores, because motivation and family resources remain
+unmeasured. \FSHcode{H4}
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+
+\section{Simpson's paradox}
+% FS-ID: 11.3.2 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-simpson]{Opening Question: Simpson's Paradox}
+\FSPredict{Treatment A beats treatment B among mild patients and also
+among severe patients. Predict whether A must win overall, and what
+extra information could overturn your prediction.}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: concept, example
+\begin{frame}[label=fs113-11]{Simpson's Paradox in Race Data}
+\begin{itemize}\fsitems[0.9em]
+\item In a well-known race example, $1500$m gold-medal times rise with
+the year when all races are \FSKey{pooled} together.
+\item The same times nevertheless fall within Olympic races, and they
+also fall within Paralympic (T11) races.
+\item The pooled trend reverses the within-group trends because the
+\FSConcept{mix of races} changes over time.
+\item This reversal is called \FSConcept{Simpson's paradox}, and the
+next frame adapts the same structure to a Hong Kong hospital example.
+\end{itemize}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: concept, example
+\begin{frame}[label=fs113-12]{Hong Kong Wards: A Wins Both Strata}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose we study Hong Kong hospital recovery data
+\FSSynthetic{}, and suppose that severity was recorded \emph{before}
+treatment began.
+\item Treatment A has the higher recovery rate among mild patients,
+and treatment A also has the higher recovery rate among severe
+patients.
+\end{itemize}
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}\toprule
+ & Mild & Severe & Overall\\\midrule
+A & $45/50=90\%$ & $60/150=40\%$ & $105/200=52.5\%$\\
+B & $160/200=80\%$ & $15/50=30\%$ & $175/250=70.0\%$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Treatment B nevertheless appears to win overall, because
+$\FSNum{75\%}$ of the patients receiving A are severe, while
+$\FSNum{80\%}$ of the patients receiving B are mild.
+\item The counts in this table were invented for teaching, so you
+should check the \FSKey{weights} rather than memorise the rates.
+\end{itemize}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: visual
+\begin{frame}[label=fs113-13]{The Reversal in a Picture}
+\begin{itemize}\fsitems[0.6em]
+\item The blue bars for treatment A stand higher than the amber bars
+for treatment B within each \FSKey{severity stratum}.
+\item The overall pair of bars reverses that ordering, because the two
+treatments were given to very different mixes of patients.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,ybar,bar width=13pt,bar shift=0pt,
+  xmin=0.4,xmax=3.6,ymin=0,ymax=1.05,
+  title={Recovery: A ahead in strata, behind overall},
+  ylabel={recovery rate},xtick={1,2,3},xticklabels={Mild,Severe,Overall},
+  ytick={0,0.5,1.0},legend style={at={(0.52,0.98)},anchor=north,fill=white,fill opacity=0.9,text opacity=1},fslegend]
+\addplot[ybar,fill=FSBlue!55,draw=FSNavy]
+ table[x=x,y=rate,col sep=comma]{data/fig_simpson_A.csv};
+\addlegendentry{A}
+\addplot[ybar,fill=FSAmber!65,draw=FSNavy]
+ table[x=x,y=rate,col sep=comma]{data/fig_simpson_B.csv};
+\addlegendentry{B}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: proof
+\begin{frame}[label=fs113-14]{Overall Rates Are Weighted Averages}
+\begin{itemize}\fsitems[0.9em]
+\item Each overall recovery rate is a \FSConcept{weighted average} of
+the two stratum rates, and the weights are the shares of mild and
+severe patients in that treatment group.
+\item For treatment A, the weights give
+$0.25(0.90)+0.75(0.40)=\FSNum{0.525}$, because most patients receiving
+A are severe.
+\item For treatment B, the weights give
+$0.80(0.80)+0.20(0.30)=\FSNum{0.70}$, because most patients receiving
+B are mild.
+\end{itemize}
+\begin{proofup}
+The two calculations use different weights, and those different
+weights create the reversal. The arithmetic itself is not different,
+so no computational error explains the paradox.
+\end{proofup}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: example
+\begin{frame}[label=fs113-15]{Standardising to a Common Case Mix}
+\begin{solution*}
+We standardise both treatments to a common $50/50$ case mix, so that
+each treatment is judged on the same mixture of patients.
+\end{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{standardised rate} for treatment A is
+$0.5(0.90)+0.5(0.40)=\FSNum{0.65}$.
+\item The standardised rate for treatment B is
+$0.5(0.80)+0.5(0.30)=\FSNum{0.55}$.
+\item Both stratum gaps are exactly $+10$ points, so \emph{any}
+common weights put treatment A ahead by $10$ points.
+\item The particular $50/50$ choice is therefore not
+\FSKey{load-bearing} in this example.
+\end{itemize}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: example
+\begin{frame}[label=fs113-16]{Standardising Still Needs Its Assumptions}
+\begin{remark*}
+Standardising settles this comparison only under assumptions that we
+must state explicitly.
+\end{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item We must assume that severity was measured \FSKey{before
+treatment}, so that severity cannot be a consequence of the treatment.
+\item We must also assume that confounding within each severity stratum
+is immaterial for the comparison.
+\item Stratifying on a \FSWarn{post-treatment variable} can itself
+manufacture reversals, because the stratification then distorts the
+comparison.
+\item The paradox alone therefore never proves which table gives the
+\FSWarn{causal answer}.
+\end{itemize}
+\FSID{11.3.2}
+\end{frame}
+
+\section{What adjustment cannot fix}
+% FS-ID: 11.3.3 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-cannot]{Opening Question: What Adjustment Cannot Fix}
+\FSPredict{You add every column in the file to the regression.
+Predict two ways the adjusted coefficient can still mislead, and one
+way adding a column can make it worse.}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs113-17]{Failures Adjustment Cannot Repair: Missing Information}
+\begin{itemize}\fsitems[0.9em]
+\item The first failure is \FSConcept{unmeasured confounding}, because
+a variable such as motivation that is absent from the data file stays
+absent from the model.
+\item Adding more measured covariates cannot repair that absence,
+however many covariates we add.
+\item The second failure is a \FSConcept{badly measured confounder},
+because measurement error leaves part of the confounding in place.
+\item Under classical error in one confounder, adjustment moves
+part-way towards the target and then stops.
+\item Differential measurement error is worse still, because it can
+move the estimate further away or even in the \FSWarn{opposite
+direction}.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs113-18]{Failures Adjustment Cannot Repair: No Overlap}
+\begin{itemize}\fsitems[0.9em]
+\item The third failure is \FSConcept{no overlap} between the
+treatment groups, so that the data contain no comparable patients.
+\item Suppose that all severe cases received treatment A and that all
+mild cases received treatment B.
+\item The treatment indicator then equals the severity indicator, so
+the two variables carry exactly the same information.
+\item The adjusted coefficient is consequently \FSWarn{not identified},
+which is the dummy-trap problem from Topic 11.2.
+\item The software responds by dropping a column, because the model
+cannot estimate two separate coefficients from one piece of
+information.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs113-19]{Sparse Overlap and the Wrong Functional Form}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Sparse overlap} is the extrapolation case, because a
+few comparable patients exist but the overlap region is thin.
+\item The adjusted coefficient is identified in that case, yet the
+estimate depends heavily on the model across the thin region.
+\item The fourth failure is the \FSConcept{wrong functional form},
+because the model may describe the confounding path incorrectly.
+\item A linear term in $z$ cannot adjust for a \FSKey{curved
+confounding path}, however carefully the linear model is fitted.
+\item We must therefore check overlap and functional form before we
+trust any adjusted coefficient.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs113-20]{Bad Controls: Confounder, Mediator, Collider}
+\begin{center}
+\begin{tikzpicture}[node distance=8mm]
+\node[font=\small\bfseries] at (4.2,2.2) {Adjust the first; never the other two};
+\foreach \x/\lab/\sub in {0/{Confounder $z$}/{adjust},4.2/{Mediator $m$}/{do not adjust},8.4/{Collider $c$}/{do not adjust}}{
+ \node[fsbox,text width=34mm,minimum height=13mm,font=\small] at (\x,0.9) {\textbf{\lab}\\\sub};}
+\node[font=\small] at (0,-0.5) {$z\to x,\ z\to y$};
+\node[font=\small] at (4.2,-0.5) {$x\to m\to y$};
+\node[font=\small] at (8.4,-0.5) {$x\to c\leftarrow y$};
+\node[font=\small,align=center,text width=125mm] at (4.2,-1.6)
+ {Mediator adjustment blocks part of the very pathway studied;
+  collider adjustment creates association that was not there.};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item We adjust for a \FSConcept{confounder} because it opens a
+non-causal path.
+\item We \FSWarn{never adjust} for a mediator or a collider.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: concept
+\begin{frame}[label=fs113-21]{Why Mediators and Colliders Are Bad Controls}
+\begin{itemize}\fsitems[0.9em]
+\item Adjusting for a \FSConcept{mediator} blocks part of the very
+pathway that the study is trying to measure.
+\item Adjusting for a \FSConcept{collider} creates an association
+between $x$ and $y$ that was not present before the adjustment.
+\item The \FSKey{timing and causal role} of each covariate therefore
+matter more than the mere availability of the covariate in the file.
+\item In a randomised experiment, adjustment serves a different
+purpose, because randomisation has already dealt with confounding.
+\item We then adjust only for \FSGood{precision}, and we adjust only
+for pre-treatment covariates that predict $y$.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: example
+\begin{frame}[label=fs113-28]{Transfer: Education and Sport}
+\begin{example}
+Suppose we compare two schools \FSSynthetic{}. School A beats school B
+within each prior-attainment band, yet school A trails overall because
+it admits more low-band students.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item This comparison has \FSConcept{Simpson's structure}, and the
+admissions mix supplies the differing weights.
+\item We should report the band-specific rates together with the
+standardised rates, and we should name the \FSKey{standard population}.
+\item We should refuse to treat the crude league table as a verdict on
+school quality.
+\item The same discipline applies to batting averages across seasons,
+because different mixes of opponents supply the differing weights
+there.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+
+\section{Prompt to Code to Result}
+% FS-ID: 11.3.1, 11.3.2, 11.3.3 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-prompt]{Opening Question: Prompt to Code to Result}
+\FSPredict{You ask Copilot ``adjust for everything and tell me what
+works''. Predict which decisions that prompt silently hands to the
+tool, and which of them only you can make.}
+\FSID{11.3}
+\end{frame}
+% FS-ID: 11.3.1, 11.3.2, 11.3.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs113-weak]{Weak Prompt Versus Improved Prompt}
+\FSWarn{Weak prompt} (shown only so you can recognise what is missing;
+do not paste this one):
+\lstinputlisting{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It names no file, no variables, no \FSKey{timing} and no checks,
+and ``adjust for everything'' invites \FSWarn{bad controls}.
+\item \FSGood{Improved:} the prompt on the next slides names the role,
+both files, $n$, variables, types and timing, the method, the code
+language and packages, and the checks to print first.
+\item The lesson is that better prompts produce more
+\FSKey{checkable} analyses; the prompt is part of the method.
+\end{itemize}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste after the five-clause contract (Topic 1.4) into Copilot (CUHK
+account); synthetic or approved open data only.
+\lstinputlisting[firstline=1,lastline=12]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[firstline=13,lastline=24]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-prompt3]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[firstline=25,lastline=36]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-r1]{Generated R Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running; full file
+\texttt{code/confounding\_11\_3.R} (lines 1--9). Note that
+\texttt{lm} adds the \FSKey{intercept by default}. There is no
+randomness, so no seed is needed.
+\lstinputlisting[language=Rlang,firstline=1,lastline=9]{code/confounding_11_3.R}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-r2]{Generated R Code, Checked by Running (2 of 4)}
+\texttt{code/confounding\_11\_3.R} (lines 10--18): the
+\FSConcept{identity check} and the functional-form check come before
+any interpretation.
+\lstinputlisting[language=Rlang,firstline=10,lastline=18]{code/confounding_11_3.R}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-r3]{Generated R Code, Checked by Running (3 of 4)}
+\texttt{code/confounding\_11\_3.R} (lines 19--27): stratum rates,
+pooled rates and both standardisations. R takes \FSKey{reference
+levels alphabetically}: A for treatment, mild for severity.
+\lstinputlisting[language=Rlang,firstline=19,lastline=27]{code/confounding_11_3.R}
+\FSID{11.3.2}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-r4]{Generated R Code, Checked by Running (4 of 4)}
+\texttt{code/confounding\_11\_3.R} (lines 28--35): the adjusted
+difference and the \FSKey{overlap check} (smallest cell).
+\lstinputlisting[language=Rlang,firstline=28,lastline=35]{code/confounding_11_3.R}
+\FSID{11.3.2, 11.3.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-py1]{Generated Python Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running; full file
+\texttt{code/confounding\_11\_3.py} (lines 1--10). Python has no
+formula interface here, so the \FSKey{intercept column} is added by
+hand. There is no randomness, so no seed is needed.
+\lstinputlisting[language=Python,firstline=1,lastline=10]{code/confounding_11_3.py}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-py2]{Generated Python Code, Checked by Running (2 of 4)}
+\texttt{code/confounding\_11\_3.py} (lines 11--20): the same three
+fits and the same \FSConcept{identity check} as in R.
+\lstinputlisting[language=Python,firstline=11,lastline=20]{code/confounding_11_3.py}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-py3]{Generated Python Code, Checked by Running (3 of 4)}
+\texttt{code/confounding\_11\_3.py} (lines 21--30): pandas
+\texttt{groupby} gives the stratum table, including the cell counts
+that the \FSKey{overlap check} needs.
+\lstinputlisting[language=Python,firstline=21,lastline=30]{code/confounding_11_3.py}
+\FSID{11.3.2}
+\end{frame}
+\begin{frame}[fragile,label=fs113-code-py4]{Generated Python Code, Checked by Running (4 of 4)}
+\texttt{code/confounding\_11\_3.py} (lines 31--40): the dummy columns
+make the \FSKey{reference levels} an explicit choice by the coder,
+where R chose them alphabetically.
+\lstinputlisting[language=Python,firstline=31,lastline=40]{code/confounding_11_3.py}
+\FSID{11.3.2, 11.3.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-out-r1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim from \texttt{outputs/confounding\_11\_3\_R.txt} (lines
+1--10), run by us with R version 4.3.3, not typed by hand.
+\lstinputlisting[firstline=1,lastline=10]{outputs/confounding_11_3_R.txt}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-out-r2]{Actual R Output, Verbatim (2 of 2)}
+Verbatim from \texttt{outputs/confounding\_11\_3\_R.txt} (lines
+11--20), run by us with R version 4.3.3.
+\lstinputlisting[firstline=11,lastline=20]{outputs/confounding_11_3_R.txt}
+\FSID{11.3.2, 11.3.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-out-py1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim from \texttt{outputs/confounding\_11\_3\_python.txt} (lines
+1--10), run by us with Python 3.12.3, numpy 1.26.4 and pandas 2.1.4.
+\lstinputlisting[firstline=1,lastline=10]{outputs/confounding_11_3_python.txt}
+\FSID{11.3.1}
+\end{frame}
+\begin{frame}[fragile,label=fs113-out-py2]{Actual Python Output, Verbatim (2 of 2)}
+Verbatim from \texttt{outputs/confounding\_11\_3\_python.txt} (lines
+11--19), run by us with Python 3.12.3, numpy 1.26.4 and pandas 2.1.4.
+The bars in \emph{The Reversal in a Picture} are the TikZ redrawn from
+R/Python output of these rates.
+\lstinputlisting[firstline=11,lastline=19]{outputs/confounding_11_3_python.txt}
+\FSID{11.3.2, 11.3.3}
+\end{frame}
+% FS-ID: 11.3.1, 11.3.2, 11.3.3 | FS-STAGE: interpret
+\begin{frame}[label=fs113-reading]{Reading the Output, R Versus Python}
+\begin{itemize}\fsitems[0.75em]
+\item The identity holds to machine precision in both languages:
+$6.1782 = 1.8358 + 5.1041 \times 0.8508$, so the
+\FSConcept{omitted-variable bias} here is $\FSNum{4.3424}$, the whole
+drop from the short to the long slope.
+\item \FSKey{Factor handling differs:} R's formula picks reference
+levels alphabetically (A, mild) without asking, whereas the Python
+design matrix states the reference in code; the adjusted difference
+is $\FSNum{-0.1000}$ either way, against a pooled difference of
+$\FSNum{+0.1750}$ --- stratified and pooled answers with opposite
+signs.
+\item Defaults to watch: R adds the intercept and drops aliased
+columns silently in a dummy trap, whereas \texttt{lstsq} returns a
+minimum-norm solution instead of warning; neither behaviour rescues
+\FSWarn{no overlap}.
+\item The added prior-squared coefficient is $\FSNum{0.0666}$, small
+next to the prior slope $5.10$, and the smallest overlap cell is
+$50$; neither check can see \FSWarn{unmeasured confounding} or
+measurement error.
+\end{itemize}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-follow1]{Follow-Up Prompts That Improve the Analysis}
+\lstinputlisting[firstline=1,lastline=9]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-follow2]{Follow-Up Prompts (continued)}
+The follow-up prompts continue below; this heading is outside the
+copy-ready text.
+\lstinputlisting[firstline=10,lastline=18]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+% FS-ID: 11.3.2 | FS-STAGE: verify
+\begin{frame}[fragile,label=fs113-follow-shown]{A Follow-Up in Action: Shown Change}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{standardise differently} follow-up changes the
+standardised rates from $0.6500/0.5500$ to $0.6778/0.5778$, exactly
+as printed in the verbatim output below.
+\item The gap stays $\FSNum{0.10}$, because both stratum gaps are
+$+10$ points; the follow-up therefore shows the conclusion is not an
+artefact of the $50/50$ weights.
+\end{itemize}
+\lstinputlisting[firstline=16,lastline=20]{outputs/confounding_11_3_R.txt}
+\FSID{11.3.2}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs113-identity-skill]{The Identity Check Is the Prompting Skill}
+\begin{itemize}\fsitems[0.9em]
+\item The essential prompting skill is to demand the
+\FSKey{identity check}, because the identity must hold exactly on
+identical rows.
+\item The assistant should reconcile the numbers in the equation
+$6.18=1.84+5.10(0.85)$ before it offers any interpretation.
+\item An assistant that cannot reconcile those numbers has changed the
+rows or changed the models between the two fits.
+\item In Excel, the formula \texttt{=1.84+5.10*0.85} returns $6.18$,
+so the spreadsheet performs the same check; if the identity fails, we
+recount the rows before we interpret anything. \FSHcode{H1}
+\end{itemize}
+\FSID{11.3.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 11.3.3 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-cross]{Opening Question: What Could Still Be Wrong?}
+\FSPredict{The code ran, the identity held and both languages agreed.
+Predict what a \FSConcept{C.R.O.S.S.} audit can still catch that
+agreement between R and Python cannot.}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.1, 11.3.2, 11.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs113-cross-same]{C.R.O.S.S. Audit on the Same Output}
+\begin{itemize}\fsitems[0.85em]
+\item \FSKey{Count:} the effort file has $n=\FSNum{400}$ rows and the
+hospital file $n=\FSNum{450}$, with no missing values in either, and
+every compared model used identical rows.
+\item \FSKey{Recompute:} $1.84+5.10(0.85)=6.18$ and
+$0.25(0.90)+0.75(0.40)=0.525$ both hold, so the short slope and the
+pooled rate are \FSGood{arithmetically reconciled}.
+\item \FSKey{Other tools:} R and Python agree to all printed digits,
+and Excel agrees on the identity; agreement is a check on arithmetic,
+not proof of the causal story.
+\end{itemize}
+\FSID{11.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs113-cross-same2]{C.R.O.S.S. Audit on the Same Output (continued)}
+\begin{itemize}\fsitems[0.85em]
+\item \FSKey{Statistical principles:} prior attainment and severity
+are \FSKey{pre-treatment} covariates, so adjusting for them is the
+confounder case; no mediator or collider was adjusted for, and
+overlap is present (smallest cell $50$).
+\item \FSKey{Sources and scope:} both files are teaching constructions
+\FSSynthetic{}, neither design assigned the exposure, and unmeasured
+confounding remains possible, so the adjusted slopes are
+\FSWarn{associations, not effects}.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs113-26]{AI Audit: An Illustrative Output}
+\begin{fsai}[Illustrative AI output (invented)]
+``Adjusting for length of stay, treatment B is better overall ($70\%$
+vs $52.5\%$), so B should replace A.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count:} the strata contain $50$ and $150$ patients for
+treatment A and $200$ and $50$ patients for treatment B, so the
+weights differ sharply between the groups.
+\item \textbf{Recompute:} the standardised rates from
+\emph{Standardising to a Common Case Mix} are $0.65$ for treatment A
+and $0.55$ for treatment B, so the recomputation \FSWarn{reverses}
+the AI claim.
+\item \textbf{Other tools:} we may ask a fresh chat for a second
+opinion, but agreement between two chats is not proof.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+% FS-ID: 11.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs113-27]{AI Audit: Principles, Sources, and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Statistical principles:} length of stay is measured
+\FSWarn{after treatment}, so it carries mediator and collider risk
+rather than being a confounder. \FSHcode{H2}
+\item The overall rates also reverse the ordering within the strata,
+so the crude comparison is misleading here. \FSHcode{H4}
+\item \textbf{Sources and scope:} the hospital counts are invented
+\FSSynthetic{}, so no hospital policy can follow from this example.
+\end{itemize}
+\FSID{11.3.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 11.3.1, 11.3.2, 11.3.3 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-ex]{Opening Question: Exercises}
+\FSPredict{Before computing, predict which exercise is settled by the
+identity alone and which one no computation can settle.}
+\FSID{11.3}
+\end{frame}
+% FS-ID: 11.3.1 | FS-STAGE: practice
+\begin{frame}[label=fs113-29]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the adjusted slopes are $\beta_x=3$ and
+$\beta_z=-4$. Find the short slope when $\delta=0.5$, find the short
+slope when $\delta=-0.5$, and interpret each result.
+
+\item Explain why the phrase ``associated with $x$ and $y$'' is not a
+definition of a \FSConcept{confounder}.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.3.1}
+\end{frame}
+
+% FS-ID: 11.3.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs113-29-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{When $\delta=0.5$, the short slope is $3-4(0.5)=1.0$, so
+confounding masks part of the adjusted slope. When $\delta=-0.5$, the
+short slope is $3-4(-0.5)=5.0$, so confounding inflates the adjusted
+slope. The sign of the product $b_z\delta$ decides which case occurs.}
+\item \FSAnswer{Colliders and instruments also satisfy that association
+condition, so the condition cannot single out confounders. A
+confounder is a pre-treatment common cause, or a proxy for one, so the
+causal role comes first and the association comes second.}
+\end{enumerate}
+\FSID{11.3.1}
+\end{frame}
+\fi
+% FS-ID: 11.3.3 | FS-STAGE: practice
+\begin{frame}[label=fs113-30]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Suppose that all severe patients received treatment A and that
+all mild patients received treatment B. What does the adjusted
+software print?
+
+\item A player has the higher batting average in each of two seasons,
+yet the same player has the lower combined average. Explain this
+reversal in two sentences, and use the idea of \FSKey{weights} in
+your explanation.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.3.3}
+\end{frame}
+
+% FS-ID: 11.3.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs113-30-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The software does not print an extrapolated effect, because
+the treatment and severity indicators coincide exactly. The adjusted
+coefficient is unidentified, so a column is dropped or an unstated
+constraint is imposed instead.}
+\item \FSAnswer{Combined averages weight the seasons by at-bats, so
+different weights can reverse the ordering of the two players. We
+should standardise to common weights, and we should state the
+assumption that the season mix is pre-treatment-like.}
+\end{enumerate}
+\FSID{11.3.3}
+\end{frame}
+\fi
+% FS-ID: 11.3.2 | FS-STAGE: practice
+\begin{frame}[label=fs113-31]{Exercises III and Scope}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item Decide whether you would accept or refuse the following claim,
+and justify your decision. The claim says that we adjusted for
+everything in the file, so the coefficient must be \FSWarn{causal}.
+
+\end{enumerate}
+\textbf{Scope:} adjustment reprices a coefficient under stated
+assumptions, and it never manufactures a randomised design.
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.3.2}
+\end{frame}
+
+% FS-ID: 11.3.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs113-31-answers]{Exercises III (scope exercise): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{We refuse the claim, because unmeasured confounding, bad
+measurement, no overlap, the wrong functional form, and bad controls
+all survive the phrase ``everything in the file''. Adjustment must be
+argued from a causal diagram, and it cannot merely be accumulated
+from the available columns.}
+\end{enumerate}
+\FSID{11.3.2}
+\end{frame}
+\fi
+% FS-ID: 11.3.1, 11.3.3 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs113-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item The file \texttt{data/coaching\_transfer\_synthetic.csv}
+($n=\FSNum{180}$) records coaching, a baseline index measured
+\FSKey{before} coaching, and an improvement score \FSSynthetic{}.
+\item Modify the improved prompt for this file (a copy-ready version
+is in \emph{Copy-Ready Prompts: Method-Transfer Prompt}), run it in
+both R and Python, and report the short slope, the adjusted slope,
+the baseline slope and $\delta$.
+\item Explain one \FSKey{default or assumption difference} between
+the two languages, and finish with a one-sentence
+\FSConcept{C.R.O.S.S.} audit.
+\end{itemize}
+\FSID{11.3.1, 11.3.3}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}[label=fs113-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.45em]
+\item The short coaching slope is $\FSNum{3.69}$; adjusting for
+baseline gives $\FSNum{1.42}$, with baseline slope $4.08$ and
+$\delta=0.56$, and $1.42+4.08(0.56)=3.69$, so the
+\FSConcept{identity} reconciles the drop.
+\item Baseline is \FSKey{pre-treatment}, so it is a confounder
+candidate; a post-coaching variable such as practice time after
+coaching would be a mediator and must not be adjusted for.
+\item Default difference: R's \texttt{lm} adds the intercept from the
+formula, whereas Python adds the intercept column and dummy references
+by hand, stating what R assumed silently.
+\item \FSConcept{C.R.O.S.S.} audit: $n=180$, no missing values, the
+identity recomputes in both languages, baseline is pre-treatment, and
+the file is a teaching construction \FSSynthetic{}, so the adjusted
+slope is an association, not a coaching effect.
+\end{itemize}
+\FSID{11.3.1, 11.3.3}
+\end{frame}
+\fi
+
+\section{Prompt Card, Data and Credits}
+% FS-ID: 11.3 | FS-STAGE: predict
+\begin{frame}[label=fs113-predict-card]{Opening Question: Prompt Card and Data Appendix}
+\FSPredict{Which three checks will you paste into every adjustment
+prompt from now on?}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-card1]{Prompt Card for Adjustment (Copy-Ready)}
+\lstinputlisting[firstline=1,lastline=10]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-card2]{Prompt Card (continued)}
+The prompt card continues below; this heading is outside the copy-ready
+text.
+\lstinputlisting[firstline=11,lastline=20]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[label=fs113-data]{Data Appendix: Every Dataset Shipped}
+\begin{itemize}\fsitems[0.7em]
+\item \texttt{data/effort\_prior\_synthetic.csv} ($n=400$),
+\texttt{data/hospital\_recovery\_synthetic.csv} ($n=450$),
+\texttt{data/coaching\_transfer\_synthetic.csv} ($n=180$).
+\item \texttt{data/fig\_*.csv} are plotting files generated and
+asserted by \texttt{data/verify\_T11\_3\_v14.py}, together with the
+expected values in \texttt{data/T11\_3\_v14\_expected\_values.txt}.
+\item Code in \texttt{code/} and verbatim console output in
+\texttt{outputs/}; the prompts and this card are repeated as
+copy-ready plain text in the appendix that follows. All data are
+invented for teaching \FSSynthetic{}; every number is
+\FSKey{script-reproduced}.
+\end{itemize}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[label=fs113-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The Simpson's-paradox structure --- pooled $1500$m race trends
+reversing within Olympic and Paralympic (T11) races --- is adapted
+from \IMSlic, \S3.2. No other adapted third-party material is used.
+\item Every other scenario --- effort and prior attainment, the Hong
+Kong tutorial centre and hospital wards, schools, batting averages
+and coaching --- is an original teaching construction with invented
+numbers \FSSynthetic{}.
+\item The datasets shipped with this topic were generated for teaching
+and describe no real students or patients.
+\end{itemize}
+\FSID{11.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+\begin{frame}[label=fs113-app-predict]{Opening Question: Copy-Ready Prompts}
+\FSPredict{Which of the prompts in this appendix would you paste first
+for a new adjustment dataset, and which single line protects you from
+adjusting for a mediator?}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting{prompts/weak_prompt.txt}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-imp1]{Copy-Ready Prompts: Improved Prompt}
+Paste after the five-clause contract (Topic 1.4) into Copilot (CUHK
+account); synthetic or approved open data only.
+\lstinputlisting[firstline=1,lastline=12]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-imp2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[firstline=13,lastline=24]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-imp3]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[firstline=25,lastline=36]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-follow1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[firstline=1,lastline=9]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-follow2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-up prompts continue below; this heading is outside the
+copy-ready text.
+\lstinputlisting[firstline=10,lastline=18]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-transfer1]{Copy-Ready Prompts: Method-Transfer Prompt}
+Paste after the five-clause contract (Topic 1.4) into Copilot (CUHK
+account); synthetic or approved open data only.
+\lstinputlisting[firstline=1,lastline=10]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-transfer2]{Copy-Ready Prompts: Method-Transfer Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[firstline=11,lastline=19]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-card1]{Copy-Ready Prompts: Prompt Card}
+\lstinputlisting[firstline=1,lastline=10]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}
+\begin{frame}[fragile,label=fs113-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The prompt card continues below; this heading is outside the copy-ready
+text.
+\lstinputlisting[firstline=11,lastline=20]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: select the text in the box and paste it
+into Copilot.}
+\FSID{11.3}
+\end{frame}

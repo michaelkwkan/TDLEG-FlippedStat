@@ -39,7 +39,7 @@ missing values would be handled in each language.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 recommend deployment from these synthetic rows alone.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
@@ -83,11 +83,11 @@ needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 predict my next order from these synthetic rows.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -160,7 +160,7 @@ is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language. Finish with
 a one-sentence C.R.O.S.S. audit of your own output.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
@@ -193,5 +193,5 @@ needed [or: set seed ...]."
 7. Scope: "Separate results, interpretation and assumptions.
 No causal language. No deployment claim from synthetic rows.
 End with a one-sentence C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4 (revisited in Topic 1.9).
 ```

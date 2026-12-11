@@ -1,0 +1,1113 @@
+% Topic 11.6 Audit lab: the verb and the missing rows, v1.4.
+% Worked audit lab (no timed items): the audit is taught step by step,
+% then Prompt -> Code -> Result, then the C.R.O.S.S. audit.
+% All data are synthetic teaching constructions; every number is
+% asserted by data/verify_T11_6_v14.py. The illustrative AI claim is
+% invented for diagnosis and labelled as such.
+\section{Reporters versus non-reporters}
+% FS-ID: 11.6.1 | FS-STAGE: question
+\begin{frame}[label=fs116-opening]{Topic 11.6: Outcomes and a Prediction}
+\FSLO{\FSKey{W11.2} --- explain how \FSConcept{adjustment} changes a
+coefficient and what it cannot fix.}
+\FSPredict{An AI tool hands you one polished sentence with a slope in
+it. Predict the \FSNum{two questions} you should ask before you believe
+either the number or the verb in that sentence.}
+\begin{itemize}\fsitems[0.7em]
+\item In this lab, we audit one sentence that an AI tool might produce
+from a data file.
+\item We shall hunt for a \FSWarn{causal verb} that the design does not
+license, and for \FSWarn{missing rows} that the sentence does not
+mention.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: question
+\begin{frame}[label=fs116-claim]{Audit Lab: Two Faults, One Sentence}
+\begin{itemize}\fsitems[0.8em]
+\item The file contains records for \FSNum{240 students}
+\FSSynthetic.
+\item Each student has a \FSKey{score} and a measure of
+\FSKey{prior attainment}, and the study hours in the file are
+\emph{self-reported}.
+\item The claim below is an illustrative AI claim that we have invented
+for this lab, so that we can take it apart safely.
+\end{itemize}
+\begin{fsai}
+``Each extra hour of study boosts a CUHK student's score by $2.13$
+points, so requiring one more hour would raise scores across the
+cohort.''
+\end{fsai}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: question
+\begin{frame}[label=fs116-two-faults]{The Two Faults We Shall Hunt For}
+\begin{itemize}\fsitems[0.8em]
+\item The first fault is the \FSWarn{verb}, because the words ``boosts''
+and ``would raise'' make a \FSConcept{causal claim}.
+\item Nobody assigned study hours to these students, so the design does
+not by itself support that causal verb.
+\item The second fault is the \FSWarn{denominator}, because only
+\FSNum{170 of the 240} students reported their hours, which is
+$70.8\%$ of the file.
+\item We therefore have to ask whose slope the number $2.13$ really
+describes.
+\item Our audit will check the denominator, the verb, the adjustment
+and the sensitivity of the result, and it will end with a five-line
+memo.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: visual
+\begin{frame}[label=fs116-counts-fig]{Count First: 170 Reporters, 70 Missing}
+Before we fit any model, we \FSKey{count the rows}. The hours are
+missing for \FSNum{70 of 240} students, which is $29.2\%$ of the file
+\FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,ybar,bar width=34pt,bar shift=0pt,ymin=0,ymax=195,xmin=0.35,xmax=2.65,xtick={1,2},xticklabels={Reporters,Non-reporters},ylabel={Students},title={The denominator the claim hid: 170 analysed of 240 in the file},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=x,y=reporters,col sep=comma]{data/fig_counts.csv};
+\addplot[fill=FSAmber!65,draw=FSNavy,line width=1pt] table[x=x,y=nonreporters,col sep=comma]{data/fig_counts.csv};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: example
+\begin{frame}[label=fs116-first-count]{First Count: Who Is Missing?}
+\begin{itemize}\fsitems[0.7em]
+\item We call the \FSNum{170 students} who reported their hours the
+\FSConcept{reporters}, and we call the remaining \FSNum{70 students}
+the \FSConcept{non-reporters}.
+\item We then compare the two groups on everything that we can still
+observe for both of them.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Reporters & Non-reporters & Gap\\\midrule
+Rows & 170 & 70 & ---\\
+Mean prior attainment & 61.4 & 57.0 & $+4.4$\\
+Mean score & 58.9 & 55.8 & $+3.1$\\
+Mean hours & 2.03 (observed) & \emph{unobserved} & ---\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The reporters entered with \FSGood{stronger prior attainment},
+and they also finished with higher scores.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: example
+\begin{frame}[label=fs116-reading-table]{Reading the Reporter Table Carefully}
+\begin{fsverify}[What the gaps say]
+The missing rows are not a random thinning of the file. The observed
+gaps are \textbf{evidence against} the assumption that the hours are
+\emph{missing completely at random}, which we abbreviate as MCAR. We
+use this evidential wording deliberately, because a gap in one sample
+is statistical evidence and not a logical refutation.
+\end{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item Named tests agree with the table: a \FSKey{Welch two-sample
+$t$-test} (unpooled, unequal variances) on prior attainment gives
+$t=2.94$ on $134.6$ degrees of freedom, with $p=0.0039$.
+\item The same Welch test on score gives $t=2.50$ on $139.3$ degrees
+of freedom, with $p=0.0137$.
+\item The working caution is that we should say \FSWarn{who was
+removed}, and compare the removed rows with the kept rows on
+everything that we can still see.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: visual
+\begin{frame}[label=fs116-means-fig]{The Missing Rows Are Not a Random Sample}
+The chart shows the group means from the file of \FSNum{240 students},
+of whom $170$ are reporters and $70$ are non-reporters \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,ybar,bar width=16pt,ymin=0,ymax=84,xmin=0.35,xmax=2.65,area legend,xtick={1,2},xticklabels={{Prior attainment\\(mean)},{Score\\(mean)}},ylabel={Points},title={Reporters start 4.4 points ahead and finish 3.1 ahead},legend style={at={(0.5,0.98)},anchor=north},xticklabel style={font=\footnotesize,align=center}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=x,y=reporters,col sep=comma]{data/fig_reporter_means.csv};
+\addlegendentry{reporters}
+\addplot[fill=FSAmber!65,draw=FSNavy,line width=1pt] table[x=x,y=nonreporters,col sep=comma]{data/fig_reporter_means.csv};
+\addlegendentry{non-reporters}
+\end{axis}\end{tikzpicture}
+\end{center}
+Any slope fitted on reporters alone describes a \FSWarn{selected},
+stronger subgroup.
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: visual
+\begin{frame}[label=fs116-prior-hist]{Prior Attainment, Drawn for Both Groups}
+The \FSConcept{whole distribution} shifts, not just the mean: the
+non-reporters pile up at lower prior attainment \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,ybar,bar width=13pt,ymin=0,ymax=70,xlabel={Prior attainment (bin centre, points)},ylabel={Students},title={Reporters are drawn from higher up the prior-attainment scale},legend style={at={(0.98,0.98)},anchor=north east},area legend]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=centre,y=reporters,col sep=comma]{data/fig_prior_hist.csv};
+\addlegendentry{reporters ($n=170$)}
+\addplot[fill=FSAmber!65,draw=FSNavy,line width=1pt] table[x=centre,y=nonreporters,col sep=comma]{data/fig_prior_hist.csv};
+\addlegendentry{non-reporters ($n=70$)}
+\end{axis}\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item This \FSWarn{selection problem} arises before we even begin to
+discuss causation.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs116-can-cannot]{What the Comparison Can and Cannot Show}
+\begin{itemize}\fsitems[0.8em]
+\item The comparison \FSGood{can} show us that reporting is associated
+with the observed prior attainment and with the observed score.
+\item Because of that association, any \FSConcept{complete-case
+analysis} of this file needs a defence.
+\item The comparison \FSWarn{cannot} show us the hours of the
+non-reporters, because those hours were never recorded.
+\item In the synthetic truth behind this file, the mean hours of the
+non-reporters are \FSNum{1.55 hours}, whereas the mean hours of the
+reporters are \FSNum{2.03 hours}.
+\item We flag that synthetic truth here because it is \emph{invisible to
+the analyst}, and we must never quote it as a finding from the file.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs116-mechanism]{Why the Missingness Mechanism Matters}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{mechanism} behind the missingness matters for
+what we can repair.
+\item If reporting depends only on \FSKey{observed variables}, such as
+prior attainment, then adjustment for those variables can help us.
+\item If reporting depends on the \FSWarn{missing hours themselves},
+then no fix that uses only observed variables is guaranteed to work.
+\item An analogy makes the same point with loan applications, because
+dropping applications with missing income biases every downstream
+coefficient when poorer applicants are the ones who skip the income
+box.
+\item The working rule is therefore to \FSKey{count first} and to
+model second.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+\section{Slope on reported rows}
+% FS-ID: 11.6.2 | FS-STAGE: question
+\begin{frame}[label=fs116-slope-predict]{Opening Question: Slope on Reported Rows}
+\FSPredict{Suppose we refit the regression on the \FSNum{170
+reporters} and the slope comes out at exactly $2.13$ again. Predict
+what that would prove, and what it would \FSWarn{not} prove, about the
+original sentence.}
+\begin{itemize}\fsitems[0.7em]
+\item Recomputing a number checks the \FSKey{arithmetic}.
+\item It does not check the \FSWarn{denominator}, the
+\FSWarn{verb}, or the \FSConcept{confounding} behind the number.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: visual
+\begin{frame}[label=fs116-scatter]{The Reporters, Drawn: Hours Against Score}
+Each point is one of the \FSNum{170 reporters}; the line is the crude
+fit. The \FSNum{70 non-reporters} cannot appear here at all
+\FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xlabel={Self-reported study hours per day},ylabel={Score (points)},title={Crude slope 2.13 on reporters only: whose line is this?},legend style={at={(0.98,0.02)},anchor=south east}]
+\addplot[only marks,mark=*,mark size=1.7pt,FSBlue,opacity=0.65] table[x=hours,y=score,col sep=comma]{data/fig_scatter_reporters.csv};
+\addlegendentry{reporters ($n=170$)}
+\addplot[FSError,line width=1.6pt] table[x=hours,y=score,col sep=comma]{data/fig_crude_line.csv};
+\addlegendentry{crude fit, slope $2.13$}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: example
+\begin{frame}[label=fs116-recompute]{Recompute the Slope --- Then Read It Literally}
+\begin{fsverify}[Recomputed on the 170 reporters]
+The regression of score on hours gives an intercept of $54.60$ and a
+slope of $2.13$ points per hour, with a standard error of $0.43$ and
+$t=4.93$. The same fit gives $R^2=0.126$ and $r=0.356$, and its
+ordinary least squares $t$ interval (estimate $\pm\,t_{0.975,168}$
+standard errors) is $(1.28, 2.99)$. The arithmetic in the AI claim is
+therefore right, but the sentence that carries the arithmetic is not.
+\end{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{literal reading} of the slope is much narrower than
+the AI claim.
+\item Among the students who reported their hours, those who reported
+one more hour scored on average \FSNum{2.13 points} higher.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: visual
+\begin{frame}[label=fs116-verb-ladder-fig]{The Verb Ladder, Drawn}
+We choose the \FSGood{lowest rung} that the design supports; this
+design, with no assigned hours, licenses only the bottom rung.
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\node[fsok,text width=62mm] (a) at (0,0) {\textbf{is associated with}\\ licensed here};
+\node[fsbox,text width=62mm] (b) at (1.1,1.55) {\textbf{predicts}\\ needs validation};
+\node[fsbad,text width=62mm] (c) at (2.2,3.1) {\textbf{boosts / would raise}\\ needs assignment or identification};
+\draw[fsarrow] (a.north east) -- (b.south west);
+\draw[fsarrow] (b.north east) -- (c.south west);
+\node[font=\footnotesize\bfseries,FSNavy] at (-3.6,3.1) {stronger\\claim};
+\node[font=\footnotesize\bfseries,FSNavy] at (-3.6,0) {weaker\\claim};
+\end{tikzpicture}
+\end{center}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs116-verb-ladder]{The Verb Ladder}
+\begin{itemize}\fsitems[0.8em]
+\item We can arrange the verbs that we might use in a claim on a ladder
+of increasing strength.
+\item The weakest rung is the phrase \FSGood{is associated with}, and
+this is the rung that the present design licenses.
+\item The next rung is the verb \FSConcept{predicts}, and this rung
+makes a prediction claim that needs validation before we may use it.
+\item Skipping a rung is not a style choice; each rung is a different
+\FSKey{claim} that needs different evidence.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs116-causal-rung]{The Verb Ladder: The Causal Rung}
+\begin{itemize}\fsitems[0.8em]
+\item The strongest rung of the ladder contains the verbs
+\FSWarn{boosts} and \FSWarn{would raise}, and this rung makes a causal
+claim.
+\item A causal claim needs either an \FSKey{assigned treatment} or a
+defended identification strategy.
+\item The present design has neither of those two things, because
+nobody assigned the study hours.
+\item The first repair in this lab is therefore to choose the lowest
+rung of the ladder that the design supports.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: visual
+\begin{frame}[label=fs116-dag]{Two Biases Stacked, Drawn}
+\FSConcept{Confounding} and \FSConcept{selection} act on the same
+crude slope at the same time.
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small,align=center},node distance=10mm]
+\node[fsbox,text width=34mm] (prior) {Prior attainment};
+\node[fsbox,text width=30mm,below left=14mm and 16mm of prior] (hours) {Study hours};
+\node[fsbox,text width=30mm,below right=14mm and 16mm of prior] (score) {Score};
+\node[fsbad,text width=36mm,right=17mm of prior] (rep) {Reports hours?\\(we keep only ``yes'')};
+\draw[fsarrow] (prior) -- (hours);
+\draw[fsarrow] (prior) -- (score);
+\draw[fsarrow] (hours) -- node[below,font=\footnotesize]{slope we fit} (score);
+\draw[fsdash] (prior) -- (rep);
+\node[font=\footnotesize,text width=42mm] at (5.3,-3.4)
+  {conditioning on reporting selects stronger students};
+\end{tikzpicture}
+\end{center}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs116-two-biases]{Two Biases Stacked: Confounding Plus Selection}
+\begin{itemize}\fsitems[0.8em]
+\item Two distinct biases are stacked on top of each other in the crude
+slope of $2.13$.
+\item The first bias is \FSConcept{confounding}, because prior
+attainment drives both the study hours and the score, as we saw in
+Topic 11.3, and this inflates the crude slope.
+\item The second bias is \FSConcept{selection}, because the fit uses
+only the reporters.
+\item The reporters are stronger than the non-reporters on that same
+confounder, so the selection and the confounding push in the same
+direction.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs116-truth]{The Synthetic Truth and the Repair Order}
+\begin{itemize}\fsitems[0.8em]
+\item In the synthetic truth, which would be invisible to us in
+practice, the score is generated as
+$20+0.6\,\text{prior}+1.0\,\text{hours}+\text{noise}$
+\FSSynthetic.
+\item The crude slope of $2.13$ is therefore roughly double the true
+coefficient of \FSNum{1.0}.
+\item We show this truth only as a priced warning, because it is not a
+result that anyone could know from the file alone.
+\item Our repair proceeds in a fixed order, and we begin by fixing the
+\FSKey{denominator statement}.
+\item We then adjust for the observed confounder, and finally we
+stress-test the missingness assumption.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+\section{Adjustment for prior attainment}
+% FS-ID: 11.6.3 | FS-STAGE: question
+\begin{frame}[label=fs116-adjust-predict]{Opening Question: Adjustment for Prior Attainment}
+\FSPredict{We now add prior attainment to the model, keeping exactly
+the same \FSNum{170 reporters}. Predict whether the hours slope will
+rise, fall, or stay put --- and what a fall would \FSWarn{not} entitle
+us to claim.}
+\begin{itemize}\fsitems[0.7em]
+\item Keeping the \FSKey{same rows} is what makes the comparison a
+comparison of models, not of samples.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: example
+\begin{frame}[label=fs116-adjusting]{Adjusting for Prior Attainment Halves the Slope}
+\begin{fsverify}[Adjusted fit, same 170 reporters]
+We now add prior attainment to the model, and we keep exactly the same
+$170$ reporters. The slope for hours falls to $1.02$, with a standard
+error of $0.31$ and an ordinary least squares $t$ $95\%$ confidence
+interval of $(0.40,1.65)$ on $167$ degrees of freedom. The coefficient
+for prior attainment is $0.59$, and $R^2$ rises from $0.126$ to
+$0.573$.
+\end{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item Because both fits use the \FSKey{same rows}, the change in the
+slope is due to the \FSConcept{adjustment} and not to a new sample.
+\item This same-rows comparison is the rule that we established in
+Topic 11.5.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: visual
+\begin{frame}[label=fs116-slopes-fig]{Crude, Adjusted, and the Flagged Truth}
+Adjustment moves the slope from \FSNum{2.13} to \FSNum{1.02}; the
+third bar is the synthetic truth, shown only as a warning
+\FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,ybar,bar width=30pt,ymin=0,ymax=2.55,xtick={1,2,3},xticklabels={{Crude\\(reporters)},{Adjusted for prior\\(reporters)},{Synthetic truth\\(invisible in practice)}},xticklabel style={font=\footnotesize,align=center},ylabel={Slope (points per hour)},title={Adjustment halves the slope on the same 170 rows},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=x,y=slope,col sep=comma]{data/fig_slopes.csv};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: visual
+\begin{frame}[label=fs116-intervals-fig]{The Intervals, Drawn: OLS $t$ Intervals}
+Both intervals are \FSKey{ordinary least squares $t$ intervals} on the
+same $170$ reporters; the adjusted interval excludes the crude claim.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,xmin=0.2,xmax=3.3,ymin=0.4,ymax=2.6,xtick={1,2},xticklabels={{Crude slope},{Adjusted slope}},ylabel={Slope (points per hour)},title={Adjusted interval (0.40, 1.65) excludes the crude 2.13}]
+\addplot[only marks,mark=*,mark size=3pt,FSNavy,error bars/.cd,y dir=both,y explicit] table[x=x,y=estimate,y error plus expr=\thisrow{hi}-\thisrow{estimate},y error minus expr=\thisrow{estimate}-\thisrow{lo},col sep=comma]{data/fig_intervals.csv};
+\addplot[FSError,dashed,line width=1.1pt] table[x=x,y=estimate,col sep=comma]{data/fig_crude_ref_intervals.csv};
+\node[font=\small\bfseries,FSError] at (axis cs:1.5,2.32) {crude claim 2.13};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs116-cannot-fix]{What Adjustment Cannot Fix}
+\begin{itemize}\fsitems[0.75em]
+\item Adjustment for prior attainment is a real repair, but it has
+clear limits.
+\item It cannot fix \FSWarn{unmeasured confounding}, such as
+differences in motivation or in private tutoring.
+\item It cannot restore the \FSNum{70 missing rows}, and it cannot
+correct a wrong functional form.
+\item It also cannot repair the verb, because no coefficient in this
+file turns an association into a causal effect.
+\item The interval $(0.40,1.65)$ excludes the crude value $2.13$, and
+it happens to include the synthetic truth of $1.0$.
+\item From the file alone, however, we may claim only an
+\FSGood{adjusted association} among the reporters.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: visual
+\begin{frame}[label=fs116-sensitivity-fig]{Sensitivity: Price the Missingness Assumption}
+We impute the hours of the non-reporters from the line that predicts
+hours from prior attainment among the reporters, we shift those imputed
+hours by $\delta$ hours, and we refit the model on all \FSNum{240
+students} in the file \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xmin=-1.2,xmax=1.2,ymin=0.7,ymax=2.3,xlabel={Shift $\delta$ for non-reporters' imputed hours},ylabel={Adjusted slope},title={Slope stays 0.87--1.02 over $\delta=\pm1$ h: not hostage to one imputation},legend style={at={(0.5,0.58)},anchor=center}]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.4pt] table[x=delta,y=slope,col sep=comma]{data/fig_sensitivity.csv};
+\addlegendentry{adjusted slope, $\delta$-shifted}
+\addplot[FSError,dashed,line width=1.1pt] table[x=delta,y=slope,col sep=comma]{data/fig_crude_ref.csv};
+\addlegendentry{crude claim $2.13$}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs116-reading-sensitivity]{Reading the Sensitivity Check Honestly}
+\begin{itemize}\fsitems[0.75em]
+\item As the shift $\delta$ moves from $-1$ hour to $+1$ hour, the
+adjusted slope stays between \FSNum{0.87} and \FSNum{1.02}.
+\item The adjusted slope is therefore not hostage to any single
+imputation choice within this range.
+\item Every sensitivity value also stays far below the crude claim of
+$2.13$.
+\item This \FSConcept{deterministic imputation} nevertheless has an
+important limit, because it prices only the shift assumption.
+\item It does not price the uncertainty in the imputed values
+themselves, and that is why we report no standard errors for these
+refits.
+\item An honestly labelled \FSGood{range of slopes} is better than a
+false single point.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: interpret
+\begin{frame}[label=fs116-repaired]{The Repaired Claim}
+\begin{itemize}\fsitems[0.7em]
+\item We can now rewrite the original AI sentence so that every part
+of it is supported by the analysis.
+\item The repaired claim names the \FSKey{denominator}, and it uses
+the verb that the design licenses.
+\item It also reports the adjustment, the interval, and the
+sensitivity range, and it states plainly what is not supported.
+\end{itemize}
+\begin{fsinterpret}[Repaired claim]
+``Among the $170$ of $240$ synthetic students who reported study
+hours, one more reported hour was associated with $1.02$ points higher
+score after adjusting for prior attainment (ordinary least squares $t$
+$95\%$ CI $0.40$ to $1.65$); sensitivity to the missing rows gave
+$0.87$--$1.02$. No causal claim is supported.''
+\end{fsinterpret}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: interpret
+\begin{frame}[label=fs116-memo]{The Five-Line Memo}
+\begin{itemize}\fsitems[0.65em]
+\item The five-line memo records the audit in a fixed format, and each
+line answers one question about the claim.
+\item \textbf{Measured:} We measured the score, the prior attainment,
+and the self-reported study hours.
+\item \textbf{Missing:} The hours are missing for \FSNum{70 of the
+240} students, which is $29.2\%$ of the file, and the reporters are
+the stronger group.
+\item \textbf{Comparison:} The adjusted slope is \FSNum{1.02}, with a
+standard error of $0.31$, on the $n=170$ reporters.
+\item \textbf{Supported:} The data support an \FSGood{adjusted
+association} among the reporters.
+\item \textbf{Not supported:} The data do not support the claim that
+requiring an extra hour raises scores.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+\section{Prompt, code and result}
+% FS-ID: 11.6.2 | FS-STAGE: ai
+\begin{frame}[label=fs116-partb-predict]{Opening Question: Prompt, Code and Result}
+\FSPredict{We are about to ask an AI tool to redo this audit. Predict
+the \FSWarn{one instruction} whose absence would let the tool silently
+fit the complete cases and hand back $2.13$ with a causal verb.}
+\begin{center}
+\FSPipeline{{Count first},{Compare groups},{Fit on stated rows},{Price missing rows}}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The audit order is fixed in the prompt \FSKey{before} the tool
+sees any numbers.
+\item Only the synthetic file is attached \FSSynthetic; we use Copilot
+with a CUHK account, as in Topic 1.9.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-weak]{Weak Prompt Versus Improved Prompt}
+The weak prompt below \FSWarn{orders the conclusion} and never asks
+who is missing, so a silent complete-case fit is exactly what it will
+get.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.65em]
+\item It says ``prove'' and ``boost'', so it bakes in the
+\FSWarn{causal verb} we are auditing.
+\item It never names the file, the columns, the missing-value code, or
+the rows each fit may use.
+\item The improved prompt on the next three slides fixes the
+\FSKey{denominator}, the \FSKey{method names} and the
+\FSGood{association language} in advance.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-improved-1]{The Improved Audit Prompt, in Full (1 of 3)}
+Copy-ready prompt, part 1 of 3: attach the synthetic file and paste this part first.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-improved-2]{The Improved Audit Prompt, in Full (2 of 3)}
+Copy-ready prompt, part 2 of 3: paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-improved-3]{The Improved Audit Prompt, in Full (3 of 3)}
+Copy-ready prompt, part 3 of 3: paste after part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-contract-1]{The Five-Clause Prompt Contract, Verbatim (1 of 2)}
+Copy-ready contract (Topic 1.4), part 1 of 2: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/five_clause_contract.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-contract-2]{The Five-Clause Prompt Contract, Verbatim (2 of 2)}
+Copy-ready contract (Topic 1.4), part 2 of 2: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=10]{prompts/five_clause_contract.txt}
+\FSID{11.6.2}
+\end{frame}
+
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-r-code-1]{Generated R Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/audit_check.R}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-r-code-2]{Generated R Code, Checked by Running (2 of 3)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/audit_check.R}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-r-code-3]{Generated R Code, Checked by Running (3 of 3)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=35]{code/audit_check.R}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-code-1]{Generated Python Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/audit_check.py}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-code-2]{Generated Python Code, Checked by Running (2 of 4)}
+AI-generated code, checked by running (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/audit_check.py}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-code-3]{Generated Python Code, Checked by Running (3 of 4)}
+AI-generated code, checked by running (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/audit_check.py}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-code-4]{Generated Python Code, Checked by Running (4 of 4)}
+AI-generated code, checked by running (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=41]{code/audit_check.py}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-r-output-1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim console output from running the R code above (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/audit_check_R.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-r-output-2]{Actual R Output, Verbatim (2 of 2)}
+Verbatim console output from running the R code above (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/audit_check_R.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-output-1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/audit_check_python.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-py-output-2]{Actual Python Output, Verbatim (2 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3, statsmodels 0.15.0).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{outputs/audit_check_python.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs116-defaults]{Reading the Output: R and Python Defaults}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Missing rows:} R \texttt{lm} uses \texttt{na.omit} by
+default, so the no-subset fit silently drops the $70$ rows and still
+reports \FSNum{nobs $=170$} with slope $1.02$.
+\item Python statsmodels does the same thing under a different name:
+\texttt{missing='drop'} is the default, so the unfiltered fit also
+uses $170$ rows. Pandas itself keeps the blanks as \texttt{NaN} until
+a model or a \texttt{dropna} call removes them.
+\item \FSKey{Explicit beats silent:} the \texttt{subset} argument in R
+and the \texttt{d[rep]} filter in Python keep the denominator visible
+in the code, and printing \texttt{nobs} proves which rows were used.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs116-defaults-2]{Reading the Output: Defaults, Continued}
+\begin{itemize}\fsitems[0.65em]
+\item \FSConcept{Welch test order:} R \texttt{t.test} is Welch
+(unpooled) by default but orders the groups FALSE then TRUE, so its
+$t=-2.94$ has the opposite sign to Python's explicit
+\texttt{equal\_var=False} value $t=2.94$; the $p$-value $0.0039$ is
+the same.
+\item \FSConcept{Intervals:} R \texttt{confint} and statsmodels
+\texttt{conf\_int} both give the ordinary least squares $t$ interval
+$(0.40,1.65)$ here; neither is a bootstrap interval.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs116-excel]{The Excel Route and the Discrepancy Check}
+\begin{itemize}\fsitems[0.75em]
+\item The same audit can be carried out in Excel, and the route uses
+only standard worksheet functions.
+\item We use \texttt{COUNT} and \texttt{AVERAGEIF} to build the
+reporter table.
+\item We then use \texttt{LINEST} on the filtered reporters to obtain
+both slopes.
+\item The \FSKey{discrepancy check} is that R, Python, and Excel must
+all return the same counts of \FSNum{170} and \FSNum{70}.
+\item All three tools must also return the same slopes of $2.13$ and
+$1.02$ before we write any sentence about the results.
+\item A spreadsheet filter is the Excel version of the same trap: the
+hidden rows are still in the file, so state the filtered $n$ in the
+sentence.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs116-followups]{Follow-Up Prompts That Improve the Audit}
+Copy-ready follow-ups; follow-up 1 is already answered by the
+no-subset fits in the outputs above, where \FSNum{nobs stays 170} and
+the slope is unchanged --- only the denominator was hidden.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs116-cross-1]{C.R.O.S.S. Audit of the Original Claim (I)}
+\begin{itemize}\fsitems[0.75em]
+\item We now run the \textbf{C.R.O.S.S.} audit over the original claim,
+and we take the five checks in order.
+\item \textbf{Count:} The file has \FSNum{240 rows}, the claim
+analysed $170$ of them, and the hours are missing for $70$ students,
+which is $29.2\%$ of the file, yet the claim hid all three numbers
+\FSHcode{H1}.
+\item \textbf{Recompute:} We recomputed the reporter table, both
+slopes, and the $\delta$-sensitivity check in R and Python, and the
+crude slope of $2.13$ halves to $1.02$ once we adjust for prior
+attainment.
+\item \textbf{Other tools:} We open a fresh chat or a second tool, and
+we ask the neutral question of what rows and what verbs this claim
+needs, while remembering that agreement between tools is not proof.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs116-cross-2]{C.R.O.S.S. Audit of the Original Claim (II)}
+\begin{itemize}\fsitems[0.75em]
+\item \textbf{Statistical principles:} The claim suffers from
+\FSConcept{confounding} stacked on top of \FSConcept{selection}, and
+it uses a causal verb even though no treatment was assigned
+\FSHcode{H4}.
+\item \textbf{Sources and scope:} The file is a synthetic CUHK-style
+file \FSSynthetic, so the analysis supports no claim about real
+students.
+\item In particular, it supports no claim about what would happen if
+we required students to study for an extra hour.
+\item The audit therefore \FSGood{repairs the sentence} rather than
+rescuing the original claim.
+\end{itemize}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs116-cross-ladder]{The C.R.O.S.S. Ladder for This Audit}
+Count, recompute, other tools, statistical principles, sources and scope --- in that order, every time.
+\begin{center}\FSCross[0]\end{center}
+\FSID{11.6.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 11.6.1 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex-predict]{Opening Question: Exercises}
+\FSPredict{These exercises use \FSKey{new settings and numbers}, not
+the study-hours file. Predict which step of the audit you will be
+tempted to skip when the setting changes.}
+\begin{itemize}\fsitems[0.7em]
+\item Answers are in the \FSGood{self-study build} only.
+\item Keep the order: \FSKey{count}, compare, fit on stated rows,
+price the missing rows, then choose the verb.
+\end{itemize}
+\FSID{11.6.1}
+\end{frame}
+
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a Hong Kong hospital, in a synthetic example, models
+the number of recovery days from the hours of rehabilitation. Suppose
+further that the hours are missing for $80$ of the $400$ patients, and
+that those patients are older on average. Write the first three audit
+steps, and write the denominator sentence for the repaired claim.
+\end{enumerate}
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-ex1-answer]{Answer: Exercise 1}
+\textcolor{FSGreen}{\textbf{Answer.}} Count rows and missing values; compare reporters with
+non-reporters on age and outcome (Welch test named); fit on reporters
+with $n$ stated. ``Among the $320$ of $400$ patients reporting
+hours\ldots''
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex2]{Exercises (continued)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item A slope falls from $2.13$ to $1.02$ after adjustment. A
+classmate says adjustment ``removed the bias, so $1.02$ is the causal
+effect''. Refuse or repair.
+\end{enumerate}
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-ex2-answer]{Answer: Exercise 2}
+\textcolor{FSGreen}{\textbf{Answer.}} Refuse: unmeasured confounding and missing rows remain;
+$1.02$ is an adjusted association among reporters (ordinary least
+squares $t$ CI $0.40$--$1.65$).
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex3]{Exercises (continued)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Why is ``evidence against MCAR'' better wording than ``MCAR is
+refuted'' from the reporter table alone?
+\end{enumerate}
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.1, 11.6.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-ex3-answer]{Answer: Exercise 3}
+\textcolor{FSGreen}{\textbf{Answer.}} A sample gap on observed variables is statistical evidence,
+not logical proof; the mechanism is not directly observed.
+\FSID{11.6.1, 11.6.2}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex4]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \textbf{Transfer sketch:} Suppose that a workplace survey, in a
+synthetic example, links training hours to productivity, and suppose
+that the keenest staff are the ones who report their hours most often.
+Sketch the reporter table that you would demand, the adjustment set
+that you would choose, and the sensitivity shift that you would apply.
+\end{enumerate}
+\FSID{11.6.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-ex4-answer]{Answer: Exercise 4}
+\textcolor{FSGreen}{\textbf{Answer.}} Reporters versus non-reporters on grade, tenure and output;
+adjust for grade; $\delta$-shift the imputed hours and report the
+slope range, with no causal verb.
+\FSID{11.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs116-ex5]{Exercises (continued)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \textbf{Prompt repair:} Rewrite the instruction ``Prove study
+hours boost scores'' as a task prompt that complies with the contract.
+\end{enumerate}
+\FSID{11.6.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-ex5-answer]{Answer: Exercise 5}
+\textcolor{FSGreen}{\textbf{Answer.}} Contract pasted; count and missing values first; named fits
+on stated rows; association language only; code shown; three human
+checks at the end.
+\FSID{11.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs116-transfer-ex]{Method Transfer: A New Dataset}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A new file,
+\texttt{transfer\_training\_synthetic.csv}, holds $180$ employees
+\FSSynthetic, with baseline skill, productivity, and self-reported
+training hours that are blank for some employees. Nobody assigned
+training hours. (a) Modify the improved audit prompt for this file and
+run the analysis in both R and Python. (b) State one
+\FSConcept{default difference} between the tools for missing rows and
+how you made the denominator visible. (c) Write the repaired claim,
+and finish with a one-sentence \textbf{C.R.O.S.S.} audit.
+\end{enumerate}
+\FSID{11.6.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.6.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs116-transfer-ex-answer]{Answer: Exercise 6 (Method Transfer)}
+\textcolor{FSGreen}{\textbf{Answer.}} Reporters $126$, non-reporters $54$ ($30.0\%$ missing);
+baseline means $56.5$ versus $52.5$, productivity $63.9$ versus
+$61.2$. Crude slope $1.14$; adjusted for baseline $0.80$ (SE $0.28$,
+ordinary least squares $t$ CI $0.24$--$1.36$) on the $126$ reporters;
+$\delta$-sensitivity $0.71$--$0.80$. Default difference: R
+\texttt{lm} \texttt{na.omit} and statsmodels \texttt{missing='drop'}
+both silently use $126$ rows unless \texttt{subset}/\texttt{d[rep]}
+and a printed \texttt{nobs} expose it. C.R.O.S.S.: counts, recomputed
+slopes, two tools, confounding-plus-selection principles and synthetic
+scope all say ``adjusted association among reporters'', not a causal
+effect of training.
+\FSID{11.6.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: 11.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs116-transfer-answer]{Method Transfer: Answer in Figures}
+Self-study answer only. Reporters start \FSNum{4.0 points} ahead on
+baseline skill and finish $2.8$ ahead on productivity
+\FSSynthetic.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,ybar,bar width=16pt,ymin=0,ymax=76,xmin=0.35,xmax=2.65,area legend,xtick={1,2},xticklabels={{Baseline skill\\(mean)},{Productivity\\(mean)}},ylabel={Points},title={Transfer file: 126 reporters, 54 non-reporters},legend style={at={(0.5,0.98)},anchor=north},xticklabel style={font=\footnotesize,align=center}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=x,y=reporters,col sep=comma]{data/fig_transfer_means.csv};
+\addlegendentry{reporters}
+\addplot[fill=FSAmber!65,draw=FSNavy,line width=1pt] table[x=x,y=nonreporters,col sep=comma]{data/fig_transfer_means.csv};
+\addlegendentry{non-reporters}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{11.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 11.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs116-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item You can now audit a regression claim for both its \FSWarn{verb}
+and its \FSWarn{denominator}.
+\item You can adjust the claim for an observed confounder, and you can
+stress-test it against the missing rows.
+\item You can also prompt an AI tool so that the missing rows surface
+before the slope does.
+\item In Topic 11.7, we shall write all of this down \emph{before} the
+capstone analysis begins.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+\section{Prompt card and data appendix}
+% FS-ID: 11.6.3 | FS-STAGE: ai
+\begin{frame}[label=fs116-card-predict]{Opening Question: Prompt Card and Data}
+\FSPredict{Predict the \FSKey{first line} of a prompt card you would
+want beside you the next time a tool hands you a slope with no
+denominator.}
+\begin{itemize}\fsitems[0.7em]
+\item The card compresses the whole audit into six lines.
+\item The data appendix then lists every shipped dataset, so every
+number in this topic can be recomputed.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs116-prompt-card]{Prompt Card: Audit the Verb and the Denominator}
+Copy-ready prompt card; keep it beside any regression claim, whoever
+or whatever produced it.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs116-data-appendix]{Data Appendix: Every Dataset Shipped}
+\begin{center}\small
+\begin{tabular}{@{}p{74mm}p{46mm}@{}}\toprule
+File & Contents\\\midrule
+\texttt{data/study\_hours\_audit\_synthetic.csv} & $240$ students;
+prior, score, hours blank for $70$ non-reporters\\
+\texttt{data/transfer\_training\_synthetic.csv} & $180$ employees;
+baseline, productivity, training hours blank for $54$\\
+\texttt{data/fig\_*.csv} & figure data, written by the verify script\\
+\texttt{code/audit\_check.R}, \texttt{.py} & audit code, checked by
+running\\
+\texttt{code/transfer\_check.R}, \texttt{.py} & transfer code,
+checked by running\\
+\texttt{outputs/*.txt} & verbatim console outputs and figure checks\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item Every dataset is a synthetic teaching construction
+\FSSynthetic, generated and asserted by the topic verify script.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs116-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.75em]
+\item The complete-case caution in this topic --- say who was removed
+when rows are dropped for missing data, and compare removed with kept
+rows --- is adapted from \emph{Introduction to Modern Statistics}
+(Cetinkaya-Rundel and Hardin, OpenIntro, CC BY-SA 3.0), missing-data
+removals in its regression chapters and exercises.
+\item All scenarios, datasets, figures and the illustrative AI claim in
+this topic are original synthetic teaching constructions created for
+FlippedStat \FSSynthetic.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4
+contract, quoted verbatim.
+\item No real student data are used, and no claim about real students
+is supported by this topic.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 11.6.3 | FS-STAGE: ai
+\begin{frame}[label=fs116-appendix-open]{Appendix: Copy-Ready Prompts}
+\FSPredict{Before you copy anything, predict which prompt you would
+send first, and what you must attach and append to it.}
+\begin{itemize}\fsitems[0.7em]
+\item Attach only the synthetic file named in the prompt
+\FSSynthetic, and use Copilot with your CUHK account.
+\item Append the \FSKey{five-clause contract} after the improved or
+transfer prompt, every time.
+\end{itemize}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that you can recognise it: it orders the conclusion and
+never asks who is missing.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-improved-1]{Appendix: Improved Audit Prompt (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-improved-2]{Appendix: Improved Audit Prompt (2 of 3)}
+Copy-ready prompt, part 2 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-improved-3]{Appendix: Improved Audit Prompt (3 of 3)}
+Copy-ready prompt, part 3 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-contract-1]{Appendix: Five-Clause Contract (1 of 2)}
+Copy-ready contract (Topic 1.4), part 1 of 2: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/five_clause_contract.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-contract-2]{Appendix: Five-Clause Contract (2 of 2)}
+Copy-ready contract (Topic 1.4), part 2 of 2: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=10]{prompts/five_clause_contract.txt}
+\FSID{11.6.2}
+\end{frame}
+
+
+% FS-ID: 11.6.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-followups]{Appendix: Follow-Up Prompts}
+Send these after the first output, one at a time, and watch what
+changes.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{11.6.2}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-transfer-1]{Appendix: Transfer Prompt (1 of 3)}
+Copy-ready transfer prompt, part 1 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/transfer_prompt.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-transfer-2]{Appendix: Transfer Prompt (2 of 3)}
+Copy-ready transfer prompt, part 2 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/transfer_prompt.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-transfer-3]{Appendix: Transfer Prompt (3 of 3)}
+Copy-ready transfer prompt, part 3 of 3: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=30]{prompts/transfer_prompt.txt}
+\FSID{11.6.3}
+\end{frame}
+
+% FS-ID: 11.6.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs116-app-card]{Appendix: Prompt Card}
+Copy-ready prompt card for auditing any regression claim.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{11.6.3}
+\end{frame}

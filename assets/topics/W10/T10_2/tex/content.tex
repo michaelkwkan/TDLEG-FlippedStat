@@ -1,0 +1,1107 @@
+% Topic 10.2 Least squares | slide source v1.4
+% Wording kept from v1.2; one full Prompt->Code->Result cycle in the main
+% deck (least-squares fit); rescaling/centring/extrapolation cycles are
+% summarised in the main deck with full cycles in the appendix (learner-load
+% trim, 2026-12-11). Copy-ready prompts, scripted figures
+% (data/verify_T10_2_v14.py).
+\begin{frame}[label=fs102-topic-10-2-what-you-will-be-able-to-do]{Topic 10.2: What You Will Be Able to Do}
+\FSLO{W10.1 --- fit a simple linear regression and interpret slope, intercept, residual SD and R-squared in context and units. (Residual SD and R-squared are developed in Topic 10.3.)}
+\begin{itemize}\fsitems[0.9em]
+\item You will derive the \FSConcept{least squares} slope and intercept and state the criterion they optimise.
+\item You will interpret both coefficients with \FSKey{units}, including rescaling and centring.
+\item You will judge when an \FSConcept{intercept} may be interpreted and when a prediction is \FSWarn{extrapolation}.
+\item You will work through one full Prompt $\rightarrow$ Code $\rightarrow$ Result cycle (the fit) and audit it with C.R.O.S.S.; later cycles are summarised here, in full in the appendix.
+\end{itemize}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}
+
+\section{Slope and intercept}
+
+\begin{frame}[label=fs102-predict-twelve-students-study-between-1-and-1]{Predict First: Slope and intercept}
+\FSPredict{Twelve students study between $1$ and $12$ hours per week and score between $39$ and $82$ marks. Before any formula: predict the sign of the fitted slope, roughly how many \FSNum{marks per hour} it will be, and whether the intercept will describe a real student. Commit to a reason.}
+These are the same twelve rows as \FSConcept{Study A} in Topic 10.1, not a new sample: this topic derives Study A's fitted line instead of quoting it.
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-fitting-by-eye-is-an-opinion-we-need-a-criterion]{Fitting by Eye Is an Opinion; We Need a Criterion}
+\begin{itemize}\fsitems[0.8em]
+\item A classic textbook example plots \FSConcept{gift aid} against family income for one college class, and the cloud of points slopes downwards with correlation $r=-0.499$.
+\item However, many different straight lines could be drawn through that cloud by eye.
+\item We therefore need to ask which one of those lines deserves to be called \emph{the} fitted line.
+\item We must state a precise \FSKey{criterion} before we optimise anything, because ``best'' has no meaning until we define it.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-two-candidate-criteria-and-why-we-square]{Two Candidate Criteria, and Why We Square}
+\begin{itemize}\fsitems[0.8em]
+\item For each observation, we define the \FSConcept{residual} by $e_i=y_i-\hat y_i$, so the residual is the observed value minus the fitted value.
+\item One candidate criterion asks us to minimise $\sum|e_i|$, the sum of the \FSKey{absolute} residuals.
+\item Another candidate criterion asks us to minimise $\sum e_i^2$, the sum of the \FSKey{squared} residuals.
+\item Both lines exist in textbooks, but this course fits the squared one, and we should understand why we make that choice.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-residuals-are-vertical-gaps-to-the-line]{Residuals Are Vertical Gaps to the Line}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=13,ymin=30,ymax=92,legend pos=north west]
+\addplot[FSGrey,thin,unbounded coords=jump] table[x=x,y=y,col sep=comma] {data/fig_residual_segments.csv};
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=ls,col sep=comma] {data/fig_lines.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_study_points.csv};
+\legend{residuals $e_i$,least squares line,students}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Each grey segment is one \FSConcept{residual} $e_i=y_i-\hat y_i$ for the study data \FSSynthetic.
+\item Squaring makes the \FSKey{large gaps} count disproportionately, which is the judgement the next slide defends.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-why-we-square-the-residuals]{Why We Square the Residuals}
+\begin{itemize}\fsitems[0.8em]
+\item A residual that is twice as large is usually more than twice as bad, and \FSKey{squaring} expresses exactly that judgement.
+\item In addition, the usual software and inference machinery are built for \FSConcept{squared residuals}.
+\item Finally, the squared criterion yields \FSGood{closed-form} expressions for $a$ and $b$ that we can derive and audit by hand.
+\item We therefore adopt the squared criterion for the rest of this topic.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-the-least-squares-criterion-stated-precisely]{The Least-Squares Criterion, Stated Precisely}
+\begin{definition}[Least squares]
+We choose the intercept $a$ and the slope $b$ so as to minimise the \emph{sum of squared errors}
+\[\mathrm{SSE}(a,b)=\sum_i(y_i-a-bx_i)^2.\]
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item In this definition, the quantity $a+bx_i$ is the \FSConcept{fitted value} $\hat y_i$ for the $i$-th observation.
+\item The quantity $y_i-a-bx_i$ is therefore exactly the residual $e_i$ that we defined on the slide ``Two Candidate Criteria, and Why We Square''.
+\item The criterion treats every observation symmetrically, because each \FSKey{squared residual} contributes one term to the sum.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-differentiating-gives-the-normal-equations]{Differentiating Gives the Normal Equations}
+\begin{itemize}\fsitems[0.5em]
+\item We find the minimising values by setting both \FSKey{partial derivatives} of $\mathrm{SSE}(a,b)$ equal to zero.
+\end{itemize}
+\begin{align*}\frac{\partial\mathrm{SSE}}{\partial a}&=-2\sum_i(y_i-a-bx_i)=0,\\
+\frac{\partial\mathrm{SSE}}{\partial b}&=-2\sum_i x_i(y_i-a-bx_i)=0.\end{align*}
+\begin{itemize}\fsitems[0.6em]
+\item These two equations are called the \FSConcept{normal equations}.
+\item The normal equations say that the residuals satisfy $\sum_i e_i=0$ and $\sum_i x_ie_i=0$.
+\item We shall spend these two constraints again in Topic 10.3, so it is worth remembering where they came from.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-closed-forms-for-the-slope-and-the-intercept]{Closed Forms for the Slope and the Intercept}
+\begin{proposition}
+Suppose that $S_{xx}=\sum_i(x_i-\bar x)^2>0$, so the predictor values are not all equal. Then the unique least-squares line has slope $b=S_{xy}/S_{xx}$ and intercept $a=\bar y-b\bar x$, where we define $S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y)$. In particular, the fitted line passes through the point of means $(\bar x,\bar y)$.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item The quantity $S_{xx}$ measures how much the predictor values spread out around their mean $\bar x$.
+\item The quantity $S_{xy}$ measures how the two variables move together around their respective means.
+\item The condition $S_{xx}>0$ is essential, because a \FSWarn{slope cannot be identified} when every $x_i$ is the same.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-proof-of-the-closed-forms]{Proof of the Closed Forms}
+\begin{proofup}
+\begin{itemize}\fsitems[0.6em]
+\item We start from the first normal equation, which says that $\sum e_i=0$.
+\item That equation rearranges to give $a=\bar y-b\bar x$, so the \FSConcept{intercept} is determined once we know the slope.
+\item We then substitute this expression for $a$, and the residual becomes $e_i=(y_i-\bar y)-b(x_i-\bar x)$.
+\item With this substitution, the second normal equation $\sum x_ie_i=0$ becomes $S_{xy}-bS_{xx}=0$.
+\item We therefore obtain $b=S_{xy}/S_{xx}$, as claimed. \qed
+\end{itemize}
+\end{proofup}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-why-the-stationary-point-is-the-minimum]{Why the Stationary Point Is the Minimum}
+\begin{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item The function $\mathrm{SSE}$ is a \FSConcept{convex quadratic} function of $(a,b)$, because it is a sum of squares, and it is strictly convex when $S_{xx}>0$.
+\item The stationary point is consequently the \FSGood{unique global minimum}. \qed
+\end{itemize}
+\end{proofup}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-sse-as-a-function-of-the-slope-is-a-parabola]{SSE as a Function of the Slope Is a Parabola}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={candidate slope $b$ (marks per hour)},ylabel={SSE (marks$^2$)},xmin=1.5,xmax=5.5,ymin=300,ymax=1600,legend pos=north west]
+\addplot[FSBlue,line width=1.2pt] table[x=b,y=sse,col sep=comma] {data/fig_sse_curve.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSError] table[x=b,y=sse,col sep=comma] {data/fig_sse_min.csv};
+\legend{SSE($b$) with $a=\bar y-b\bar x$,minimum at $b=3.47$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The curve is plotted from script-generated values for the study data \FSSynthetic, and its minimum is \FSNum{$\mathrm{SSE}=350.61$} at $b=3.47$ marks per hour.
+\item Moving the slope away from \FSKey{$3.47$} in either direction can only increase the sum of squared errors.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-worked-example-the-synthetic-cuhk-line]{Worked Example: The Synthetic CUHK Line}
+\begin{itemize}\fsitems[0.8em]
+\item We now apply the closed forms to Study A, our CUHK study data \FSSynthetic, in which $x$ is study hours per week and $y$ is the quiz score in marks.
+\item For these data, we have $S_{xx}=143$ and $S_{xy}=496$.
+\item The slope is therefore $b=496/143=\FSNum{3.47}$ marks per hour.
+\item The means are $\bar x=6.5$ hours per week and $\bar y=62.5$ marks.
+\item The intercept is therefore $a=62.5-3.47(6.5)=\FSNum{39.95}$ marks.
+\item The fitted line is consequently $\hat y=39.95+3.47x$, and the next slide plots this line against an eyeball line.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-the-least-squares-line-beats-the-eyeball-line]{The Least-Squares Line Beats the Eyeball Line}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=13,ymin=30,ymax=92,legend pos=north west]
+\addplot[FSAmber,dashed,line width=1.1pt] table[x=x,y=eyeball,col sep=comma] {data/fig_lines.csv};
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=ls,col sep=comma] {data/fig_lines.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_study_points.csv};
+\legend{eyeball $\hat y=35+4x$,least squares $\hat y=39.95+3.47x$,students}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The word \emph{best} here means the smallest $\mathrm{SSE}$: \FSNum{$350.61$} for least squares, against $418$ for the eyeball line and $2071$ for predicting $\bar y$ for everyone.
+\item All plotted points and lines come from the shipped data file \FSSynthetic.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-the-slope-through-correlation-b-r-s-y-s-x]{The Slope Through Correlation: $b=r\,s_y/s_x$}
+\begin{proposition}
+The least-squares slope satisfies $b=r\,s_y/s_x$, where $r$ is Pearson's correlation from Topic 9.7 and where $s_x$ and $s_y$ are the sample standard deviations of the two variables.
+\end{proposition}
+\begin{proofup}
+We rewrite the closed form for the slope as follows:
+\[b=\frac{S_{xy}}{S_{xx}}=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}\cdot\frac{\sqrt{S_{yy}}}{\sqrt{S_{xx}}}=r\,\frac{s_y}{s_x},\]
+and this last step holds because the $n-1$ divisors in $s_x$ and $s_y$ cancel each other. \qed
+\end{proofup}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-checking-the-correlation-form-on-our-data]{Checking the Correlation Form on Our Data}
+\begin{itemize}\fsitems[0.8em]
+\item For our study data \FSSynthetic, the correlation is $r=0.911$.
+\item The standard deviation of study time is $s_x=3.61$ hours, and the standard deviation of the quiz score is $s_y=13.72$ marks.
+\item We therefore compute $0.911\times13.72/3.61=\FSNum{3.47}$ marks per hour, and this agrees with the slope from the slide ``Worked Example: The Synthetic CUHK Line''.
+\item This agreement is a useful audit, because the two routes use the data in different combinations.
+\item Notice that correlation alone never gives a slope, because the two spreads $s_x$ and $s_y$ are part of the claim.
+\item In particular, the slope carries the \FSKey{units of $y$ divided by the units of $x$}, whereas the correlation $r$ is unit-free.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-worked-example-gift-aid-from-summaries-alone]{Worked Example: Gift Aid From Summaries Alone}
+\begin{example}
+Suppose that we are given only summaries for a college gift-aid dataset, with all money measured in thousands of dollars. Suppose that family income has mean $\bar x=102$ and standard deviation $s_x=63.2$, and suppose that gift aid has mean $\bar y=19.9$ and standard deviation $s_y=5.46$. Suppose finally that the correlation is $r=-0.499$. Find the least-squares line from these summaries alone.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item We do not need the raw data for this calculation, because the formulas on the slides ``Closed Forms for the Slope and the Intercept'' and ``The Slope Through Correlation'' use only these summaries.
+\item We shall compute the \FSConcept{slope} first, and we shall then recover the intercept from the point of means.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-solution-the-gift-aid-line-from-summaries]{Solution: The Gift-Aid Line From Summaries}
+\begin{solution*}
+We compute the slope first, and we then compute the intercept:
+\begin{align*}b&=\frac{s_y}{s_x}r=\frac{5.46}{63.2}(-0.499)=-0.0431,\\ a&=\bar y-b\bar x=19.9+0.0431(102)=24.3,\end{align*}
+so the fitted line is $\widehat{\text{aid}}=24.3-0.0431\times\text{family\_income}$.
+\begin{itemize}\fsitems[0.6em]
+\item The \FSWarn{negative slope} says that higher-income families received less gift aid on average, and a CUHK bursary line \FSSynthetic would be read in exactly the same way in Topic 10.5.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-the-gift-aid-line-falls-as-income-rises]{The Gift-Aid Line Falls as Income Rises}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={family income (thousands of dollars)},ylabel={gift aid (thousands of dollars)},xmin=0,xmax=200,ymin=14,ymax=26,legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=income_k,y=aid_k,col sep=comma] {data/fig_elmhurst_line.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSError] table[x=income_k,y=aid_k,col sep=comma] {data/fig_elmhurst_mean.csv};
+\legend{gift-aid line,{point of means $(102,19.9)$}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The line passes through the \FSConcept{point of means} $(102,19.9)$, as every least-squares line must.
+\item The slope \FSNum{$-0.0431$} means about \FSNum{$-\$43$} of aid per extra \$1,000 of income.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-weak-vs-improved-prompt-least-squares-fit]{Weak vs Improved Prompt: Least Squares Fit}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Run a regression on study.csv and tell me the effect of studying.'' (The file name is illustrative; no such file ships with this topic.) This names no estimator, no units, no range, and it invites a causal verb.
+\item \FSGood{Improved:} the copy-ready prompt on the next two slides, which names the file, \FSKey{variables and units}, the \FSConcept{least squares} method, both languages with named packages, and the audit outputs.
+\item Copy the improved prompt into Copilot on your \FSKey{CUHK account}; use only synthetic or approved open data, never personal data.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-prompt-least-squares-fit-copy-ready-0]{Prompt: Least Squares Fit (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/fit_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-prompt-least-squares-fit-copy-ready-continued-2-of-2-1]{Prompt: Least Squares Fit (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{prompts/fit_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-r-code-least-squares-fit-0]{R Code: Least Squares Fit}
+AI-generated code, checked by running (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/fit.R}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-r-code-least-squares-fit-continued-2-of-2-1]{R Code: Least Squares Fit (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=13]{code/fit.R}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-python-code-least-squares-fit-0]{Python Code: Least Squares Fit}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4, pandas 2.1.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/fit.py}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-python-code-least-squares-fit-continued-2-of-2-1]{Python Code: Least Squares Fit (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=15]{code/fit.py}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-r-output-verbatim-least-squares-fit-0]{R Output (Verbatim): Least Squares Fit}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/fit-R.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-python-output-verbatim-least-squares-fit-0]{Python Output (Verbatim): Least Squares Fit}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/fit-python.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-reading-the-output-least-squares-fit]{Reading the Output: Least Squares Fit}
+\begin{itemize}\fsitems[0.6em]
+\item Both languages agree: $a=\FSNum{39.9545}$ marks, $b=\FSNum{3.4685}$ marks per hour, $\mathrm{SSE}=350.61$, $r=0.9114$, with $n=12$ and $x$ in $[1,12]$.
+\item R's \texttt{lm(y \textasciitilde{} x)} includes the \FSKey{intercept by default}; removing it needs \texttt{- 1} or \texttt{+ 0}, which we must never accept silently.
+\item Python's \texttt{scipy.stats.linregress} returns \FSConcept{slope first, then intercept}, whereas \texttt{numpy.polyfit} returns the pair $[b,a]$; swapping them is the classic transcription error.
+\item For spreads, R \texttt{sd} and pandas \texttt{std} use divisor $n-1$ (\texttt{ddof=1}), but \texttt{numpy.std} defaults to \texttt{ddof=0}, so $s_x$ would shrink from $3.6056$ to $3.4521$.
+\item In Excel, \texttt{SLOPE} and \texttt{INTERCEPT} take the $y$ range first and the $x$ range second, the reverse of the reading order.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-follow-up-prompts-least-squares-fit]{Follow-Up Prompts: Least Squares Fit}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up (debug): paste the exact error and ask for the cause and a one-line fix; the output change should be a fix plus an explanation, not new numbers.
+\item Follow-up (assumptions): ``Check linearity and outliers; if a check fails, name an alternative and rerun.'' The reply must add a diagnostic, not just repeat the line.
+\item Follow-up (cross-check): ``Repeat in the other language, matching the intercept and the standard-deviation divisor, and explain any difference.'' Matching defaults makes R and Python agree to all printed digits.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-c-r-o-s-s-audit-least-squares-fit]{C.R.O.S.S. Audit: Least Squares Fit}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=12$ students, no missing cells, and $x$ ranges from $1$ to $12$ hours per week, so $x=0$ was not observed.
+\item \textbf{Recompute:} $b=S_{xy}/S_{xx}=496/143=3.4685$ and $a=39.9545$ reproduce the output exactly.
+\item \textbf{Other tools:} R, Python and Excel agree, which checks the arithmetic only, not the assumptions or the scope.
+\item \textbf{Statistical principles:} the design is observational, so ``proves'' and ``adds'' would be causal over-claims \FSHcode{H4}; the slope is marks per hour, not percent.
+\item \textbf{Sources and scope:} the file is synthetic, so the claim is an average association over $1$ to $12$ hours per week for students like these.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-prompt-card-least-squares-fit]{Prompt Card: Least Squares Fit}
+\begin{fspromptcard}[Prompt card: Least Squares Fit]
+\begin{itemize}\fsitems[0.4em]
+\item Name the file, $n$, variables, types, units and missing codes.
+\item Name the method: \FSConcept{least squares}, $y$ on $x$, intercept included.
+\item Print rows, missing cells and the $x$ range first; print $a$, $b$ with units, SSE and $r$.
+\item Keep results, interpretation and assumptions separate; no causal verbs.
+\item Audit with C.R.O.S.S. before you quote any number.
+\end{itemize}
+\end{fspromptcard}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-audit-an-invented-ai-answer-count-and-recompute]{Audit an Invented AI Answer: Count and Recompute}
+\begin{fsai}
+``The regression proves each hour adds 3.47 marks (3.47\%), and a student studying 0 hours scores 39.95.'' (Invented for diagnosis.)
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We first \textbf{count} the data, and we find that $n=12$ with $x$ in $[1,12]$.
+\item The value $x=0$ was therefore not observed, so the claim about a student studying $0$ hours is \FSWarn{extrapolation}.
+\item We next \textbf{recompute} the fit, and we find that $a=39.95$ and $b=3.47$ reproduce exactly.
+\item The arithmetic in the invented answer is consequently fine, but the claims that are built on it are not.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-audit-an-invented-ai-answer-principles-and-scope]{Audit an Invented AI Answer: Principles and Scope}
+\begin{itemize}\fsitems[0.8em]
+\item We then try \textbf{other tools}, but agreement in a fresh chat is not a proof of anything.
+\item Agreement among R, Python and Excel checks the computation only, as the C.R.O.S.S. audit for the fit already explained.
+\item We next check the \textbf{statistical principles}, and we find that the verbs ``proves'' and ``adds'' make a causal claim \FSHcode{H4}.
+\item The slope of $3.47$ marks per hour is also not $3.47\%$, as the units section and Topic 10.3 explain.
+\item Finally, we check the \textbf{sources and scope}, and we remember that the file is synthetic.
+\item The defensible claim is an \FSGood{average association} over $1$ to $12$ hours per week for students like these.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\section{Units}
+
+\begin{frame}[label=fs102-predict-our-slope-is-3-47-marks-per-hour-pred]{Predict First: Units}
+\FSPredict{Our slope is $3.47$ marks per hour. Predict the slope per \FSKey{minute} of study, and the slope when the score is a proportion of $100$: bigger, smaller, or the same? What happens to $r$?}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-rescaling-what-moves-and-what-does-not]{Rescaling: What Moves and What Does Not}
+\begin{proposition}
+Suppose that we rescale the predictor by a positive factor, so that $x^\ast=cx$ with $c>0$. Alternatively, suppose that we rescale the outcome by a positive factor, so that $y^\ast=dy$ with $d>0$. Then the slope becomes $b/c$ in the first case and $db$ in the second case. Moreover, the fitted values and the residuals rescale together with $y$, and the correlation $r$ is unchanged.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item A negative rescaling factor would flip signs, and it would flip the sign of $r$ as well.
+\item Genuine \FSKey{unit changes} are positive, so this sign issue does not arise when we merely change units.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-proof-of-the-rescaling-rules]{Proof of the Rescaling Rules}
+\begin{proofup}
+\begin{itemize}\fsitems[0.6em]
+\item When we replace $x$ by $x^\ast=cx$, the cross-product sum becomes $S_{x^\ast y}=cS_{xy}$.
+\item At the same time, the predictor sum of squares becomes $S_{x^\ast x^\ast}=c^2S_{xx}$.
+\item The new slope is therefore $b^\ast=cS_{xy}/(c^2S_{xx})=b/c$, as claimed.
+\item Similarly, when we replace $y$ by $y^\ast=dy$, we obtain $S_{xy^\ast}=dS_{xy}$, and this gives the new slope $b^\ast=db$.
+\item In the correlation $r=S_{xy}/\sqrt{S_{xx}S_{yy}}$, the positive rescaling factors cancel between the numerator and the denominator.
+\item The \FSConcept{correlation} is therefore unchanged by either rescaling. \qed
+\end{itemize}
+\end{proofup}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-units-worked-example-hours-become-minutes]{Units Worked Example: Hours Become Minutes}
+\begin{example}
+Suppose that our fitted slope is $3.47$ marks per hour. Restate this slope per minute of study time.
+\end{example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Measuring study time in minutes multiplies the predictor by $c=60$, because one hour contains $60$ minutes.
+\item The rescaling rule on the slide ``Rescaling: What Moves and What Does Not'' therefore divides the slope by $60$.
+\item We obtain $b=3.4685/60=\FSNum{0.05781}$ marks per minute.
+\item The number is smaller, but the fitted line itself is identical, because we have changed only the \FSKey{units}.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-units-worked-example-marks-become-a-proportion]{Units Worked Example: Marks Become a Proportion}
+\begin{example}
+Suppose that the slope is $3.47$ marks per hour on a quiz marked out of $100$. Restate it with the score as a proportion of $100$.
+\end{example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Expressing the score as a proportion multiplies the outcome by $d=1/100$, so the rescaling rule gives $b=\FSNum{0.03469}$ proportion per hour.
+\item In words, the slope is $3.47$ \FSConcept{percentage points} per hour, and it is not ``$3.47$ percent'' per hour, as Topic 10.3 explains.
+\item We should always carry the units inside the sentence, because ``marks per hour'' is part of the number, and an AI answer that drops the units has already failed the audit.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-the-same-line-with-study-time-in-minutes]{The Same Line With Study Time in Minutes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={study time (minutes per week)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=780,ymin=30,ymax=92,legend pos=south east]
+\addplot[FSBlue,line width=1.2pt] table[x=minutes,y=y,col sep=comma] {data/fig_units_line.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=minutes,y=y,col sep=comma] {data/fig_units_points.csv};
+\legend{$\hat y=39.95+0.05781\times\mathrm{minutes}$,students}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Nothing about the students changed: the slope is now \FSNum{$0.05781$ marks per minute} and the intercept is still $39.95$ marks.
+\item The correlation stays at $r=0.9114$, because \FSConcept{rescaling} cannot change the strength of a linear association.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-prompt-cycle-summary-rescaling-units]{Prompt Cycle Summary: Rescaling Units}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Weak:} ``Convert the slope to minutes'' names neither variable nor factor. \FSGood{Improved:} name both, predict $b/c$ or $db$, then refit and audit.
+\item \textbf{Result:} $b=\FSNum{0.05781}$ marks per minute ($3.4685/60$) with the intercept unchanged at $39.9545$ marks; as a proportion, $b=\FSNum{0.03469}$ per hour, i.e.\ $3.47$ \FSConcept{percentage points} per hour, not percent.
+\item $r=0.9114$ in every scaling, same $n=12$ rows ($60$--$720$ minutes per week); only the \FSKey{units} of $b$ change.
+\item Neither language warns that $0.05781$ and $3.4685$ are the same line: keep the factor visible, units with the number.
+\item Full prompt, code, verbatim outputs, C.R.O.S.S.\ audit and card: \hyperlink{fs102-weak-vs-improved-prompt-rescaling-units}{\FSGood{appendix cycle: Rescaling Units}}.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+
+\section{Meaning of the intercept}
+
+\begin{frame}[label=fs102-predict-our-intercept-is-39-95-marks-at-0-ho]{Predict First: Meaning of the intercept}
+\FSPredict{Our intercept is $39.95$ marks at $0$ hours, but nobody studied less than $1$ hour. Predict: is $39.95$ a finding about non-studying students, or only part of the equation? What intercept would you rather report?}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-the-intercept-a-prediction-at-x-0-if-x-0-exists]{The Intercept: A Prediction at $x=0$, If $x=0$ Exists}
+\begin{itemize}\fsitems[0.7em]
+\item For our study line, the intercept is $a=\FSNum{39.95}$ marks at $0$ hours per week.
+\item However, nobody in the file studied for less than $1$ hour per week, so this intercept is an \FSWarn{extrapolated anchor} \FSSynthetic.
+\item It is not an observed group mean, and we should quote it only as part of the equation.
+\item In particular, we should not present it as a finding about students who do not study at all.
+\item By contrast, the sensor line of Topic 10.1 has intercept $a=1.06\,^\circ$C at a true temperature of $0\,^\circ$C.
+\item That value of $x=0$ was actually observed, so the intercept is a genuine \FSConcept{zero-offset} that we may interpret directly.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-when-may-we-interpret-the-intercept]{When May We Interpret the Intercept?}
+\begin{itemize}\fsitems[0.8em]
+\item For the gift-aid line, the intercept is $a=24.3$, which means \$24,300 of gift aid at zero family income, far below the incomes that were observed.
+\item That intercept is therefore again an \FSWarn{anchor for the line}, and it is not an aid offer that any family received.
+\item The general rule is that we interpret the intercept only when $x=0$ lies inside, or near, the \FSKey{observed range} and is meaningful in context.
+\item When either condition fails, we report the intercept as part of the equation and we say nothing more about it.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-centring-moves-the-intercept-to-where-the-data-are]{Centring Moves the Intercept to Where the Data Are}
+\begin{proposition}
+Suppose that we fit $y$ on the centred predictor $x-x_0$ instead of on $x$ itself. Then the slope $b$, the fitted values and the residuals are all unchanged, and the new intercept is $a^\ast=a+bx_0$, which is the predicted mean response at $x=x_0$.
+\end{proposition}
+\begin{proofup}
+\begin{itemize}\fsitems[0.6em]
+\item The identity $a+bx=(a+bx_0)+b(x-x_0)$ holds for every value of $x$.
+\item Centring therefore only \FSConcept{reparametrises} the same set of candidate lines.
+\item Least squares over that same set of lines must pick the same line, so only the reported intercept changes. \qed
+\end{itemize}
+\end{proofup}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-centred-intercepts-that-readers-can-sanity-check]{Centred Intercepts That Readers Can Sanity-Check}
+\begin{itemize}\fsitems[0.8em]
+\item When we centre our study line at $x_0=5$ hours per week, the new intercept is \FSNum{$57.30$} marks.
+\item When we centre the same line at the mean $\bar x=6.5$ hours per week, the new intercept is \FSNum{$62.50$} marks, which equals $\bar y$.
+\item We should report the \FSConcept{centred intercept} when readers need a level that they can sanity-check against Hong Kong timetables.
+\item For example, we can say that the predicted mean is about $57$ marks at $5$ hours of study per week.
+\item That sentence describes a study load that real students actually have, unlike the extrapolated value at $0$ hours.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-three-intercepts-one-line]{Three Intercepts, One Line}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=13,ymin=30,ymax=92,legend pos=south east]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=ls,col sep=comma] {data/fig_lines.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_study_points.csv};
+\addplot[only marks,mark=square*,mark size=3pt,FSError] table[x=x,y=yhat,col sep=comma] {data/fig_centre_marks.csv};
+\legend{least squares line,students,{intercepts at $x=0,5,6.5$}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The red squares mark $39.95$ at $x=0$, \FSNum{$57.30$} at $x=5$ and \FSNum{$62.50$} at $x=6.5$ on one and the same line.
+\item Only the last two sit inside the \FSKey{observed range}, so only they earn an interpretation.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-prompt-cycle-summary-centring-the-intercept]{Prompt Cycle Summary: Centring the Intercept}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Weak:} ``What does the intercept mean?'' invites a story about unobserved $0$ hours. \FSGood{Improved:} name $x_0$, check the range, verify $a^\ast=a+bx_0$.
+\item \textbf{Result:} $b=\FSNum{3.4685}$ marks per hour and SSE unchanged; intercept $39.9545$ at $x=0$ (extrapolated), \FSNum{$57.2972$} at $5$ hours, $62.5000=\bar y$ at $6.5$ hours ($n=12$, $x$ in $[1,12]$).
+\item R needs \texttt{I(x - 5)} (\texttt{-} in a formula means remove a term); in Python, centre the column yourself.
+\item Neither language warns about extrapolation: the \FSKey{observed-range} check is yours; only centred intercepts earn interpretation.
+\item Full prompt, code, verbatim outputs, C.R.O.S.S.\ audit and card: \hyperlink{fs102-weak-vs-improved-prompt-centring-the-intercept}{\FSGood{appendix cycle: Centring the Intercept}}.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+
+\section{Extrapolation}
+
+\begin{frame}[label=fs102-predict-the-line-predicts-about-82-marks-at-1]{Predict First: Extrapolation}
+\FSPredict{The line predicts about $82$ marks at $12$ hours, the largest observed value. Predict the value at $20$ hours per week, and whether you would defend it to a student. What breaks first: the arithmetic or the meaning?}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-extrapolation-the-line-does-not-know-the-ceiling]{Extrapolation: The Line Does Not Know the Ceiling}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=21,ymin=30,ymax=118,legend pos=south east,legend style={fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSBlue,line width=1.2pt,unbounded coords=jump] table[x=x,y=inside,col sep=comma] {data/fig_extrap_line.csv};
+\addplot[FSError,dashed,line width=1.2pt,unbounded coords=jump] table[x=x,y=outside,col sep=comma] {data/fig_extrap_line.csv};
+\addplot[FSGrey,dashed,line width=1pt] table[x=x,y=y,col sep=comma] {data/fig_ceiling.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_study_points.csv};
+\addplot[only marks,mark=x,mark size=4pt,FSError,line width=1.2pt] table[x=x,y=y,col sep=comma] {data/fig_extrap_point.csv};
+\legend{fitted range $1$--$12$ h,extrapolation,100-mark ceiling,students,{$(20,109.33)$: impossible}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Our data span $1$ to $12$ hours per week; extending the line to $20$ hours predicts \FSNum{$109.33$} marks on a quiz marked out of $100$ \FSSynthetic.
+\item The arithmetic is flawless and the claim is \FSWarn{impossible}, which is exactly why extrapolation needs a guard.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-why-extrapolation-is-risky]{Why Extrapolation Is Risky}
+\begin{itemize}\fsitems[0.8em]
+\item Using a fitted line outside the observed range of $x$ is called \FSConcept{extrapolation}.
+\item The risk of extrapolation grows with the distance that we travel beyond the observed range.
+\item The risk also grows when mechanisms such as saturation or a mark ceiling operate outside that range.
+\item The fitted range itself never showed us those mechanisms, so the line cannot know about them.
+\item We should therefore state the \FSKey{observed $x$ range} together with every prediction that we report.
+\item We should refuse to predict outside that range unless we have new evidence that the mean relationship stays straight.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-worked-example-a-million-dollar-family]{Worked Example: A Million-Dollar Family}
+\begin{example}
+Suppose that we use the gift-aid line $\widehat{\text{aid}}=24.3-0.0431\times\text{family\_income}$, where all money is measured in thousands of dollars. What does this line predict for a family whose income is \$1 million?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item An income of \$1 million is $1000$ in the units of the equation, because the equation measures money in thousands of dollars.
+\item We shall substitute that value into the line on the next slide, and we shall then judge whether the answer means anything.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-solution-negative-gift-aid-is-nonsense]{Solution: Negative Gift Aid Is Nonsense}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item Substituting the income gives $\widehat{\text{aid}}=24.3-0.0431(1000)=\FSNum{-18.8}$.
+\item The line therefore predicts negative \$18,800 of gift aid, and that prediction is nonsense.
+\item The data came from one first-year class whose family incomes were far lower than \$1 million.
+\item Aid policy also changes from year to year, so even a nearby extrapolation carries a \FSWarn{scope warning}.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-the-same-trap-in-hong-kong-dress]{The Same Trap in Hong Kong Dress}
+\begin{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item The same trap appears in Hong Kong dress when a line for rent against floor area \FSSynthetic is fitted on small flats.
+\item Such a line says nothing defensible about a luxury penthouse, because the penthouse lies far outside the \FSKey{fitted range}.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-transfer-dose-response-refuses-a-straight-line]{Transfer: Dose--Response Refuses a Straight Line}
+\begin{example}
+Suppose that a plant trial applies doses of $0$, $1$, $2$, $4$, $8$ and $16$ units. Suppose that the corresponding mean heights are $10$, $18$, $24$, $30$, $34$ and $36$ \FSSynthetic. What shape do these means suggest for the dose--response relationship?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item From dose $1$ onwards, each doubling of the dose adds gains of $6$, then $6$, then $4$, and then only $2$ to the mean height.
+\item Those shrinking gains show that the response is \FSConcept{saturating}, and they show that it is not linear in the dose.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-saturating-dose-response-means]{Saturating Dose--Response Means}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={dose (units)},ylabel={mean height},xmin=0,xmax=17,ymin=5,ymax=42,legend pos=south east]
+\addplot[FSTeal,line width=1.2pt] table[x=dose,y=height,col sep=comma] {data/fig_dose_logfit.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy] table[x=dose,y=height,col sep=comma] {data/fig_dose_points.csv};
+\legend{fit on $\log(1+\mathrm{dose})$,observed means}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The gains per doubling shrink from $6$ to $2$, so a straight line in dose would \FSWarn{extrapolate growth} the means already refuse.
+\item Fitting against $\log(1+\text{dose})$ respects the \FSConcept{saturation} and keeps the zero-dose control inside the model.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-repairing-the-dose-response-model]{Repairing the Dose--Response Model}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item A straight line in the dose would extrapolate growth that the observed means already refuse to show.
+\item We can repair the model by fitting the response against $\log(1+\text{dose})$, or by using a saturating curve instead.
+\item The added $1$ keeps the zero-dose control group inside the model, because $\log 0$ is undefined.
+\item The size of that added constant is a modelling choice, and we should state it openly rather than hide it.
+\item Least squares is only as honest as the \FSKey{mean shape} that we hand to it, and Topic 10.5 develops that warning.
+\end{itemize}
+\end{solution*}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-prompt-cycle-summary-extrapolation-guard]{Prompt Cycle Summary: Extrapolation Guard}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Weak:} ``Predict at 20 hours'' has no range check. \FSGood{Improved:} state the range, code a guard, check the ceiling.
+\item \textbf{Result:} $\hat y=57.30$ at $5$ hours, $81.58$ at $12$; at $20$ hours, \FSNum{$109.33$} exceeds the $100$-mark ceiling, so \FSWarn{refuse} it ($n=12$, $x$ in $[1,12]$).
+\item R's \texttt{predict} extrapolates silently; Python's \texttt{linregress} has no predict method. The guard is manual; agreement ($39.9545+3.4685\times20=109.33$) checks arithmetic, not scope.
+\item No interval repairs an ignored \FSConcept{ceiling}: report each prediction with its $x$ and the observed range, or not at all.
+\item Full prompt, code, verbatim outputs, C.R.O.S.S.\ audit and card: \hyperlink{fs102-weak-vs-improved-prompt-prediction-and-extrapolation}{\FSGood{appendix cycle: Extrapolation Guard}}.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}[label=fs102-predict-before-the-exercises-which-of-these-wil]{Predict First: Exercises}
+\FSPredict{Before the exercises: which of these will you check first in every answer --- the \FSKey{units}, the \FSKey{observed range}, or the arithmetic? Decide now, and hold yourself to it.}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-exercises-i]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the data give $x=0,1,2,3,4$ and $y=3,5,6,9,11$ \FSSynthetic. Find $a$, $b$ and $\mathrm{SSE}$ by using the closed forms.
+\item Suppose that a fitted slope is $2$ kg per week. Restate this slope per day, and then restate it in grams per week.
+\item Suppose that summaries give $\bar x=102$, $\bar y=19.9$ and $b=-0.0431$ for gift aid in thousands of dollars. Recover the intercept $a$, and predict the aid at a family income of \$102,000.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.2.1}
+\end{frame}
+
+% FS-ID: 10.2.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs102-exercises-i-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The slope is $b=2.0$, the intercept is $a=2.8$, and $\mathrm{SSE}=0.8$, so the fitted line is $\hat y=2.8+2x$.}
+\item \FSAnswer{The slope is $2/7\approx0.286$ kg per day, and it is $2000$ g per week. It is the same line with rescaled units, where $c>0$ and $d>0$.}
+\item \FSAnswer{The intercept is $a=24.3$ in thousands of dollars. The prediction at $\bar x$ is $\bar y=19.9$, which means \$19,900 of average aid.}
+\end{enumerate}
+\FSID{10.2.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs102-exercises-ii]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Centre the study line at $x_0=5$ hours per week. What is the new intercept, and why do we report it?
+\item Predict from the line $\hat y=2.8+2x$ at $x=10$, and judge whether that prediction is defensible.
+\item Suppose that a slope is $0.000004$ proportion per HK\$. Restate this slope per HK\$10,000 in percentage points.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.2.4}
+\end{frame}
+
+% FS-ID: 10.2.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs102-exercises-ii-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{The new intercept is $57.30$ marks, which is the predicted mean at an observed and interpretable value of $x$. The slope and the fit are unchanged.}
+\item \FSAnswer{The line gives $\hat y=22.8$, but $x$ only reached $4$ in the data. This is extrapolation, so we refuse the claim without evidence that the mean stays straight.}
+\item \FSAnswer{We compute $0.000004\times10000=0.04$ proportion, which equals $4$ percentage points per HK\$10,000.}
+\end{enumerate}
+\FSID{10.2.4}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs102-method-transfer-cycling-training-and-10-km-time]{Method Transfer: Cycling Training and 10 km Time}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,xlabel={training (hours per week)},ylabel={10 km time (minutes)},xmin=1,xmax=12,ymin=20,ymax=42,legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=x,y=y,col sep=comma] {data/fig_transfer_line.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_transfer_points.csv};
+\legend{least squares line,riders}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item Fourteen riders train between $2$ and $11$ hours per week, and more training goes with a \FSGood{faster} (smaller) 10 km time \FSSynthetic.
+\item The next slide asks you to fit this line yourself, in both languages, before you see any answer.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[label=fs102-method-transfer-exercise-a-new-dataset]{Method-Transfer Exercise: A New Dataset}
+\begin{itemize}\fsitems[0.7em]
+\item The file \texttt{data/cycling\_transfer\_synthetic.csv} (scoped: \texttt{T10\_2/cycling\_transfer\_synthetic.csv}) holds $14$ riders with \texttt{training\_hours} ($2$ to $11$ hours per week) and \texttt{time\_10km\_min} (minutes).
+\item Modify the copy-ready fit prompt for this file (\hyperlink{fs102-appendix-copy-ready-prompt-method-transfer-0}{\FSGood{copy-ready method-transfer prompt in the appendix}}), run the generated code in \FSKey{both R and Python}, and report $a$ and $b$ with units, $r$, and the observed range.
+\item Restate the slope per minute of training, and say whether the intercept may be interpreted.
+\item Explain one \FSConcept{default difference} between the languages that could have changed a printed number, and how you matched it.
+\item Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs102-transfer-answer]{Method-Transfer Answer (Self-Study)}
+\begin{itemize}\fsitems[0.3em]
+\item Both languages give $a=\FSNum{41.0501}$ minutes and $b=\FSNum{-1.5483}$ minutes per hour, with $r=-0.9882$, $\mathrm{SSE}=5.65$, $n=14$ and $x$ in $[2,11]$ hours per week.
+\item The slope per minute of training is $-1.5483/60=-0.02580$ minutes of 10 km time per minute of weekly training; the line and $r$ are unchanged.
+\item The intercept at $0$ hours is extrapolation, because nobody trained less than $2$ hours, so report it only as part of the equation; centre at $6$ hours for an interpretable level.
+\item Default difference: R \texttt{sd} and pandas \texttt{std} use divisor $n-1$, but \texttt{numpy.std} defaults to \texttt{ddof=0}; matching \texttt{ddof=1} makes the languages agree.
+\item C.R.O.S.S. audit: $14$ riders were counted once each with no missing cells, the fit was recomputed in both languages with matching defaults, the observational design forbids causal verbs, and the conclusion stays within $2$ to $11$ hours per week in synthetic data.
+\end{itemize}
+\FSID{10.2.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs102-scope-of-this-topic]{Scope of This Topic}
+\begin{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item Least squares chooses the line that minimises $\mathrm{SSE}$, and we derived that line in closed form.
+\item The slope and the intercept both carry \FSKey{units}, and every prediction carries an observed $x$ range.
+\item We judge the quality of the fit with $s_e$ and $R^2$ in Topic 10.3.
+\item We then build inference for the slope in Topic 10.4, and we study diagnostics in Topic 10.5.
+\end{itemize}
+\end{fsinterpret}
+\FSID{10.2.4}
+\end{frame}
+
+\begin{frame}[label=fs102-credits-and-data-sources]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The gift-aid summaries and example (family income, gift aid, $r=-0.499$) are adapted from \IMSlic, Ch.~7 (Elmhurst College gift aid); the line is recomputed here from the published summaries.
+\item All other datasets and examples are original constructions \FSSynthetic: the CUHK study line, the dose--response means, the exercises and the cycling transfer data.
+\item The illustrative AI answer quoted for diagnosis was invented for this topic and is labelled as such on its slide.
+\item Datasets, code, verbatim outputs and the verification script are shipped with this deck; every number and plotted value is reproduced by that script.
+\end{itemize}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}
+
+\appendix
+
+\section{Copy-Ready Prompts}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-least-squares-fit-0]{Appendix Prompt: Least Squares Fit}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/fit_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-least-squares-fit-continu-1]{Appendix Prompt: Least Squares Fit (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{prompts/fit_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\section*{Full Prompt Cycles (Appendix)}
+
+\begin{frame}[label=fs102-weak-vs-improved-prompt-rescaling-units]{Weak vs Improved Prompt: Rescaling Units}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Convert the slope to minutes.'' This does not say which variable is rescaled, by what factor, or whether the intercept and correlation should move.
+\item \FSGood{Improved:} the copy-ready prompt on the next two slides, which names the file, \FSKey{variables and units}, the \FSConcept{least squares} method, both languages with named packages, and the audit outputs.
+\item Copy the improved prompt into Copilot on your \FSKey{CUHK account}; use only synthetic or approved open data, never personal data.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-rescaling-units-copy-ready-0]{Prompt: Rescaling Units (Copy-Ready)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot on your CUHK account.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/units_prompt.txt}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-rescaling-units-copy-ready-continued-2-of-2-1]{Prompt: Rescaling Units (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=16]{prompts/units_prompt.txt}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-rescaling-units-0]{R Code: Rescaling Units}
+AI-generated code, checked by running (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/units.R}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-rescaling-units-continued-2-of-2-1]{R Code: Rescaling Units (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=14]{code/units.R}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-rescaling-units-0]{Python Code: Rescaling Units}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4, pandas 2.1.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/units.py}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-rescaling-units-continued-2-of-2-1]{Python Code: Rescaling Units (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=12]{code/units.py}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-output-verbatim-rescaling-units-0]{R Output (Verbatim): Rescaling Units}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/units-R.txt}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-output-verbatim-rescaling-units-0]{Python Output (Verbatim): Rescaling Units}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/units-python.txt}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[label=fs102-reading-the-output-rescaling-units]{Reading the Output: Rescaling Units}
+\begin{itemize}\fsitems[0.6em]
+\item Refitting agrees with the algebra: $b=\FSNum{0.05781}$ marks per minute with the same intercept $39.9545$ marks, and $b=\FSNum{0.03469}$ proportion per hour.
+\item The correlation is $0.9114$ in every scaling, exactly as the proposition promised.
+\item In R, creating a rescaled column (\texttt{minutes <- study\_hours * 60}) keeps the \FSKey{units visible} in the data; hiding the factor inside a formula invites a factor-of-$60$ error.
+\item In Python, \texttt{linregress} rescales silently too: neither language warns that $0.05781$ and $3.4685$ describe the same line, so the \FSWarn{units must travel with the number} in your report.
+\item Percentage points are the rescaled slope times $100$; ``percent'' would need a baseline score, which the slope does not supply.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[label=fs102-follow-up-prompts-rescaling-units]{Follow-Up Prompts: Rescaling Units}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up (units): ``Restate both coefficients in the new units, show each rescaling factor, and confirm the fitted values are unchanged.'' The output should add the factors $c=60$ and $d=1/100$, not new fits.
+\item Follow-up (cross-check): ``Divide the original slope by $60$ by hand and compare with the refit.'' Agreement to all printed digits confirms no column was overwritten.
+\item Follow-up (interpretation): ``Rewrite the slope sentence in percentage points and explain why percent is wrong here.'' Only the wording should change.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[label=fs102-c-r-o-s-s-audit-rescaling-units]{C.R.O.S.S. Audit: Rescaling Units}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} the same $n=12$ rows enter both refits, with no missing cells created by rescaling.
+\item \textbf{Recompute:} $3.4685/60=0.05781$ and $3.4685/100=0.03469$ match the refitted slopes.
+\item \textbf{Other tools:} R and Python refits agree with each other and with the algebra.
+\item \textbf{Statistical principles:} positive rescaling preserves $r$ and the fitted values; only the \FSKey{units} of $b$ change.
+\item \textbf{Sources and scope:} the claim is still an association over $60$ to $720$ minutes per week in synthetic data.
+\end{itemize}
+\FSID{10.2.2}
+\end{frame}
+\begin{frame}[label=fs102-prompt-card-rescaling-units]{Prompt Card: Rescaling Units}
+\begin{fspromptcard}[Prompt card: Rescaling Units]
+\begin{itemize}\fsitems[0.4em]
+\item State the rescaling factor and which variable it multiplies.
+\item Predict $b/c$ or $db$ before you refit, then check the refit.
+\item Confirm the intercept, fitted values and $r$ behave as promised.
+\item Write \FSConcept{percentage points}, never percent, for a rescaled proportion slope.
+\item Audit with C.R.O.S.S. before you quote any number.
+\end{itemize}
+\end{fspromptcard}
+\FSID{10.2.2}
+\end{frame}
+
+\begin{frame}[label=fs102-weak-vs-improved-prompt-centring-the-intercept]{Weak vs Improved Prompt: Centring the Intercept}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``What is the intercept and what does it mean?'' This invites a story about $0$ hours, a value nobody observed.
+\item \FSGood{Improved:} the copy-ready prompt on the next two slides, which names the file, \FSKey{variables and units}, the \FSConcept{least squares} method, both languages with named packages, and the audit outputs.
+\item Copy the improved prompt into Copilot on your \FSKey{CUHK account}; use only synthetic or approved open data, never personal data.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-centring-the-intercept-copy-ready-0]{Prompt: Centring the Intercept (Copy-Ready)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot on your CUHK account.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/centre_prompt.txt}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-centring-the-intercept-copy-ready-continued-2-1]{Prompt: Centring the Intercept (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=16]{prompts/centre_prompt.txt}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-centring-the-intercept-0]{R Code: Centring the Intercept}
+AI-generated code, checked by running (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/centre.R}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-centring-the-intercept-continued-2-of-2-1]{R Code: Centring the Intercept (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=15]{code/centre.R}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-centring-the-intercept-0]{Python Code: Centring the Intercept}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4, pandas 2.1.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/centre.py}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-centring-the-intercept-continued-2-of-2-1]{Python Code: Centring the Intercept (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=13]{code/centre.py}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-output-verbatim-centring-the-intercept-0]{R Output (Verbatim): Centring the Intercept}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/centre-R.txt}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-output-verbatim-centring-the-intercept-0]{Python Output (Verbatim): Centring the Intercept}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=5]{outputs/centre-python.txt}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[label=fs102-reading-the-output-centring-the-intercept]{Reading the Output: Centring the Intercept}
+\begin{itemize}\fsitems[0.6em]
+\item All three fits share the slope $b=\FSNum{3.4685}$ marks per hour; only the intercept moves: $39.9545$, then \FSNum{$57.2972$} at $5$ hours, then $62.5000$ at the mean.
+\item In R, \texttt{lm(y \textasciitilde{} I(x - 5))} needs the \texttt{I()} wrapper, because \texttt{-} inside a formula otherwise means \FSWarn{remove a term}, not subtract.
+\item In Python, \texttt{linregress} has no formula language, so you centre the column yourself; forgetting to centre is visible in the code, which is a small safety advantage.
+\item Neither language warns that the raw intercept is extrapolated: the \FSKey{observed range} check is your job, not the software's.
+\item The SSE is identical in every centring, confirming that centring reparametrises rather than refits.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[label=fs102-follow-up-prompts-centring-the-intercept]{Follow-Up Prompts: Centring the Intercept}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up (interpretation): ``Say which of these intercepts may be interpreted and why, using the observed range.'' The numbers stay fixed; only the judgement is added.
+\item Follow-up (cross-check): ``Verify $a^\ast=a+bx_0$ by hand for $x_0=5$ and compare with the refit.'' Agreement confirms the centring was applied as intended.
+\item Follow-up (debug): paste the error from omitting \texttt{I()} in R and ask what the formula actually fitted; the fix should change the model, and the output change shows it.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[label=fs102-c-r-o-s-s-audit-centring-the-intercept]{C.R.O.S.S. Audit: Centring the Intercept}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=12$, $x$ in $[1,12]$, so $x=0$ is outside the data and $x=5$ and $x=6.5$ are inside.
+\item \textbf{Recompute:} $39.9545+3.4685\times5=57.2972$ and $39.9545+3.4685\times6.5=62.5000=\bar y$.
+\item \textbf{Other tools:} R and Python agree on every intercept and on the unchanged slope.
+\item \textbf{Statistical principles:} centring changes the \FSConcept{estimand} of the intercept, not the fit; interpretation follows the observed range.
+\item \textbf{Sources and scope:} report the centred level for students like these, in synthetic data.
+\end{itemize}
+\FSID{10.2.3}
+\end{frame}
+\begin{frame}[label=fs102-prompt-card-centring-the-intercept]{Prompt Card: Centring the Intercept}
+\begin{fspromptcard}[Prompt card: Centring the Intercept]
+\begin{itemize}\fsitems[0.4em]
+\item Ask whether $x=0$ was observed before interpreting any intercept.
+\item Centre at a meaningful $x_0$ inside the range and say so.
+\item Check $a^\ast=a+bx_0$ and that $b$ and SSE are unchanged.
+\item In R, wrap arithmetic in formulas with \texttt{I()}.
+\item Audit with C.R.O.S.S. before you quote any number.
+\end{itemize}
+\end{fspromptcard}
+\FSID{10.2.3}
+\end{frame}
+
+\begin{frame}[label=fs102-weak-vs-improved-prompt-prediction-and-extrapolation]{Weak vs Improved Prompt: Extrapolation Guard}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Predict the score at 20 hours.'' This asks for one number with no range check, so the impossible $109.33$ arrives looking authoritative.
+\item \FSGood{Improved:} the copy-ready prompt on the next two slides, which names the file, \FSKey{variables and units}, the \FSConcept{least squares} method, both languages with named packages, and the audit outputs.
+\item Copy the improved prompt into Copilot on your \FSKey{CUHK account}; use only synthetic or approved open data, never personal data.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-prediction-and-extrapolation-copy-ready-0]{Prompt: Extrapolation Guard (Copy-Ready)}
+Copy-ready: select the listing text from the PDF and paste it into Copilot on your CUHK account.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/extrapolate_prompt.txt}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-prompt-prediction-and-extrapolation-copy-ready-conti-1]{Prompt: Extrapolation Guard (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=16]{prompts/extrapolate_prompt.txt}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-prediction-and-extrapolation-0]{R Code: Extrapolation Guard}
+AI-generated code, checked by running (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/extrapolate.R}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-code-prediction-and-extrapolation-continued-2-of-2-1]{R Code: Extrapolation Guard (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=12]{code/extrapolate.R}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-prediction-and-extrapolation-0]{Python Code: Extrapolation Guard}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4, pandas 2.1.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/extrapolate.py}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-code-prediction-and-extrapolation-continued-2-1]{Python Code: Extrapolation Guard (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=13]{code/extrapolate.py}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-r-output-verbatim-prediction-and-extrapolation-0]{R Output (Verbatim): Extrapolation Guard}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/extrapolate-R.txt}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[fragile,label=fs102-python-output-verbatim-prediction-and-extrapolation-0]{Python Output (Verbatim): Extrapolation Guard}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/extrapolate-python.txt}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[label=fs102-reading-the-output-prediction-and-extrapolation]{Reading the Output: Extrapolation Guard}
+\begin{itemize}\fsitems[0.6em]
+\item Predictions inside the range are $57.30$ marks at $5$ hours and $81.58$ at $12$ hours; at $20$ hours the line gives \FSNum{$109.33$}, above the $100$-mark ceiling, and both programs flag it only because our code adds the guard.
+\item R's \texttt{predict} extrapolates \FSWarn{silently}: it returns a number for any new $x$ with no warning, so the range flag must be coded by hand.
+\item Python's \texttt{linregress} does not even offer a predict method, so the guard is equally manual; agreement between languages checks arithmetic, not scope.
+\item A prediction interval (Topic 10.4) would widen outside the range, but no interval repairs a \FSConcept{ceiling} the mean model ignores.
+\item Report every prediction with its $x$ value and the observed range, or do not report it.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[label=fs102-follow-up-prompts-prediction-and-extrapolation]{Follow-Up Prompts: Extrapolation Guard}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up (assumptions): ``Flag every prediction outside the observed range and check it against the mark ceiling.'' The output gains the inside/outside column and the refusal sentence.
+\item Follow-up (cross-check): ``Recompute $\hat y$ at $20$ hours by hand from $a$ and $b$.'' The hand value $109.33$ matches, proving the problem is scope, not arithmetic.
+\item Follow-up (debug): ``My predict call returned a number with no warning; explain why and add a guard.'' The fix adds code, and the new output flags the row.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[label=fs102-c-r-o-s-s-audit-prediction-and-extrapolation]{C.R.O.S.S. Audit: Extrapolation Guard}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=12$ with $x$ in $[1,12]$; $x=20$ is eight hours beyond the largest observation.
+\item \textbf{Recompute:} $39.9545+3.4685\times20=109.33$, so the arithmetic reproduces exactly.
+\item \textbf{Other tools:} R and Python both return $109.33$; agreement does not make it possible.
+\item \textbf{Statistical principles:} a $100$-mark ceiling and likely saturation operate outside the fitted range, so the \FSKey{mean shape} cannot be trusted there.
+\item \textbf{Sources and scope:} refuse the $20$-hour claim; report predictions only within $1$ to $12$ hours for students like these.
+\end{itemize}
+\FSID{10.2.4}
+\end{frame}
+\begin{frame}[label=fs102-prompt-card-prediction-and-extrapolation]{Prompt Card: Extrapolation Guard}
+\begin{fspromptcard}[Prompt card: Extrapolation Guard]
+\begin{itemize}\fsitems[0.4em]
+\item State the observed $x$ range with every prediction.
+\item Code a range guard; software extrapolates silently.
+\item Check predictions against physical ceilings and floors.
+\item Refuse, do not soften, an impossible extrapolation.
+\item Audit with C.R.O.S.S. before you quote any number.
+\end{itemize}
+\end{fspromptcard}
+\FSID{10.2.4}
+\end{frame}
+
+\section*{Copy-Ready Prompts (Continued)}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-method-transfer-0]{Appendix Prompt: Method Transfer}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/transfer_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-method-transfer-continued-1]{Appendix Prompt: Method Transfer (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=16]{prompts/transfer_prompt.txt}
+\FSID{10.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-follow-up-prompts-0]{Appendix: Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/followups.txt}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-follow-up-prompts-continued-2-of-1]{Appendix: Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=12]{prompts/followups.txt}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-card-0]{Appendix: Prompt Card}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{prompts/prompt_card.txt}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs102-appendix-copy-ready-prompt-card-continued-2-of-2-1]{Appendix: Prompt Card (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=12]{prompts/prompt_card.txt}
+\FSID{10.2.1, 10.2.2, 10.2.3, 10.2.4}
+\end{frame}

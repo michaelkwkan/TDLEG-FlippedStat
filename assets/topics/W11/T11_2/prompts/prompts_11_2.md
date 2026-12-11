@@ -57,4 +57,4 @@ randomness), checks residual spread by group and linearity,
 then reports coefficients with units, predictions and gaps only at
 stated values of [x], and any unprinted contrast with its standard
 error. Separate results, interpretation and assumptions; no causal
-language unless assigned. [Paste the Topic 1.9 contract.]
+language unless assigned. [Paste the Topic 1.4 contract.]

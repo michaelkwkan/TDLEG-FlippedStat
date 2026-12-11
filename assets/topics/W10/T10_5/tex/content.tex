@@ -1,0 +1,1071 @@
+\begin{frame}{Learning Outcomes and Route}
+\FSLO{W10.3 --- Diagnose model failures with residual plots and
+influence measures, and justify a transformation.}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{10.5.1} Residual plots: read the pattern the line missed.
+\item \FSKey{10.5.2} Unequal variance: what a funnel breaks, and what
+it leaves standing.
+\item \FSKey{10.5.3} Curvature: repair the mean shape, for example
+with $\sqrt{x}$.
+\item \FSKey{10.5.4} Log transformations: exact percentage and
+elasticity readings, and the median-versus-mean distinction.
+\end{itemize}
+Every dataset in this topic is invented for teaching and shipped as a
+CSV file, so every number can be recomputed. \FSSynthetic{}
+\FSID{10.5}
+\end{frame}
+
+% Topic 10.5 v1.4. All datasets synthetic, shipped in data/; numbers
+% script-reproduced by data/verify_T10_5_v14.py (expected values alongside).
+% Adapted teaching points credited only on the final Credits slide.
+\section{Residual plots}
+\begin{frame}{Predict First: Residual plots}
+\FSPredict{Three regressions all report $R^2$ above $0.96$. Predict which one you would trust for prediction intervals, and what single plot would settle the question.}
+The datasets in this topic are separate diagnostic examples. In particular, the $n=12$ practice-hours dataset below is \FSWarn{not} Study A, Study B or Study C, despite the similar size and context, so do not carry any of those studies' slopes or lines into this topic.
+\FSID{10.5}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: question
+\begin{frame}{$R^2\ge0.96$ Three Times --- Healthy Three Times?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we fit three synthetic regressions, and suppose that
+all three fits boast an $R^2$ value between $0.963$ and $0.973$.
+\item One of these fits is genuinely healthy, whereas another fit has
+residuals that \emph{funnel} outward, and the third fit has residuals
+that \emph{bend} in a systematic arc.
+\item The value of $R^2$ cannot tell these three fits apart, but the
+\FSKey{residuals} can tell them apart immediately, and that is why we
+always plot the residuals before we trust a fitted line.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: concept
+\begin{frame}{What Is a Residual Plot?}
+\begin{definition}[Residual plot]
+A \FSConcept{residual plot} displays the residuals $e_i=y_i-\hat y_i$
+against the fitted values $\hat y_i$, which is equivalent to plotting
+them against $x_i$ when the slope $b$ is not zero, and the plot
+includes a horizontal line at zero for reference.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A useful image is that we tip the scatterplot until the
+fitted line lies flat, and whatever pattern then remains in the
+residuals is exactly what the model has missed.
+\item In a healthy residual plot, the points form a shapeless cloud
+that is centred on zero and whose spread stays constant across the
+whole range of fitted values.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: figure, example
+\begin{frame}{The Healthy Picture: No Pattern Left}
+Suppose that weekly practice hours predict a quiz score out of $25$
+for $n=12$ students \FSSynthetic{}, and suppose that the fitted slope is $b=1.481$, that
+$R^2$ equals $0.973$, and that the residual standard deviation is
+$s=0.94$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={fitted value $\hat y$},ylabel={residual $e$},
+ title={Residuals scatter either side of 0, $n=12$},
+ xmin=3,xmax=23,ymin=-2,ymax=2]
+\addplot[FSGrey,dashed,line width=1pt] coordinates {(3,0)(23,0)};
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=fitted,y=residual,col sep=comma] {data/fig_healthy_residuals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn from the R/Python output below. \FSSynthetic{}
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: example
+\begin{frame}{The Healthy Picture (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The signs of the residuals alternate as the fitted value grows,
+and the vertical spread of the cloud stays stable from the left of
+the plot to the right of the plot.
+\item We therefore conclude that the straight line has captured the
+\emph{structure} in the data, because no systematic pattern remains
+for a better model to explain.
+\item The scatter that remains is \emph{noise}, and we should price
+that noise with the residual standard deviation $s$ rather than chase
+it as though it were a pattern.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: concept
+\begin{frame}{Reading Checklist: Pattern $\to$ Diagnosis $\to$ Move}
+The following table summarises the patterns that we look for, the
+diagnosis that each pattern suggests, and the first move that we
+should consider in response.
+\begin{center}\small
+\begin{tabular}{@{}p{38mm}p{42mm}p{44mm}@{}}\toprule
+Pattern & Diagnosis & First move\\\midrule
+Curve / arc & wrong mean shape & transform or add term (later)\\
+Funnel & unequal variance & transform; robust SEs (later)\\
+Isolated point & outlier / leverage & Topic 10.6 protocol\\
+Runs in time order & dependence & time-aware methods (later)\\
+Skewed residuals & non-normal errors & transform; check outliers\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: concept
+\begin{frame}{Why the Residual Plot Sees More Than the Scatterplot}
+\begin{itemize}\fsitems[0.9em]
+\item The three-panel lesson is that linear data, curved data
+and data with no relationship can produce scatterplots that look
+similar, but their residual plots separate the three cases clearly.
+\item In particular, \FSWarn{curvature} usually shows up in the residual
+plot before it becomes obvious in the original scatterplot, because
+the residual plot magnifies exactly the part of the data that the
+line failed to capture.
+\item We can also place every point on a common scale by using the
+\emph{standardised residuals} $e_i/(s\sqrt{1-h_i})$, and Topic~10.6
+develops that idea when we study outliers and leverage.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+
+
+% FS-ID: 10.5.1 | FS-STAGE: prompt-code-result
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Is my regression good? Analyse my data.'' --- names no file, no
+variables, no missing-value code and no checkable output, so it invites
+a fluent verdict that we cannot verify.
+\item An \FSGood{improved prompt} pins down the data, the method and
+the artefacts to inspect, and asks for runnable R and Python code.
+Here it demands the \FSKey{residuals themselves}, so the healthy cloud can be inspected rather than asserted.
+\item The prompt follows the five-clause contract: use only the
+supplied data, show the code, separate results from interpretation
+and assumptions, add no unsupported claim, and end with human checks.
+Paste it into Copilot on your CUHK account, with synthetic or
+approved open data only.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}[fragile]{The Improved Prompt, in Full}
+Copy this prompt exactly as written; it is complete on this slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_residual_plot.txt}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/residual_plot.R}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/residual_plot.py}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Output, Verbatim (R 4.3.3, then Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/residual_plot_r.txt}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/residual_plot_python.txt}
+These are the verbatim console outputs of running the two listings
+above; neither was typed by hand.
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}{Reading the Output}
+\begin{itemize}\fsitems[0.6em]
+\item The diagnostics come first: $n=12$ rows were read and none were missing, so every later number rests on those $12$ students.
+\item Both languages give intercept \FSNum{3.073}, slope \FSNum{1.481}, $R^2=\FSNum{0.973}$ and $s=\FSNum{0.941}$, matching the worked example.
+\item The listed residuals alternate in sign with no growing spread, and their mean is zero to machine precision, as least squares with an intercept guarantees.
+\item Agreement between R and Python checks the arithmetic; the judgement that the cloud is shapeless is still ours, made from the plot.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.6em]
+\item R \texttt{lm()} includes an intercept by default, whereas \texttt{numpy.polyfit(x, y, 1)} returns slope first and intercept second --- swapping them is a classic silent error.
+\item R \texttt{resid()} and \texttt{fitted()} extract residuals and fitted values directly; in Python we formed them explicitly as \texttt{y - (a + b*x)}.
+\item Missing codes differ by default in both languages, so \texttt{-99} was declared explicitly (\texttt{na.strings} in R, \texttt{na\_values} in pandas) instead of being summed as data.
+\item Neither fit uses randomness, so no seed is needed in either language.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}{Follow-Up Prompts}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Plot it:} ``Draw residuals against fitted values with a zero line in both languages.'' The output changes from numbers to the inspectable cloud in ``The Healthy Picture''.
+\item \FSKey{Explain the code:} ``Explain what \texttt{summary(fit)\$sigma} is, and why its denominator is $n-2$.'' A good answer names the residual degrees of freedom.
+\item \FSKey{Check assumptions:} ``What pattern in this plot would make you distrust the prediction intervals?'' The answer should name curve or funnel, not quote $R^2$.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}{C.R.O.S.S. Audit of This Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=12$, no missing values, one residual per student.
+\item \textbf{Recompute:} slope $1.481$ and $s=0.941$ match the worked example, and the residuals sum to zero.
+\item \textbf{Other tools:} R and Python agree exactly; agreement checks arithmetic, not whether a line was the right model.
+\item \textbf{Statistical principles:} $R^2=0.973$ alone would not certify the fit; the shapeless residual cloud is the evidence.
+\item \textbf{Sources and scope:} invented practice-and-quiz data \FSSynthetic{}; no claim about real students, and no causal reading of practice hours.
+\end{itemize}
+\FSID{10.5.1}
+\end{frame}
+
+\section{Unequal variance}
+\begin{frame}{Predict First: Unequal variance}
+\FSPredict{A residual cloud is centred on zero everywhere but spreads out to the right. Predict: is the slope estimate biased, or is something else broken?}
+\FSID{10.5}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: figure, example
+\begin{frame}{The Funnel: Spread Grows With the Fitted Value}
+Suppose that the number of tables in a Hong Kong caf\'e predicts its
+daily revenue in HK\$000, with $n=15$ caf\'es \FSSynthetic{}, and
+suppose that the fitted line is $\hat y=4.829+1.229x$ with an $R^2$
+value of $0.967$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={fitted value $\hat y$},ylabel={residual $e$},
+ title={Residual SD $0.34\to1.48$: funnel, $n=15$},
+ xmin=5,xmax=25,ymin=-2.6,ymax=2.6]
+\addplot[FSGrey,dashed,line width=1pt] coordinates {(5,0)(25,0)};
+\addplot[only marks,mark=*,mark size=2.4pt,FSError]
+ table[x=fitted,y=residual,col sep=comma] {data/fig_funnel_residuals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn from the R/Python output below. \FSSynthetic{}
+\FSID{10.5.2}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: example
+\begin{frame}{The Funnel (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The standard deviation of the first seven residuals is $0.34$,
+whereas the standard deviation of the last seven residuals is $1.48$,
+so the spread of the residuals grows by a factor of more than four
+across the plot.
+\item The fitted line still describes the \emph{mean} of $y$
+adequately, because the cloud remains centred on zero throughout.
+\item What is wrong is the \emph{variance model}, because a single
+constant error variance cannot describe data whose spread changes
+this dramatically with the fitted value.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: proposition
+\begin{frame}{What Unequal Variance Breaks --- and What It Does Not}
+\begin{proposition}
+Suppose that $\E[\varepsilon_i\mid x_i]=0$ for every observation, but
+suppose that the error variance $\Var(\varepsilon_i)=\sigma_i^2$
+varies from one observation to another. Then the estimated slope $b$
+remains an \FSGood{unbiased} estimator of $\beta$, but its variance is
+$\Var(b)=\sum_i w_i^2\sigma_i^2$, which is not equal to
+$\sigma^2/S_{xx}$ in general.
+\end{proposition}
+\FSID{10.5.2}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: proof
+\begin{frame}{What Unequal Variance Breaks (continued)}
+\begin{proofup}
+We showed in Topic~10.4 that the estimated slope can be written as
+$b=\beta+\sum_i w_i\varepsilon_i$, and taking expectations shows that
+$\E[b]=\beta$ requires only that the errors have mean zero.
+Independence of the errors then gives
+$\Var(b)=\sum_i w_i^2\sigma_i^2$, whereas the textbook formula
+$s^2/S_{xx}$ replaces every individual variance $\sigma_i^2$ by one
+pooled estimate $s^2$. \qed
+\end{proofup}
+\FSID{10.5.2}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: concept, remark
+\begin{frame}{Consequences and Remedies for Unequal Variance}
+\begin{itemize}\fsitems[0.8em]
+\item The \emph{point estimate} of the slope still stands, because
+unequal variance does not bias the estimator.
+\item However, the standard error, the $t$ statistic and the
+confidence interval all become misleading, and prediction intervals
+mislead most of all because they impose one width at every value of
+$x_0$.
+\item One remedy is a \emph{variance-stabilising transformation},
+which we study in ``Hong Kong Salaries: Multiplicative Growth'' onwards, and other remedies include
+weighted least squares and heteroscedasticity-robust standard errors,
+which lie beyond this block and which we name honestly rather than
+pretend to cover.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+
+
+% FS-ID: 10.5.2 | FS-STAGE: prompt-code-result
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Check my cafe revenue regression and fix any problems.'' --- names no file, no
+variables, no missing-value code and no checkable output, so it invites
+a fluent verdict that we cannot verify.
+\item An \FSGood{improved prompt} pins down the data, the method and
+the artefacts to inspect, and asks for runnable R and Python code.
+Here it demands the \FSKey{spread comparison} ($0.34$ against $1.48$) before any remedy, and forbids deleting the large caf\'es.
+\item The prompt follows the five-clause contract: use only the
+supplied data, show the code, separate results from interpretation
+and assumptions, add no unsupported claim, and end with human checks.
+Paste it into Copilot on your CUHK account, with synthetic or
+approved open data only.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}[fragile]{The Improved Prompt, in Full}
+Copy this prompt exactly as written; it is complete on this slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_funnel.txt}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/funnel.R}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/funnel.py}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}[fragile]{Actual Output, Verbatim (R 4.3.3, then Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/funnel_r.txt}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/funnel_python.txt}
+These are the verbatim console outputs of running the two listings
+above; neither was typed by hand.
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}{Reading the Output}
+\begin{itemize}\fsitems[0.6em]
+\item The diagnostics come first: $n=15$ caf\\'es and no missing values, so the funnel is a feature of all $15$ rows, not of a subset.
+\item Both languages give $\hat y = 4.829 + 1.229x$ with $R^2=\FSNum{0.967}$, yet the residual SD grows from \FSNum{0.337} (first $7$) to \FSNum{1.479} (last $7$), a ratio of \FSNum{4.38}.
+\item The high $R^2$ and the funnel coexist, which is exactly why the residual plot, not $R^2$, is the diagnostic.
+\item The slope estimate still stands as a mean description; the standard error, $t$ statistic, confidence interval and constant-width prediction intervals are what we distrust.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{The SD default differs.} R \texttt{sd()} divides by $n-1$; NumPy \texttt{.std()} divides by $n$ unless \texttt{ddof=1} is set, giving $0.312$ instead of $0.337$ for the first $7$ residuals --- the Python listing prints both so the trap is visible.
+\item Indexing differs: R \texttt{e[9:15]} and Python \texttt{e[8:]} select the same last $7$ residuals, because R counts from $1$ and Python from $0$.
+\item R \texttt{lm()} includes the intercept by default; \texttt{polyfit} returns slope before intercept.
+\item No randomness is used, so no seed is needed.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}{Follow-Up Prompts}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Assumptions:} ``Which of the slope, its standard error and a prediction interval do you still trust under this funnel, and why?'' The output should separate the point estimate from its uncertainty statements.
+\item \FSKey{Remedy, then re-plot:} ``Refit with log revenue, redraw the residuals, and state how the slope interpretation changes.'' Judge the remedy by the new residual plot, not by $R^2$.
+\item \FSKey{Debug:} ``Here is my error message: [paste it]. Explain it and show corrected code.'' The output changes from a guess to an explained, re-runnable fix.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}{C.R.O.S.S. Audit of This Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=15$, no missing values, and no caf\\'e was deleted to flatten the funnel.
+\item \textbf{Recompute:} $1.479/0.337 = 4.38$, so the spread really does grow more than fourfold.
+\item \textbf{Other tools:} R and Python agree once \texttt{ddof=1} matches R's \texttt{sd()}; the $0.312$ default shows how tools can disagree honestly.
+\item \textbf{Statistical principles:} mean-zero errors keep $b$ unbiased, but $\Var(b)=\sum_i w_i^2\sigma_i^2 \ne \sigma^2/S_{xx}$, so textbook standard errors mislead.
+\item \textbf{Sources and scope:} invented caf\\'e data \FSSynthetic{}; nothing here describes real Hong Kong caf\\'es.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+
+\section{Curvature}
+\begin{frame}{Predict First: Curvature}
+\FSPredict{Residuals average negative, then positive, then negative again, although $R^2=0.963$. Predict the shape of the true relationship and one transformation that could straighten it.}
+\FSID{10.5}
+\end{frame}
+
+% FS-ID: 10.5.3 | FS-STAGE: figure, example
+\begin{frame}{Curvature Hiding Behind $R^2=0.963$}
+Suppose that practice sessions produce a saturating score gain, with
+$n=12$ students \FSSynthetic{}, and suppose that the fitted line is
+$\hat y=5.178+0.634x$ with a residual standard deviation of
+$s=0.471$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={practice sessions $x$},ylabel={score gain $y$},
+ title={Points bend below the line at both ends},
+ xmin=0,xmax=13,ymin=4,ymax=14,legend pos=south east,
+ legend style={font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=x,y=y,col sep=comma] {data/fig_curve_scatter.csv};
+\addlegendentry{data}
+\addplot[FSError,line width=1.2pt]
+ table[x=x,y=fit,col sep=comma] {data/fig_curve_scatter.csv};
+\addlegendentry{fitted line}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn from the R/Python output below. \FSSynthetic{}
+\FSID{10.5.3}
+\end{frame}
+
+% FS-ID: 10.5.3 | FS-STAGE: example
+\begin{frame}{Curvature Hiding Behind $R^2=0.963$ (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The mean residual is $-0.202$ in the first third of the data,
+$+0.301$ in the middle third and $-0.099$ in the last third, so the
+residual plot shows a clear \emph{arc} rather than a shapeless cloud.
+\item This pattern is systematic rather than random, because noise
+alone would not arrange the signs of the residuals in such long runs.
+\item In practical terms, the straight line \emph{over-predicts} the
+response at both ends of the range, even though the value of $R^2$
+looks impressive at $0.963$.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+
+
+\begin{frame}{The Arc in the Residual Plot}
+Plotting the same residuals against the fitted values makes the
+curvature unmissable, even though $R^2=0.963$. \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={fitted value $\hat y$},ylabel={residual $e$},
+ title={Residual means by thirds: $-0.20$, $+0.30$, $-0.10$},
+ xmin=5,xmax=13.5,ymin=-1,ymax=1]
+\addplot[FSGrey,dashed,line width=1pt] coordinates {(5,0)(13.5,0)};
+\addplot[only marks,mark=*,mark size=2.4pt,FSError]
+ table[x=fitted,y=residual,col sep=comma] {data/fig_curve_residuals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn from the R/Python output below.
+\FSID{10.5.3}
+\end{frame}
+
+% FS-ID: 10.5.3 | FS-STAGE: example, solution
+\begin{frame}{Repair by Transforming $x$: $\sqrt{x}$}
+\begin{solution*}
+We refit the model using $\sqrt{x}$ as the predictor, and the new
+fitted line is $\hat y=2.088+2.958\sqrt{x}$. The value of $R^2$
+rises from $0.963$ to $0.984$, the residual standard deviation falls
+from $s=0.471$ to $s=0.311$, and the arc in the residual plot largely
+disappears.
+\end{solution*}
+\FSID{10.5.3}
+\end{frame}
+
+% FS-ID: 10.5.3 | FS-STAGE: concept, remark
+\begin{frame}{Interpreting the $\sqrt{x}$ Slope}
+\begin{itemize}\fsitems[0.8em]
+\item The interpretation changes with the scale, because the slope of
+$2.958$ is now the change in $\hat y$ for a one-unit increase in
+$\sqrt{x}$ rather than for a one-unit increase in $x$ itself.
+\item When $x$ rises from $4$ to $9$, the value of $\sqrt{x}$ rises
+from $2$ to $3$, so the fitted value $\hat y$ rises by $2.958$.
+\item When $x$ rises from $9$ to $16$, the fitted value rises by the
+same $2.958$, but this second rise requires seven additional units
+of $x$, and the model therefore expresses \FSConcept{diminishing returns}
+in an honest way.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+
+% FS-ID: 10.5.3 | FS-STAGE: remark
+\begin{frame}{Comparing $R^2$ After Transforming $x$}
+\begin{itemize}\fsitems[0.9em]
+\item Comparing the two values of $R^2$ in this example is
+legitimate, because both models predict the same response $y$ using
+the same rows of data.
+\item By contrast, comparing $R^2$ across different transformations
+of $y$ is not legitimate, and we return to that warning in ``Choosing a Transformation Honestly''.
+\item An alternative repair would add a \emph{quadratic term} to the
+model, but quadratic regression lies beyond this block, so we simply
+name it as a direction for later study.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+
+
+% FS-ID: 10.5.3 | FS-STAGE: prompt-code-result
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Fit a model to my practice data and tell me the best one.'' --- names no file, no
+variables, no missing-value code and no checkable output, so it invites
+a fluent verdict that we cannot verify.
+\item An \FSGood{improved prompt} pins down the data, the method and
+the artefacts to inspect, and asks for runnable R and Python code.
+Here it demands both fits and the \FSKey{residual means by thirds} ($-0.202$, $+0.301$, $-0.099$), so the arc is measured, not asserted.
+\item The prompt follows the five-clause contract: use only the
+supplied data, show the code, separate results from interpretation
+and assumptions, add no unsupported claim, and end with human checks.
+Paste it into Copilot on your CUHK account, with synthetic or
+approved open data only.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}[fragile]{The Improved Prompt, in Full}
+Copy this prompt exactly as written; it is complete on this slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_curvature.txt}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/curvature.R}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/curvature.py}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}[fragile]{Actual Output, Verbatim (R 4.3.3, then Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/curvature_r.txt}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/curvature_python.txt}
+These are the verbatim console outputs of running the two listings
+above; neither was typed by hand.
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}{Reading the Output}
+\begin{itemize}\fsitems[0.6em]
+\item The diagnostics come first: $n=12$ students and no missing values, and both models use exactly the same $12$ rows.
+\item The linear fit gives $R^2=\FSNum{0.963}$ and $s=\FSNum{0.471}$, but its residual means by thirds run $-0.202$, $+0.301$, $-0.099$ --- the arc in numbers.
+\item The $\sqrt{x}$ fit gives $\hat y = 2.088 + 2.958\sqrt{x}$ with $R^2=\FSNum{0.984}$ and $s=\FSNum{0.311}$, matching the worked example.
+\item Comparing the two $R^2$ values is legitimate here because both models predict the same response $y$ on the same rows; only the predictor scale changed.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.6em]
+\item R applies \texttt{sqrt()} inside the formula, \texttt{score\_gain \textasciitilde{} sqrt(sessions)}; Python transforms the array first with \texttt{np.sqrt(x)} and then calls \texttt{polyfit}.
+\item Both \texttt{sqrt} functions are the ordinary square root, but a negative session count would produce \texttt{NaN} with a warning in R and a \texttt{nan} with a runtime warning in NumPy --- check the domain before transforming.
+\item R reports $s$ as \texttt{summary(fit)\$sigma} with denominator $n-2$; the Python code divides by \texttt{len(y) - 2} explicitly, since \texttt{np.std} would use the wrong denominator and centre.
+\item No randomness is used, so no seed is needed.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}{Follow-Up Prompts}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Plot both:} ``Draw residuals against fitted values for the linear and $\sqrt{x}$ models side by side.'' The arc should visibly flatten; if it does not, the repair has failed.
+\item \FSKey{Interpret:} ``What gain does your $\sqrt{x}$ model predict from $4$ to $9$ sessions, and from $9$ to $16$?'' Both answers should be $2.958$ marks, exposing diminishing returns.
+\item \FSKey{Cross-check:} ``Refit with log sessions instead and compare residual plots.'' Same-$y$ $R^2$ comparison is allowed, but the residual plot remains the judge.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}{C.R.O.S.S. Audit of This Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=12$ in both fits; no student was dropped to straighten the curve.
+\item \textbf{Recompute:} $R^2$ rises $0.963 \to 0.984$ and $s$ falls $0.471 \to 0.311$, as in the worked example.
+\item \textbf{Other tools:} R and Python agree on both fits and on the thirds means.
+\item \textbf{Statistical principles:} same response, same rows, so the $R^2$ comparison is fair --- unlike the log-$y$ case in the next section.
+\item \textbf{Sources and scope:} invented practice data \FSSynthetic{}; the diminishing-returns story is illustrative, not evidence about real revision.
+\end{itemize}
+\FSID{10.5.3}
+\end{frame}
+
+\section{Log transformations and their interpretation}
+\begin{frame}{Predict First: Log transformations and their interpretation}
+\FSPredict{A log-salary slope is $0.0546$. Predict the exact percentage rise per year --- is it $5.46\%$, a little more, or a little less?}
+\FSID{10.5}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: question, example
+\begin{frame}{Hong Kong Salaries: Multiplicative Growth}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we record monthly salaries \FSSynthetic{}, measured in
+thousands of Hong Kong dollars, at $0,2,\ldots,20$ years of
+experience, and suppose that the salaries rise from $22.4$ to $66.1$
+over that range.
+\item On the original scale the points bend upward as experience
+grows, and the spread of the points grows at the same time, so a
+straight line fits the raw salaries poorly.
+\item On the $\log y$ scale the points straighten out, and the fitted
+line is $\widehat{\log y}=3.094+0.0546x$ with $R^2=0.995$ and a
+residual standard deviation of $s=0.0273$ on the log scale.
+\item The value of $R^2$ on the raw scale is $0.973$, but the two
+values are not comparable because they refer to different response
+scales, as ``Choosing a Transformation Honestly'' explains.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+\begin{frame}{The Salary Data on the Log Scale}
+The points straighten out on the $\log y$ scale, and the residual
+spread is roughly constant along the line. \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ xlabel={experience (years)},ylabel={$\log$ salary (HK\$000)},
+ title={$\widehat{\log y}=3.094+0.0546x$, $n=11$},
+ xmin=-1,xmax=21,ymin=3,ymax=4.3,legend pos=south east,
+ legend style={font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+ table[x=x,y=log_y,col sep=comma] {data/fig_log_salary.csv};
+\addlegendentry{data}
+\addplot[FSError,line width=1.2pt]
+ table[x=x,y=fit,col sep=comma] {data/fig_log_salary.csv};
+\addlegendentry{fitted line}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn from the R/Python output below.
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: concept
+\begin{frame}{When Is the Log Transformation Natural?}
+\begin{itemize}\fsitems[0.9em]
+\item The logarithm is natural when the effects in a problem are
+\FSKey{proportional} rather than additive, as they are for pay rises,
+for prices and for counts, and the log
+transformation also tames skewness.
+\item The response $y$ must be strictly positive before we can take
+its logarithm, and this requirement is a real restriction that we
+must check rather than assume.
+\item Replacing $\log y$ by $\log(y+1)$ defines a different model
+whose meaning depends on the units in which $y$ is measured, so we
+refuse to use that shift as a silent fix.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: proposition
+\begin{frame}{Reading a Log-$y$ Slope as a Percentage}
+\begin{proposition}
+Suppose that $\log y=\alpha+\beta x+\varepsilon$, and suppose that
+the median of the error $\varepsilon$ is zero at each value of $x$.
+Then the \FSKey{median} of $y$ is multiplied by $e^\beta$ when $x$
+increases by one unit, so the exact percentage change in the median
+is $100(e^\beta-1)\%$, which is approximately $100\beta\%$ when
+$\beta$ is small.
+\end{proposition}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: proof
+\begin{frame}{Reading a Log-$y$ Slope as a Percentage (continued)}
+\begin{proofup}
+Because the median error is zero, the median of $\log y$ at a given
+$x$ equals $\alpha+\beta x$, and exponentiating both sides shows
+that the median of $y$ itself equals $e^{\alpha+\beta x}$. The ratio
+of the median at $x+1$ to the median at $x$ is therefore
+$e^{\alpha+\beta(x+1)}/e^{\alpha+\beta x}=e^\beta$, which is exactly
+the multiplier that the proposition claims. \qed
+\end{proofup}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: example
+\begin{frame}{The Salary Slope, Read Exactly}
+\begin{itemize}\fsitems[0.9em]
+\item In the synthetic salary example, the slope is $\beta=0.0546$,
+and exponentiating gives $e^{0.0546}=1.056$, so the median salary
+rises by $5.6\%$ for each additional year of experience.
+\item The approximation $100\beta\%$ works well here only because
+$\beta$ is small, and we should check the size of $\beta$ before we
+rely on that shortcut.
+\item For example, a slope of $\beta=0.69$ does not mean a rise of
+$69\%$, because $e^{0.69}-1=99.4\%$, which is very nearly a
+\emph{doubling} of the median.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: concept, remark
+\begin{frame}{Back-Transformation: Median Is Not Mean}
+\begin{itemize}\fsitems[0.8em]
+\item When we exponentiate a fitted value of $\log y$, we obtain a
+fitted \emph{median} for $y$, and we do not obtain a fitted mean.
+\item If the errors satisfy $\varepsilon\sim N(0,\sigma^2)$ on the
+log scale, then the conditional mean is
+$\E[y\mid x]=e^{\alpha+\beta x+\sigma^2/2}$, so the mean exceeds the
+median by the factor $e^{\sigma^2/2}$.
+\item We must therefore state clearly which of the two quantities,
+the \emph{median} or the \emph{mean}, we are reporting whenever we
+transform predictions back to the original scale.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: example, remark
+\begin{frame}{Back-Transformation: How Large Is the Correction?}
+\begin{itemize}\fsitems[0.9em]
+\item In the salary example the residual standard deviation is
+$s=0.0273$, so the correction factor is $e^{s^2/2}=1.00037$, which
+is negligible, and the fitted median salary at $x=0$ is
+$e^{3.094}=$ HK\$22.07k.
+\item If instead the residual standard deviation were $s=0.5$, then
+the correction factor would be $1.133$, and reporting the median as
+though it were the mean would understate the mean by about $13\%$.
+\item The lesson is that the correction matters exactly when the
+residuals on the log scale are large, which is also when we most need
+to be careful about which summary we report.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: concept, example
+\begin{frame}{Log-Log Models: The Slope Is an Elasticity}
+\begin{itemize}\fsitems[0.8em]
+\item In a \emph{log-log} model, where both variables are logged, the
+slope is an \FSConcept{elasticity}, because it compares a percentage
+change in $y$ with a percentage change in $x$.
+\item Suppose that the slope is $\beta=-0.8$, and suppose that $x$
+rises by $10\%$, so that $x$ is multiplied by $1.1$; then $y$ is
+multiplied by $1.1^{-0.8}$, which is a change of $-7.3\%$ in $y$.
+\item If instead $x$ doubles, then $y$ changes by $-42.6\%$, and
+this answer is not $-80\%$, because the shortcut of multiplying
+$100\beta$ by the percentage change in $x$ breaks down for large
+changes.
+\item We should therefore always use the exact arithmetic of
+multipliers rather than the $100\beta$ shortcut when the change in
+$x$ is large.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: remark, transfer
+\begin{frame}{Choosing a Transformation Honestly}
+\begin{itemize}\fsitems[0.8em]
+\item We should choose a transformation by looking at the residual
+plot together with the subject-matter meaning of the variables, so
+that proportional effects point us towards the log transformation
+and diminishing returns point us towards $\sqrt{x}$ or $\log x$.
+\item We should declare that choice on those grounds before we start
+comparing fits, because choosing whichever transformation produces
+the prettiest $R^2$ is a form of cherry-picking.
+\item We must never compare $R^2$ across different scales for $y$,
+because the value $0.995$ on the $\log y$ scale and the value
+$0.973$ on the $y$ scale are proportions of different total
+variations.
+\item Instead, we should compare the residual plots, or we should
+back-transform the predictions and compare them on the original
+scale while stating the median-versus-mean distinction explicitly.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: transfer
+
+% FS-ID: 10.5.4 | FS-STAGE: prompt-code-result
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``How fast do salaries grow with experience? Analyse my data.'' --- names no file, no
+variables, no missing-value code and no checkable output, so it invites
+a fluent verdict that we cannot verify.
+\item An \FSGood{improved prompt} pins down the data, the method and
+the artefacts to inspect, and asks for runnable R and Python code.
+Here it demands the \FSKey{exact percentage} $100(e^b-1)$ and a fitted value labelled \FSKey{median}, not mean, before any interpretation.
+\item The prompt follows the five-clause contract: use only the
+supplied data, show the code, separate results from interpretation
+and assumptions, add no unsupported claim, and end with human checks.
+Paste it into Copilot on your CUHK account, with synthetic or
+approved open data only.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}[fragile]{The Improved Prompt, in Full}
+Copy this prompt exactly as written; it is complete on this slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_log_salary.txt}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang]{code/log_salary.R}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python]{code/log_salary.py}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}[fragile]{Actual Output, Verbatim (R 4.3.3, then Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/log_salary_r.txt}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/log_salary_python.txt}
+These are the verbatim console outputs of running the two listings
+above; neither was typed by hand.
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}{Reading the Output}
+\begin{itemize}\fsitems[0.6em]
+\item The diagnostics come first: $n=11$ rows, no missing values, and every salary is positive, so the logarithm is defined.
+\item Both languages give $\widehat{\log y} = 3.0944 + 0.0546x$ with $R^2=\FSNum{0.995}$ and $s=\FSNum{0.0273}$ on the log scale.
+\item The exact rise is \FSNum{5.61\%} per year, not $5.46\%$, and $e^{3.0944}=$ HK\$\FSNum{22.07}k is a fitted \FSKey{median} starting salary.
+\item The raw-scale $R^2=0.973$ is printed only to be refused: it is a proportion of a different total variation, so it cannot be compared with $0.995$.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{Both logs are natural logs.} R \texttt{log()} and NumPy \texttt{np.log()} both mean base $e$; Excel \texttt{LOG} defaults to base $10$ while \texttt{LN} is natural --- a spreadsheet cross-check must use \texttt{LN}.
+\item R transforms inside the formula, \texttt{log(salary\_hkd000) \textasciitilde{} experience\_years}; Python transforms the array with \texttt{np.log(y)} before \texttt{polyfit}, which returns slope before intercept.
+\item Positivity is checked explicitly in both listings, because \texttt{log} of zero or a negative salary would silently produce \texttt{-Inf} or \texttt{NaN}.
+\item No randomness is used, so no seed is needed.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}{Follow-Up Prompts}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Median or mean?} ``Is exp(intercept) a mean or a median, and what correction would a mean need?'' The output should name $e^{s^2/2}=1.00037$ here, and warn when $s$ is large.
+\item \FSKey{Exact arithmetic:} ``What is the exact percentage change over $10$ years?'' The answer is $100(e^{0.546}-1)\approx72.7\%$, not $10\times5.61\%$ added naively and not $54.6\%$.
+\item \FSKey{Plot it:} ``Draw residuals from the log-scale fit against fitted values.'' The transformation is judged by that plot, never by comparing $R^2$ across scales.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}{C.R.O.S.S. Audit of This Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $n=11$, no missing values, all salaries positive before logging.
+\item \textbf{Recompute:} $100(e^{0.0546}-1)=5.61\%$ and $e^{3.0944}=22.07$, matching the worked example.
+\item \textbf{Other tools:} R and Python agree; an Excel check must use \texttt{LN}, not base-$10$ \texttt{LOG}.
+\item \textbf{Statistical principles:} back-transformation gives a median; $R^2$ values on different $y$ scales are incomparable.
+\item \textbf{Sources and scope:} invented salaries in HK\$000 over $0$--$20$ years \FSSynthetic{}; no claim about real Hong Kong pay.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+\begin{frame}{Transfer: Hong Kong Flat Prices}
+\begin{itemize}\fsitems[0.9em]
+\item Consider a regression of Hong Kong flat prices on floor area,
+where the slope in a model for log price is interpreted as the
+percentage change in price per additional square metre.
+\item On the raw price scale we should expect the residuals to form
+a \FSWarn{funnel}, because expensive flats vary by much larger absolute
+amounts than inexpensive flats do.
+\item That funnel is an expected feature of the data rather than a
+defect, and we must not hide it by deleting the expensive flats,
+which Topic~10.6 discusses as an outlier question.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: ai, verify
+\begin{frame}{AI Audit: Three Quiet Errors}
+Suppose that an AI tool produces the following illustrative output,
+which we have invented for diagnosis rather than taken from a real
+run: ``$R^2=0.995$ on log salary beats $0.973$ raw, so log is better;
+salary rises $5.46\%$ per year; mean starting salary is
+HK\$22.07k.''
+\begin{itemize}\fsitems[0.8em]
+\item This short paragraph contains three separate errors, and each
+error is quiet because the numbers in it look plausible at first
+glance.
+\item We now audit the paragraph error by error, using the checks
+that this topic has taught us.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+
+% FS-ID: 10.5.2 | FS-STAGE: ai, verify
+\begin{frame}{AI Audit: Three Quiet Errors (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count and recompute:} the exact percentage rise is
+$e^{0.0546}-1=5.61\%$ rather than $5.46\%$ \FSHcode{H3}, and the
+value HK\$22.07k is the fitted \emph{median} salary rather than the
+mean \FSHcode{H2}.
+\item \textbf{Other tools:} we can ask a fresh chat or a second tool
+to check the work, but agreement between tools is not itself a proof
+that the answer is correct.
+\item \textbf{Principles:} values of $R^2$ computed on different
+scales for $y$ are not comparable \FSHcode{H2}, and we should judge
+the transformation by its residual plot rather than by $R^2$ alone.
+\item \textbf{Sources and scope:} the salaries are synthetic values
+in HK\$000 observed over $0$--$20$ years of experience, so the
+example supports no claim about real Hong Kong pay.
+\end{itemize}
+\FSID{10.5.2}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Exercises}
+\FSPredict{The exercises use new numbers, separate from the worked examples. Predict, for a log-log slope of $-1.5$, whether doubling $x$ can really cut $y$ by $150\%$.}
+\FSID{10.5}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: practice
+\begin{frame}{Exercises I}
+\begin{enumerate}\fsitems[0.7em]
+\item Suppose that the residuals plotted against the fitted values
+show an arc with signs $+--+$, and suppose that $R^2=0.97$; what is
+your diagnosis, and what is your first move?
+\item Suppose that bacteria counts by hour are
+$12,25,47,98,190,390,760$, and suppose that a regression of
+$\log y$ on hour gives a slope of $0.691$; interpret this slope
+exactly.
+\item Suppose that the residuals form a funnel while the slope
+estimator remains unbiased; which outputs should you distrust?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.5.1}
+\end{frame}
+
+% FS-ID: 10.5.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs105-ex1-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The diagnosis is curvature in the mean shape despite the
+high value of $R^2$, and the first move is to transform $x$ or $y$,
+or to add a further term later, and then to re-plot the residuals.}
+\item \FSAnswer{Because $e^{0.691}=1.995$, the counts roughly double every
+hour, which is a rise of $99.5\%$ per hour rather than a rise of
+$69.1\%$ per hour.}
+\item \FSAnswer{You should distrust the standard error, the $t$ statistic,
+the confidence interval and the constant-width prediction intervals,
+whereas the slope estimate $b$ itself still stands under mean-zero
+errors.}
+\end{enumerate}
+\FSID{10.5.1}
+\end{frame}
+\fi
+
+% FS-ID: 10.5.4 | FS-STAGE: practice
+\begin{frame}{Exercises II}
+\begin{enumerate}\fsitems[0.7em]
+\item Suppose that a log-log regression has a slope of $-1.5$; what
+is the effect on $y$ when $x$ doubles?
+\item Suppose that an AI tool deletes three expensive flats in order
+to fix the funnel, and suppose that $R^2$ rises as a result; should
+you refuse this repair or accept it?
+\item Suppose that the residuals from a model of MTR journey times
+fan out as distance increases; name a transformation and state how
+you would interpret its slope.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.5.4}
+\end{frame}
+
+% FS-ID: 10.5.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs105-ex2-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{Doubling $x$ changes $y$ by $2^{-1.5}-1=-64.6\%$ exactly,
+and the answer is not a fall of $150\%$.}
+\item \FSAnswer{You should refuse the silent deletion \FSHcode{H1}, and you
+should instead repair the model by using log price, by reporting a
+with-and-without sensitivity analysis as in Topic~10.6, and by
+stating any change in the scope of the data.}
+\item \FSAnswer{One suitable transformation is log time, whose slope is
+approximately the percentage change in journey time per kilometre,
+and you should check the residual plot again after transforming.}
+\end{enumerate}
+\FSID{10.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 10.5.4 | FS-STAGE: practice, remark
+\begin{frame}{Exercises II (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The \emph{scope} of this topic is that residual diagnostics
+guide us towards remedies such as transformations, and they tell us
+which outputs we may trust.
+\item Diagnostics do not, however, license us to delete inconvenient
+rows of data, because deleting rows changes the question that the
+model answers.
+\end{itemize}
+\FSID{10.5.4}
+\end{frame}
+
+\section{Method Transfer and Prompt Card}
+\begin{frame}{Predict First: Method Transfer and Prompt Card}
+\FSPredict{A fare rises with distance but each extra kilometre adds
+less than the one before. Predict whether a log-log or a raw-scale
+line will leave the more shapeless residuals.}
+\FSID{10.5}
+\end{frame}
+\begin{frame}{Method-Transfer Exercise: Fares and Distance}
+\begin{itemize}\fsitems[0.7em]
+\item A new file records distance in kilometres and fare in Hong Kong
+dollars for $n=10$ journeys \FSSynthetic{}, with missing values coded
+$-99$.
+\item Modify the prompt card on the next slide for this dataset: name
+the file, variables, units and missing code, and ask for both a
+raw-scale fit and a log-log fit, each with residuals against fitted
+values.
+\item Run the generated code in both R and Python, explain one
+default or assumption difference between the two languages, and
+interpret the log-log slope exactly for a doubling of distance.
+\item Finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{10.5}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Exercise: Answer}
+\begin{itemize}\fsitems[0.6em]
+\item The raw-scale fit is $\widehat{\text{fare}} = 4.324 +
+0.552\,\text{distance}$ with $R^2=0.996$ and $s=0.351$ HK\$, but its
+residuals bend because fares saturate with distance.
+\item The log-log fit is $\widehat{\log\text{fare}} = 1.118 +
+0.539\log\text{distance}$ with $R^2=0.987$ and $s=0.056$ on the log
+scale; the two $R^2$ values must not be compared across $y$ scales,
+so the residual plots decide.
+\item The slope is an elasticity: doubling distance multiplies the
+median fare by $2^{0.539}$, an exact rise of $45.3\%$, not $53.9\%$.
+\item One default difference: R \texttt{log()} and NumPy
+\texttt{np.log()} are both natural logs, but R \texttt{sd()} divides
+by $n-1$ whereas NumPy \texttt{.std()} needs \texttt{ddof=1} to match.
+\item C.R.O.S.S. in one sentence: $n=10$ with no missing values, the
+$45.3\%$ recomputes from $2^{0.539}-1$, R and Python agree, the
+elasticity reading respects the log-log scale, and the invented fares
+support no claim about real Hong Kong fares.
+\end{itemize}
+\FSID{10.5}
+\end{frame}
+\else
+\begin{frame}{Method-Transfer Exercise: Answer}
+The worked answer to this exercise is in the self-study build.
+\FSID{10.5}
+\end{frame}
+\fi
+\begin{frame}[fragile]{Prompt Card: Residual Diagnostics and Transformations}
+Copy this card and fill in the bracketed parts for your own dataset.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{10.5}
+\end{frame}
+
+\appendix
+\section{Copy-Ready Prompts}
+\begin{frame}{Predict First: Copy-Ready Prompts}
+\FSPredict{Before copying a prompt, predict which parts you must
+change for a new dataset --- and which parts must never change.}
+\FSID{10.5}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Residual Plots (10.5.1)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_residual_plot.txt}
+\FSID{10.5.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Unequal Variance (10.5.2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_funnel.txt}
+\FSID{10.5.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Curvature (10.5.3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_curvature.txt}
+\FSID{10.5.3}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Log Transformations (10.5.4)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_log_salary.txt}
+\FSID{10.5.4}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{10.5}
+\end{frame}
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The residual-plot framing (tipping the scatterplot until the
+fitted line lies flat), the three-panel residual-plot teaching point
+and the log-for-skew motivation are adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, OpenIntro, CC~BY-SA~3.0; wording,
+numbers and figures here are our own, and this adaptation is shared
+under the same licence.
+\item Every dataset in this topic --- practice and quiz scores,
+caf\'e tables and revenue, practice sessions and score gain,
+experience and salary, and the fare-and-distance transfer exercise
+--- is original to FlippedStat, invented for teaching, marked
+synthetic where it appears, and shipped as a CSV file with a
+verification script and expected values.
+\end{itemize}
+\FSID{10.5}
+\end{frame}

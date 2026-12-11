@@ -1,6 +1,6 @@
 # Topic 10.8 prompts (Copilot, CUHK account; synthetic data only)
 
-## Five-clause contract (paste first, Topic 1.9)
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis,
@@ -94,7 +94,7 @@ language and compare every number line by line.
 ```text
 You are helping a non-statistics major in a CUHK
 statistics course. Use only the synthetic teaching
-file "transfer_library_synthetic.csv": 13 rows,
+file "transfer_library_synthetic.csv" (scoped: T10_8/transfer_library_synthetic.csv): 13 rows,
 "member" (integer ID), "visits" (library visits in a
 term, numeric, no missing-value code) and "books"
 (books borrowed, numeric, no missing-value code).

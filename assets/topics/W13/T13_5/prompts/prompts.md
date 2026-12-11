@@ -54,7 +54,7 @@ the files or this prompt. The five-clause prompt contract
 (Topic 1.9) applies: I append it word for word after this prompt.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -88,7 +88,7 @@ what the inner join silently dropped. Do not change my files."
 ```text
 You are helping a non-statistics major audit a synthetic teaching
 dataset in Copilot (CUHK account). Use only the attached synthetic
-file workshop_transfer_synthetic.csv (96 rows). Never ask for real
+file workshop_transfer_synthetic.csv (scoped: T13_5/workshop_transfer_synthetic.csv) (96 rows). Never ask for real
 identifiers: the id values here are synthetic labels, and for real
 data I would attach only a de-identified extract.
 One row should represent one workshop participant. Variables: id
@@ -140,5 +140,5 @@ denominator). Set a seed only if randomness is used; otherwise
 state that no seed is needed. Give computed results,
 interpretation and assumptions separately, never claim the
 missingness mechanism is proved, and delete nothing silently.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```

@@ -13,7 +13,7 @@ quickly and tell me it is robust.
 ```text
 I am a student verifying a capstone regression report.
 Use Copilot with my CUHK account and only the attached
-synthetic teaching file. The file is capstone_synthetic.csv
+synthetic teaching file. The file is capstone_synthetic.csv (scoped: T14_2/capstone_synthetic.csv)
 with 240 rows, one row per student. Columns: id (row
 number), hours (numeric self-reported study hours per
 week), prior (numeric prior attainment in points), tutor
@@ -94,7 +94,7 @@ whatever checks look best and summarise the conclusion.
 ```text
 I am a student stress-testing a capstone regression report.
 Use Copilot with my CUHK account and only the attached
-synthetic teaching file. The file is capstone_synthetic.csv
+synthetic teaching file. The file is capstone_synthetic.csv (scoped: T14_2/capstone_synthetic.csv)
 with 240 rows, one row per student. Columns: id (row
 number), hours (numeric self-reported study hours per
 week), prior (numeric prior attainment in points), tutor
@@ -191,7 +191,7 @@ hours and for coaching.
 Prompt card: verify first, then price fragility.
 1. Attach only the named synthetic or approved file; use
    Copilot with your CUHK account; append the five-clause
-   contract from Topic 1.9 word for word.
+   contract from Topic 1.4 (revisited in Topic 1.9) word for word.
 2. Count first: rows, missing values per column, and the
    complete-case denominator before any fit.
 3. Verify every headline number by a second route that

@@ -1,0 +1,1097 @@
+% Topic 11.2 Indicator variables and interaction | v1.4 (Kan 2026-12-10)
+% Datasets in data/*.csv (script-generated, read back asserted by
+% data/verify_T11_2_v14.py); code/ outputs/ prompts/ shipped.
+% Figure CSVs (data/fig_*.csv) generated+asserted by the same script;
+% statistical figures plotted with \addplot table only.
+\section{Dummy coding}
+% FS-ID: 11.2.1 | FS-STAGE: outcomes, predict
+\begin{frame}{Topic 11.2: Outcomes and a Prediction}
+\FSLO{W11.1 --- Interpret multiple-regression coefficients as
+\FSKey{adjusted associations}, including \FSConcept{indicator variables}
+and one \FSConcept{interaction} (subtopics 11.2.1--11.2.3).}
+\FSPredict{Three faculties have mean scores $68.07$, $74.41$ and $80.90$.
+Predict the coefficients if we regress score on faculty alone --- and say
+which faculty you would leave out, and why.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind: \emph{Dummy-Only Regression Reproduces
+Group Means} will test it exactly.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: question
+\begin{frame}{Three Faculties, One Regression?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we run a CUHK-style survey of $n=90$ students
+\FSSynthetic{}.
+\item The mean score is \FSNum{$68.07$} for Arts students, and the Arts
+group contains $n=31$ students.
+\item The mean score is \FSNum{$74.41$} for Science students, and the
+Science group contains $n=33$ students.
+\item The mean score is \FSNum{$80.90$} for Medicine students, and the
+Medicine group contains $n=26$ students.
+\item Can one \FSKey{regression} hold all three means at once?
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: question
+\begin{frame}{A Faculty Label Is Not a Number}
+\begin{itemize}\fsitems[0.9em]
+\item Faculty is a \FSConcept{label}, and a label does not carry a
+numerical distance between its categories.
+\item Coding Arts as $1$, Science as $2$, and Medicine as $3$ would invent
+an \FSWarn{equal spacing} that the data never promised us.
+\item We therefore need an honest way for a category to enter a regression.
+\item The answer is to use one $0/1$ \FSConcept{indicator} for each
+category, minus one category that we leave out on purpose.
+\item This topic covers the coding itself, the \FSKey{reference category}
+that we leave out, and one \FSKey{interaction}.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: concept
+\begin{frame}{Indicator Variables}
+\begin{definition}
+For a category $g$, the \FSConcept{indicator} $D_g$ equals $1$ when the
+row belongs to category $g$, and it equals $0$ otherwise.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose the categorical variable has $k$ categories in total.
+\item When the model also contains an \FSKey{intercept}, we include only
+\FSNum{$k-1$} indicators in the regression.
+\item The omitted category is called the \FSConcept{reference category},
+and every included coefficient will be read against it.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: example
+\begin{frame}{A Binary Indicator, in a Familiar Setting}
+\begin{example}
+\begin{itemize}\fsitems[0.7em]
+\item Consider modelling auction prices with the indicator
+\texttt{condnew}, which equals $1$ for a new game and $0$ for a used game.
+\item In that model, the intercept is \FSNum{$42.9$}, and this intercept
+is the mean price of a used game.
+\item The slope is \FSNum{$+10.9$}, and this slope is the mean price of a
+new game minus the mean price of a used game.
+\item The \FSConcept{reference category} here is ``used'', because it is
+the group coded $D=0$.
+\end{itemize}
+\end{example}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: example
+\begin{frame}{The Same Idea with Hong Kong Textbooks}
+\begin{example}
+\begin{itemize}\fsitems[0.9em]
+\item We now adapt the same idea to Hong Kong with second-hand textbook
+prices \FSSynthetic{}.
+\item Suppose the mean price of a used textbook is HK\$180, and suppose
+the mean price of a new textbook is HK\$260.
+\item The fitted model is then
+$\widehat{\text{price}}=180+80\,D_{\text{new}}$.
+\item The \FSNum{$80$} is exactly $260-180$: a \FSKey{difference of
+means}, nothing more mysterious.
+\end{itemize}
+\end{example}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: example
+\begin{frame}{Reading the Textbook Model}
+\begin{itemize}\fsitems[0.9em]
+\item The intercept of \FSNum{$180$} is the mean price for the group with
+$D=0$, which is the group of used textbooks.
+\item The slope of \FSNum{$80$} is a \FSConcept{difference of means}
+measured in Hong Kong dollars.
+\item The slope is not a percentage, because the model adds Hong Kong
+dollars rather than multiplying by a factor.
+\item The slope is also \FSWarn{not a cause}, because nobody assigned
+textbooks to be new or used in an experiment.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs112-dummy-only]{Dummy-Only Regression Reproduces Group Means}
+\begin{proposition}
+Regressing $y$ on an intercept and on indicators for all but one category
+gives fitted values that are exactly equal to the \FSKey{group means}.
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item Each indicator coefficient equals that group's mean minus the
+\FSConcept{reference group's mean}.
+\item The regression therefore \FSGood{repackages} the group means rather
+than smoothing them away.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: proof, example
+\begin{frame}{Why the Fitted Values Are the Group Means}
+\begin{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item Least squares minimises $\sum_g\sum_{i\in g}(y_i-\mu_g)^2$ over the
+group levels $\mu_g$.
+\item Differentiating group by group gives $\hat\mu_g=\bar y_g$ for every
+group $g$.
+\item We then write $\mu_g=\beta_0+\beta_g$, and we set
+$\beta_{\text{ref}}=0$ for the reference group.
+\item This parametrisation gives $\hat\beta_0=\bar y_{\text{ref}}$ and
+$\hat\beta_g=\bar y_g-\bar y_{\text{ref}}$.
+\end{itemize}
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item In our faculty survey, the fitted equation is
+$\hat y=68.07+6.35D_{\text{Sci}}+12.83D_{\text{Med}}$.
+\item The Science coefficient comes from $74.41-68.07=6.34$, and the small
+difference from \FSNum{$6.35$} is only rounding.
+\item The model has $R^2=0.163$, so faculty alone explains only a \FSWarn{modest}
+share of the variation in scores.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: visual, example
+\begin{frame}{The Three Group Means, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=5.0cm,ybar,bar width=30pt,enlarge x limits=0.28,
+  ymin=0,ymax=92,xtick={1,2,3},
+  xticklabels={Arts ($n=31$),Science ($n=33$),Medicine ($n=26$)},
+  ylabel={mean score (points)},
+  title={Group means the dummy-only regression reproduces},
+  nodes near coords,nodes near coords style={font=\small\bfseries,/pgf/number format/.cd,fixed,precision=2,zerofill}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=cat,y=mean,col sep=comma]
+  {data/fig_group_means.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The bars are the \FSKey{fitted values} for every student in each faculty
+\FSSynthetic{}: with Arts as reference, the coefficients \FSNum{$6.35$}
+and \FSNum{$12.83$} are the heights of the other bars above the Arts bar.
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: example
+\begin{frame}{Adding Study Hours to the Model}
+\begin{itemize}\fsitems[0.9em]
+\item We now adjust for weekly study hours, which we denote by $x$.
+\item The data still contain $n=90$ students \FSSynthetic{}, and the
+observed hours run from $x=2$ to $x=12$.
+\item The fitted equation is
+$\hat y=40.33+4.00x+5.80D_{\text{Sci}}+10.19D_{\text{Med}}$.
+\item The model has $R^2=0.953$, so study hours explain most of the
+variation that faculty alone could not explain.
+\item The \FSConcept{adjusted gaps} \FSNum{$5.80$} and \FSNum{$10.19$}
+are smaller than the raw gaps $6.35$ and $12.83$: part of the raw gap
+travelled with study hours.
+\item The next slide draws this equation as three lines, one line for each
+faculty.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: visual, example
+\begin{frame}{Three Parallel Lines}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12cm,height=4.9cm,xmin=2,xmax=12,ymin=42,ymax=102,
+  title={Same slope $4.00$; gaps $5.80$ and $10.19$ points},
+  xlabel={study hours per week},ylabel={score (points)},
+  xtick={2,4,6,8,10,12},ytick={50,65,80,95},legend pos=south east,
+  legend style={fill=white,fill opacity=0.85,text opacity=1,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=1.7pt,FSBlue,opacity=0.55]
+  table[x=x,y=y,col sep=comma]{data/fig_scatter_arts.csv};
+\addlegendentry{Arts (reference)}
+\addplot[only marks,mark=square*,mark size=1.7pt,FSTeal,opacity=0.55]
+  table[x=x,y=y,col sep=comma]{data/fig_scatter_science.csv};
+\addlegendentry{Science}
+\addplot[only marks,mark=triangle*,mark size=2pt,FSAmber,opacity=0.7]
+  table[x=x,y=y,col sep=comma]{data/fig_scatter_medicine.csv};
+\addlegendentry{Medicine}
+\addplot[FSBlue,line width=1.5pt]
+  table[x=x,y=arts,col sep=comma]{data/fig_parallel_lines.csv};
+\addplot[FSTeal,line width=1.5pt]
+  table[x=x,y=science,col sep=comma]{data/fig_parallel_lines.csv};
+\addplot[FSAmber,line width=1.5pt]
+  table[x=x,y=medicine,col sep=comma]{data/fig_parallel_lines.csv};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt]
+  at (axis cs:7.0,47) {at $x=6$: $64.3$ / $70.1$ / $74.5$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Indicators shift the line without tilting it \FSSynthetic{}: without an
+\FSConcept{interaction}, the gap stays \FSKey{constant} at every $x$.
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: concept, proof
+\begin{frame}{The Dummy Trap}
+\begin{proposition}
+An intercept together with indicators for \emph{all} $k$ categories is not
+identified, because the design matrix is \FSWarn{rank-deficient}.
+\end{proposition}
+\begin{proofup}
+\begin{itemize}\fsitems[0.35em]
+\item Every row belongs to exactly one category.
+\item The indicators therefore satisfy $D_1+\dots+D_k=1$ for every row.
+\item The indicators sum exactly to the \FSKey{intercept column}, so one
+column adds no new information.
+\item Our script checks that these $4$ columns have rank \FSNum{$3$}.
+\item Infinitely many coefficient sets therefore give identical fits.
+\end{itemize}
+\end{proofup}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: concept
+\begin{frame}{What Software Does with the Dummy Trap}
+\begin{itemize}\fsitems[0.9em]
+\item Software that meets this trap must drop a column, fail with an error,
+or impose a constraint that it never states.
+\item A pseudoinverse, for example, silently imposes a \FSConcept{minimum-norm}
+choice on the coefficients.
+\item This third option carries a \FSKey{verification lesson} for us.
+\item Coefficients that appear without any dropped level are
+\FSWarn{not automatically meaningful}.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+\section{Reference category}
+% FS-ID: 11.2.2 | FS-STAGE: predict
+\begin{frame}{Opening Question: Reference Category}
+\FSPredict{We refit the faculty model with Medicine, not Arts, as the
+reference. Predict which numbers change, which stay fixed, and what the
+new Science coefficient will be.}
+\begin{itemize}\fsitems[0.8em]
+\item Hold your \FSKey{prediction} until \emph{Changing the Reference Never
+Refits the \FSConcept{Model}}.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}{Reading Coefficients Against the Reference}
+\begin{itemize}\fsitems[0.9em]
+\item The coefficient \FSNum{$5.80$} is the predicted gap between Science
+and Arts students who study the same number of hours.
+\item The coefficient \FSNum{$10.19$} is the predicted gap between
+Medicine and Arts students who study the same number of hours.
+\item Neither coefficient is ``the effect of Science'' or ``the effect of
+Medicine''.
+\item Faculty was not assigned to students, so we must not use a
+\FSWarn{causal verb} for either gap; these are \FSKey{adjusted
+associations}. \FSHcode{H4}
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}{The Intercept Lives Outside the Data}
+\begin{itemize}\fsitems[0.9em]
+\item The intercept \FSNum{$40.33$} is the predicted Arts score at $x=0$
+study hours.
+\item Zero hours lies outside the observed range $x\in[2,12]$, so the bare
+intercept describes no student we actually saw: it is an
+\FSWarn{extrapolation}.
+\item We should instead report predictions at a real value of $x$.
+\item At $x=6$ hours, for example, the predicted scores are $64.3$ for
+Arts, $70.1$ for Science, and $74.5$ for Medicine.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs112-unprinted-gap]{The Gap That Is Not Printed}
+\begin{itemize}\fsitems[0.9em]
+\item The output does not print the gap between Medicine and Science.
+\item We can still compute the point estimate as $10.19-5.80=4.39$ points.
+\item The \FSKey{standard error} of this gap needs the covariance between
+the two coefficients, so subtraction alone cannot give it to us.
+\item We should refit the model or ask the software for the
+\FSConcept{contrast} directly; our code below gets SE $=0.74$.
+\item We must \FSWarn{never subtract standard errors} to obtain the
+standard error of a difference.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept, proof
+\begin{frame}{Changing the Reference Never Refits the Model}
+\begin{proposition}
+Switching the \FSConcept{reference category} changes the coefficients by
+exact arithmetic, and it leaves every \FSKey{fitted value} unchanged.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose we make Medicine the reference category instead of Arts.
+\item The equation becomes $\hat y=50.53+4.00x-10.19D_{\text{Arts}}
+-4.39D_{\text{Sci}}$.
+\item The new intercept comes from $40.33+10.19=50.52$, and the small
+difference from \FSNum{$50.53$} is only rounding.
+\item The slope on hours, $4.00$, does not move at all.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}{Science as the Reference Category}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose we make Science the reference category instead.
+\item The intercept then becomes \FSNum{$46.14$}, which is the Science
+line's height at $x=0$ (the rounded sum $40.33+5.80=46.13$ differs only
+by rounding).
+\item The Medicine coefficient then becomes $+4.39$, which is the gap we
+computed in \emph{The Gap That Is Not Printed}.
+\item Our script asserts that the fitted values stay identical to machine
+precision under every choice of reference.
+\end{itemize}
+\begin{remark*}
+If two AI runs report different indicator coefficients, we should first
+check the \FSKey{reference level} before we declare a discrepancy. The two
+runs may describe the same model from a different origin. \FSHcode{H3}
+\end{remark*}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}{Choosing and Reporting a Reference}
+\begin{itemize}\fsitems[0.9em]
+\item We should choose a reference category that makes the comparisons we
+must report appear \FSGood{directly} in the output.
+\item A natural baseline serves this purpose well, and our examples include
+a used textbook, a control group, and Arts in the faculty survey.
+\item We should state the \FSConcept{reference category} in words in every
+table footnote.
+\item A larger reference group often stabilises the intercept, but
+stability also depends on the group's spread in $x$ and on how far $x=0$
+lies from its data.
+\item In our survey, Arts is the baseline with $n=31$ students, even though
+Science is the largest group with $n=33$ students.
+\item This choice is a \FSKey{reporting decision}, and it is not an error.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: concept
+\begin{frame}{Never Let Software Choose Silently}
+\begin{itemize}\fsitems[0.9em]
+\item We must never let software choose the reference category silently.
+\item \FSConcept{Alphabetical defaults} differ between R, which uses
+\texttt{factor} levels, and Python, which uses \texttt{patsy} treatment
+coding --- and here both sort Arts, Medicine, Science, so Medicine is
+printed before Science.
+\item This quiet difference is a classic source of outputs that appear to
+disagree with each other.
+\item \FSGood{Naming the reference} ourselves removes the ambiguity before
+it can mislead us; the code section shows exactly how.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+\section{One worked interaction}
+% FS-ID: 11.2.3 | FS-STAGE: predict
+\begin{frame}{Opening Question: One Worked Interaction}
+\FSPredict{Tutored students gain more per study hour than untutored
+students. Predict the shape of the two fitted lines, and whether one
+``tutoring coefficient'' can summarise the gap.}
+\begin{itemize}\fsitems[0.8em]
+\item The next slide draws the \FSKey{answer} before we read any \FSConcept{coefficient}.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: concept, visual
+\begin{frame}{Interaction Means the Gap Depends on $x$}
+A tutoring study, $n=120$ with $55$ tutored \FSSynthetic{}: does the
+tutoring gap grow with study hours? Add the product term $xD$.
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.8cm,height=4.5cm,xmin=0,xmax=10,ymin=42,ymax=102,
+  title={Teaching model: gap $5$ at $x=2$, $14$ at $x=8$},
+  xlabel={study hours per week},ylabel={score (points)},
+  xtick={0,2,4,6,8,10},ytick={50,65,80,95},legend pos=north west,
+  legend style={fill=white,fill opacity=0.85,text opacity=1,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=1.7pt,FSBlue,opacity=0.5]
+  table[x=x,y=y,col sep=comma]{data/fig_scatter_untutored.csv};
+\addlegendentry{not tutored: $50+3x$}
+\addplot[only marks,mark=triangle*,mark size=2pt,FSError,opacity=0.55]
+  table[x=x,y=y,col sep=comma]{data/fig_scatter_tutored.csv};
+\addlegendentry{tutored: $52+4.5x$}
+\addplot[FSBlue,line width=1.5pt]
+  table[x=x,y=untutored,col sep=comma]{data/fig_interaction_lines.csv};
+\addplot[FSError,line width=1.5pt]
+  table[x=x,y=tutored,col sep=comma]{data/fig_interaction_lines.csv};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt]
+  at (axis cs:8.8,60) {gap $14$};
+\node[font=\small\bfseries,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt]
+  at (axis cs:3.4,49) {gap $5$ at $x=2$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Non-parallel lines picture an \FSConcept{interaction}: one ``tutoring
+coefficient'' cannot summarise a moving \FSKey{gap}.
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: example
+\begin{frame}{Reading All Four Coefficients}
+\begin{example}
+Our \FSKey{teaching model} is $\hat y=50+3x+2D+1.5xD$. A seeded sample
+fit of the same structure gives $\hat y=49.22+3.11x+3.42D+1.30xD$, and
+that fit has $R^2=0.952$.
+\end{example}
+\begin{itemize}\fsitems[0.45em]
+\item In the teaching model, the slope for untutored students is $3$
+points per study hour.
+\item The slope for tutored students is $3+1.5=4.5$ points per study hour.
+\item The gap at a given $x$ is \FSNum{$2+1.5x$} points.
+\item The gap therefore equals $5$ points at $x=2$ hours, and it equals
+$14$ points at $x=8$ hours.
+\item The coefficient $2$ on its own is the gap only at $x=0$ hours.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: example
+\begin{frame}{Truth and Fit Are Different Models}
+\begin{itemize}\fsitems[0.9em]
+\item In the seeded sample fit, the gap is \FSNum{$3.42+1.30x$} points:
+$6.02$ at $x=2$, $11.22$ at $x=6$, and $13.83$ at $x=8$.
+\item We must label which model each number came from whenever we report
+a gap.
+\item We must not mix the teaching model's truth and the sample fit inside
+one sentence.
+\end{itemize}
+\begin{remark*}
+We keep both \FSConcept{lower-order terms} whenever the product term is
+present, and this practice is called \FSKey{hierarchy}. Dropping $D$ would
+force the two lines together at $x=0$, and no scientific reason justifies
+that constraint.
+\end{remark*}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: concept
+\begin{frame}{Centring Makes the Main Effect Speak}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we \FSConcept{centre} study hours at $6$ hours.
+\item We then use $(x-6)$ in place of $x$, and we use $(x-6)D$ in place of
+$xD$.
+\item The coefficient on $D$ then becomes the gap at $x=6$ hours.
+\item In the teaching model, this gap is $2+1.5(6)=11$ points; in the
+sample fit it is \FSNum{$11.22$} points.
+\item A reader can use this number directly, because it describes students
+who study a realistic number of hours.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: concept
+\begin{frame}{What Centring Does and Does Not Do}
+\begin{itemize}\fsitems[0.9em]
+\item Centring changes no fitted value, and it changes no
+\FSKey{slope-difference} between the groups.
+\item Centring only re-aims the lower-order coefficients at a meaningful
+value of $x$.
+\item Topic 11.4 returns to what centring does \emph{not} cure.
+\item The same discipline transfers to Hong Kong transport, where we might
+study MTR crowding against temperature.
+\item An interaction claim must \FSWarn{name the value of $x$} at which the
+gap is quoted, or it is not yet a claim at all.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: example
+\begin{frame}{Transfer to Fertiliser and Rainfall}
+\begin{example}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose we run a crop trial with two fertilisers \FSSynthetic{}.
+\item The yield gap between the fertilisers is $1$ t/ha in dry fields.
+\item The yield gap grows to $4$ t/ha when the fields receive irrigation.
+\item A report that quotes ``the fertiliser effect is $2.5$'' has averaged
+over the interaction without saying so.
+\end{itemize}
+\end{example}
+We fit yield $\sim$ fertiliser $\times$ irrigation, and we report the gap
+at stated rainfall levels. We may also centre rainfall at the local median.
+Either way, we report the fertiliser gap exactly as we reported the
+tutoring gap at stated study hours: \FSKey{at a named $x$}, never as one
+\FSWarn{timeless} number.
+\FSID{11.2.3}
+\end{frame}
+
+\section{Prompt to Code to Result}
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: predict
+\begin{frame}{Opening Question: Prompt to Code to Result}
+\FSPredict{You ask Copilot ``which faculty is best, and does tutoring
+help?'' Predict three things the answer could silently get wrong before
+any number can be trusted.}
+\begin{itemize}\fsitems[0.8em]
+\item One \FSKey{integrated sequence} now covers \FSConcept{dummy coding}, the reference
+category, and the interaction together.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: prompt
+\begin{frame}{Weak Prompt Versus Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Weak:} ``Which faculty is best, and does tutoring help?''
+It names no file, no variables, no reference category, and no value of
+$x$, so any number returned is uncheckable --- and ``best'' invites a
+causal verb.
+\item \FSGood{Improved:} the prompt on the next two slides names the role,
+the files, $n$, variables, types and units, the method, the reference
+category, the code languages and packages, and the checks to print first.
+\item The lesson is that better prompts produce more correct, more
+\FSKey{checkable} analyses; the prompt is part of the method.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{The Prompt to Copilot (Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic teaching data only, in
+Copilot with my CUHK account. Paste the five-clause prompt contract
+from Topic 1.9 before this prompt. File 1 is faculty_synthetic.csv
+with n=90 rows: score is numeric exam score in points, hours is
+numeric study hours per week, faculty is a text category with levels
+Arts, Science and Medicine. There are no missing-value codes.
+Question 1: fit score on faculty alone, then score on hours plus
+faculty, with Arts named explicitly as the reference category.
+Print n, missing counts and faculty counts first. Report the
+coefficients with units, the predicted score at hours=6 for each
+faculty, and Medicine minus Science with its standard error from
+the covariance matrix. There is no randomness, so no seed is needed.
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot}. Continued on the next slide.}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.2, 11.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile]{The Prompt to Copilot (Part 2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Continued, same synthetic data and CUHK Copilot account. File 2 is
+tutoring_synthetic.csv with n=120 rows: score in points, hours in
+study hours per week, tutored coded 1 for tutored and 0 otherwise;
+no missing-value codes. Question 2: fit score on hours, tutored and
+their interaction, keeping both lower-order terms. Print n, missing
+counts and the tutored count first; report both slopes and the gap
+at hours=2, 6 and 8. Please write R code (base R, lm) and Python
+code (pandas, numpy, statsmodels formula API) for both questions,
+naming every default, and check residual spread by group. Report
+computed results, interpretation and assumptions in separate
+sections, with no causal language: faculty and tutoring were not
+assigned. Synthetic or approved open data only.
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot}, after Part 1.}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: prompt
+\begin{frame}{Why This Prompt Works}
+\begin{itemize}\fsitems[0.9em]
+\item The prompt names the \FSConcept{reference category}, so the software
+cannot choose one silently.
+\item The prompt names the value of $x$ for the predictions and gaps, so
+nobody quotes the extrapolated intercept or a moving gap by accident.
+\item The prompt demands the unprinted contrast, so the Medicine minus
+Science gap arrives with its own \FSKey{standard error}.
+\item The prompt bans \FSWarn{causal verbs}, because neither faculty nor
+tutoring was assigned.
+\item These are exactly the places where this topic's errors live.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running; \texttt{code/indicators\_11\_2.R} (lines 1--11). Default \FSConcept{factor levels} are alphabetical (Arts, Medicine, Science); no randomness, so no \FSKey{seed} is needed.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=1,lastline=11]{code/indicators_11_2.R}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code, Checked by Running (2 of 4)}
+\texttt{code/indicators\_11\_2.R} (lines 12--22): \texttt{relevel} names Arts as \FSConcept{reference}; \FSKey{dummy-only} and with-hours fits.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=12,lastline=22]{code/indicators_11_2.R}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code, Checked by Running (3 of 4)}
+\texttt{code/indicators\_11\_2.R} (lines 23--33): predictions at $x=6$, the \FSKey{unprinted contrast} from \texttt{vcov}, \FSConcept{residual spread}, Follow-up 1.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=23,lastline=33]{code/indicators_11_2.R}
+\FSID{11.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code, Checked by Running (4 of 4)}
+\texttt{code/indicators\_11\_2.R} (lines 34--44): the \FSConcept{interaction} model, \FSKey{gaps} at stated hours, Follow-up 2 (centring).
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,firstline=34,lastline=44]{code/indicators_11_2.R}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (1 of 5)}
+AI-generated code, \FSGood{checked by running}; \texttt{code/indicators\_11\_2.py} (lines 1--11). \texttt{get\_dummies(drop\_first=True)} drops Arts only because it \FSWarn{sorts first}.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=1,lastline=11]{code/indicators_11_2.py}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (2 of 5)}
+\texttt{code/indicators\_11\_2.py} (lines 12--22): \texttt{Treatment(reference='Arts')} names the \FSConcept{reference} \FSGood{explicitly} instead.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=12,lastline=22]{code/indicators_11_2.py}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (3 of 5)}
+\texttt{code/indicators\_11\_2.py} (lines 23--33): predictions at $x=6$; the \FSConcept{contrast} is taken by coefficient \FSKey{name}, not position.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=23,lastline=33]{code/indicators_11_2.py}
+\FSID{11.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (4 of 5)}
+\texttt{code/indicators\_11\_2.py} (lines 34--44): \FSKey{residual spread}, \FSGood{Follow-up 1}, then the tutoring file.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=34,lastline=44]{code/indicators_11_2.py}
+\FSID{11.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code, Checked by Running (5 of 5)}
+\texttt{code/indicators\_11\_2.py} (lines 45--52): \texttt{hours * tutored} adds both \FSConcept{lower-order terms}; \FSKey{gaps} and centring.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,firstline=45,lastline=52]{code/indicators_11_2.py}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output, Verbatim (1 of 3)}
+\FSKey{Verbatim} from \texttt{outputs/indicators\_11\_2\_R.txt} (lines 1--8), run by us with R version 4.3.3, \FSWarn{not typed by hand}.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/indicators_11_2_R.txt}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output, Verbatim (2 of 3)}
+\FSKey{Verbatim} (lines 9--15), R version 4.3.3. The parallel-lines figure is the TikZ \FSConcept{redrawn} from this R/Python output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/indicators_11_2_R.txt}
+\FSID{11.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output, Verbatim (3 of 3)}
+Verbatim (lines 16--21), R version 4.3.3. The \FSKey{centred coefficient} $11.22$ is the sample \FSConcept{gap} at $6$ hours, printed directly.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=16,lastline=21]{outputs/indicators_11_2_R.txt}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output, Verbatim (1 of 3)}
+\FSKey{Verbatim} from \texttt{outputs/indicators\_11\_2\_python.txt} (lines 1--7), run by us with \FSNum{Python 3.12.3}, statsmodels 0.15.0, pandas 2.1.4, numpy 1.26.4.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/indicators_11_2_python.txt}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output, Verbatim (2 of 3)}
+Verbatim (lines 8--13), Python 3.12.3. R and Python \FSGood{agree} on every number; only the \FSConcept{printing order} differs.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=13]{outputs/indicators_11_2_python.txt}
+\FSID{11.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output, Verbatim (3 of 3)}
+\FSKey{Verbatim} (lines 14--18), Python 3.12.3: \FSConcept{interaction} gaps at stated hours and the centred refit.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=18]{outputs/indicators_11_2_python.txt}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: interpret
+\begin{frame}{Reading the Output, R Versus Python}
+\begin{itemize}\fsitems[0.55em]
+\item The numbers answering the questions are the adjusted gaps
+\FSNum{$5.80$} and \FSNum{$10.19$} points against Arts at equal hours,
+the unprinted Medicine--Science gap $4.39$ (SE $0.74$), and the tutoring
+gap $3.42+1.30x$ --- quoted only at stated $x$.
+\item \FSKey{Defaults:} R \texttt{factor} and patsy \texttt{Treatment}
+both sort levels alphabetically (Arts, Medicine, Science), so Arts is the
+default reference here by luck, not by design; pandas
+\texttt{get\_dummies(drop\_first=True)} likewise drops the first column.
+Rename a level and the ``reference'' silently changes.
+\item statsmodels' formula API mirrors R's \texttt{lm} (SEs, contrasts,
+hierarchy); scikit-learn's \texttt{LinearRegression} with
+\texttt{OneHotEncoder} gives predictions but no standard errors or
+$p$-values, and its \texttt{drop} choice must be set by hand.
+\item Residual SDs by faculty ($2.74$, $2.79$, $2.83$) are similar, so the
+common-spread assumption is not contradicted here; linearity in hours
+remains an assumption to state, not a fact the output proves.
+\end{itemize}
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2, 11.2.3 | FS-STAGE: prompt
+\begin{frame}{Follow-Up Prompts That Improve the Analysis}
+\begin{itemize}\fsitems[0.55em]
+\item \FSGood{Follow-up 1:} ``Refit with Medicine as the reference
+category and print the largest change in any fitted value.'' Output
+change: coefficients become $50.53$, $4.00$, $-10.19$, $-4.39$ while the
+maximum fitted difference is about $3\times10^{-14}$ before rounding, so
+the shipped code, which rounds it to $10$ decimal places, prints $0$ in R
+and $0.0$ in Python --- the same model, re-aimed, with only
+floating-point noise between the two fits.
+\item \FSGood{Follow-up 2:} ``Centre hours at 6 and refit the interaction
+model.'' Output change: the tutored coefficient becomes \FSNum{$11.22$},
+the gap at $6$ hours, instead of $3.42$, the gap at $0$ hours.
+\item \FSGood{Follow-up 3:} ``Explain each line, naming every default,
+and say what changes if the levels are renamed so Science sorts
+first.'' Output change: prose that exposes the alphabetical default
+before it can bite.
+\item We then run the \FSConcept{C.R.O.S.S.} audit on that same output.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: ai, verify
+\begin{frame}{AI Audit with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item The box below shows \FSWarn{illustrative} AI output, invented for
+diagnosis; it is not real Copilot output.
+\end{itemize}
+\begin{fsai}[Illustrative AI output (invented)]
+``Medicine causes $+10.19$ points; tutoring adds $2$ points.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Count.} The files contain $90$ and $120$ rows, and the
+faculty counts are $31$, $33$, and $26$. We check the files themselves
+rather than trusting the prose. \FSHcode{H1}
+\item \FSKey{Recompute.} We recompute the group means, the predictions at
+$x=6$, and the gap $3.42+1.30x$ by hand or by code; both claims fail
+already at this step.
+\item \FSKey{Other tools.} We ask a fresh chat or a second tool, and we
+remember that agreement is not proof.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}{AI Audit with C.R.O.S.S. Continued}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Statistical principles.} Faculty was not assigned, so the
+model supports an \FSConcept{adjusted association} only. \FSHcode{H4}
+\item The tutoring gap is $2+1.5x$ points in the teaching model (and
+$3.42+1.30x$ in the sample fit), so ``tutoring adds $2$'' is true only at
+$x=0$ hours. \FSHcode{H3}
+\item \FSKey{Sources and scope.} The rows are synthetic teaching data
+\FSSynthetic{}, so the output supports no claim about real CUHK faculties
+or real tutoring.
+\item The invented output therefore fails the audit on both of its claims.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: predict
+\begin{frame}{Opening Question: Exercises}
+\FSPredict{Before computing, predict which exercise below is really about
+the reference category in disguise, and which is about a gap that moves.}
+\begin{itemize}\fsitems[0.8em]
+\item Every exercise uses \FSKey{new data}, \FSGood{separate} from the worked
+examples.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1, 11.2.3 | FS-STAGE: practice
+\begin{frame}{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Three residential halls have \FSKey{mean} quiz scores $71.2$ (Hall A,
+$n=28$), $66.8$ (Hall B, $n=35$) and $75.5$ (Hall C, $n=24$)
+\FSSynthetic{}. Write the dummy-only equation with Hall A as reference,
+then state the Hall C minus Hall B gap and what you still need for its
+\FSKey{standard error}.
+
+\item Consider the model $\hat y=24+1.8x+5D-0.6xD$ for a revision app
+($D=1$) against hours $x$. Find the slope in each group, and the gap at
+$x=0$ and at $x=5$.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.2.1}
+\end{frame}
+
+% FS-ID: 11.2.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs112-exercises-i-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{$\hat y=71.2-4.4D_B+4.3D_C$. The C--B gap is $75.5-66.8=8.7$
+points; its SE needs the coefficient covariance (or a refit with B as
+reference) --- never subtract SEs.}
+\item \FSAnswer{Slopes $1.8$ (reference) and $1.2$ ($D=1$). The gap is
+$5-0.6x$: $5$ at $x=0$ and $2$ at $x=5$. This gap is shrinking, so
+quoting ``$+5$'' alone would mislead the reader.}
+\end{enumerate}
+\FSID{11.2.1}
+\end{frame}
+\fi
+
+% FS-ID: 11.2.1, 11.2.3 | FS-STAGE: practice
+\begin{frame}{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Explain why software cannot fit an \FSConcept{intercept} together with all four
+indicators for a four-category variable, and name the three things
+software might do instead.
+
+\item Suppose a transport model compares MTR and bus commutes, and suppose
+the model includes a peak-hour \FSConcept{interaction}. State the two numbers that a
+headline must quote.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.2.3}
+\end{frame}
+
+% FS-ID: 11.2.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs112-exercises-ii-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The four indicators sum to the intercept column, so the design
+has rank $4$, not $5$. Software must drop a column, fail, or impose an
+unstated constraint (for example a minimum-norm pseudoinverse choice).}
+\item \FSAnswer{The headline must quote the gap at a stated hour, such as
+08:00, and how that gap changes per hour --- or the gaps at two stated
+times. It must never quote one timeless ``MTR effect''.}
+\end{enumerate}
+\FSID{11.2.3}
+\end{frame}
+\fi
+
+% FS-ID: 11.2.2 | FS-STAGE: practice
+\begin{frame}{Exercises III and Scope}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item Refuse or repair the following claim. ``Hall C students score
+$4.3\%$ higher because of their hall.''
+
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers indicators and one interaction, and we read both
+as \FSKey{adjusted associations} against a named \FSConcept{reference category}.
+\item Causal claims need a design that assigns the category, and Topic
+11.3 takes up that design question.
+\end{itemize}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.2.2}
+\end{frame}
+
+% FS-ID: 11.2.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs112-exercises-iii-and-scope-answers]{Exercises III (scope exercise): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{We refuse both faults. The coefficient $4.3$ is in
+\emph{points} against Hall A, not a percentage; and hall was not
+assigned, so it is an adjusted association, not a cause.}
+\end{enumerate}
+\FSID{11.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: practice, transfer
+\begin{frame}{Method-Transfer Exercise: Commute Times}
+\begin{itemize}\fsitems[0.8em]
+\item New dataset \texttt{data/commute\_transfer\_synthetic.csv}
+($n=72$) \FSSynthetic{}: \texttt{minutes} (numeric), \texttt{distance\_km}
+(numeric), \texttt{mode} (text: \texttt{mtr} or \texttt{bus}).
+\item Modify this topic's prompt for the new file: fit minutes on
+distance, mode and their interaction, with \texttt{mtr} named as the
+reference. Run it in both R and Python.
+\item Explain one \FSConcept{default difference} you meet (what reference
+would each tool choose if you did not name one?) and one assumption you
+checked.
+\item Finish with a one-sentence \FSKey{C.R.O.S.S.} audit of your own
+output.
+\end{itemize}
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\FSID{11.2.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: practice, answer
+\begin{frame}{Method-Transfer Answer (Self-Study)}
+\begin{itemize}\fsitems[0.65em]
+\item With \texttt{mtr} as reference the fit is
+$\widehat{\text{minutes}}=8.08+3.22\,\text{distance}
++5.37D_{\text{bus}}-0.78\,\text{distance}\times D_{\text{bus}}$
+($R^2=0.973$; $40$ mtr and $32$ bus rows).
+\item Slopes are $3.22$ min/km (mtr) and $2.44$ min/km (bus); the
+bus--mtr gap is $+1.49$ min at $5$ km and $-2.40$ min at $10$ km, so no
+single ``bus effect'' exists.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}{Method-Transfer Answer, Continued (Self-Study)}
+\begin{itemize}\fsitems[0.65em]
+\item \FSConcept{Default difference:} left unnamed, R \texttt{factor},
+patsy \texttt{Treatment} and \texttt{get\_dummies(drop\_first=True)} all
+take \texttt{bus} as reference because it sorts first alphabetically,
+giving $13.45+2.44\,\text{distance}-5.37D_{\text{mtr}}
++0.78\,\text{distance}\times D_{\text{mtr}}$ --- same fitted values,
+signs flipped. Naming \texttt{mtr} removes the trap.
+\item Assumption checked: residual spread and linearity in distance
+within each mode; mode was not assigned, so gaps are associations.
+\item \FSKey{C.R.O.S.S.} in one sentence: counts ($72=40+32$) and gaps at
+$5$/$10$ km recompute exactly, R and Python agree, principles forbid a
+causal verb, and the synthetic rows support no claim about real commutes.
+\end{itemize}
+\FSID{11.2.3}
+\end{frame}
+\fi
+
+\section{Prompt Card and Data Appendix}
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: predict
+\begin{frame}{Opening Question: Prompt Card and Data Appendix}
+\FSPredict{Which three checks will you paste into every indicator or
+interaction prompt from now on?}
+\begin{itemize}\fsitems[0.8em]
+\item Compare your three with the \FSKey{prompt card} on the next slide, and note which \FSConcept{default} each check guards against.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card for Indicators and Interaction}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file]
+with [n] rows; [outcome] is [type, unit], [x] is [type, unit], [group]
+is a text category with levels [levels]; missing codes are [codes].
+Fit [outcome] on [x], [group] and, if asked, their interaction,
+keeping both lower-order terms and naming [reference] explicitly as
+the reference category. Write R code (base R, lm) and Python code
+(pandas, numpy, statsmodels formula API) that prints n, missing and
+group counts first, states if a seed is needed (only with
+randomness), checks residual spread by group and linearity,
+then reports coefficients with units, predictions and gaps only at
+stated values of [x], and any unprinted contrast with its standard
+error. Separate results, interpretation and assumptions; no causal
+language unless assigned. [Paste the Topic 1.4 contract.]
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot} (CUHK account); \FSWarn{synthetic or approved open data only}.}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}{Data Appendix: Every Dataset Shipped}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Faculty:} \texttt{data/faculty\_synthetic.csv} ($n=90$; score, hours,
+faculty) and \texttt{data/tutoring\_synthetic.csv} ($n=120$; score,
+hours, tutored) \FSSynthetic{}.
+\item \FSKey{Transfer:} \texttt{data/commute\_transfer\_synthetic.csv} ($n=72$) for the
+method-transfer exercise.
+\item \texttt{data/fig\_*.csv} are plotting data generated and asserted
+by \texttt{data/verify\_T11\_2\_v14.py}, which also writes
+\texttt{data/T11\_2\_v14\_expected\_values.txt}; every number in this
+deck is script-reproduced.
+\item Code in \texttt{code/} and \FSKey{verbatim} console output in
+\texttt{outputs/}; the prompts and card are repeated as copy-ready plain
+text in the appendix that follows.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[label=fs112-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{binary-indicator} teaching example (a \texttt{condnew}-style
+indicator, intercept $42.9$, slope $+10.9$) is adapted from
+\emph{Introduction to Modern Statistics} (IMS2), \c{C}etinkaya-Rundel \&
+Hardin, OpenIntro, CC BY-SA 3.0. It is credited here, at the end of the
+deck, and nowhere else on the student slides.
+\item All other scenarios, datasets and figures are \FSGood{original} synthetic
+teaching constructions created for FlippedStat \FSSynthetic{}: the
+faculty survey, the Hong Kong textbook prices, the tutoring study, the
+fertiliser transfer and the commute transfer data.
+\item \FSWarn{Illustrative} AI output is invented for diagnosis and labelled as
+such; no real Copilot output is quoted.
+\end{itemize}
+\FSID{11.2.1}
+\end{frame}
+
+\section{Copy-ready prompts}
+% FS-ID: 11.2.1, 11.2.2, 11.2.3 | FS-STAGE: appendix
+\begin{frame}[fragile]{Copy-Ready Prompt (Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic teaching data only, in
+Copilot with my CUHK account. Paste the five-clause prompt contract
+from Topic 1.9 before this prompt. File 1 is faculty_synthetic.csv
+with n=90 rows: score is numeric exam score in points, hours is
+numeric study hours per week, faculty is a text category with levels
+Arts, Science and Medicine. There are no missing-value codes.
+Question 1: fit score on faculty alone, then score on hours plus
+faculty, with Arts named explicitly as the reference category.
+Print n, missing counts and faculty counts first. Report the
+coefficients with units, the predicted score at hours=6 for each
+faculty, and Medicine minus Science with its standard error from
+the covariance matrix. There is no randomness, so no seed is needed.
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot}. Continued on the next slide.}
+\FSID{11.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt (Part 2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Continued, same synthetic data and CUHK Copilot account. File 2 is
+tutoring_synthetic.csv with n=120 rows: score in points, hours in
+study hours per week, tutored coded 1 for tutored and 0 otherwise;
+no missing-value codes. Question 2: fit score on hours, tutored and
+their interaction, keeping both lower-order terms. Print n, missing
+counts and the tutored count first; report both slopes and the gap
+at hours=2, 6 and 8. Please write R code (base R, lm) and Python
+code (pandas, numpy, statsmodels formula API) for both questions,
+naming every default, and check residual spread by group. Report
+computed results, interpretation and assumptions in separate
+sections, with no causal language: faculty and tutoring were not
+assigned. Synthetic or approved open data only.
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot}, after Part 1.}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Follow-Up Prompts}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Follow-up 1: Refit with Medicine as the reference category and print
+the largest change in any fitted value.
+Follow-up 2: Centre hours at 6 and refit the interaction model, then
+state in one sentence what the tutored coefficient now means.
+Follow-up 3: Explain each line of the code, naming every default,
+and say what changes if the levels are renamed so Science sorts
+first.
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: send one \FSKey{follow-up} at a time and compare
+the output with the previous run.}
+\FSID{11.2.3}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file]
+with [n] rows; [outcome] is [type, unit], [x] is [type, unit], [group]
+is a text category with levels [levels]; missing codes are [codes].
+Fit [outcome] on [x], [group] and, if asked, their interaction,
+keeping both lower-order terms and naming [reference] explicitly as
+the reference category. Write R code (base R, lm) and Python code
+(pandas, numpy, statsmodels formula API) that prints n, missing and
+group counts first, states if a seed is needed (only with
+randomness), checks residual spread by group and linearity,
+then reports coefficients with units, predictions and gaps only at
+stated values of [x], and any unprinted contrast with its standard
+error. Separate results, interpretation and assumptions; no causal
+language unless assigned. [Paste the Topic 1.4 contract.]
+\end{lstlisting}
+{\small \FSGood{Copy-ready} plain text: select the text in the box and paste it
+into \FSKey{Copilot} (CUHK account); \FSWarn{synthetic or approved open data only}.}
+\FSID{11.2.1}
+\end{frame}

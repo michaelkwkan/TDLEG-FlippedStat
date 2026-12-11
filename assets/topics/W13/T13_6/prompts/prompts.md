@@ -42,7 +42,7 @@ claim why any student was confident or not: these files record
 verdicts, not causes.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and

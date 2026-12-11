@@ -1,0 +1,158 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{flippedstat-macros}[2026/12/07 v0.2 FlippedStat blocks and native TikZ/PGFPlots visuals]
+% All teaching visuals are drawn natively. No \includegraphics for explanatory figures.
+\RequirePackage{amsmath,amssymb,mathtools,booktabs,array,xparse}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.misc,matrix,decorations.pathreplacing}
+\RequirePackage{pgfplots}
+\usepgfplotslibrary{fillbetween,statistics,groupplots}
+\RequirePackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+% ---------------------------------------------------------------
+% Build profiles: \FSselfstudytrue gives full worked answers
+% ---------------------------------------------------------------
+\newif\ifFSselfstudy \FSselfstudyfalse
+\NewDocumentCommand{\FSAnswer}{m}{\ifFSselfstudy{\color{FSGreen}\small\textbf{Answer.} #1}\else{\color{FSGrey}\small(Answer in self-study build.)}\fi}
+% ---------------------------------------------------------------
+% Styles
+% ---------------------------------------------------------------
+\tikzset{
+  fsbox/.style={draw=FSNavy,rounded corners=2pt,fill=FSBlue!6,align=center,inner sep=4pt,font=\small},
+  fsai/.style={fsbox,draw=FSPurple,fill=FSPurple!8},
+  fsver/.style={fsbox,draw=FSTeal,fill=FSTeal!8},
+  fsok/.style={fsbox,draw=FSGreen,fill=FSGreen!8},
+  fswarn/.style={fsbox,draw=FSAmber,fill=FSAmber!10},
+  fsbad/.style={fsbox,draw=FSError,fill=FSError!8},
+  fsarrow/.style={-{Stealth[length=2mm]},thick,draw=FSNavy},
+  fsdash/.style={-{Stealth[length=2mm]},thick,dashed,draw=FSGrey}}
+\pgfplotsset{
+  fsplot/.style={width=8.6cm,height=4.8cm,axis lines=left,grid=major,grid style={gray!15},
+    tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},
+    legend style={font=\footnotesize,draw=none,fill=none},every axis plot/.append style={line width=1.1pt}},
+  fssmall/.style={fsplot,width=7.2cm,height=4.8cm}}
+% ---------------------------------------------------------------
+% Semantic blocks (scoped colours; do not leak)
+% ---------------------------------------------------------------
+\NewDocumentEnvironment{fsquestion}{O{Question first}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSNavy}\setbeamercolor{block body}{fg=FSInk,bg=FSNavy!5}\begin{block}{#1}}{\end{block}\endgroup}
+\NewDocumentEnvironment{fsconcept}{O{Statistical concept}}{\begin{block}{#1}}{\end{block}}
+\NewDocumentEnvironment{fsexample}{O{Worked example}}{\begin{exampleblock}{#1}}{\end{exampleblock}}
+\NewDocumentEnvironment{fsai}{O{AI output (unverified)}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSPurple}\setbeamercolor{block body}{fg=FSInk,bg=FSPurple!7}\begin{block}{#1}}{\end{block}\endgroup}
+\NewDocumentEnvironment{fsverify}{O{Human verification}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSTeal}\setbeamercolor{block body}{fg=FSInk,bg=FSTeal!7}\begin{block}{#1}}{\end{block}\endgroup}
+\NewDocumentEnvironment{fscaution}{O{Assumptions and limits}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSAmber}\setbeamercolor{block body}{fg=FSInk,bg=FSAmber!8}\begin{block}{#1}}{\end{block}\endgroup}
+\NewDocumentEnvironment{fsinterpret}{O{Scoped interpretation}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSGreen}\setbeamercolor{block body}{fg=FSInk,bg=FSGreen!6}\begin{block}{#1}}{\end{block}\endgroup}
+% ---------------------------------------------------------------
+% Metadata helpers
+% ---------------------------------------------------------------
+\NewDocumentCommand{\FSID}{m}{\par\vspace{0.5mm}{\tiny\color{FSGrey}Curriculum ID: #1}\par}
+\NewDocumentCommand{\FSHcode}{m}{\tikz[baseline=(h.base)]\node[fill=FSError,text=white,rounded corners=1pt,inner sep=1.5pt,font=\footnotesize\bfseries](h){#1};}
+\NewDocumentCommand{\FSBadge}{mm}{\tikz[baseline=(b.base)]\node[fill=#1,text=white,rounded corners=1pt,inner sep=1.5pt,font=\footnotesize\bfseries](b){#2};}
+\NewDocumentCommand{\FSReading}{m}{\par{\scriptsize\color{FSNavy}\textbf{Read:} #1}\par}
+% ---------------------------------------------------------------
+% Native diagrams
+% ---------------------------------------------------------------
+% Learning loop (question -> ... -> practice); #1 = index of highlighted step (1..7, 0 none)
+\NewDocumentCommand{\FSLearningLoop}{O{0}}{%
+\begin{tikzpicture}[scale=0.82,every node/.style={font=\footnotesize,align=center}]
+ \foreach \lab [count=\i] in {Question,Concept,Worked\\example,AI\\assistance,Human\\verification,Interpretation,Practice}{%
+   \pgfmathsetmacro{\ang}{90-(\i-1)*360/7}
+   \ifnum\i=#1\relax\def\fc{FSGreen!25}\else\def\fc{FSBlue!7}\fi
+   \node[draw=FSNavy,circle,fill=\fc,minimum size=13mm,inner sep=0pt] (L\i) at (\ang:2.15) {\lab};}
+ \foreach \i [evaluate=\i as \j using {int(mod(\i,7)+1)}] in {1,...,7}{\draw[fsarrow] (L\i) -- (L\j);}
+\end{tikzpicture}}
+% C.R.O.S.S. ladder; #1 = highlighted step 1..5
+\NewDocumentCommand{\FSCross}{O{0}}{%
+\begin{tikzpicture}[node distance=1.5mm,every node/.style={font=\footnotesize}]
+ \foreach \k/\w/\d [count=\i] in {C/Count/{n, categories, blanks},R/Recompute/{one or two key numbers},O/Other tools/{fresh chat; agreement $\neq$ proof},S/Statistical principles/{type, bounds, conditioning, design},S/Sources and scope/{open sources; stay in the rows}}{%
+   \ifnum\i=#1\relax\def\fc{FSTeal!30}\else\def\fc{FSTeal!8}\fi
+   \node[draw=FSTeal,fill=\fc,minimum width=7mm,minimum height=6mm,font=\bfseries] (k\i) at (0,-0.75*\i) {\k};
+   \node[anchor=west,align=left] at (0.55,-0.75*\i) {\textbf{\w}: \d};}
+\end{tikzpicture}}
+% Population -> sample -> statistic -> parameter inference
+\NewDocumentCommand{\FSPopSample}{}{%
+\begin{tikzpicture}[>=Stealth]
+ \draw[FSNavy,thick,fill=FSBlue!5] (0,0) ellipse (1.9 and 1.25);
+ \node[font=\footnotesize\bfseries,FSNavy] at (0,1.0) {Population};
+ \foreach \x/\y in {-1.2/0.3,-0.8/-0.5,-0.3/0.4,0.2/-0.2,0.7/0.5,1.1/-0.4,-1.4/-0.2,0.5/0.0,-0.1/-0.7,1.4/0.2,-0.6/0.0,0.9/-0.8}{\fill[FSGrey] (\x,\y) circle (1.6pt);}
+ \foreach \x/\y in {-0.8/-0.5,0.2/-0.2,1.1/-0.4,-0.6/0.0}{\fill[FSError] (\x,\y) circle (2.2pt);}
+ \node[font=\footnotesize,align=center] at (0,-1.6) {parameter, e.g.\ $\mu$ (unknown)};
+ \draw[FSTeal,thick,fill=FSTeal!6] (4.3,0) circle (0.9);
+ \foreach \x/\y in {4.0/0.3,4.5/0.25,4.1/-0.3,4.6/-0.25}{\fill[FSError] (\x,\y) circle (2.2pt);}
+ \node[font=\footnotesize\bfseries,FSTeal] at (4.3,1.15) {Sample};
+ \node[font=\footnotesize,align=center] at (4.3,-1.6) {statistic, e.g.\ $\bar x$ (computed)};
+ \draw[fsarrow] (1.95,0.35) -- node[above,font=\footnotesize]{sampling} (3.35,0.35);
+ \draw[fsdash] (3.35,-0.35) -- node[below,font=\footnotesize]{inference} (1.95,-0.35);
+\end{tikzpicture}}
+% Generic n-step horizontal pipeline from a comma list of labels
+\NewDocumentCommand{\FSPipeline}{O{fsbox}m}{%
+\begin{tikzpicture}[node distance=4mm]
+ \foreach \lab [count=\i] in {#2}{%
+   \ifnum\i=1\relax\node[#1,text width=17mm] (P\i) {\lab};
+   \else\pgfmathtruncatemacro{\pr}{\i-1}\node[#1,text width=17mm,right=of P\pr] (P\i) {\lab};\draw[fsarrow] (P\pr) -- (P\i);\fi}
+\end{tikzpicture}}
+% Topic route map: vertical list of subtopics with highlighted current index
+% #1 highlight index, #2 comma list (wrap items containing commas in braces)
+\NewDocumentCommand{\FSRoute}{O{0}m}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize,anchor=west}]
+ \foreach \lab [count=\i] in {#2}{%
+   \ifnum\i=#1\relax\def\fc{FSGreen}\else\def\fc{FSBlue!40}\fi
+   \fill[\fc] (0,-0.55*\i) circle (2.6pt);
+   \node at (0.25,-0.55*\i) {\lab};
+   \ifnum\i>1\relax\draw[FSBlue!40,thick] (0,-0.55*\i+0.09) -- (0,-0.55*\i+0.46);\fi}
+\end{tikzpicture}}
+% Histogram from x/count pairs:  \FSHist{xlabel}{ylabel}{(x1,c1) (x2,c2) ...}{bar width}
+\NewDocumentCommand{\FSHist}{O{fsplot}mmmm}{%
+\begin{tikzpicture}\begin{axis}[#1,ybar,bar width=#5,xlabel={#2},ylabel={#3},ymin=0,enlarge x limits=0.08]
+ \addplot[fill=FSBlue!45,draw=FSNavy] coordinates {#4};
+\end{axis}\end{tikzpicture}}
+% Normal density with optional shaded region [a,b]: \FSNormal{mu}{sigma}{a}{b}{xlabel}
+\NewDocumentCommand{\FSNormal}{O{fsplot}mmmmm}{%
+\begin{tikzpicture}\begin{axis}[#1,xlabel={#6},ylabel={Density},ymin=0,domain=#2-3.6*#3:#2+3.6*#3,samples=121]
+ \addplot[name path=f,FSBlue] {exp(-((x-#2)^2)/(2*#3^2))/(#3*sqrt(2*pi))};
+ \addplot[draw=none,name path=z,domain=#4:#5] {0};
+ \addplot[FSTeal!35] fill between[of=f and z,soft clip={domain=#4:#5}];
+\end{axis}\end{tikzpicture}}
+% Scatter with fitted line y=a+bx over [xmin,xmax]: \FSScatterLine{coords}{a}{b}{xmin}{xmax}{xlabel}{ylabel}
+\NewDocumentCommand{\FSScatterLine}{O{fsplot}mmmmmmm}{%
+\begin{tikzpicture}\begin{axis}[#1,xlabel={#7},ylabel={#8}]
+ \addplot[only marks,mark=*,mark size=1.6pt,FSBlue] coordinates {#2};
+ \addplot[FSError,domain=#5:#6,samples=2] {#3+#4*x};
+\end{axis}\end{tikzpicture}}
+% Boxplot from five-number summary: \FSBoxFive{min}{q1}{med}{q3}{max}{xlabel}
+\NewDocumentCommand{\FSBoxFive}{O{fssmall}mmmmmm}{%
+\begin{tikzpicture}\begin{axis}[#1,height=2.8cm,ytick=\empty,xlabel={#7},axis lines=box]
+ \addplot[boxplot prepared={lower whisker=#2,lower quartile=#3,median=#4,upper quartile=#5,upper whisker=#6},fill=FSBlue!25,draw=FSNavy] coordinates {};
+\end{axis}\end{tikzpicture}}
+% Text-vs-code diagram for LLM numbers
+\NewDocumentCommand{\FSTextVsCode}{}{%
+\begin{tikzpicture}[node distance=5mm and 7mm]
+ \node[fsbox] (p) {Prompt + file};
+ \node[fsai,above right=1mm and 8mm of p,text width=30mm] (t) {Path A: next-token text\\``the mean is 42.7''};
+ \node[fsver,below right=1mm and 8mm of p,text width=30mm] (c) {Path B: code executed\\\texttt{mean(x)} $\to$ 42.7};
+ \node[fsbad,right=of t,text width=22mm] (tn) {number \emph{looks} computed};
+ \node[fsok,right=of c,text width=22mm] (cn) {number reproducible};
+ \draw[fsarrow] (p) -- (t); \draw[fsarrow] (p) -- (c); \draw[fsarrow] (t) -- (tn); \draw[fsarrow] (c) -- (cn);
+\end{tikzpicture}}
+% Attribution line for adapted textbook material (IMS is CC BY-SA 3.0; others cited, paraphrased)
+\NewDocumentCommand{\FSSource}{m}{\par{\tiny\color{FSGrey}\textit{Source:} #1}\par}
+\newcommand{\IMSlic}{IMS2, \c{C}etinkaya-Rundel \& Hardin, OpenIntro, CC~BY-SA~3.0}
+% Simple 2-way bar chart (grouped) from coordinates lists
+\NewDocumentCommand{\FSBars}{O{fsplot}mmmm}{%
+\begin{tikzpicture}\begin{axis}[#1,ybar,ymin=0,xtick=data,xticklabels={#2},ylabel={#3},enlarge x limits=0.15,nodes near coords,nodes near coords style={font=\footnotesize}]
+ \addplot[fill=FSBlue!45,draw=FSNavy] coordinates {#4};#5
+\end{axis}\end{tikzpicture}}
+% Semantic keyword emphasis (style v1.3, Kan 2026-12-10): colour + weight, never colour alone
+\newcommand{\FSKey}[1]{\textcolor{FSNavy}{\textbf{#1}}}
+\newcommand{\FSConcept}[1]{\textcolor{FSPurple}{\textbf{#1}}}
+\newcommand{\FSGood}[1]{\textcolor{FSGreen}{\textbf{#1}}}
+\newcommand{\FSWarn}[1]{\textcolor{FSError}{\textbf{#1}}}
+\newcommand{\FSNum}[1]{\textcolor{FSBlue}{\textbf{#1}}}
+
+% v1.4: small synthetic badge (replaces bold-capital SYNTHETIC in prose)
+\newcommand{\FSSynthetic}{\tikz[baseline=-0.5ex]\node[draw=FSAmber,fill=FSAmber!15,rounded corners=2pt,inner sep=2pt,font=\tiny\bfseries,text=FSAmber!70!black]{synthetic data};}
+% v1.4: Prompt box (Part B1) and prompt-card box (B7)
+\NewDocumentEnvironment{fsprompt}{O{Prompt to Copilot (CUHK account)}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSTeal}\setbeamercolor{block body}{fg=FSInk,bg=FSTeal!6}\begin{block}{#1}\small}{\end{block}\endgroup}
+\NewDocumentEnvironment{fspromptcard}{O{Prompt card}}{\begingroup\setbeamercolor{block title}{fg=white,bg=FSNavy}\setbeamercolor{block body}{fg=FSInk,bg=FSBlue!6}\begin{block}{#1}\small}{\end{block}\endgroup}
+% v1.4: learning-outcome codes line and predict-first opener
+\newcommand{\FSLO}[1]{{\small\textcolor{FSNavy}{\textbf{Learning outcomes:}} #1}\par}
+\newcommand{\FSPredict}[1]{\begin{block}{Predict first}#1\end{block}}
+\endinput

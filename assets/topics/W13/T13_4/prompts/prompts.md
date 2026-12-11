@@ -10,5 +10,5 @@ slides and in the copy-ready prompts appendix.
   (group_support_synthetic.csv), followed verbatim by the contract;
   follow-ups in `followup_prompts_2.txt`.
 - `transfer_prompt.txt`: method-transfer exercise
-  (transfer_library_synthetic.csv), followed verbatim by the contract.
+  (transfer_library_synthetic.csv (scoped: T13_4/transfer_library_synthetic.csv)), followed verbatim by the contract.
 - `prompt_card.txt`: fill in every bracket before pasting.

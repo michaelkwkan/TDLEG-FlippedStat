@@ -1,0 +1,1171 @@
+% Topic 12.2 Validation and leakage | v1.4 (Kan 2026-12-10)
+% Original synthetic Hong Kong examples only; numbers reproduced by
+% data/verify_T12_2_v14.py (expected values alongside it).
+\begin{frame}[label=fs122-lo]{Validation and Leakage: What You Will Be Able to Do}
+\FSLO{W12.2 --- design a validation scheme that respects groups and time
+order, and detect leakage.}
+\begin{itemize}\fsitems[0.8em]
+\item You will distinguish the \FSKey{training}, \FSKey{validation} and
+\FSKey{test} roles, and explain why a single holdout split is a draw rather
+than a verdict.
+\item You will compute a \FSConcept{$k$-fold cross-validation} RMSE by
+averaging squared errors first and taking the root last.
+\item You will choose \FSConcept{grouped} and \FSConcept{time-aware} splits
+that rehearse the deployment leap, and you will audit a validation claim for
+\FSWarn{leakage}.
+\item You will prompt Copilot to design the split before it writes code, run
+the code in R and Python, and verify the output with C.R.O.S.S.
+\end{itemize}
+\FSID{12.2}
+\end{frame}
+
+\section{Holdout}
+% FS-ID: 12.2.1
+\begin{frame}[label=fs122-predict-holdout]{Predict First: Which Split Prices Next Term?}
+\FSPredict{you must predict next term's shuttle delays for routes the model
+has never seen. Which is the honest price: a random split of last term's
+rows, a split holding out whole routes, or the training error? Commit to one
+before reading on.}
+\begin{itemize}\fsitems[0.8em]
+\item The whole topic turns on one habit: state the \FSKey{deployment leap}
+first, and only then choose the split.
+\item Keep your answer in mind; the grouped-split table later in this topic
+will price the difference in minutes.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-deployment]{The Split Must Imitate Deployment}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that you will predict \emph{next term's} CUHK shuttle delays,
+and suppose that your model must therefore work on a term that it has never
+seen.
+\item The same kind of leap arises when you predict scores for \emph{new}
+students, or when you predict tomorrow's MTR crowding.
+\item In each case, your validation must rehearse the exact leap that
+deployment will demand.
+\item We should therefore design the split from the \FSKey{deployment
+sentence}, and we should not design it merely from convenience.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-leaps]{Three Deployment Leaps, Three Splits}
+\begin{itemize}\fsitems[0.9em]
+\item If deployment brings new rows from the same process, then a random
+\FSConcept{holdout} split may suffice.
+\item If deployment brings new groups, such as new students, new patients,
+or new stores, then we must hold out whole \FSConcept{groups}.
+\item If deployment brings future rows, then we must hold out the
+\FSConcept{future}, and we must never train on it.
+\item A split that leaks the deployment structure estimates an easier task
+than the one that you will face.
+\item Worse still, such a split reports the difference between the two tasks
+as if it were skill.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-roles]{Holdout: Three Roles, One Direction of Information}
+\begin{definition}[Train / validation / test]
+The \emph{training} rows are the rows that fit the parameters of the model.
+The \emph{validation} rows are the rows that choose among models and among
+settings. The \emph{test} rows are spent only once, at the very end, in
+order to price the chosen procedure.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Selection feedback flows from the validation rows back to our modelling
+choices.
+\item For this reason, the validation error is \FSWarn{optimistic} for the
+winning model.
+\item For the same reason, the test rows must stay completely untouched until
+the end.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-roles-pic]{The Three Roles in a Picture}
+\begin{itemize}\fsitems[0.7em]
+\item The figure below shows the three roles in the order in which the rows
+flow through them.
+\item Notice that the choices flow backwards, whereas the test set stays
+sealed.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\foreach \lab/\sub [count=\i] in {Train/{fit parameters},Validation/{choose model},Test/{price once}}{
+ \pgfmathsetmacro{\x}{(\i-1)*4.4}
+ \node[fsbox,text width=36mm,minimum height=14mm,font=\small] at (\x,0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] ({\x-2.2},0.35)--({\x-1.9},0.35);\fi}
+\draw[fsdash,line width=1pt] (4.4,-0.85) to[bend left=18] node[font=\small,below] {selection feedback} (0,-0.85);
+\node[font=\small\bfseries,FSNavy] at (4.4,1.25) {Rows flow forward; choices flow back --- test stays sealed};
+\end{tikzpicture}
+\end{center}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-one-split]{One Split Is a Draw, Not a Verdict}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we fit a linear model to a sample of $n=80$ rows
+\FSSynthetic{}.
+\item Suppose that we split these rows into sixty training rows and twenty
+test rows, and suppose that we repeat this split over two hundred random
+splits.
+\item The data were generated with seed $122$, and the split seeds run from
+$1000$ to $1199$.
+\item The table below summarises the holdout root mean squared error, which
+we abbreviate as \FSKey{RMSE}, across all two hundred splits.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Holdout RMSE & mean & SD & 10th pct & 90th pct\\\midrule
+200 splits & \FSNum{1.039} & 0.150 & 0.842 & 1.251\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-holdout-fig]{Two Hundred Holdout Splits, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.8cm,ybar,bar width=0.55cm,bar shift=0pt,
+ xlabel={Holdout RMSE over 200 random 60/20 splits},ylabel={Number of splits},
+ ymin=0,enlarge x limits=0.04]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=bin_mid,y=count,col sep=comma]{data/fig_holdout_hist.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small The same procedure, the same data \FSSynthetic{}, two hundred
+different answers: mean \FSNum{1.039}, SD \FSNum{0.150}. Redrawn from the
+script output that produced the table on the previous slide.}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-reading-splits]{Reading the Two Hundred Splits}
+\begin{itemize}\fsitems[0.8em]
+\item The same procedure prices anywhere from $0.84$ to $1.25$, depending
+only on which twenty rows happened to be held out.
+\item Reporting one split's RMSE to three decimals, without its
+split-to-split variation, is therefore \FSWarn{false precision}.
+\item We can repair this problem with larger test sets, with repeated
+splits, or with $k$-fold cross-validation, which the next section develops.
+\item Each of these repairs trades computation for a steadier estimate.
+\item None of them, however, removes the need to state the split design
+explicitly.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-sizing]{Sizing and Stratifying the Test Set}
+\begin{itemize}\fsitems[0.9em]
+\item We should \FSKey{size} the test set for the precision that we intend to
+quote.
+\item For example, a test set of only twenty rows cannot support a model
+comparison at the level of one per cent.
+\item We should also \FSConcept{stratify} the split on the outcome, and on
+any key groups, so that the folds resemble the deployment mix.
+\item When we stratify, we should always state the stratification variable
+that we used.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[label=fs122-spending]{Spending the Test Set, and Refitting Afterwards}
+\begin{itemize}\fsitems[0.9em]
+\item Every look at the test error that we use to choose a model turns the
+test set into a validation set, so we should budget our looks in advance.
+\item This discipline is what we mean by \FSKey{spending} the test set.
+\item \FSConcept{Refitting} the chosen model on all of the rows after
+selection is legitimate when the goal is deployment.
+\item The refitted model, however, has no untouched test price of its own.
+\item The earlier estimate prices the \emph{procedure} at a smaller sample
+size $n$, and it is typically slightly pessimistic for the refitted model.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\section{$k$-fold cross-validation}
+% FS-ID: 12.2.2
+\begin{frame}[label=fs122-predict-cv]{Predict First: Average the Roots or the Squares?}
+\FSPredict{five folds give fold RMSEs $1.1, 0.9, 1.2, 1.0, 0.8$. Is the
+cross-validation RMSE their mean, $1.00$, or something else? If something
+else, will it be larger or smaller?}
+\begin{itemize}\fsitems[0.8em]
+\item Cross-validation is the standard repair for the holdout lottery, but
+its arithmetic has one non-negotiable order of operations.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-cv-def]{$k$-Fold Cross-Validation}
+\begin{definition}[$k$-fold CV]
+We partition the rows into $k$ folds. For each fold in turn, we fit the model
+on the other $k-1$ folds, and we predict the held-out fold, so that every row
+receives one prediction from a model that never saw it. We then define
+\[
+\mathrm{CV\ MSE}=\frac1n\sum_{i=1}^n\big(y_i-\hat y_{cv,i}\big)^2,
+\qquad \mathrm{CV\ RMSE}=\sqrt{\mathrm{CV\ MSE}}.
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The definition averages \FSKey{squared errors over rows} first; the
+square root comes last, once.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-cv-buys]{What Cross-Validation Buys, and What It Costs}
+\begin{itemize}\fsitems[0.9em]
+\item Cross-validation reuses the rows efficiently, and it steadies the
+lottery that we saw in ``One Split Is a Draw, Not a Verdict''.
+\item The price of this steadiness is that we must fit the model $k$ times,
+and the fold errors that we obtain are correlated with one another.
+\item Cross-validation estimates the error of the procedure when it is trained
+on $n(k-1)/k$ rows.
+\item It does not estimate exactly the error of the final model, which is
+usually trained on all $n$ rows.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-five-folds]{Five Folds, Five Fits, Every Row Held Out Once}
+\begin{center}
+\begin{tikzpicture}
+\node[font=\small\bfseries,FSNavy] at (4.6,2.15) {Shaded fold is predicted; the other four fit};
+\foreach \r in {1,...,5}{
+ \foreach \c in {1,...,5}{
+  \pgfmathsetmacro{\x}{(\c-1)*2.3}
+  \pgfmathsetmacro{\y}{1.45-(\r-1)*0.78}
+  \ifnum\r=\c
+   \node[draw=FSError,fill=FSError!25,rounded corners=2pt,minimum width=20mm,minimum height=6.5mm,font=\small\bfseries] at (\x,\y) {test};
+  \else
+   \node[draw=FSBlue,fill=FSBlue!10,rounded corners=2pt,minimum width=20mm,minimum height=6.5mm,font=\small] at (\x,\y) {train};
+  \fi}}
+\node[font=\small] at (4.6,-2.55) {Each row is test exactly once; fold assignment and seed belong in the log};
+\end{tikzpicture}
+\end{center}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-reading-folds]{Reading the Five-Fold Picture}
+\begin{itemize}\fsitems[0.9em]
+\item Each row of the picture is one fit of the model, and the shaded fold in
+that row is the fold that the fit must predict.
+\item Every row of the data is therefore a test row exactly once, and it is a
+training row in all of the other fits.
+\item Because the result depends on the \FSKey{fold assignment}, the fold
+assignment and the \FSKey{seed} both belong in the log.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-arithmetic]{Worked Arithmetic: Average Squares, Then Root}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that the five fold mean squared errors are $1.21$,
+$0.81$, $1.44$, $1.00$, and $0.64$ \FSSynthetic{}.
+\item We first average these squared errors, and we only then take the square
+root, as the following calculation shows.
+\end{itemize}
+\begin{align*}
+\mathrm{CV\ MSE}&=\tfrac15(1.21+0.81+1.44+1.00+0.64)=1.02,\\
+\mathrm{CV\ RMSE}&=\sqrt{1.02}\approx\FSNum{1.010}.
+\end{align*}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-fold-fig]{The Five Fold Mean Squared Errors, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.8cm,ybar,bar width=0.9cm,bar shift=0pt,
+ xlabel={Fold},ylabel={Fold mean squared error},ymin=0,xtick={1,2,3,4,5},
+ enlarge x limits=0.12,nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSTeal!45,draw=FSTeal] table[x=fold,y=mse,col sep=comma]{data/fig_fold_mse.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small The bars average to \FSNum{1.02}; the cross-validation RMSE is
+$\sqrt{1.02}\approx\FSNum{1.010}$, not the mean of the five fold RMSEs.}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-why-squares]{Why We Average Squares, Not Roots}
+\begin{itemize}\fsitems[0.8em]
+\item Averaging the fold RMSEs instead gives
+$(1.1+0.9+1.2+1.0+0.8)/5=1.00$, which is a different number answering a
+different question.
+\item When the folds have unequal sizes, we must \FSKey{weight} each fold
+mean squared error by its fold size.
+\item The standard deviation of the fold mean squared errors is $0.317$, so a
+naive standard error of $0.317/\sqrt5\approx0.142$ understates the true
+uncertainty.
+\item The reason is that the folds share training rows, so their errors are
+correlated with one another.
+\item We should therefore compare models on the \emph{same} folds, by using
+\FSConcept{paired differences}, rather than on standard errors that merely
+look independent.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-shuttle-cv]{Worked Example: Cross-Validating Shuttle Delay}
+\begin{itemize}\fsitems[0.45em]
+\item We now price a model on the shipped shuttle file
+\texttt{data/shuttle\_delay\_synthetic.csv} \FSSynthetic{}: $180$ rows,
+$10$ routes over $18$ days, with $3$ rows carrying the $-99$ missing code
+for rain, so the valid sample size is $n=177$.
+\item The model is ridge regression of delay in minutes on rain, timetable
+gap and yesterday's delay, with predictors standardised inside each
+training fold and penalty $10$ on the standardised slopes.
+\item A single $141/36$ holdout split with seed $1226$ gives RMSE
+\FSNum{1.6605} minutes in Python and \FSNum{1.3974} minutes in R: the same
+seed number, a different split, a different price.
+\item Random five-fold cross-validation steadies this to \FSNum{1.8049}
+minutes in Python and \FSNum{1.7996} minutes in R.
+\item The code that produced these numbers, and the reason the two
+languages differ at all, come in the Prompt, Code, Result section.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-shuttle-reading]{Reading the Shuttle Numbers}
+\begin{itemize}\fsitems[0.8em]
+\item The holdout prices differ by $0.26$ minutes between languages, while
+the cross-validation prices differ by only $0.005$ minutes: averaging over
+folds shrinks, but does not remove, the split lottery.
+\item Both random-split prices answer the easiest deployment question ---
+new rows from routes and days like those already seen.
+\item They do not price new routes or a later period; those leaps are
+priced in the next section, and they cost more.
+\item If a rival model won by less than the split-to-split noise, then the
+honest verdict would be ``unsettled'', and it would not be a winner.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-selection-optimism]{What CV Estimates --- and Selection Optimism}
+\begin{itemize}\fsitems[0.9em]
+\item Cross-validation prices a \FSKey{procedure}, by which we mean the model
+together with its tuning and its preprocessing.
+\item It prices that procedure when it is trained on $n(k-1)/k$ rows, and it
+does so under the split's imitation of deployment.
+\item If we choose the best of many models by cross-validation and then quote
+that same cross-validation error, then our quoted error is
+\FSWarn{optimistic}.
+\item The reason is that the winner was selected partly because its folds
+happened to be lucky.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-nested]{Nested Cross-Validation and Exchangeability}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Nested} cross-validation wraps the whole selection process
+inside an outer loop, and we use it when the selected procedure itself needs
+an honest price.
+\item Random folds also carry a hidden assumption, which is the assumption of
+\FSConcept{exchangeability}.
+\item This assumption says that the rows can swap places with one another
+without changing the problem.
+\item Groups and time both break this assumption, and the next section shows
+how we must split instead.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\section{Grouped and time-aware splits}
+% FS-ID: 12.2.3
+\begin{frame}[label=fs122-predict-grouped]{Predict First: New Students, Old Rows?}
+\FSPredict{a model predicts quiz scores from repeated quizzes. Random
+five-fold cross-validation gives RMSE $1.0$ mark. Deployment is next year's
+new students. Will the honest price be near $1.0$, or much larger --- and
+what split would tell you?}
+\begin{itemize}\fsitems[0.8em]
+\item Repeated rows from the same student are the most common way a random
+split quietly answers the wrong question.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-grouped]{Grouped Splits: New Students Are Not Old Students}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we have repeated measures on forty patients
+\FSSynthetic{}, and suppose that each patient is measured at five visits.
+\item The patient effect has standard deviation two, the visit noise has
+standard deviation one, and the data were generated with seed $123$.
+\item We predict each visit by the patient's training mean, and we use the
+overall mean when the patient is unseen.
+\item The table below compares the two splits at the same training and test
+sizes of $160$ rows and $40$ rows.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Split & Train/test rows & RMSE & Theory\\\midrule
+Random rows & 160/40 & 1.011 & $\sqrt{1+1/4}\approx1.12$\\
+Whole patients & 160/40 & \FSNum{2.430} & $\sqrt{1+4}\approx2.24$\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-grouped-reading]{Reading the Grouped-Split Table}
+\begin{itemize}\fsitems[0.9em]
+\item Random splitting lets the model recognise the patient, because other
+visits of the same patient remain in the training rows.
+\item The observed value of $1.011$ is even a favourable draw when we compare
+it with the theoretical value of $1.12$.
+\item Deployment to new patients is priced by the \FSConcept{grouped} split,
+and it is not priced by the random split.
+\item We adapt the same lesson to CUHK as follows: repeated quizzes from the
+same students must be split by student, and they must not be split by quiz
+row.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-time-pic]{Time-Aware Splits: Train on the Past Only}
+\begin{center}
+\begin{tikzpicture}
+\node[font=\small\bfseries,FSNavy] at (5.5,1.5) {Rolling origin: fit older, test newer, then roll forward};
+\foreach \lab/\sub [count=\i] in {Train 1/{Jan--Jun},Test 1/{Jul},Train 2/{Jan--Jul},Test 2/{Aug}}{
+ \pgfmathsetmacro{\x}{(\i-1)*3.65}
+ \node[fsbox,text width=32mm,minimum height=14mm,font=\small] at (\x,0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] ({\x-1.85},0)--({\x-1.7},0);\fi}
+\node[font=\small] at (5.5,-1.35) {Embargo gap when features look back or labels mature slowly};
+\end{tikzpicture}
+\end{center}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-time-why]{Why Time Needs Its Own Split}
+\begin{itemize}\fsitems[0.9em]
+\item Hong Kong weather, MTR crowding, and shuttle delays are all
+\FSConcept{autocorrelated}, so adjacent days resemble one another.
+\item Random folds therefore leak the future into the training rows.
+\item We should instead fit the model on older data, test it on newer data,
+and then roll the origin forward, as the picture on the previous slide
+showed.
+\item We should also leave an \FSKey{embargo} gap between training and test.
+\item This gap must be at least as long as any feature's look-back window, or
+as long as any delay before the label is known.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-shuttle-splits]{The Shuttle File Under Three Splits}
+\begin{itemize}\fsitems[0.8em]
+\item On the shipped shuttle file \FSSynthetic{}, grouped five-fold
+cross-validation holding out whole routes in pairs gives RMSE
+\FSNum{1.8678} minutes, against \FSNum{1.8049} for random folds.
+\item A time split training on days up to $12$, leaving day $13$ as an
+embargo and testing on days $14$ to $18$, gives RMSE \FSNum{2.0383}
+minutes, against a mean-only baseline of \FSNum{3.3854} minutes on the
+same test rows.
+\item The grouped and time prices are higher because they rehearse harder
+leaps: unseen routes, and a later period.
+\item Neither price is ``the'' error of the model; each prices one named
+deployment sentence, and the sentence must travel with the number.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\section{Leakage variables}
+% FS-ID: 12.2.4
+\begin{frame}[label=fs122-predict-leakage]{Predict First: A Suspiciously Good RMSE}
+\FSPredict{a week-4 early-warning model reports cross-validation RMSE far
+below every baseline, using attendance, quiz scores and one column called
+``final notice''. What is your first suspicion, and what single question
+settles it?}
+\begin{itemize}\fsitems[0.8em]
+\item Leakage is the usual explanation for a price that looks too good to
+be true.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-leakage-def]{Leakage: Information From the Wrong Side of the Line}
+\begin{definition}[Leakage]
+\emph{Leakage} is any use, in fitting or in selection, of information that
+would not be available for a genuinely new case at prediction time. This
+includes information that is carried by the split design itself.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Target leakage} occurs when a predictor is recorded after the
+outcome, or when it is derived from the outcome, as with a refund that has
+been issued or a final grade inside a week-4 model.
+\item In the shuttle file, \texttt{final\_notice\_min} is recorded after
+the trip and correlates $r=\FSNum{0.9965}$ with the delay; including it
+would manufacture near-perfect predictions and teach us nothing.
+\item \FSWarn{Preprocessing leakage} occurs when scaling or imputation is
+fitted on all of the rows before the split is made.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-leakage-routes]{Three More Routes for Leakage}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Duplicate and group leakage} occurs when near-identical rows,
+or rows from the same student, appear on both sides of the split, as the
+grouped-split table showed.
+\item \FSWarn{Temporal leakage} occurs when future rows are used to train a
+prediction about the past.
+\item \FSWarn{Selection leakage} occurs when features or models are chosen by
+using all of the rows, and the result is then ``validated'' as if it had been
+chosen blind.
+\item The next slides show that selection leakage alone can manufacture
+apparent skill out of pure noise.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-noise]{Selection on Noise Manufactures Skill}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that the data are pure noise by construction \FSSynthetic{},
+with $n=100$ rows and $p=200$ noise predictors.
+\item The outcome is also noise, with standard deviation $0.993$, and the
+data were generated with seed $124$.
+\item We select the five predictors that are most correlated with the outcome.
+\item We then run five-fold cross-validation on contiguous blocks of twenty
+rows, and the table below compares the two ways of selecting.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Selection done & CV RMSE & Reading\\\midrule
+Once, on all 100 rows (leaky) & \FSNum{0.863} & apparent skill from noise\\
+Inside each training fold (honest) & 1.118 & worse than predicting the mean\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-leakage-fig]{Leaky Selection, Honest Selection, and the Null}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.8cm,ybar,bar width=0.9cm,bar shift=0pt,
+ ylabel={Cross-validation RMSE},ymin=0,xtick={1,2,3},
+ xticklabels={Leaky selection,Honest selection,Null SD},
+ enlarge x limits=0.18,nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSError!40,draw=FSError] table[x=x,y=rmse,col sep=comma]{data/fig_leakage_bars.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small Pure noise \FSSynthetic{}: only the leaky bar beats the null standard
+deviation of \FSNum{0.993}, and it beats it by cheating.}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-noise-reading]{Reading the Noise Experiment}
+\begin{itemize}\fsitems[0.9em]
+\item The largest of the two hundred noise correlations reaches $|r|=0.297$
+by chance alone.
+\item Selecting on all of the rows lets every test fold vote for its own
+predictors, and this vote is exactly the leak.
+\item The honest procedure does worse than predicting the mean, which is what
+pure noise deserves.
+\item The \FSKey{rule} is therefore clear: anything that is learned from the
+data, whether it is feature selection, imputation, or tuning, must be
+relearned inside each training fold.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-pipeline]{The Pipeline Rule in a Picture}
+\begin{center}
+\begin{tikzpicture}
+\node[font=\small\bfseries,FSNavy] at (5.5,1.45) {One pipeline, refitted inside every fold};
+\foreach \lab/\sub [count=\i] in {Split/{by group/time},Preprocess/{fit on train},Select/{inside fold},Fit/{train only},Price/{held-out fold}}{
+ \pgfmathsetmacro{\x}{(\i-1)*2.75}
+ \node[fsbox,text width=24mm,minimum height=15mm,font=\small] at (\x,0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] ({\x-1.4},0)--({\x-1.25},0);\fi}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The picture shows one single \FSConcept{pipeline}, and the whole
+pipeline is refitted inside every fold.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-audit-questions]{Four Audit Questions for Any Validation Claim}
+\begin{itemize}\fsitems[0.8em]
+\item First, what is the deployment leap: does deployment bring new rows, new
+groups, or the future?
+\item Secondly, was every data-learned step carried out inside the training
+fold?
+\item Thirdly, is every predictor genuinely available at prediction time?
+\item Fourthly, how many times was the test set looked at?
+\item A claim that cannot answer these four questions has not been validated,
+however small its RMSE may be.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-ai-audit]{AI Audit: A Beautiful RMSE, Wrong Split}
+\begin{fsai}
+``Random 5-fold CV on 200 patients' visits gives RMSE 0.86; the model
+is ready for new patients at other clinics.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We now audit this claim with the \FSConcept{C.R.O.S.S.} checklist, and we
+begin by counting and by recomputing.
+\item \textbf{Count.} We must ask whether the count of two hundred refers to
+rows or to patients, and whether visits from one patient appear on both sides
+of the folds. \FSHcode{H1}
+\item \textbf{Recompute.} We should recompute the error with grouped
+cross-validation by patient, and we should compare it with the mean-only
+baseline on the same folds.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-ai-audit-2]{AI Audit, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Other tools.} We should check the claim in a fresh chat or with
+a second tool, using the same grouped folds, and we should remember that
+agreement is not proof.
+\item \textbf{Statistical principles.} Random folds price known patients, as
+the grouped-split table showed with values of $1.01$ against $2.43$, and a
+value of $0.86$ can arise from pure-noise selection, as the noise experiment
+showed. \FSHcode{H2}
+\item \textbf{Sources and scope.} Other clinics are a further leap still,
+because they bring new groups \emph{and} new sites. \FSHcode{H4}
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-transfer-dropout]{Transfer: Dropout Early Warning at Week 4}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we build an early-warning system \FSSynthetic{}, and
+suppose that it must flag students who are at risk of dropping a course.
+\item The system may use only the data that are available by week four, and it
+will be deployed on \emph{next year's} cohort.
+\item The admissible predictors are prior attainment, attendance and quiz
+scores from weeks one to four, and the student's programme, because all of
+these are known at prediction time.
+\item By contrast, the final grade, week-10 engagement, the withdrawal date,
+and adviser notes that were written after the outcome are all
+\FSWarn{leakage}.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-transfer-dropout-2]{Transfer Continued: The Split and the Price}
+\begin{itemize}\fsitems[0.9em]
+\item We should train the system on the earlier cohorts, and we should test it
+on the latest cohort, because this split is \FSConcept{time-aware}.
+\item If students repeat courses, then we must group the split by student as
+well.
+\item We should price the system by its held-out loss against a baseline that
+uses prior attainment alone.
+\item We should also state the flag rate and its costs, because accuracy alone
+is the trap that the fairness topic of this week examines.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Designing the Split with AI}
+% FS-ID: 12.2.1, 12.2.2, 12.2.3, 12.2.4
+\begin{frame}[label=fs122-predict-prompt]{Predict First: Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce an honest validation ---
+``Do cross-validation on my shuttle delay data and tell me the RMSE'' or a
+prompt that states the deployment, names the leakage column, and fixes the
+seed and the split unit?}
+\begin{itemize}\fsitems[0.8em]
+\item An AI tool helps most by drafting the split code and by listing the
+leakage routes, provided that the prompt states the deployment first.
+\item A prompt that asks only for ``cross-validation code'' will receive
+random folds by default.
+\item That default is exactly the error of the grouped-split table,
+implemented fluently and without any warning.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-weak]{The Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It names no file, no variable, no missing-value code, no split unit
+and no seed, so the tool must guess --- and its guess prices known routes
+on seen days, then calls the model ready for new routes.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-contract]{The Five-Clause Prompt Contract (Paste First)}
+Paste this contract verbatim into Copilot (CUHK account) before the improved
+prompt; synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/contract.txt}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste after the contract. Copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=14,lastline=26]{prompts/improved_prompt.txt}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-prompt3]{The Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=27,lastline=39]{prompts/improved_prompt.txt}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-why-prompt]{Why This Prompt Works}
+\begin{itemize}\fsitems[0.9em]
+\item The prompt works because the \FSKey{deployment sentence} comes first,
+because the forbidden column is named, because the order of the output is
+fixed, and because a seed is demanded.
+\item It asks for four prices --- holdout, random, grouped and time ---
+beside a baseline, so no single flattering number can stand alone.
+\item It also forces the tool to state its \FSConcept{defaults}, which is
+where the two languages will quietly disagree.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/validation_splits.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows and the $-99$ count \FSKey{before} any statistic,
+and it names the excluded leakage column out loud.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/validation_splits.R}
+\begin{itemize}\fsitems[0.4em]
+\item The scaler is fitted on the \FSKey{training rows only} inside
+\texttt{ridge\_pred}, unless the leaky comparison passes a scaler fitted
+on all rows; R's \texttt{sd} uses the $n-1$ divisor.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=23,lastline=33]{code/validation_splits.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{set.seed(1226)} pins R's fold assignment; the grouped and
+time splits are deterministic and need no seed at all.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=34,lastline=43]{code/validation_splits.R}
+\begin{itemize}\fsitems[0.4em]
+\item The grouped folds hold out whole routes in pairs, and the time split
+leaves day $13$ as an embargo before testing on days $14$ to $18$.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/validation_splits.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads $-99$ as an ordinary number, so the filter must
+be written out in full, exactly as in R.
+\end{itemize}
+\FSID{12.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/validation_splits.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{numpy} standard deviation defaults to
+the $n$ divisor (\texttt{ddof=0}); the code sets \texttt{ddof=1} to match
+R's \texttt{sd}, and says so.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/validation_splits.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{default\_rng(1226)} pins Python's folds, but its random
+stream is not R's stream: the same seed number does not mean the same
+folds.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=42]{code/validation_splits.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same grouped pairs and the same embargo appear here, so the
+deterministic prices must agree with R exactly.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/validation_splits_python.txt}
+This is the verbatim console output of running
+\texttt{code/validation\_splits.py} (Python 3.12.3, numpy 1.26.4, pandas
+2.1.4); it was not typed by hand.
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/validation_splits_r.txt}
+This is the verbatim console output of running
+\texttt{code/validation\_splits.R} with Rscript (R 4.3.3, base R only); it
+was not typed by hand.
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[label=fs122-reading-output]{Reading the Output: Four Prices, Four Questions}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $180$ rows were read, $3$ carried
+the $-99$ code, and the valid sample size is $n=177$ route-days over $10$
+routes and $18$ days. Every later number rests on these counts.
+\item The single holdout is the noisiest price: \FSNum{1.6605} minutes in
+Python against \FSNum{1.3974} in R, from the same seed number.
+\item Random five-fold cross-validation steadies to \FSNum{1.8049} and
+\FSNum{1.7996}; grouped-by-route cross-validation, pricing new routes,
+costs \FSNum{1.8678} in both languages.
+\item The time split, pricing a later period after an embargo day, costs
+\FSNum{2.0383}, well below the mean-only baseline of \FSNum{3.3854} on the
+same test rows.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-split-fig]{The Three Cross-Validation Prices, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.8cm,ybar,bar width=0.9cm,bar shift=0pt,
+ ylabel={RMSE (minutes)},ymin=0,xtick={1,2,3},
+ xticklabels={Random 5-fold,Grouped by route,Time split},
+ enlarge x limits=0.18,nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=x,y=rmse,col sep=comma]{data/fig_split_compare.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small Python values from the verbatim output, redrawn from the shipped
+CSV: the harder the deployment leap, the higher the honest price.}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-defaults]{Comparing R and Python: Same Procedure, Different Defaults}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Fold assignment:} \texttt{set.seed(1226)} in R and
+\texttt{default\_rng(1226)} in Python pin different random streams, so the
+random folds, the holdout price and the random cross-validation price all
+differ slightly. A seed makes a split reproducible within a language; it
+does not make two languages agree.
+\item \FSKey{Scaler divisor:} R's \texttt{sd} divides by $n-1$;
+\texttt{numpy} divides by $n$ unless \texttt{ddof=1} is set. The shipped
+code sets it, which is why the deterministic grouped and time prices agree
+to four decimals.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-defaults2]{Comparing R and Python: Scaler Placement and the Split Unit}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Scaler placement:} fitting the scaler on all rows changes the
+random cross-validation RMSE by only about $0.0004$ minutes here, in
+opposite directions in the two languages. Scaler leakage is often small;
+selection leakage, at $0.863$ against $1.118$ on pure noise, is not. Small
+is not the same as honest: the leaky number still prices the wrong
+procedure.
+\item Before trusting any AI-supplied cross-validation code, search it for
+its \FSConcept{split unit}. If folds are built from row numbers in a file
+where routes repeat, the code has implemented the leak, whatever its
+comments claim.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The debugging follow-up turns a silent wrong fit into an explicit
+row count; the defaults follow-up turns two disagreeing numbers into a
+named-default comparison.
+\end{itemize}
+\FSID{12.2.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-followups2]{Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=18]{prompts/followup_prompts.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The split-check follow-up forces the tool to expose group overlap and
+time order; better prompts produce more checkable analyses.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-cross]{C.R.O.S.S. Audit on the Shuttle Output}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Count:} $180$ rows read, $3$ missing ($-99$), valid $n=177$
+route-days, $10$ routes, days $1$ to $18$ --- printed before any statistic,
+as the prompt required.
+\item \FSKey{Recompute:} the grouped price \FSNum{1.8678} and the time
+price \FSNum{2.0383} reproduce identically in both languages, and the
+fold mean squared errors pool to the same cross-validation RMSE as the
+row-level average.
+\item \FSKey{Other tools:} R and Python agree exactly where the splits are
+deterministic and differ only where their random streams differ; that
+difference is explained, not averaged away.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[label=fs122-cross2]{C.R.O.S.S. Audit on the Shuttle Output (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Statistical principles:} each price is scoped to its deployment
+leap; the random price \FSNum{1.80} must not be quoted for new routes
+(\FSNum{1.8678}) or a later period (\FSNum{2.0383}), and the leakage column
+with $r=0.9965$ stays excluded.
+\item \FSKey{Sources and scope:} the dataset is \FSSynthetic{}, the claim
+is predictive association in minutes on these routes and days, and no
+causal verb has been earned.
+\item One-sentence audit: counts and deterministic prices check out in both
+languages, but only the grouped and time prices may travel to their named
+deployments.
+\end{itemize}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-card1]{Prompt Card: Validation and Leakage}
+Fill in the blanks and reuse. Copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{12.2.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-card2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/prompt_card.txt}
+\FSID{12.2.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 12.2.2, 12.2.3
+\begin{frame}[label=fs122-predict-ex]{Predict First: Before You Calculate}
+\FSPredict{for each exercise, name the deployment leap and the split unit
+before you touch a number. Which exercise is priced by grouped folds,
+which by a time split, and which by neither?}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-ex1]{Exercises I: Folds and Neighbours}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the sample size is $n=97$ and that the number of folds is
+$k=5$. What are the fold sizes, and how should the fold mean squared errors be
+combined?
+\item Suppose that the daily errors have lag-1 autocorrelation $0.9$. Under an
+AR(1) model, what is the lag-2 correlation, and why do random folds flatter
+the model here?
+\end{enumerate}
+\FSID{12.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs122-ex1-answer]{Exercise 1--2 Answer (Self-Study)}
+\FSAnswer{(1) The fold sizes are $20$, $20$, $19$, $19$, and $19$, and we weight the fold mean squared errors by their fold sizes, which is equivalent to averaging the squared errors over all ninety-seven rows, before we take the root. (2) Under an AR(1) model the lag-2 correlation is $0.9^2=0.81$, although the lag-1 correlation alone does not imply this value. Neighbours in the training rows nearly reveal the test day, so we must use time splits instead.}
+\FSID{12.2.2}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs122-ex2]{Exercises I, Continued: A Half-Per-Cent Win}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Suppose that your cross-validation RMSE beats the baseline by half of
+one per cent, and suppose that this result comes from one split only. What is
+your verdict?
+\end{enumerate}
+\FSID{12.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs122-ex2-answer]{Exercise 3 Answer (Self-Study)}
+\FSAnswer{The verdict is that the comparison is unsettled. We must compare the paired fold differences on the same folds, and we must examine the split-to-split variation shown in ``One Split Is a Draw, Not a Verdict'', before we claim that either model is the winner.}
+\FSID{12.2.2}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs122-ex3]{Exercises II: Design the Split}
+\begin{enumerate}\fsitems[0.8em]
+\item \textbf{Transfer (Hong Kong lifts).} Suppose that you must predict next
+month's lift breakdowns per building from the maintenance logs, and suppose
+that the buildings repeat every month. Design the split, and name two columns
+that would leak.
+\end{enumerate}
+\FSID{12.2.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs122-ex3-answer]{Exercise 4 Answer (Self-Study)}
+\FSAnswer{We group the split by building, and we test on the latest months, because deployment makes both leaps at once. The repair cost and the downtime are both recorded after the breakdown, so both columns would leak. A sensible baseline is last month's count for the same building.}
+\FSID{12.2.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs122-ex4]{Exercises II, Continued: A Refusal}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item \textbf{Refusal.} A colleague says the following. ``We tuned on the test
+set only twice, so it is still a test set.'' Refuse this claim, and explain
+what must happen instead.
+\end{enumerate}
+\FSID{12.2.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs122-ex4-answer]{Exercise 5 Answer (Self-Study)}
+\FSAnswer{Two looks at the test set are already selection, so the set now prices the winner optimistically. We must rename it a validation set and seal a fresh test set, or else we must use nested cross-validation.}
+\FSID{12.2.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs122-ex-transfer]{Method-Transfer Exercise: Lifts, New Buildings, Next Months}
+\begin{itemize}\fsitems[0.7em]
+\item Modify the improved prompt for the new file
+\texttt{data/transfer\_lift\_synthetic.csv} \FSSynthetic{}: $96$ rows,
+$8$ buildings over $12$ months, outcome breakdowns, and a repair-cost
+column recorded after each breakdown.
+\item Run the resulting code in both R and Python: grouped four-fold
+cross-validation by whole buildings, and a time split with an embargo
+month, beside a mean-only baseline.
+\item Explain one default or assumption difference between the languages,
+state whether a seed is needed, and finish with a one-sentence C.R.O.S.S.
+audit.
+\item The copy-ready transfer prompt is in the appendix; the worked answer
+is in the self-study build.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs122-ex-transfer-answer]{Method-Transfer Answer (Self-Study)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_python.txt}
+{\small Verbatim Python 3.12.3 output; R 4.3.3 prints the same numbers
+(\texttt{outputs/transfer\_r.txt}).}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-ex-transfer-answer2]{Method-Transfer Answer, Continued (Self-Study)}
+\begin{itemize}\fsitems[0.5em]
+\item Both languages print the same verbatim numbers (R 4.3.3 output in
+\texttt{outputs/transfer\_r.txt}): grouped-by-building RMSE
+\FSNum{0.9913} breakdowns, time-split RMSE \FSNum{0.7321} against a
+mean-only \FSNum{0.7372}. The folds are deterministic, so no seed is
+needed; the scaler divisor is the default to name (\texttt{ddof=1} set in
+Python to match R's \texttt{sd}).
+\item C.R.O.S.S. audit: counts check ($96$ rows, $8$ buildings, leakage
+column excluded) and both languages agree, but the time-split win over the
+mean-only baseline is tiny, so the honest verdict for next months is
+``barely better than the mean'', while new buildings cost about $0.99$.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs122-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item Split design, cross-validation arithmetic, and the routes of leakage
+are now established on original synthetic examples \FSSynthetic{}.
+\item Real deployment, however, needs the actual group structure, the actual
+time structure, and the actual costs of the problem.
+\item No split recipe supplies those ingredients for us, and we must obtain
+them from the deployment sentence itself.
+\end{itemize}
+\FSID{12.2.3}
+\end{frame}
+
+\begin{frame}[label=fs122-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every scenario, dataset and figure in this topic is an original
+teaching construction with invented numbers \FSSynthetic{}: the shuttle
+file, the patient and noise simulations, and the lift transfer file. No
+third-party material is adapted.
+\item The shipped datasets \texttt{data/shuttle\_delay\_synthetic.csv} and
+\texttt{data/transfer\_lift\_synthetic.csv} were generated for teaching
+with pinned seeds and describe no real routes, patients or buildings.
+\item The five-clause prompt contract is FlippedStat's own contract from
+the prompting topic of Week 1, quoted verbatim.
+\end{itemize}
+\FSID{12.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 12.2
+\begin{frame}[label=fs122-app-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which prompt in this appendix would you paste first for a new
+validation dataset, and which single line of it protects you from pricing
+known groups when deployment brings new ones?}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-contract]{Copy-Ready Prompts: Five-Clause Contract}
+Paste verbatim into Copilot (CUHK account) first; synthetic or approved
+open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/contract.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-imp1]{Copy-Ready Prompts: Improved Prompt}
+Paste after the contract. Copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-imp2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=14,lastline=26]{prompts/improved_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-imp3]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=27,lastline=39]{prompts/improved_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-follow1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/followup_prompts.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-follow2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=18]{prompts/followup_prompts.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-transfer1]{Copy-Ready Prompts: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/transfer_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-transfer2]{Copy-Ready Prompts: Method-Transfer Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=18]{prompts/transfer_prompt.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-card1]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs122-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/prompt_card.txt}
+\FSID{12.2}
+\end{frame}

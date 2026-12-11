@@ -36,7 +36,7 @@ respondents, never as all students, and make no causal claim
 about the programme: there is no comparison group.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -74,7 +74,7 @@ no claim that the programme caused anything.
 I am a student reporting a library workshop feedback survey.
 Use Copilot with my CUHK account and only the attached
 synthetic teaching file. The file is
-transfer_library_synthetic.csv with 60 rows, one row per
+transfer_library_synthetic.csv (scoped: T14_6/transfer_library_synthetic.csv) with 60 rows, one row per
 invited attendee. Columns: attendee_id (text ID) and
 item_workshop (integer 1 to 5, where 1 is strongly disagree
 and 5 is strongly agree). The value -9 means the attendee did

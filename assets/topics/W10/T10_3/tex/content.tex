@@ -1,0 +1,992 @@
+% Topic 10.3 Residuals and R-squared | style v1.4 (Kan 2026-12-10)
+% Part A + Part B Prompt-Code-Result. Main/transfer data original synthetic;
+% possum and Elmhurst examples adapted (Credits slide + docs/SOURCES.md only);
+% every number asserted by data/verify_T10_3_v14.py; figures addplot table
+% from data/fig_*.csv; R/Python outputs verbatim in outputs/.
+\section{Fitted values}
+\begin{frame}[label=fs103-predict-1]{Predict First: Fitted values}
+\FSLO{W10.1 --- Fit a simple linear regression and interpret slope, intercept, residual SD and R-squared in context and units.}
+\FSPredict{a student studies $6$ hours and scores $69$ marks, while the line predicts about $61$ marks at $6$ hours. Predict the sign and rough size of that student's residual before we define it.}
+This is \FSConcept{Study A} again --- the same twelve students and the same fitted slope of $3.47$ marks per hour as in Topics 10.1--10.2, not a new sample.
+\FSID{10.3.1}
+\end{frame}
+
+% FS-ID: 10.3.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs103-1]{Fitted Values: The Line's Answer for Each Student}
+\begin{definition}[Fitted value]
+For observation $i$, we call $\hat y_i=a+bx_i$ the \FSConcept{fitted value},
+and we interpret it as the predicted mean value of the outcome at
+$x_i$. We summarise the relationship in the identity
+$\text{data}=\text{fit}+\text{residual}$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The fitted value is the answer that the \emph{line} gives for a
+student with a given value of $x_i$.
+\item The observed value $y_i$ is the answer that the \emph{student}
+actually produced.
+\item The gap between these two answers is the \FSKey{residual}, and
+the rest of this topic is about reading those gaps honestly.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+% FS-ID: 10.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fs103-2]{Fitted Values and Residuals in the Study File}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we return to Study A, our CUHK file \FSSynthetic{}, in which the
+fitted line is $\hat y=39.95+3.47x$.
+\item The table below shows the first six of the $n=12$ students in
+that file.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$x_i$ (h) & 1 & 2 & 3 & 4 & 5 & 6\\
+$y_i$ (marks) & 49 & 39 & 54 & 52 & 51 & 69\\
+$\hat y_i$ (marks) & 43.42 & 46.89 & 50.36 & 53.83 & 57.30 & 60.77\\
+$e_i=y_i-\hat y_i$ & 5.58 & $-7.89$ & 3.64 & $-1.83$ & $-6.30$ & 8.23\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The fitted values live exactly on the line, whereas the observed
+values scatter around the line.
+\item Confusing these two columns is the first spreadsheet error that
+you should learn to catch.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+% FS-ID: 10.3.1 | FS-STAGE: example
+\begin{frame}[label=fs103-3]{Guided Practice: Possum Residuals}
+\begin{example}
+Suppose that the fitted line for possums is
+$\widehat{\text{head}}=41+0.59\times\text{total}$, where head length
+is measured in millimetres and total length is measured in
+centimetres. Compute the residuals for the three possums
+$(76.0,85.1)$, $(85.0,98.6)$ and $(95.5,94.0)$, where each pair gives
+the total length first and the head length second.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item For each possum, we first substitute its total length into the
+line to obtain the \emph{fitted} head length.
+\item We then subtract this fitted value from the \emph{observed} head
+length to obtain the residual.
+\item The sign of the residual will tell us whether the possum lies
+above or below the line.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+% FS-ID: 10.3.1 | FS-STAGE: solution
+\begin{frame}[label=fs103-4]{Solution: Three Possum Residuals}
+\begin{solution*}
+We substitute each total length into the line, and we then subtract
+the fitted value from the observed head length. The three
+calculations are
+\begin{align*}
+\hat y(76.0)&=85.84, & e&=85.1-85.84=-0.74\text{ mm},\\
+\hat y(85.0)&=91.15, & e&=98.6-91.15=7.45\text{ mm},\\
+\hat y(95.5)&=97.35, & e&=94.0-97.35=-3.35\text{ mm}.
+\end{align*}
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item A positive residual means that the point lies \emph{above} the
+line, and a negative residual means that the point lies \emph{below}
+the line.
+\item If we compare the absolute residuals $|e|$, then the possum with
+the residual of $7.45$ mm is the poorly fitted one.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+
+\begin{frame}[label=fs103-fig-scatter]{Observed Scores, Fitted Line, and the Gaps Between Them}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={quiz score $y$ (marks)},xmin=0,xmax=13,ymin=30,ymax=90,legend pos=north west,title={12 students and the fitted line $\hat y=39.95+3.47x$}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy] table[col sep=comma,x=x,y=y] {data/fig_scatter.csv};
+\addlegendentry{observed $(x_i,y_i)$}
+\addplot[FSError,line width=1.2pt] table[col sep=comma,x=x,y=fit] {data/fig_line.csv};
+\addlegendentry{fitted line}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item Each \FSKey{vertical gap} between a point and the line is a \FSConcept{residual}; the point at $x=6$ sits \FSNum{$8.23$ marks} above the line, the largest gap in the file. \FSSynthetic{}
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+\section{Residuals}
+\begin{frame}[label=fs103-predict-2]{Predict First: Residuals}
+\FSPredict{if a residual plot shows residuals that are mostly positive at both ends of $x$ and mostly negative in the middle, is the mean straight, bent upward, or bent downward? Commit to an answer before the next frames.}
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fs103-5]{The Residual Plot: Tipping the Scatterplot Flat}
+\begin{itemize}\fsitems[0.7em]
+\item We plot each residual $e_i$ against $x_i$, so the fitted line becomes the horizontal zero line (plotting against $\hat y_i$ gives the same ordering here because $b>0$).
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,xlabel={study hours per week $x$ (h)},ylabel={residual $e_i$ (marks)},
+ xmin=0,xmax=13,ymin=-10,ymax=10,title={Residuals scatter either side of zero, no obvious bend ($n=12$)}]
+\addplot[FSGrey,dashed,line width=1pt,domain=0:13]{0};
+\addlegendentry{$e=0$: on the line}
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy] table[col sep=comma,x=x,y=e] {data/fig_residuals.csv};
+\addlegendentry{residuals}
+\end{axis}
+\end{tikzpicture}\par}
+Redrawn from the R/Python output values (PGFPlots from the shipped CSV). \FSSynthetic{}
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs103-6]{What to Look for in the Residual Plot}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Takeaway:} you should look for a bend, for a fan shape
+and for far points in this plot.
+\item Any of these features is a pattern in the residuals, and a
+pattern is evidence about the fit.
+\item You should not look for residuals that average to zero, because
+that property is guaranteed, as the next frame shows.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs103-7]{Two Identities Least Squares Forces}
+\begin{proposition}
+For a least-squares line with an intercept, the residuals satisfy
+$\sum_i e_i=0$ and $\sum_i x_ie_i=0$, and they therefore also satisfy
+$\sum_i\hat y_ie_i=0$.
+\end{proposition}
+\begin{proofup}
+These two identities are exactly the normal equations of Topic 10.2.
+Indeed, differentiating the sum of squared errors gives
+$\partial\mathrm{SSE}/\partial a=-2\sum e_i=0$ and
+$\partial\mathrm{SSE}/\partial b=-2\sum x_ie_i=0$. It then follows
+that $\sum\hat y_ie_i=a\sum e_i+b\sum x_ie_i=0$. \qed
+\end{proofup}
+\begin{remark*}
+A zero average residual is \FSWarn{forced, not evidence}, because
+every least-squares fit has it, whether the mean is bent or not. The
+evidence lives in the \emph{pattern} of the residuals, as the
+saturating example of Topic 10.1 ($--++++++---$) showed.
+\end{remark*}
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs103-8]{Reading a Residual Plot: Bend and Fan}
+\begin{enumerate}\fsitems[0.9em]
+\item A \FSWarn{bend} in the residual plot, visible as runs of one sign
+or as a clear arc, means that the shape of the mean is wrong. In that
+case, you should consider a transformation or a richer model, as in
+Topic 10.5.
+\item A \FSWarn{fan} shape, in which the spread of the residuals grows
+with $x$ or with $\hat y$, breaks the equal-variance assumption. When
+this assumption fails, the standard errors and the intervals are the
+first quantities to suffer.
+\end{enumerate}
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs103-9]{Reading a Residual Plot: Far Points and Groups}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item \FSWarn{Far points} with a large value of $|e_i|$ at an extreme
+value of $x$ can lever the line itself, and Topic 10.6 treats this
+influence properly. Deleting such a point is never automatic.
+\item You should also colour the points by \FSConcept{group}, for example
+by tutorial group, by faculty or by MTR line in synthetic Hong Kong
+data. A single cloud of points may hide two separate lines.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item The absence of a pattern is reassuring, but it is never a proof
+that the model is correct.
+\item With only $n=12$ observations, a residual plot can hide plenty.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+
+\begin{frame}[label=fs103-fig-hist]{How Large Are the Residuals, Counted by Size Band?}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.2cm,ybar,bar width=34pt,xlabel={residual band (marks)},ylabel={students},ymin=0,ymax=5,xtick={-6,-2,2,6,10},xticklabels={{$[-8,-4)$},{$[-4,0)$},{$[0,4)$},{$[4,8)$},{$[8,12)$}},xmin=-8.5,xmax=12.5,nodes near coords,nodes near coords style={font=\small},title={Residual counts by band: 4, 2, 3, 2, 1 students ($n=12$)}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=mid,y=count] {data/fig_resid_hist.csv};
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The bands sum to \FSNum{$n=12$} students, and only \FSKey{one residual} reaches the top band: the $8.23$-mark gap at $x=6$ hours. \FSSynthetic{}
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+\section{Residual standard deviation}
+\begin{frame}[label=fs103-predict-3]{Predict First: Residual standard deviation}
+\FSPredict{two fits both have $R^2=0.83$, but one has residuals typically $6$ marks from the line and the other typically $20$ marks. Which fit would you trust for predicting one student, and what single number names that difference?}
+\FSID{10.3.3}
+\end{frame}
+
+% FS-ID: 10.3.3 | FS-STAGE: definition
+\begin{frame}[label=fs103-10]{$s_e$: Typical Residual Size, in Outcome Units}
+\begin{definition}[Residual standard deviation]
+We define the \FSConcept{residual standard deviation} by
+$s_e=\sqrt{\mathrm{SSE}/(n-2)}$. This quantity measures the typical
+size of a residual, and it is expressed in the units of $y$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Because $s_e$ carries the units of the outcome, you can read it
+directly as a typical distance from the line.
+\item The divisor is $n-2$ rather than $n$, and the frame ``Why $n-2$: Two Constraints Were Spent'' explains why two
+degrees of freedom have been spent.
+\item This single number is the honest companion to any prediction
+that the line makes.
+\end{itemize}
+\FSID{10.3.3}
+\end{frame}
+
+% FS-ID: 10.3.3 | FS-STAGE: example
+\begin{frame}[label=fs103-11]{Computing $s_e$ for the Study File}
+\begin{itemize}\fsitems[0.8em]
+\item In our file \FSSynthetic{}, the sum of squared errors is
+$\mathrm{SSE}=350.61$ marks$^2$, and the sample size is $n=12$.
+\item Substituting these values into the definition gives
+$s_e=\sqrt{350.61/10}=5.92$ marks.
+\item We therefore say that students typically sit about $6$ marks
+away from the line.
+\item If we divided by $n$ instead, then we would obtain $5.41$
+marks, and this smaller value would flatter the fit.
+\item That calculation pretends that $a$ and $b$ were known in
+advance, whereas in fact they were estimated from these same
+residuals.
+\item The divisor $n-2$ is exactly the price that we pay for that
+estimation.
+\end{itemize}
+\FSID{10.3.3}
+\end{frame}
+
+% FS-ID: 10.3.3 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs103-12]{Why $n-2$: Two Constraints Were Spent}
+\begin{proposition}
+Under linearity with $\E(\varepsilon\mid x)=0$, under independence
+and under equal variance $\sigma^2$, we have
+$\E(\mathrm{SSE})=(n-2)\sigma^2$. It follows that $s_e^2$ is an
+\FSGood{unbiased} estimator of $\sigma^2$.
+\end{proposition}
+\begin{proofup}
+The residuals satisfy the two linear constraints $\sum e_i=0$ and
+$\sum x_ie_i=0$ from the frame ``Two Identities Least Squares Forces'', so they live in an $(n-2)$-dimensional
+space. In other words, two degrees of freedom were spent on estimating
+$a$ and $b$. Projecting the error vector onto that space keeps, in
+expectation, the fraction $(n-2)/n$ of its squared length
+$n\sigma^2$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Normality is not needed for this unbiasedness result.
+\item Normality returns later, when we need exact inference in
+Topic 10.4.
+\end{itemize}
+\FSID{10.3.3}
+\end{frame}
+
+\section{R-squared}
+\begin{frame}[label=fs103-predict-4]{Predict First: R-squared}
+\FSPredict{a line captures most of the variation in scores but still misses a typical student by about $6$ marks. Can both statements be true at once? Predict yes or no, and name the two numbers that would settle it.}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs103-13]{Splitting the Variation: SST $=$ SSR $+$ SSE}
+\begin{proposition}
+Suppose that we define the total sum of squares by
+$\mathrm{SST}=\sum_i(y_i-\bar y)^2$ and the regression sum of squares
+by $\mathrm{SSR}=\sum_i(\hat y_i-\bar y)^2$. Then these quantities
+satisfy the identity $\mathrm{SST}=\mathrm{SSR}+\mathrm{SSE}$.
+\end{proposition}
+\begin{proofup}
+We write $y_i-\bar y=(\hat y_i-\bar y)+e_i$, and we then square both
+sides and sum over $i$. This expansion gives
+\begin{align*}
+\mathrm{SST}
+&=\mathrm{SSR}+\mathrm{SSE}
+ +2\sum_i(\hat y_i-\bar y)e_i .
+\end{align*}
+The cross term vanishes, because that same frame gives us both
+$\sum\hat y_ie_i=0$ and $\sum e_i=0$. \qed
+\end{proofup}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs103-14]{Reading the Split of the Variation}
+\begin{itemize}\fsitems[0.9em]
+\item The variation around $\bar y$ splits into the variation that the
+line captures, which is SSR, and the variation that the line leaves
+behind, which is SSE.
+\item Nothing in this split is double-counted, because the cross term
+in the proof vanishes exactly.
+\item This clean split is what makes a share such as $R^2$ meaningful
+in the first place.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: definition
+
+\begin{frame}[label=fs103-fig-sumsq]{The Split of Variation, Drawn to Scale}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.2cm,ybar,bar width=52pt,ylabel={sum of squares (marks$^2$)},ymin=0,ymax=2400,xtick={0,1,2},xticklabels={SSR (captured),SSE (left behind),SST (total)},xmin=-0.7,xmax=2.7,nodes near coords,nodes near coords style={font=\small},title={SSR $+$ SSE $=$ SST: $1720.39+350.61=2071$}]
+
+\addplot[fill=FSGreen!45,draw=FSGreen,bar shift=0pt] table[col sep=comma,x=x_ssr,y=ssr] {data/fig_sumsq.csv};
+\addplot[fill=FSError!40,draw=FSError,bar shift=0pt] table[col sep=comma,x=x_sse,y=sse] {data/fig_sumsq.csv};
+\addplot[fill=FSBlue!40,draw=FSNavy,bar shift=0pt] table[col sep=comma,x=x_sst,y=sst] {data/fig_sumsq.csv};
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSGood{captured} bar and the \FSWarn{left-behind} bar stack exactly to the \FSKey{total} bar, which is why a share such as $R^2$ is meaningful. \FSSynthetic{}
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-15]{$R^2$: Share of Variation the Line Captures}
+\begin{definition}[R-squared]
+We define \FSConcept{R-squared} by
+$R^2=\mathrm{SSR}/\mathrm{SST}=1-\mathrm{SSE}/\mathrm{SST}$. This quantity is the proportion of the outcome
+variation that the line explains, and for this fit it lies between
+$0$ and $1$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The first form of the definition reads $R^2$ as a \FSKey{share}
+of the total variation.
+\item The second form reads the same quantity as one minus the share
+that the residuals leave unexplained.
+\item Because $R^2$ is a proportion, it carries no units, and this is
+both its convenience and its danger.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: example
+\begin{frame}[label=fs103-16]{Computing $R^2$ for the Study File}
+\begin{itemize}\fsitems[0.8em]
+\item In our file \FSSynthetic{}, the three sums of squares are
+$\mathrm{SSR}=1720.39$, $\mathrm{SSE}=350.61$ and
+$\mathrm{SST}=2071$.
+\item Substituting these values into the definition gives
+$R^2=1-350.61/2071=0.831$.
+\item We therefore say that about $83\%$ of the variation in quiz
+scores among these $12$ students is captured by study hours
+through this line.
+\item At the same time, the value $s_e=5.92$ marks tells us what
+remains, in units that a student can feel.
+\item You should always report both numbers, because a good report
+gives the share \emph{and} the size.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs103-17]{$R^2=r^2$ --- in Simple Regression Only}
+\begin{proposition}
+For simple linear regression with an intercept, R-squared equals the
+square of the correlation, that is, $R^2=r^2$.
+\end{proposition}
+\begin{proofup}
+We have $\hat y_i-\bar y=b(x_i-\bar x)$, and squaring and summing
+therefore gives
+$\mathrm{SSR}=b^2S_{xx}=(S_{xy}^2/S_{xx}^2)S_{xx}=S_{xy}^2/S_{xx}$.
+Dividing by the total sum of squares then gives
+\begin{align*}
+R^2=\frac{\mathrm{SSR}}{\mathrm{SST}}
+=\frac{S_{xy}^2}{S_{xx}S_{yy}}=r^2 . \qed
+\end{align*}
+\end{proofup}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: concept, verify
+\begin{frame}[label=fs103-18]{Checking $R^2=r^2$, and Its Scope}
+\begin{itemize}\fsitems[0.9em]
+\item As a check, our file has correlation $r=0.911$, and indeed
+$r^2=0.831$, which matches the value that we computed from the sums
+of squares.
+\item This identity is tightly scoped, because multiple regression in
+Topic 11.1 has no single correlation $r$.
+\item In that setting, $R^2$ needs care of its own, and you should not
+carry the simple-regression identity across without checking.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: example, solution
+\begin{frame}[label=fs103-19]{Example: Elmhurst $R^2$ Two Ways}
+\begin{example}
+Suppose that the Elmhurst gift-aid data have correlation $r=-0.499$
+between family income and gift aid. Suppose also that the fit reports
+$\mathrm{SSE}=1098$ and $\mathrm{SST}=1461$, where both quantities
+are measured in thousands of dollars, squared. Compute $R^2$, and
+interpret the value that you obtain.
+\end{example}
+\begin{solution*}
+Squaring the correlation gives $R^2=r^2=(-0.499)^2=0.25$. As a check,
+the sums of squares give
+$1-\mathrm{SSE}/\mathrm{SST}=1-1098/1461=0.25$, and the two routes
+agree, as the frame ``$R^2=r^2$ --- in Simple Regression Only'' promises.
+\end{solution*}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: interpret
+\begin{frame}[label=fs103-20]{Interpreting the Elmhurst $R^2$}
+\begin{itemize}\fsitems[0.8em]
+\item Family income, acting through this line, explains about a
+quarter of the variation in gift aid in that cohort.
+\item The remaining three quarters of the variation lies elsewhere,
+in factors that this one-variable line does not contain.
+\item A Hong Kong bursary analogue, built from synthetic data, would
+deserve exactly the same sentence structure.
+\item That sentence would name the share explained, it would name the
+cohort, and it would use no causal verb.
+\item It would also place the value of $s_e$, expressed in Hong Kong
+dollars, beside the percentage.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: concept
+\begin{frame}[label=fs103-21]{What $R^2$ Cannot Tell You: Accuracy and Causation}
+\begin{itemize}\fsitems[0.9em]
+\item $R^2$ does not measure \FSWarn{accuracy in units}, because our
+value $R^2=0.831$ coexists with $s_e=5.92$ marks. A high share of
+explained variation can still leave large residuals behind.
+\item $R^2$ does not establish \FSWarn{causation}, because confounded
+study hours can explain variation beautifully while causing nothing
+at all. Topics 11.3 and 12.1 take up this distinction properly.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: concept
+\begin{frame}[label=fs103-22]{What $R^2$ Cannot Tell You: Range and Shape}
+\begin{itemize}\fsitems[0.9em]
+\item Values of $R^2$ are not comparable across different ranges of
+$x$, because widening the range of $x$ can raise $R^2$ even when the
+slope and $s_e$ stay the same. In that situation the fit has not
+improved, since SST has grown while SSE need not have changed.
+\item $R^2$ is not a verdict on the \FSKey{shape} of the mean, because
+a bent mean can still score a high value of $R^2$. The residual plot, read as the frames ``Reading a Residual Plot: Bend and Fan'' and ``Reading a Residual Plot: Far Points and Groups'' describe, is what judges the shape.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\section{A slope is not a percentage}
+\begin{frame}[label=fs103-predict-5]{Predict First: A slope is not a percentage}
+\FSPredict{the slope is $3.47$ marks per hour. Predict whether one extra hour is a bigger percentage step for a student fitted at $50$ marks or at $80$ marks --- or whether the percentage is the same.}
+\FSID{10.3.5}
+\end{frame}
+
+% FS-ID: 10.3.5 | FS-STAGE: concept, example
+\begin{frame}[label=fs103-23]{3.47 Marks per Hour Is Not ``3.47 Percent''}
+\begin{example}
+Suppose that a report claims that each extra hour raises scores by
+$3.47\%$. Test this claim against the line itself, at two different
+fitted levels.
+\end{example}
+\begin{solution*}
+At a fitted level of $50$ marks, one hour contributes $3.47$ marks,
+and this step is $100\times3.47/50=6.94\%$ of the level. At a fitted
+level of $80$ marks, the same step is $100\times3.47/80=4.34\%$ of
+the level. A constant slope is a constant \FSKey{absolute} step, so
+its percentage size depends on where you stand, and the claim
+therefore has no single true value.
+\end{solution*}
+\FSID{10.3.5}
+\end{frame}
+
+% FS-ID: 10.3.5 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs103-24]{The Correct Sentence for a Slope}
+\begin{itemize}\fsitems[0.8em]
+\item The correct sentence reports the step in the units of the
+outcome, and it names the range over which the line was fitted.
+\item For our file \FSSynthetic{}, that sentence reads as follows: the mean
+score is about $3.47$ marks higher per extra hour, over the range
+from $1$ to $12$ hours.
+\item Because the quiz is marked out of $100$, we may equivalently say
+that the mean score is about $3.47$ \FSConcept{percentage points} higher
+per extra hour.
+\item Percentage points and percent are different quantities, and only
+the first of them describes this slope.
+\end{itemize}
+\FSID{10.3.5}
+\end{frame}
+
+% FS-ID: 10.3.5 | FS-STAGE: concept, transfer
+
+\begin{frame}[label=fs103-fig-pct]{One Slope, Many Percentages}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=5.2cm,xlabel={fitted level (marks)},ylabel={one-hour step as \% of level},xmin=40,xmax=90,ymin=3,ymax=9.5,title={The $3.47$-mark step shrinks as a percentage as the level rises}]
+\addplot[FSBlue,line width=1.4pt,mark=*] table[col sep=comma,x=level,y=pct] {data/fig_slope_pct.csv};
+\node[font=\small,anchor=west] at (axis cs:51,7.15) {$6.94\%$ at $50$ marks};
+\node[font=\small,anchor=west] at (axis cs:81,4.65) {$4.34\%$ at $80$ marks};
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{absolute step} never changes, but its \FSWarn{percentage size} falls from \FSNum{$6.94\%$} to \FSNum{$4.34\%$} across the fitted range, so no single percent describes the slope.
+\end{itemize}
+\FSID{10.3.5}
+\end{frame}
+
+\begin{frame}[label=fs103-25]{Where Percentages Legitimately Live: Log Scale}
+\begin{itemize}\fsitems[0.8em]
+\item If we model $\log y$ instead of $y$, then the slope becomes,
+approximately, a proportion.
+\item For example, a log-slope of $0.034$ means multiplication by
+$e^{0.034}$, and the exact percentage change is therefore
+$e^{0.034}-1\approx3.46\%$ per unit of $x$.
+\item The small-slope approximation would report this change as
+$3.4\%$, which is close but not exact.
+\item Similarly, a log-slope of $0.08$ gives
+$e^{0.08}-1\approx8.33\%$, and this value is not exactly $8\%$.
+\item Percentage language is earned by the logarithm, and it cannot
+simply be borrowed by an ordinary slope.
+\end{itemize}
+\FSID{10.3.5}
+\end{frame}
+
+% FS-ID: 10.3.5 | FS-STAGE: concept, transfer
+\begin{frame}[label=fs103-26]{Log Slopes in Economics and in Hong Kong Housing}
+\begin{itemize}\fsitems[0.9em]
+\item In economics, a regression of log wages on years of schooling
+has a slope that we read as an approximate percentage wage difference
+per year. A careful report states the exact conversion as well.
+\item As a Hong Kong housing transfer with synthetic data, a
+regression of log rent on floor area would earn its percentage
+language from the logarithm in the same way.
+\item Topic 10.5 gives the full treatment, including the traps that
+arise when we transform predictions back to the original scale.
+\item Until then, you should choose one language and label it clearly:
+marks per hour, percentage points, or a log slope.
+\end{itemize}
+\FSID{10.3.5}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: ai, prompt
+
+\section{Prompt, Code, Result: Residuals and R-Squared with AI}
+\begin{frame}[label=fs103-predict-prompt]{Predict First: Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce checkable code --- ``Fit a line to my study data and tell me R-squared. Is the model accurate?'' or a prompt that names the file, the missing code, the divisor for $s_e$ and the exact quantities to print?}
+\begin{itemize}\fsitems[0.7em]
+\item We return to the study-hours worked example and now start from data: \texttt{data/study\_hours\_synthetic.csv} (scoped: \texttt{T10\_3/study\_hours\_synthetic.csv}) \FSSynthetic{}, with $13$ rows, one $-99$ missing code and valid $n=12$.
+\item The \FSWarn{weak prompt} names no file, no variable, no missing-value code and no divisor, so the tool must guess --- and it happily calls $R^2$ ``accuracy'' and the slope a percent.
+\item An \FSGood{improved prompt} states the role, describes the data, states the question and the method, and asks for runnable code in both R and Python.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt.txt}
+\FSID{10.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=19]{prompts/improved_prompt.txt}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-prompt3]{The Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=20,lastline=27]{prompts/improved_prompt.txt}
+\FSID{10.3.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/residuals_r2.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows and the missing count \FSKey{before} any statistic, and it removes the $-99$ code explicitly.
+\item In R, \texttt{lm(marks \textasciitilde{} hours)} includes the \FSConcept{intercept by default}; writing \texttt{- 1} would remove it and change every residual.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/residuals_r2.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{summary(fit)\$sigma} is $s_e$ with the \FSKey{$n-2$ divisor} already applied, and R prints \FSConcept{adjusted $R^2$} beside $R^2$ --- name which one you quote.
+\item The last lines recompute $R^2$ as $1-\mathrm{SSE}/\mathrm{SST}$, so the headline number is \FSGood{cross-checked}, not merely copied.
+\end{itemize}
+\FSID{10.3.3}
+\end{frame}
+
+
+\begin{frame}[fragile,label=fs103-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=18,lastline=25]{code/residuals_r2.R}
+\begin{itemize}\fsitems[0.4em]
+\item The residual-sum check and the largest residual are printed, not assumed: the \FSKey{$|\sum e_i|<10^{-9}$ check passes} by construction, while the \FSNum{$8.23$-mark} largest gap is a fact about this file.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/residuals_r2.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads $-99$ as an ordinary number, so the filter must be written out in full, exactly as in R.
+\item There is \FSGood{no randomness} in this calculation, so no seed is needed, exactly as the prompt required the code to state.
+\end{itemize}
+\FSID{10.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/residuals_r2.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{numpy} has no formula interface here, so \texttt{polyfit} returns slope first and intercept second, and $s_e$ must be built by hand with the \FSKey{$n-2$ divisor} --- \texttt{sqrt(SSE/n)} would flatter the fit.
+\item Python prints no adjusted $R^2$ unless you ask for it, whereas R's \texttt{summary} volunteers it; that asymmetry is a default difference to name, not an error.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+
+\begin{frame}[fragile,label=fs103-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/residuals_r2.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same two checks close the Python code: the $|\sum e_i|<10^{-9}$ check passes, and the \FSKey{largest residual} is named with its hours value.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/residuals_r2_r.txt}
+This is the verbatim console output of running \texttt{code/residuals\_r2.R} with Rscript (R 4.3.3); it was not typed by hand.
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/residuals_r2_python.txt}
+This is the verbatim console output of running \texttt{code/residuals\_r2.py} (Python 3.12.3, numpy 1.26.4, pandas 2.1.4); it was not typed by hand.
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-reading-output]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $13$ rows were read, $1$ was missing ($-99$), and the valid sample size is $n=12$ students. Every later number rests on these counts.
+\item The line is $\hat y=\FSNum{39.9545}+\FSNum{3.4685}x$, so the mean score is about $3.47$ \FSConcept{marks per hour} higher over $1$ to $12$ hours --- marks, not percent.
+\item The typical residual is $s_e=\FSNum{5.9212}$ marks on $10$ degrees of freedom, while the wrong $n$ divisor would report $5.4053$ marks and flatter the fit.
+\item The share captured is $R^2=\FSNum{0.8307}$, with adjusted $R^2=0.8138$ named separately, and $r^2=0.9114^2$ agrees; the largest residual is $8.23$ marks at $x=6$ hours.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-compare]{Comparing R, Python and Excel: Same Fit, Different Defaults}
+\begin{itemize}\fsitems[0.35em]
+\item \FSKey{R} \texttt{lm} adds the intercept by default and \texttt{summary} reports $s_e$ (``residual standard error'', $n-2$ divisor), $R^2$ and adjusted $R^2$ together.
+\item \FSKey{Python} \texttt{numpy.polyfit(x, y, 1)} returns slope then intercept and reports nothing else: $s_e$, $R^2$ and the residual checks are yours to build, which is exactly where the $n$ versus $n-2$ divisor error enters.
+\item \FSKey{Excel} \texttt{STEYX} returns $s_e$ with the $n-2$ divisor built in, and \texttt{RSQ} returns $r^2$, which equals $R^2$ here by the identity proved earlier; neither function shows you a residual.
+\item All three agree on $s_e=5.92$ marks and $R^2=0.831$ once each quantity is named; agreement after naming the quantity is the real cross-check.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give corrected code, showing what changed. Did the $-99$ missing code reach the fit?'' The output changes from a silent wrong fit to an explicit row count.
+\item \FSKey{Explain the defaults:} ``Explain each line. Where does R add the intercept, where does Python keep it, which divisor gives $s_e$, and why is adjusted $R^2$ smaller than $R^2$ here?'' The output changes from two bare numbers to a named-default comparison.
+\item \FSKey{Check assumptions:} ``Draw residuals against hours and against fitted values in both languages. Is there a bend, a fan shape or a far point, and what can this file not tell you about independence?'' The residual plot earlier in this topic is that plot, redrawn from the shipped CSV.
+\end{itemize}
+\FSID{10.3.2}
+\end{frame}
+
+\begin{frame}[label=fs103-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Slope wording:} ``Rewrite this claim without percent language: scores rise by $3.47$ percent per hour. Give the correct sentence in marks per hour and in percentage points, and show the percent size at fitted levels of $50$ and $80$ marks.'' The output changes from one false percent to $6.94\%$ and $4.34\%$ at named levels.
+\item \FSKey{Cross-check:} ``Recompute $R^2$ from the correlation and from $1-\mathrm{SSE}/\mathrm{SST}$. Do the two routes agree to four decimals in both languages?'' Here they do: $0.8307$ both ways.
+\item The lesson is that \FSGood{better prompts produce more checkable analyses}: every follow-up forces the tool to expose a divisor, a default or an assumption that the first answer hid.
+\end{itemize}
+\FSID{10.3.5}
+\end{frame}
+
+
+\section{Verification with C.R.O.S.S.}
+\begin{frame}[label=fs103-predict-cross]{Predict First: What Could Still Be Wrong?}
+\FSPredict{R and Python agree, $R^2=0.8307$, and the residuals sum to zero. Name one thing that could still make the conclusion wrong, which no amount of re-running the code would reveal.}
+\begin{itemize}\fsitems[0.7em]
+\item We now run the \FSConcept{C.R.O.S.S.} audit on the \FSKey{same output} we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\item Agreement between tools checks arithmetic and divisors; it cannot check whether study hours were confounded, or whether the mean is truly straight.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-cross-same]{C.R.O.S.S. Audit on the Study-Hours Output}
+\begin{itemize}\fsitems[0.35em]
+\item \FSKey{Count:} $13$ rows, $1$ missing ($-99$), valid $n=12$ students with hours from $1$ to $12$ --- printed before any statistic, as the prompt required.
+\item \FSKey{Recompute:} $1-\mathrm{SSE}/\mathrm{SST}=1-350.61/2071=0.8307$ and $r^2=0.9114^2=0.8307$ agree, and $s_e=\sqrt{350.61/10}=5.9212$ marks uses the $n-2$ divisor.
+\item \FSKey{Other tools:} R (\texttt{lm}/\texttt{summary}), Python (\texttt{polyfit} plus hand-built $s_e$) and Excel (\texttt{STEYX}/\texttt{RSQ}) agree once each quantity and divisor is named; their defaults differ in intercept handling and adjusted $R^2$, and we have explained that difference rather than averaging it away.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-cross-same2]{C.R.O.S.S. Audit on the Study-Hours Output (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Statistical principles:} $R^2$ is a share of \FSConcept{variation}, not per-student accuracy; zero-mean residuals are \FSWarn{forced by least squares} and confirm nothing; the residual plot, not $R^2$, judges shape and equal variance.
+\item \FSKey{Sources and scope:} the dataset is \FSSynthetic{}, and the claim is scoped to association over $1$ to $12$ hours in these $12$ students, with the slope in marks per hour and no causal verb.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[label=fs103-30]{Audit an Invented AI Answer}
+\begin{fsai}
+``$R^2=0.83$, so the model is 83\% accurate and hours explain
+83\% of each student's score. Residuals average zero, confirming
+the assumptions.'' (Invented for diagnosis.)
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We begin the audit by counting, and we find $n=12$ students \FSSynthetic{} whose study hours $x$ lie in the range $[1,12]$ hours.
+\item We then recompute the headline numbers, and we find that
+$R^2=0.831$ and $s_e=5.92$ marks both reproduce. The claim that the
+model is ``83\% accurate'' follows from neither number \FSHcode{H4}.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs103-31]{Audit an Invented AI Answer, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item Agreement from a fresh chat with another tool is not a proof, so
+you should recompute SSE and SST yourself.
+\item The statistical principles are that $R^2$ is a share of
+\emph{variation} rather than a measure of per-student accuracy, and
+that zero-mean residuals are forced by least squares and therefore confirm
+nothing.
+\item The sources and the scope also matter, because this file is \FSSynthetic{} and the result is an association over the observed
+range. No causal verb has been earned.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fs103-predict-ex]{Predict First: Exercises}
+\FSPredict{in Exercise 2 the residuals are mostly $0.2$ with one $-0.8$. Before computing, predict whether $R^2$ will be nearer $0.5$, $0.8$ or $0.98$, and whether $s_e$ will be nearer $0.5$ or $5$.}
+\FSID{10.3}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: practice
+\begin{frame}[label=fs103-32]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a synthetic animal line is $\hat y=30+0.8x$ (head length in mm, total length in cm). Compute the residual at the point $(70,92)$, and explain what its sign tells you. \FSSynthetic{}
+\item Suppose that synthetic data have $x=0,\ldots,4$ and
+$y=3,5,6,9,11$, and suppose that the fitted line is $\hat y=2.8+2x$.
+Compute the residuals, the residual standard deviation $s_e$ and
+$R^2$.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs103-32-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The fitted value is $\hat y=30+0.8(70)=86$ mm, so the residual is $e=92-86=6$ mm. The residual is positive, which means that the model underpredicted this animal.}
+\item \FSAnswer{The residuals are $e=0.2,0.2,-0.8,0.2,0.2$, so the sum of
+squared errors is $\mathrm{SSE}=0.8$. It follows that $s_e=0.516$
+and that $R^2=0.980$.}
+\end{enumerate}
+\FSID{10.3.2}
+\end{frame}
+\fi
+
+% FS-ID: 10.3.2 | FS-STAGE: practice
+\begin{frame}[label=fs103-33]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Suppose that one residual equals $8$ marks in a fit whose
+residual standard deviation is $s_e=5.92$ marks. How many residual
+standard deviations is this residual, and is it automatically an
+outlier that you should delete?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.3.2}
+\end{frame}
+
+% FS-ID: 10.3.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs103-33-answers]{Exercises I, Continued: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The residual is $8/5.92\approx1.35$ residual standard
+deviations in size. It is not automatically an outlier to delete,
+because size alone never licenses deletion, as Topic 10.6 explains.}
+\end{enumerate}
+\FSID{10.3.2}
+\end{frame}
+\fi
+
+% FS-ID: 10.3.4 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs103-34]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Suppose that a synthetic Hong Kong bursary file has correlation $r=-0.62$ between family income and bursary amount. Compute $R^2$, and write an interpretation that is properly scoped. \FSSynthetic{}
+\item Suppose that widening the range of $x$ lifts $R^2$ from $0.60$
+to $0.85$, while $s_e$ stays unchanged. Has the fit improved?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs103-34-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{Squaring the correlation gives $R^2=0.3844$. We therefore say that about $38\%$ of the variation in bursary amount is explained by family income through this line, in that synthetic cohort, with no causal verb.}
+\item \FSAnswer{The improvement has not been shown, because SST grew when
+the range widened. The typical residual size, as measured by $s_e$,
+is unchanged.}
+\end{enumerate}
+\FSID{10.3.4}
+\end{frame}
+\fi
+
+% FS-ID: 10.3.4 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs103-35]{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{5}
+\item A report states that the slope is $3.47$ and concludes that
+scores therefore rise by $3.47\%$ per hour. Explain why you should
+refuse this conclusion, and state what you would say instead.
+\item Suppose that a regression for race time has $R^2=0.45$ and
+$s_e=2.1$ s. Write the two-number report for this fit.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.3.4}
+\end{frame}
+
+% FS-ID: 10.3.4 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs103-35-answers]{Exercises II, Continued: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{5}
+\item \FSAnswer{You should refuse the conclusion, because the step is
+$6.94\%$ of a fitted level of $50$ marks but $4.34\%$ of a fitted
+level of $80$ marks. You should say instead that the mean score is
+$3.47$ marks, or $3.47$ percentage points, higher per hour.}
+\item \FSAnswer{The line explains $45\%$ of the variation in race time, and
+the typical residual is $2.1$ seconds.}
+\end{enumerate}
+\FSID{10.3.4}
+\end{frame}
+\fi
+
+% FS-ID: 10.3.4 | FS-STAGE: interpret
+
+\begin{frame}[label=fs103-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\setcounter{enumi}{7}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_practice\_synthetic.csv} (scoped: \texttt{T10\_3/transfer\_practice\_synthetic.csv}) \FSSynthetic{} records practice questions done (\texttt{questions}, $0$ to $13$) and test score (\texttt{score}, out of $100$) for $14$ students, with no missing-value code. Modify the improved prompt of this topic for this dataset, run the generated code in both R and Python, and report: valid $n$, intercept, slope with units, $s_e$ with its divisor, $R^2$ and adjusted $R^2$, and the largest absolute residual with its \texttt{questions} value. Name one default difference between the languages and one assumption the residual plot can and cannot check, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\end{enumerate}
+\FSID{10.3.4}
+\end{frame}
+
+
+\ifFSselfstudy
+\begin{frame}[label=fs103-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.5em]
+\item Valid $n=14$ with no missing values; the line is $\hat y=43.6571+3.0418x$, so the mean score is about $3.04$ marks higher per practice question.
+\item The residual standard deviation is $s_e=2.0111$ marks with the $n-2=12$ divisor, $R^2=0.9775$ and adjusted $R^2=0.9756$, and the largest absolute residual is $3.07$ marks at $10$ questions.
+\item R's \texttt{lm} adds the intercept and volunteers adjusted $R^2$ in \texttt{summary}, whereas Python's \texttt{polyfit} returns slope then intercept and $s_e$ must be built by hand with the $n-2$ divisor.
+\item The residual plot can check bend, fan shape and far points, but it cannot check independence or confounding.
+\item C.R.O.S.S. audit: counts, divisors and both $R^2$ routes were checked in both languages and the claim is scoped to association in these $14$ synthetic students, but straightness beyond the observed range and any causal reading remain unproven.
+\end{itemize}
+\FSID{10.3.4}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs103-36]{Scope of This Topic}
+\begin{fsinterpret}
+The residuals judge the shape of the mean, the residual standard
+deviation $s_e$ prices the typical error in outcome units, and
+$R^2$ reports the share of variation that the line captures. None of
+these three quantities licenses a causal conclusion. Topic 10.4
+builds inference on this foundation, and Topic 10.5 examines
+transformations.
+\end{fsinterpret}
+\FSID{10.3.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-card1]{Prompt Card: Residuals, $s_e$ and $R^2$ (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-card2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/prompt_card.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[label=fs103-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The possum guided practice and the Elmhurst gift-aid example are adapted from \IMSlic, Ch.~7; the identity data $=$ fit $+$ residual and the $R^2$ definition follow the same source. No other adapted third-party material is used.
+\item Every other scenario --- study hours, the synthetic animal and bursary exercises, race time and the transfer practice file --- is an original teaching construction with invented numbers. \FSSynthetic{}
+\item The datasets shipped with this topic (\texttt{data/study\_hours\_synthetic.csv} (scoped: \texttt{T10\_3/study\_hours\_synthetic.csv}) and \texttt{data/transfer\_practice\_synthetic.csv} (scoped: \texttt{T10\_3/transfer\_practice\_synthetic.csv})) were generated for teaching and describe no real students.
+\end{itemize}
+\FSID{10.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+\begin{frame}[label=fs103-app-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which of the prompts in this appendix would you paste first for a new regression dataset, and which single line of it protects you from the wrong-divisor error in $s_e$?}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-imp1]{Copy-Ready Prompts: Improved Prompt}
+Paste after the five-clause contract (Topic 1.4; revisited in Topic 1.9) into Copilot (CUHK account); synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-imp2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=19]{prompts/improved_prompt.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-imp3]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=20,lastline=27]{prompts/improved_prompt.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-follow1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/followup_prompts.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-follow2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=19]{prompts/followup_prompts.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-transfer]{Copy-Ready Prompts: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/transfer_prompt.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-card1]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{10.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs103-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/prompt_card.txt}
+\FSID{10.3}
+\end{frame}

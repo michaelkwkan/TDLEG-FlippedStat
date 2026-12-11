@@ -13,7 +13,7 @@ improvement is significant.
 I am a student checking my submitted Block D post-check in the
 debrief, after submission. Use Copilot with my CUHK account and
 only the attached synthetic teaching file. The file is
-postcheck_gains_synthetic.csv with 45 rows, one row per starter.
+postcheck_gains_synthetic.csv (scoped: T12_8/postcheck_gains_synthetic.csv) with 45 rows, one row per starter.
 Columns: learner_id (text ID) and gain_points (numeric paired
 gain in percentage points). The value -999 means missing because
 the learner did not complete the post-check; it is not a real
@@ -73,7 +73,7 @@ causal claim about Block D.
 I am a student checking a new synthetic cohort in the debrief,
 after submission. Use Copilot with my CUHK account and only the
 attached synthetic teaching file. The file is
-transfer_gains_synthetic.csv with 52 rows, one row per starter.
+transfer_gains_synthetic.csv (scoped: T12_8/transfer_gains_synthetic.csv) with 52 rows, one row per starter.
 Columns: learner_id (text ID) and gain_points (numeric paired
 gain in percentage points). The value -999 means missing because
 the learner did not complete the post-check; it is not a real

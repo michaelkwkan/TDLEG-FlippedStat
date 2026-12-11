@@ -1,6 +1,6 @@
 # Topic 14.4 prompts (source only; students copy from slides)
 
-- `contract.txt` — five-clause prompt contract (Topic 1.9), verbatim.
+- `contract.txt` — five-clause prompt contract (Topic 1.4; revisited in Topic 1.9), verbatim.
 - `audit_prompt.txt` — improved peer-review audit prompt (Part B).
 - `followups.txt` — debug, assumptions and adjustment follow-ups.
 - `transfer_prompt.txt` — method-transfer exercise prompt.

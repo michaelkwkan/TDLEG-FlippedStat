@@ -2,7 +2,7 @@
 
 Use in Copilot Chat with your CUHK account. Synthetic or approved open
 data only; never upload personal or confidential data. The five-clause
-prompt contract (Topic 1.9) applies to every prompt below.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies to every prompt below.
 
 ## Weak prompt (do not use)
 
@@ -17,7 +17,7 @@ refusal, and "proving" invites causal language the design cannot support.
 ```text
 I am a student using Copilot on my CUHK account to prepare a
 five-minute recorded briefing for a non-specialist. Use synthetic
-data only. The file data/capstone_synthetic.csv has 240 rows.
+data only. The file data/capstone_synthetic.csv (scoped: T14_5/capstone_synthetic.csv) has 240 rows.
 Variables: id (ID), hours (revision hours, numeric, blank means
 missing), prior (starting score in points, numeric), tutor
 (tutoring status, 0 or 1), score (final score in points, numeric,
@@ -42,7 +42,7 @@ requiring the hour would raise anyone's score." List every number
 you use and where it came from. Keep computed results,
 interpretation and assumptions in separate sections, use no
 causal language, and do not promise any individual student a
-score gain. The five-clause prompt contract (Topic 1.9) applies.
+score gain. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Follow-up prompts
@@ -85,7 +85,7 @@ Then give one spoken sentence for a non-specialist that keeps the
 denominator, the spoken interval, and the refusal that no
 requirement effect is shown. Keep computed results, interpretation
 and assumptions in separate sections and use no causal language.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Prompt card

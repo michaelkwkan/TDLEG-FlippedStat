@@ -1,0 +1,917 @@
+% Topic 12.1 Prediction versus explanation | style v1.4 (Kan 2026-12-10)
+% Part A + Part B Prompt-Code-Result for 12.1.1, 12.1.2 and 12.1.3.
+% All examples original synthetic Hong Kong teaching constructions;
+% no adapted third-party material. Every number asserted by
+% data/verify_T12_1_v14.py; figures addplot table from data/fig_*.csv;
+% R/Python outputs verbatim in outputs/ via lstinputlisting.
+
+\section{Loss}
+
+\begin{frame}[label=fs121-predict-1]{Predict First: Loss}
+\FSLO{W12.1 --- Distinguish a predictive claim from an explanatory or causal one.}
+\FSPredict{model A is exact on four journeys and $6$ minutes late on one, while model B is $2$ minutes late on all five. Predict which model you would choose, and notice whether your answer names what a mistake costs.}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-1]{Two Questions That Sound Alike}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a CUHK shuttle app \FSSynthetic{} predicts tomorrow's journey time from the weather, the timetable and yesterday's delays.
+\item We can ask two different questions about this app, and the two questions sound deceptively alike.
+\item The \FSConcept{prediction} question asks how close the predicted value $\hat f(X)$ will be to the actual journey time $Y$ for a new journey like these.
+\item The \FSConcept{explanation} question asks what would happen to $Y$ if we \emph{changed} $X$, for example by adding a bus.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-2]{Three Estimands, Kept Apart}
+\begin{definition}[Three estimands, kept apart]
+The \FSConcept{predictive risk} is $\E[L(Y,\hat f(X))]$ for a \emph{fixed} rule $\hat f$, although the fitted rule is itself random through its training data, as the slide ``Training Error Flatters; Test Error Prices'' will explain. An \FSConcept{adjusted association} is a regression coefficient at stated covariates. A \FSConcept{causal effect} is $\E[Y(1)-Y(0)]$ under an intervention.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item One dataset can inform all three of these estimands.
+\item However, one number rarely answers all three questions.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-3]{Loss: Pricing an Error Before Averaging It}
+\begin{definition}[Loss and its averages]
+We write the error as $e=y-\hat y$. The \FSConcept{squared loss} is $e^2$, and the \FSConcept{absolute loss} is $|e|$. The \FSConcept{Huber loss} is quadratic near $0$ and linear in the tails; with threshold $\delta=2$ it is $\tfrac12e^2$ for $|e|\le2$ and $2(|e|-1)$ beyond that.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSKey{loss} therefore prices a single error before we average anything.
+\item Different losses price the same error differently, and that pricing is the whole point of this section.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-fig-loss-curves]{How Each Loss Prices One Error}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=5.0cm,xlabel={error $e$ (minutes)},ylabel={loss},xmin=-4,xmax=4,ymin=0,ymax=17,legend pos=north west,title={Squared loss grows fastest; Huber bends to linear}]
+\addplot[FSError,line width=1.2pt] table[col sep=comma,x=e,y=squared] {data/fig_loss_curves.csv};
+\addlegendentry{squared $e^2$}
+\addplot[FSBlue,line width=1.2pt] table[col sep=comma,x=e,y=absolute] {data/fig_loss_curves.csv};
+\addlegendentry{absolute $|e|$}
+\addplot[FSTeal,line width=1.2pt] table[col sep=comma,x=e,y=huber] {data/fig_loss_curves.csv};
+\addlegendentry{Huber, $\delta=2$}
+\end{axis}\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item At an error of \FSNum{$4$ minutes} the three prices are $16$, $4$ and $6$ respectively, so the choice of loss is already a choice about how much one bad journey matters. \FSSynthetic{}
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-4]{Averaging the Loss}
+\begin{itemize}\fsitems[0.8em]
+\item When we average squared loss over $n$ cases, we obtain the \FSConcept{mean squared error}, or MSE, and its root, the RMSE, is back in the units of $y$.
+\item When we average absolute loss over $n$ cases, we obtain the \FSConcept{mean absolute error}, or MAE.
+\item Averaged Huber loss is its own criterion, and it is neither the MSE nor the MAE; for models A and B below it happens to tie at \FSNum{$2.00$} for both.
+\item For probabilities, \FSConcept{log-loss} prices confident wrongness severely, and its formula belongs to the scope of Topic 12.3.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-5]{Choosing the Loss}
+\begin{itemize}\fsitems[0.8em]
+\item Choosing a loss is choosing what a mistake costs.
+\item The RMSE punishes one \FSNum{$6$-minute} miss more than three $2$-minute misses, because $36$ exceeds $3\times4=12$ after squaring, whereas the MAE prices them alike at $6$ minutes in total.
+\item That choice is a decision about the shuttle passenger, and it is not a fact that sits in the data.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-6]{Worked Example: The Ranking Reverses}
+\begin{itemize}\fsitems[0.5em]
+\item Suppose that we record journey-time errors, measured in minutes, on five held-out journeys \FSSynthetic{}.
+\item Suppose that model A errs by $(0,0,0,0,6)$ minutes on those journeys, and suppose that model B errs by $(2,2,2,2,2)$ minutes.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,ybar,bar width=16pt,bar shift=0pt,
+ xtick={1,2,3,4},xticklabels={A RMSE,A MAE,B RMSE,B MAE},xmin=0.4,xmax=4.6,
+ ylabel={minutes},ymin=0,ymax=3.4,
+ title={B wins on RMSE (2.00 vs 2.68); A wins on MAE (1.20 vs 2.00)},
+ tick label style={font=\footnotesize},label style={font=\small},
+ title style={font=\small\bfseries},nodes near coords,
+ every node near coord/.append style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=x,y=value] {data/fig_loss_rmse.csv};
+\addplot[fill=FSTeal!55,draw=FSTeal,forget plot] table[col sep=comma,x=x,y=value] {data/fig_loss_mae.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-7]{Reading the Reversed Ranking}
+\begin{itemize}\fsitems[0.8em]
+\item The phrase ``the better model'' is incomplete until we name the \FSKey{loss} under which the models are being compared.
+\item Model A is usually exact, but it is occasionally disastrous.
+\item Model B is steadily mediocre on every journey.
+\item We must therefore ask which passenger we are before we declare a winner.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-8]{Which Centre Each Loss Rewards}
+\begin{proposition}
+Suppose that $\Var(Y)<\infty$. Then the expected squared loss $\E[(Y-c)^2]$ is minimised at $c=\E[Y]$. Suppose instead that $\E|Y|<\infty$. Then the expected absolute loss $\E|Y-c|$ is minimised at any median of $Y$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item Squared loss therefore rewards the \FSConcept{mean} as the best constant prediction.
+\item Absolute loss rewards the \FSConcept{median} as the best constant prediction.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-9]{Proof for Squared Loss}
+\begin{proofup}
+We expand around $\mu=\E[Y]$, and the expansion is
+\begin{align*}
+\E[(Y-c)^2]&=\Var(Y)+2(\mu-c)\E[Y-\mu]+(\mu-c)^2
+=\Var(Y)+(\mu-c)^2.
+\end{align*}
+This expression is smallest exactly at $c=\mu$, and its minimum value is $\Var(Y)$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The term $(\mu-c)^2$ is the price that we pay for choosing a centre other than the mean.
+\item No constant prediction can push the expected squared loss below the \FSKey{variance} floor.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-10]{Proof Idea for Absolute Loss}
+\begin{proofup}
+When we move $c$ up, we raise the loss on the event $\{Y<c\}$ and we lower the loss on the event $\{Y>c\}$. The trade between these two effects balances at a \FSConcept{median}. When $Y$ has a point mass, there can be a whole interval of minimisers. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Least squares therefore targets \FSConcept{conditional means}.
+\item Absolute loss targets \FSConcept{conditional medians} instead.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-11]{Two-Point Check}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that $Y$ takes the values in $\{0,10\}$, and suppose that $P(Y=10)=0.3$.
+\item The mean of this distribution is \FSNum{$3$}, and its median is \FSNum{$0$}.
+\item The expected squared loss is $21.0$ at $c=3$ and $30.0$ at $c=0$, and $\Var(Y)=21$ is the floor that the slide ``Proof for Squared Loss'' promised.
+\item The expected absolute loss is $3.0$ at $c=0$ and $4.2$ at $c=3$.
+\item Each loss therefore crowns its own centre, exactly as the proposition promised.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-12]{Held-Out Minutes, Not In-Sample Significance}
+\begin{itemize}\fsitems[0.8em]
+\item Consider two shuttle models \FSSynthetic{}: one that uses the weather alone, and one that uses the weather, the timetable and yesterday's delay.
+\item When the question is predictive, we judge them by the \FSKey{prediction error} $e_i=y_i-\hat y_i$ on held-out journeys, under a named loss, rather than by coefficient $p$-values.
+\item This judgement stands however ``significant'' the coefficients look in-sample.
+\item A coefficient can be precisely estimated and still belong to a model that predicts tomorrow's journeys badly.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-loss-weak]{Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce checkable code --- ``Which shuttle model is better?'' or a prompt that names the file, the missing code, both losses and every denominator?}
+\begin{itemize}\fsitems[0.8em]
+\item AI can draft loss computations and translate between R and Python, but AI cannot choose your loss for you, because the loss encodes costs that only you know.
+\item We start from data: \texttt{data/shuttle\_errors\_synthetic.csv} \FSSynthetic{}, with $6$ rows, one $-99$ missing code and valid $n=5$ held-out journeys.
+\item The \FSWarn{weak prompt} names no file, no loss and no denominator, so the tool must guess --- and it will happily crown an overall winner.
+\item An \FSGood{improved prompt} pastes the five-clause contract verbatim, states the role and the data, and forbids the unqualified verdict.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account); synthetic or approved open data only. Copy the plain text below exactly as shown, contract included.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_loss.txt}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_loss.txt}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-prompt3]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_loss.txt}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-coder1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=1,lastline=8]{code/loss_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows and the missing count \FSKey{before} any statistic, and it removes the $-99$ code explicitly. There is no randomness, so no seed is needed.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-coder2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=9,lastline=16]{code/loss_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} R's \texttt{sd(e)} centres the errors and divides by $n-1$, so it is \FSKey{not} the RMSE; the RMSE here is built by hand with denominator $n$.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-codepython1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=1,lastline=9]{code/loss_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads $-99$ as an ordinary number, so the filter must be written out in full, exactly as in R.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-codepython2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=10,lastline=18]{code/loss_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{numpy} \texttt{std} defaults to \texttt{ddof=0} about the mean, while \texttt{pandas} \texttt{std} defaults to \texttt{ddof=1}; neither is the RMSE, which is computed manually here. Scikit-learn is not used.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-outr]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/loss_compare_r.txt}
+This is the verbatim console output of running \texttt{code/loss\_compare.R} with Rscript (R 4.3.3); it was not typed by hand.
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-loss-outpy]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/loss_compare_python.txt}
+This is the verbatim console output of running \texttt{code/loss\_compare.py} (Python 3.12.3, numpy 1.26.4, pandas 2.1.4); it was not typed by hand.
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-loss-annot]{Reading the Output: Two Losses, Two Winners}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $6$ rows were read, $1$ was missing ($-99$), and the valid sample size is $n=5$ journeys.
+\item Model A has RMSE \FSNum{$2.6833$ minutes} and MAE \FSNum{$1.2000$ minutes}; model B has RMSE and MAE both $2.0000$ minutes. B wins on RMSE and A wins on MAE, exactly as the worked example promised.
+\item The look-alike numbers differ by construction: for A, $\sqrt{\sum e^2/(n-1)}=3.0000$, R's \texttt{sd} gives $2.6833$ (a coincidence of these errors), and Python \texttt{std} gives $2.4000$ at \texttt{ddof=0} and $2.6833$ at \texttt{ddof=1}.
+\item If AI code returns an MAE greater than the RMSE for the same errors, then the code is wrong on its face, because $\mathrm{RMSE}\ge\mathrm{MAE}$ always holds by Jensen's inequality.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-loss-follow]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give corrected code, showing what changed. Did the $-99$ missing code reach the RMSE?'' The output changes from a silent wrong average to an explicit row count.
+\item \FSKey{Explain the defaults:} ``Explain each line. Why is RMSE not the standard deviation of the errors, and which denominator or ddof value did each printed number use?'' The output changes from two bare numbers to a named-denominator comparison.
+\item \FSKey{Passenger scenario:} ``State, separately, one passenger scenario favouring each model under its winning loss. Do not declare an overall winner.'' If the reply crowns one model overall, clause $3$ of the contract has been breached; say so and ask for the separated answer.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-loss-cross]{C.R.O.S.S. Audit on This Output}
+\begin{itemize}\fsitems[0.45em]
+\item \FSKey{Count:} $6$ rows, $1$ missing ($-99$), valid $n=5$ held-out journeys --- printed before any statistic, as the prompt required.
+\item \FSKey{Recompute:} model A's MSE is $36/5=7.2$, so its RMSE is $\sqrt{7.2}=2.6833$ minutes, and its MAE is $6/5=1.20$ minutes; model B's MSE is $4$.
+\item \FSKey{Other tools:} R and Python agree on both losses once each denominator is named; their \texttt{sd}/\texttt{std} defaults differ, and we have explained that difference rather than averaging it away.
+\item \FSKey{Statistical principles:} ``the better model'' is incomplete without a named loss, and RMSE $\ge$ MAE is a free check on every reply.
+\item \FSKey{Sources and scope:} the journeys are \FSSynthetic{}, so the ranking is scoped to these five held-out journeys and to passengers whose costs each loss represents.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+
+\section{Training and test error}
+
+\begin{frame}[label=fs121-predict-2]{Predict First: Training and test error}
+\FSPredict{a model fits its training journeys almost perfectly after we add many parameters. Predict whether tomorrow's journeys will be predicted almost perfectly too, and say what could break the promise.}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-13]{Training Error Flatters; Test Error Prices}
+\begin{definition}[Training vs test error]
+The \FSConcept{training (apparent) error} averages the loss on the rows that fitted $\hat f$. The \FSConcept{test error} averages the loss on new rows from the same process, with $\hat f$ held fixed. Their gap is the \FSConcept{optimism} of the fit.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The fit has memorised some noise, and it reports that memorised noise as signal.
+\item Training error therefore flatters the model, whereas test error prices the model on journeys that it has not seen.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-14]{Test Error Is Itself an Estimate}
+\begin{itemize}\fsitems[0.8em]
+\item Because $\hat f$ is random through its training sample, the test error is itself an estimate with sampling variation.
+\item Topic 12.2 will price that sampling variation for us.
+\item A model can drive its training RMSE toward $0$ by adding parameters.
+\item Nothing in that arithmetic promises that tomorrow's shuttle journey will be predicted any better.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-15]{Complexity: Training Falls, Test Turns}
+\begin{itemize}\fsitems[0.3em]
+\item Suppose that the truth is $y=1+2x-0.5x^2+\varepsilon$, where $x$ is uniform on $[-2,2]$ and $\varepsilon\sim N(0,1)$, with $n=60$ training rows and $2000$ test rows generated with seed $121$. \FSSynthetic{}
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,xlabel={polynomial degree},
+ ylabel={RMSE},xmin=0,xmax=20,ymin=0.6,ymax=3.6,
+ title={Test RMSE bottoms at the true degree 2 (1.01); degree 20 memorises (3.25)},
+ tick label style={font=\footnotesize},label style={font=\small},
+ title style={font=\small\bfseries},
+ legend style={font=\footnotesize,at={(0.30,0.97)},anchor=north,draw=none,fill=white}]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.2pt] table[col sep=comma,x=degree,y=train_rmse] {data/fig_complexity.csv};
+\addlegendentry{training}
+\addplot[FSError,line width=1.2pt,mark=square*,mark size=2.2pt] table[col sep=comma,x=degree,y=test_rmse] {data/fig_complexity.csv};
+\addlegendentry{test}
+\addplot[dashed,FSTeal,line width=1pt] table[col sep=comma,x=degree,y=rmse] {data/fig_noise_floor.csv};
+\node[font=\small,anchor=south,fill=white,inner sep=2pt] at (axis cs:7,1.22) {noise floor 1.0};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-16]{Reading the Complexity Curve}
+\begin{itemize}\fsitems[0.8em]
+\item This figure describes the listed degrees in a known-truth simulation, and it describes nothing beyond that simulation.
+\item At degree $2$ the test RMSE of \FSNum{$1.0127$} is even slightly below the training RMSE of $1.0343$, because both are estimates and their gap has sampling variation.
+\item Choosing the degree by looking at the test curve would spend the test set, as Topic 12.2 will explain.
+\item In real work, the degree of the truth is exactly what we do not know.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-17]{Bias, Variance, and the Floor}
+\begin{proposition}[Decomposition at a fixed $x$]
+For squared loss, when we average over training samples and over a new $Y$, we obtain the decomposition
+\begin{align*}
+\E\big[(Y-\hat f(x))^2\big]
+&=\underbrace{\big(\E\hat f(x)-f(x)\big)^2}_{\text{bias}^2}
++\underbrace{\Var\big(\hat f(x)\big)}_{\text{variance}}
++\underbrace{\Var(Y\mid X=x)}_{\text{irreducible}},
+\end{align*}
+where $f(x)=\E[Y\mid X=x]$. The \FSConcept{irreducible} term may vary with $x$, because rainy evenings are noisier than dry ones, and no model removes this term.
+\end{proposition}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-18]{Reading the Decomposition on the Complexity Curve}
+\begin{itemize}\fsitems[0.8em]
+\item At degrees $0$--$1$ on the complexity curve, the \FSConcept{bias} term dominates the decomposition.
+\item At degree $20$, the \FSConcept{variance} term dominates instead, and the test RMSE reaches \FSNum{$3.2541$} while the training RMSE falls to $0.7573$.
+\item At degree $2$, the two terms balance each other in this simulation.
+\item Regularisation and averaging attack the variance term, whereas richer features attack the bias term.
+\item Each of these remedies works at the other term's expense, and that tension is the trade-off that we must manage.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-19]{Transfer: Retail Demand, Same Trap}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a Hong Kong retailer, in a scenario \FSSynthetic{}, fits daily sales with the weather, promotions, the weekday and $40$ store indicators.
+\item Suppose that the retailer then reports the training RMSE of that fit.
+\item We propose three repairs, and we take them in order.
+\end{itemize}
+\begin{enumerate}\fsitems[0.7em]
+\item We first name the deployment, because we must decide whether we are predicting next month's sales at \emph{these} stores or at a new store, and the split must imitate that deployment, as Topic 12.2 will explain.
+\item We then price the errors in HKD with a named loss, choosing the RMSE if stock-outs on big days dominate the cost and the MAE if typical-day accuracy matters more.
+\end{enumerate}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-20]{Transfer Continued: Baseline, Then Explanation}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item We finally compare the model against a baseline, such as the same weekday last week, on held-out days, because a complex model that cannot beat that baseline has explained nothing useful.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item Explanation is a further step again, beyond all three repairs.
+\item A promotion coefficient in a predictive fit is not the sales lift that we would obtain from \emph{running} a promotion.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-complexity-weak]{Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce checkable code --- ``Fit the best polynomial and tell me how accurate it is'' or a prompt that fixes the degrees, the training file and the test file before any fitting?}
+\begin{itemize}\fsitems[0.8em]
+\item We start from data: \texttt{data/complexity\_train\_synthetic.csv} ($60$ rows) and \texttt{data/complexity\_test\_synthetic.csv} ($2000$ rows) \FSSynthetic{}, generated with seed $121$.
+\item The \FSWarn{weak prompt} invites the tool to choose complexity on the test set and to call the result ``accuracy''.
+\item An \FSGood{improved prompt} pastes the five-clause contract verbatim, fixes the degrees in advance, and requires fitting on the training file only.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account); synthetic or approved open data only. Copy the plain text below exactly as shown, contract included.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-prompt3]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-coder1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=1,lastline=9]{code/complexity_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints train rows, test rows and missing counts \FSKey{before} any fit. Fitting is deterministic, so no seed is needed; seed $121$ belongs to data generation.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-coder2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=10,lastline=17]{code/complexity_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} R's \texttt{poly(x, deg)} uses orthogonal polynomials by default, so we write \texttt{raw=TRUE} to match the stated powers; \texttt{summary} sigma divides by $n-p$, not by $n$.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-codepython1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=1,lastline=9]{code/complexity_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{numpy} \texttt{polyfit} returns coefficients from the highest power down, and it reports no sigma at all; both RMSEs are built by hand with denominator $n$.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-codepython2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=10,lastline=17]{code/complexity_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same degrees and the same files are used in both languages, so any disagreement would expose a default or a coding error, not a different model.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-outr]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/complexity_compare_r.txt}
+This is the verbatim console output of running \texttt{code/complexity\_compare.R} with Rscript (R 4.3.3); it was not typed by hand.
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-complexity-outpy]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/complexity_compare_python.txt}
+This is the verbatim console output of running \texttt{code/complexity\_compare.py} (Python 3.12.3, numpy 1.26.4, pandas 2.1.4); it was not typed by hand.
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-complexity-annot]{Reading the Output: Optimism, Priced}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $60$ training rows, $2000$ test rows and no missing values in either file.
+\item Training RMSE falls throughout, from $2.5231$ at degree $0$ to \FSNum{$0.7573$} at degree $20$, while test RMSE bottoms at \FSNum{$1.0127$} at the true degree $2$ and then rises to $3.2541$.
+\item R's sigma is a different number from training RMSE: at degree $20$ sigma is $0.9393$ with denominator $60-21=39$, whereas training RMSE is $0.7573$ with denominator $60$. Name the denominator before quoting either.
+\item At degree $2$ the optimism is slightly negative in this draw, which reminds us that a single test error is itself an estimate.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-complexity-follow]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Check assumptions:} ``For degrees 2 and 20, compare training RMSE, test RMSE and R summary sigma. Which denominator does each use, and why must I not choose the degree from the test curve?'' The output changes from a curve to a priced warning.
+\item \FSKey{Debug:} ``Here is the warning message I got: [paste it]. Explain what it means at degree 20 and give corrected code, showing what changed.'' High-degree raw powers are numerically delicate, and the warning is information, not decoration.
+\item \FSKey{Cross-check:} ``Recompute the degree-2 test RMSE from the squared test errors by hand. Does it match the code output to four decimals in both languages?'' Here it does: $1.0127$ both ways.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\begin{frame}[label=fs121-complexity-cross]{C.R.O.S.S. Audit on This Output}
+\begin{itemize}\fsitems[0.45em]
+\item \FSKey{Count:} $60$ training rows and $2000$ test rows, no missing values, degrees fixed before fitting.
+\item \FSKey{Recompute:} the degree-$2$ test RMSE of $1.0127$ sits just above the noise floor of $1.0$, and the degree-$20$ gap is $3.2541-0.7573=2.4968$ of optimism.
+\item \FSKey{Other tools:} R (\texttt{lm} with \texttt{raw=TRUE}) and Python (\texttt{polyfit}) agree to four decimals at every degree; R additionally volunteers sigma with its $n-p$ denominator.
+\item \FSKey{Statistical principles:} training error flatters, test error prices, and choosing degree on the test curve would spend the test set.
+\item \FSKey{Sources and scope:} this is a known-truth simulation \FSSynthetic{} with seed $121$; it licenses no claim about any real shuttle, retailer or polynomial.
+\end{itemize}
+\FSID{12.1.2}
+\end{frame}
+
+\section{Why a good predictor is not a cause}
+
+\begin{frame}[label=fs121-predict-3]{Predict First: Why a good predictor is not a cause}
+\FSPredict{umbrellas appear on most wet-pavement days in Hong Kong. Predict whether handing out free umbrellas at the MTR exit would make the pavement wetter, and say what quantity would answer that question.}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-21]{Umbrellas Predict Wet Pavements: The Model}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we work with a Hong Kong model \FSSynthetic{} in which rain occurs with probability $P(R=1)=0.5$.
+\item Suppose that an umbrella appears with probability $P(U=1\mid R)=0.9$ when $R=1$ and with probability $0.1$ when $R=0$.
+\item Suppose that the pavement is wet with probability $P(W=1\mid R)=0.8$ when $R=1$ and with probability $0.2$ when $R=0$.
+\item Given the rain, the umbrella and the wet pavement are independent, so that $U\perp W\mid R$ holds in this model.
+\item The missing arrow from $U$ to $W$ is an \FSWarn{assumption} of the model, and it is not something that the data have shown us.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-22]{Umbrellas Predict Wet Pavements: The Diagram}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=26mm,minimum height=13mm,font=\small] (R) at (0,0.85) {\textbf{Rain $R$}};
+\node[fsbox,text width=26mm,minimum height=13mm,font=\small] (U) at (-3.2,-0.75) {\textbf{Umbrella $U$}};
+\node[fsbox,text width=30mm,minimum height=13mm,font=\small] (W) at (3.2,-0.75) {\textbf{Wet pavement $W$}};
+\draw[fsarrow,line width=1.2pt] (R)--(U); \draw[fsarrow,line width=1.2pt] (R)--(W);
+\node[font=\small\bfseries,FSNavy] at (0,1.8) {Common cause: $U$ predicts $W$ without causing it};
+\node[font=\small] at (0,-1.7) {No arrow $U\to W$: handing out umbrellas does not wet the pavement};
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.8em]
+\item Rain is the \FSConcept{common cause} of both the umbrella and the wet pavement.
+\item Handing out umbrellas therefore does not wet the pavement, however well umbrellas predict wet pavements.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-23]{Conditioning Is Not Intervening: The Arithmetic}
+\begin{itemize}\fsitems[0.5em]
+\item We apply Bayes' rule to the umbrella model, and we obtain the following two conditional probabilities.
+\end{itemize}
+\begin{align*}
+P(W=1\mid U=1)&=\frac{0.5(0.9)(0.8)+0.5(0.1)(0.2)}{0.5}=0.74,\\
+P(W=1\mid U=0)&=\frac{0.5(0.1)(0.8)+0.5(0.9)(0.2)}{0.5}=0.26.
+\end{align*}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{predictive contrast} is $0.74-0.26=\FSNum{0.48}$, so umbrellas are excellent predictors of wet pavements.
+\item When we intervene instead, we obtain $P(W=1\mid\mathrm{do}(U=1))=P(W=1)=0.50$, so the \FSConcept{causal contrast} is \FSNum{$0$}.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-fig-umbrella]{Predictive Contrast Versus Intervention}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.8cm,ybar,bar width=26pt,bar shift=0pt,
+ xtick={1,2,3},xticklabels={$P(W{=}1\mid U{=}1)$,$P(W{=}1\mid U{=}0)$,$P(W{=}1\mid\mathrm{do}(U{=}1))$},
+ xmin=0.3,xmax=3.7,ylabel={probability},ymin=0,ymax=0.9,
+ title={Conditioning gives 0.74 vs 0.26; intervening gives 0.50},
+ tick label style={font=\small},label style={font=\small},
+ title style={font=\small\bfseries},nodes near coords,
+ every node near coord/.append style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=x,y=value] {data/fig_umbrella.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The first two bars \FSKey{condition} on who chose to carry an umbrella; the third bar \FSKey{intervenes} and hands one out, and only the third answers the causal question. \FSSynthetic{}
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-24]{Conditioning Is Not Intervening: The General Point}
+\begin{itemize}\fsitems[0.8em]
+\item In general, the conditional expectation $\E[Y\mid X=x]$ \textbf{need not equal} the interventional expectation $\E[Y\mid\mathrm{do}(X=x)]$.
+\item The two quantities can differ when $X$ and $Y$ share causes, when $Y$ influences $X$, or when selection links $X$ and $Y$ together.
+\item Equality between the two quantities is therefore not guaranteed.
+\item Nevertheless, the two quantities can still coincide numerically at a particular value of $x$, and that coincidence would prove nothing general.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-25]{Four Ways a Predictor Earns Its Keep Without Causing}
+\relax{\centering\small
+\begin{tabular}{@{}p{2.4cm}p{4.6cm}p{4.6cm}@{}}\toprule
+Mechanism & Example & Causal use\\\midrule
+Proxy & The umbrella is a proxy for rain. & We exclude it, or we handle it differently.\\
+Effect & A fever predicts an infection. & The arrow points the reverse of the wanted way.\\
+Leakage & A refund flag predicts fraud. & It is unavailable at decision time.\\
+Selection & A hospital sample links diseases. & The conditioning creates the association.\\
+\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.8em]
+\item Each row names a way in which a variable can predict well without causing the outcome.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-26]{Evidence Must Match the Claim}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSConcept{prediction} claim needs held-out loss under a deployment-like split.
+\item An \FSConcept{association} claim needs a stated model and stated rows.
+\item A \FSConcept{causation} claim needs a design, such as assignment, or it needs defended assumptions.
+\item The adjustment of Topic 11.3 is assumption-laden, and it is not automatic.
+\item A variable can therefore be welcome in the first column of the mechanism table and forbidden in the third column.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-umbrella-weak]{Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt keeps the verb honest --- ``Umbrellas predict wet pavements, so do umbrellas cause them?'' or a prompt that asks for the predictive contrast and the intervention probability as separate, labelled quantities?}
+\begin{itemize}\fsitems[0.8em]
+\item We start from data: \texttt{data/umbrella\_model\_synthetic.csv} \FSSynthetic{}, with $8$ rows of joint probabilities for rain, umbrella and wet pavement.
+\item The \FSWarn{weak prompt} slides from ``predicts'' to ``cause'' inside one sentence, and the tool will usually slide with it.
+\item An \FSGood{improved prompt} pastes the five-clause contract verbatim, states the no-arrow assumption as an assumption, and forbids the causal verb for umbrellas.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account); synthetic or approved open data only. Copy the plain text below exactly as shown, contract included.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-prompt3]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-coder1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=1,lastline=7]{code/umbrella_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows, missing count and the probability sum \FSKey{before} any conditional probability. There is no randomness, so no seed is needed.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-coder2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Rlang,firstline=8,lastline=14]{code/umbrella_compare.R}
+\begin{itemize}\fsitems[0.4em]
+\item Each conditional probability is a ratio of summed joint probabilities; the denominator is $P(U=u)$, and naming it is what keeps conditioning distinct from intervening.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-codepython1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=1,lastline=8]{code/umbrella_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same weighted sums are written with \texttt{pandas} boolean masks, so the two languages check each other's arithmetic, not each other's assumptions.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-codepython2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python,firstline=9,lastline=16]{code/umbrella_compare.py}
+\begin{itemize}\fsitems[0.4em]
+\item Neither language can test the missing arrow: the causal contrast of $0$ is read off the stated model, and the code labels it that way.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-outr]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/umbrella_compare_r.txt}
+This is the verbatim console output of running \texttt{code/umbrella\_compare.R} with Rscript (R 4.3.3); it was not typed by hand.
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-umbrella-outpy]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/umbrella_compare_python.txt}
+This is the verbatim console output of running \texttt{code/umbrella\_compare.py} (Python 3.12.3, numpy 1.26.4, pandas 2.1.4); it was not typed by hand.
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-umbrella-annot]{Reading the Output: The Verb Is the Claim}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $8$ rows, no missing values, and joint probabilities summing to $1.0000$.
+\item The predictive contrast is \FSNum{$0.4800$}, from $P(W=1\mid U=1)=0.7400$ and $P(W=1\mid U=0)=0.2600$, so umbrellas predict wet pavements strongly in this model.
+\item The intervention probability is $P(W=1\mid\mathrm{do}(U=1))=0.5000$ under the stated no-arrow assumption, so the causal contrast is \FSNum{$0.0000$}.
+\item Both numbers are correct, and they answer different questions; reporting the first with the second question's verb is the error this topic exists to prevent.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-umbrella-follow]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Wording:} ``Rewrite this claim in predictive language only: umbrella sales cause wet pavements, contrast 0.48. Then state the causal contrast under the model and the assumption it rests on.'' The output changes from one false verb to two labelled quantities.
+\item \FSKey{Assumptions:} ``What would have to be true, beyond this file, for the predictive contrast to equal the causal contrast?'' The honest output names assignment or defended adjustment, neither of which is in the file.
+\item \FSKey{Cross-check:} ``Recompute $P(W=1\mid U=1)$ from the joint probabilities by hand. Does it match the code output to four decimals?'' Here it does: $0.7400$ both ways.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-umbrella-cross]{C.R.O.S.S. Audit on This Output}
+\begin{itemize}\fsitems[0.45em]
+\item \FSKey{Count:} $8$ joint-probability rows summing to $1.0000$, no missing values.
+\item \FSKey{Recompute:} $0.74-0.26=0.48$ is the predictive contrast, and $P(W=1)=0.50$ is the intervention probability under the model.
+\item \FSKey{Other tools:} R and Python agree on every probability; agreement checks arithmetic and cannot check the missing arrow.
+\item \FSKey{Statistical principles:} conditioning is not intervening, and a common cause makes a proxy predict without causing.
+\item \FSKey{Sources and scope:} the model is \FSSynthetic{} and its no-arrow assumption is stated, not shown; no real pavement is described.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-27]{AI Audit: The Verb Is the Claim}
+\begin{fsai}
+``Attendance predicts score strongly, so raising attendance by 10\% will raise scores; deploy the model to target students.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} We ask which rows produced this claim, which term they came from, and when attendance was measured. \FSHcode{H1}
+\item \textbf{Recompute.} We recompute the held-out RMSE and MAE against a prior-score baseline, and we report both errors in score points.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\begin{frame}[label=fs121-28]{AI Audit, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools.} We check the same split in a fresh chat or with a second tool, and we remember that agreement between tools is not proof.
+\item \textbf{Statistical principles.} We ask whether ``$10\%$'' means percent or percentage points. \FSHcode{H3} We also remember that prediction is not intervention, \FSHcode{H4} and that targeting students changes the very process that we are predicting.
+\item \textbf{Sources and scope.} Rows \FSSynthetic{}, or the rows of one cohort, support no deployment claim beyond those rows.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}[label=fs121-predict-ex]{Predict First: Exercises}
+\FSPredict{in Exercise 1, model C errs by $(3,0,0,0)$ and model D by $(1.5,1.5,1.5,1.5)$. Predict whether the RMSE ranking and the MAE ranking will agree, before computing either.}
+\FSID{12.1.1}
+\end{frame}
+
+\begin{frame}[label=fs121-ex1]{Exercises I: Loss Arithmetic}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the errors of model C are $(3,0,0,0)$ and that the errors of model D are $(1.5,1.5,1.5,1.5)$, as shipped in \texttt{data/exercise\_errors\_synthetic.csv} \FSSynthetic{}. Compute the RMSE and the MAE for each model, and state which model wins under each loss.
+\item Suppose that a forecaster reports an MAE of $2.1$ minutes and an RMSE of $1.9$ minutes. Explain why you refuse this report.
+\end{enumerate}
+\FSID{12.1.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs121-ex1-answer]{Exercise 1--2 Answer (Self-Study)}
+\FSAnswer{Both models have RMSE $1.50$, whereas the MAE of model C is $0.75$ and the MAE of model D is $1.50$. The models therefore tie on the RMSE only, because the two losses price the single large error differently.}
+
+\FSAnswer{The RMSE is at least the MAE for the same errors, as the output-reading slide showed. One of the two numbers, or its denominator, must therefore be wrong.}
+\FSID{12.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs121-ex2]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Consider the two-point random variable $Y$ of the slide ``Two-Point Check''. Which constant minimises the Huber loss when the quadratic region is wide, and why does that constant win?
+\end{enumerate}
+\FSID{12.1.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs121-ex2-answer]{Exercise 3 Answer (Self-Study)}
+\FSAnswer{The minimising constant lies near the mean $3$, because a wide quadratic region makes the Huber loss behave like squared loss. A narrow quadratic region would move the answer toward the median $0$ instead.}
+\FSID{12.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs121-ex3]{Exercises II: Transfer}
+\begin{enumerate}\fsitems[0.9em]
+\item \textbf{Transfer (bank collections).} Suppose that ``days since last payment'' predicts default well. Classify this variable as a proxy, an effect, leakage or a genuine pre-decision predictor, depending on when the prediction is made, and say what changes between those timings.
+\end{enumerate}
+\FSID{12.1.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs121-ex3-answer]{Exercise 4 Answer (Self-Study)}
+\FSAnswer{Before the due date, the variable is a legitimate predictor. When it is computed after the default has been recorded, it becomes leakage or an effect instead. The timing of the prediction therefore decides the classification.}
+\FSID{12.1.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs121-ex4]{Exercises II: Scoped Rewrite, and Scope}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{1}
+\item \textbf{Rewrite.} Consider the claim ``Umbrella sales cause wet pavements, contrast $0.48$.'' Rewrite this claim as a predictive claim, and state the causal contrast.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item Loss, optimism and conditioning-versus-intervening are established here on models \FSSynthetic{}.
+\item Choosing a loss for a real service, and making any causal claim, need costs and a design that this topic does not supply.
+\end{itemize}
+\FSID{12.1.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs121-ex4-answer]{Exercise 5 Answer (Self-Study)}
+\FSAnswer{The predictive claim is that wet pavements occurred in $74\%$ of umbrella cases and in $26\%$ of cases without umbrellas in the model \FSSynthetic{}. Intervening on umbrellas changes nothing, so the causal contrast is $0$.}
+\FSID{12.1.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs121-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\setcounter{enumi}{5}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_ferry\_errors\_synthetic.csv} \FSSynthetic{} records errors in minutes for ferry models E and F on $8$ held-out journeys, with no missing-value code. Modify the improved loss prompt of this topic for this dataset, run the generated code in both R and Python, and report: valid $n$, RMSE with denominator $n$ and MAE for each model, and the standard deviation of each error column with its denominator or ddof named. State which model each loss prefers without declaring an overall winner, name one default difference between the languages and one assumption about future journeys, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\end{enumerate}
+\FSID{12.1.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs121-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.5em]
+\item Valid $n=8$ with no missing values. Model E has RMSE $2.6220$ minutes and MAE $1.3750$ minutes; model F has RMSE $1.9685$ minutes and MAE $1.8750$ minutes, so F wins on RMSE and E wins on MAE, with no overall winner.
+\item The error standard deviations are $2.2326$ (E) and $0.5995$ (F) at ddof $0$, and $2.3867$ (E) and $0.6409$ (F) at ddof $1$; R's \texttt{sd} uses the $n-1$ denominator about the mean, while \texttt{numpy} \texttt{std} defaults to ddof $0$ and \texttt{pandas} \texttt{std} to ddof $1$, and none of these is the RMSE.
+\item The assumption is that these $8$ held-out journeys represent the ferry journeys we will predict, in weather, timetable and passenger costs alike.
+\item C.R.O.S.S. audit: counts, denominators and both losses were checked in both languages and the ranking is scoped to these $8$ journeys \FSSynthetic{}, but representativeness of future journeys and any causal reading remain unproven.
+\end{itemize}
+\FSID{12.1.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs121-scope]{Scope of This Topic}
+\begin{fsinterpret}
+A loss prices a mistake, held-out error prices a model, and neither price is a causal effect. Name the loss, keep the test rows out of the fitting, and let the verb match the design. Topic 12.2 designs the validation scheme, and Topic 12.3 chooses metrics for other outcome types.
+\end{fsinterpret}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-card]{Prompt Card: Loss, Optimism and Verbs (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/prompt_card.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[label=fs121-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every scenario in this deck --- shuttle and ferry errors, the complexity simulation, retail demand, umbrellas and wet pavements, and the exercise models --- is an original teaching construction with invented numbers. \FSSynthetic{}
+\item The datasets shipped with this topic in \texttt{data/} were generated for teaching (complexity simulation seed $121$) and describe no real journeys, stores or pavements.
+\item No adapted third-party material is used in this deck.
+\end{itemize}
+\FSID{12.1}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+\begin{frame}[label=fs121-app-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which of the prompts in this appendix would you paste first for a new prediction dataset, and which single line of it protects you from crowning an overall winner without naming a loss?}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-weak]{Copy-Ready: Weak Prompts (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste these.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_loss.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_complexity.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_umbrella.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-loss1]{Copy-Ready: Improved Prompt, Loss}
+Paste into Copilot (CUHK account); synthetic or approved open data only. The five-clause contract is included verbatim at the top.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_loss.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-loss2]{Copy-Ready: Improved Prompt, Loss (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_loss.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-loss3]{Copy-Ready: Improved Prompt, Loss (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_loss.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-complexity1]{Copy-Ready: Improved Prompt, Training and Test Error}
+Paste into Copilot (CUHK account); synthetic or approved open data only. The five-clause contract is included verbatim at the top.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-complexity2]{Copy-Ready: Improved Prompt, Training and Test Error (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-complexity3]{Copy-Ready: Improved Prompt, Training and Test Error (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_complexity.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-umbrella1]{Copy-Ready: Improved Prompt, Predictor or Cause}
+Paste into Copilot (CUHK account); synthetic or approved open data only. The five-clause contract is included verbatim at the top.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-umbrella2]{Copy-Ready: Improved Prompt, Predictor or Cause (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=20]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-umbrella3]{Copy-Ready: Improved Prompt, Predictor or Cause (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=21,lastline=30]{prompts/improved_prompt_umbrella.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-follow1]{Copy-Ready: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=8]{prompts/followup_prompts.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-follow2]{Copy-Ready: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=9,lastline=15]{prompts/followup_prompts.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-transfer]{Copy-Ready: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/transfer_prompt.txt}
+\FSID{12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs121-app-card]{Copy-Ready: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/prompt_card.txt}
+\FSID{12.1}
+\end{frame}

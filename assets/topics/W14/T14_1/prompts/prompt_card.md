@@ -1,5 +1,5 @@
 PROMPT CARD -- capstone main analysis (fill in and reuse)
-Paste the five-clause contract from Topic 1.9 first, word
+Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, word
 for word. Then add: file name and that the data are
 synthetic or approved open data only; rows, variables,
 types, units, missing codes and data dictionary; the

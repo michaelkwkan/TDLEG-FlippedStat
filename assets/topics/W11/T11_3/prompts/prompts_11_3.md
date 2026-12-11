@@ -44,7 +44,7 @@ state what the code cannot check: unmeasured confounding
 and measurement error. Separate computed results,
 interpretation and assumptions. Do not use causal language,
 because neither design assigned the exposure. Follow the
-five-clause prompt contract from Topic 1.9 pasted above
+five-clause prompt contract from Topic 1.4 pasted above
 this prompt.
 ```
 
@@ -117,6 +117,6 @@ functional form and overlap, and state what adjustment
 cannot fix: unmeasured confounding and measurement error.
 Separate results, interpretation and assumptions; no causal
 language unless the design assigned the exposure. Follow
-the five-clause prompt contract from Topic 1.9.
+the five-clause prompt contract from Topic 1.4.
 ```
 

@@ -1,0 +1,1042 @@
+% Topic 12.6 Bias in data and models | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result for every subtopic. All scenarios/datasets original synthetic
+% teaching constructions (non-response mechanism adapted from IMS2, credited only on
+% the Credits slide and in docs/SOURCES.md). Numbers asserted by
+% data/verify_T12_6_v14.py; code actually run (R 4.3.3, Python 3.12.3).
+\theoremstyle{definition}
+\newtheorem*{remarkup}{Remark}
+\section{Sampling bias}
+% FS-ID: 12.6.1 | FS-STAGE: predict
+\begin{frame}[label=fs126-predict1]{Predict First: Sampling Bias}
+\FSLO{W12.4 --- Compare fairness definitions, explain why they conflict when base rates differ, and identify sources of bias.}
+\FSPredict{A canteen app file contains 5{,}200 ratings and $46\%$ of them are dissatisfied. Before you see any more detail: is $46\%$ your estimate of dissatisfaction among all diners, and what single question about the file would you ask first? Keep your answer; this section prices it.}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs126-who]{Who Is in the File? (Synthetic HK Example)}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a CUHK canteen app invites diners to rate their meal after they have paid for it.
+\item Suppose also that dissatisfied diners reply more often than satisfied diners do.
+\item The resulting file therefore \FSWarn{over-represents unhappy meals}, even though nobody has falsified a single rating.
+\item This is the \FSConcept{non-response mechanism} that survey methodology warns about, moved here to a Hong Kong campus setting with invented numbers. \FSSynthetic
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs126-stipulate]{Who Is in the File? The Numbers We Stipulate}
+\begin{itemize}\fsitems[0.9em]
+\item We stipulate that the \FSKey{true share} of dissatisfied diners in the population is \FSNum{$30\%$}.
+\item We further stipulate that a dissatisfied diner is recorded with probability \FSNum{$0.80$}.
+\item By contrast, a satisfied diner is recorded with probability only \FSNum{$0.40$}.
+\item What share of the \emph{file} is dissatisfied, then?
+\item And what would a model trained on this file learn about the canteen?
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: definition
+\begin{frame}[label=fs126-def1]{Sampling Bias, Defined}
+\begin{definition}[Sampling / selection bias]
+Let $S=1$ mean that a row appears in the file. We say that there is \emph{sampling bias} when the distribution in the file differs from the distribution in the population, that is, when $P(Y\mid S=1)\neq P(Y)$. When $S$ depends on $Y$ itself, we call the observed outcomes \emph{selective labels}.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The definition compares \FSKey{two distributions}, and it does not mention sample size at all.
+\item A very large file can therefore carry exactly the same bias as a small file, because the \FSConcept{mechanism that fills the file} has not changed.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs126-prop1]{Sampling Bias, Priced}
+\begin{proposition}
+The share of positive outcomes in the file is
+\[
+P(Y=1\mid S=1)=\dfrac{P(S=1\mid Y=1)P(Y=1)}{P(S=1\mid Y=1)P(Y=1)+P(S=1\mid Y=0)P(Y=0)}.
+\]
+Moreover, if the two \FSKey{selection probabilities} are equal, then they cancel exactly, and the file share equals the population share.
+\end{proposition}
+\begin{proofup}
+The formula is Bayes' rule, with the denominator expanded over the two possible values $Y\in\{0,1\}$. The equal-probability claim follows by cancelling the common factor from numerator and denominator. \qed
+\end{proofup}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: example, figure
+\begin{frame}[label=fs126-fig1]{The File Says 46\%, the Population 30\%}
+The file records $2{,}400$ dissatisfied and $2{,}800$ satisfied diners: file share $0.46$, \FSKey{population share} \FSNum{$0.30$}. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=18mm,bar shift=0pt,
+  ymin=0,ymax=0.58,ylabel={share dissatisfied},xtick={1,2},
+  xticklabels={population,file},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[x=x,y=share,col sep=comma]{data/fig_sampling.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: example, remark
+\begin{frame}[label=fs126-heldout]{Why Held-Out Rows Cannot Detect This}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we split the file into a training set and a \FSKey{held-out test set}, as we usually would.
+\item The held-out rows were selected by exactly the same mechanism as the training rows, so they over-represent dissatisfied diners in exactly the same way.
+\item A model that has learned the file's \FSNum{$46\%$} will therefore look accurate on the held-out rows, even though the population value is \FSNum{$30\%$}.
+\item \textbf{Takeaway:} held-out file rows \FSWarn{cannot detect this bias}, because they share the same selection as the rows we trained on.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: example
+\begin{frame}[label=fs126-reweight]{Repair by Reweighting}
+\begin{example}
+Suppose that we know the two selection probabilities, and suppose that we weight each recorded row by the reciprocal of its selection probability. The dissatisfied rows then receive weight $1/0.80=1.25$, and the satisfied rows receive weight $1/0.40=2.5$. These weights recover the population counts exactly, because $2400\times1.25=3000$ and $2800\times2.5=7000$.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item This repair is called \FSConcept{inverse-probability weighting}.
+\item Each recorded diner stands in for the diners like them who were not recorded, and the \FSKey{weight} says how many diners each row represents.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: remark
+\begin{frame}[label=fs126-limit]{The Limit of Reweighting}
+\begin{remarkup}
+Inverse-probability weighting needs selection probabilities that are \FSKey{positive}, and it needs those probabilities to be \FSKey{known or estimable}. When selection depends on the unobserved outcome itself, the weights cannot be estimated from the selected file alone, because the file contains no information about the people who never appear in it. A zero selection probability is \FSWarn{unrepairable by weighting}, because no finite weight can stand in for a group that is never observed.
+\end{remarkup}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-samp-weak]{Sampling Bias: Weak Prompt, Then a Better One}
+The \FSWarn{weak prompt} below names no file, no columns, no method and no checks, so any answer it receives is unverifiable:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/weak_sampling.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It does not say whether ``dissatisfied'' means the \FSKey{file share} or the \FSKey{population share}, which is exactly the distinction this section priced.
+\item It also invites a causal-sounding verdict about ``CUHK diners'' from a file whose \FSWarn{selection mechanism} it never asks about.
+\item The \FSGood{improved prompt} on the next two slides fixes each of these gaps explicitly.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-samp-prompt1]{Sampling Bias: Improved Prompt (1 of 2)}
+Paste the \FSConcept{five-clause contract} from Topic 1.4 (revisited in Topic 1.9) first, then this prompt into Copilot (CUHK account); \FSKey{synthetic or approved open data only}. Copy-ready plain text, part 1 of 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_sampling.txt}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-samp-prompt2]{Sampling Bias: Improved Prompt (2 of 2)}
+Copy-ready plain text, part 2 of 2 (continued; paste both parts as one prompt).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=23]{prompts/improved_sampling.txt}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-samp-rcode]{Sampling Bias: R Code}
+\FSKey{AI-generated code, checked by running} in R 4.3.3 (base R). Note \texttt{weighted.mean} takes the weights as its second argument and normalises by their sum.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/sampling_bias.R}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-samp-pycode]{Sampling Bias: Python Code}
+\FSKey{AI-generated code, checked by running} in Python 3.12.3. Note \texttt{numpy.average} needs the weights named explicitly; \texttt{pandas} \texttt{.mean()} alone is unweighted.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/sampling_bias.py}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-samp-rout]{Sampling Bias: R Output (Verbatim)}
+Verbatim console output from R 4.3.3; the \FSKey{counts come first}, before any rate is quoted.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/sampling_bias_R.txt}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-samp-pyout]{Sampling Bias: Python Output (Verbatim)}
+Verbatim console output from Python 3.12.3; it must agree with the \FSKey{R output} on every number.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/sampling_bias_python.txt}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: verify
+\begin{frame}[label=fs126-samp-annotate]{Sampling Bias: Reading the Output, R versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both tools print \FSNum{$n=5200$} with no missing values first, then \FSNum{$2400$} dissatisfied rows, so the denominator is never in doubt.
+\item The \FSWarn{file share} is $0.4615$, while the \FSGood{inverse-probability weighted share} is $0.3000$ and the weights sum to $10{,}000$, recovering the stipulated population exactly.
+\item Default to watch: R \texttt{weighted.mean(x, w)} and Python \texttt{numpy.average(x, weights=w)} both normalise by the sum of the weights, but a plain \texttt{mean} in either tool silently drops the weights and returns the biased $0.4615$.
+\item Neither tool checks that a weight really is the reciprocal of its selection probability; that \FSKey{assumption check} is ours to demand in the prompt.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-samp-follow]{Sampling Bias: Follow-Up Prompts}
+Copy-ready follow-up prompts, to paste after the improved prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups_sampling.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up 1 changes the headline number from \FSGood{$0.3000$} back to \FSWarn{$0.4615$}: ignoring the weights describes the file, not the diners.
+\item Follow-up 3 has no numerical answer inside the file, and a good tool should say so rather than invent selection probabilities.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: verify
+\begin{frame}[label=fs126-samp-cross]{Sampling Bias: C.R.O.S.S. Audit of This Output}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}\FSCross[0]\end{column}
+\begin{column}{0.48\textwidth}\small
+\begin{itemize}\fsitems[0.4em]
+\item[\textbf{C}] Count: $5200$ rows, $2400$ dissatisfied, no missing values.
+\item[\textbf{R}] Recompute: $2400/5200=0.4615$ and the weighted share $0.3000$ by hand from the counts.
+\item[\textbf{O}] Other tools: R and Python agree to all printed digits; agreement is not proof the weights are right.
+\item[\textbf{S}] Statistical principles: selection depends on $Y$, so the file share estimates $P(Y\mid S=1)$, not $P(Y)$.
+\item[\textbf{S}] Sources and scope: synthetic file, stipulated probabilities; no claim about any real canteen.
+\end{itemize}
+\end{column}
+\end{columns}
+\FSID{12.6.1}
+\end{frame}
+
+\section{Label bias}
+% FS-ID: 12.6.2 | FS-STAGE: predict
+\begin{frame}[label=fs126-predict2]{Predict First: Label Bias}
+\FSPredict{Two districts show labelled rates of $8\%$ and $4\%$. Predict: must the true rate in the first district be twice the second, or could the true rates be identical? What extra quantity would settle it?}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: definition
+\begin{frame}[label=fs126-def2]{When the Label Is the Biased Part}
+\begin{definition}[Label bias]
+Suppose that the recorded label $\tilde Y$ stands in for the target $Y$, and suppose that the \emph{detection probability} $P(\tilde Y=1\mid Y=1)$ depends on the group. We then have \emph{label bias}, because equal true rates in the two groups will yield unequal labelled rates.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Notice how this mechanism differs from sampling bias, because here \FSKey{every row may be present} in the file.
+\item The problem is instead that the outcome recorded for each row is a \FSWarn{biased stand-in} for the outcome we actually care about.
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: example
+\begin{frame}[label=fs126-districts]{Label Bias in Two Synthetic Districts}
+\begin{example}
+Suppose that the true rate is $0.10$ in both of two synthetic districts. Suppose that the detection probability is $0.80$ in the first district and only $0.40$ in the second district, and suppose that there are no false labels. The labelled rates are then $0.08$ in the first district and $0.04$ in the second district. Their ratio is exactly $2$, which is the detection ratio, although there is no true difference between the districts at all.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSWarn{labelled ratio} of \FSNum{$2$} is manufactured entirely by the \FSConcept{detection probabilities}. \FSSynthetic
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs126-prop2]{What a Model Learns from Biased Labels}
+\begin{proposition}
+Suppose that there are no false labels. Then the ratio of the \FSKey{labelled rates} between two groups equals the ratio of the true rates multiplied by the ratio of the \FSConcept{detection probabilities}.
+\end{proposition}
+\begin{proofup}
+For each group, we have $P(\tilde Y=1)=P(\tilde Y=1\mid Y=1)P(Y=1)$, because a label can only be recorded when the outcome is truly present. We then divide the equation for one group by the equation for the other group, and the stated product of ratios follows. \qed
+\end{proofup}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: example, figure
+\begin{frame}[label=fs126-fig2]{True Rates Equal, Labelled Rates Apart}
+With a $1\%$ false-label rate, labelled rates are \FSNum{$0.089$} and \FSNum{$0.049$} while both \FSKey{true rates} stay at $0.10$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=13mm,bar shift=0pt,
+  ymin=0,ymax=0.125,ylabel={rate},xtick={1,2,3,4},
+  xticklabels={A true,A labelled,B true,B labelled},
+  tick label style={font=\footnotesize},label style={font=\small},nodes near coords,
+  nodes near coords style={font=\small}]
+\addplot[fill=FSTeal!55,draw=FSNavy] table[x=x,y=rate,col sep=comma]{data/fig_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: remark
+\begin{frame}[label=fs126-false]{False Labels Shrink the Gap but Do Not Remove It}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose now that each district also has a $1\%$ \FSKey{false-label rate}, so that some absent outcomes are recorded as present.
+\item The labelled rates then become \FSNum{$0.089$} in the first district and \FSNum{$0.049$} in the second district.
+\item The gap between the districts has shrunk, but it has not vanished, and the true rates are still equal.
+\item Validating a model against the same biased labels therefore \FSWarn{certifies the bias}, because the validation target is itself the biased quantity.
+\item These are mechanism illustrations only, with stipulated detection probabilities and no real district behind them.
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-lab-weak]{Label Bias: Weak Prompt, Then a Better One}
+The \FSWarn{weak prompt} below names no file, no columns, no method and no checks, so any answer it receives is unverifiable:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/weak_label.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It asks which district has ``the bigger problem'' without distinguishing the \FSKey{true rate} from the \FSWarn{labelled rate}.
+\item It never asks for the \FSConcept{detection probability}, so the tool can only repeat the bias back to us with confidence.
+\item The \FSGood{improved prompt} on the next two slides fixes each of these gaps explicitly.
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-lab-prompt1]{Label Bias: Improved Prompt (1 of 2)}
+Paste the \FSConcept{five-clause contract} from Topic 1.4 (revisited in Topic 1.9) first, then this prompt into Copilot (CUHK account); \FSKey{synthetic or approved open data only}. Copy-ready plain text, part 1 of 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_label.txt}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-lab-prompt2]{Label Bias: Improved Prompt (2 of 2)}
+Copy-ready plain text, part 2 of 2 (continued; paste both parts as one prompt).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/improved_label.txt}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-lab-rcode]{Label Bias: R Code}
+\FSKey{AI-generated code, checked by running} in R 4.3.3 (base R). Note the detection rate conditions on \texttt{true\_y == 1} inside each district subset.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/label_bias.R}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-lab-pycode]{Label Bias: Python Code}
+\FSKey{AI-generated code, checked by running} in Python 3.12.3. Note \texttt{groupby} sorts districts alphabetically, so A prints before B in both tools here.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/label_bias.py}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-lab-rout]{Label Bias: R Output (Verbatim)}
+Verbatim console output from R 4.3.3; the \FSKey{counts come first}, before any rate is quoted.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/label_bias_R.txt}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-lab-pyout]{Label Bias: Python Output (Verbatim)}
+Verbatim console output from Python 3.12.3; it must agree with the \FSKey{R output} on every number.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/label_bias_python.txt}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: verify
+\begin{frame}[label=fs126-lab-annotate]{Label Bias: Reading the Output, R versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both tools print \FSNum{$n=2000$} with no missing values, then district A: true $0.100$, labelled $0.089$, detection $0.80$; district B: true $0.100$, labelled $0.049$, detection $0.40$.
+\item The \FSWarn{labelled-rate ratio} is $1.8163$, not $2$, because the equal $1\%$ false-label rate adds the same $0.009$ to both districts and shrinks the ratio.
+\item Default to watch: a mean of a $0$/$1$ column is a rate in both tools, but R \texttt{tapply} and Python \texttt{groupby} both drop rows with missing group labels silently; here there are none, which the first printed lines prove.
+\item In a real file \texttt{true\_y} would not exist, so the \FSKey{detection check} itself is the synthetic luxury; the habit to keep is asking how labels were produced.
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-lab-follow]{Label Bias: Follow-Up Prompts}
+Copy-ready follow-up prompts, to paste after the improved prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups_label.txt}
+\begin{itemize}\fsitems[0.3em]
+\item Follow-up 1 leaves only $0.089$ versus $0.049$ (ratio $1.8163$); the equal true rates become invisible.
+\item Follow-up 3: without false labels, rates return to \FSNum{$0.08$} versus \FSNum{$0.04$}, ratio $2$.
+\end{itemize}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: verify
+\begin{frame}[label=fs126-lab-cross]{Label Bias: C.R.O.S.S. Audit of This Output}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}\FSCross[0]\end{column}
+\begin{column}{0.48\textwidth}\small
+\begin{itemize}\fsitems[0.4em]
+\item[\textbf{C}] Count: $1000$ rows per district, $100$ true cases each, $89$ and $49$ labelled.
+\item[\textbf{R}] Recompute: $0.80\times0.10+0.01\times0.90=0.089$ and $0.40\times0.10+0.01\times0.90=0.049$.
+\item[\textbf{O}] Other tools: R and Python print identical rates and ratio $1.8163$.
+\item[\textbf{S}] Statistical principles: labelled ratio $=$ true ratio $\times$ detection ratio when false labels are absent.
+\item[\textbf{S}] Sources and scope: synthetic districts; validation on these labels would certify the bias.
+\end{itemize}
+\end{column}
+\end{columns}
+\FSID{12.6.2}
+\end{frame}
+
+\section{Proxy variables}
+% FS-ID: 12.6.3 | FS-STAGE: predict
+\begin{frame}[label=fs126-predict3]{Predict First: Proxy Variables}
+\FSPredict{A selection rule never sees the group variable; it approves exactly when some other variable $Z$ equals $1$. Predict the selection rates in the two groups if $Z=1$ for $80\%$ of group A and $20\%$ of group B --- and whether deleting the group column settled anything.}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: definition
+\begin{frame}[label=fs126-def3]{Deleting the Group Variable Is Not Enough}
+\begin{definition}[Proxy]
+We call a variable $Z$ a \emph{proxy} for group when the distribution of $Z$ differs by group. In that case, a rule that uses only $Z$ can reproduce group differences, even though the rule never sees the group variable itself.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The temptation is to delete the group column from the file and to declare the model \FSWarn{blind to group}.
+\item The definition shows why that declaration is premature, because the remaining columns may still carry the \FSKey{group information}.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: example, figure
+\begin{frame}[label=fs126-fig3]{A Proxy-Only Rule, Priced}
+With $P(Z=1\mid A)=0.80$ and $P(Z=1\mid B)=0.20$, a $Z$-only rule selects \FSNum{$80\%$} of A and \FSNum{$20\%$} of B: selection ratio \FSNum{$4$}. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=18mm,bar shift=0pt,
+  ymin=0,ymax=0.98,xmin=0.35,xmax=2.65,ylabel={selection rate},xtick={1,2},
+  xticklabels={group A,group B},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSPurple!50,draw=FSNavy] table[x=x,y=rate,col sep=comma]{data/fig_proxy.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs126-prop3]{``Fairness Through Unawareness'' Settles Nothing}
+\begin{proposition}
+For any rule that depends only on $Z$, the selection rate in group A is $P(\text{select}\mid A)=\sum_z P(\text{select}\mid Z=z)P(Z=z\mid A)$, and this rate generally differs across groups whenever $P(Z\mid A)$ differs across groups.
+\end{proposition}
+\begin{proofup}
+The formula is the law of total probability applied over the values of $Z$. Group enters the formula through the term $P(Z=z\mid A)$, even when the rule itself never sees group. \qed
+\end{proofup}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: remark
+\begin{frame}[label=fs126-auditrates]{Audit the Selection Rates, Not the Feature List}
+\begin{itemize}\fsitems[0.9em]
+\item In our example, we have $P(A\mid Z=1)=0.80$, so observing $Z=1$ already tells us a great deal about \FSKey{group membership}.
+\item In other words, $Z$ carries most of the group information, and deleting the group column has removed very little.
+\item We should therefore audit the \FSConcept{selection rates by group}, because those rates are what people actually experience.
+\item Auditing only the feature list would certify this rule as clean, while it selects the two groups at rates of \FSNum{$80\%$} and \FSNum{$20\%$}.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-prox-weak]{Proxy Variables: Weak Prompt, Then a Better One}
+The \FSWarn{weak prompt} below names no file, no columns, no method and no checks, so any answer it receives is unverifiable:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/weak_proxy.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It assumes the conclusion: removing the group column is treated as proof of fairness, which is the \FSWarn{unawareness fallacy} priced above.
+\item It asks for no \FSKey{selection rates by group}, the one calculation that would expose the proxy.
+\item The \FSGood{improved prompt} on the next two slides fixes each of these gaps explicitly.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-prox-prompt1]{Proxy Variables: Improved Prompt (1 of 2)}
+Paste the \FSConcept{five-clause contract} from Topic 1.4 (revisited in Topic 1.9) first, then this prompt into Copilot (CUHK account); \FSKey{synthetic or approved open data only}. Copy-ready plain text, part 1 of 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_proxy.txt}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-prox-prompt2]{Proxy Variables: Improved Prompt (2 of 2)}
+Copy-ready plain text, part 2 of 2 (continued; paste both parts as one prompt).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=23]{prompts/improved_proxy.txt}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-prox-rcode]{Proxy Variables: R Code}
+\FSKey{AI-generated code, checked by running} in R 4.3.3 (base R). Note \texttt{tapply} averages the $0$/$1$ \texttt{selected} column within each group.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/proxy_rule.R}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-prox-pycode]{Proxy Variables: Python Code}
+\FSKey{AI-generated code, checked by running} in Python 3.12.3. Note the audit keeps \texttt{group} for checking even though the rule itself never uses it.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/proxy_rule.py}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-prox-rout]{Proxy Variables: R Output (Verbatim)}
+Verbatim console output from R 4.3.3; the \FSKey{counts come first}, before any rate is quoted.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/proxy_rule_R.txt}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-prox-pyout]{Proxy Variables: Python Output (Verbatim)}
+Verbatim console output from Python 3.12.3; it must agree with the \FSKey{R output} on every number.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/proxy_rule_python.txt}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs126-prox-annotate]{Proxy Variables: Reading the Output, R versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both tools print \FSNum{$n=1000$} with no missing values, then group A selected $400$ of $500$ (rate $0.80$) and group B selected $100$ of $500$ (rate $0.20$), ratio \FSWarn{$4.00$}.
+\item The share of $Z=1$ rows in group A is also $0.80$, so the proxy and the group are strongly associated in both directions.
+\item Default to watch: cross-tabulation percentages condition on rows or on columns depending on the argument (\texttt{prop.table} margin in R, \texttt{normalize} in pandas); the \FSKey{selection rate} conditions on group, so group must be the denominator.
+\item Equal group sizes ($500$ each) are what make $P(A\mid Z=1)$ numerically equal to $P(Z=1\mid A)$ here; with unequal groups they would differ.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-prox-follow]{Proxy Variables: Follow-Up Prompts}
+Copy-ready follow-up prompts, to paste after the improved prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups_proxy.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up 1 shows the trap: column percentages give $P(A\mid\text{selected})=0.80$, a statement about the selected pool, not about each group's chance of selection.
+\item Follow-up 2 collapses the ratio from \FSWarn{$4.00$} to \FSGood{$1.00$} when $Z$ is equally common in both groups, isolating the proxy distribution as the cause.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs126-prox-cross]{Proxy Variables: C.R.O.S.S. Audit of This Output}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}\FSCross[0]\end{column}
+\begin{column}{0.48\textwidth}\small
+\begin{itemize}\fsitems[0.4em]
+\item[\textbf{C}] Count: $500$ per group, $400$ and $100$ selected, no missing values.
+\item[\textbf{R}] Recompute: $400/500=0.80$, $100/500=0.20$, ratio $4.00$ from the raw counts.
+\item[\textbf{O}] Other tools: R and Python agree on counts, rates, ratio and the $Z=1$ share.
+\item[\textbf{S}] Statistical principles: group enters through $P(Z\mid\text{group})$ even when the rule ignores group.
+\item[\textbf{S}] Sources and scope: synthetic applicants; the audit says nothing about any real rule's intent.
+\end{itemize}
+\end{column}
+\end{columns}
+\FSID{12.6.3}
+\end{frame}
+
+\section{Feedback loops}
+% FS-ID: 12.6.4 | FS-STAGE: predict
+\begin{frame}[label=fs126-predict4]{Predict First: Feedback Loops}
+\FSPredict{A model sends inspectors where it already suspects problems, and next year's file is built from what inspectors found. Predict: after several rounds, does the file confirm the model because the model was right, or because of where it looked?}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: concept, figure
+\begin{frame}[label=fs126-loopdiag]{When Predictions Create Their Own Data}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=24mm] (a) {model scores\\groups};
+\node[fsbox,text width=24mm,right=of a] (b) {attention\\follows scores};
+\node[fsbox,text width=24mm,right=of b] (c) {more labels\\where looked};
+\node[fsbox,text width=24mm,right=of c] (d) {next file\\confirms model};
+\draw[fsarrow] (a)--(b); \draw[fsarrow] (b)--(c); \draw[fsarrow] (c)--(d);
+\draw[fsarrow] (d.south) -- ++(0,-8mm) -| (a.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The diagram shows a \FSConcept{feedback loop}, in which the model's own predictions shape the data that the next model will be trained on.
+\item Each arrow is a place where an auditor can ask \FSKey{what the file would have shown} had attention gone elsewhere.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: concept
+\begin{frame}[label=fs126-compound]{How the Loop Compounds the Earlier Biases}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we send inspectors to the places where the model suspects problems.
+\item The next file then fills up with confirmed cases from exactly those places, whatever the true rates elsewhere may be.
+\item The retrained model reads this file as fresh evidence that it was right all along, so it sends even more attention to the same places.
+\item \FSConcept{Sampling bias} and \FSConcept{label bias} therefore compound each round, because each round's file is more selected than the round before it.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: example
+\begin{frame}[label=fs126-looprule]{A Stylised Loop, Stated as an Assumption}
+\begin{example}
+Suppose that the share of attention paid to one group updates from round to round according to the rule $a_{t+1}=a_t^2/\big(a_t^2+(1-a_t)^2\big)$, where $a_t$ is the attention share in round $t$. The squared share in this rule is an assumption that we should interrogate, and it is not a measured law of any real system.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We use this rule because it is simple enough to price exactly.
+\item The qualitative lesson will be about what any such \FSKey{self-reinforcing rule} does, and not about the particular exponent that we have stipulated.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs126-prop4]{A Stylised Loop, Priced}
+\begin{proposition}
+Under the updating rule of the previous slide, the value $0.50$ is a \emph{fixed point}, so an attention share of exactly $0.50$ stays at $0.50$ forever. Moreover, any departure from $0.50$ grows, moving toward $1$ when the share starts above $0.50$ and toward $0$ when it starts below $0.50$.
+\end{proposition}
+\begin{proofup}
+A short calculation shows that $a_{t+1}>a_t$ holds exactly when $a_t>0.50$, so a share above $0.50$ increases at every step. The behaviour below $0.50$ then follows by symmetry, because replacing $a_t$ with $1-a_t$ reverses the two groups. \qed
+\end{proofup}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: figure
+\begin{frame}[label=fs126-fig4]{0.60 Becomes 0.9985 in Four Rounds}
+From \FSNum{$0.60$}, just above the fixed point $0.50$, the share reaches \FSWarn{$0.9985$} after four rounds. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,xlabel={round},ylabel={attention share},
+  xmin=0,xmax=4,ymin=0.4,ymax=1.05,xtick={0,1,2,3,4},
+  tick label style={font=\footnotesize},label style={font=\small},legend style={font=\footnotesize},
+  legend pos=south east]
+\addplot[color=FSError,line width=1.2pt,mark=*,mark size=2.4pt]
+  table[x=round,y=share,col sep=comma]{data/fig_loop.csv};
+\addlegendentry{attention share}
+\addplot[color=FSGrey,dashed,line width=1pt]
+  table[x=round,y=share,col sep=comma]{data/fig_loop_ref.csv};
+\addlegendentry{fixed point 0.50}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: transfer
+\begin{frame}[label=fs126-reserve]{Transfer: Surveying the ``Richer'' Reserve}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the true occupancy is $0.20$ in both of two nature reserves, so the reserves are in fact equally rich.
+\item Suppose, however, that the detection probability is $0.90$ in the first reserve and only $0.30$ in the second reserve.
+\item The survey then records occupancy of \FSNum{$0.18$} in the first reserve and only \FSNum{$0.06$} in the second reserve, although the true values are equal.
+\item If we respond by surveying the apparently ``richer'' reserve even more intensively next year, we \FSWarn{manufacture next year's gap ourselves}.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-loop-weak]{Feedback Loops: Weak Prompt, Then a Better One}
+The \FSWarn{weak prompt} below names no file, no columns, no method and no checks, so any answer it receives is unverifiable:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/weak_loop.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It does not state the \FSKey{updating rule}, the starting share or the number of rounds, so the tool must invent the very assumption that drives the answer.
+\item It also asks where attention ``ends up'' as if the loop were a \FSWarn{measured law} rather than a stipulated mechanism.
+\item The \FSGood{improved prompt} on the next two slides fixes each of these gaps explicitly.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-loop-prompt1]{Feedback Loops: Improved Prompt (1 of 2)}
+Paste the \FSConcept{five-clause contract} from Topic 1.4 (revisited in Topic 1.9) first, then this prompt into Copilot (CUHK account); \FSKey{synthetic or approved open data only}. Copy-ready plain text, part 1 of 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_loop.txt}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-loop-prompt2]{Feedback Loops: Improved Prompt (2 of 2)}
+Copy-ready plain text, part 2 of 2 (continued; paste both parts as one prompt).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/improved_loop.txt}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-loop-rcode]{Feedback Loops: R Code}
+\FSKey{AI-generated code, checked by running} in R 4.3.3 (base R). Note the loop updates \texttt{a} in place, printing each round before the next update.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/feedback_loop.R}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs126-loop-pycode]{Feedback Loops: Python Code}
+\FSKey{AI-generated code, checked by running} in Python 3.12.3. Note Python uses \texttt{**} for powers where R uses \texttt{\^}; the arithmetic is identical.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{code/feedback_loop.py}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-loop-rout]{Feedback Loops: R Output (Verbatim)}
+Verbatim console output from R 4.3.3; the \FSKey{counts come first}, before any rate is quoted.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/feedback_loop_R.txt}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs126-loop-pyout]{Feedback Loops: Python Output (Verbatim)}
+Verbatim console output from Python 3.12.3; it must agree with the \FSKey{R output} on every number.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/feedback_loop_python.txt}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: verify
+\begin{frame}[label=fs126-loop-annotate]{Feedback Loops: Reading the Output, R versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both tools print the shipped file's \FSNum{$5$ rows} with no missing values first, then the shares $0.6000$, $0.6923$, $0.8351$, $0.9624$ and \FSWarn{$0.9985$}, matching the figure point by point.
+\item The final check line confirms the iteration reproduces the shipped rounds, so the figure is a redraw of executed output, not a sketch.
+\item Default to watch: both tools print more digits than we quote; rounding to four decimals is our reporting choice, and the unrounded share is $0.99848$, not exactly $1$.
+\item No randomness is involved, so \FSKey{no seed is needed}; the only assumption is the stipulated squared-share rule itself.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs126-loop-follow]{Feedback Loops: Follow-Up Prompts}
+Copy-ready follow-up prompts, to paste after the improved prompt:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/followups_loop.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Follow-up 1 mirrors the runaway: from $0.40$ the share falls through $0.3077$ and $0.1649$ toward $0$, by the symmetry in the proof.
+\item Follow-up 3 removes the runaway entirely: a proportional update keeps the share at $0.60$ forever, showing the \FSWarn{exponent assumption} was doing all the work.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: verify
+\begin{frame}[label=fs126-loop-cross]{Feedback Loops: C.R.O.S.S. Audit of This Output}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}\FSCross[0]\end{column}
+\begin{column}{0.48\textwidth}\small
+\begin{itemize}\fsitems[0.4em]
+\item[\textbf{C}] Count: $5$ rounds, starting share $0.60$, no missing values.
+\item[\textbf{R}] Recompute: $0.60^2/(0.60^2+0.40^2)=0.6923$ for the first step by hand.
+\item[\textbf{O}] Other tools: R and Python print identical shares to four decimals.
+\item[\textbf{S}] Statistical principles: $0.50$ is an unstable fixed point of the stipulated rule.
+\item[\textbf{S}] Sources and scope: a stylised rule, not evidence about any real allocation system.
+\end{itemize}
+\end{column}
+\end{columns}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: ai, prompt
+\begin{frame}[label=fs126-aiaudit]{AI Help and Prompting Skill}
+\begin{itemize}\fsitems[0.8em]
+\item An AI tool can help us here by drafting the audit code and by listing the bias checks that we might otherwise forget.
+\item The \FSConcept{prompting skill} is to write a five-clause contract for the tool, rather than asking it for a verdict.
+\item The contract requires the attached file, with rows and missingness reported first, and it requires code behind every number.
+\item It also requires the results to be kept apart from the interpretation, it forbids causal verbs and invented figures, and it asks for three human checks at the end.
+\item Each subtopic above followed that pattern: a weak prompt, an improved prompt, executed R and Python code, verbatim output, and a C.R.O.S.S. audit.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs126-aiclaim]{AI Audit: ``Group Excluded, So Unbiased''}
+\begin{itemize}\fsitems[0.8em]
+\item Consider the following illustrative AI claim, which we have invented for this slide: ``Group was not a feature and accuracy is equal, so the model is unbiased.''
+\item We audit this claim with the \FSConcept{C.R.O.S.S.} checklist, and we begin by counting and recomputing.
+\end{itemize}
+\begin{itemize}\fsitems[0.8em]
+\item[\textbf{C}] We count the selection rates by group, and we find \FSNum{$0.80$} versus \FSNum{$0.20$}, which already refutes the claim (H2).
+\item[\textbf{R}] We recompute the rates and their ratio from the raw counts, rather than trusting the reported summaries (H3).
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs126-aiclaim2]{AI Audit, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item[\textbf{O}] We check the claim with other tools, such as a fresh chat or a second tool, while remembering that agreement between tools is not a proof.
+\item[\textbf{S}] We return to the statistical principles, because the proxy proposition (``Fairness Through Unawareness'' Settles Nothing) applies here, and equal accuracy does not imply equal selection, as Topic 12.5 explained.
+\item[\textbf{S}] We finally examine the scope of the claim, by asking which population, which labels, and which detection rates it covers.
+\item In doing so, we refuse both causal fairness claims (H4) and stigmatising framing (H6), because neither is supported by these numbers.
+\end{itemize}
+\FSID{12.6.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 12.6.1 | FS-STAGE: predict
+\begin{frame}[label=fs126-predict5]{Predict First: Exercises}
+\FSPredict{Each exercise below changes the numbers from the worked examples. Predict which of the four mechanisms --- sampling, label, proxy, loop --- each exercise is pricing before you compute anything.}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: practice
+\begin{frame}[label=fs126-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the prevalence is $0.20$, and suppose that the selection probabilities are $0.90$ for positive cases and $0.30$ for negative cases. Find $P(Y=1\mid S=1)$, and find the inverse-probability weights that would repair the file.
+\item Suppose that the true rate is $0.12$ in both groups, that the detection probabilities are $0.75$ and $0.50$, and that the false-label rate is $2\%$. What are the labelled rates, and why can validation on those labels not clear the model?
+\end{enumerate}
+\FSID{12.6.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.6.1 | FS-STAGE: practice, answer
+\begin{frame}[label=fs126-ex1-ans]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\item \FSAnswer{The file share is $0.18/(0.18+0.24)\approx0.4286$, and the weights are $1/0.90\approx1.1111$ for the positive cases and $1/0.30\approx3.3333$ for the negative cases.}
+\item \FSAnswer{The labelled rates are $0.75\times0.12+0.02\times0.88=0.1076$ versus $0.50\times0.12+0.02\times0.88=0.0776$, and validation cannot clear the model because it targets the biased label itself.}
+\end{enumerate}
+\FSID{12.6.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.6.1 | FS-STAGE: practice
+\begin{frame}[label=fs126-ex2]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item Design a CUHK survey in the non-response style of this topic, in which the probability of responding depends on the outcome itself. What extra data would enable you to repair the file by reweighting?
+\end{enumerate}
+\FSID{12.6.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.6.1 | FS-STAGE: practice, answer
+\begin{frame}[label=fs126-ex2-ans]{Exercises I, Continued: Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{We would need selection probabilities estimated from outside the file, for example from a follow-up study of the non-respondents; the selected file alone contains no information about people who never appear.}
+\end{enumerate}
+\FSID{12.6.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs126-ex3]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{3}
+\item Suppose that $P(Z=1\mid A)=0.65$ and $P(Z=1\mid B)=0.25$, and suppose that a rule approves exactly when $Z=1$. What is the proxy selection ratio between the two groups?
+\item Iterate the feedback loop of ``A Stylised Loop, Stated as an Assumption'' twice, starting from an attention share of $0.55$. Which assumption of the loop should you interrogate first?
+\end{enumerate}
+\FSID{12.6.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.6.3 | FS-STAGE: practice, answer
+\begin{frame}[label=fs126-ex3-ans]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{The selection ratio is $0.65/0.25=2.6$.}
+\item \FSAnswer{The share becomes $0.5990$ after one round and $0.6905$ after two rounds, and the assumption to interrogate first is the stipulated squared-share exponent.}
+\end{enumerate}
+\FSID{12.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 12.6.3 | FS-STAGE: practice, scope
+\begin{frame}[label=fs126-ex4]{Exercises II, Continued, and Scope}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{5}
+\item Refuse or repair the following claim: ``The group column was removed, so bias is impossible.''
+\end{enumerate}
+\begin{itemize}\fsitems[0.9em]
+\item The scope of this topic is the \FSKey{mechanisms and the arithmetic} of bias, as the four sections have developed them.
+\item The institutional duties that surround these mechanisms lie beyond this topic and are not asserted here.
+\end{itemize}
+\FSID{12.6.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.6.3 | FS-STAGE: practice, answer
+\begin{frame}[label=fs126-ex4-ans]{Exercises II, Continued: Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{5}
+\item \FSAnswer{We refuse the claim, because proxies carry group information, and we should instead report the selection rates by group.}
+\end{enumerate}
+\FSID{12.6.3}
+\end{frame}
+\fi
+
+% FS-ID: 12.6.1 | FS-STAGE: practice, transfer
+\begin{frame}[fragile,label=fs126-transfer]{Method-Transfer Exercise: A Clinic Survey File}
+\begin{itemize}\fsitems[0.7em]
+\item A new synthetic file, \texttt{clinic\_file\_synthetic.csv}, records $2{,}300$ survey respondents, of whom $900$ are dissatisfied; dissatisfied respondents were recorded with probability $0.75$ and satisfied respondents with probability $0.35$, and each row carries its inverse-probability weight. \FSSynthetic
+\item \FSKey{Modify the sampling-bias prompt} for this file (the transfer prompt is collected in the appendix), run the resulting code in both R and Python, and report the file share and the reweighted share.
+\item Explain one \FSConcept{default or assumption difference} between the two tools, and finish with a one-sentence C.R.O.S.S. audit.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.6.1 | FS-STAGE: practice, transfer answer
+\begin{frame}[fragile,label=fs126-transfer-ans]{Method-Transfer Answer: Clinic Survey}
+\begin{itemize}\fsitems[0.6em]
+\item Both tools print $n=2300$, no missing values, $900$ dissatisfied; the \FSWarn{file share} is $900/2300=0.3913$ and the \FSGood{reweighted share} is $0.2308$, with weights summing to $5{,}200$ ($900/0.75=1200$ dissatisfied and $1400/0.35=4000$ satisfied in the population represented).
+\item Default difference: R \texttt{weighted.mean} and Python \texttt{numpy.average} both normalise by the weight sum, but a plain \texttt{mean} in either tool silently returns the biased $0.3913$.
+\item C.R.O.S.S. in one sentence: counts and recomputation agree across tools, but the answer stands only if the stipulated selection probabilities are correct, which the file itself cannot prove.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: practice, transfer answer output
+\begin{frame}[fragile,label=fs126-transfer-out]{Method-Transfer Answer: Python Output (Verbatim)}
+Verbatim console output from Python 3.12.3; the R output agrees on every number ($n=2300$, file share $0.3913$, reweighted share $0.2308$).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,upquote=true]{outputs/transfer_check_python.txt}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: practice, transfer answer figure
+\begin{frame}[label=fs126-transfer-fig]{Method-Transfer Answer: The Two Shares}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=18mm,bar shift=0pt,
+  ymin=0,ymax=0.5,ylabel={share dissatisfied},xtick={1,2},
+  xticklabels={file,reweighted},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSGreen!50,draw=FSNavy] table[x=x,y=share,col sep=comma]{data/fig_transfer.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.6.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.6.4 | FS-STAGE: prompt card
+\begin{frame}[fragile,label=fs126-card]{Prompt Card: Audit the Bias First}
+Copy-ready plain text; paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) before any prompt built from this card.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/prompt_card.txt}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: credits
+\begin{frame}[label=fs126-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The non-response mechanism in the sampling-bias section is adapted from \emph{Introduction to Modern Statistics} (IMS2), Cetinkaya-Rundel \& Hardin, OpenIntro, CC BY-SA 3.0, Chapter 2; the Hong Kong canteen setting and every number are original to this deck.
+\item All other scenarios, datasets, figures and the illustrative AI claim are original synthetic teaching constructions made for this topic. \FSSynthetic
+\item No real diners, districts, applicants, reserves or clinic respondents are described anywhere in this deck, and no institutional policy is asserted.
+\end{itemize}
+\FSID{12.6.1}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[label=fs126-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=13]{prompts/five_clause_contract.txt}
+
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-weak-sampling]{Copy-Ready: Sampling Bias Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/weak_sampling.txt}
+
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-sampling1]{Copy-Ready: Sampling Bias Improved Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_sampling.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-sampling2]{Copy-Ready: Sampling Bias Improved Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=23]{prompts/improved_sampling.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-follow-sampling]{Copy-Ready: Sampling Bias Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/followups_sampling.txt}
+
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-weak-label]{Copy-Ready: Label Bias Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/weak_label.txt}
+
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-label1]{Copy-Ready: Label Bias Improved Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_label.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-label2]{Copy-Ready: Label Bias Improved Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/improved_label.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-follow-label]{Copy-Ready: Label Bias Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/followups_label.txt}
+
+\FSID{12.6.2}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-weak-proxy]{Copy-Ready: Proxy Variables Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/weak_proxy.txt}
+
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-proxy1]{Copy-Ready: Proxy Variables Improved Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_proxy.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-proxy2]{Copy-Ready: Proxy Variables Improved Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=23]{prompts/improved_proxy.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-follow-proxy]{Copy-Ready: Proxy Variables Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/followups_proxy.txt}
+
+\FSID{12.6.3}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-weak-loop]{Copy-Ready: Feedback Loops Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/weak_loop.txt}
+
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-loop1]{Copy-Ready: Feedback Loops Improved Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/improved_loop.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-imp-loop2]{Copy-Ready: Feedback Loops Improved Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/improved_loop.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-follow-loop]{Copy-Ready: Feedback Loops Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/followups_loop.txt}
+
+\FSID{12.6.4}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-transfer1]{Copy-Ready: Transfer Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-transfer2]{Copy-Ready: Transfer Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=12,lastline=21]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{12.6.1}
+\end{frame}
+
+% FS-ID: 12.6.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs126-copy-card]{Copy-Ready: Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=13]{prompts/prompt_card.txt}
+
+\FSID{12.6.4}
+\end{frame}

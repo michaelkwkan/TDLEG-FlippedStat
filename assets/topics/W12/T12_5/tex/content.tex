@@ -1,0 +1,1140 @@
+% Topic 12.5 Fairness definitions | v1.4 upgrade 2026-12-10
+% Numbers: data/verify_T12_5.py (expected values in
+% data/T12_5_expected_values.txt); code/outputs/prompts shipped.
+\section{Equal sensitivity}
+% FS-ID: 12.5.1 | FS-STAGE: question
+\begin{frame}[label=fs125-lo]{Fairness Definitions: Where This Topic Sits}
+\FSLO{\textbf{W12.4} --- compare fairness definitions, explain why they
+conflict when base rates differ, and identify sources of bias.}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers four subtopics in order: \FSConcept{equal
+sensitivity}, \FSConcept{predictive parity}, \FSConcept{selection-rate
+parity}, and \FSConcept{why they conflict}.
+\item Every number comes from one shortlisting example \FSSynthetic, so
+the three definitions can be compared on exactly the same tool.
+\item Later, we shall reproduce the audit in R and Python with Copilot
+prompts, and we shall check the output before believing it.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: question
+\begin{frame}[label=fs125-predict1]{Predict First: Equal Errors, Fair Tool?}
+\FSPredict{A vendor's tool has the same sensitivity and the same false
+positive rate in two groups, but the groups have different base rates.
+Predict: is a flag equally likely to be correct in the two groups, and
+are the groups flagged at the same rate? Commit to an answer before
+the next slides.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your two predictions separate, because they concern two
+different conditional probabilities.
+\item The whole topic turns on which quantity we \FSKey{condition} on.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: question
+\begin{frame}[label=fs125-vendor]{``Equally Accurate, Therefore Fair'' --- Fair by Which Definition?}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that a Hong Kong shortlisting tool screens
+$1{,}000$ applicants in Group A and $1{,}000$ applicants in Group B
+\FSSynthetic.
+\item Suppose further that the qualification \FSConcept{base rates} differ
+between the groups, and that the base rate is \FSNum{$40\%$} in Group A and
+\FSNum{$10\%$} in Group B.
+\item The vendor says that the tool is fair, and the vendor supports this
+claim by pointing out that the error rates are the same in both groups.
+\item We shall ask a sharper question in this topic, and that question is
+whether equal error rates are really the same thing as fairness.
+\item A signpost before we compute: this shortlist data set is engineered
+with round rates so that the mechanism shows up exactly, whereas real
+data would add estimation noise to every rate, and that uncertainty
+would have to be quantified before any conclusion was drawn.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: question
+\begin{frame}[label=fs125-whydef]{Why the Word ``Fair'' Needs a Definition}
+\begin{itemize}\fsitems[0.9em]
+\item There are several precise definitions of fairness in the literature,
+and these definitions can disagree with one another.
+\item More strikingly, when the base rates differ between groups, these
+definitions \FSWarn{cannot all hold at once}.
+\item This topic therefore names each definition in turn, computes each
+definition on the same data \FSSynthetic, and then proves the conflict
+between them.
+\item We emphasise that the word ``fair'' without a named definition is
+marketing rather than statistics.
+\item We also emphasise that the groups in this topic are abstract and
+that the data are synthetic, so no real population is being described.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: definition
+\begin{frame}[label=fs125-def-eqsens]{Equal Sensitivity and Equalised Odds}
+\begin{definition}
+We say that a tool satisfies \FSConcept{equal sensitivity}, which is also
+called \FSConcept{equal opportunity}, when the true positive rate
+$P(\text{flag}\mid Y{=}1)$ is the same in each group. We say that a tool
+satisfies the stronger condition of \FSConcept{equalised odds} when it also
+has the same false positive rate $P(\text{flag}\mid Y{=}0)$ in each
+group.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Both definitions condition on the \FSKey{true} qualification status
+$Y$, because both definitions ask what the tool does within the qualified
+class and within the unqualified class separately.
+\item Neither definition asks what a flag means for the applicant who
+receives it, and that omission will matter shortly.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: example
+\begin{frame}[label=fs125-eqodds]{Our Tool Satisfies Equalised Odds Exactly}
+\begin{itemize}\fsitems[0.8em]
+\item In our example \FSSynthetic, the tool has sensitivity \FSNum{$80\%$} and
+specificity \FSNum{$90\%$} in \emph{both} groups, so its false positive rate is
+$10\%$ in both groups and \FSGood{equalised odds holds exactly}.
+\item Equal sensitivity alone is a weaker requirement, because a variant
+tool for Group B could keep the sensitivity at $80\%$ while raising the
+false positive rate to $30\%$, which would produce $270$ false positives
+and would drop the precision in Group B to $80/350=22.9\%$.
+\item We should therefore always ask which rates were equalised, because
+the answer changes what the fairness claim actually promises.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: example
+\begin{frame}[label=fs125-accuracy]{Accuracy Figures Do Not Settle Fairness}
+\begin{itemize}\fsitems[0.9em]
+\item For completeness, we note that the \FSConcept{balanced accuracy} is $85\%$ in
+both groups.
+\item We also note that the pooled accuracy is $87.5\%$, with accuracy
+$86\%$ in Group A and $89\%$ in Group B.
+\item None of these accuracy figures settles the fairness question yet,
+because each figure answers a different question from the ones that
+follow.
+\item We therefore keep the accuracy figures separate from the fairness
+definitions, and we judge each definition on its own terms.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: example
+\begin{frame}[label=fs125-table]{The Two Confusion Matrices}
+The following table records the outcomes for the $1{,}000$ applicants in
+each group \FSSynthetic, and every later calculation in this topic comes
+from these counts.
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Group & TP & FN & FP & TN & Base rate & Flagged\\
+\midrule
+A ($n=1000$) & 320 & 80 & 60 & 540 & $40\%$ & 380\\
+B ($n=1000$) & 80 & 20 & 90 & 810 & $10\%$ & 170\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item We shall read this table in two different directions, and the two
+directions will give two different fairness verdicts.
+\end{itemize}
+\FSID{12.5.1}
+\end{frame}
+
+% FS-ID: 12.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs125-conditioning]{Reading the Table by Columns and by Rows}
+\begin{itemize}\fsitems[0.7em]
+\item When we condition on the columns, the two groups match exactly,
+because the sensitivity is $320/400=80/100=80\%$ in both groups and the
+false positive rate is $60/600=90/900=10\%$ in both groups.
+\item \FSGood{Equalised odds is therefore satisfied}, just as the vendor claimed.
+\item When we condition on the rows instead, the two groups will not
+match, because among the flagged applicants the fraction who are truly
+qualified depends on how common qualification was to start with.
+\item This dependence is the familiar \FSConcept{base-rate} lesson, and it is
+the same lesson that we met in spam filtering in Topic 12.3 and in
+screening in Topic 5.9.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 14mm]
+\node[fsbox] (y) {Condition on truth $Y$\\sensitivity, FPR};
+\node[fsbox,right=of y] (f) {Condition on flag\\precision (PPV)};
+\node[fsbox,right=of f] (n) {Condition on nothing\\selection rate};
+\draw[fsarrow] (y) -- node[above,font=\footnotesize]{equal} (f);
+\draw[fsarrow] (f) -- node[above,font=\footnotesize]{?} (n);
+\end{tikzpicture}
+\end{center}
+\FSID{12.5.1}
+\end{frame}
+
+\section{Predictive parity}
+% FS-ID: 12.5.2 | FS-STAGE: question
+\begin{frame}[label=fs125-predict2]{Predict First: What Does a Flag Mean?}
+\FSPredict{The tool flags $380$ applicants in Group A, of whom $320$ are
+qualified, and $170$ applicants in Group B, of whom $80$ are qualified.
+Predict the precision in each group before computing it, and say
+whether a flag ``means the same thing'' in both groups.}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that this question conditions on the \FSKey{flag}, not on
+the truth, so it is a genuinely different question from equalised odds.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: definition, example
+\begin{frame}[label=fs125-predparity]{Predictive Parity Fails: 84.2\% versus 47.1\%}
+\begin{definition}
+We say that a tool satisfies \FSConcept{predictive parity} when the precision,
+which is also called the positive predictive value
+$P(Y{=}1\mid\text{flag})$, is the same in each group. Under predictive
+parity, a flag means the same thing for everyone who receives one.
+\end{definition}
+The precision in each group is computed from the flagged row of the
+confusion-matrix table, and the two computations are
+\[
+\text{A: }\frac{320}{380}=84.2\%,\qquad
+\text{B: }\frac{80}{170}=47.1\%.
+\]
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: interpret
+\begin{frame}[label=fs125-precgap]{What the Precision Gap Means for Applicants}
+\begin{itemize}\fsitems[0.9em]
+\item A flagged applicant from Group B is more likely than not to be
+unqualified, because the precision in Group B is only \FSNum{$47.1\%$}.
+\item By contrast, a flagged applicant from Group A usually is qualified,
+because the precision in Group A is \FSNum{$84.2\%$}.
+\item This gap arises despite the identical sensitivity and the identical
+false positive rate in the two groups.
+\item If shortlisting interviews are scarce or stigmatising, then this
+precision gap is the harm that matters to the applicants who are flagged.
+\item \FSWarn{Equalised odds does not see this harm at all}, because equalised
+odds never conditions on the flag.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: proof
+\begin{frame}[label=fs125-ppvprop]{Why the Gap Arises: Posterior Odds Inherit the Prior Odds}
+\begin{proposition}
+Suppose that the prevalence is $\pi$, that the sensitivity is $Se$, and
+that the false positive rate is $FPR$. Then the positive predictive
+value satisfies
+\[
+\text{PPV}=\frac{\pi Se}{\pi Se+(1-\pi)FPR},\qquad
+\frac{\text{PPV}}{1-\text{PPV}}=\frac{\pi}{1-\pi}\cdot\frac{Se}{FPR}.
+\]
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The second formula is the more revealing one, because it separates
+the \FSConcept{prior odds} $\pi/(1-\pi)$ from the factor $Se/FPR$ that the
+tool itself contributes.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: proof
+\begin{frame}[label=fs125-ppvproof]{Proof of the Posterior-Odds Formula}
+\begin{proofup}
+Bayes' theorem applied to $P(Y{=}1\mid\text{flag})$ gives the first form
+of the proposition:
+\[
+P(Y{=}1\mid\text{flag})
+=\frac{P(\text{flag}\mid Y{=}1)P(Y{=}1)}{P(\text{flag})}
+=\frac{\pi Se}{\pi Se+(1-\pi)FPR}.
+\]
+Dividing that expression by $1-\text{PPV}$ cancels the common
+denominator $P(\text{flag})$, and this cancellation gives the odds form.
+\end{proofup}
+\begin{itemize}\fsitems[0.6em]
+\item In our example, the factor contributed by the tool is
+$Se/FPR=0.8/0.1=8$ in both groups, because the error rates are equal.
+\item The prior odds nevertheless differ, because the prior odds are
+$0.4/0.6$ in Group A and $0.1/0.9$ in Group B.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: proof, interpret
+\begin{frame}[label=fs125-ppvread]{Reading the Posterior Odds}
+\begin{itemize}\fsitems[0.9em]
+\item The posterior odds are therefore $5.33$ in Group A and $0.89$ in
+Group B, and these posterior odds correspond to the precisions $84.2\%$
+and $47.1\%$ computed earlier.
+\item The tool multiplies both groups' odds by the same factor of $8$,
+so it preserves the inequality of the starting odds exactly.
+\item We conclude that \FSKey{equal error rates cannot erase unequal starting
+odds}.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+% FS-ID: 12.5.2 | FS-STAGE: visual
+\begin{frame}[label=fs125-ppvcurve]{Precision Rises with the Base Rate}
+The curve shows the precision of a tool with sensitivity $80\%$ and
+false positive rate $10\%$ as the base rate varies; the two marked
+points are our two groups \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xmin=0,xmax=0.6,ymin=0,ymax=100,
+ xlabel={Base rate $\pi$},ylabel={Precision / PPV (\%)},
+ title={Same tool, different base rate, different precision},
+ legend style={font=\footnotesize,at={(0.98,0.06)},anchor=south east,
+   fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSBlue,line width=1.4pt] table[col sep=comma,x=x,y=y] {data/fig_ppv_curve.csv};
+\addplot[only marks,mark=*,mark size=3pt,draw=FSNavy,fill=FSAmber]
+  table[col sep=comma,x=x,y=y] {data/fig_ppv_points.csv};
+\node[font=\small,anchor=west] at (axis cs:0.115,47.1) {B: $\pi=10\%$, $47.1\%$};
+\node[font=\small,anchor=west] at (axis cs:0.415,84.2) {A: $\pi=40\%$, $84.2\%$};
+\legend{PPV curve,our two groups}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.5.2}
+\end{frame}
+
+\section{Selection-rate parity}
+% FS-ID: 12.5.3 | FS-STAGE: question
+\begin{frame}[label=fs125-predict3]{Predict First: Who Gets Flagged at All?}
+\FSPredict{Group A is flagged $380$ times out of $1{,}000$ and Group B
+$170$ times out of $1{,}000$. Predict the ratio of the two selection
+rates, and predict whether a screening heuristic that flags ratios
+below $0.80$ would raise an alarm here.}
+\begin{itemize}\fsitems[0.8em]
+\item This third question conditions on \FSKey{nothing at all}: it asks
+simply how often each group is shortlisted.
+\end{itemize}
+\FSID{12.5.3}
+\end{frame}
+
+% FS-ID: 12.5.3 | FS-STAGE: definition, example
+\begin{frame}[label=fs125-selparity]{Selection-Rate Parity Also Fails}
+\begin{definition}
+We say that a tool satisfies \FSConcept{selection-rate parity}, which is also
+called \FSConcept{demographic parity}, when the flagging probability
+$P(\text{flag})$ is the same in each group. Under selection-rate parity,
+each group is shortlisted at the same rate.
+\end{definition}
+The selection rate in each group is computed from the flagged total in
+the confusion-matrix table, and the two computations are
+\[
+\text{A: }\frac{380}{1000}=38.0\%,\qquad
+\text{B: }\frac{170}{1000}=17.0\%,\qquad
+\text{ratio}=\frac{17}{38}\approx0.45.
+\]
+\FSID{12.5.3}
+\end{frame}
+
+% FS-ID: 12.5.3 | FS-STAGE: interpret
+\begin{frame}[label=fs125-ratio]{Reading the Selection-Rate Ratio with Care}
+\begin{itemize}\fsitems[0.3em]
+\item A common screening heuristic flags selection-rate ratios below
+$0.80$ for investigation, and this heuristic is known as the
+\FSConcept{four-fifths} rule of thumb.
+\item The four-fifths rule originates in United States employment
+practice, as a screening heuristic in the EEOC Uniform Guidelines; it
+is jurisdiction-specific, and it is neither Hong Kong law nor by
+itself a verdict that a tool is fair or unfair.
+\item Our ratio of \FSNum{$0.45$} falls well below that heuristic threshold, so
+the heuristic would certainly prompt an investigation here.
+\item We should nevertheless treat the value $0.45$ as a \FSKey{prompt to
+investigate} rather than as proof of discrimination.
+\item We should also not treat the ratio as a legal conclusion, because
+no jurisdiction is being claimed in this topic.
+\item Indeed, a difference in base rates alone can produce a ratio like
+this one, even when the error rates are exactly equal.
+\end{itemize}
+\FSID{12.5.3}
+\end{frame}
+
+% FS-ID: 12.5.3 | FS-STAGE: visual
+\begin{frame}[label=fs125-threeverdicts]{One Model, Three Verdicts}
+The following figure places the three definitions side by side for the
+same tool and the same data \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar width=17pt,
+ xmin=0.5,xmax=3.5,ymin=0,ymax=100,
+ xtick={1,2,3},xticklabels={Sensitivity,Precision,Selection rate},
+ ylabel={Rate (\%)},title={Equalised odds holds; predictive and selection parity fail},
+ legend style={font=\footnotesize,at={(0.98,0.98)},anchor=north east,
+   fill=white,fill opacity=0.85,text opacity=1},
+ nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=-10pt]
+  table[col sep=comma,x=x,y=y] {data/fig_rates_A.csv};
+\addplot[fill=FSAmber!60,draw=FSNavy,line width=1pt,bar shift=10pt]
+  table[col sep=comma,x=x,y=y] {data/fig_rates_B.csv};
+\legend{Group A (base 40\%),Group B (base 10\%)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.5.3}
+\end{frame}
+
+% FS-ID: 12.5.3 | FS-STAGE: visual, remark
+\begin{frame}[label=fs125-readverdicts]{Reading the Three Verdicts}
+\begin{itemize}\fsitems[0.9em]
+\item The first pair of bars has equal heights, because the sensitivity
+is $80\%$ in both groups and \FSGood{equalised odds holds}.
+\item The second pair of bars has very unequal heights, because the
+precision is $84.2\%$ in Group A and only $47.1\%$ in Group B.
+\item The third pair of bars is unequal as well, because the selection
+rate is $38.0\%$ in Group A and only $17.0\%$ in Group B.
+\item \FSKey{The takeaway is that the vendor chose the one definition
+that the tool passes.}
+\end{itemize}
+\FSID{12.5.3}
+\end{frame}
+
+\section{Why they conflict}
+% FS-ID: 12.5.4 | FS-STAGE: question
+\begin{frame}[label=fs125-predict4]{Predict First: Could a Better Tool Pass All Three?}
+\FSPredict{Suppose we may redesign the tool freely, but the base rates
+stay at $40\%$ and $10\%$. Predict: can some tool satisfy equalised
+odds, predictive parity and selection-rate parity all at once? If
+not, which definition would you give up first, and why?}
+\begin{itemize}\fsitems[0.8em]
+\item The answer is a theorem with \FSKey{conditions}, and the conditions
+are where the interesting exceptions live.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: proof
+\begin{frame}[label=fs125-conflict]{The Conflict, Stated Exactly}
+\begin{proposition}
+Suppose that the base rates are unequal, and suppose that the two groups
+share a common sensitivity $Se$ and a common false positive rate $FPR$
+with $0<FPR$ and $Se>0$. Then predictive parity fails, and the selection
+rates also differ unless $Se=FPR$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item This proposition is a statement about \FSKey{any} tool with equal
+error rates, and it is not a peculiarity of our numbers \FSSynthetic.
+\item The hypotheses matter, and we shall examine each hypothesis in
+turn after we have seen the proof idea.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: proof
+\begin{frame}[label=fs125-conflictproof]{Proof Idea for the Conflict}
+\begin{proofup}
+The posterior odds equal the prior odds multiplied by $Se/FPR$, as we
+proved for the posterior-odds formula, so unequal prior odds force the
+two precisions to differ. The selection rate is an affine function of
+the prevalence $\pi$:
+\[
+P(\text{flag})=\pi Se+(1-\pi)FPR=FPR+\pi(Se-FPR),
+\]
+and the slope $Se-FPR$ is nonzero whenever $Se\neq FPR$, so the
+selection rates differ as well. The argument works in either
+direction, and it therefore also covers the case $Se<FPR$.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The whole conflict is already visible in these two formulas,
+because both formulas feed the unequal prevalence $\pi$ into the verdict.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: proof
+\begin{frame}[label=fs125-exceptions]{The Exceptions, Case by Case}
+\begin{itemize}\fsitems[0.8em]
+\item \FSGood{Equal base rates} remove the conflict entirely, because the prior
+odds are then the same in both groups.
+\item A \FSConcept{perfect predictor} satisfies equalised odds and predictive parity,
+but its selection rates equal the differing base rates, so selection-rate
+parity still fails.
+\item A \FSConcept{useless rule} with $Se=FPR$ satisfies selection-rate parity, but
+its precision equals the base rate in each group, so predictive parity
+still fails.
+\item We conclude that, when the base rates are unequal, \FSKey{no rule
+meets all three definitions at once}.
+\item There is one degenerate escape, because the choice $FPR=0$ gives
+$\text{PPV}=1$ in both groups, and this escape shows that the hypothesis
+$0<FPR$ in the conflict proposition is load-bearing.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: example
+\begin{frame}[label=fs125-forcesel]{Forcing Selection-Rate Parity, Priced}
+\begin{itemize}\fsitems[0.9em]
+\item We now hold the sensitivity in Group B fixed at $80\%$, so the
+number of true positives in Group B stays at $80$, and we force
+\FSConcept{selection-rate parity} to hold.
+\item Selection-rate parity requires $38\%$ of Group B to be flagged,
+because $38\%$ is the selection rate in Group A.
+\item The number of false positives in Group B must therefore rise to
+\FSNum{$300$}, and the false positive rate must rise to $33.3\%$.
+\item The precision in Group B then falls to $80/380=21.1\%$, because
+only $80$ of the $380$ flagged applicants are qualified.
+\item In practical terms, the interviews would flood with unqualified
+applicants from Group B.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: example
+\begin{frame}[label=fs125-forcepred]{Forcing Predictive Parity, Priced}
+\begin{itemize}\fsitems[0.9em]
+\item We again hold the sensitivity in Group B fixed at $80\%$, so the
+number of true positives stays at $80$, but this time we force
+\FSConcept{predictive parity} to hold.
+\item Predictive parity requires the precision in Group B to equal
+$84.2\%$, because $84.2\%$ is the precision in Group A.
+\item The number of false positives in Group B must therefore fall to
+\FSNum{$15$}, and the false positive rate must fall to $1.7\%$.
+\item The selection rate in Group B then falls to $9.5\%$, so far fewer
+applicants from Group B are shortlisted at all.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: visual
+\begin{frame}[label=fs125-regimes]{The Price of Each Parity for Group B}
+Each regime holds Group B sensitivity at $80\%$; the bars show what
+else must move \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar width=13pt,
+ xmin=0.45,xmax=3.55,ymin=0,ymax=100,
+ xtick={1,2,3},xticklabels={False positive rate,Precision,Selection rate},
+ ylabel={Rate (\%)},title={Group B under three regimes (sensitivity fixed at 80\%)},
+ legend style={font=\footnotesize,at={(0.98,0.80)},anchor=north east,
+   fill=white,fill opacity=0.85,text opacity=1},
+ nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=-15pt]
+  table[col sep=comma,x=x,y=y] {data/fig_regime_equalodds.csv};
+\addplot[fill=FSAmber!60,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[col sep=comma,x=x,y=y] {data/fig_regime_selection.csv};
+\addplot[fill=FSGreen!45,draw=FSNavy,line width=1pt,bar shift=15pt]
+  table[col sep=comma,x=x,y=y] {data/fig_regime_predictive.csv};
+\legend{Equalised odds (current),Force selection parity,Force predictive parity}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: example
+\begin{frame}[label=fs125-thresholds]{Implementing One Parity with Per-Group Thresholds}
+\begin{itemize}\fsitems[0.9em]
+\item Per-group thresholds can implement any one of these definitions
+\emph{in principle}, because each group's threshold can be moved until
+the chosen rate matches.
+\item With discrete scores, however, exact parity may be unattainable
+without randomised thresholds.
+\item In practice, we should therefore read the word ``approximately''
+into every claim that a parity has been implemented exactly.
+\item Choosing which parity to enforce is a \FSKey{policy decision} with priced
+consequences, and the two preceding computations have priced two of the
+options.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs125-chouldechova]{Cite the Theorem You Mean: Chouldechova}
+\begin{itemize}\fsitems[0.9em]
+\item The result of \textbf{Chouldechova (2017)} concerns predictive
+parity on one side and equal false positive and false negative rates on
+the other side, under the assumption of unequal base rates.
+\item That result is essentially the conflict proposition that we stated
+earlier, and it includes the conditions under which the conflict holds.
+\item In particular, the degenerate escape with $FPR=0$ is part of the
+statement of the theorem, and it is not a footnote that can be dropped.
+\item We should therefore cite the theorem together with its
+\FSKey{conditions}, because the conditions are exactly where the exceptions live.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs125-kmr]{Cite the Theorem You Mean: Kleinberg--Mullainathan--Raghavan}
+\begin{itemize}\fsitems[0.65em]
+\item The result of \textbf{Kleinberg--Mullainathan--Raghavan (2017)}
+concerns a different pair of conditions, namely \FSConcept{calibration} on
+one side and \FSConcept{balance} on the other side.
+\item Balance requires equal mean scores within the $Y{=}1$ class across
+groups and equal mean scores within the $Y{=}0$ class across groups.
+\item Balance is therefore a statement about mean scores, and it is not a
+statement about threshold error rates.
+\item The exceptions to that result include equal base rates and perfect
+prediction, just as the exceptions did for our proposition.
+\item We should cite either theorem as a theorem \emph{with conditions},
+and we should never cite either theorem as the slogan that fairness is
+impossible.
+\item Fairness remains a \FSKey{choice among definitions}, and that choice
+should be made explicitly.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: interpret, visual
+\begin{frame}[label=fs125-harm]{Choosing a Definition by the Harm That Matters}
+\begin{itemize}\fsitems[0.45em]
+\item In a \emph{screening} programme, the harm that matters most is
+missing a true case, so \FSConcept{equal sensitivity} may be the right primary
+definition to enforce.
+\item In a \emph{shortlisting} programme, a flag triggers cost or stigma
+for the applicant, so \FSConcept{predictive parity} and the selection rates demand
+attention as well.
+\item The mathematics cannot choose between these definitions for us,
+because the choice depends on which harm the decision-makers judge to be
+more serious.
+\item The statistician's job is to \FSKey{price each option honestly}, as we did
+for the two forced parities, so that the choice is an informed one.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 7mm]
+\node[fsbox] (h) {Which harm matters most?};
+\node[fsok,right=of h] (s) {Missed cases $\to$ sensitivity};
+\node[fswarn,right=of s] (p) {Costly flags $\to$ precision};
+\draw[fsarrow] (h) -- (s); \draw[fsarrow] (h) to[bend right=16] (p);
+\end{tikzpicture}
+\end{center}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: interpret
+\begin{frame}[label=fs125-noisy]{Minding the Group Size: Parity Estimates Are Noisy}
+\begin{itemize}\fsitems[0.9em]
+\item The sensitivity in Group A is estimated from $400$ positive cases,
+so its standard error is $\sqrt{0.8(0.2)/400}=2.0$ percentage points.
+\item The sensitivity in Group B is estimated from only $100$ positive
+cases, so its standard error is larger, at $4.0$ percentage points.
+\item Parity estimates for a small group are therefore \FSWarn{noisy}, even when
+the underlying tool is exactly as described.
+\item We should report intervals for these estimates, naming the method,
+and we should not issue verdicts from point estimates alone.
+\item The next slide uses \FSConcept{Wald} $95\%$ intervals (normal
+approximation, no continuity correction) throughout.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: visual
+\begin{frame}[label=fs125-ciforest]{Wald Intervals: Sensitivity Overlaps, Precision Does Not}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.5cm,xmin=30,xmax=100,ymin=0.4,ymax=4.6,
+ xlabel={Rate (\%)},ytick={1,2,3,4},
+ yticklabels={Sensitivity A,Sensitivity B,Precision A,Precision B},
+ title={Equal sensitivity is compatible with sampling noise; the precision gap is not}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,
+ error bars/.cd,x dir=both,x explicit]
+ table[col sep=comma,x=x,y=y,x error=xerr] {data/fig_ci_forest.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.5em]
+\item Wald $95\%$ intervals (normal approximation, no continuity
+correction) \FSSynthetic; the unpooled Wald $95\%$ interval for the precision difference
+A$-$B is $37.2$ percentage points, from $28.8$ to $45.5$ points, so the
+gap is far larger than its sampling noise.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: 12.5.4 | FS-STAGE: ai, question
+\begin{frame}[label=fs125-predict5]{Predict First: Auditing with AI}
+\FSPredict{We are about to ask Copilot to audit this tool from the raw
+file. Predict the single most likely way its answer could mislead us
+even if every number it prints is correct.}
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant drafts group-metric tables well, but it will
+happily repeat the word ``fair'' without naming a definition.
+\item The assistant may also invent a legal threshold, because plausible
+legal language is exactly the kind of text that it produces fluently.
+\item Our defence is to enumerate the definitions ourselves and to
+forbid the unqualified verdict and the invented authority in advance.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, variables, definitions, denominators or
+checks, so any verdict returned is \FSWarn{uncheckable}.
+\item It also asks ``is it fair?'', which invites the assistant to choose
+the definition for us, and ``does it discriminate?'', which invites a
+legal conclusion no dataset can supply.
+\item \FSGood{Improved:} the prompt on the next two slides, which states
+the role, the file, the variables and types, the definitions to use,
+the packages, the counts to print first, the interval method to name,
+and the separation of results, interpretation and assumptions.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-prompt1]{The Improved Prompt, in Full (1 of 2)}
+Copy-ready prompt, part 1 of 2: paste this part and the next slide's
+part together into Copilot (CUHK account), with the file attached
+\FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-prompt2]{The Improved Prompt, in Full (2 of 2, Continued)}
+Copy-ready prompt, part 2 of 2 (continued from the previous slide):
+paste immediately after part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append word for word.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.35em]
+\item Clause 2 is why the next slides show code and verbatim output, not
+just a verdict.
+\item Clause 4 is why no sentence here cites a law or threshold that the
+prompt did not supply.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs125-code-r1]{Generated R Code: Group Metrics (1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=14]{code/fairness_metrics.R}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs125-code-r2]{Generated R Code (2 of 2, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only), continued
+from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=27]{code/fairness_metrics.R}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs125-code-py1]{Generated Python Code: Group Metrics (1 of 3)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/fairness_metrics.py}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs125-code-py2]{Generated Python Code (2 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4),
+continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/fairness_metrics.py}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs125-code-py3]{Generated Python Code (3 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4),
+continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=31]{code/fairness_metrics.py}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs125-out-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/fairness_metrics_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The count check comes first: \FSNum{$2{,}000$ rows}, no missing
+values, counts matching our table; the last interval is R's
+\texttt{prop.test} with its default \FSConcept{Yates} correction.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs125-out-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/fairness_metrics_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees with R on every rate and every Wald interval,
+because both programs implement the same named method.
+\item Python additionally prints the \FSConcept{unpooled Wald} interval for the
+precision difference: $0.3715$, from $0.2880$ to $0.4550$.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs125-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{The rates:} both languages print base rates $0.4000$ and
+$0.1000$, sensitivity $0.8000$ in both groups, precisions $0.8421$ and
+$0.4706$, and selection rates $0.3800$ and $0.1700$, matching our hand
+calculations.
+\item \textbf{Means of 0/1 columns:} R \texttt{mean()} and pandas
+\texttt{mean()} both average the indicator directly, which is why the
+base and selection rates need no special function.
+\item \textbf{The interval default:} our Wald intervals use \emph{no}
+continuity correction because we named that method in the prompt; R's
+\texttt{prop.test} applies a \FSConcept{Yates} correction by default
+(\texttt{correct = TRUE}) and gives $(-0.0877,\,0.0877)$ for the
+sensitivity difference.
+\item \textbf{Excel:} \texttt{=320/380} returns $0.8421$ and
+\texttt{=80/170} returns $0.4706$, so a spreadsheet cross-checks the two
+precisions in seconds.
+\item If the precision ever comes out equal in the two groups, then the
+conditioning was flipped somewhere in the code, and we should look for
+that error before we believe the output.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-followups]{Follow-Up Prompts: Pricing, Defaults, Explanation}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+Follow-up 1 turns a verdict into priced alternatives (next slide).
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fs125-followup-out]{What Follow-Up 1 Returns (Verbatim)}
+AI-generated code, checked by running (R 4.3.3, base R only); the
+output below is verbatim.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/fairness_followup_r.txt}
+\begin{itemize}\fsitems[0.7em]
+\item Forcing selection parity costs Group B a false positive rate of
+$0.3333$ and a precision of $0.2105$, exactly as we priced by hand.
+\item Forcing predictive parity costs Group B its selection rate,
+which falls to $0.0950$.
+\item The follow-up has therefore converted ``unfair'' into two
+\FSKey{priced options} that accountable humans can choose between.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs125-cross1]{Auditing an Illustrative AI Fairness Claim (C.R.O.S.S.)}
+The following claim is an illustrative AI output that we have invented
+for diagnosis, and it is not a quotation from any real system.
+\begin{fsai}[Illustrative AI output --- invented for diagnosis]
+``Error rates are equal and accuracy is $87.5\%$, so the tool is fair and
+complies with the four-fifths rule.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Count.} The data contain $1{,}000$ applicants in each
+group, and the base rates are $40\%$ in Group A and $10\%$ in Group B.
+\item \textbf{Recompute.} The sensitivity and the false positive rate
+are indeed equal, but the precision is $84.2\%$ versus $47.1\%$ and the
+selection ratio is $0.45$ \FSHcode{H3}.
+\item \textbf{Other tools.} Agreement between tools on the word ``fair''
+is worth nothing when no definition has been named.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs125-cross2]{Auditing the Claim, Continued (C.R.O.S.S.)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Statistical principles.} The tool passes one definition and
+fails two definitions, exactly as the conflict proposition predicts
+\FSHcode{H4}.
+\item The framing of the claim hides the two failing definitions, and
+that concealment is itself a defect of the claim \FSHcode{H6}.
+\item \textbf{Sources and scope.} No law appeared in the data file or in
+the prompt, so the compliance claim has been introduced from nowhere
+\FSHcode{H5}.
+\item The data are synthetic in any case, so no real compliance question
+could arise from them.
+\item We conclude that the claim should be rejected, even though every
+individual number inside it is correct.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs125-promptcard]{Prompt Card: Auditing a Classifier for Fairness}
+\begin{fspromptcard}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\end{fspromptcard}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: example
+\begin{frame}[label=fs125-transfer-hk]{Transfer: Two Hong Kong Decisions, Two Definitions}
+\begin{itemize}\fsitems[0.8em]
+\item Consider diabetes screening in a community programme
+\FSSynthetic, where missing a true case delays treatment for that patient.
+\item In that setting, \FSConcept{equal sensitivity} across districts is a defensible
+primary criterion, provided that the precision is also reported so that
+the clinics can staff their follow-up appointments.
+\item Consider instead a public-housing priority flag \FSSynthetic, where a
+flag changes an applicant's queue position and may stigmatise the
+applicant.
+\item In that setting, the selection rates and the precision in each
+group must be published alongside any claim that the error rates are
+equal.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: example
+\begin{frame}[label=fs125-same-math]{Same Mathematics, Different Harms}
+\begin{itemize}\fsitems[0.9em]
+\item The mathematics is the same in both settings, because the same
+three definitions and the same conflict govern both decisions.
+\item The harms are nevertheless different, so the primary definition
+that we enforce is different as well.
+\item The statistician prices each option, as we did for the shortlisting
+tool, and accountable humans then make the choice.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 12.5.4 | FS-STAGE: practice, question
+\begin{frame}[label=fs125-predict6]{Predict First: Before the Exercises}
+\FSPredict{Before attempting the exercises, predict which single
+condition, if it held, would make all three parities compatible, and
+which degenerate choice would rescue predictive parity alone.}
+\begin{itemize}\fsitems[0.8em]
+\item The exercises use new numbers, separate from the worked example,
+and their answers appear only in the self-study build.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: practice
+\begin{frame}[label=fs125-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that two groups have equal base rates of $20\%$ and
+identical confusion matrices, with TP $160$, FN $40$, FP $60$, and
+TN $740$ in each group. Which of the parities in this topic hold, and
+why do they hold?
+\item Suppose that the selection rates in two groups are $30\%$ and
+$27\%$. What is the four-fifths ratio for these two groups, and what may
+and may not be concluded from that ratio?
+\end{enumerate}
+\FSID{12.5.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.5.4 | FS-STAGE: practice, answer
+\begin{frame}[label=fs125-ex1-ans]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\item \FSAnswer{All three parities hold in this case. The sensitivity
+($160/200=80\%$), the false positive rate ($60/800=7.5\%$), the
+precision ($160/220=72.7\%$), and the selection rate ($220/1000=22\%$)
+are identical in the two groups by construction, because the confusion
+matrices themselves are identical. Equal base rates remove the conflict
+in the conflict proposition, so nothing forces the definitions apart.}
+\item \FSAnswer{The ratio is $27/30=0.90$, and this value lies above the
+$0.80$ heuristic flag. We may conclude only that this heuristic raises
+no flag, and we may not conclude that the tool is fair under the other
+definitions or that it complies with any law.}
+\end{enumerate}
+\FSID{12.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 12.5.4 | FS-STAGE: practice
+\begin{frame}[label=fs125-ex2]{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item A colleague claims that a perfect predictor satisfies every
+fairness definition. Refute this claim, or qualify it, by using the
+conflict proposition and its exceptions.
+\item Suppose that $Se=0.8$ and $FPR=0$ in both groups, and suppose that
+the base rates are $40\%$ and $10\%$. Compute the precision and the
+selection rate in each group, and state which hypothesis of the
+conflict proposition fails.
+\end{enumerate}
+\FSID{12.5.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.5.4 | FS-STAGE: practice, answer
+\begin{frame}[label=fs125-ex2-ans]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The claim is false when the base rates are unequal. A perfect
+predictor does satisfy predictive parity, because its positive predictive
+value equals $1$ in both groups, but its selection rates equal the
+differing base rates, so selection-rate parity fails. A useless rule
+fails in the mirror-image way, because it meets selection-rate parity
+while its precision equals the base rate in each group.}
+\item \FSAnswer{The precision equals $1$ in both groups, so predictive parity
+holds, and the selection rates are $32\%$ and $8\%$. The hypothesis
+$0<FPR$ is the hypothesis that fails, and this case is a degenerate
+escape rather than a practical design target.}
+\end{enumerate}
+\FSID{12.5.4}
+\end{frame}
+\fi
+
+% FS-ID: 12.5.2 | FS-STAGE: practice
+\begin{frame}[label=fs125-ex3]{Exercises III and Scope}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item Write a five-line memo that rejects the vendor's claim from the
+opening slides. Your memo must name the definition that the tool
+passes, the two definitions that the tool fails, and the two priced
+options.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item The scope of this topic is the definitions themselves and the
+conditions under which they conflict, all illustrated on counts
+\FSSynthetic.
+\item Choosing among the definitions is a policy decision, and a real
+audit would need real and lawfully obtained group data, with the
+uncertainty in every estimate reported.
+\end{itemize}
+\FSID{12.5.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.5.2 | FS-STAGE: practice, answer
+\begin{frame}[label=fs125-ex3-ans]{Exercises III: Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{The memo must state that equalised odds holds, that the
+precision is $84.2\%$ in Group A and $47.1\%$ in Group B, and that the
+selection rates are $38\%$ and $17\%$ with a ratio of $0.45$. The memo
+must also state that forcing selection-rate parity costs a false
+positive rate of $33.3\%$ and a precision of $21.1\%$, whereas forcing
+predictive parity costs a selection rate of only $9.5\%$. The memo must
+finally state that the decision belongs to accountable humans who name
+the definition that they are enforcing.}
+\end{enumerate}
+\FSID{12.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 12.5.4 | FS-STAGE: practice, ai
+\begin{frame}[fragile,label=fs125-transfer-ex]{Method-Transfer Exercise: A Screening Programme}
+\begin{enumerate}\fsitems[0.6em]
+\setcounter{enumi}{5}
+\item The file \texttt{data/screening\_transfer\_synthetic.csv} holds
+$2{,}000$ people screened for a condition in two Hong Kong districts
+\FSSynthetic: \texttt{district} (X or Y, $1{,}000$ each), \texttt{case}
+(true status, 0/1) and \texttt{referred} (0/1). Modify the improved
+prompt for this file (the copy-ready version is in the appendix), run
+the returned code in \emph{both} R and Python, and report by district
+the base rate, sensitivity, false positive rate, precision and
+selection rate with denominators. State separately whether equalised
+odds, predictive parity and selection-rate parity hold, explain one
+default or assumption difference between the two languages (for
+example an interval method or a correction default), and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{12.5.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.5.4 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fs125-transfer-ans]{Method-Transfer Exercise: Answer (Self-Study)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4;
+the R 4.3.3 run prints the same values). Verbatim output:
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_python.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: practice, ai, answer
+\begin{frame}[label=fs125-transfer-ans2]{Method-Transfer Exercise: Reading the Answer (Self-Study)}
+\begin{itemize}\fsitems[0.7em]
+\item Equalised odds holds (sensitivity $0.9000$, false positive rate
+$0.0500$ in both districts), but predictive parity fails ($0.8852$
+versus $0.6667$) and selection-rate parity fails ($0.3050$ versus
+$0.1350$, ratio $0.4426$), exactly as the conflict proposition predicts
+when base rates are $30\%$ and $10\%$.
+\item Default difference: a Wald interval named in the prompt uses no
+continuity correction in either language, whereas R's
+\texttt{prop.test} would silently add its Yates correction unless
+\texttt{correct = FALSE} is set, so the method must be named, not
+assumed.
+\item C.R.O.S.S. audit: counts and denominators were printed first and
+recomputed by hand, both languages agree, no causal or legal claim was
+made, and the data are synthetic, so the verdicts describe the exercise
+only.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}
+\fi
+
+\appendix
+\section{Copy-Ready Prompts}
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-weak]{Appendix: Weak Prompt and Prompt Card}
+Copy-ready weak prompt (shown so that you can recognise and avoid it):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-card]{Appendix: Prompt Card}
+Copy-ready prompt card:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-improved1]{Appendix: Improved Prompt (1 of 2)}
+Copy-ready prompt, part 1 of 2: paste with part 2 into Copilot (CUHK
+account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-improved2]{Appendix: Improved Prompt (2 of 2, Continued)}
+Copy-ready prompt, part 2 of 2 (continued): paste immediately after
+part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-contract]{Appendix: Five-Clause Contract and Follow-Ups}
+Copy-ready five-clause contract (Topic 1.4; revisited in Topic 1.9), appended word for word:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-followups]{Appendix: Follow-Up Prompts}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fs125-app-transfer]{Appendix: Method-Transfer Prompt (Copilot, CUHK Account)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/transfer_prompt.txt}
+\FSID{12.5.4}
+\end{frame}
+
+% FS-ID: 12.5.4 | FS-STAGE: appendix
+\begin{frame}[label=fs125-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The base-rate and conditioning framing in this topic is adapted
+from \emph{Introduction to Modern Statistics} (IMS2) by
+\c{C}etinkaya-Rundel and Hardin, OpenIntro, licensed CC BY-SA 3.0,
+Chapters 4 and 26; the explanations and wording here are our own.
+\item All datasets, counts, figures and worked examples in this topic
+are original constructions \FSSynthetic, created for FlippedStat; no
+real applicants, patients or districts are described.
+\item The fairness definitions and impossibility results are standard
+results stated with their conditions; the four-fifths value is used
+only as a screening heuristic, with no legal claim for any
+jurisdiction.
+\item The illustrative AI claim audited in this topic was invented for
+diagnosis and is labelled as such where it appears.
+\end{itemize}
+\FSID{12.5.4}
+\end{frame}

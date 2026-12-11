@@ -1,6 +1,6 @@
 You are helping with a FlippedStat capstone main analysis in
 Microsoft Copilot Chat on my CUHK account. Use only the
-synthetic file capstone_synthetic.csv that I attach; do not use any
+synthetic file capstone_synthetic.csv (scoped: T14_1/capstone_synthetic.csv) that I attach; do not use any
 real student data.
 1. Use only the attached file. Before any analysis, report
 the rows and columns you read and the missing values in
@@ -33,7 +33,7 @@ mean-only baseline using the holdout column. There is no
 randomness in these fits, so no seed is needed; do not
 re-split the data.
 Write runnable R code (base R only) and runnable Python
-code (pandas, numpy, scipy) that read capstone_synthetic.csv and
+code (pandas, numpy, scipy) that read capstone_synthetic.csv (scoped: T14_1/capstone_synthetic.csv) and
 print every number above. In Python state explicitly how
 you force the Welch version, because the scipy default
 differs from R. Keep interpretation in association

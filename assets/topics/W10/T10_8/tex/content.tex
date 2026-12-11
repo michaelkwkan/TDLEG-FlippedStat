@@ -1,0 +1,1234 @@
+% Topic 10.8 Audit lab: two numbers and one extreme row | style v1.4 (Kan 2026-12-10)
+% Part A + Part B Prompt-Code-Result for 10.8.1/10.8.2/10.8.3. All datasets
+% original synthetic; outlier/leverage/influence definitions and the
+% report-with-and-without discipline adapted (Credits slide + docs/SOURCES.md
+% only); every number asserted by data/verify_T10_8_v14.py; figures addplot
+% table from data/fig_*.csv; R/Python outputs verbatim in outputs/.
+\section{Slope versus $R$-squared}
+\begin{frame}[label=fs108-predict-1]{Predict First: Slope versus $R$-squared}
+\FSLO{W10.3 --- Diagnose model failures with residual plots and influence measures, and justify a transformation.}
+\FSPredict{we express scores as proportions instead of points, so every $y$-value is divided by $100$. Predict what happens to the slope and to $R^2$ before we define either number.}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs108-1]{Two Numbers, Two Different Questions}
+\begin{itemize}\fsitems[0.9em]
+\item In Topic 10.7, we studied \FSConcept{Study C}, a laboratory dataset \FSSynthetic{} in which
+the sample size was $n=12$, the variable $x$ recorded study hours, and
+the variable $y$ recorded the score. This topic continues with the same Study C, whose fitted slope is $3.5$ marks per hour.
+\item The fitted line for those data was $\hat y = 45.0 + 3.5x$, and the
+coefficient of determination for the fit was $R^2 = 0.9487$.
+\item Auditors often quote these two numbers as if the two numbers
+measured the same thing.
+\item In fact, the \FSKey{slope} and \FSConcept{$R$-squared} answer two
+different questions, and this topic audits both numbers.
+\end{itemize}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: definition
+\begin{frame}[label=fs108-2]{What the Slope and $R^2$ Each Measure}
+\begin{definition}[Slope and $R$-squared]
+We write $S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y)$ for the sum of
+cross-products, and we write $S_{xx}=\sum_i(x_i-\bar x)^2$ and
+$S_{yy}=\sum_i(y_i-\bar y)^2$ for the two sums of squared deviations.
+The slope and $R$-squared are then defined by
+\begin{align*}
+\text{slope } b &= \frac{S_{xy}}{S_{xx}}
+&&\text{(the slope is in units of $y$ per unit of $x$)}\\
+R^2 &= 1-\frac{\sum_i e_i^2}{S_{yy}} = r^2
+&&\text{($R^2$ is a unit-free share of the $y$-variation).}
+\end{align*}
+\end{definition}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs108-3]{Reading the Two Definitions}
+\begin{itemize}\fsitems[0.9em]
+\item The slope tells us how steep the line is in the units that we
+have chosen for $x$ and for $y$.
+\item The value of $R^2$ tells us what share of the variation in $y$
+the line explains, and this share carries no units.
+\item A slope quoted without its \FSWarn{units} is an unfinished claim, and an
+$R^2$ quoted without its \FSWarn{$x$-range} and its sample size $n$ is also an
+unfinished claim.
+\end{itemize}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: proposition
+\begin{frame}[label=fs108-4]{Rescaling: The Slope Moves and $R^2$ Does Not}
+\begin{proposition}
+Suppose that we rescale the response by replacing $y$ with $cy$, where
+$c\neq 0$, and suppose that we rescale the predictor by replacing $x$
+with $dx$, where $d\neq 0$. We set aside any shifts of location, since
+shifts do not affect the slope or $R^2$. Then the slope $b$ becomes
+$(c/d)\,b$, while $R^2$ is unchanged. The sign of the correlation $r$
+flips if and only if $cd<0$.
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item The proposition says that the \emph{slope} depends on the ruler
+that we use to measure $x$ and $y$.
+\item The proposition also says that \emph{$R$-squared} does not depend
+on that ruler at all.
+\item We prove the proposition on the next frame by tracking each sum
+of squares through the two rescalings.
+\end{itemize}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: proof
+\begin{frame}[label=fs108-5]{Proof That Rescaling Moves Only the Slope}
+\begin{proofup}
+We consider the $y$-scaling first. Under this scaling, the
+cross-product sum $S_{xy}$ becomes $cS_{xy}$, and the sum $S_{xx}$ is
+unchanged, so we obtain
+\begin{align*}
+b=\frac{S_{xy}}{S_{xx}} &\mapsto \frac{cS_{xy}}{S_{xx}} = c\,b,\\
+R^2=\frac{S_{xy}^2}{S_{xx}S_{yy}} &\mapsto
+\frac{c^2S_{xy}^2}{S_{xx}\,c^2S_{yy}} = R^2 .
+\end{align*}
+We next consider the $x$-scaling. Under this scaling, the
+cross-product sum $S_{xy}$ becomes $dS_{xy}$, and the sum $S_{xx}$
+becomes $d^2S_{xx}$, so the slope $b$ becomes $b/d$, and the factors
+in $R^2$ again cancel. Finally, the numerator of $r$ scales by $cd$,
+while the denominator of $r$ scales by $|cd|$, so the magnitude
+$|r|$ is fixed, and the sign of $r$ flips if and only if $cd<0$.
+\qed
+\end{proofup}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: example, solution
+\begin{frame}[label=fs108-6]{Worked Example: The Same Students and Three Slopes}
+\begin{example}
+Suppose that we start from the fit $\hat y=45.0+3.5x$ of
+Topic 10.7 \FSSynthetic{}, for which $R^2=0.9487$, the variable $x$ is measured in
+hours, and the variable $y$ is measured in score points. What happens
+to the slope and to $R^2$ when we express $y$ as a proportion, and
+what happens when we express $x$ in minutes instead of hours?
+\end{example}
+\begin{solution*}
+We apply the rescaling proposition of the frame ``Rescaling: The Slope
+Moves and $R^2$ Does Not'' in each case, and we obtain
+\begin{align*}
+\text{(a) } y/100:&\quad b \mapsto 3.5/100 = 0.035
+\text{ proportion per hour}, &&R^2 = 0.9487;\\
+\text{(b) } 60x:&\quad b \mapsto 3.5/60 = 0.0583
+\text{ points per minute}, &&R^2 = 0.9487.
+\end{align*}
+\end{solution*}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: solution, interpret
+\begin{frame}[label=fs108-7]{Reading the Rescaled Slope Correctly}
+\begin{itemize}\fsitems[0.9em]
+\item Nothing about the students has changed in either rescaling,
+because we have changed only the ruler that we use to measure them.
+\item Reading (a) says that the fitted proportion rises by $0.035$
+per hour, which is a rise of $3.5$ \FSKey{percentage points} per
+hour.
+\item Reading (a) does \emph{not} say that the score rises by
+$3.5\%$ per hour, because a slope is not a percentage change unless
+the response $y$ itself has been logged.
+\item Even when the response is a proportion, the slope is measured
+in percentage \emph{points}, and percentage points are not the same
+thing as a percentage change.
+\item In both rescalings, the value of $R^2$ remains $0.9487$,
+exactly as the proposition promised.
+\end{itemize}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs108-fig-study]{The Fit Behind Both Numbers}
+The slope prices one more study hour; $R^2$ prices the spread explained.
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,
+  xlabel={Study hours $x$ ($n=12$)},ylabel={Score $y$ (points)},
+  xmin=0,xmax=10,ymin=40,ymax=82,xtick={0,2,4,6,8,10},
+  legend pos=south east,
+  title={Slope $3.5$ points/hour; $R^2=0.9487$ of score variation explained}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_study.csv};
+\addplot[FSGreen,line width=1.4pt]
+  table[col sep=comma,x=x,y=fit] {data/fig_study_line.csv};
+\addlegendentry{$\hat y=45.0+3.5x$}
+\node[font=\small,FSNavy,anchor=west] at (axis cs:0.4,79)
+  {new units: $0.035$ proportion/h, $R^2$ still $0.9487$};
+\end{axis}
+\end{tikzpicture}\par}
+Rescaling rewrites the slope's number and units; $R^2$ does not notice. \FSSynthetic{}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs108-9]{What $R^2$ Rewards, Together With Its Conditions}
+\begin{itemize}\fsitems[0.8em]
+\item The value of $R^2$ compares the explained spread with the total
+spread, so $R^2$ is a property of \emph{this sample's} $x$-range, and
+it is not a property of the relationship alone.
+\item We now state a \FSKey{conditional claim}. If the linear
+relation stays the \emph{same} and the residual variance stays the
+\emph{same}, then a wider spread of $x$ raises the explained share,
+so $R^2$ rises, and no better model is required for this rise.
+\item A row with a far value of $x$ that \emph{breaks} the relation
+does the opposite, as the next section shows when one such row makes
+$R^2$ collapse from $0.997$ to $0.100$.
+\item For these reasons, we should never rank two studies, two
+classes, or two clinics by $R^2$ alone.
+\item Instead, we should ask for the slope with its units, for the
+$x$-range, for the sample size $n$, and for the residual standard
+deviation.
+\end{itemize}
+\FSID{10.8.1}
+\end{frame}
+
+% FS-ID: 10.8.1 | FS-STAGE: remark
+\begin{frame}[label=fs108-10]{Two Incomplete Claims That Auditors Should Reject}
+\begin{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item The claim ``$R^2=0.95$, so this is an excellent model'' is
+incomplete, because the claim does not say for what spread of $x$
+the model is excellent.
+\item The claim ``the slope is $3.5$, so this is a big effect'' is
+also incomplete, because the claim does not say in what units the
+slope is measured, or over what range the slope was estimated.
+\item An auditor should therefore ask two questions of every such
+claim. Excellent \emph{for what spread of $x$}? Big \emph{in what
+units, and over what range}?
+\end{itemize}
+\end{remark*}
+\FSID{10.8.1}
+\end{frame}
+
+\section{An influential observation}
+\begin{frame}[label=fs108-predict-2]{Predict First: An influential observation}
+\FSPredict{ten points sit almost exactly on a rising line. We add one far point at $(20,4)$, well below the pattern. Predict what happens to the slope and to $R^2$: a small change, or a collapse? Commit to a rough size before the next frames.}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs108-11]{Outlier, Leverage, and Influence Are Three Different Words}
+We separate three ideas that students often merge into one idea.
+\begin{definition}[Outliers in $y$, in $x$, and bivariately]
+\begin{itemize}\fsitems[0.7em]
+\item A row is an \FSKey{outlier in $y$} when the row has a large
+residual, which means that the row lies far from the line in the
+vertical direction.
+\item A row is an \FSKey{outlier in $x$} when the value of $x$ for
+that row lies far from the mean $\bar x$.
+\item A point can also be unremarkable in each margin separately,
+yet outlying \FSConcept{bivariately}, because the point lies off the
+pattern that the other rows form.
+\end{itemize}
+\end{definition}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: definition
+\begin{frame}[label=fs108-12]{Leverage and Influence, Defined}
+We continue with the two ideas that complete the distinction.
+\begin{definition}[Leverage and influence]
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{leverage} of row $i$ is
+$h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}}$, and leverage measures
+the potential of the row to pull the line, as judged from the
+$x$-position of the row alone. The leverages sum to $2$, the number
+of fitted parameters, so the average leverage is $2/n$.
+\item A row is \FSKey{influential} when deleting the row actually
+changes the fit materially, and roughly speaking, the influence of a
+row is its leverage multiplied by its disagreement with the pattern
+of the remaining rows. \FSConcept{Cook's distance} $D$ combines the
+two: $D_i=\frac{e_i^2}{2\,\mathrm{MSE}}\cdot\frac{h_i}{(1-h_i)^2}$.
+\end{itemize}
+\end{definition}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs108-13]{Why Influence Is a Product and Not a Single Factor}
+\begin{itemize}\fsitems[0.9em]
+\item A row with high \emph{leverage} need not distort the fit,
+because the row may agree with the pattern that the other rows form.
+\item A row that is an outlier in $y$ but sits near $\bar x$ barely
+moves the slope, because such a row has very little leverage.
+\item The \emph{influence} of a row is therefore the product of the
+two factors, and influence is neither factor on its own.
+\item On the next frame, we add one extreme row to a dataset
+\FSSynthetic{}, and we watch what that single row does to the line.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: example
+\begin{frame}[label=fs108-fig-influence]{One Row Rewrites the Line}
+Base data \FSSynthetic{}: $n=10$, $\hat y=1.05+0.99x$, $R^2=0.997$; add $(20,4)$.
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,
+  xlabel={$x$ ($n=11$ with extreme row)},ylabel={$y$},
+  xmin=0,xmax=22,ymin=0,ymax=13,xtick={0,5,10,15,20},
+  legend pos=north east,legend style={fill=white,fill opacity=0.85,text opacity=1},
+  title={Slope $0.99\to0.18$ ($-82\%$), $R^2$ $0.997\to0.100$: one row did this}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_audit_base.csv};
+\addplot[only marks,mark=square*,mark size=3pt,FSError,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_audit_extreme.csv};
+\addplot[FSGreen,line width=1.4pt]
+  table[col sep=comma,x=x,y=fit] {data/fig_line_without.csv};
+\addlegendentry{without row: $\hat y=1.05+0.99x$, $R^2=0.997$}
+\addplot[FSError,line width=1.4pt,dashed]
+  table[col sep=comma,x=x,y=fit] {data/fig_line_with.csv};
+\addlegendentry{with row: $\hat y=5.06+0.18x$, $R^2=0.100$}
+\node[font=\small,FSError,anchor=east] at (axis cs:19.4,2.0)
+  {extreme row $(20,4)$};
+\end{axis}
+\end{tikzpicture}\par}
+The far row widens the $x$-range, yet $R^2$ collapses: it breaks the relation.
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs108-15]{Auditing the Extreme Row in Numbers}
+\begin{solution*}
+We audit the extreme row $(20,4)$ by computing its leverage, its
+residual, and its Cook's distance, and the calculations are as
+follows.
+\begin{align*}
+\text{leverage } h &= \frac{1}{11}+\frac{(20-6.82)^2}{S_{xx}} = 0.726\\
+\text{fitted value, residual} &= 5.056+0.1785\times20=8.63,\quad e=4-8.63=-4.63\\
+\text{Cook's } D &= 11.89
+\end{align*}
+The leverage value of $0.726$ is high (the average leverage here is
+$2/11\approx0.18$), the residual of $-4.63$
+shows the disagreement of the row with the pattern, and Cook's $D$
+combines the residual with the leverage. Every other row has
+$D\leq0.20$, as the next figure shows.
+\end{solution*}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-15b]{The Leave-One-Out Refit Measures the Influence}
+\begin{itemize}\fsitems[0.9em]
+\item We also carry out a \FSKey{leave-one-out refit}, in which we delete
+the extreme row and then refit the line.
+\item This refit restores the slope to $0.99$ and restores $R^2$ to
+$0.997$, from $0.18$ and $0.100$ with the row included.
+\item That change \emph{is} the influence of the row, and we have measured
+the influence directly rather than merely flagging the row.
+\item Cook's $D=11.89$ summarises the same fact in one number, because
+it combines the leverage $0.726$ with the residual $-4.63$.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-fig-cook]{Cook's Distance by Row: One Row Owns the Fit}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,ybar,bar width=16pt,
+  xlabel={row},ylabel={Cook's distance $D$},
+  xmin=0,xmax=12,ymin=0,ymax=13,xtick={1,2,3,4,5,6,7,8,9,10,11},
+  title={Cook's $D$ by row: row 11 has $D=11.89$, every other row $D\leq0.20$}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=row,y=cook_d] {data/fig_cook.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.4em]
+\item The bars are the $11$ computed values of $D$; only \FSNum{row 11}
+is large, which is the influence statement in one picture. \FSSynthetic{}
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: remark
+\begin{frame}[label=fs108-16]{A Counterexample: Leverage Need Not Distort}
+\begin{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item Consider instead an \emph{aligned} far row, namely the row
+$(20,21)$, which lies on the pattern that the other rows form.
+\item This aligned row has the same leverage as before, namely
+$0.726$, yet the fitted slope is $0.997$, and the fit has
+$R^2=0.999$.
+\item The counterexample shows that leverage need not distort a fit.
+\item What bites is leverage \emph{times} disagreement, and the
+aligned row has leverage without disagreement.
+\end{itemize}
+\end{remark*}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-fig-aligned]{Leverage Need Not Distort: The Aligned Row}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,
+  xlabel={$x$ ($n=11$ with aligned row)},ylabel={$y$},
+  xmin=0,xmax=22,ymin=0,ymax=24,xtick={0,5,10,15,20},
+  legend pos=north west,legend style={fill=white,fill opacity=0.85,text opacity=1},
+  title={Aligned row $(20,21)$: same leverage $0.726$, slope $0.997$, $R^2=0.999$}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_audit_base.csv};
+\addplot[only marks,mark=square*,mark size=3pt,FSGreen,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_audit_aligned.csv};
+\addplot[FSGreen,line width=1.4pt]
+  table[col sep=comma,x=x,y=fit] {data/fig_line_aligned.csv};
+\addlegendentry{with aligned row: slope $0.997$, $R^2=0.999$}
+\end{axis}
+\end{tikzpicture}\par}
+High leverage with agreement extends the line; high leverage with
+disagreement rewrites it. \FSSynthetic{}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs108-17]{Hong Kong Transfer: A Clinic Waiting-Time Audit}
+\begin{itemize}\fsitems[0.8em]
+\item We now consider a scenario \FSSynthetic{} that uses the
+same numbers in new clothes. We reuse the numbers deliberately, so
+that you can audit the arithmetic, and not because clinic waits are
+really this tidy.
+\item Suppose that we observe ten clinic sessions, where $x$ is the
+number of referrals booked, and where $y$ is the mean waiting time
+measured in units of 10 minutes.
+\item The fitted line for these ten sessions is
+$\hat y=1.05+0.99x$, and the fit has $R^2=0.997$.
+\item An eleventh session then records the row $(20,4)$, so this
+session has many referrals but short waits. Perhaps this session was
+a typhoon-signal morning, and perhaps extra staff were rostered for
+that morning.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fs108-18]{What the Clinic Auditor Should Do With the Eleventh Session}
+\begin{itemize}\fsitems[0.8em]
+\item If we delete the eleventh session merely because $R^2$
+``improves'' to $0.997$, then we delete the most operationally
+interesting session in the data.
+\item We should therefore \FSWarn{not delete the session without a
+documented reason}, such as a data error, or a decision that the
+session is out of scope by design.
+\item The discipline is that we \FSKey{report the analysis
+with \emph{and} without the point}. In this scenario, we report the
+slope of $0.18$ against the slope of $0.99$, and we report the
+$R^2$ of $0.100$ against the $R^2$ of $0.997$.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fs108-19]{Investigating Why the Session Differs}
+\begin{itemize}\fsitems[0.9em]
+\item We should also investigate \emph{why} the row differs from the
+other rows, because the reason for the difference is part of the
+finding.
+\item The same audit applies to counts for MTR station areas, and it
+also applies to CUHK class sizes, because one station, one class, or
+one session can own the slope.
+\item Screening rules of thumb for $h$ or $D$ can flag a row for a
+closer look, but no threshold by itself licenses deletion: the
+leave-one-out refit and the documented reason decide.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\section{Reversed regression direction}
+\begin{frame}[label=fs108-predict-3]{Predict First: Reversed regression direction}
+\FSPredict{the regression of $y$ on $x$ for the audit data has slope $0.18$. To predict $x$ from $y$, a student proposes the reciprocal $1/0.1785\approx5.60$. Predict whether the true reversed slope is near $5.60$, near $1$, or well below $1$.}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs108-20]{Can We Simply Run the Regression Backwards?}
+\begin{itemize}\fsitems[0.9em]
+\item When we include the extreme row, the regression of $y$ on $x$
+gives a slope of $0.18$.
+\item A student now wants to predict $x$ from $y$, and the student
+proposes that we invert the slope, which would give a slope of
+$1/0.1785 \approx 5.60$.
+\item Is this inverted slope the slope of the regression of $x$ on
+$y$? The answer is no, and the next frame explains why the answer
+is no.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: definition, concept
+\begin{frame}[label=fs108-21]{The Two Least-Squares Lines Minimise Different Losses}
+\begin{definition}[Two least-squares lines]
+The regression of $y$ on $x$ minimises the vertical residuals, and
+its slope is $b_{yx}=S_{xy}/S_{xx}$. The regression of $x$ on $y$
+minimises the horizontal residuals in the $x$--$y$ plot, and its
+slope is $b_{xy}=S_{xy}/S_{yy}$. The two regressions therefore use
+different losses, and they give different lines, unless the points
+lie exactly on a line. Both lines pass through the point of means
+$(\bar x,\bar y)$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{direction} of a regression is part of the method,
+because the regression of $y$ on $x$ and the regression of $x$ on
+$y$ answer different prediction questions.
+\item Neither direction licenses a causal reading by itself, because
+a fitted line describes association in the data that we observed.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: proposition
+\begin{frame}[label=fs108-22]{The Product of the Two Slopes Is $R^2$}
+\begin{proposition}
+Suppose that $S_{xx}>0$ and that $S_{yy}>0$. Then the two slopes
+satisfy $b_{yx}\,b_{xy}=R^2$, and each slope has the sign of the
+correlation $r$. If we invert one slope in order to obtain the other
+slope, then we overstate the other slope by the factor $1/R^2$.
+\end{proposition}
+\begin{itemize}\fsitems[0.9em]
+\item The proposition tells us exactly how large the inversion error
+is, and the size of the error depends only on $R^2$.
+\item When the fit is weak, the value of $R^2$ is small, so the
+factor $1/R^2$ is large, and the inversion error is severe.
+\item We prove the proposition on the next frame.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: proof
+\begin{frame}[label=fs108-23]{Proof That the Product of the Slopes Is $R^2$}
+\begin{proofup}
+We multiply the two slope formulas together, and we also rewrite
+each slope in terms of the correlation and the two standard
+deviations. The calculations are
+\begin{align*}
+b_{yx}\,b_{xy}
+&= \frac{S_{xy}}{S_{xx}}\cdot\frac{S_{xy}}{S_{yy}}
+ = \frac{S_{xy}^2}{S_{xx}S_{yy}} = r^2 = R^2,\\
+b_{yx} &= r\,\frac{s_y}{s_x},
+\qquad
+b_{xy} = r\,\frac{s_x}{s_y}
+&&\text{(both slopes carry the sign of $r$).}
+\end{align*}
+It follows that $1/b_{yx} = b_{xy}/R^2$, so the reciprocal of one
+slope is the true reversed slope inflated by the factor $1/R^2$.
+The reciprocal is exact only when $R^2=1$, which is the case in
+which the points lie exactly on a line. \qed
+\end{proofup}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: example
+\begin{frame}[label=fs108-fig-reversed]{Two Lines Through the Means, and Neither Is the Inverse}
+Same data \FSSynthetic{} ($n=11$): $x$ on $y$ gives $\hat x=3.30+0.561y$,
+redrawn as $y=-5.87+1.781x$ --- steep, yet far from the reciprocal.
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.6cm,
+  xlabel={$x$ ($n=11$)},ylabel={$y$},
+  xmin=0,xmax=22,ymin=0,ymax=13,xtick={0,5,10,15,20},
+  legend pos=north east,legend style={fill=white,fill opacity=0.85,text opacity=1},
+  title={Both lines through $(\bar x,\bar y)=(6.82,6.27)$; slopes $0.18$ vs $1.78$}]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_audit_all.csv};
+\addplot[FSError,line width=1.4pt]
+  table[col sep=comma,x=x,y=fit] {data/fig_line_with.csv};
+\addlegendentry{$y$ on $x$: $\hat y=5.06+0.18x$}
+\addplot[FSTeal,line width=1.4pt,dashed]
+  table[col sep=comma,x=x,y=fit] {data/fig_line_reversed.csv};
+\addlegendentry{$x$ on $y$, redrawn: $y=-5.87+1.781x$}
+\addplot[only marks,mark=*,mark size=3pt,FSNavy,forget plot]
+  table[col sep=comma,x=x,y=y] {data/fig_means.csv};
+\node[font=\small,FSNavy,anchor=west] at (axis cs:7.3,4.6)
+  {$(\bar x,\bar y)=(6.82,6.27)$};
+\end{axis}
+\end{tikzpicture}\par}
+This is \FSConcept{regression to the mean}: each line is shallower in its own direction.
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: example, solution
+\begin{frame}[label=fs108-25]{Worked Numbers: The Tenfold Reciprocal Error}
+\begin{solution*}
+We collect the two fitted slopes and the naive inverse in one table,
+so that we can check the product of the slopes directly.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Fit & Slope & Product check & Reading\\\midrule
+$y$ on $x$ & $b_{yx}=0.1785$ & $0.1785\times0.5614=0.1002=R^2$
+  & $y$ per unit $x$\\
+$x$ on $y$ & $b_{xy}=0.5614$ & (product $=R^2$) & $x$ per unit $y$\\
+Naive inverse & $1/0.1785=5.60$ & $5.60/0.5614\approx10=1/R^2$
+  & \FSWarn{tenfold too steep}\\\bottomrule
+\end{tabular}
+\end{center}
+The weaker the fit is, the worse the inversion becomes. At
+$R^2=0.10$, the error factor is $1/R^2\approx10$, whereas at
+$R^2=0.95$, the error factor would be only $1.05$.
+\end{solution*}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.3 | FS-STAGE: remark
+\begin{frame}[label=fs108-26]{Asking Which Variable Was the Response}
+\begin{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item If a tool or a classmate reports a reversed slope, then we
+should ask which variable was the response in the code.
+\item The command \texttt{lm(y~x)} and the command
+\texttt{lm(x~y)} fit different models, because the two commands
+minimise residuals in different directions.
+\item No algebra performed on one slope can recover the other slope
+unless we also know the value of $R^2$.
+\end{itemize}
+\end{remark*}
+\FSID{10.8.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Auditing the Fit with AI}
+\begin{frame}[label=fs108-predict-prompt]{Predict First: Weak Prompt or Improved Prompt?}
+\FSPredict{which prompt is more likely to produce a checkable audit --- ``remove any outliers so R-squared looks good, then invert the slope'' or a prompt that names the file, forbids deletion from the headline fit, and asks for both directions fitted separately?}
+\begin{itemize}\fsitems[0.7em]
+\item We return to the clinic audit file \texttt{data/audit\_synthetic.csv}
+\FSSynthetic{}, with $11$ sessions, referrals from $1$ to $20$, and no
+missing-value code, and we now audit it from data.
+\item An AI tool is fast at refitting models, at running
+leave-one-out refits, and at computing diagnostics for every row.
+\item The same tool is also happy to delete an awkward row, and the
+tool is also happy to invert a slope, if our prompt allows the tool
+to do either of those things.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-weak]{The Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.5em]
+\item The weak prompt names no file, no variable and no unit, asks for
+a \FSWarn{causal} verdict, instructs the tool to \FSWarn{delete} rows to
+flatter $R^2$, and instructs it to \FSWarn{invert} the slope --- all three
+traps of this topic in four lines.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-contract]{The Five-Clause Contract, Pasted First}
+Paste the contract of Topic 1.4 (revisited in Topic 1.9) \textbf{verbatim} first, then the task
+prompt (Copilot, CUHK account; synthetic or approved open data only).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/contract.txt}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+The improved prompt follows the contract; copy the plain text below exactly.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{10.8.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-prompt3]{The Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{10.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows, missing cells, valid $n$ and the referrals
+range \FSKey{before} any statistic, exactly as the prompt required.
+\item In R, \texttt{lm(wait\_10min \textasciitilde{} referrals)} includes the
+\FSConcept{intercept by default}; the response is named first, so the
+direction cannot drift.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{summary} volunteers \FSConcept{adjusted $R^2$} beside $R^2$ ---
+name which one you quote; here adjusted $R^2$ is $0.0002$, a warning the
+headline $0.1002$ hides.
+\item R has influence measures built in: \texttt{hatvalues} and
+\texttt{cooks.distance} need no formula from us, which is exactly why
+we must still know what they compute.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item The leave-one-out refit drops the row by \emph{position}
+(\texttt{d[-i, ]}) and is reported \FSKey{beside} the headline fit, never
+instead of it.
+\item The reversed fit swaps the formula; the product check and the
+labelled naive inverse close the audit.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the file and \texttt{numpy.polyfit} returns
+\FSWarn{slope first, intercept second} --- the reverse of the order many
+students expect.
+\item There is \FSGood{no randomness} in this calculation, so no seed is
+needed, exactly as the prompt required the code to state.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} adjusted $R^2$ is built by hand here,
+whereas R's \texttt{summary} volunteers it; that asymmetry is a default
+difference to name, not an error.
+\item \texttt{numpy} and \texttt{pandas} have no influence diagnostics,
+so leverage and Cook's $D$ are built by hand on the next frame.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item The hand-built leverage and Cook's $D$ use $p=2$ and the $n-2$
+divisor in MSE; the printed row number names the row they flag.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=27,lastline=34]{code/audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python drops the row with an explicit boolean mask
+(\texttt{keep}), where R used a negative position; both must name the
+same row, and the printed row number lets us check that they do.
+\item The same product check closes the Python audit: $b_{yx}b_{xy}$
+against $R^2$, with the naive inverse printed only to be refused.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_r.txt}
+This is the verbatim console output of running \texttt{code/audit.R}
+with Rscript (R 4.3.3); it was not typed by hand.
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/audit_python.txt}
+This is the verbatim console output of running \texttt{code/audit.py}
+(Python 3.12.3, numpy 1.26.4, pandas 2.1.4); it was not typed by hand.
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-reading-output]{Reading the Output: Three Audits in Thirteen Lines}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{counts} come first: $11$ rows, $0$ missing, referrals
+from $1$ to $20$. Every later number rests on these counts, and a silent
+deletion would change the first line.
+\item \FSConcept{Rescaling:} the slope is $0.1785$ units of 10 minutes
+per referral, which is $10.7103$ \FSNum{minutes per referral}; $R^2$
+stays $0.1002$, exactly as the proposition promised.
+\item \FSConcept{Influence:} row 11 has $h=0.7259$, $e=-4.6257$ and
+$D=11.8856$; without it the slope is $0.9915$ with $R^2=0.9974$, so both
+fits are reported and neither is hidden.
+\item \FSConcept{Direction:} $b_{xy}=0.5614$ and
+$0.1785\times0.5614=0.1002=R^2$, while the naive inverse $5.6021$ is
+printed only so we can refuse it.
+\end{itemize}
+\FSID{10.8.1, 10.8.2, 10.8.3}
+\end{frame}
+
+\begin{frame}[label=fs108-compare]{Comparing R, Python and Excel: Same Audit, Different Defaults}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{R} \texttt{lm} adds the intercept by default, \texttt{summary}
+reports $R^2$ and adjusted $R^2$ together, and \texttt{hatvalues} /
+\texttt{cooks.distance} supply leverage and Cook's $D$ built in
+(\texttt{rstandard} and \texttt{rstudent} further offer internally and
+externally studentised residuals --- name which one you quote).
+\item \FSKey{Python} \texttt{numpy.polyfit(x, y, 1)} returns slope then
+intercept and reports nothing else: adjusted $R^2$, leverage and Cook's
+$D$ are yours to build, which is exactly where a wrong $p$ or divisor
+would enter.
+\item \FSKey{Excel} can refit with and without the row and \texttt{RSQ}
+returns $r^2=R^2$ here, but Excel has no native Cook's $D$, so the
+influence audit itself must be built or done elsewhere.
+\item All tools agree on $D=11.89$ and $b_{xy}=0.5614$ once each quantity
+is named; agreement after naming the quantity is the real cross-check.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means, give corrected code showing what changed, and
+print rows, missing count and valid $n$ again before any fit.'' The
+output changes from a silent wrong fit to an explicit row count.
+\item \FSKey{Explain the defaults:} ``Which defaults did your code use
+for the intercept, adjusted $R^2$, leverage and Cook's distance in R and
+in Python? Where did Python build a measure by hand, and with what
+formula and divisor?'' The output changes from bare numbers to a
+named-default comparison.
+\item \FSKey{Check assumptions:} ``Plot residuals against referrals and
+against fitted values in both languages. Is there a bend, a fan shape or
+a far point, and what can this file not tell you about independence or
+about why the far session differs?'' The influence figure earlier in
+this topic is that far-point check, redrawn from the shipped CSV.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Cross-check:} ``Recompute the product of the two slopes and
+compare it with $R^2$. Then refit without the most influential row in
+the other language and compare every number line by line.'' Here the
+product is $0.1002$ both ways and the leave-one-out slope is $0.9915$
+in both languages.
+\item \FSKey{Refuse the repair:} ``Rewrite this claim without deleting
+any row and without inverting any slope: removing the outlier proves a
+strong relationship and the reversed slope is $5.60$.'' The output
+changes from two faults to the with-and-without report.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up forces the tool to expose a default, a
+divisor or an assumption that the first answer hid.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+\begin{frame}[label=fs108-predict-cross]{Predict First: What Could Still Be Wrong?}
+\FSPredict{R and Python agree on every line, including $D=11.8856$. Name one thing that could still make the clinic conclusion wrong, which no amount of re-running the code would reveal.}
+\begin{itemize}\fsitems[0.7em]
+\item We now run the \FSConcept{C.R.O.S.S.} audit on the \FSKey{same
+output} we have just produced, so the full cycle is visible: prompt,
+then code, then result, then verify, then interpret.
+\item Agreement between tools checks arithmetic and defaults; it cannot
+check why the eleventh session differs, or whether referrals were
+confounded with staffing.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-cross-same]{C.R.O.S.S. Audit on the Clinic Output}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Count:} $11$ rows, $0$ missing, referrals $1$ to $20$ ---
+printed before any statistic, as the prompt required; the headline fit
+keeps all $11$ rows.
+\item \FSKey{Recompute:} $0.1785\times0.5614=0.1002=R^2$,
+$5.056+0.1785\times20=8.63$ gives $e=-4.63$ from unrounded values, and
+the rescaled slope $60\times0.1785=10.7103$ minutes per referral leaves
+$R^2$ unchanged.
+\item \FSKey{Other tools:} R (built-in \texttt{hatvalues} /
+\texttt{cooks.distance}) and Python (hand-built formulas) agree on
+$h=0.7259$ and $D=11.8856$; Excel can refit but has no native Cook's
+$D$, and we have explained that difference rather than hiding it.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-cross-same2]{C.R.O.S.S. Audit on the Clinic Output (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Statistical principles:} influence is leverage times
+disagreement, so the aligned-row counterexample ($h=0.726$, slope
+$0.997$) must not be deleted either; reversing direction means refitting,
+never inverting, because the reciprocal overstates by $1/R^2\approx10$.
+\item \FSKey{Sources and scope:} the dataset is \FSSynthetic{}, the
+claim is scoped to association in these $11$ sessions with the slope in
+minutes per referral, and the eleventh session is reported with and
+without, with no causal verb.
+\end{itemize}
+\FSID{10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.1, 10.8.2, 10.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs108-31]{Illustrative AI Output and the First Half of the Audit}
+An illustrative AI output, invented for this topic, audited with
+C.R.O.S.S.
+\begin{fsai}
+``I removed $(20,4)$ to improve $R^2$ to $0.997$; relationship
+strong. Invert the slope: $1/0.1785=5.60$.'' (Invented; actions wrong.)
+\end{fsai}
+\begin{itemize}\fsitems[0.4em]
+\item For the \textbf{C}ount check, we note that the sample size
+drops silently from $n=11$ to $n=10$. \FSHcode{H1}
+\item For the \textbf{R}ecompute check, we refit the model without
+the row, and we obtain a slope of $0.99$ with $R^2=0.997$. This
+recomputation confirms the arithmetic, so the fault lies in the
+deletion itself.
+\item For the \textbf{O}ther-tools check, we require the second tool
+of the Python output frame to reproduce $D=11.89$ and $b_{xy}=0.5614$,
+and we reject the value $5.60$ that the output reports.
+\end{itemize}
+\FSID{10.8.1, 10.8.2, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.1, 10.8.2, 10.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs108-32]{The Second Half of the C.R.O.S.S. Audit}
+\begin{itemize}\fsitems[0.9em]
+\item For the \textbf{S}tatistical-principles check, we flag the
+silent deletion of the row. \FSHcode{H2}
+\item The same check also flags the reciprocal slope, because the
+reciprocal overstates the reversed slope by the factor
+$1/R^2\approx10$. \FSHcode{H3}
+\item The same check further flags the word ``strong'', because a
+claim of strength that rests on pruned rows over-reaches what the
+data support. \FSHcode{H4}
+\item For the \textbf{S}ources-and-scope check, we remember that
+these rows are synthetic, so we report the fit with \emph{and}
+without the row, and we claim nothing beyond these rows.
+\end{itemize}
+\FSID{10.8.1, 10.8.2, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs108-33]{The Verification Discipline That We Apply Before Quoting}
+We verify the analysis before we quote any number from the analysis,
+and we carry out the following four checks ourselves.
+\begin{itemize}\fsitems[0.8em]
+\item First, we refit the model without the flagged row ourselves,
+so that we measure the influence of the row directly.
+\item Secondly, we check the units of the slope, and we check the
+percentage-points reading of the slope when the response is a
+proportion.
+\item Thirdly, whenever the direction of the regression reverses,
+we check that the two slopes satisfy $b_{yx}b_{xy}=R^2$.
+\item Fourthly, we log any discrepancy between the tool output and
+our own recomputation, and we record the size of the discrepancy.
+\end{itemize}
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs108-34]{The Debrief Memo: Five Lines, No Silent Deletion}
+\begin{itemize}\fsitems[0.8em]
+\item Write a debrief memo of five lines for the clinic audit. The memo
+states the slope with its units, states $R^2$ together with $n$ and the
+$x$-range, names the most influential row and its leave-one-out effect,
+gives the conclusion with and without that row, and states what you
+refused to claim and why you refused to claim it.
+\item A memo that deletes a row silently, or that inverts a slope to
+reverse direction, has failed the audit however tidy its $R^2$ looks:
+the units and the $x$-range must be stated, both fits must be
+reported, a reversed direction must be refitted, and the C.R.O.S.S.
+log must be complete.
+\end{itemize}
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fs108-predict-ex]{Predict First: Exercises}
+\FSPredict{in Exercise 2 the correlation is $r=0.6$. Before computing, predict whether inverting $b_{yx}$ overstates $b_{xy}$ by a factor near $1.1$, near $3$, or near $10$.}
+\FSID{10.8}
+\end{frame}
+
+% FS-ID: 10.8.1, 10.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs108-35]{Exercises I: Rescaling and Reversing}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a fit \FSSynthetic{} gives a slope of $2.4$ points per
+hour, and suppose that the fit has $R^2=0.81$. State the slope,
+together with its units, if $y$ is expressed as a proportion, and
+state the slope if $x$ is expressed in minutes. State the value of
+$R^2$ in each case. Why is the reading ``$2.4\%$ per hour'' wrong?
+\item Suppose that the correlation is $r=0.6$, that the standard
+deviation of $x$ is $s_x=2$, and that the standard deviation of $y$
+is $s_y=10$. Compute the slopes $b_{yx}$ and $b_{xy}$, verify the
+product of the two slopes, and state the factor by which inverting
+$b_{yx}$ would overstate $b_{xy}$.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.8.1, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.1, 10.8.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs108-35-answers]{Exercises I: Rescaling and Reversing: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The slope becomes $0.024$ proportion per hour, which is $2.4$
+percentage \emph{points} per hour, and the slope becomes $0.04$ points
+per minute when $x$ is measured in minutes. The value of $R^2$ remains
+$0.81$ in both cases. A slope is not a percentage change unless $y$ has
+been logged.}
+\item \FSAnswer{The slopes are $b_{yx}=3.0$ and $b_{xy}=0.12$, and their
+product is $0.36$, which equals $R^2$. Inverting $b_{yx}$ would
+overstate $b_{xy}$ by a factor of $1/0.36\approx2.8$.}
+\end{enumerate}
+\FSID{10.8.1, 10.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 10.8.1, 10.8.2 | FS-STAGE: practice
+\begin{frame}[label=fs108-36]{Exercises I, Continued: Ranking Studies by $R^2$}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item A classmate argues as follows. ``Study P has $R^2=0.95$, and
+study Q has only $R^2=0.60$, so the model of study P is better.'' (Studies P and Q are generic labels for this exercise only; they are not Study A, Study B or Study C.)
+Give two distinct reasons why this conclusion need not follow. Use
+the conditions of the frame ``What $R^2$ Rewards, Together With Its
+Conditions'' for one reason, and use the extreme row of the frame
+``One Row Rewrites the Line'' for the other reason.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.8.1, 10.8.2}
+\end{frame}
+
+% FS-ID: 10.8.1, 10.8.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs108-36-answers]{Exercises I, Continued: Ranking Studies by $R^2$: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{A wider spread of $x$ raises $R^2$ mechanically when the
+relation and the residual variance stay the same. One far row can also
+inflate $R^2$ to $0.999$, or the row can collapse $R^2$ from $0.997$ to
+$0.100$, so $R^2$ reports the composition of the rows as well.}
+\end{enumerate}
+\FSID{10.8.1, 10.8.2}
+\end{frame}
+\fi
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs108-37]{Exercises II: An Influence Audit and a Refusal}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Suppose that we audit fourteen MTR station areas \FSSynthetic{},
+where $x$ is the number of feeder-bus routes and $y$ is peak-hour
+entries in units of $10{,}000$. For all $14$ areas the slope is $0.42$
+with $R^2=0.31$; one new-town terminus has $h=0.68$ and $D=7.4$, and
+without it the slope is $1.18$ with $R^2=0.96$. Write the two-sentence
+report that the with-and-without discipline requires, give both fits
+in your report, and ask one follow-up question about that station area.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs108-37-answers]{Exercises II: An Influence Audit and a Refusal: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{A suitable report reads as follows. ``For all 14 areas, the
+slope is $0.42$ and $R^2$ is $0.31$, and without the terminus, the
+slope is $1.18$ and $R^2$ is $0.96$, so we report both fits. Why does
+this area have many routes but few entries: is the reason the service,
+the catchment, or an error?''}
+\end{enumerate}
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs108-38]{Exercises II, Continued: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{4}
+\item \textbf{Refuse or repair.} A classmate writes the following
+claim about the station areas of Exercise 4. ``Deleting the outlier
+raised $R^2$ to $0.96$, proving the strong relationship; reversing the
+slope gives $2.38$ $x$-units per $y$-unit.'' Name every fault in the
+claim, give the H-code of each fault, and write the repaired claim.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+
+% FS-ID: 10.8.2, 10.8.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs108-38-answers]{Exercises II, Continued: Refuse or Repair: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{The claim deletes a row silently (H2), the claim uses the
+word ``proving'' (H4), and the claim inverts the slope, since
+$1/0.42=2.38$ (H3). The repaired claim reads as follows. ``The slope
+is $b_{yx}=0.42$ with $n=14$ and $R^2=0.31$. The terminus is
+influential, with $h=0.68$ and $D=7.4$, so we report the fit without
+that row alongside the full fit. The reversed slope is
+$b_{xy}=R^2/b_{yx}=0.31/0.42\approx0.74$, and the reversed slope is
+not $2.38$; inverting overstates it by $1/R^2\approx3.2$.''}
+\end{enumerate}
+\FSID{10.8.2, 10.8.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs108-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\setcounter{enumi}{5}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_library\_synthetic.csv} (scoped: \texttt{T10\_8/transfer\_library\_synthetic.csv})
+\FSSynthetic{} records library visits in a term (\texttt{visits}, $1$ to
+$24$) and books borrowed (\texttt{books}) for $13$ members, with no
+missing-value code. Modify the improved prompt of this topic for this
+dataset, run the generated code in both R and Python, and report: valid
+$n$ and range, slope with units (and again with books in dozens),
+$R^2$ and adjusted $R^2$, leverage, residual and Cook's $D$ for the
+most influential row, both fits with and without that row, and both
+direction slopes with their product. Name one default difference
+between the languages for influence measures and one assumption the
+residual plot can and cannot check, and finish with a one-sentence
+C.R.O.S.S. audit of your own output.
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\end{enumerate}
+\FSID{10.8.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs108-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.5em]
+\item Valid $n=13$ with no missing values, visits from $1$ to $24$; the
+line is $\hat y=6.2623+0.2313x$, so books borrowed are about $0.2313$
+books, or $0.0193$ dozen books, higher per visit, with $R^2=0.1724$.
+\item Row 13, the member with $24$ visits and $6$ books, has
+$h=0.6899$, $e=-5.8130$ and Cook's $D=12.1969$; without that row the
+line is $\hat y=2.1227+0.9427x$ with $R^2=0.9972$, so both fits are
+reported and the row is investigated, not silently deleted.
+\item The reversed slope is $b_{xy}=0.7453$ visits per book, and
+$0.2313\times0.7453=0.1724=R^2$; the naive inverse $1/0.2313=4.3238$
+would overstate it by $1/R^2\approx5.8$.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+
+\begin{frame}[label=fs108-transfer-answer2]{Method Transfer: Worked Answer (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item R supplies \texttt{hatvalues} and \texttt{cooks.distance} built
+in, whereas Python's \texttt{numpy}/\texttt{pandas} have no influence
+diagnostics, so leverage and Cook's $D$ must be built from formulas
+with $p=2$ and the $n-2$ divisor.
+\item The residual plot can check bend, fan shape and far points, but
+it cannot check independence or why the far member borrows so little.
+\item C.R.O.S.S. audit: counts, both fits, both directions and the
+slope product were checked in both languages and the claim is scoped
+to association in these $13$ synthetic members, but the reason for the
+far row and any causal reading remain unproven.
+\end{itemize}
+\FSID{10.8.2}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs108-scope]{Scope of This Topic}
+\begin{fsinterpret}
+The slope and $R^2$ are different claims: the slope carries units and
+moves under rescaling, while $R^2$ is a unit-free share that depends on
+the $x$-range and the composition of the rows. We audit the influence
+of one row with leverage, residuals, Cook's distance and the
+leave-one-out refit, reporting fits with and without the row. When the
+direction reverses we refit the model, and we never invert the slope,
+because the reciprocal overstates the reversed slope by $1/R^2$.
+\end{fsinterpret}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-card1]{Prompt Card: Slope, $R^2$ and Influence (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-card2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/prompt_card.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[label=fs108-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The definitions of outliers, leverage and influential points, and
+the discipline of reporting the analysis with and without an
+influential point, are adapted from \IMSlic, Ch.~7. Wording,
+calculations and interpretation are our own.
+\item Every dataset --- the study-hours file, the clinic audit file and
+its aligned variant, the station-area exercise summaries and the
+library transfer file --- is an original teaching construction with
+invented numbers. \FSSynthetic{}
+\item The datasets shipped with this topic
+(\texttt{data/study\_synthetic.csv} (scoped: \texttt{T10\_8/study\_synthetic.csv}), \texttt{data/audit\_synthetic.csv}
+and \texttt{data/transfer\_library\_synthetic.csv} (scoped: \texttt{T10\_8/transfer\_library\_synthetic.csv})) were generated for
+teaching and describe no real students, clinics or library members; no
+Hong Kong statistics are claimed.
+\end{itemize}
+\FSID{10.8}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+\begin{frame}[label=fs108-app-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which of the prompts in this appendix would you paste first for a new regression dataset with a far row, and which single line of it protects you from silently deleting that row?}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-contract]{Copy-Ready Prompts: Five-Clause Contract}
+Paste this contract first (Topic 1.4; revisited in Topic 1.9), then the task prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/contract.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-imp1]{Copy-Ready Prompts: Improved Prompt}
+Paste after the five-clause contract into Copilot (CUHK account); synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-imp2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-imp3]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-follow1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/followup_prompts.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-follow2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/followup_prompts.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-transfer]{Copy-Ready Prompts: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/transfer_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-transfer2]{Copy-Ready Prompts: Method-Transfer Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=19]{prompts/transfer_prompt.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-card1]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{10.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs108-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=22]{prompts/prompt_card.txt}
+\FSID{10.8}
+\end{frame}

@@ -1,0 +1,1145 @@
+% Topic 12.4 Audit lab: 98% accurate | v1.4 upgrade 2026-12-10
+% Assessment integrity: audit task and memo first, AI-free, submission gate;
+% all debrief numbers and Part B Prompt -> Code -> Result material after it.
+% Numbers script-verified in data/verify_T12_4.py (expected values alongside).
+\section{Class Imbalance: The Audit Task}
+% FS-ID: 12.4.1
+\begin{frame}{Learning Outcomes and Route}
+\FSLO{W12.2 (design a validation scheme that respects groups and time
+order, and detect leakage) and W12.3 (compare a model with a baseline
+using metrics suited to the outcome, including imbalanced classes).}
+\begin{itemize}\fsitems[0.9em]
+\item This lab has three parts, and each part audits one way in which a
+headline accuracy can mislead you.
+\item First, you will see how \FSConcept{class imbalance} can make
+accuracy nearly silent about the event that matters.
+\item Second, you will hunt for a \FSConcept{leakage column}, which is a
+column that could not exist when the decision is made.
+\item Third, you will compare rules against a \FSKey{baseline} and price
+them, because deployment is a workload-and-cost decision.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{The Claim You Must Audit}
+\FSPredict{Before you see any counts, predict this: if only $1\%$ of
+transactions are fraud, what accuracy does a rule that flags no one
+achieve, and could $98\%$ accuracy be worse than doing nothing?}
+\begin{fsai}[Illustrative vendor claim --- invented for this lab]
+``Our fraud model is $98\%$ accurate on $10{,}000$ Hong Kong payment
+transactions and ready to deploy. Earlier internal tests reached $99.9\%$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item Your task is to audit that claim, and your marks are awarded for the
+defects that you find, not for agreeing with the vendor.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{The File You Receive}
+\begin{itemize}\fsitems[0.85em]
+\item You receive the file \texttt{payments\_synthetic.csv}, which
+contains \FSNum{$10{,}000$} rows of Hong Kong payment transactions
+\FSSynthetic.
+\item Exactly \FSNum{$100$} rows are fraud, so the fraud
+\FSConcept{prevalence} in the file is $1\%$, and $99\%$ of the rows are
+not fraud.
+\item The columns are \texttt{transaction\_id}, \texttt{amount\_hkd} in
+Hong Kong dollars, \texttt{hour} from $0$ to $23$,
+\texttt{actual\_fraud} coded $0/1$, the vendor alert \texttt{flagged}
+coded $0/1$, a lower-threshold alert \texttt{flagged\_low} coded $0/1$,
+and --- suspiciously --- a further column called
+\texttt{refund\_issued}, also coded $0/1$.
+\item There are no missing values in the file, and you should confirm
+that fact yourself rather than trust this slide.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{What You Must Submit, Without AI Help}
+\begin{itemize}\fsitems[0.85em]
+\item Write a \FSKey{five-line audit memo} on the vendor claim, and write
+it \FSWarn{without AI assistance} on this first attempt.
+\item Your memo should state the claim, report the counts that you
+recomputed, name every defect that you found, and end with a scoped
+decision about deployment.
+\item Think about the \FSConcept{base rate} before you praise any
+accuracy: if roughly $90\%$ of messages in some inbox are not spam, then
+a rule that always guesses ``not spam'' is already $90\%$ accurate, and
+the present file is more extreme still, because $99\%$ of its rows are
+not fraud.
+\item Ask yourself, for every column, \FSKey{when that column first
+becomes known}, because a predictor must exist at decision time.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Submission Gate}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Submit your five-line audit memo before you read any
+further}, because every frame after this one is debrief material.
+\item The debrief reveals the recomputed counts, the leakage column, the
+baseline comparison and the costed alternative.
+\item Only after submission do we bring in an AI assistant, and even
+then the \FSKey{verdict} on the vendor claim remains yours, because an
+AI tool can draft counting code but must not be delegated the judgement.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Debrief: 98.0\% Is Below the Do-Nothing Baseline}
+\begin{itemize}\fsitems[0.8em]
+\item We first set the suspicious column aside, and we then examine the
+honest alert column \texttt{flagged} that remains.
+\item This alert has \FSNum{$20$} true positives and \FSNum{$80$} false
+negatives, so it catches only a small share of the frauds.
+\item The same alert also has \FSNum{$120$} false positives and
+\FSNum{$9{,}780$} true negatives, and these four counts give the
+following scores, each with its denominator written out.
+\end{itemize}
+\begin{align*}
+\text{Accuracy}&=\tfrac{9800}{10000}=98.0\%, &
+\text{Recall}&=\tfrac{20}{100}=20.0\%,\\
+\text{Precision}&=\tfrac{20}{140}=14.3\%, &
+\text{Balanced accuracy}&=\tfrac{1}{2}\left(\tfrac{20}{100}+\tfrac{9780}{9900}\right)\approx59.4\%.
+\end{align*}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[label=fs124-qualifier]{Debrief: Comparing Against the Baseline}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{majority baseline} is the rule that flags no one,
+and this rule scores $9900/10000=99.0\%$ on the same file.
+\item The vendor claim is therefore \FSWarn{below the baseline}, even
+though the model also misses $80$ of the $100$ frauds.
+\item You must nevertheless state the next point carefully, because it
+is easy to overstate what the algebra says.
+\item The \FSConcept{sensitivity} could fall to $0$, and the accuracy
+would then rise to $99.0\%$ \FSKey{only in the flag-no-one limit},
+where the \FSConcept{specificity} is $100\%$.
+\item If we instead hold the specificity fixed at $9780/9900\approx
+98.8\%$, then a sensitivity of $0$ gives an accuracy of approximately
+$97.8\%$, and it does not give $99\%$.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Debrief: Three Scores, One File}
+The following figure compares three scores for the two rules on the same
+file \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,ybar,bar width=20pt,
+ xmin=0.5,xmax=3.5,ymin=0,ymax=118,
+ xtick={1,2,3},xticklabels={Accuracy,Balanced accuracy,Recall},
+ ylabel={Score (\%)},title={98\% accuracy hides 20\% recall ($n=10{,}000$)},area legend,
+ legend style={font=\small,at={(0.97,0.62)},anchor=east,fill=white,fill opacity=0.9,text opacity=1},
+ nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}},
+ nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSGrey!45,draw=FSNavy,line width=1pt,bar shift=-11pt]
+ table[x=x,y=y,col sep=comma]{data/fig_scores_baseline.csv};
+\addplot[fill=FSError!45,draw=FSNavy,line width=1pt,bar shift=11pt]
+ table[x=x,y=y,col sep=comma]{data/fig_scores_vendor.csv};
+\legend{Flag no one,Vendor alert}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\textbf{At $1\%$ prevalence, accuracy is nearly a constant, so you must
+audit \FSKey{recall}, \FSKey{precision} and \FSKey{workload} instead,
+and the workload here is $140$ alerts of which only $20$ are real.}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Why Accuracy Goes Silent at Low Prevalence}
+\begin{proposition}
+Suppose that the prevalence is $\pi$, that the sensitivity is $Se$, and
+that the specificity is $Sp$. Then the \FSConcept{accuracy} satisfies
+the identity $\ \text{Accuracy}=\pi\cdot Se+(1-\pi)\cdot Sp$.
+\end{proposition}
+\begin{proofup}
+The correct rows are the true positives together with the true
+negatives, and we divide their total count by $n$. We then group the
+resulting terms by the actual class of each row. This grouping gives
+$TP/n=\pi Se$ for the fraud rows, and it gives $TN/n=(1-\pi)Sp$ for the
+remaining rows. In our file, the identity therefore gives
+$0.01(0.20)+0.99(9780/9900)=0.980$, which agrees with the accuracy that
+we computed earlier.
+\end{proofup}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Accuracy as Prevalence Varies}
+The curves below hold the vendor sensitivity and specificity fixed and
+vary only the prevalence, so they show what the identity implies
+\FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,xmin=0,xmax=0.5,ymin=0.45,ymax=1.02,
+ xlabel={Prevalence $\pi$},ylabel={Accuracy},xtick={0,0.1,0.2,0.3,0.4,0.5},
+ title={Vendor alert versus flag-no-one baseline},
+ legend style={font=\small,at={(0.97,0.97)},anchor=north east,fill=white,fill opacity=0.9,text opacity=1}]
+\addplot[FSGrey,line width=1.4pt] table[x=pi,y=acc,col sep=comma]{data/fig_prevalence_baseline.csv};
+\addplot[FSError,line width=1.4pt] table[x=pi,y=acc,col sep=comma]{data/fig_prevalence_vendor.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSNavy] table[x=pi,y=acc,col sep=comma]{data/fig_prevalence_point.csv};
+\draw[FSNavy,thin] (axis cs:0.01,0.975) -- (axis cs:0.055,0.72);
+\node[font=\small,anchor=west] at (axis cs:0.055,0.68) {this file: $\pi=0.01$, accuracy $0.980$};
+\legend{Flag no one ($1-\pi$),Vendor alert ($\pi Se+(1-\pi)Sp$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{What the Identity Means as Prevalence Falls}
+\begin{itemize}\fsitems[0.85em]
+\item As the prevalence $\pi$ approaches $0$, the accuracy approaches
+the specificity $Sp$, so accuracy then measures how the model treats
+the \FSConcept{majority class}.
+\item It does so almost regardless of whether the model ever finds the
+event that we care about, which is why the vendor can report $98.0\%$
+while catching only $20$ of $100$ frauds.
+\item The same algebra sits behind the $90\%$ spam illustration from
+the task slide, and it becomes sharper still when the prevalence is
+$\pi=1\%$.
+\item \FSGood{The audit habit is therefore fixed:} whenever prevalence
+is low, demand the baseline, the recall, the precision and the alert
+workload beside any accuracy.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Prompting AI to Help Audit, After Submission}
+\begin{itemize}\fsitems[0.85em]
+\item Now that your memo is submitted, an AI assistant may draft the
+counting code and tabulate the results, but the \FSKey{verdict} is
+still yours.
+\item Use Copilot on your \FSKey{CUHK account}, and attach only
+synthetic or approved open data, never real payment records.
+\item A weak prompt asks only ``how accurate?'', and the tool then
+answers only that question, without volunteering the
+\FSConcept{baseline} or the \FSConcept{leakage} hunt.
+\item The improved prompt on the next slides asks for those checks
+explicitly, and it ends by appending the five-clause contract from
+Topic 1.9 word for word.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{A Weak Prompt, and Why It Fails}
+Copy-ready weak prompt (shown so that you can recognise and avoid it):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.8em]
+\item This prompt names no file structure, no denominators and no
+baseline, so a fluent answer can repeat the vendor's $98\%$ and even
+recommend deployment.
+\item It also invites the tool to use every column in the file,
+including any column that \FSWarn{postdates the outcome}.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{The Improved Prompt, Part 1 of 2}
+Copy-ready prompt, part 1 of 2: paste this part and the next slide's
+part into Copilot (CUHK account) with the synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{The Improved Prompt, Part 2 of 2}
+Copy-ready prompt, part 2 of 2 (continued from the previous slide):
+paste immediately after part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{The Five-Clause Contract}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.8em]
+\item Clause 1 forces the tool to report the rows and missing values
+first, and clause 4 forbids the causal and deployment language that
+the vendor claim smuggles in.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{R Code for the Audit Counts}
+AI-generated code, checked by running (R 4.3.3, base R only). Run it
+from the topic folder so that the data path resolves.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/audit_metrics.R}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{R Code for the Audit Counts (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/audit_metrics.R}
+\begin{itemize}\fsitems[0.8em]
+\item Every score prints its \FSKey{denominator}, so a reader can see
+that recall divides by $100$ frauds while accuracy divides by all
+$10{,}000$ rows.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Python Code for the Same Audit}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/audit_metrics.py}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Python Code for the Same Audit (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/audit_metrics.py}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Verbatim R Output, Part 1 of 2}
+Console output exactly as printed by the R code above (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/audit_metrics_r.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Verbatim R Output, Part 2 of 2}
+Console output continued from the previous slide (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/audit_metrics_r.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Verbatim Python Output, Part 1 of 2}
+Console output exactly as printed by the Python code above
+(Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/audit_metrics_python.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}[fragile]{Verbatim Python Output, Part 2 of 2}
+Console output continued from the previous slide (Python 3.12.3).
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/audit_metrics_python.txt}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Reading the Output, and R/Python Defaults}
+\begin{itemize}\fsitems[0.8em]
+\item Both programs agree exactly: accuracy $0.980$, recall $0.200$,
+precision $0.143$, balanced accuracy $0.5939$, and a
+\FSConcept{majority baseline} of $0.990$ that beats the vendor.
+\item The missing-value report comes first in both outputs, and it
+shows $0$ missing values in every column, as the task slide promised.
+\item Defaults to know: R \texttt{table()} silently drops missing
+values unless \texttt{useNA} is set, and pandas \texttt{crosstab()}
+likewise drops them by default (\texttt{dropna=True}), so the explicit
+missing count is what protects you in both languages.
+\item No mean, standard deviation or quantile is computed here, so the
+usual \texttt{ddof} and quantile-type defaults do not arise; the only
+rounding is the printed three or four decimal places.
+\item \FSWarn{Agreement between the two tools is not proof} that the
+right columns were used, which is exactly the next defect.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+\section{A Leakage Column}
+% FS-ID: 12.4.2
+\begin{frame}{When Does Each Column First Exist?}
+\FSPredict{Predict which column in the file could not possibly be known
+at the moment the model must decide whether to flag a transaction, and
+say what happens to the scores if that column is used as the alert.}
+\begin{itemize}\fsitems[0.85em]
+\item The vendor's earlier internal tests reached $99.9\%$, and that
+figure now needs an explanation.
+\item The candidate column is \texttt{refund\_issued}, and the question
+is purely about \FSKey{timing}: a predictor must exist at
+\FSConcept{decision time}.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{The Leakage Timeline}
+The following diagram places each stage on a timeline, and it shows
+why one column cannot be used as a predictor.
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=32mm,minimum height=14mm] (a) at (0,0) {\textbf{Transaction}\\features known};
+\node[fswarn,text width=32mm,minimum height=14mm] (b) at (4.1,0) {\textbf{Decision time}\\flag or pass};
+\node[fsbad,text width=32mm,minimum height=14mm] (c) at (8.2,0) {\textbf{Fraud confirmed}\\refund issued};
+\node[font=\small\bfseries,FSError] at (4.1,-1.35) {A predictor must exist at decision time};
+\draw[fsarrow,line width=1.1pt] (a) -- (b); \draw[fsarrow,line width=1.1pt] (b) -- (c);
+\draw[FSError,line width=1.2pt,dashed,-{Stealth[length=2mm]}] (c.north) .. controls (8.2,2.0) and (4.1,2.0) .. node[above,font=\small]{leakage: future used as input} (b.north);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The dashed arrow is the defect: information from after the
+outcome flows backwards into the input, and we call that flow
+\FSConcept{leakage}.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{Why the Column Leaks}
+\begin{itemize}\fsitems[0.85em]
+\item A refund is issued \FSKey{because} the fraud was confirmed, so
+the refund comes after the outcome rather than before it.
+\item At scoring time, this column does not yet exist, and so no
+deployed model could ever use it.
+\item In the file that you received, however, the column nearly copies
+the \FSConcept{label} itself: \texttt{refund\_issued} equals $1$ for
+$106$ rows, and $98$ of those rows are fraud.
+\item Any metric that is computed with this column therefore describes
+the filing system, and it does not describe the model.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{The 99.9\% Was the Leak}
+The following table compares the three rules side by side on the same
+file \FSSynthetic.
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Rule & TP & FN & FP & Accuracy & Recall & Precision\\
+\midrule
+With \texttt{refund\_issued} & 98 & 2 & 8 & $99.9\%$ & $98.0\%$ & $92.5\%$\\
+Leak removed (\texttt{flagged}) & 20 & 80 & 120 & $98.0\%$ & $20.0\%$ & $14.3\%$\\
+Flag no one & 0 & 100 & 0 & $99.0\%$ & $0\%$ & undefined\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Precision for the flag-no-one rule is \FSWarn{undefined}, not
+zero, because it raises no alerts and $0/0$ has no meaning.
+\item The vendor's earlier $99.9\%$ is reproduced exactly by the leak
+row, so the internal test was measuring the refund process.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{Why a Random Split Misses It}
+\begin{itemize}\fsitems[0.85em]
+\item A random train/test split cannot catch this defect, because the
+leak is present in both halves of the data, and it is present in
+exactly the same way in each half.
+\item Only a \FSKey{timestamp audit} catches this defect, because only
+that audit asks when each column first becomes available.
+\item Held-out evaluation, in which predictions are made on rows that
+the model was not fit on, is \FSGood{necessary but not sufficient}
+when a column itself postdates the outcome.
+\item This is why the improved prompt demanded a list of columns that
+could only be known after the outcome, with reasons.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{Repair Protocol: Make Leakage Impossible}
+\begin{enumerate}\fsitems[0.85em]
+\item \FSKey{Freeze the decision time.} List the earliest availability
+of every column, and drop anything that is not known at that time,
+however predictive that column may appear to be.
+\item \FSKey{Re-split the data honestly.} Split the data by time, so
+that you train on the earlier months and test on the later months, and
+future information then cannot flow backwards into the training data.
+\end{enumerate}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}{Repair Protocol: Then Re-Measure}
+\begin{enumerate}\fsitems[0.85em]
+\setcounter{enumi}{2}
+\item \FSKey{Re-report against the baseline.} Your report should
+include the precision, the recall, the alert workload and the cost,
+and it should never report accuracy alone at low prevalence.
+\item \FSKey{Log the defect and the repaired numbers.} The defect is
+an H2 defect \FSHcode{H2}, because the method and the input were
+wrong, and the $99.9\%$ figure must never be quoted again without its
+cause being stated.
+\end{enumerate}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{Follow-Up Prompt: The Leakage Hunt}
+Copy-ready follow-up prompts; use one at a time after the first
+output. Follow-up 1 is the leakage hunt for this section, and
+follow-ups 2 and 3 belong to the next section.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{R Code for the Leakage Check}
+AI-generated code, checked by running (R 4.3.3, base R only). The
+same scoring function is applied to the leak column and to the
+honest alert, so only the column changes.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/leakage_check.R}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{R Code for the Leakage Check (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=14]{code/leakage_check.R}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{Python Code for the Leakage Check}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/leakage_check.py}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{Python Code for the Leakage Check (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=16]{code/leakage_check.py}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{Verbatim R Output: With and Without the Leak}
+Console output exactly as printed by the R code (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/leakage_check_r.txt}
+\begin{itemize}\fsitems[0.8em]
+\item The output change is the lesson: swapping one column moves
+accuracy from $0.999$ to $0.980$ and recall from $0.980$ to $0.200$,
+so the \FSWarn{column choice}, not the arithmetic, was the defect.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\begin{frame}[fragile]{Verbatim Python Output: With and Without the Leak}
+Console output exactly as printed by the Python code (Python 3.12.3,
+pandas 2.1.4), and it agrees with the R output number for number.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/leakage_check_python.txt}
+\FSID{12.4.2}
+\end{frame}
+
+\section{Baseline Comparison, Threshold and Cost}
+% FS-ID: 12.4.3
+\begin{frame}{Lower the Threshold, and Predict the Trade-Off}
+\FSPredict{Suppose that the alert threshold is lowered so that many
+more transactions are flagged. Predict what happens to recall,
+precision, accuracy and the number of alerts that staff must review.}
+\begin{itemize}\fsitems[0.85em]
+\item The column \texttt{flagged\_low} records exactly that change,
+and the next slide prices what it buys and what it costs.
+\item Keep the \FSConcept{majority baseline} in view throughout,
+because a rule can lose on accuracy and still be the right rule.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Lower Threshold: Pay in Alerts, Save in Cost}
+\begin{itemize}\fsitems[0.8em]
+\item At the lower threshold, the model has \FSNum{$70$} true
+positives and \FSNum{$30$} false negatives, so it catches far more of
+the frauds than before.
+\item The same threshold also produces \FSNum{$600$} false positives
+and \FSNum{$9{,}300$} true negatives, so the alert workload grows
+substantially.
+\item The accuracy at this threshold is $9370/10000=93.7\%$, the
+recall is $70/100=70.0\%$, and the precision is $70/670\approx10.4\%$.
+\item Staff must therefore review $670$ alerts in total, and that
+workload is part of the decision that we now price.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Pricing the Three Rules}
+Suppose that a missed fraud costs $50$ times as much as a false alarm,
+as in the stated cost ratio \FSSynthetic. The table then prices each
+rule under that ratio, and it places the price beside the accuracy.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Flag no one & Vendor threshold & Lower threshold\\
+\midrule
+Accuracy & $99.0\%$ & $98.0\%$ & $93.7\%$\\
+Recall & $0\%$ & $20.0\%$ & $70.0\%$\\
+Alerts to review & $0$ & $140$ & $670$\\
+Cost (false-alarm units) & $5000$ & $4120$ & $2100$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{cost} ranking exactly reverses the
+\FSConcept{accuracy} ranking in this table.
+\item Deployment is therefore a \FSKey{staffing-and-cost decision},
+because staff must review the $670$ alerts, and it is not an accuracy
+trophy.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Cost Falls as Accuracy Falls}
+The bars show the total cost of each rule when a missed fraud costs
+$50$ false-alarm units \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,ybar,bar width=34pt,bar shift=0pt,
+ xmin=0.4,xmax=3.6,ymin=0,ymax=5800,
+ xtick={1,2,3},xticklabels={Flag no one (99.0\%),Vendor (98.0\%),Lower (93.7\%)},
+ ylabel={Cost (false-alarm units)},
+ title={Accuracy ranking reverses under the 50-to-1 cost ratio},
+ nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSTeal!45,draw=FSNavy,line width=1pt]
+ table[x=x,y=cost,col sep=comma]{data/fig_cost.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\textbf{The cheapest rule has the \FSWarn{lowest accuracy}, so the
+audit must report cost and workload, not accuracy alone.}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Follow-Up Prompts for Threshold and Baseline}
+\begin{itemize}\fsitems[0.85em]
+\item Follow-up 2 from the copy-ready follow-up slide asks the tool to
+repeat the metrics for \texttt{flagged\_low} and to price the three
+rules at the $50$-to-$1$ cost ratio.
+\item Follow-up 3 asks it to explain, with counts rather than only
+percentages, how $98\%$ accuracy can be worse than flagging no one at
+$1\%$ prevalence.
+\item Both follow-ups keep the contract in force, so the tool still
+separates \FSKey{results}, \FSKey{interpretation} and
+\FSKey{assumptions}, and it still may not recommend deployment.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{R Code for Threshold and Cost}
+AI-generated code, checked by running (R 4.3.3, base R only). Note
+how the code refuses to invent a precision when there are no alerts.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/threshold_cost.R}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{R Code for Threshold and Cost (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=15]{code/threshold_cost.R}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Python Code for Threshold and Cost}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/threshold_cost.py}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Python Code for Threshold and Cost (Continued)}
+AI-generated code, checked by running (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=16]{code/threshold_cost.py}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Verbatim R Output: Three Rules Priced}
+Console output exactly as printed by the R code (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/threshold_cost_r.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Verbatim Python Output: Three Rules Priced}
+Console output exactly as printed by the Python code (Python 3.12.3,
+pandas 2.1.4), and it agrees with the R output number for number.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/threshold_cost_python.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Reading the Output, and a Default That Bites}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages print the same three rows, and the cost column
+$5000$, $4120$, $2100$ reverses the accuracy column $0.990$, $0.980$,
+$0.937$ exactly as the table promised.
+\item The flag-no-one precision is printed as \FSWarn{undefined} in
+both programs, because the code tests the denominator before dividing.
+\item Without that test, R and Python both return \texttt{NaN} for
+$0/0$ in floating-point arithmetic, while some libraries silently
+substitute $0$ by default, which would falsely suggest that the
+baseline's alerts are always wrong when in fact there are no alerts.
+\item \FSGood{Always ask what a tool prints for an empty denominator}
+before you quote its precision.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Checking the Audit in Excel}
+\begin{itemize}\fsitems[0.85em]
+\item You can check the accuracy in Excel by evaluating the formula
+\texttt{=(20+9780)/10000}, and this formula gives $0.98$.
+\item You can likewise check the baseline by evaluating the formula
+\texttt{=9900/10000}, and this formula gives $0.99$, while the lower
+threshold cost is \texttt{=50*30+600}, which gives $2100$.
+\item You should also hunt for the most likely discrepancy before you
+trust any of these numbers.
+\item If your recall comes out as $0.98$, then you have left the
+\FSWarn{leak column} in the data, and you must remove it and
+recompute.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{C.R.O.S.S. Verdict on the Vendor Claim}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Count:} The file contains $10{,}000$ rows, of which $100$
+rows are fraud, so the prevalence is $1\%$, and the vendor alert
+raises $140$ alerts.
+\item \FSKey{Recompute:} The stated accuracy of $98.0\%$ is
+arithmetically right, but the vendor omitted the recall of $20.0\%$
+and the precision of $14.3\%$.
+\item \FSKey{Other tools:} A second tool that is asked only for the
+accuracy will agree with the vendor, but that agreement is not proof,
+so you should ask the second tool for the \FSConcept{baseline} and
+the leakage hunt as well, as our R and Python runs did.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{C.R.O.S.S. Verdict (Continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Statistical principles:} The model falls below the
+$99.0\%$ majority baseline, and this failure is an H2 defect
+\FSHcode{H2}.
+\item The claim that the model is ``ready to deploy'' also
+over-reaches the evidence, and this over-reach is an H4 defect
+\FSHcode{H4}.
+\item The column \texttt{refund\_issued} is \FSConcept{leakage}, and
+its use is likewise an H2 defect \FSHcode{H2}.
+\item \FSKey{Sources and scope:} The file is synthetic, the vendor
+supplied only one threshold in the claim, and the vendor supplied no
+cost analysis and no staffing analysis.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.4.3
+\begin{frame}{Debrief: Model Five-Line Memo (Self-Study)}
+\begin{itemize}\fsitems[0.75em]
+\item The first line states the claim, namely that the model is $98\%$
+accurate and that it is deployable.
+\item The second line gives the count, namely that $n=10{,}000$, that
+the prevalence is $1\%$, and that the model raises $140$ alerts.
+\item The third line reports the recomputation, namely that the recall
+is $20\%$, that the precision is $14.3\%$, and that the baseline is
+$99.0\%$.
+\item The fourth line names the defects, namely that the model falls
+below the baseline and that the earlier $99.9\%$ came from a leakage
+column.
+\item The fifth line states the decision, namely that we should not
+deploy the model at this threshold, and that we should re-measure it
+without the leak, with a time split, and with the costs included.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.3
+\begin{frame}{Transfer: Screening Where Missing Is the Harm}
+\begin{itemize}\fsitems[0.85em]
+\item The same algebra arises in other settings, but the stakes in
+those settings can be very different.
+\item Suppose, for example, that a Hong Kong clinic triage tool flags
+patients who may have sepsis \FSSynthetic.
+\item The prevalence of sepsis is low in this setting, so the accuracy
+will look superb even if the \FSConcept{sensitivity} of the tool is
+poor.
+\item A column such as ``antibiotics started'' may also leak the later
+decision of the clinician, exactly as \texttt{refund\_issued} did in
+the payment file.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Transfer: Questions to Ask First}
+\begin{itemize}\fsitems[0.85em]
+\item You should first ask what the \FSConcept{prevalence} is in the
+population where the tool will actually be used.
+\item You should next ask what sensitivity the tool achieves at the
+chosen \FSKey{threshold}, and you should ask how many alerts staff
+must handle in each shift.
+\item You should also ask which columns genuinely exist at triage
+time, because only those columns can be used by the tool.
+\item The conversation about metrics is therefore also a conversation
+about clinical workload, and the job of the statistician is to make
+that trade-off explicit rather than to hide it inside one percentage.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 12.4.1
+\begin{frame}{Exercises With New Numbers}
+\FSPredict{The exercises use new numbers and new contexts, not the
+vendor file. Predict, for each one, whether accuracy will flatter or
+expose the rule before you compute anything.}
+\begin{itemize}\fsitems[0.85em]
+\item Answers appear only in the self-study build, so attempt each
+exercise before you look.
+\item The final exercise is a \FSKey{method-transfer} task, in which
+you adapt the audit prompt to a new file and run it in both languages.
+\end{itemize}
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\begin{frame}{Exercise 1: A Defect Detector}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a defect detector is tested on $n=2{,}000$ items, of
+which $20$ items are defects. Suppose further that the detector
+produces $4$ true positives, $16$ false negatives, $24$ false
+positives and $1{,}956$ true negatives. What are the accuracy, the
+recall, the precision and the baseline accuracy in this case, and what
+verdict would you give in one sentence?
+\end{enumerate}
+{\small\color{FSGrey}The answer appears on the next frame in the self-study build; attempt the exercise before reading it.}\par
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\ifFSselfstudy
+\begin{frame}[label=fs124-ex1-answer]{Exercise 1: A Defect Detector --- Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\item \FSAnswer{The accuracy is $1960/2000=98.0\%$, the recall is
+$4/20=20.0\%$, and the precision is $4/28\approx14.3\%$, whereas the
+baseline accuracy is $1980/2000=99.0\%$. The detector therefore falls
+below the baseline, and it misses $80\%$ of the defects.}
+\end{enumerate}
+\FSID{12.4.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.1
+\begin{frame}{Exercise 2: The Qualifier in Action}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item Suppose that the sensitivity is $0\%$, that the specificity is
+$98\%$, and that the prevalence is $1\%$. What accuracy do these
+values give, and how does that accuracy compare with the case in
+which the sensitivity is $100\%$ and the specificity is $98\%$, and
+with the flag-no-one rule?
+\end{enumerate}
+{\small\color{FSGrey}The answer appears on the next frame in the self-study build; attempt the exercise before reading it.}\par
+\FSID{12.4.1}
+\end{frame}
+
+% FS-ID: 12.4.1
+\ifFSselfstudy
+\begin{frame}[label=fs124-ex2-answer]{Exercise 2: The Qualifier in Action --- Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item \FSAnswer{The first case gives an accuracy of
+$0.01(0)+0.99(0.98)=97.02\%$, and the second case gives an accuracy of
+$0.01(1)+0.99(0.98)=98.02\%$. The flag-no-one rule nevertheless scores
+$99.0\%$, so it beats both of these cases on accuracy, and this
+comparison is exactly the qualifier from the slide titled ``Debrief:
+Comparing Against the Baseline'' in action.}
+\end{enumerate}
+\FSID{12.4.1}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.2
+\begin{frame}{Exercise 3: Balancing the Test Set}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item A colleague deletes $90\%$ of the genuine rows in order ``to
+balance the test set'', and this deletion moves the prevalence from
+$1\%$ to $10\%$. The colleague then reports the accuracy on the
+reduced test set. Why is that number not comparable with the earlier
+accuracy, and what must be reported instead?
+\end{enumerate}
+{\small\color{FSGrey}The answer appears on the next frame in the self-study build; attempt the exercise before reading it.}\par
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\ifFSselfstudy
+\begin{frame}[label=fs124-ex3-answer]{Exercise 3: Balancing the Test Set --- Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The accuracy satisfies
+$\text{Accuracy}=\pi Se+(1-\pi)Sp$, so the accuracy depends on the
+prevalence $\pi$, and deleting rows therefore changes the
+\FSConcept{estimand} itself. You must instead report the sensitivity
+$Se$, the specificity $Sp$, the precision at the deployment
+prevalence, and the workload, and you must compute all of these
+quantities on the untouched test rows.}
+\end{enumerate}
+\FSID{12.4.2}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.2
+\begin{frame}{Exercise 4: Write the Leakage-Hunt Prompt}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item Write the prompt, consisting of the contract together with a
+task line, that you would use to have an AI tool check a new file for
+leakage columns. In your answer, you should also name two things that
+you will verify yourself.
+\end{enumerate}
+{\small\color{FSGrey}The answer appears on the next frame in the self-study build; attempt the exercise before reading it.}\par
+\FSID{12.4.2}
+\end{frame}
+
+% FS-ID: 12.4.2
+\ifFSselfstudy
+\begin{frame}[label=fs124-ex4-answer]{Exercise 4: Write the Leakage-Hunt Prompt --- Answer (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \FSAnswer{Your prompt should paste the contract first, and its task
+line should name the decision time, should demand the availability of
+each column and the denominators of each score, and should forbid any
+deployment recommendation. You should verify the row counts and the
+baseline by hand, and you should also verify the timestamp of one
+column against the source system.}
+\end{enumerate}
+\FSID{12.4.2}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.3
+\begin{frame}{Exercise 5: Method Transfer to Parcel Screening}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item The file \texttt{hk\_parcel\_screening\_synthetic.csv} contains
+$5{,}000$ Hong Kong parcels \FSSynthetic. Its columns are
+\texttt{parcel\_id}, \texttt{weight\_kg}, the outcome
+\texttt{damaged} coded $0/1$, the screening alert \texttt{flagged}
+coded $0/1$, and \texttt{claim\_paid} coded $0/1$. Modify the
+improved audit prompt for this file, run the resulting code in both R
+and Python, explain one default or assumption difference between the
+languages, and finish with a one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item A copy-ready transfer prompt appears in the appendix, and the
+worked answer, with verbatim output, is in the self-study build only.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Exercise 5 Answer: R Output (Self-Study)}
+AI-generated code, checked by running. Console output exactly as
+printed by the R transfer code (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_r.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Exercise 5 Answer: Python Output (Self-Study)}
+Console output exactly as printed by the Python transfer code
+(Python 3.12.3, pandas 2.1.4), agreeing with the R output.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_python.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}{Exercise 5 Answer: Reading It (Self-Study)}
+\begin{itemize}\fsitems[0.55em]
+\item Of the $5{,}000$ parcels, $50$ are damaged, so the prevalence
+is again $1\%$, and the screening flag scores accuracy
+$4880/5000=97.6\%$, recall $15/50=30.0\%$ and precision
+$15/100=15.0\%$, which is below the $99.0\%$ flag-no-parcel baseline.
+\item Using \texttt{claim\_paid} as the alert inflates accuracy to
+$99.72\%$ and recall to $96.0\%$, but a claim is paid only after damage
+is confirmed, so that column is \FSConcept{leakage} and cannot exist
+at screening time.
+\item One default difference: R \texttt{table()} and pandas
+\texttt{crosstab()} both drop missing values silently by default, so
+in both languages you must print the missing counts first, as the
+prompt demands, before trusting any denominator.
+\item C.R.O.S.S. in one sentence: the counts ($n=5{,}000$, $50$
+damaged, $100$ alerts) recompute below the baseline in both tools,
+the principles flag leakage and low prevalence, and the scope is a
+synthetic file, so the screening claim is not supported as stated.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+\fi
+
+% FS-ID: 12.4.2
+\begin{frame}{Scope of This Lab}
+\begin{itemize}\fsitems[0.85em]
+\item This lab audits claims that are made on synthetic rows, and its
+conclusions are limited to that setting.
+\item A real deployment would need a prospective evaluation, and that
+evaluation would need to be split by time and audited column by
+column for \FSConcept{leakage}.
+\item A real deployment would also need an accountable owner, a
+staffing plan for the alerts, and a cost ratio that the organisation
+has actually agreed.
+\item \FSGood{The transferable skill} is the audit sequence itself:
+count, baseline, recall and precision with denominators, timestamp
+every column, then price the rules.
+\end{itemize}
+\FSID{12.4.2}
+\end{frame}
+
+\section{Prompt Card and Copy-Ready Appendix}
+% FS-ID: 12.4.3
+\begin{frame}{What to Paste Into Every Accuracy Audit}
+\FSPredict{Which three checks will you paste into every future prompt
+that audits an ``$x\%$ accurate'' claim, so that the baseline, the
+denominators and the leakage hunt can never be forgotten?}
+\begin{itemize}\fsitems[0.85em]
+\item The prompt card on the next two slides compresses this whole lab
+into one reusable block.
+\item The appendix after it repeats every prompt in this topic in
+copy-ready form, so that you can copy each block straight from the
+slides.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Prompt Card, Part 1 of 2}
+Copy-ready prompt card: fill in every bracket, then append the
+five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{prompts/prompt_card.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Prompt Card, Part 2 of 2}
+Copy-ready prompt card, part 2 of 2 (continued from the previous
+slide): paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{prompts/prompt_card.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Weak and Improved Prompts}
+Appendix: the weak prompt first (for recognition), then part 1 of 2
+of the improved prompt, to paste with the synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Improved Prompt (Continued)}
+Appendix: part 2 of 2 of the improved prompt (continued from the
+previous slide); paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Five-Clause Contract}
+Appendix: append this contract word for word after any prompt above.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Follow-Up Prompts}
+Appendix: use one follow-up at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Transfer Prompt, Part 1 of 2}
+Appendix: part 1 of 2 of the parcel-screening transfer prompt, to
+paste with that synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=9]{prompts/transfer_prompt.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Transfer Prompt, Part 2 of 2}
+Appendix: part 2 of 2 of the transfer prompt (continued from the
+previous slide); paste immediately after part 1, then append the
+five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=10,lastline=18]{prompts/transfer_prompt.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Prompt Card, Part 1 of 2}
+Appendix: part 1 of 2 of the prompt card; fill in every bracket.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{prompts/prompt_card.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[fragile]{Copy-Ready Appendix: Prompt Card, Part 2 of 2}
+Appendix: part 2 of 2 of the prompt card (continued from the previous
+slide); paste immediately after part 1, then append the five-clause
+contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{prompts/prompt_card.txt}
+\FSID{12.4.3}
+\end{frame}
+
+% FS-ID: 12.4.3
+\begin{frame}[label=fs124-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.85em]
+\item The base-rate warning for classification accuracy and the
+held-out prediction framing are adapted from \IMSlic, Ch.~26 and
+\S25.3; all wording, numbers and scenarios here are our own.
+\item Every dataset in this topic is an original synthetic teaching
+construction shipped with the topic: the Hong Kong payments file, the
+Hong Kong parcel-screening transfer file, and the figure data derived
+from them by the topic verify script.
+\item The vendor claim, the clinic triage scenario and the cost ratio
+are invented illustrations, labelled as such where they appear, and
+no real payment, parcel or patient records are used.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9)
+contract, quoted verbatim.
+\end{itemize}
+\FSID{12.4.3}
+\end{frame}

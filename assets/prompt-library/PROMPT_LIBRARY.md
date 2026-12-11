@@ -1,6 +1,384 @@
-# FlippedStat Prompt Library (v1.4, 2026-12-10)
+# FlippedStat Prompt Library (v1.4, 2026-12-11)
 
 All topic prompts and prompt cards. Students copy prompts from the slides (Copy-ready prompts appendix in each deck); this library is the compiled source reference.
+
+
+---
+
+## topics/C2/C2_1/prompts/prompts.md
+
+# C2.1 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C2.1 (Logic, Induction and the Assumptions Behind Statistical Inference). The file 'data/synthetic.csv' (scoped: C2_1/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, simulate repeated random samples of sizes 20, 120 and 480 from a synthetic population with true proportion 0.70, plot the sampling distribution of the sample proportion for each size, and verify that the simulated standard deviations match sqrt(0.70 x 0.30 / n).. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C2/C2_2/prompts/prompts.md
+
+# C2.2 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C2.2 (Bayes' Rule and Belief Updating). The file 'data/synthetic.csv' (scoped: C2_2/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, plot the Beta(2, 2) prior and the Beta(9, 5) posterior for the synthetic tutorial example on one axes, mark both means, and repeat the update with 70 successes in 100 trials to show the prior's influence fading.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C2/C2_3/prompts/prompts.md
+
+# C2.3 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C2.3 (Bayes Factors and Bayesian t-Tests). The file 'data/synthetic.csv' (scoped: C2_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, implement the normal-model Bayes factor formula for an observed difference of 4 with standard error 2, evaluate it at prior scales tau = 1, 2, 5, 10 and 20, and plot the Bayes factor against tau to display prior sensitivity.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C2/C2_4/prompts/prompts.md
+
+# C2.4 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C2.4 (Why Be a Bayesian, and the Limits of the Approach). The file 'data/synthetic.csv' (scoped: C2_4/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, compute the expected utility of adopting the synthetic programme across posterior probabilities from 0 to 1, plot it against the zero utility of doing nothing, and verify that the lines cross at a posterior probability of 0.375.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_1/prompts/prompts.md
+
+# C3.1 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.1 (ANOVA as a Linear Model, with Contrasts). The file 'data/synthetic.csv' (scoped: C3_1/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, generate the synthetic three-group dataset with means 68, 74 and 80, n = 10 per group and within-group sum of squares 540, fit both the ANOVA and the indicator-variable regression, and verify that the F statistic, R^2 and fitted means agree.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_2/prompts/prompts.md
+
+# C3.2 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.2 (ANCOVA: Comparing Groups While Adjusting for a Covariate). The file 'data/synthetic.csv' (scoped: C3_2/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, simulate the synthetic two-class ANCOVA data with pre-test means 60 and 65, common slope 0.8 and adjusted means 74 and 76, fit the centred-covariate model, and verify the recovered adjusted means and the residual-variance reduction against the unadjusted comparison.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_3/prompts/prompts.md
+
+# C3.3 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.3 (Post Hoc Tests and Planned Comparisons). The file 'data/synthetic.csv' (scoped: C3_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, simulate 10,000 synthetic Hong Kong studies with five truly equal group means, run all ten pairwise t-tests at the 5 percent level in each, and verify that the proportion with at least one false positive is close to the value predicted when dependence between tests is taken into account.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_4/prompts/prompts.md
+
+# C3.4 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.4 (Unbalanced Factorial Designs and Type I, II and III Sums of Squares). The file 'data/synthetic.csv' (scoped: C3_4/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, construct the synthetic unbalanced two-by-two dataset with the stated cell means and sizes, fit the factorial model in both entry orders, and verify the Type I sums of squares of 2000 and 1500 versus 3125 and 375 and the Type II and Type III values of 375 and 1500.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_5/prompts/prompts.md
+
+# C3.5 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.5 (Confirmatory Factor Analysis and the Multitrait-Multimethod Matrix). The file 'data/synthetic.csv' (scoped: C3_5/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, build the model-implied correlation matrix from the synthetic loadings 0.80, 0.70 and 0.60, verify the implied correlations of 0.56, 0.48 and 0.42 and the omega value of 0.745, and simulate data from the model to compare observed and implied correlations.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C3/C3_6/prompts/prompts.md
+
+# C3.6 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C3.6 (Undiscovered Statistics: Beyond the Boundaries of This Course). The file 'data/synthetic.csv' (scoped: C3_6/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: In R and Python, simulate the synthetic clustered Hong Kong data with between-class variance 25 and within-class variance 75, estimate the ICC, and verify the design effect of 5.75 and the effective sample size of about 70 for 400 students in classes of 20.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_1/prompts/prompts.md
+
+# C4.1 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.1 (Do Stents Prevent Strokes? Reading a Randomised Trial Critically). The file 'data/synthetic.csv' (scoped: C4_1/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, enter the synthetic two-by-two table, compute the risk difference, relative risk, odds ratio, and a 95% confidence interval for the risk difference, and check that the printed values match the hand calculations before interpreting them in one full sentence.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_10/prompts/prompts.md
+
+# C4.10 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.10 (Simpson's Paradox, Confounding, and Adjustment). The file 'data/synthetic.csv' (scoped: C4_10/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, reproduce the synthetic tutoring table, compute aggregate and within-subgroup rates, and fit a logistic regression with programme and difficulty to show how adjustment reverses the aggregate conclusion.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_11/prompts/prompts.md
+
+# C4.11 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.11 (Disciplinary Cases: Statistics in Psychology Under Scrutiny). The file 'data/synthetic.csv' (scoped: C4_11/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, simulate 10,000 synthetic studies under a true null with 20 outcomes each, estimate the family-wise error rate, and compare it with the theoretical value before repeating the simulation with the per-test level divided by the number of tests.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_2/prompts/prompts.md
+
+# C4.2 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.2 (Simulating a Malaria Vaccine Trial Before It Runs). The file 'data/synthetic.csv' (scoped: C4_2/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python with a fixed seed, simulate 10,000 synthetic trials with 100 children per arm and risks 0.30 and 0.18, plot the distribution of the risk difference, and report the simulated mean, standard deviation, and proportion of trials significant at the 5% level.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_3/prompts/prompts.md
+
+# C4.3 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.3 (Waiting for Success: Geometric and Negative Binomial Models). The file 'data/synthetic.csv' (scoped: C4_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, simulate 20,000 geometric waiting times with $p=0.20$ and 20,000 negative binomial waiting times with $r=3$ and $p=0.20$, then compare the simulated means and standard deviations with the theoretical values.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_4/prompts/prompts.md
+
+# C4.4 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.4 (Sampling Without Replacement and the Hypergeometric Model). The file 'data/synthetic.csv' (scoped: C4_4/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, compute the full hypergeometric probability distribution for the synthetic batch example, verify that the probabilities sum to one, and compare the exact variance with the binomial approximation.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_5/prompts/prompts.md
+
+# C4.5 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.5 (Two Proportions: Special Topics and Traps). The file 'data/synthetic.csv' (scoped: C4_5/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, analyse the synthetic tutoring data with both pooled and unpooled standard errors, run an exact test on the synthetic pilot table, and apply the paired-proportions chi-square test to the synthetic paired counts, reporting each result with its method named.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_6/prompts/prompts.md
+
+# C4.6 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.6 (Pooled Standard Deviation, ANOVA, and Diagnostics). The file 'data/synthetic.csv' (scoped: C4_6/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, fit the one-way ANOVA to a synthetic dataset matching the stated group sizes, means, and standard deviations, produce residual diagnostic plots, and compare the classical $F$ test with an unequal-variance alternative.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_7/prompts/prompts.md
+
+# C4.7 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.7 (Regression in the Marketplace: Pricing a Kart Game). The file 'data/synthetic.csv' (scoped: C4_7/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, fit both the price and log-price regressions to a synthetic listing dataset, compare residual plots and $R^2$ values, and identify the listing with the largest influence on the coefficients.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_8/prompts/prompts.md
+
+# C4.8 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.8 (Logistic Regression and Rsum Callback Audits). The file 'data/synthetic.csv' (scoped: C4_8/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, fit the logistic regression to the synthetic audit counts, verify the coefficient, standard error, and odds ratio against the hand calculations, and produce predicted probabilities for both groups.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/C4/C4_9/prompts/prompts.md
+
+# C4.9 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic C4.9 (Regression Cases: Possums, College Aid, and Elections). The file 'data/synthetic.csv' (scoped: C4_9/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Using R or Python, fit one synthetic regression for each case type, report slopes with confidence intervals and $R^2$ values, and write one sentence per case naming the strongest confounder that limits a causal reading.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
 
 
 ---
@@ -314,13 +692,13 @@ Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) pr
 
 ## Rank tests prompt (E1.12.2) (copy both parts, in order, as one prompt)
 
-I am a non-statistics major analysing three synthetic teaching datasets. File 1, 'paired_gains_synthetic.csv', has 12 rows: 'student_id' and 'gain' (paired score gain in points, so positive means improvement). File 2, 'tutorial_scores_synthetic.csv', has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points). File 3, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and the groups were not randomised. My questions are: did the paired gains centre above zero, do groups A and B differ, and do the three faculties differ?
+I am a non-statistics major analysing three synthetic teaching datasets. File 1, 'paired_gains_synthetic.csv', has 12 rows: 'student_id' and 'gain' (paired score gain in points, so positive means improvement). File 2, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points). File 3, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and the groups were not randomised. My questions are: did the paired gains centre above zero, do groups A and B differ, and do the three faculties differ?
 
 Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the row counts and missing cells first, and reports ties in each dataset; (2) runs a Wilcoxon signed-rank test on the gains, stating whether the p-value is exact or a normal approximation and whether a continuity correction is used; (3) runs a Mann-Whitney test for A versus B and also computes an exact permutation p-value over the pooled midranks so ties are respected - if an 'exact' option assumes no ties, say so and do not quote it as exact; (4) runs a Kruskal-Wallis test across the faculties, naming the tie correction and the chi-square approximation. All tests are two-sided. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, state each null hypothesis, and use no causal language, because nothing was randomised. Follow the five-clause prompt contract pasted above.
 
 ## Effect sizes prompt (E1.12.3) (copy both parts, in order, as one prompt)
 
-I am a non-statistics major analysing two synthetic teaching datasets. File 1, 'tutorial_scores_synthetic.csv', has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points); the scores 68 and 71 are tied across the groups. File 2, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and nothing was randomised. My question is: how large are the group differences, in units a non-statistician can check?
+I am a non-statistics major analysing two synthetic teaching datasets. File 1, 'tutorial_scores_synthetic.csv' (scoped: E1_12/tutorial_scores_synthetic.csv), has 20 rows: 'student_id', 'group' (A or B, 10 students each) and 'score' (points); the scores 68 and 71 are tied across the groups. File 2, 'faculty_satisfaction_synthetic.csv', has 24 rows: 'student_id', 'faculty' (F1, F2 or F3, 8 students each) and 'satisfaction' (1 to 5). There are no missing-value codes, and nothing was randomised. My question is: how large are the group differences, in units a non-statistician can check?
 
 Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) prints the row counts and missing cells first; (2) for A versus B, in that order, prints the Mann-Whitney U for group A, theta = U/(10 x 10) with ties counted as one half, the rank-biserial correlation 2 x theta - 1, and the Hodges-Lehmann shift defined as the median of all A minus B pairwise differences; (3) for the faculties, prints the Kruskal-Wallis H with its tie correction and epsilon-squared = H/(N-1); (4) also prints a Welch t-test p-value for A versus B, labelled as a contrast only. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, interpret theta in one plain sentence, and use no causal or median-difference language. Follow the five-clause prompt contract pasted above.
 
@@ -361,7 +739,7 @@ Please write R code (base R) and Python code (pandas, numpy, scipy) that: (1) pr
 
 # Topic E1.13 prompts (source only; students copy from the PDF appendix)
 
-Paste the five-clause prompt contract (Topic 1.9) before the improved prompt, transfer prompt and prompt card. Synthetic or approved open data only.
+Paste the five-clause prompt contract (Topic 1.4) before the improved prompt, transfer prompt and prompt card. Synthetic or approved open data only.
 
 ## Prompt block 1
 
@@ -423,7 +801,7 @@ Your draft must name the primary outcome, list secondary outcomes as exploratory
 
 # Topic E1.14 prompts (source only; students copy from the PDF)
 
-Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.9); synthetic or approved open data only.
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -483,7 +861,7 @@ Paste the five-clause contract first, then the improved prompt.
 
 Analyse this data and tell me if the new teaching method works. Give me the p-value and say whether schools should adopt it.
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
    columns you read and the missing values in each column.
@@ -497,7 +875,7 @@ Analyse this data and tell me if the new teaching method works. Give me the p-va
 
 ## Improved prompt (copy all three parts, in order, as one prompt)
 
-I am a student auditing an AI claim about a synthetic teaching dataset. The file 'students_synthetic.csv' has 40 rows and 4 columns: 'student_id' (1 to 40), 'class_id' (T1, T2, C1 or C2), 'arm' (new or control) and 'score' (test score in marks, no missing-value codes). Whole classes were randomly assigned: 2 classes to the new method and 2 classes to control, with 10 students tested in each class. My question is: how large is the difference in mean score (new minus control), analysed at the level of the randomised unit?
+I am a student auditing an AI claim about a synthetic teaching dataset. The file 'students_synthetic.csv' (scoped: E1_15/students_synthetic.csv) has 40 rows and 4 columns: 'student_id' (1 to 40), 'class_id' (T1, T2, C1 or C2), 'arm' (new or control) and 'score' (test score in marks, no missing-value codes). Whole classes were randomly assigned: 2 classes to the new method and 2 classes to control, with 10 students tested in each class. My question is: how large is the difference in mean score (new minus control), analysed at the level of the randomised unit?
 
 Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and number of classes first; (2) aggregates to the 4 class means and prints them; (3) compares the 2 treated class means with the 2 control class means using a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming which one each language uses by default; (4) enumerates all 6 assignments of 2 of the 4 classes and prints the two-sided randomisation p-value; (5) prints the design effect and effective sample size for hypothesised intraclass correlations 0, 0.10, 0.25 and 0.50 with class size 10. Also show, clearly labelled as the wrong unit, the pooled t test on the 40 student rows. There is no randomness, so no seed is needed; say so. State the assumptions of each method and check what can be checked. Present computed results, interpretation and assumptions in separate sections. The data are synthetic and only 4 classes were randomised, so make no adoption recommendation and no claim about real schools. Follow the five-clause prompt contract pasted above.
 
@@ -545,7 +923,7 @@ File 1: classrooms_synthetic.csv, 4 rows, one row
 per classroom. Columns: classroom (text label),
 arm (programme or control), class_mean (marks),
 n_students (count). No missing-value codes.
-File 2: gain_summary_synthetic.csv, 1 row. Columns:
+File 2: gain_summary_synthetic.csv (scoped: E1_16/gain_summary_synthetic.csv), 1 row. Columns:
 starters, completers, mean_gain and sd_gain in
 marks out of 10, and max_marks. No missing codes.
 Question: audit the claim "the programme clearly
@@ -656,7 +1034,7 @@ first, and every default declared.
 anything is simulated, demand a stated seed.
 5. Separate results, interpretation, assumptions.
 No causal verb beyond the design; no rollout.
-6. Append the five-clause contract from Topic 1.9
+6. Append the five-clause contract from Topic 1.4
 and finish with a one-sentence C.R.O.S.S. audit.
 ```
 
@@ -756,7 +1134,7 @@ Please write R code (base R) and Python code (pandas, scipy) that: (1) prints th
 Paste into Copilot (CUHK account) after the five-clause contract
 (Topic 1.9); synthetic or approved open data only.
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
    columns you read and the missing values in each column.
@@ -928,7 +1306,7 @@ How many students do I need for my study? Give me the sample size.
 
 ## Improved prompt (copy all three parts, in order, as one prompt)
 
-I am a non-statistics major planning a synthetic teaching example of a two-arm study-skills trial at CUHK. The file 'planning_inputs_synthetic.csv' has 3 rows and 6 columns: 'scenario' (base_two_sample, paired_prepost or mtr_signage), 'delta' (smallest mean difference worth detecting, in marks for the first two rows and seconds for the third), 'sd' (within-group standard deviation, or standard deviation of the differences for the paired row), 'alpha' (0.05), 'power' (target power, 0.80) and 'design' (two.sample or paired); there are no missing-value codes. For the base row, delta is 4 marks and sd is 12 marks. My question is: how many students per group do I need for a two-sided two-sample t test at alpha 0.05 with 80 percent power?
+I am a non-statistics major planning a synthetic teaching example of a two-arm study-skills trial at CUHK. The file 'planning_inputs_synthetic.csv' (scoped: E1_7/planning_inputs_synthetic.csv) has 3 rows and 6 columns: 'scenario' (base_two_sample, paired_prepost or mtr_signage), 'delta' (smallest mean difference worth detecting, in marks for the first two rows and seconds for the third), 'sd' (within-group standard deviation, or standard deviation of the differences for the paired row), 'alpha' (0.05), 'power' (target power, 0.80) and 'design' (two.sample or paired); there are no missing-value codes. For the base row, delta is 4 marks and sd is 12 marks. My question is: how many students per group do I need for a two-sided two-sample t test at alpha 0.05 with 80 percent power?
 
 Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows and missing cells first, then the whole table; (2) computes the normal-approximation sample size per group from the formula, showing the unrounded value and the rounded-up value; (3) computes the exact two-sample t sample size per group (R power.t.test with delta and sd entered separately; Python statsmodels TTestIndPower with effect_size equal to delta divided by sd), and the exact power at 142 and at 143 per group.
 
@@ -961,7 +1339,7 @@ Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: 
 
 # Topic E1.8 prompts (source only; students copy from the PDF appendix)
 
-Paste after the five-clause prompt contract (Topic 1.9); synthetic or approved open data only.
+Paste after the five-clause prompt contract (Topic 1.4); synthetic or approved open data only.
 
 ## Weak Prompts (Do Not Use)
 
@@ -995,7 +1373,7 @@ Please write R code (base R) and Python code (pandas, numpy) that: (1) prints th
 
 ## Method-Transfer Prompt (Copy-Ready, Part 1 of 2)
 
-I am a non-statistics major analysing a synthetic teaching dataset from a student survey. The file 'transfer_canteen_synthetic.csv' has 190 rows and 2 columns: 'respondent_id' (1 to 190) and 'canteen_queues' (the answer to 'The canteen queues are acceptable at lunch', coded 1 = strongly disagree, 2 = disagree, 3 = neutral, 4 = agree, 5 = strongly agree). A blank cell means the student did not answer, and the code 99 means 'not applicable'; neither is a score. My question is: how are the answers distributed, and what share of students agree?
+I am a non-statistics major analysing a synthetic teaching dataset from a student survey. The file 'transfer_canteen_synthetic.csv' (scoped: E1_8/transfer_canteen_synthetic.csv) has 190 rows and 2 columns: 'respondent_id' (1 to 190) and 'canteen_queues' (the answer to 'The canteen queues are acceptable at lunch', coded 1 = strongly disagree, 2 = disagree, 3 = neutral, 4 = agree, 5 = strongly agree). A blank cell means the student did not answer, and the code 99 means 'not applicable'; neither is a score. My question is: how are the answers distributed, and what share of students agree?
 
 ## Method-Transfer Prompt (Copy-Ready, Part 2 of 2)
 
@@ -1092,7 +1470,7 @@ how much they cut missed appointments.
 I am a student checking my submitted E2 pre-check in the
 debrief, after submission. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file is
-reminder_trial_synthetic.csv with 400 rows, one row per
+reminder_trial_synthetic.csv (scoped: E2_1/reminder_trial_synthetic.csv) with 400 rows, one row per
 appointment. Columns: group (text: reminder or control) and
 missed (integer: 1 means missed, 0 means attended). The
 value -999 would mean missing; report how many occur.
@@ -1154,7 +1532,7 @@ as odds, and no causal claim beyond the stated design.
 I am a student checking a new synthetic dataset in the
 debrief, after submission. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file is
-transfer_mtr_synthetic.csv with 400 rows, one row per rider.
+transfer_mtr_synthetic.csv (scoped: E2_1/transfer_mtr_synthetic.csv) with 400 rows, one row per rider.
 Columns: period (text: peak or offpeak) and could_not_board
 (integer: 1 means could not board the first train, 0 means
 boarded). The value -999 would mean missing; report how
@@ -1253,7 +1631,7 @@ randomness in this task, so no seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 recommend deploying this filter from synthetic rows alone.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 
 ## five_clause_contract
@@ -1322,7 +1700,7 @@ seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language. Finish
 with a one-sentence C.R.O.S.S. audit of your own output.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 
 ## prompt_card
@@ -1360,7 +1738,7 @@ class coding. No randomness, so no seed is needed [or:
 set seed ...]. Separate results, interpretation and
 assumptions. No causal language. End with a one-sentence
 C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.
 
 
 ---
@@ -1369,32 +1747,54 @@ Then append the five-clause contract from Topic 1.9.
 
 # Topic E2.11 prompts (source only)
 
+## five_clause_contract (Topic 1.4, verbatim)
+
+```text
+1. Use only the attached file. Before any analysis, report the rows and
+columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute
+code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment.
+Do not introduce thresholds, sources or figures that are not in the file
+or this prompt.
+5. End with three checks a human should perform before trusting this
+output.
+```
+
 ## poisson_prompt
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/shuttle_synthetic.csv has 2 rows, one
-for dry periods and one for rainy periods. Variables: count
-(delay incidents, a count), trips_k (exposure in thousands of
-trips, numeric), rainy (1 for rainy, 0 for dry). There are no
-missing-value codes. The periods were observed, not assigned.
+The synthetic file data/shuttle_synthetic.csv (scoped: E2_11/shuttle_synthetic.csv) has 16 rows:
+8 aggregated dry-period blocks and 8 aggregated rainy-period
+blocks. Variables: block (ID 1 to 16), count (delay
+incidents, a count), trips_k (exposure in thousands of
+trips, numeric), rainy (1 for rainy, 0 for dry). There are
+no missing-value codes. The periods were observed, not
+assigned. The block totals are 48 incidents in 120 thousand
+dry trips and 90 incidents in 150 thousand rainy trips.
 Question: compare the delay rate per 1000 trips in rainy and
-dry periods, with exposure handled correctly.
+dry periods, with exposure handled correctly, and check
+whether the block counts are overdispersed.
 Write R code (base R, glm) and Python code (pandas, numpy,
 statsmodels) that first print the number of rows, the missing
-cells and the data. Then fit Poisson regression of count on
-rainy with an offset equal to the log of trips_k: in R put the
-offset inside the formula, in Python pass it as the offset
-argument. Print both coefficients and standard errors, the
-rate ratio for rainy versus dry, and its 95 percent Wald
-confidence interval. Also print the residual degrees of
-freedom and the deviance, and state whether dispersion can
-be estimated from 2 rows. Never compare the raw counts
-without exposure. Keep results, interpretation and
-assumptions separate. Use no causal language, because the
-periods were observed. The five-clause prompt contract
-(Topic 1.9) applies. There is no randomness, so no seed is
-needed. Use synthetic or approved open data only.
+cells and the count and exposure totals by group. Then fit
+Poisson regression of count on rainy with an offset equal to
+the log of trips_k: in R put the offset inside the formula,
+in Python pass it as the offset argument. Print both
+coefficients and standard errors, the rate ratio for rainy
+versus dry, and its 95 percent Wald confidence interval.
+Also print the residual degrees of freedom, the deviance,
+the Pearson chi-square statistic and phi, then refit as
+quasi-Poisson and print its standard error and Wald interval
+for the rate ratio. Never compare the raw counts without
+exposure. Keep results, interpretation and assumptions
+separate. Use no causal language, because the periods were
+observed. The five-clause prompt contract (Topic 1.4)
+applies, and it is quoted in the appendix of this deck.
+There is no randomness, so no seed is needed. Use synthetic
+or approved open data only.
 ```
 
 ## followups_offset
@@ -1418,7 +1818,7 @@ that the rates stay the same.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/stations_synthetic.csv has 10 rows,
+The synthetic file data/stations_synthetic.csv (scoped: E2_11/stations_synthetic.csv) has 10 rows,
 one per station. Variables: station (ID 1 to 10), count
 (incident count), exposure (the same exposure unit for every
 station, so every value is 1). There are no missing-value
@@ -1438,7 +1838,7 @@ negative binomial and print the intercept, its standard
 error and the dispersion parameter, naming whether it is
 theta or alpha. Do not delete any station. Keep results,
 interpretation and assumptions separate, and use no causal
-language. The five-clause prompt contract (Topic 1.9)
+language. The five-clause prompt contract (Topic 1.4)
 applies. There is no randomness, so no seed is needed. Use
 synthetic or approved open data only.
 ```
@@ -1483,7 +1883,7 @@ print the standard errors and the 95 percent Wald interval
 for the rate ratio. Keep results, interpretation and
 assumptions separate. Use no causal language, because
 printers were not assigned. The five-clause prompt contract
-(Topic 1.9) applies. There is no randomness, so no seed is
+(Topic 1.4) applies. There is no randomness, so no seed is
 needed. Use synthetic or approved open data only.
 ```
 
@@ -1512,7 +1912,7 @@ and alpha in Python. Never compare raw counts when exposure
 differs, and never delete awkward rows silently. Separate
 results, interpretation and assumptions. No causal language
 unless groups were assigned. Five-clause contract
-(Topic 1.9) applies. Seed only if randomness is used;
+(Topic 1.4) applies. Seed only if randomness is used;
 otherwise say no seed is needed.
 ```
 
@@ -1526,7 +1926,7 @@ otherwise say no seed is needed.
 ## contract
 
 ```text
-Five-clause prompt contract (Topic 1.9), paste verbatim
+Five-clause prompt contract (Topic 1.4), paste verbatim
 before the task prompt:
 1. Use only the attached file. Before any analysis,
 report the rows and columns you read and the missing
@@ -1548,7 +1948,7 @@ before trusting this output.
 ```text
 I am a non-statistics major using Copilot on my CUHK
 account. The synthetic file
-data/satisfaction_synthetic.csv has 400 rows, one row
+data/satisfaction_synthetic.csv (scoped: E2_12/satisfaction_synthetic.csv) has 400 rows, one row
 per respondent. Variables: y (ordered reply, text
 labels SD, D, A, SA in that order from strongly
 disagree to strongly agree) and group (text, A is the
@@ -1575,7 +1975,7 @@ above D and above A, and compare them with the common
 odds ratio as a proportional-odds check. Keep results,
 interpretation and assumptions separate. Use no causal
 language, because assignment is not in the file. The
-five-clause prompt contract (Topic 1.9) applies, and
+five-clause prompt contract (Topic 1.4) applies, and
 it is quoted in full in the appendix of this deck.
 There is no randomness, so no seed is
 needed. Use synthetic or approved open data only.
@@ -1606,7 +2006,7 @@ being satisfied.
 ```text
 I am a non-statistics major using Copilot on my CUHK
 account. The synthetic file
-data/commute_synthetic.csv has 2000 rows, one row per
+data/commute_synthetic.csv (scoped: E2_12/commute_synthetic.csv) has 2000 rows, one row per
 commuter. Variables: mode (nominal text label, MTR,
 bus, walk or taxi, with no order among them) and
 rainy (binary number, 1 means a rainy day, 0 means a
@@ -1631,7 +2031,7 @@ results, interpretation and assumptions separate.
 Use no causal language about individual commuters
 switching modes, because the file does not track the
 same people across weather. The five-clause prompt
-contract (Topic 1.9) applies, and it is quoted in
+contract (Topic 1.4) applies, and it is quoted in
 full in the appendix of this deck. There is no
 randomness, so no seed is needed. Use synthetic or
 approved open data only.
@@ -1686,7 +2086,7 @@ convention difference between the two languages.
 Keep results, interpretation and assumptions
 separate, and use no causal language, because
 residence was not assigned. The five-clause prompt
-contract (Topic 1.9) applies. There is no randomness,
+contract (Topic 1.4) applies. There is no randomness,
 so no seed is needed. Use synthetic or approved open
 data only.
 ```
@@ -1721,7 +2121,7 @@ default: factor order, baseline choice, threshold
 parameterisation and print order. Separate results,
 interpretation and assumptions. No causal language
 unless the design assigned the predictor. The
-five-clause contract (Topic 1.9) applies. Seed only
+five-clause contract (Topic 1.4) applies. Seed only
 if randomness is used; otherwise say no seed is
 needed.
 ```
@@ -1782,7 +2182,7 @@ probability ratio. The reminder was not randomly
 assigned, so use no causal language about reminders.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -1828,7 +2228,7 @@ because the reminder was not randomly assigned.
 I am a CUHK student transferring a logistic-regression
 lab to a new dataset. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file
-is transfer_workshop_synthetic.csv with 200 rows, one
+is transfer_workshop_synthetic.csv (scoped: E2_13/transfer_workshop_synthetic.csv) with 200 rows, one
 row per student. Columns: student_id (integer
 identifier), baseline (baseline score in points,
 numeric), practice (practice hours per week, numeric),
@@ -1907,7 +2307,7 @@ Then append the five-clause contract, word for word.
 
 - `weak_prompt.txt` — weak prompt shown for contrast (do not use).
 - `improved_prompt.txt` — improved prompt, printed copy-ready on slides.
-- `five_clause_contract.txt` — Topic 1.9 five-clause contract, verbatim.
+- `five_clause_contract.txt` — Topic 1.4 five-clause contract, verbatim.
 - `followup_prompts.txt` — follow-up prompts.
 - `prompt_card.txt` — prompt card.
 - `transfer_prompt.txt` — method-transfer exercise prompt.
@@ -1961,10 +2361,10 @@ confounding. Report computed results, interpretation and assumptions
 in separate sections. Do not use causal verbs such as "makes",
 "raises" or "works": reminder was not assigned, so report association
 only and do not recommend a rollout. Append the five-clause contract
-from Topic 1.9 after this prompt and follow it.
+from Topic 1.4 after this prompt and follow it.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -2008,7 +2408,7 @@ Measured, Missing, Comparison, Supported and Not supported using only
 these numbers. Flag any line you cannot support from them. Use no
 causal verb the design cannot pay for, invent no citation, and show
 the formula behind every converted number. Append the five-clause
-contract from Topic 1.9 after this prompt and follow it.
+contract from Topic 1.4 after this prompt and follow it.
 ```
 
 ## Transfer prompt
@@ -2017,7 +2417,7 @@ contract from Topic 1.9 after this prompt and follow it.
 I am a student transferring the Elective E2 memo method to a new
 synthetic teaching file after submitting the post-check. Use Copilot
 with my CUHK account and only the attached file. The file is
-transfer_workshop_synthetic.csv with 180 rows, one row per synthetic
+transfer_workshop_synthetic.csv (scoped: E2_15/transfer_workshop_synthetic.csv) with 180 rows, one row per synthetic
 student. Columns: student_id (integer id), prior (numeric prior mark,
 blank if missing), attended (1 if the student attended a workshop, 0
 if not; attendance was not assigned) and submitted (1 if the student
@@ -2036,7 +2436,7 @@ in the analysed rows, stating each tool default. There is no
 randomness, so no seed is needed. State the assumptions you can and
 cannot check. Report results, interpretation and assumptions
 separately. Do not use causal verbs: attendance was not assigned.
-Append the five-clause contract from Topic 1.9 and follow it.
+Append the five-clause contract from Topic 1.4 and follow it.
 ```
 
 ## Prompt card
@@ -2059,7 +2459,7 @@ and quantile method for any summary. No randomness, so no seed is
 needed [or: seed is ...]. Check the assumptions you can check and
 state those you cannot. Separate results, interpretation and
 assumptions. No causal verb unless the design assigned the treatment.
-Append the five-clause contract from Topic 1.9 and follow it. End by
+Append the five-clause contract from Topic 1.4 and follow it. End by
 drafting Measured, Missing, Comparison, Supported, Not supported
 from the computed numbers only.
 ```
@@ -2074,19 +2474,19 @@ from the computed numbers only.
 ## Prompt 1
 
 ```text
-I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1, 1 = late); there are no missing-value codes. Question: how should each response type be summarised? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the proportion late with its denominator, the full satisfaction distribution with cumulative counts, median category and share scoring 4-5, any mean of satisfaction codes labelled as a mean of codes, and counts for mode with no mean of mode codes. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1, 1 = late); there are no missing-value codes. Question: how should each response type be summarised? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the proportion late with its denominator, the full satisfaction distribution with cumulative counts, median category and share scoring 4-5, any mean of satisfaction codes labelled as a mean of codes, and counts for mode with no mean of mode codes. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
 ```
 
 ## Prompt 2
 
 ```text
-I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1); there are no missing-value codes, and neither margin was fixed by the design. Question: how does commute mode differ by residence? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the residence-by-mode counts, the ROW percentages within residence, and separately the COLUMN percentages within mode, each labelled with its conditioning direction. Then show, for cells 30/170 versus 50/150, how doubling the event column changes the two risks and risk ratio but not the odds ratio. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1); there are no missing-value codes, and neither margin was fixed by the design. Question: how does commute mode differ by residence? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the residence-by-mode counts, the ROW percentages within residence, and separately the COLUMN percentages within mode, each labelled with its conditioning direction. Then show, for cells 30/170 versus 50/150, how doubling the event column changes the two risks and risk ratio but not the odds ratio. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
 ```
 
 ## Prompt 3
 
 ```text
-I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [var1] is [binary/nominal/ordinal/count, unit], [var2] is [type/unit], missing codes are [codes/none], and the sampling scheme fixed [group sizes / outcome counts / only n]. My question is [question]. Please write R code (base R) and Python code (pandas) that first print rows and missing cells, then give counts and percentages conditioned on [rows/columns, named explicitly], summaries that respect each response type (no mean of nominal codes; ordinal distribution and median category before any mean of codes; counts divided by exposure), and only the summaries my sampling scheme can estimate (odds ratio only if outcome-sampled). Give results, interpretation and assumptions separately, with no causal language unless the design supports it. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [var1] is [binary/nominal/ordinal/count, unit], [var2] is [type/unit], missing codes are [codes/none], and the sampling scheme fixed [group sizes / outcome counts / only n]. My question is [question]. Please write R code (base R) and Python code (pandas) that first print rows and missing cells, then give counts and percentages conditioned on [rows/columns, named explicitly], summaries that respect each response type (no mean of nominal codes; ordinal distribution and median category before any mean of codes; counts divided by exposure), and only the summaries my sampling scheme can estimate (odds ratio only if outcome-sampled). Give results, interpretation and assumptions separately, with no causal language unless the design supports it. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
 ```
 
 
@@ -2096,7 +2496,7 @@ I am a non-statistics major analysing [synthetic/open] data in [file], with [n] 
 
 # Topic E2.3 prompts (source file; students copy from the slides)
 
-Synthetic or approved open data only, on your CUHK Copilot account. Paste the five-clause prompt contract (Topic 1.9) first; each prompt below also restates it.
+Synthetic or approved open data only, on your CUHK Copilot account. Paste the five-clause prompt contract (Topic 1.4) first; each prompt below also restates it.
 
 ## Weak prompt (do not use)
 
@@ -2108,7 +2508,7 @@ It names no file, no counts, no measure and no method, and it invites an odds ra
 
 ```text
 I am a non-statistics major analysing a synthetic randomised trial.
-The file reminder_trial_synthetic.csv has 2 rows (Reminder, Control)
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
 and variables group (category), missed and attended (counts of
 patients, 200 per row, total n=400, no missing-value codes).
 Question: how much do reminders change the risk of missing an
@@ -2123,7 +2523,7 @@ error is pooled. Name every method and default. Give computed
 results, interpretation and assumptions in separate sections. Do
 not describe any odds ratio as "times as likely". There is no
 randomness, so no seed is needed. The five-clause prompt contract
-(Topic 1.9) applies: use only the attached file and report rows,
+(Topic 1.4) applies: use only the attached file and report rows,
 columns and missing values first; show the code for every number;
 separate results, interpretation and assumptions; no causal
 language beyond the randomised design and no introduced sources;
@@ -2134,7 +2534,7 @@ end with three checks a human should perform.
 
 ```text
 I am a non-statistics major analysing a synthetic randomised trial.
-The file reminder_trial_synthetic.csv has 2 rows (Reminder, Control)
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
 and variables group (category), missed and attended (counts 30/170
 versus 50/150, total n=400, no missing-value codes). Question: what
 are the odds of missing in each group, and what is the odds ratio?
@@ -2148,7 +2548,7 @@ such, and explain how it differs from the sample odds ratio. Give
 computed results, interpretation and assumptions in separate
 sections, and never call the odds ratio a risk ratio or "times as
 likely". There is no randomness, so no seed is needed. The
-five-clause prompt contract (Topic 1.9) applies: use only the
+five-clause prompt contract (Topic 1.4) applies: use only the
 attached file and report rows, columns and missing values first;
 show the code for every number; separate results, interpretation
 and assumptions; no causal language beyond the randomised design
@@ -2160,7 +2560,7 @@ perform.
 
 ```text
 I am a non-statistics major analysing two 2 by 2 tables. The file
-reminder_trial_synthetic.csv has 2 rows (Reminder, Control) with
+reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control) with
 missed/attended counts 30/170 versus 50/150 (n=400, no missing
 codes), and stent_trial_counts.csv has 2 rows (Stent, Control) with
 stroke/no-stroke counts 45/179 versus 28/199 (n=451, no missing
@@ -2175,7 +2575,7 @@ risk ratio 2 for baseline risks 0.01, 0.05, 0.10, 0.25 and 0.40,
 and run Fisher exact test on the stent table. Name every method.
 Give results, interpretation and assumptions separately. There is
 no randomness, so no seed is needed. The five-clause prompt
-contract (Topic 1.9) applies: use only the attached files and
+contract (Topic 1.4) applies: use only the attached files and
 report rows, columns and missing values first; show the code for
 every number; separate results, interpretation and assumptions; no
 causal language beyond the randomised designs and no introduced
@@ -2208,7 +2608,7 @@ or off). State that no seed is needed unless simulation is used.
 Give results, interpretation and assumptions separately, with no
 causal language unless the design supports it, and never call an
 odds ratio "times as likely". The five-clause prompt contract
-(Topic 1.9) applies.
+(Topic 1.4) applies.
 ```
 
 
@@ -2223,7 +2623,7 @@ Source copy of the copy-ready plain-text prompts shown on the slides
 content.tex; students copy from the slides.
 
 ## Contract
-Five-clause prompt contract (Topic 1.9), paste verbatim before the task prompt:
+Five-clause prompt contract (Topic 1.4), paste verbatim before the task prompt:
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
 3. Separate computed results, interpretation and assumptions.
@@ -2231,7 +2631,7 @@ Five-clause prompt contract (Topic 1.9), paste verbatim before the task prompt:
 5. End with three checks a human should perform before trusting this output.
 
 ## 1. Cohort and case-control estimands (E2.4.1)
-I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File drinks_cohort_synthetic.csv: 2000 rows, cohort design, 5-year follow-up; daily_sugary_drinks (binary 0/1, 1 = daily) and new_diabetes (binary 0/1, 1 = new diagnosis); no missing-value codes. File drinks_casecontrol_synthetic.csv: 584 rows sampled on outcome from the same cohort (all cases, one quarter of non-cases); daily_sugary_drinks (0/1) and case (0/1); no missing codes. Question: which effect measures does each design estimate? Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells for each file, then for the cohort give risks, risk difference with unpooled Wald 95 percent CI, risk ratio and odds ratio with log-scale Wald 95 percent CIs, number needed to harm from the risk difference, Pearson chi-square with Yates correction off and on, and Fisher exact test; for the case-control file give only the odds ratio and show the naive risks labelled as sampling artefacts. Name every method and default. Give results, interpretation and assumptions separately, with no causal language, because exposure was not assigned. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File drinks_cohort_synthetic.csv: 2000 rows, cohort design, 5-year follow-up; daily_sugary_drinks (binary 0/1, 1 = daily) and new_diabetes (binary 0/1, 1 = new diagnosis); no missing-value codes. File drinks_casecontrol_synthetic.csv: 584 rows sampled on outcome from the same cohort (all cases, one quarter of non-cases); daily_sugary_drinks (0/1) and case (0/1); no missing codes. Question: which effect measures does each design estimate? Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells for each file, then for the cohort give risks, risk difference with unpooled Wald 95 percent CI, risk ratio and odds ratio with log-scale Wald 95 percent CIs, number needed to harm from the risk difference, Pearson chi-square with Yates correction off and on, and Fisher exact test; for the case-control file give only the odds ratio and show the naive risks labelled as sampling artefacts. Name every method and default. Give results, interpretation and assumptions separately, with no causal language, because exposure was not assigned. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
 
 Weak version: "Analyse drinks_casecontrol_synthetic.csv and tell me
 the risk in each group."
@@ -2241,7 +2641,7 @@ in both." (c) "Explain why the odds ratio is identical in the two
 files."
 
 ## 2. Prevalence, incidence and person-time (E2.4.2)
-I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File person_time_synthetic.csv: 2 rows (daily, not_daily); group (category), new_cases (count) and person_years (person-years at risk); no missing-value codes. File prevalence_survey_synthetic.csv: 1 row; existing_cases (count, 46) and population (count, 1000); no missing codes. File prevalence_scenarios_synthetic.csv: 3 rows; scenario (category), incidence_per_1000_year (rate per 1000 person-years) and mean_duration_years (years); no missing codes. Question: how do incidence rates, prevalence and duration relate? Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then give incidence rates per 1000 person-years, the rate ratio with log-scale Wald 95 percent CI based on the case counts, prevalence with Wilson score 95 percent CI, and for each scenario the exact prevalence from prevalence odds equals incidence times duration, beside the rare-disease approximation. Name every method and default, and keep prevalence (a proportion) separate from incidence (new cases per person-time). Give results, interpretation and assumptions separately, with no causal language. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File person_time_synthetic.csv: 2 rows (daily, not_daily); group (category), new_cases (count) and person_years (person-years at risk); no missing-value codes. File prevalence_survey_synthetic.csv: 1 row; existing_cases (count, 46) and population (count, 1000); no missing codes. File prevalence_scenarios_synthetic.csv: 3 rows; scenario (category), incidence_per_1000_year (rate per 1000 person-years) and mean_duration_years (years); no missing codes. Question: how do incidence rates, prevalence and duration relate? Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then give incidence rates per 1000 person-years, the rate ratio with log-scale Wald 95 percent CI based on the case counts, prevalence with Wilson score 95 percent CI, and for each scenario the exact prevalence from prevalence odds equals incidence times duration, beside the rare-disease approximation. Name every method and default, and keep prevalence (a proportion) separate from incidence (new cases per person-time). Give results, interpretation and assumptions separately, with no causal language. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
 
 Weak version: "Diabetes is up to 4.76%; how many new cases is that?"
 Follow-ups: (a) "What steady-state assumption does prevalence odds =
@@ -2249,7 +2649,7 @@ ID need?" (b) "Plot the three scenario prevalences." (c) "Rewrite in
 the other language."
 
 ## Prompt card
-I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [exposure] is [type/unit], [outcome] is [type/unit], missing codes are [codes/none], and my design is [cohort sampled on exposure / case-control sampled on outcome / cross-sectional snapshot], with follow-up [period/person-time/none]. My question is [question]. Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then report only the measures my design estimates: [risks, risk difference, risk ratio, odds ratio, number needed to harm / odds ratio only / prevalence contrasts / incidence rates], each with a named 95 percent CI method, and any test with Yates correction and exact-test definition stated. Give results, interpretation and assumptions separately, with no causal language unless exposure was assigned. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.9) applies.
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [exposure] is [type/unit], [outcome] is [type/unit], missing codes are [codes/none], and my design is [cohort sampled on exposure / case-control sampled on outcome / cross-sectional snapshot], with follow-up [period/person-time/none]. My question is [question]. Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then report only the measures my design estimates: [risks, risk difference, risk ratio, odds ratio, number needed to harm / odds ratio only / prevalence contrasts / incidence rates], each with a named 95 percent CI method, and any test with Yates correction and exact-test definition stated. Give results, interpretation and assumptions separately, with no causal language unless exposure was assigned. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
 
 
 ---
@@ -2258,7 +2658,7 @@ I am a non-statistics major analysing [synthetic/open] data in [file], with [n] 
 
 # E2.5 copy-ready prompts (source file; students copy from the slides)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the improved
+Paste the five-clause prompt contract (Topic 1.4) first, then the improved
 prompt. Copilot (CUHK account); synthetic or approved open data only.
 
 ## Weak prompt, independent tables (do not use)
@@ -2278,7 +2678,7 @@ Please write R code (base R) and Python code (pandas, scipy) that: (1) prints th
 Did the pass rate improve significantly after the workshop? Compare the before and after percentages.
 
 ## Improved prompt, matched pairs (E2.5.2)
-I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
+I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' (scoped: E2_5/workshop_synthetic.csv) has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
 
 Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, as the primary analysis; (3) also prints the asymptotic McNemar statistic with no Yates correction and with the Yates correction, labelling each program's default; (4) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming each method; (5) does not pool before and after as independent samples. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not claim the workshop caused any change, because there was no control group. Follow the five-clause prompt contract pasted above.
 
@@ -2310,7 +2710,7 @@ Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: 
 # Topic E2.6 prompts (source only; students copy from the PDF)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only.
+(Topic 1.4); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -2318,7 +2718,7 @@ Which tutorial programme is better? Analyse this data and tell me which one to e
 
 ## Improved prompt (copy both parts, in order, as one prompt)
 
-I am a non-statistics major analysing a synthetic teaching dataset comparing two tutorial programmes. The file 'tutorials_synthetic.csv' has 480 rows and 4 columns: 'student_id' (1 to 480), 'programme' (A or B, 240 students each), 'prior_band' (high or low, measured before the programme started) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. Students chose their programme, so it was not randomised. My question is: which programme is associated with higher pass rates once prior band is taken into account, and does the pooled answer agree?
+I am a non-statistics major analysing a synthetic teaching dataset comparing two tutorial programmes. The file 'tutorials_synthetic.csv' (scoped: E2_6/tutorials_synthetic.csv) has 480 rows and 4 columns: 'student_id' (1 to 480), 'programme' (A or B, 240 students each), 'prior_band' (high or low, measured before the programme started) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. Students chose their programme, so it was not randomised. My question is: which programme is associated with higher pass rates once prior band is taken into account, and does the pooled answer agree?
 
 Please write R code (base R) and Python code (pandas, statsmodels) that: (1) prints rows, programme-by-band counts and missing cells first; (2) prints pass counts and rates pooled and within each band; (3) prints the crude odds ratio (A versus B), stratum odds ratios, and Mantel-Haenszel common odds ratio with 95 percent Robins-Breslow-Greenland interval; (4) prints the Cochran-Mantel-Haenszel test with and without continuity correction, naming each program's default, plus a Breslow-Day homogeneity check; (5) fixes row and column order explicitly (A versus B, pass before fail). There is no randomness, so no seed is needed. Present results, interpretation and assumptions separately. State whether crude and adjusted conclusions agree; if not, explain using group composition. No causal language: programme was not randomised. Follow the five-clause prompt contract pasted above.
 
@@ -2349,7 +2749,7 @@ Please write R code (base R) and Python code (pandas, statsmodels) that: (1) pri
 
 # Topic E2.7 prompts (source only; students copy from the PDF appendix)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the improved
+Paste the five-clause prompt contract (Topic 1.4) first, then the improved
 prompt. Synthetic or approved open data only; Copilot CUHK account.
 
 ## Weak prompt (do not use)
@@ -2511,7 +2911,7 @@ Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, because
 tutorial attendance was not assigned. Do not describe the
 odds ratio as a percentage increase in probability.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
@@ -2561,11 +2961,11 @@ in this task, so no seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, because
 attendance was not assigned.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -2616,7 +3016,7 @@ number needed to treat would need a causal design.
 You are a statistics tutor helping me compute predicted
 probabilities from a logistic regression. Use Copilot with
 my CUHK account and only the attached synthetic file
-transfer_workshop_synthetic.csv. Do not use any real data.
+transfer_workshop_synthetic.csv (scoped: E2_8/transfer_workshop_synthetic.csv). Do not use any real data.
 The file has 320 rows, one per synthetic workshop student,
 and three columns: practice_hours (practice hours per
 week, numeric), mentor (1 = has a mentor, 0 = does not;
@@ -2644,7 +3044,7 @@ prediction scale and reference level in each language.
 There is no randomness in this task, so no seed is
 needed. Keep results, interpretation and assumptions
 separate, and do not use causal language.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
@@ -2686,7 +3086,7 @@ no seed is needed [or: set seed ...]."
 8. Scope: "Separate results, interpretation and
 assumptions. No causal language unless treatment was
 assigned. End with a one-sentence C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.
 ```
 
 
@@ -2749,7 +3149,7 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language for
 tutorial attendance, and do not call the model
 "correct" from any single p-value.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
@@ -2807,11 +3207,11 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language, and
 never quote a runaway Wald p-value as evidence of no
 association.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -2896,7 +3296,7 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language for
 having a mentor. Finish with a one-sentence C.R.O.S.S.
 audit of your own output.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
@@ -2937,7 +3337,7 @@ randomness, so no seed is needed [or: set seed ...].
 Separate results, interpretation and assumptions. No
 causal language. End with a one-sentence C.R.O.S.S.
 audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.
 ```
 
 
@@ -3085,7 +3485,7 @@ whether the probabilities are accurate.
 
 I am a student analysing a synthetic early-alert validation file.
 Use Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is early_alert_validation_synthetic.csv
+teaching file. The file is early_alert_validation_synthetic.csv (scoped: E3_10/early_alert_validation_synthetic.csv)
 with 400 rows, one row per held-out student. Columns: student_id
 (text ID), score (numeric ensemble score between 0 and 1, no
 unit), need_support (0 or 1; 1 means the student later needed
@@ -3240,7 +3640,7 @@ Then append the five-clause contract, word for word.
 # Topic E3.11 Interpretation — prompts (source only)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) first, word for word:
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, word for word:
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -3254,9 +3654,9 @@ Tell me which features are most important in my student model and what causes st
 
 ## Improved prompt (copy all four parts, in order, as one prompt)
 
-I am a non-statistics major learning interpretation at CUHK with synthetic data. Two files are attached. The first, 'early_alert_validation_synthetic.csv', has 400 held-out rows and 9 columns: 'attendance' (percent), 'prior' (score out of 100), 'lms' (logins), 'commute' (minutes), 'sleep' (hours), 'parttime' (work hours), 'tutorial_att' (percent), 'societies' (count) and 'need_support' (1 if support is needed, 0 otherwise); there are no missing-value codes, but report any blanks. The second, 'early_alert_model_trees.csv', stores the fitted ensemble as 200 depth-3 trees with columns 'tree', 'node', 'feature', 'threshold', 'left', 'right' and 'prob', where 'feature' is 'leaf' at a terminal node. My question is: which features does this model rely on, and how does its score move with attendance and sleep?
+I am a non-statistics major learning interpretation at CUHK with synthetic data. Two files are attached. The first, 'early_alert_validation_synthetic.csv' (scoped: E3_11/early_alert_validation_synthetic.csv), has 400 held-out rows and 9 columns: 'attendance' (percent), 'prior' (score out of 100), 'lms' (logins), 'commute' (minutes), 'sleep' (hours), 'parttime' (work hours), 'tutorial_att' (percent), 'societies' (count) and 'need_support' (1 if support is needed, 0 otherwise); there are no missing-value codes, but report any blanks. The second, 'early_alert_model_trees.csv', stores the fitted ensemble as 200 depth-3 trees with columns 'tree', 'node', 'feature', 'threshold', 'left', 'right' and 'prob', where 'feature' is 'leaf' at a terminal node. My question is: which features does this model rely on, and how does its score move with attendance and sleep?
 
-Please write R code (base R only, because pROC is not installed; compute AUC from ranks by hand, averaging ties) and Python code (pandas and numpy; scikit-learn is not installed, so do not use it) that: (1) prints the row count, the missing-cell count, the number with need_support equal to 1 and that rate first, and prints the number of fitted trees loaded; (2) loads the fitted trees and predicts by traversing them, without refitting any model, and prints the base AUC and base Brier score on the 400 held-out rows; (3) computes permutation importance for each of the eight features in the column order above, shuffling one column at a time with 20 repeats and seed 7 because shuffling is random, and prints the mean drop in AUC, the repeat standard deviation with denominator 20, and the mean increase in Brier score, ranked from largest to smallest drop.
+Please write R code (base R only, because pROC is not installed; compute AUC from ranks by hand, averaging ties) and Python code (pandas and numpy; scikit-learn is not used in this topic, so do not use it) that: (1) prints the row count, the missing-cell count, the number with need_support equal to 1 and that rate first, and prints the number of fitted trees loaded; (2) loads the fitted trees and predicts by traversing them, without refitting any model, and prints the base AUC and base Brier score on the 400 held-out rows; (3) computes permutation importance for each of the eight features in the column order above, shuffling one column at a time with 20 repeats and seed 7 because shuffling is random, and prints the mean drop in AUC, the repeat standard deviation with denominator 20, and the mean increase in Brier score, ranked from largest to smallest drop.
 
 The code must also: (4) shuffle 'attendance' and 'tutorial_att' jointly, using the same row order for both columns, with 20 repeats, and print that drop beside the sum of the two single drops; (5) print the prior-score repeat standard deviation with denominator 19 as well as with denominator 20, print the importance of 'prior' and 'societies' using only the first 5 repeats, and print the drop when 'attendance' and 'tutorial_att' are shuffled independently with different row orders.
 
@@ -3270,9 +3670,9 @@ Finally, the code must: (6) compute the partial dependence of the score on atten
 
 ## Method-transfer prompt (MTR severe delay; copy all three parts, in order)
 
-I am a non-statistics major learning model interpretation at CUHK with synthetic teaching data. The file 'transfer_mtr_synthetic.csv' has 360 rows and 8 columns: 'rain_mm' (rainfall in millimetres), 'wet_platform' (a wet-platform index from 0 to 100, strongly related to rainfall), 'passenger_load' (percent of capacity), 'headway_min' (minutes between trains), 'signal_faults' (a count), 'adverts' (platform advertisement count), 'severe_delay' (1 if the journey was severely delayed, 0 otherwise) and 'split' (the word train for the first 240 rows and validation for the last 120 rows); there are no missing-value codes, but report any blanks you find. My question is: which features does a logistic model rely on when it predicts severe delay, and how does its score move with rainfall?
+I am a non-statistics major learning model interpretation at CUHK with synthetic teaching data. The file 'transfer_mtr_synthetic.csv' (scoped: E3_11/transfer_mtr_synthetic.csv) has 360 rows and 8 columns: 'rain_mm' (rainfall in millimetres), 'wet_platform' (a wet-platform index from 0 to 100, strongly related to rainfall), 'passenger_load' (percent of capacity), 'headway_min' (minutes between trains), 'signal_faults' (a count), 'adverts' (platform advertisement count), 'severe_delay' (1 if the journey was severely delayed, 0 otherwise) and 'split' (the word train for the first 240 rows and validation for the last 120 rows); there are no missing-value codes, but report any blanks you find. My question is: which features does a logistic model rely on when it predicts severe delay, and how does its score move with rainfall?
 
-Please write R code (base R, fitting logistic regression with glm) and Python code (pandas and numpy, fitting logistic regression by hand with iteratively reweighted least squares because scikit-learn is not installed) that: (1) prints the row count, the missing-cell count, the train and validation row counts and the number of severe delays in validation first; (2) fits the logistic model on the 240 train rows only, prints the coefficients, and prints the AUC on the 120 validation rows; (3) computes permutation importance on the validation rows for the six features in the column order above, with 20 repeats and seed 7 because shuffling is random, printing the mean drop in AUC and the repeat standard deviation with denominator 19, ranked from largest to smallest.
+Please write R code (base R, fitting logistic regression with glm) and Python code (pandas and numpy, fitting logistic regression by hand with iteratively reweighted least squares because scikit-learn is not used in this topic) that: (1) prints the row count, the missing-cell count, the train and validation row counts and the number of severe delays in validation first; (2) fits the logistic model on the 240 train rows only, prints the coefficients, and prints the AUC on the 120 validation rows; (3) computes permutation importance on the validation rows for the six features in the column order above, with 20 repeats and seed 7 because shuffling is random, printing the mean drop in AUC and the repeat standard deviation with denominator 19, ranked from largest to smallest.
 
 The code must also: (4) shuffle 'rain_mm' and 'wet_platform' jointly with the same row order and print that drop beside the sum of the two single drops; (5) compute the partial dependence of the score on rainfall at 0, 5, 10, 15 and 20 millimetres, averaging over the 120 validation rows. Name one default or assumption that differs between the two languages, including the standard deviation denominator and the fact that the same seed number gives different shuffles in R and Python. Keep computed results, interpretation and assumptions in separate sections, use no causal language because the weather was not assigned to these journeys, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
 
@@ -3292,7 +3692,7 @@ State every default, including the standard deviation denominator, tie handling,
 # Topic E3.12 Multiple testing and FDR — prompts (source only)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) first, word for word:
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, word for word:
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -3337,7 +3737,7 @@ Please write R code (base R, p.adjust) and Python code (pandas and statsmodels m
 
 # Topic E3.13 prompts (source only; students copy from the slides)
 
-Paste the five-clause contract from Topic 1.9 first, word for word, in Copilot (CUHK account); synthetic or approved open data only.
+Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, word for word, in Copilot (CUHK account); synthetic or approved open data only.
 
 ## weak_prompt.txt
 
@@ -3383,7 +3783,7 @@ First report rows, columns and missing values, then recompute every metric from 
 
 ## transfer_prompt_1.txt
 
-I am preparing a model card for a synthetic canteen queue model that flags lunch and afternoon periods likely to have a long queue, for canteen staff who may open an extra counter. Use only the attached file 'transfer_canteen_synthetic.csv'. It has 4 rows and 8 columns: 'scope' (overall, lunch or afternoon), 'threshold' (0.40 or 0.50), 'n' (test periods, 240 overall), 'positives' (long-queue periods), and 'tp', 'fp', 'fn' and 'tn' (confusion counts). A missed long queue is stated to cost three needless extra counters. There are no missing-value codes, but report any blanks you find.
+I am preparing a model card for a synthetic canteen queue model that flags lunch and afternoon periods likely to have a long queue, for canteen staff who may open an extra counter. Use only the attached file 'transfer_canteen_synthetic.csv' (scoped: E3_13/transfer_canteen_synthetic.csv). It has 4 rows and 8 columns: 'scope' (overall, lunch or afternoon), 'threshold' (0.40 or 0.50), 'n' (test periods, 240 overall), 'positives' (long-queue periods), and 'tp', 'fp', 'fn' and 'tn' (confusion counts). A missed long queue is stated to cost three needless extra counters. There are no missing-value codes, but report any blanks you find.
 
 ## transfer_prompt_2.txt
 
@@ -3399,10 +3799,10 @@ First report rows, columns and missing values. Write runnable code in R (base R 
 ## Weak prompt (do not use)
 Analyse my shuttle data and tell me whether rain causes crowding. The file is too big to upload so here are the first 2000 rows.
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9)
+## Improved prompt (paste after the five-clause contract, Topic 1.4; revisited in Topic 1.9)
 I am a student analysing a synthetic campus-shuttle dataset locally. The full file 'shuttle_full_synthetic.csv' stays local and I will not upload it: it has 240000 rows and 12 columns, including 'hour' (7 to 20), 'rain' (0 or 1), 'teaching_week' (0 or 1), 'peak' (0 or 1) and 'crowded' (0 or 1, the outcome); there are no missing-value codes. I aggregated it locally by hour, rain and teaching_week into 'shuttle_agg56_synthetic.csv' (56 rows with n, crowded, rate), which is the only file attached. My question is: what is the overall crowded rate, and is a stratified sample of 2000 rows (1500 off-peak, 500 peak) consistent with the full data?
 
-Please write R code (base R) and Python code (pandas) to run locally that: (1) prints the number of rows, columns and missing cells first; (2) rebuilds the 56-row aggregate and prints the sum of the n column, which must be 240000; (3) recomputes the overall crowded rate using count weights and also prints the unweighted mean of the 56 rates; (4) draws the stratified sample with seed 42 in each language and prints the sample crowded count, sample rate, standard error at the full-data rate, the z gap, and a Wald 95 percent confidence interval for the sample rate, naming the method; (5) prints the rate in the first 2000 rows for comparison. State assumptions separately from results and interpretation. Do not use causal language: these are observational records. Do not estimate anything about individual departures from the aggregate. Follow the five-clause prompt contract from Topic 1.9 pasted above, and end with three checks for the full local file.
+Please write R code (base R) and Python code (pandas) to run locally that: (1) prints the number of rows, columns and missing cells first; (2) rebuilds the 56-row aggregate and prints the sum of the n column, which must be 240000; (3) recomputes the overall crowded rate using count weights and also prints the unweighted mean of the 56 rates; (4) draws the stratified sample with seed 42 in each language and prints the sample crowded count, sample rate, standard error at the full-data rate, the z gap, and a Wald 95 percent confidence interval for the sample rate, naming the method; (5) prints the rate in the first 2000 rows for comparison. State assumptions separately from results and interpretation. Do not use causal language: these are observational records. Do not estimate anything about individual departures from the aggregate. Follow the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) pasted above, and end with three checks for the full local file.
 
 ## Follow-up prompts
 Follow-up 1: The sum of the n column came back as 238500, not 240000. What are the most likely causes, and what code checks each one?
@@ -3412,7 +3812,7 @@ Follow-up 3: Add code that prints the peak share and the rain share in the sampl
 ## Method-transfer prompt (library aggregate)
 I am a student with a synthetic library entry dataset that stays on my computer. I aggregated 121200 entries locally into 'transfer_library_agg_synthetic.csv' (24 rows: library A to D, term teaching or non-teaching, hour_band morning, afternoon or evening, n entries, long_wait count, rate), which is the only file attached; there are no missing-value codes. My question is: what is the overall long-wait rate?
 
-Please write R code (base R) and Python code (pandas) that: (1) prints rows, columns, missing cells and the sum of n first, which must be 121200; (2) recomputes the overall rate using count weights and prints the unweighted mean of the 24 rates; (3) prints the rate by library using count weights. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions. Do not use causal language. Follow the five-clause prompt contract from Topic 1.9 pasted above, and end with three checks for the full local file.
+Please write R code (base R) and Python code (pandas) that: (1) prints rows, columns, missing cells and the sum of n first, which must be 121200; (2) recomputes the overall rate using count weights and prints the unweighted mean of the 24 rates; (3) prints the rate by library using count weights. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions. Do not use causal language. Follow the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) pasted above, and end with three checks for the full local file.
 
 ## Prompt card
 Prompt card: working beyond chat limits. 1. Count locally first: rows, columns, missing cells, and the counts your reduction must reproduce. 2. Reduce locally: aggregate with a count in every row, or draw a stratified sample with the seed and strata recorded. 3. Send only the reduction, and state how it was made from the full file. 4. Ask for R and Python code to run locally, counts printed first, method named for every interval or test. 5. Check the tripwire sum, the subgroup shares and the sample against the full data with a standard-error yardstick. 6. Separate results, interpretation and assumptions; no causal language unless the design supports it; synthetic or approved open data only.
@@ -3425,7 +3825,7 @@ Prompt card: working beyond chat limits. 1. Count locally first: rows, columns, 
 # Topic E3.15 prompts (source only; students copy from the PDF)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only. The improved
+(Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. The improved
 prompt, code, outputs and debrief are post-submission-gate material.
 
 ## Weak prompt (do not use)
@@ -3434,9 +3834,9 @@ Build the best model to predict crowding and tell me how good it is.
 
 ## Improved prompt (copy all three parts, in order, as one prompt)
 
-I am a student in a modelling lab analysing a synthetic teaching dataset of campus shuttle departures. The file 'shuttle_synthetic.csv' has 1200 rows and 8 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'headway' (scheduled minutes between departures), 'teaching' (0 or 1), 'event' (0 or 1), 'load_factor' (measured after departure), 'crowded' (0 or 1, the outcome; 438 of 1200 departures are crowded) and 'split' (train, validation or test). There are no missing-value codes. The first five features are known before departure; 'load_factor' is not. My question is: how well can we predict crowded departures before they leave, and at what threshold should we flag a departure when a missed crowded departure costs twice a needless flag?
+I am a student in a modelling lab analysing a synthetic teaching dataset of campus shuttle departures. The file 'shuttle_synthetic.csv' (scoped: E3_15/shuttle_synthetic.csv) has 1200 rows and 8 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'headway' (scheduled minutes between departures), 'teaching' (0 or 1), 'event' (0 or 1), 'load_factor' (measured after departure), 'crowded' (0 or 1, the outcome; 438 of 1200 departures are crowded) and 'split' (train, validation or test). There are no missing-value codes. The first five features are known before departure; 'load_factor' is not. My question is: how well can we predict crowded departures before they leave, and at what threshold should we flag a departure when a missed crowded departure costs twice a needless flag?
 
-Please write R code (base R only) and Python code (numpy and pandas only; do not assume scikit-learn or tidymodels is installed) that: (1) prints the number of rows, columns, missing cells, split counts and crowded count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 42 stratified split: 719 train, 180 validation, 301 test) and never tunes anything on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, with the scaler fitted on training rows only, and any imputation or feature selection also fitted inside the training data or inside each fold, never on all rows; (4) never uses 'load_factor' as a feature in the honest pipeline; (5) chooses the flagging threshold on the validation set from 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50 by minimising false positives plus twice false negatives, then scores the test set once, reporting the Brier score as the primary metric, plus AUC, accuracy at 0.50, and the confusion counts at the chosen threshold; (6) reruns the same pipeline with new stratified split seeds 1 to 8 and reports the range of test accuracy and AUC; (7) runs one leakage ablation that adds only 'load_factor', so I can see how much leakage flatters the metrics. Set and state every seed. Present computed results, interpretation and assumptions in separate sections, use no causal language, and end with three checks I should perform before trusting this pipeline. Follow the five-clause prompt contract pasted above.
+Please write R code (base R only) and Python code (numpy and pandas only; do not use scikit-learn or tidymodels in this topic) that: (1) prints the number of rows, columns, missing cells, split counts and crowded count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 42 stratified split: 719 train, 180 validation, 301 test) and never tunes anything on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, with the scaler fitted on training rows only, and any imputation or feature selection also fitted inside the training data or inside each fold, never on all rows; (4) never uses 'load_factor' as a feature in the honest pipeline; (5) chooses the flagging threshold on the validation set from 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50 by minimising false positives plus twice false negatives, then scores the test set once, reporting the Brier score as the primary metric, plus AUC, accuracy at 0.50, and the confusion counts at the chosen threshold; (6) reruns the same pipeline with new stratified split seeds 1 to 8 and reports the range of test accuracy and AUC; (7) runs one leakage ablation that adds only 'load_factor', so I can see how much leakage flatters the metrics. Set and state every seed. Present computed results, interpretation and assumptions in separate sections, use no causal language, and end with three checks I should perform before trusting this pipeline. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
@@ -3448,7 +3848,7 @@ Please write R code (base R only) and Python code (numpy and pandas only; do not
 
 ## Method-transfer prompt (library data; copy all three parts, in order)
 
-I am a student in a modelling lab analysing a synthetic teaching dataset of library study-space occupancy. The file 'transfer_library_synthetic.csv' has 900 rows and 7 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'exam_week' (0 or 1), 'event' (0 or 1), 'seats_after' (seats taken, measured after the hour starts), 'full' (0 or 1, the outcome; 278 of 900 hours are full) and 'split' (train, validation or test). There are no missing-value codes. The first four features are known before the hour; 'seats_after' is not. My question is: how well can we predict full hours in advance, and at what threshold should we flag an hour when a missed full hour costs twice a needless flag?
+I am a student in a modelling lab analysing a synthetic teaching dataset of library study-space occupancy. The file 'transfer_library_synthetic.csv' (scoped: E3_15/transfer_library_synthetic.csv) has 900 rows and 7 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'exam_week' (0 or 1), 'event' (0 or 1), 'seats_after' (seats taken, measured after the hour starts), 'full' (0 or 1, the outcome; 278 of 900 hours are full) and 'split' (train, validation or test). There are no missing-value codes. The first four features are known before the hour; 'seats_after' is not. My question is: how well can we predict full hours in advance, and at what threshold should we flag an hour when a missed full hour costs twice a needless flag?
 
 Please write R code (base R only) and Python code (numpy and pandas only) that: (1) prints rows, columns, missing cells, split counts and full count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 7 stratified split: 539 train, 135 validation, 226 test) and never tunes on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, scaler fitted on training rows only, and any imputation or feature selection inside the training data or each fold; (4) never uses 'seats_after' in the honest pipeline; (5) chooses the threshold on validation from 0.25 to 0.50 in steps of 0.05 by minimising false positives plus twice false negatives, then scores test once with Brier score primary, plus AUC, accuracy at 0.50 and confusion counts; (6) runs one leakage ablation adding only 'seats_after'. Set and state every seed, name one default that differs between R and Python, present results, interpretation and assumptions separately, use no causal language, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
 
@@ -3471,9 +3871,9 @@ Compare logistic regression, kNN and a decision tree on the shuttle data, tell m
 
 ## Improved prompt
 
-I am a student running a held-out model comparison project on a synthetic teaching dataset about campus shuttle departures. The file 'shuttle_synthetic.csv' has 1200 rows and 8 columns: 'peak' (0/1 peak hour), 'rain' (millimetres), 'headway' (scheduled minutes between departures), 'teaching' (0/1 teaching week), 'event' (0/1 campus event), 'load_factor' (measured after departure, so it must never be used as a feature), 'crowded' (0/1 outcome, positive class is 1) and 'split' (train, validation or test). There are no missing-value codes. The split column is a stratified split with seed 42: train 719 rows, validation 180 rows, test 301 rows. The test set is sealed: score it exactly once, at the end, and tune nothing on it.
+I am a student running a held-out model comparison project on a synthetic teaching dataset about campus shuttle departures. The file 'shuttle_synthetic.csv' (scoped: E3_16/shuttle_synthetic.csv) has 1200 rows and 8 columns: 'peak' (0/1 peak hour), 'rain' (millimetres), 'headway' (scheduled minutes between departures), 'teaching' (0/1 teaching week), 'event' (0/1 campus event), 'load_factor' (measured after departure, so it must never be used as a feature), 'crowded' (0/1 outcome, positive class is 1) and 'split' (train, validation or test). There are no missing-value codes. The split column is a stratified split with seed 42: train 719 rows, validation 180 rows, test 301 rows. The test set is sealed: score it exactly once, at the end, and tune nothing on it.
 
-My question is: which of three models predicts crowded departures best on held-out data? I declare the Brier score as the primary metric now, before seeing any test result. Please write R code (base R only) and Python code (pandas and numpy only; scikit-learn is not installed, so write the models explicitly) that: (1) prints the number of rows, columns, missing cells and the size and crowded count of each split first; (2) fits ridge logistic regression with penalty 1.0 on the slopes, k-nearest neighbours with k = 15, and a decision tree of depth at most 3 with at least 20 rows per leaf, using only peak, rain, headway, teaching and event, fitted on train rows only, with standardisation using train means and train standard deviations with divisor n, stated explicitly; (3) checks for leakage by asserting load_factor is not a feature, and pins seed 42; (4) chooses the operating threshold for the winning model on validation rows only, minimising cost = false positives + 2 x false negatives over thresholds 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, because a missed crowded departure costs twice a false alarm.
+My question is: which of three models predicts crowded departures best on held-out data? I declare the Brier score as the primary metric now, before seeing any test result. Please write R code (base R only) and Python code (pandas and numpy only; scikit-learn is not used in this topic, so write the models explicitly) that: (1) prints the number of rows, columns, missing cells and the size and crowded count of each split first; (2) fits ridge logistic regression with penalty 1.0 on the slopes, k-nearest neighbours with k = 15, and a decision tree of depth at most 3 with at least 20 rows per leaf, using only peak, rain, headway, teaching and event, fitted on train rows only, with standardisation using train means and train standard deviations with divisor n, stated explicitly; (3) checks for leakage by asserting load_factor is not a feature, and pins seed 42; (4) chooses the operating threshold for the winning model on validation rows only, minimising cost = false positives + 2 x false negatives over thresholds 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, because a missed crowded departure costs twice a false alarm.
 
 Then score the sealed test set exactly once: for each model report accuracy, AUC, Brier score, sensitivity with denominator equal to the number of crowded test rows, precision with denominator equal to the number flagged, and cost, flagging a departure when its predicted probability is at least 0.50; also report a prevalence baseline that predicts the train crowded rate for every test row, the discordant counts between logistic regression and the tree, and the chosen model at the validation-chosen threshold. Name every method and denominator. Present computed results, interpretation and assumptions in separate sections, state the limits and intended use for a model card, and use no causal language, because these are observational synthetic data. Follow the five-clause prompt contract pasted above, and end with three checks a human can run.
 
@@ -3486,9 +3886,9 @@ Then score the sealed test set exactly once: for each model report accuracy, AUC
 
 ## Method-transfer prompt
 
-I am a student running a held-out model comparison project on a synthetic teaching dataset about a second campus shuttle route in a different term. The file 'transfer_shuttle_synthetic.csv' has 900 rows and 8 columns: 'peak' (0/1 peak hour), 'rain' (millimetres), 'headway' (scheduled minutes between departures), 'teaching' (0/1 teaching week), 'event' (0/1 campus event), 'load_factor' (measured after departure, so it must never be used as a feature), 'crowded' (0/1 outcome, positive class is 1) and 'split' (train, validation or test). There are no missing-value codes. The split column is a stratified split with seed 7: train 539 rows, validation 135 rows, test 226 rows. The test set is sealed: score it exactly once, at the end, and tune nothing on it. I declare the Brier score as the primary metric now, before seeing any test result, and if two validation thresholds tie on cost I will choose the smaller threshold.
+I am a student running a held-out model comparison project on a synthetic teaching dataset about a second campus shuttle route in a different term. The file 'transfer_shuttle_synthetic.csv' (scoped: E3_16/transfer_shuttle_synthetic.csv) has 900 rows and 8 columns: 'peak' (0/1 peak hour), 'rain' (millimetres), 'headway' (scheduled minutes between departures), 'teaching' (0/1 teaching week), 'event' (0/1 campus event), 'load_factor' (measured after departure, so it must never be used as a feature), 'crowded' (0/1 outcome, positive class is 1) and 'split' (train, validation or test). There are no missing-value codes. The split column is a stratified split with seed 7: train 539 rows, validation 135 rows, test 226 rows. The test set is sealed: score it exactly once, at the end, and tune nothing on it. I declare the Brier score as the primary metric now, before seeing any test result, and if two validation thresholds tie on cost I will choose the smaller threshold.
 
-Please write R code (base R only) and Python code (pandas and numpy only; scikit-learn is not installed, so write the models explicitly) that prints rows, columns, missing cells and split sizes first; fits ridge logistic regression with penalty 1.0 on the slopes, k-nearest neighbours with k = 15, and a decision tree of depth at most 3 with at least 20 rows per leaf, using only peak, rain, headway, teaching and event on train rows only, standardising with train means and train standard deviations with divisor n; asserts load_factor is not a feature; pins seed 7; and chooses the threshold on validation rows only, minimising false positives + 2 x false negatives over thresholds 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 with the smaller threshold winning ties. Then score the sealed test set exactly once with accuracy, AUC, Brier score, sensitivity, precision and cost at 0.50, a prevalence baseline, discordant counts, and the chosen model at the validation-chosen threshold, naming every denominator and one default that differs between R and Python. Present results, interpretation and assumptions separately, finish with a one-sentence C.R.O.S.S. audit and the model card fields that must change for the new route, use no causal language, and follow the five-clause prompt contract pasted above.
+Please write R code (base R only) and Python code (pandas and numpy only; scikit-learn is not used in this topic, so write the models explicitly) that prints rows, columns, missing cells and split sizes first; fits ridge logistic regression with penalty 1.0 on the slopes, k-nearest neighbours with k = 15, and a decision tree of depth at most 3 with at least 20 rows per leaf, using only peak, rain, headway, teaching and event on train rows only, standardising with train means and train standard deviations with divisor n; asserts load_factor is not a feature; pins seed 7; and chooses the threshold on validation rows only, minimising false positives + 2 x false negatives over thresholds 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 with the smaller threshold winning ties. Then score the sealed test set exactly once with accuracy, AUC, Brier score, sensitivity, precision and cost at 0.50, a prevalence baseline, discordant counts, and the chosen model at the validation-chosen threshold, naming every denominator and one default that differs between R and Python. Present results, interpretation and assumptions separately, finish with a one-sentence C.R.O.S.S. audit and the model card fields that must change for the new route, use no causal language, and follow the five-clause prompt contract pasted above.
 
 ## Prompt card
 
@@ -3542,10 +3942,10 @@ is no randomness in this task, so no seed is needed. Separate
 computed results, interpretation and assumptions. Do not use
 causal language and do not claim the model works beyond the
 departures in these files. Paste the five-clause contract
-from Topic 1.9 before this prompt, word for word.
+from Topic 1.4 (revisited in Topic 1.9) before this prompt, word for word.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -3595,7 +3995,7 @@ whether the two languages now agree to four decimal places.
 ```text
 You are a statistics tutor. Use Copilot on my CUHK account
 with the attached synthetic files only:
-transfer_library_synthetic.csv (1 row: scenario, tp, fp, fn,
+transfer_library_synthetic.csv (scoped: E3_17/transfer_library_synthetic.csv) (1 row: scenario, tp, fp, fn,
 tn; library_evening tp 42, fp 18, fn 8, tn 132) and
 transfer_seed_accuracies_synthetic.csv (5 rows: seed,
 accuracy). There are no missing values and no missing-value
@@ -3610,7 +4010,7 @@ is no randomness in this task, so no seed is needed.
 Separate computed results, interpretation and assumptions,
 and do not claim the library model works at other times or
 in other libraries. Paste the five-clause contract from
-Topic 1.9 before this prompt, word for word.
+Topic 1.4 (revisited in Topic 1.9) before this prompt, word for word.
 ```
 
 ## Prompt card
@@ -3619,7 +4019,7 @@ Topic 1.9 before this prompt, word for word.
 Prompt card: rechecking a post-check after submission.
 1. Submit your own answers first; AI help starts after the
    gate, never during the items.
-2. Paste the five-clause contract from Topic 1.9 word for
+2. Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) word for
    word, then attach the synthetic counts, inputs and seed
    files and state rows, columns, blanks and units.
 3. Ask for rows, columns and missing counts first, then base
@@ -3635,7 +4035,6 @@ Prompt card: rechecking a post-check after submission.
 7. Run the code yourself, compare with your hand answers,
    then audit with C.R.O.S.S. before trusting any sentence.
 ```
-
 
 
 ---
@@ -3670,7 +4069,7 @@ journey time for each mode of travel.
 ```text
 Role and context: you are helping a CUHK statistics student
 build an auditable data pipeline. Paste the five-clause prompt
-contract from Topic 1.9 above this request, word for word.
+contract from Topic 1.4 (revisited in Topic 1.9) above this request, word for word.
 Data: use only the attached synthetic file
 mtr_commute_synthetic.csv. It has 24 rows and 5 columns:
 id (integer), mode (text: MTR, mtr, bus or walk),
@@ -3751,10 +4150,10 @@ quote any number whose ledger you cannot see.
 ```text
 Role and context: you are helping a CUHK statistics student
 build an auditable data pipeline. Paste the five-clause
-prompt contract from Topic 1.9 above this request, word
+prompt contract from Topic 1.4 (revisited in Topic 1.9) above this request, word
 for word.
 Data: use only the attached synthetic file
-canteen_queue_synthetic.csv. It has 14 rows and 3 columns:
+canteen_queue_synthetic.csv (scoped: E3_2/canteen_queue_synthetic.csv). It has 14 rows and 3 columns:
 id (integer), outlet (text: A, a, B, b, C or c) and
 wait_min (queueing time in minutes, blank means missing).
 Question and method: report the mean and sd of wait_min
@@ -3778,7 +4177,7 @@ one small synthetic file.
 
 ```text
 Prompt card: an auditable data pipeline
-1. Paste the five-clause contract (Topic 1.9) first, word
+1. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) first, word
    for word, and use synthetic or approved open data only.
 2. Name the file, its rows, columns, types, units and
    missing-value codes before asking the question.
@@ -3919,7 +4318,7 @@ the RMSE. Tune it so the score is as good as possible.
 
 I am a student learning cross-validation. Use Copilot with my CUHK
 account and only the attached synthetic file
-"schools_synthetic.csv". It has 200 rows, one per student in 20
+"schools_synthetic.csv" (scoped: E3_4/schools_synthetic.csv). It has 200 rows, one per student in 20
 schools, and 11 columns: "school" (group id, text), "outer_fold"
 (recorded fold 1 to 5, integer, constant within a school),
 "study_hours" (numeric, hours per week), "prior_score" (numeric,
@@ -3952,7 +4351,7 @@ causal claim: these are observational records. State every
 default you rely on. Then follow the five-clause contract that
 I paste immediately after this prompt, word for word.
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
 columns you read and the missing values in each column.
@@ -4004,7 +4403,7 @@ score as expected performance.
 6. Ask for R and Python code with packages named, counts and
 missing values printed first, defaults stated, and results,
 interpretation and assumptions kept separate.
-7. Append the five-clause contract (Topic 1.9) word for word,
+7. Append the five-clause contract (Topic 1.4; revisited in Topic 1.9) word for word,
 then audit the output with C.R.O.S.S. before believing it.
 
 ## Method-transfer prompt
@@ -4044,7 +4443,7 @@ contract that I paste immediately after this prompt.
 
 # Topic E3.5 prompts (source file; students copy from the slides)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the
+Paste the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, then the
 improved prompt. Copilot (CUHK account); synthetic or approved open
 data only.
 
@@ -4176,7 +4575,7 @@ five-clause prompt contract pasted above.
 # Topic E3.6 prompts (source only; students copy from the PDF)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only.
+(Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -4186,11 +4585,11 @@ Run lasso on my data with lambda 0.167 and tell me which variables are the true 
 
 I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File 'sparse_score_synthetic.csv' has 80 rows and 23 columns: 'row_id', 'split' (train for 60 rows, test for 20 rows), 'score' (numeric outcome in marks) and 'x01' to 'x20' (numeric study-behaviour features, unitless); there are no missing-value codes. Question: how do ridge and lasso, with the penalty tuned honestly, compare with least squares for predicting score?
 
-Please write R code (base R only, no glmnet) and Python code (numpy, pandas, scipy; no scikit-learn) that first print rows, columns, missing cells and the train/test counts. Implement ridge by its closed-form solution and lasso by coordinate descent with soft thresholding, because the usual packages are not installed here, and say so. Use this penalty convention in both languages: ridge minimises one half of the sum of squared residuals plus lambda over 2 times the sum of squared coefficients; lasso minimises one half of the sum of squared residuals plus lambda times the sum of absolute coefficients.
+Please write R code (base R only, no glmnet) and Python code (numpy, pandas, scipy; no scikit-learn) that first print rows, columns, missing cells and the train/test counts. Implement ridge by its closed-form solution and lasso by coordinate descent with soft thresholding, because the usual packages are not used in this topic, and say so. Use this penalty convention in both languages: ridge minimises one half of the sum of squared residuals plus lambda over 2 times the sum of squared coefficients; lasso minimises one half of the sum of squared residuals plus lambda times the sum of absolute coefficients.
 
 Centre the outcome and standardise predictors inside each cross-validation fold, using the population standard deviation (ddof 0), so the intercept is unpenalised and no information leaks from held-out rows. Tune lambda by deterministic 5-fold cross-validation on the 60 training rows over the grid 1, 3, 10, 30, 100, 300 for ridge and 1, 3, 10, 25, 40, 60 for lasso; report mean fold RMSE, its standard error, the lambda-min and one-standard-error choices, non-zero counts, and the equivalent scikit-learn alpha for each choice. 
 
-Also report test RMSE labelled as an oracle check only, the lasso coefficients kept at lambda 40, and least squares for comparison. Name every default, including the standard-deviation denominator in each language. Give results, interpretation and assumptions separately, with no causal language and no claim that selected variables are the true drivers, and do not refit least squares on selected variables for p-values. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.9) applies.
+Also report test RMSE labelled as an oracle check only, the lasso coefficients kept at lambda 40, and least squares for comparison. Name every default, including the standard-deviation denominator in each language. Give results, interpretation and assumptions separately, with no causal language and no claim that selected variables are the true drivers, and do not refit least squares on selected variables for p-values. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Follow-up prompts
 
@@ -4205,13 +4604,13 @@ I am a non-statistics major analysing synthetic data with Copilot (CUHK account)
 
 Please write R code (base R only, no glmnet) and Python code (numpy, pandas, scipy; no scikit-learn) that first print rows, columns, missing cells and the train/test counts, then implement ridge by its closed-form solution and lasso by coordinate descent under the same penalty convention as the score example: ridge minimises one half of the sum of squared residuals plus lambda over 2 times the sum of squared coefficients, and lasso minimises one half of the sum of squared residuals plus lambda times the sum of absolute coefficients. Centre the outcome and standardise inside each fold with ddof 0, tune lambda by deterministic 5-fold cross-validation on the 70 training rows over the same two grids, and report lambda-min and one-standard-error choices, non-zero counts, equivalent scikit-learn alpha, oracle test RMSE and least squares. 
 
-Name one default that differs between R and Python. Give results, interpretation and assumptions separately, with no causal language and no post-selection p-values. There is no randomness, so no seed is needed. Finish with a one-sentence C.R.O.S.S. audit. The five-clause prompt contract (Topic 1.9) applies.
+Name one default that differs between R and Python. Give results, interpretation and assumptions separately, with no causal language and no post-selection p-values. There is no randomness, so no seed is needed. Finish with a one-sentence C.R.O.S.S. audit. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Prompt card (fill in the blanks; copy both parts, in order)
 
 I am a non-statistics major analysing [synthetic/open] data with Copilot (CUHK account). File '[file]' has [rows] rows and [columns] columns: '[split column]' ([train/test counts]), '[outcome]' (numeric, in [units]) and '[features]' (numeric, in [units]); missing codes are [codes/none]. Question: how do ridge and lasso, with the penalty tuned honestly, compare with least squares for predicting [outcome]?
 
-Please write R code ([packages]) and Python code ([packages]) that first print rows, columns, missing cells and split counts. State your penalty convention in words, including how lambda maps to the package parameter. Centre the outcome and standardise predictors inside each fold, naming the standard-deviation denominator, so the intercept is unpenalised. Tune lambda by [grouped/time-aware/random] [k]-fold cross-validation over [grid]; report the cross-validation curve, lambda-min and one-standard-error choices, non-zero counts and coefficients on the standardised scale. Name every default. Give results, interpretation and assumptions separately, with no causal language, no claim that selected variables are true drivers, and no post-selection p-values. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.9) applies.
+Please write R code ([packages]) and Python code ([packages]) that first print rows, columns, missing cells and split counts. State your penalty convention in words, including how lambda maps to the package parameter. Centre the outcome and standardise predictors inside each fold, naming the standard-deviation denominator, so the intercept is unpenalised. Tune lambda by [grouped/time-aware/random] [k]-fold cross-validation over [grid]; report the cross-validation curve, lambda-min and one-standard-error choices, non-zero counts and coefficients on the standardised scale. Name every default. Give results, interpretation and assumptions separately, with no causal language, no claim that selected variables are true drivers, and no post-selection p-values. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -4221,7 +4620,7 @@ Please write R code ([packages]) and Python code ([packages]) that first print r
 # Topic E3.7 Decision trees — prompts (source only)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) first, word for word:
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, word for word:
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -4235,7 +4634,7 @@ Fit a decision tree to my commute data and tell me how accurate it is and what c
 
 ## Improved prompt (copy all three parts, in order, as one prompt)
 
-I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. The file 'commute_synthetic.csv' has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (a train/test marker that you must ignore in this task); there are no missing-value codes, but report any blanks you find. My question is: how well can a decision tree predict 'late' from rain, peak and walk, and how does its complexity change its held-out accuracy?
+I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. The file 'commute_synthetic.csv' (scoped: E3_7/commute_synthetic.csv) has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (a train/test marker that you must ignore in this task); there are no missing-value codes, but report any blanks you find. My question is: how well can a decision tree predict 'late' from rain, peak and walk, and how does its complexity change its held-out accuracy?
 
 Please write R code (rpart package) and Python code (pandas and numpy; if scikit-learn is not installed, say so and implement a small CART tree by hand instead of pretending to use it) that: (1) prints the number of rows, the missing-cell count, the number late and the late rate first; (2) prints the Gini impurity at the root and the best first split for each predictor separately, requiring at least 15 rows in each child, with child sizes and late rates; (3) fits a Gini tree of maximum depth 3 with minimum leaf size 15, prints every split with node size and late rate, and traces three journeys through it: rain 2, peak 0, walk 6; rain 12, peak 1, walk 10; and rain 20, peak 1, walk 18.
 
@@ -4249,7 +4648,7 @@ The code must also: (4) scan maximum depths 1, 2, 3, 4, 6 and 10 with minimum le
 
 ## Method-transfer prompt (library seats; copy both parts, in order)
 
-I am a non-statistics major studying a synthetic CUHK library-seats example. The file 'transfer_library_synthetic.csv' has 200 rows and 4 columns: 'hour' (hour of day, 8 to 22), 'week' (week of term, 1 to 14), 'floor' (library floor, 1 to 5) and 'noseat' (1 if no seat was found, 0 otherwise); there are no missing-value codes, but report any blanks. My question is: how well can a decision tree predict 'noseat' from hour, week and floor, and is a deeper tree better on held-out rows?
+I am a non-statistics major studying a synthetic CUHK library-seats example. The file 'transfer_library_synthetic.csv' (scoped: E3_7/transfer_library_synthetic.csv) has 200 rows and 4 columns: 'hour' (hour of day, 8 to 22), 'week' (week of term, 1 to 14), 'floor' (library floor, 1 to 5) and 'noseat' (1 if no seat was found, 0 otherwise); there are no missing-value codes, but report any blanks. My question is: how well can a decision tree predict 'noseat' from hour, week and floor, and is a deeper tree better on held-out rows?
 
 Please write R code (rpart package) and Python code (pandas and numpy, with a hand-written CART tree if scikit-learn is not installed) that: (1) prints rows, missing cells, the number with no seat and the rate first; (2) fits a Gini tree of maximum depth 2 with minimum leaf size 20 and prints every split with node size and rate; (3) reports 5-fold cross-validated Brier score and accuracy for depths 1, 2 and 3 using seed 7 for the fold draw, plus the constant-rate Brier score. Name every default you rely on or switch off, including cp in R. Keep results, interpretation and assumptions separate, use no causal language, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
 
@@ -4269,12 +4668,12 @@ Please write R code (rpart package) and Python code (pandas and numpy, hand-writ
 Source only: students copy the prompts from the slides / appendix,
 not from this folder. Weak prompt: weak_prompt.txt. Improved prompt:
 improved_prompt_1.txt to improved_prompt_4.txt, pasted in order after
-the five-clause contract from Topic 1.9. Follow-ups:
+the five-clause contract from Topic 1.4 (revisited in Topic 1.9). Follow-ups:
 followup_prompts.txt. Prompt card: prompt_card_1.txt to
 prompt_card_3.txt. Method-transfer prompt: transfer_prompt_1.txt to
 transfer_prompt_3.txt. Code checked by running: R 4.3.3 (base R;
 randomForest/ranger not installed) and Python 3.12.3 (numpy/pandas;
-scikit-learn not installed), hand-written CART in both.
+scikit-learn not used in this topic), hand-written CART in both.
 
 
 ---
@@ -4283,7 +4682,7 @@ scikit-learn not installed), hand-written CART in both.
 
 # Topic E3.9 prompts (source only; students copy from the PDF appendix)
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -4297,7 +4696,7 @@ Fit an SVM and a neural network to my commute data and tell me which one is best
 
 ## Improved prompt
 
-I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. Use only synthetic or approved open data, in my Copilot CUHK account. The file 'commute_synthetic.csv' has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (the word 'train' for 160 rows and 'test' for 80 rows). There are no missing-value codes, but report any blanks you find. A second file, 'commute_folds.csv', lists the 160 training rows with a fold number from 1 to 5 for cross-validation. My question is: how well do a linear support vector machine and a one-hidden-layer neural network predict 'late' from rain, peak and walk on held-out journeys?
+I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. Use only synthetic or approved open data, in my Copilot CUHK account. The file 'commute_synthetic.csv' (scoped: E3_9/commute_synthetic.csv) has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (the word 'train' for 160 rows and 'test' for 80 rows). There are no missing-value codes, but report any blanks you find. A second file, 'commute_folds.csv', lists the 160 training rows with a fold number from 1 to 5 for cross-validation. My question is: how well do a linear support vector machine and a one-hidden-layer neural network predict 'late' from rain, peak and walk on held-out journeys?
 
 Write runnable code in both R and Python, naming every package you use; if a package such as e1071, kernlab or scikit-learn is not available, say so and implement the fit by hand instead of inventing output. First print the row count, the missing cells, the training and test counts and the majority-baseline test accuracy. Standardise rain, peak and walk using the training rows only, and apply those same training means and standard deviations to the test rows; state which standard-deviation denominator you use.
 
@@ -4320,7 +4719,7 @@ Write runnable code in both R and Python, naming every package; if e1071, kernla
 ## Prompt card
 
 PROMPT CARD: SVM AND NEURAL NETWORK (part 1 of 2)
-Paste the five-clause contract from Topic 1.9 first, word for word. Then name: the file, its rows and columns with units and codes, the split and fold columns, and the prediction question. Demand the row count, missing cells, training and test counts and the majority baseline before any fitting. Pin the preprocessing: standardise with training rows only, refit the scaler inside each cross-validation fold, and state the standard-deviation denominator.
+Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, word for word. Then name: the file, its rows and columns with units and codes, the split and fold columns, and the prediction question. Demand the row count, missing cells, training and test counts and the majority baseline before any fitting. Pin the preprocessing: standardise with training rows only, refit the scaler inside each cross-validation fold, and state the standard-deviation denominator.
 
 PROMPT CARD: SVM AND NEURAL NETWORK (part 2 of 2)
 Pin the controls: the cost grid and the cross-validation that chooses it, the kernel and its extra dial if any, the hidden size, activation, weight decay, seeds and stopping rule. Demand the margin and violation count, training and cross-validated accuracy, the test set scored once, and every seed reported, never only the best. Forbid causal language and 'best model' claims from one small test set. Ask for results, interpretation and assumptions separately, and for three human checks at the end.
@@ -4456,7 +4855,7 @@ Then append the five-clause contract, word for word.
 
 # Topic E4.10 prompts (source files; students copy from the slides)
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -4483,7 +4882,7 @@ which promotion will raise sales the most.
 You are helping with a FlippedStat lab on association rules.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
 File: baskets_synthetic.csv, 200 rows, 5 columns, in
 transaction (time) order. One row is one basket.
@@ -4548,9 +4947,9 @@ of the pooled confidence? Use no causal language.
 You are helping with a FlippedStat lab on association rules.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
-File: library_synthetic.csv, 120 rows, 3 columns. One row is
+File: library_synthetic.csv (scoped: E4_10/library_synthetic.csv), 120 rows, 3 columns. One row is
 one library loan basket.
 Variables, all 0/1 indicators with no missing-value codes:
 statistics_textbook, highlighter, notebook. Missing values
@@ -4579,7 +4978,7 @@ with a one-sentence C.R.O.S.S. audit of your own output.
 
 ```text
 Prompt card: association rules
-1. Paste the five-clause contract (Topic 1.9) word for word.
+1. Paste the five-clause contract (Topic 1.4) word for word.
 2. Name the file, n, basket definition, items, 0/1 coding,
    missing codes; print rows, missing counts, item counts.
 3. State support and confidence thresholds before mining,
@@ -4603,12 +5002,12 @@ Prompt card: association rules
 
 Copy-ready plain text lives in the deck appendix and in the
 copy_*.txt files beside this file: five-clause contract
-(Topic 1.9, verbatim), weak prompt (do not use), improved
-prompt (survey_synthetic.csv, PCA baseline, t-SNE perplexity
+(Topic 1.4, verbatim), weak prompt (do not use), improved
+prompt (survey_synthetic.csv (scoped: E4_11/survey_synthetic.csv), PCA baseline, t-SNE perplexity
 5/15/30, 5-NN preservation, package-absence rule), three
 follow-ups (random init and seeds; standardising; defaults
 and the UMAP n_neighbors dial), method-transfer prompt
-(stations_synthetic.csv), and the prompt card. Students copy
+(stations_synthetic.csv (scoped: E4_11/stations_synthetic.csv)), and the prompt card. Students copy
 from the slides, not from this file.
 
 
@@ -4673,7 +5072,7 @@ Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-le
 ## Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)
 
 ```text
-I am a student segmenting a synthetic teaching dataset of CUHK library users. The file 'transfer_library_synthetic.csv' has 90 rows and 3 columns, loans (loans per term), visits (visits per term) and e_sessions (e-resource sessions per term), one row per user, rows shuffled, no labels, no missing-value codes. Question: what segments does k-means (k = 3, equal weighting) find, and how stable are they to seed, scaling and k?
+I am a student segmenting a synthetic teaching dataset of CUHK library users. The file 'transfer_library_synthetic.csv' (scoped: E4_12/transfer_library_synthetic.csv) has 90 rows and 3 columns, loans (loans per term), visits (visits per term) and e_sessions (e-resource sessions per term), one row per user, rows shuffled, no labels, no missing-value codes. Question: what segments does k-means (k = 3, equal weighting) find, and how stable are they to seed, scaling and k?
 ```
 
 ## Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)
@@ -4701,7 +5100,7 @@ Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-le
 
 # Topic E4.13 prompts (v1.4) — source only; students copy from the slides
 
-Paste the five-clause contract (Topic 1.9, shown once in the deck) first,
+Paste the five-clause contract (Topic 1.4, shown once in the deck) first,
 in Copilot on a CUHK account, synthetic or approved open data only.
 The improved, transfer and card prompts are split over three slides in
 the deck; copy all three parts, in order, as one prompt.
@@ -4762,13 +5161,13 @@ Please write R code (base R plus the cluster package) and Python code (pandas, n
 ## Weak prompt (do not use; never before the submission gate)
 
 ```
-Scores went up. Analyse gain_summary_synthetic.csv and tell me if the elective works.
+Scores went up. Analyse gain_summary_synthetic.csv (scoped: E4_14/gain_summary_synthetic.csv) and tell me if the elective works.
 ```
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9; post-gate only)
+## Improved prompt (paste after the five-clause contract, Topic 1.4; post-gate only)
 
 ```
-I am a student debriefing a synthetic teaching illustration after submitting a post-check. The file 'gain_summary_synthetic.csv' has 1 row and 5 columns: cohort, enrolled, completers, mean_gain_pp and sd_gain_pp. The values are enrolled 45 students, completers 38 students, mean gain 9.5 percentage points and standard deviation of individual gains 8.0 percentage points. There are no missing-value codes. My question is: what are the attrition rate, the standard error of the mean gain and the 95 percent t interval for the mean gain among completers, and what may that interval not be used to claim?
+I am a student debriefing a synthetic teaching illustration after submitting a post-check. The file 'gain_summary_synthetic.csv' (scoped: E4_14/gain_summary_synthetic.csv) has 1 row and 5 columns: cohort, enrolled, completers, mean_gain_pp and sd_gain_pp. The values are enrolled 45 students, completers 38 students, mean gain 9.5 percentage points and standard deviation of individual gains 8.0 percentage points. There are no missing-value codes. My question is: what are the attrition rate, the standard error of the mean gain and the 95 percent t interval for the mean gain among completers, and what may that interval not be used to claim?
 Please write R code (base R only) and Python code (pandas, numpy and scipy) that: (1) prints the number of rows and missing cells first; (2) prints enrolled, completers and the attrition percent; (3) computes the standard error as the standard deviation divided by the square root of completers; (4) uses the t critical value with completers minus 1 degrees of freedom and prints the interval; (5) checks item 1 as 18.0 divided by 4.0 times 6.0 and item 3 as 58 minus 42, all divided by 8. Name the interval method and its degrees of freedom. Do not claim that the gain proves the elective caused improvement, and do not generalise beyond completers. State the assumptions and the attrition, equating and practice-effect limits. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 ```
 
@@ -4804,7 +5203,7 @@ Please write R code (base R only) and Python code (pandas, numpy and scipy) that
 # Topic E4.2 prompts (source only; students copy from the PDF appendix)
 
 - Weak prompt: `copy_weak.txt`
-- Five-clause contract (Topic 1.9, verbatim): `copy_contract.txt`
+- Five-clause contract (Topic 1.4, verbatim): `copy_contract.txt`
 - Improved prompt (integrated, covers E4.2.1-E4.2.3): `copy_improved.txt`
 - Follow-ups: `copy_followups.txt`
 - Prompt card: `copy_card.txt`
@@ -4817,7 +5216,7 @@ Please write R code (base R only) and Python code (pandas, numpy and scipy) that
 
 # Topic E4.3 prompts (source copies; students copy from the slides)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the prompt.
+Paste the five-clause prompt contract (Topic 1.4) first, then the prompt.
 Copilot (CUHK account); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
@@ -4856,7 +5255,7 @@ Please write R code (base R, using prcomp) and Python code (pandas and numpy) th
 # Topic E4.4 prompts (source file; students copy from the slides)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only.
+(Topic 1.4); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -4885,7 +5284,7 @@ Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) p
 ## Method-transfer prompt (copy both parts, in order, as one prompt)
 
 ```text
-I am a non-statistics major analysing a synthetic teaching dataset of 120 Hong Kong districts. The file 'data/transfer_districts_synthetic.csv' has 120 rows and 4 columns: 'rent' (median rent, HK$000 per month), 'mtr_density' (MTR stations per square kilometre), 'school_places' (school places, thousands) and 'elderly_share' (elderly share of residents, percent); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
+I am a non-statistics major analysing a synthetic teaching dataset of 120 Hong Kong districts. The file 'data/transfer_districts_synthetic.csv' (scoped: E4_4/transfer_districts_synthetic.csv) has 120 rows and 4 columns: 'rent' (median rent, HK$000 per month), 'mtr_density' (MTR stations per square kilometre), 'school_places' (school places, thousands) and 'elderly_share' (elderly share of residents, percent); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
 ```
 
 ```text
@@ -4909,7 +5308,7 @@ Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) p
 
 # Topic E4.5 prompts (v1.4) — source only; students copy from the slides
 
-Paste the five-clause contract (Topic 1.9, shown once in the deck) first,
+Paste the five-clause contract (Topic 1.4, shown once in the deck) first,
 in Copilot on a CUHK account, synthetic or approved open data only.
 
 ## Weak prompt (do not use)
@@ -4963,11 +5362,11 @@ Please write R code (base R only) and Python code (pandas and numpy) that: (1) p
 - `improved_prompt.txt` — improved EFA prompt for
   `items_synthetic.csv` (240 x 6), minimum residual extraction,
   oblimin rotation, parallel analysis with seed 20261210.
-- `five_clause_contract.txt` — Topic 1.9 contract, quoted verbatim.
+- `five_clause_contract.txt` — Topic 1.4 contract, quoted verbatim.
 - `followup_prompts.txt` — one factor, varimax vs oblimin, PCA
   comparison.
 - `transfer_prompt.txt` — method-transfer prompt for
-  `transport_synthetic.csv` (300 x 6).
+  `transport_synthetic.csv (scoped: E4_6/transport_synthetic.csv)` (300 x 6).
 - `prompt_card.txt` — fill-in EFA prompt card.
 
 Code checked by running: R 4.3.3 with GPArotation 2026.8.2;
@@ -4980,7 +5379,7 @@ Python 3.12.3 with pandas 2.1.4, numpy 1.26.4, scikit-learn 1.5.2.
 
 # Topic E4.7 prompts (source files; students copy from the slides)
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -5007,9 +5406,9 @@ is like and why they behave that way.
 You are helping with a FlippedStat lab on k-means clustering.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
-File: students_synthetic.csv, 12 rows, 3 columns.
+File: students_synthetic.csv (scoped: E4_7/students_synthetic.csv), 12 rows, 3 columns.
 Variables: student_id (integer label, do not cluster on it),
 study_h (numeric, study hours per week), sleep_h (numeric,
 sleep hours per night). Missing values are empty cells; there
@@ -5071,7 +5470,7 @@ not as a discovery, and do not name the clusters.
 You are helping with a FlippedStat lab on k-means clustering.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
 File: flats_synthetic.csv, 15 rows, 3 columns.
 Variables: flat_id (integer label, do not cluster on it),
@@ -5099,7 +5498,7 @@ three checks I should perform by hand.
 
 ```text
 Prompt card: k-means clustering
-1. Paste the five-clause contract (Topic 1.9) word for word.
+1. Paste the five-clause contract (Topic 1.4) word for word.
 2. Name the file, n, variables, types, units, missing codes.
 3. State k (or the k range) and who chose it: you, not the
    algorithm. An elbow is a judgement, not a test.
@@ -5130,7 +5529,7 @@ See copy_weak.txt, copy_improved.txt, copy_followups.txt, copy_transfer.txt, cop
 
 # Topic E4.9 prompts (source files; students copy from the slides)
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -5157,9 +5556,9 @@ student types are and what each type is like.
 You are helping with a FlippedStat lab on cluster validity.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
-File: students_synthetic.csv, 12 rows, 3 columns.
+File: students_synthetic.csv (scoped: E4_9/students_synthetic.csv), 12 rows, 3 columns.
 Variables: student_id (integer label, do not cluster on it),
 study_h (numeric, study hours per week), sleep_h (numeric,
 sleep hours per night). Missing values are empty cells; there
@@ -5243,7 +5642,7 @@ membership? Do not rename or relabel the student as a type.
 You are helping with a FlippedStat lab on cluster validity.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
 File: shops_synthetic.csv, 15 rows, 3 columns.
 Variables: shop_id (integer label, do not cluster on it),
@@ -5296,7 +5695,7 @@ one-sentence C.R.O.S.S. audit of your own output.
 
 ```text
 Prompt card: cluster validity
-1. Paste the five-clause contract (Topic 1.9) word for word.
+1. Paste the five-clause contract (Topic 1.4) word for word.
 2. Name the file, n, variables, types, units, missing codes.
 3. State the scaling decision and defend it; silhouettes from
    different scalings are never compared with each other.
@@ -5317,6 +5716,240 @@ Prompt card: cluster validity
 
 ---
 
+## topics/E5/E5_1/prompts/prompts.md
+
+# E5.1 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.1 (Pre-check: Are You Ready for Time Series?). The file 'data/synthetic.csv' (scoped: E5_1/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Load a synthetic monthly series in R and Python, plot it against time, and compute mean, first differences and percentage changes; verify both languages agree.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_10/prompts/prompts.md
+
+# E5.10 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.10 (Forecasts in Practice). The file 'data/synthetic.csv' (scoped: E5_10/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Run rolling-origin evaluation (at least three origins) for seasonal naive versus a decomposition or SARIMA forecast on synthetic data in R and Python; tabulate MAE by horizon.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_11/prompts/prompts.md
+
+# E5.11 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.11 (Copilot Lab: Build a Seasonal Forecast). The file 'data/synthetic.csv' (scoped: E5_11/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Prompt an AI assistant to build the seasonal forecast pipeline on synthetic data; run the returned R and Python code, verify holdout metrics against seasonal naive, and log every correction made.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_12/prompts/prompts.md
+
+# E5.12 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.12 (Audit Lab: The Forecast That Peeked). The file 'data/synthetic.csv' (scoped: E5_12/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Reproduce the peeked pipeline on synthetic data in R and Python, then rebuild it leak-free; tabulate claimed versus corrected MAE/RMSE/MAPE and interval coverage.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_13/prompts/prompts.md
+
+# E5.13 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.13 (Post-check and Forecast Memo). The file 'data/synthetic.csv' (scoped: E5_13/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Produce the full pipeline on a fresh synthetic 72-month series in R and Python (plot, decomposition or SARIMA, baselines, holdout metrics, intervals) and export the numbers used in the memo.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_2/prompts/prompts.md
+
+# E5.2 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.2 (What Makes a Time Series Different). The file 'data/synthetic.csv' (scoped: E5_2/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Create a synthetic 36-month series with trend plus seasonality plus noise in R and Python, plot it, and report period, mean and lag-1 correlation.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_3/prompts/prompts.md
+
+# E5.3 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.3 (Moving Averages and Smoothing). The file 'data/synthetic.csv' (scoped: E5_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Compute 3-month trailing, 3-month centred and 12-month moving averages for a synthetic 36-month series in R and Python; plot raw versus smoothed and report end-point losses.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_4/prompts/prompts.md
+
+# E5.4 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.4 (Seasonal Decomposition: The Additive Model). The file 'data/synthetic.csv' (scoped: E5_4/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Run additive decomposition on a synthetic 48-month series in R and Python; extract seasonal profile, verify it sums to zero, plot residuals and compute R-squared.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_5/prompts/prompts.md
+
+# E5.5 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.5 (Multiplicative Models and Transformations). The file 'data/synthetic.csv' (scoped: E5_5/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Compare additive decomposition of a synthetic series with decomposition of its log in R and Python; plot both residual spreads and back-transform a log forecast.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_6/prompts/prompts.md
+
+# E5.6 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.6 (Forecasting and Honest Evaluation). The file 'data/synthetic.csv' (scoped: E5_6/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Split a synthetic 60-month series at month 48 in R and Python; forecast the holdout by seasonal naive and by decomposition; report MAE, RMSE and MAPE for both.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_7/prompts/prompts.md
+
+# E5.7 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.7 (Autocorrelation). The file 'data/synthetic.csv' (scoped: E5_7/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Compute ACF to lag 24 for a synthetic trending seasonal series and for its decomposition residuals in R and Python; compare shapes and bands.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_8/prompts/prompts.md
+
+# E5.8 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.8 (Autoregression and Differencing). The file 'data/synthetic.csv' (scoped: E5_8/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Difference a synthetic monthly series (lag 1 and lag 12), fit AR(1) and AR(2) by regression in R and Python, compare residual ACF, and re-integrate a 6-step forecast to levels.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
+## topics/E5/E5_9/prompts/prompts.md
+
+# E5.9 prompts
+
+## Prompt
+I am a student analysing a synthetic teaching dataset for topic E5.9 (ARIMA and SARIMA). The file 'data/synthetic.csv' (scoped: E5_9/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Fit SARIMA(1,1,1)(1,1,1)12 and a simpler rival to a synthetic 96-month series in R and Python; compare residual ACF and 12-step forecasts with 80% and 95% intervals.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+## Weak prompt
+Analyse this data and tell me the answer.
+
+## Follow-ups
+1. Explain each assumption check in plain words.
+2. Rerun with a new seed and report what changes.
+3. Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+
+
+---
+
 ## topics/W01/T1_1/prompts/check_course_hours_prompts.md
 
 # Topic 1.1 prompts: checking a course-hours claim and drafting a study plan
@@ -5330,24 +5963,29 @@ Use Copilot with your CUHK account. Course data and synthetic teaching data only
 It names no file, no variables, no missing-value check and no method, so the
 tool must guess which hours you mean and its answer cannot be checked.
 
-## Improved prompt (paste after the five-clause prompt contract, Topic 1.9)
+## Improved prompt (paste after the five-clause prompt contract, Topic 1.4; revisited in Topic 1.9)
 
 > I am a new FlippedStat student checking a claim about course hours and
-> drafting a study plan. The file `course_hours.csv` has 9 rows and 3 columns:
-> `component` (text: Block A–E, E1–E4), `group` (text: core or elective) and
-> `hours` (numeric, expected learning hours, no missing-value code; report any
-> blanks). A second file `week1_topics.csv` has 9 rows: `topic` (text, 1.1–1.9)
-> and `hours` (numeric). My questions are: do the five core blocks sum to the
-> claimed 107 hours, do the Week 1 topics sum to 7.25 hours, and what total
-> does the core plus two electives give, compared with the stated endorsement
-> range of 131–133.75 hours? Please write R code (base R) and Python code
-> (pandas) that: (1) prints the number of rows and the missing count for each
-> file first; (2) recomputes the core, Week 1, electives, endorsement-range
-> and distinction totals by addition; (3) drafts a study plan by dividing the
-> core total by 8 hours per week. There is no randomness, so no seed is
-> needed; say so. Present computed results, interpretation and assumptions in
-> separate sections, with no causal language. Follow the five-clause prompt
-> contract pasted above.
+> drafting a study plan. The file course_hours.csv has 9 rows and 3 columns:
+> component (text: Block A-E, E1-E4), group (text: core or elective) and hours
+> (numeric, expected learning hours, no missing-value code; report any
+> blanks). These are content-derived hours. A second file week1_topics.csv
+> has 9 rows: topic (text, 1.1-1.9) and hours (numeric). A third file
+> spec_hours.csv has 5 rows (Core, E1-E4) with the same columns; these are
+> the separate spec-planned hours, so do not mix the two bases. My questions
+> are: do the five core blocks sum to the claimed 115.82 hours, do the Week 1
+> topics sum to 10.87 hours, and what total does the core plus two electives
+> give on each basis, compared with the content-derived endorsement range of
+> 134.99-137.82 hours and the corrected spec-basis range of 130-133.75 hours
+> (originally stated as 131-133.75)? Please write R code (base R) and Python
+> code (pandas) that: (1) prints the number of rows and the missing count
+> for each file first; (2) recomputes the core, Week 1, electives,
+> endorsement-range and distinction totals by addition, separately for each
+> basis; (3) drafts a study plan by dividing the content-derived core total
+> by 8 hours per week. There is no randomness, so no seed is needed; say so.
+> Present computed results, interpretation and assumptions in separate
+> sections, with no causal language. Follow the five-clause prompt contract
+> pasted above.
 
 Shipped code: `code/check_course_hours.R`, `code/check_course_hours.py`.
 Verbatim outputs: `outputs/check_course_hours_r.txt`,
@@ -5360,11 +5998,7 @@ Verbatim outputs: `outputs/check_course_hours_r.txt`,
 2. Explain the code: "Explain each line, and tell me how the code selects the
    two smallest and two largest electives. What would go wrong if a row were
    missing its hours value?"
-3. Check the claim / cross-check: "The recomputed endorsement range starts at
-   130 hours but the stated range starts at 131. List possible explanations
-   without inventing a correction, and draft the one-sentence question I
-   should ask the instructor. Then repeat the totals in the other language so
-   I can cross-check."
+3. Check the claim / cross-check: "On the spec-planned basis, the endorsement range was originally stated as 131-133.75 hours, but recomputing from core 107 plus the two smallest electives (E4 11.25 and E2 11.75) gives 130 hours. Show which pair of electives gives each end, explain why the corrected spec-basis range is 130-133.75 hours, and distinguish it from the content-derived range of 134.99-137.82 hours without mixing the two bases. Then repeat the totals in the other language so I can cross-check."
 
 ## Prompt card (fill in the blanks and reuse)
 
@@ -5384,7 +6018,7 @@ Verbatim outputs: `outputs/check_course_hours_r.txt`,
 # Topic 1.2 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -5399,7 +6033,7 @@ population.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing synthetic teaching data. The file
-> `sleep_synthetic.csv` has 13 rows and 2 columns: `student_id` (integer)
+> `sleep_synthetic.csv (scoped: T1_2/sleep_synthetic.csv)` has 13 rows and 2 columns: `student_id` (integer)
 > and `sleep_h` (numeric, weeknight sleep in hours, with -99 meaning
 > missing). The file `pm25_synthetic.csv` has 11 rows and 2 columns:
 > `morning` (integer, recorded order) and `pm25_ug_m3` (numeric, roadside
@@ -5451,7 +6085,7 @@ population.
 # Topic 1.3 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -5466,7 +6100,7 @@ guess — and averaging the codes is exactly the trap this topic warns about.
 > The file `faculty_survey_synthetic.csv` has 100 rows: `student_id`
 > (identifier), `faculty` (nominal: Arts, Science, Medicine) and
 > `faculty_code` (integer storage codes 1, 2, 3 in that order). The file
-> `satisfaction_synthetic.csv` has 40 rows: `respondent_id` (identifier),
+> `satisfaction_synthetic.csv (scoped: T1_3/satisfaction_synthetic.csv)` has 40 rows: `respondent_id` (identifier),
 > `satisfaction_code` (ordinal codes 1–5) and `satisfaction_label`
 > (Very dissatisfied, Dissatisfied, Neutral, Satisfied, Very satisfied).
 > There are no missing values; a blank would mean missing. My question
@@ -5640,7 +6274,7 @@ not evidence that anything was calculated.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing synthetic teaching data. The
-> file `data/quiz_synthetic.csv` has 20 rows and 3 columns: `id`
+> file `data/quiz_synthetic.csv (scoped: T1_5/quiz_synthetic.csv)` has 20 rows and 3 columns: `id`
 > (integer), `quiz_score` (numeric, marks out of 100, blank means
 > missing) and `study_hours` (numeric, hours). My questions are: how
 > many scores are missing, what are the mean, median and standard
@@ -5812,7 +6446,7 @@ Shipped code and verbatim outputs: `code/excel_checks.R`,
 ## topics/W01/T1_7/prompts/run_code_prompts.md
 
 # Topic 1.7 prompts (Prompt -> Code -> Result)
-Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.9);
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9);
 synthetic or approved open data only.
 
 ## Weak prompt
@@ -5831,7 +6465,7 @@ the sample SD (denominator n-1) and says so; (4) as a seed check, prints five
 pseudo-random draws with seed 42 (`set.seed(42)` / `random.Random(42)`) and
 warns that the two sequences need not match. Present computed results,
 interpretation and assumptions in separate sections, with no causal language.
-Follow the five-clause prompt contract pasted above (Topic 1.9).
+Follow the five-clause prompt contract pasted above (Topic 1.4; revisited in Topic 1.9).
 
 ## Follow-ups
 1. Debugging: "Here is the error/warning I got: [paste]. Explain it bottom-up
@@ -5857,10 +6491,12 @@ assumptions; no causal language. Follow the five-clause prompt contract.
 # Topic 1.8 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Ground truth (Excel, known in advance): 20 rows, 2 missing, 18 used,
 sum 1083, mean 60.17, median 61.0, sample SD 10.46, histogram counts
-1, 1, 6, 7, 2, 1. The blanks-as-zero fingerprint mean is 54.15.
+1, 1, 6, 7, 2, 1. The blanks-as-zero fingerprints are mean 54.15, median 59.0 and sample
+SD 21.0 (denominator n-1; population SD would be 20.47). The five-clause
+contract is copy-ready in the deck appendix; no separate handout is needed.
 
 ## Weak prompt (do not use)
 
@@ -5999,6 +6635,16 @@ Ship the prompt, the code files, the verbatim outputs and the data
 together: that bundle, with the log entry, is what makes the number
 quotable.
 
+## Consolidation note (v1.4.1)
+
+The contract above is quoted exactly and is unchanged. In Topic 1.9 the
+contract and C.R.O.S.S. are consolidated from Topic 1.4, "AI tools at CUHK",
+and the H1-H6 codes are consolidated from Topic 1.5, "How a language model
+produces a number". Code an output by the six-question decision rule in the
+deck, allowing multiple codes only for distinct errors: blanks as zeros is
+H1, an invented threshold, benchmark or reference is H5, and a claim larger
+than its evidence is H4.
+
 
 ---
 
@@ -6012,7 +6658,7 @@ in the closing "Appendix: Copy-Ready Prompts". The fenced blocks below
 match the slide prompt text exactly.
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -6028,7 +6674,7 @@ codes as if they were real measurements.
 
 ```text
 I am a non-statistics major checking synthetic teaching data before any
-analysis. The file survey_synthetic.csv (UTF-8) should be a tidy rectangle
+analysis. The file survey_synthetic.csv (scoped: T2_1/survey_synthetic.csv) (UTF-8) should be a tidy rectangle
 with one row per student: 60 rows and 6 columns - id (integer identifier),
 faculty (categorical text), year (integer 1-4), sleep_hours (numeric,
 hours; blank or the word unknown means missing), commute_min (numeric,
@@ -6100,7 +6746,7 @@ in the closing "Appendix: Copy-Ready Prompts". The fenced blocks below
 match the slide prompt text exactly.
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Never upload real student records.
 
 ## Weak prompt (do not use)
@@ -6254,7 +6900,7 @@ I am a non-statistics major studying study designs with [synthetic / approved op
 # Topic 2.4 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first. The
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first. The
 prompt text below is identical to the copy-ready prompt text on the slides.
 
 ## Weak prompt (do not use)
@@ -6315,7 +6961,7 @@ Analyse my survey and tell me the support level.
 ## Improved prompt (use this; slides split it into parts 1 and 2)
 
 ```text
-I am a non-statistics major analysing synthetic teaching data about bias in a student survey. The file "survey_frame_synthetic.csv" has 1,000 rows (one per invited student) and 5 columns: "student_id" (integer), "residence" (categorical: hall, commuter), "wording" (categorical: A = no cost named, B = HK$200 fee named, randomly assigned at invitation), "responded" (0/1) and "support" (0/1 for respondents, -99 = missing for non-respondents). My questions are: (1) do respondents differ from the frame, and how large is the resulting non-response bias in the support estimate? (2) how large is the wording effect among respondents? Please write R code (base R) and Python code (pandas, numpy) that: prints the row count and missing count first; computes response rates by residence and by wording, the hall share of the frame and of respondents, respondent-only support overall and by residence, the frame-weighted (post-stratified by residence) support, and support by wording with the difference, its unpooled Wald standard error and 95% unpooled Wald interval; and checks assumptions (cell counts for the normal approximation, response by wording). There is no randomness in the analysis, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections. Do not use causal language except for the wording comparison, and even there state that it is among respondents. Follow the five-clause prompt contract pasted above.
+I am a non-statistics major analysing synthetic teaching data about bias in a student survey. The file "survey_frame_synthetic.csv" has 1,000 rows (one per invited student) and 5 columns: "student_id" (integer), "residence" (categorical: hall, commuter), "wording" (categorical: A = no cost named, B = HK$200 fee named, randomly assigned at invitation), "responded" (0/1) and "support" (0/1 for respondents, -99 = missing for non-respondents). My questions are: (1) do respondents differ from the frame, and how large is the resulting non-response bias in the support estimate? (2) how large is the wording effect among respondents? Please write R code (base R) and Python code (pandas, numpy) that: prints the row count and missing count first; computes response rates by residence and by wording, the hall share of the frame and of respondents, respondent-only support overall and by residence, the frame-weighted (post-stratified by residence) support computed separately for each wording arm (support is wording-specific, so do not pool the arms into one weighted figure), and support by wording with the difference, its unpooled Wald standard error and 95% unpooled Wald interval; and checks assumptions (cell counts for the normal approximation, response by wording). There is no randomness in the analysis, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections. Do not use causal language except for the wording comparison, and even there state that it is among respondents. Follow the five-clause prompt contract pasted above.
 ```
 
 ## Follow-up prompts (paste one at a time after the first answer)
@@ -6335,7 +6981,7 @@ Rewrite "Don't you agree the library is underfunded and should stay open longer?
 3. Check assumptions:
 
 ```text
-What must be true for the frame-weighted estimate 58.0% to be unbiased for all 1,000 invited students? What could still be wrong even after weighting?
+What must be true for the frame-weighted estimates (68.0% under wording A and 48.0% under wording B) to be unbiased for all 1,000 invited students under each wording? What could still be wrong even after weighting?
 ```
 
 4. Cross-check:
@@ -6347,7 +6993,7 @@ Recompute the wording difference and its unpooled Wald interval in the other lan
 ## Prompt card (fill in the blanks and reuse)
 
 ```text
-I am a non-statistics major analysing [context]. The file [file] has [n] rows (one per invited unit); [group] is [categorical levels], [wording/arm] is [levels, how assigned], [responded] is 0/1 and [outcome] is [type, unit, missing code]. My questions are: do respondents differ from the frame, and how large is the wording/arm effect? Please write R (base R) and Python (pandas, numpy) code that prints n and missing counts first, then response rates by group and arm, frame versus respondent composition, respondent-only and frame-weighted estimates, and the arm difference with its [named method] standard error and interval, and checks assumptions (cell counts, response by arm). State whether a seed is needed. Separate results, interpretation and assumptions; no causal language unless the design supports it, and say among whom. Follow the five-clause prompt contract.
+I am a non-statistics major analysing [context]. The file [file] has [n] rows (one per invited unit); [group] is [categorical levels], [wording/arm] is [levels, how assigned], [responded] is 0/1 and [outcome] is [type, unit, missing code]. My questions are: do respondents differ from the frame, and how large is the wording/arm effect? Please write R (base R) and Python (pandas, numpy) code that prints n and missing counts first, then response rates by group and arm, frame versus respondent composition, respondent-only estimates and frame-weighted estimates computed separately for each arm (never pooled across arms when the outcome depends on the arm), and the arm difference with its [named method] standard error and interval, and checks assumptions (cell counts, response by arm). State whether a seed is needed. Separate results, interpretation and assumptions; no causal language unless the design supports it, and say among whom. Follow the five-clause prompt contract.
 ```
 
 Generated code (AI-generated, checked by running): `code/bias_survey.R`
@@ -6376,7 +7022,7 @@ What percentage commute long and what is the margin of error? Analyse my data.
 ## Improved prompt (use this; slides split it into parts 1 and 2)
 
 ```text
-I am a non-statistics major analysing synthetic teaching data about student commutes. The file "commute_synthetic.csv" has 612 rows and 3 columns: "student_id" (integer), "commute_min" (numeric, minutes, -99 = missing) and "long_commute" (indicator: 1 if over 45 minutes, 0 otherwise, -99 missing). The scenario states a random sample of undergraduates. My question: what proportion commute over 45 minutes, and is "more than 40%" supported? Write R code (base R) and Python code (pandas, numpy, statsmodels) that: (1) prints rows, missing count and valid n first; (2) computes p-hat as the mean of the 0/1 indicator, the plug-in SE, and the approximate 95% Wald (normal-approximation) MOE and interval, naming the method; (3) checks both counts >= 10 and also reports Wilson score and Clopper-Pearson exact intervals, stating every default relied on. There is no randomness in this calculation, so no seed is needed; say so. Separate results, interpretation and assumptions; state that the MOE covers sampling error only, not bias or design flaws; no causal language.
+I am a non-statistics major analysing synthetic teaching data about student commutes. The file "commute_synthetic.csv" (scoped: T2_6/commute_synthetic.csv) has 612 rows and 3 columns: "student_id" (integer), "commute_min" (numeric, minutes, -99 = missing) and "long_commute" (indicator: 1 if over 45 minutes, 0 otherwise, -99 missing). The scenario states a random sample of undergraduates. My question: what proportion commute over 45 minutes, and is "more than 40%" supported? Write R code (base R) and Python code (pandas, numpy, statsmodels) that: (1) prints rows, missing count and valid n first; (2) computes p-hat as the mean of the 0/1 indicator, the plug-in SE, and the approximate 95% Wald (normal-approximation) MOE and interval, naming the method; (3) checks both counts >= 10 and also reports Wilson score and Clopper-Pearson exact intervals, stating every default relied on. There is no randomness in this calculation, so no seed is needed; say so. Separate results, interpretation and assumptions; state that the MOE covers sampling error only, not bias or design flaws; no causal language.
 Follow the five-clause prompt contract pasted above.
 ```
 
@@ -6426,10 +7072,11 @@ I am a non-statistics major analysing [context]. The file [file] has [N] rows; [
 # Topic 2.7 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
-HOLD: do not ask the tool to state what the Personal Data (Privacy)
-Ordinance requires; official PCPD guidance has not been cited for this
-topic, which works at awareness level only and states no legal detail.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
+Do not ask the tool to state what the Personal Data (Privacy)
+Ordinance requires; check Cap. 486 Schedule 1 and official PCPD guidance
+yourself. This topic summarises the six principles at awareness level
+only, is not legal advice, and the Ordinance prevails.
 
 Every prompt below is plain text in a fenced block, identical to the
 copy-ready listings in the slides (including the appendix). The improved
@@ -6448,7 +7095,7 @@ the tool must guess — and it may even invent a legal rule to fill the gap.
 ## Improved prompt (use this)
 
 ```text
-I am a non-statistics major checking disclosure risk in synthetic teaching data before sharing a table. The file survey_synthetic.csv has 60 rows and 6 columns: id (integer row number), faculty (categorical, 6 levels), year (integer 1-4), sleep_hours (numeric, hours; blank or "unknown" means missing), commute_min (numeric, minutes; -99 means missing) and satisfaction_1to5 (ordinal 1-5). My question is: which faculty x year cells are too small to publish, using a threshold of 5 as a policy choice, not a legal rule? Please write R code (base R) and Python code (pandas) that: (1) prints the number of rows and the missing counts for faculty and year first; (2) cross-tabulates faculty x year, keeping empty cells; (3) counts occupied, empty, below-5 and singleton cells; (4) prints the suppressed table (occupied cells below 5 shown as <5) and the counts after merging Years 3 and 4; (5) checks the assumptions: an empty cell is not a small cell, the threshold is a policy choice, and faculty and year are quasi-identifiers. There is no randomness, so no seed is needed; say so. Also draft data-dictionary entries for faculty and year, and critique this synthetic consent sentence for purpose limitation: "Your answers will be used to improve teaching." Do not give legal advice and do not state what the Personal Data (Privacy) Ordinance requires. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+I am a non-statistics major checking disclosure risk in synthetic teaching data before sharing a table. The file survey_synthetic.csv (scoped: T2_7/survey_synthetic.csv) has 60 rows and 6 columns: id (integer row number), faculty (categorical, 6 levels), year (integer 1-4), sleep_hours (numeric, hours; blank or "unknown" means missing), commute_min (numeric, minutes; -99 means missing) and satisfaction_1to5 (ordinal 1-5). My question is: which faculty x year cells are too small to publish, using a threshold of 5 as a policy choice, not a legal rule? Please write R code (base R) and Python code (pandas) that: (1) prints the number of rows and the missing counts for faculty and year first; (2) cross-tabulates faculty x year, keeping empty cells; (3) counts occupied, empty, below-5 and singleton cells; (4) prints the suppressed table (occupied cells below 5 shown as <5) and the counts after merging Years 3 and 4; (5) checks the assumptions: an empty cell is not a small cell, the threshold is a policy choice, and faculty and year are quasi-identifiers. There is no randomness, so no seed is needed; say so. Also draft data-dictionary entries for faculty and year, and critique this synthetic consent sentence for purpose limitation: "Your answers will be used to improve teaching." Do not give legal advice and do not state what the Personal Data (Privacy) Ordinance requires. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 ```
 
 Code shipped: `code/small_cells.R`, `code/small_cells.py`.
@@ -6598,7 +7245,7 @@ and its guess cannot be checked.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing teaching data about categorical
-> summaries. Files: `survey_synthetic.csv` (60 rows; `student_id` integer,
+> summaries. Files: `survey_synthetic.csv (scoped: T3_1/survey_synthetic.csv)` (60 rows; `student_id` integer,
 > `faculty` categorical, `year_group` categorical, `satisfaction_high`
 > yes/no; missing coded as blank or "missing");
 > `loans_reconstructed_counts.csv` (6 rows of counts; `application_type`,
@@ -6666,9 +7313,9 @@ and its guess cannot be checked.
 ## Improved prompt (as shown on the slides)
 
 > I am a non-statistics major analysing synthetic teaching data. The file
-> `sleep_synthetic.csv` has 60 rows: `id` (integer) and `sleep_hours`
+> `sleep_synthetic.csv (scoped: T3_2/sleep_synthetic.csv)` has 60 rows: `id` (integer) and `sleep_hours`
 > (numeric, hours, recorded to 0.1 h; blank or `unknown` means missing). The
-> file `quiz_synthetic.csv` has 20 rows: `id` and `quiz_score` (numeric,
+> file `quiz_synthetic.csv (scoped: T3_2/quiz_synthetic.csv)` has 20 rows: `id` and `quiz_score` (numeric,
 > points; blank means missing). The file `counterexample_synthetic.csv` has
 > 10 rows: `id` and `value` (numeric, unitless). My question is: what are the
 > modality, skew and unusual values of sleep and quiz scores? Please write R
@@ -6724,7 +7371,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -6732,7 +7379,7 @@ five-clause prompt contract (Topic 1.9) at the start of the lab first.
 
 ## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data about student commutes. The file commute_synthetic.csv has 13 rows and 3 columns: student_id (integer), commute_min (numeric, minutes, with -99 meaning missing) and transport_mode (categorical: MTR, bus, minibus). A second file halls_synthetic.csv has 2 rows: hall, residents (count) and mean_sleep_h (hours). My question is: what is a typical commute, what is the total travel burden, and what is the combined mean sleep across halls? Please write R code (base R) and Python code (pandas, numpy, scipy, statistics) that: (1) prints the number of rows and the missing count first; (2) computes the mean, median, mode of transport_mode, 10% trimmed mean of commute_min, and the residents-weighted mean of mean_sleep_h; (3) checks skewness by comparing mean and median. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data about student commutes. The file commute_synthetic.csv (scoped: T3_3/commute_synthetic.csv) has 13 rows and 3 columns: student_id (integer), commute_min (numeric, minutes, with -99 meaning missing) and transport_mode (categorical: MTR, bus, minibus). A second file halls_synthetic.csv has 2 rows: hall, residents (count) and mean_sleep_h (hours). My question is: what is a typical commute, what is the total travel burden, and what is the combined mean sleep across halls? Please write R code (base R) and Python code (pandas, numpy, scipy, statistics) that: (1) prints the number of rows and the missing count first; (2) computes the mean, median, mode of transport_mode, 10% trimmed mean of commute_min, and the residents-weighted mean of mean_sleep_h; (3) checks skewness by comparing mean and median. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
@@ -6756,7 +7403,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -6764,7 +7411,7 @@ five-clause prompt contract (Topic 1.9) at the start of the lab first.
 
 ## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data. File 1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id (integer), mode (categorical: MTR, bus) and time_min (numeric, door-to-door minutes, no missing values). File 2, sleep_synthetic.csv, has 60 rows: student_id (integer) and sleep_hours (numeric, hours, with blank and "unknown" meaning missing). My question is: which mode is typically faster and more predictable, and is any sleep value unusual? Please write R code (base R) and Python code (pandas, numpy, matplotlib) that: (1) prints the number of rows, the missing count and the valid n first, for each file and each mode; (2) computes the 25th, 50th, 75th and 90th percentiles, the five-number summary, the IQR and the 1.5 IQR fences, stating the quantile convention used (R type 7 / numpy linear, inclusive) and also reporting the exclusive convention (R type 6 / numpy weibull) for comparison; (3) reports each package's boxplot quartiles, whiskers and outliers, naming the function used. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data. File 1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id (integer), mode (categorical: MTR, bus) and time_min (numeric, door-to-door minutes, no missing values). File 2, sleep_synthetic.csv (scoped: T3_4/sleep_synthetic.csv), has 60 rows: student_id (integer) and sleep_hours (numeric, hours, with blank and "unknown" meaning missing). My question is: which mode is typically faster and more predictable, and is any sleep value unusual? Please write R code (base R) and Python code (pandas, numpy, matplotlib) that: (1) prints the number of rows, the missing count and the valid n first, for each file and each mode; (2) computes the 25th, 50th, 75th and 90th percentiles, the five-number summary, the IQR and the 1.5 IQR fences, stating the quantile convention used (R type 7 / numpy linear, inclusive) and also reporting the exclusive convention (R type 6 / numpy weibull) for comparison; (3) reports each package's boxplot quartiles, whiskers and outliers, naming the function used. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
@@ -6791,7 +7438,7 @@ match the slide prompt text exactly (plain ASCII text; the matching
 prompts/prompt_*.txt files are the listing sources).
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -6892,7 +7539,7 @@ match the slide prompt text exactly (plain ASCII text; the matching
 prompts/prompt_*.txt files are the listing sources).
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -6971,7 +7618,7 @@ hand formulas) and Python (pandas, numpy, scipy) code that prints rows,
 missing count, valid n and versions first, then the statistics, and
 checks shape/outliers (z does not imply normal). No randomness, so no
 seed. Separate results, interpretation and assumptions; no causal
-language. Follow the five-clause prompt contract (Topic 1.9).
+language. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 ```
 
 
@@ -6984,7 +7631,7 @@ language. Follow the five-clause prompt contract (Topic 1.9).
 <!-- Source only: the student-facing copy-ready text is in the slide appendix. -->
 
 Use with Copilot on your CUHK account, synthetic or approved open data only.
-Paste the five-clause prompt contract (Topic 1.9) before the improved prompt.
+Paste the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
 
 ## Weak prompt (do not use)
 
@@ -7090,7 +7737,7 @@ assumptions; no causal language. Follow the five-clause prompt contract.
 <!-- Source only: the student-facing copy-ready text is in the slide appendix. -->
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Independence protocol: run the improved prompt in a fresh chat, save
 the full transcript and your own Excel and R/Python outputs, and only
 then compare with the reveal/debrief reference code and outputs.
@@ -7197,15 +7844,13 @@ contract.
 
 ## topics/W04/T4_1/prompts/boxplots_prompts.md
 
-# Topic 4.1 (4.1.1) — Prompts: Side-by-Side Boxplots
+# Topic 4.1 (4.1.1) - Prompts: Side-by-Side Boxplots
 
-Synthetic teaching data only. Use your CUHK Copilot account. Paste the five-clause prompt contract (Topic 1.9) at the start of the lab first.
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 ## Weak prompt (do not use)
 
 > Make boxplots of the tutorial scores and tell me which group is best.
-
-It names no file, variables, units, missing-value rule or convention, so the tool must guess.
 
 ## Improved prompt (use this)
 
@@ -7213,251 +7858,149 @@ It names no file, variables, units, missing-value rule or convention, so the too
 
 ## Follow-up prompts
 
-1.  "Explain each line, and what 's  and 's hinges each do." This exposes the convention choice the weak prompt hid.
-2.  "Draw the three boxplots on one shared axis with $n$ labelled, and state the quartile convention on the figure." A free-scale or unlabelled figure fails the fair-comparison rules.
-3.  "Is the $1.5\,$ rule a fair flag here, and what should accompany the boxes when $n=15$?" A good answer investigates $43$ rather than deleting it, and adds points or panels.
+1. Explain the defaults: "Explain each line, and what quantile's type and boxplot.stats()'s hinges each do." This exposes the convention choice the weak prompt hid.
+2. Plot check: "Draw the three boxplots on one shared axis with n labelled, and state the quartile convention on the figure." A free-scale or unlabelled figure fails the fair-comparison rules.
+3. Assumptions: "Is the 1.5 IQR rule a fair flag here, and what should accompany the boxes when n = 15?" A good answer investigates $43$ rather than deleting it, and adds points or panels.
 
-## Prompt card (final slide of the deck)
+## Prompt card (fill in the blanks and reuse)
 
-I am a non-statistics major analysing [context] in Copilot (CUHK account);
-synthetic or approved open data only. The file [file] has [n] rows;
-[group var] is [categories, n each] and [score var] is [type, unit,
-missing code]. My question is [centre / spread / shape / overlap]. Please
-write R (base R) and Python (pandas, numpy) code that prints rows, missing
-counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR
-fences and outliers / counts in identical bins [edges] with the boundary
-rule stated / mean and sd with divisor n-1, median and IQR, and
-pairwise-win proportions with ties as half a win], naming every function
-and default (hinges, bin boundaries, ddof). There is no randomness, so no
-seed is needed. Separate results, interpretation and assumptions; no
-causal or significance language unless the design supports it. Follow the
-five-clause prompt contract.
+> I am a non-statistics major analysing [context] in Copilot (CUHK account); synthetic or approved open data only. The file [file] has [n] rows; [group var] is [categories, n each] and [score var] is [type, unit, missing code]. My question is [centre / spread / shape / overlap]. Please write R (base R) and Python (pandas, numpy) code that prints rows, missing counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR fences and outliers / counts in identical bins [edges] with the boundary rule stated / mean and sd with divisor n-1, median and IQR, and pairwise-win proportions with ties as half a win], naming every function and default (hinges, bin boundaries, ddof). There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; no causal or significance language unless the design supports it. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_1/prompts/centre_spread_prompts.md
 
-# Topic 4.1 (4.1.3) — Prompts: Comparing Centre and Spread
+# Topic 4.1 (4.1.3) - Prompts: Comparing Centre and Spread
 
-Synthetic teaching data only. Use your CUHK Copilot account. Paste the five-clause prompt contract (Topic 1.9) at the start of the lab first.
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 ## Weak prompt (do not use)
 
 > Compare the groups' averages and tell me if the difference is significant.
 
-It names no file, variables, units, missing-value rule or convention, so the tool must guess.
-
 ## Improved prompt (use this)
 
-> I am a non-statistics major analysing synthetic teaching data in Copilot (CUHK account); use only this synthetic file. The file tutorial_groups_synthetic.csv has 45 rows and 3 columns: group (categorical: A, B, C, 15 students each), study_hours (numeric, hours, not used here) and score (numeric, test marks). There are no missing values; a blank or NA would mean missing. My question is: how do the groups compare in centre and spread together, and how much do they overlap? Please write R code (base R) and Python code (pandas, numpy) that, for each group, reports n, mean, standard deviation with divisor n-1, median, IQR by the inclusive type 7 / linear convention, range and min--max, and then the pairwise-win proportions P(B beats A), P(B beats C) and P(A beats C) with ties counting as half a win. Do not run a significance test and do not use causal language: no random assignment is stated. State which centre--spread pair suits each group's shape, and why. Print the row count, the missing count and the valid n for each group first. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language, and follow the five-clause prompt contract pasted at the start of this lab.
+> I am a non-statistics major analysing synthetic teaching data in Copilot (CUHK account); use only this synthetic file. The file tutorial_groups_synthetic.csv has 45 rows and 3 columns: group (categorical: A, B, C, 15 students each), study_hours (numeric, hours, not used here) and score (numeric, test marks). There are no missing values; a blank or NA would mean missing. My question is: how do the groups compare in centre and spread together, and how much do they overlap? Please write R code (base R) and Python code (pandas, numpy) that, for each group, reports n, mean, standard deviation with divisor n-1, median, IQR by the inclusive type 7 / linear convention, range and min-max, and then the pairwise-win proportions P(B beats A), P(B beats C) and P(A beats C) with ties counting as half a win. Do not run a significance test and do not use causal language: no random assignment is stated. State which centre-spread pair suits each group's shape, and why. Print the row count, the missing count and the valid n for each group first. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language, and follow the five-clause prompt contract pasted at the start of this lab.
 
 ## Follow-up prompts
 
-1.  "Why do R and numpy report different standard deviations for group B, and which divisor should a sample summary use?"
-2.  "Recompute P(B beats A) a second way, and show the win and tie counts, not just the proportion." The counts $132$ and $2$ out of $225$ are the checkable part.
-3.  "Which centre--spread pair suits each group given its shape, and what would change if $43$ were removed?" A good answer reports the sensitivity instead of silently deleting.
+1. Explain the defaults: "Why do R and numpy report different standard deviations for group B, and which divisor should a sample summary use?"
+2. Cross-check: "Recompute P(B beats A) a second way, and show the win and tie counts, not just the proportion." The counts $132$ and $2$ out of $225$ are the checkable part.
+3. Assumptions: "Which centre-spread pair suits each group given its shape, and what would change if 43 were removed?" A good answer reports the sensitivity instead of silently deleting.
 
-## Prompt card (final slide of the deck)
+## Prompt card (fill in the blanks and reuse)
 
-I am a non-statistics major analysing [context] in Copilot (CUHK account);
-synthetic or approved open data only. The file [file] has [n] rows;
-[group var] is [categories, n each] and [score var] is [type, unit,
-missing code]. My question is [centre / spread / shape / overlap]. Please
-write R (base R) and Python (pandas, numpy) code that prints rows, missing
-counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR
-fences and outliers / counts in identical bins [edges] with the boundary
-rule stated / mean and sd with divisor n-1, median and IQR, and
-pairwise-win proportions with ties as half a win], naming every function
-and default (hinges, bin boundaries, ddof). There is no randomness, so no
-seed is needed. Separate results, interpretation and assumptions; no
-causal or significance language unless the design supports it. Follow the
-five-clause prompt contract.
+> I am a non-statistics major analysing [context] in Copilot (CUHK account); synthetic or approved open data only. The file [file] has [n] rows; [group var] is [categories, n each] and [score var] is [type, unit, missing code]. My question is [centre / spread / shape / overlap]. Please write R (base R) and Python (pandas, numpy) code that prints rows, missing counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR fences and outliers / counts in identical bins [edges] with the boundary rule stated / mean and sd with divisor n-1, median and IQR, and pairwise-win proportions with ties as half a win], naming every function and default (hinges, bin boundaries, ddof). There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; no causal or significance language unless the design supports it. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_1/prompts/small_multiples_prompts.md
 
-# Topic 4.1 (4.1.2) — Prompts: Small Multiples
+# Topic 4.1 (4.1.2) - Prompts: Small Multiples
 
-Synthetic teaching data only. Use your CUHK Copilot account. Paste the five-clause prompt contract (Topic 1.9) at the start of the lab first.
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 ## Weak prompt (do not use)
 
 > Make histograms of the scores for each group and describe the shapes.
 
-It names no file, variables, units, missing-value rule or convention, so the tool must guess.
-
 ## Improved prompt (use this)
 
-> I am a non-statistics major analysing synthetic teaching data in Copilot (CUHK account); use only this synthetic file. The file tutorial_groups_synthetic.csv has 45 rows and 3 columns: group (categorical: A, B, C, 15 students each), study_hours (numeric, hours, not used here) and score (numeric, test marks). There are no missing values; a blank or NA would mean missing. My question is: how do the shapes of the three score distributions compare? Please write R code (base R) and Python code (pandas, numpy) that counts each group into the same bins [40,50), [50,60), [60,70), [70,80), [80,90) --- identical bins, boundaries and axes for every panel --- prints the counts and checks that each panel sums to its n, and states which side of each bin boundary is included. Also summarise the shape_counterexample_synthetic.csv file (18 rows: dataset, near_centre or pushed_out, 9 each; value, numeric, no missing) by mean, standard deviation with divisor n-1, and type 7 quartiles. State the common-scale assumption explicitly. Print the row count, the missing count and the valid n for each group first. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language, and follow the five-clause prompt contract pasted at the start of this lab.
+> I am a non-statistics major analysing synthetic teaching data in Copilot (CUHK account); use only this synthetic file. The file tutorial_groups_synthetic.csv has 45 rows and 3 columns: group (categorical: A, B, C, 15 students each), study_hours (numeric, hours, not used here) and score (numeric, test marks). There are no missing values; a blank or NA would mean missing. My question is: how do the shapes of the three score distributions compare? Please write R code (base R) and Python code (pandas, numpy) that counts each group into the same bins [40,50), [50,60), [60,70), [70,80), [80,90) (identical bins, boundaries and axes for every panel); prints the counts and checks that each panel sums to its n, and states which side of each bin boundary is included. Also summarise the shape_counterexample_synthetic.csv file (18 rows: dataset, near_centre or pushed_out, 9 each; value, numeric, no missing) by mean, standard deviation with divisor n-1, and type 7 quartiles. State the common-scale assumption explicitly. Print the row count, the missing count and the valid n for each group first. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language, and follow the five-clause prompt contract pasted at the start of this lab.
 
 ## Follow-up prompts
 
-1.  "My R and Python counts for group B differ. Here is both outputs; find why." The answer should land on  versus $[40,50)$, not on the data.
-2.  "Draw the three panels with identical axes and bins, $n$ in each title, and confirm no panel uses free scales."
-3.  "Are bins of width $10$ fair with $n=15$ per group, and what shape claims are too strong for panels this small?"
+1. Debugging: "My R and Python counts for group B differ. Here is both outputs; find why." The answer should land on right = TRUE versus $[40,50)$, not on the data.
+2. Plot check: "Draw the three panels with identical axes and bins, n in each title, and confirm no panel uses free scales."
+3. Assumptions: "Are bins of width 10 fair with n = 15 per group, and what shape claims are too strong for panels this small?"
 
-## Prompt card (final slide of the deck)
+## Prompt card (fill in the blanks and reuse)
 
-I am a non-statistics major analysing [context] in Copilot (CUHK account);
-synthetic or approved open data only. The file [file] has [n] rows;
-[group var] is [categories, n each] and [score var] is [type, unit,
-missing code]. My question is [centre / spread / shape / overlap]. Please
-write R (base R) and Python (pandas, numpy) code that prints rows, missing
-counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR
-fences and outliers / counts in identical bins [edges] with the boundary
-rule stated / mean and sd with divisor n-1, median and IQR, and
-pairwise-win proportions with ties as half a win], naming every function
-and default (hinges, bin boundaries, ddof). There is no randomness, so no
-seed is needed. Separate results, interpretation and assumptions; no
-causal or significance language unless the design supports it. Follow the
-five-clause prompt contract.
+> I am a non-statistics major analysing [context] in Copilot (CUHK account); synthetic or approved open data only. The file [file] has [n] rows; [group var] is [categories, n each] and [score var] is [type, unit, missing code]. My question is [centre / spread / shape / overlap]. Please write R (base R) and Python (pandas, numpy) code that prints rows, missing counts and valid n per group first, then [type 7 quartiles, IQR, 1.5 IQR fences and outliers / counts in identical bins [edges] with the boundary rule stated / mean and sd with divisor n-1, median and IQR, and pairwise-win proportions with ties as half a win], naming every function and default (hinges, bin boundaries, ddof). There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; no causal or significance language unless the design supports it. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_2/prompts/scatter_correlation_prompts.md
 
-# Topic 4.2 — Prompts (Prompt → Code → Result)
+# Topic 4.2 - Prompts: Scatter and Correlation (4.2.1-4.2.4)
 
-Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
-The improved prompt covers all four subtopics: 4.2.1 scatterplots,
-4.2.2 direction/form/strength (including subgroups), 4.2.3 correlation
-as description, and 4.2.4 nonlinear association.
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 ## Weak prompt (do not use)
 
-> Plot study hours against score and tell me the correlation and whether
-> studying works.
-
-It names no file, no variables, no units, no group variable and no
-method, so the tool must guess — and "whether studying works" invites a
-causal answer that self-reported observational data cannot support.
+> Plot study hours against score and tell me the correlation and whether studying works.
 
 ## Improved prompt (use this)
 
-> I am a non-statistics major analysing synthetic teaching data. File
-> `study_hours_synthetic.csv` has 45 rows and 3 columns: `group`
-> (categorical: A, B, C tutorial group), `study_hours` (numeric,
-> self-reported hours per week) and `score` (numeric, test score in
-> marks); there are no missing values and no missing-value codes. My
-> question is: do students who report more study hours tend to score
-> higher, how strong and what shape is the association, and does it
-> differ by tutorial group? Please write R code (base R) and Python code
-> (pandas, numpy) that: (1) prints the number of rows, the missing count
-> for each variable and the group sizes first; (2) reports the means,
-> standard deviations (stating the denominator) and quartiles (stating
-> the quantile convention) of both variables; (3) computes the Pearson
-> correlation pooled and within each group and the Spearman correlation
-> pooled, naming the function and method used; (4) counts the points in
-> the four quadrants split at the two means; (5) recomputes the pooled
-> correlation without the two extreme points (1.2 hours, 43 marks) and
-> (7.2 hours, 85 marks), reporting both values; and (6) checks two
-> constructed cases, the parabola y = 25 - (x-5)^2 at x = 0, 0.5, ...,
-> 10 and y = x^2 at x = 1, ..., 10, reporting Pearson and Spearman for
-> each. Also describe the scatterplot by direction, form, strength and
-> unusual points before quoting any correlation. There is no randomness,
-> so no seed is needed; say so. Present computed results, interpretation
-> and assumptions in separate sections, with no causal language, because
-> the hours were self-reported and not assigned. Follow the five-clause
-> prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data. File study_hours_synthetic.csv (scoped: T4_2/study_hours_synthetic.csv) has 45 rows and 3 columns: group (categorical: A, B, C tutorial group), study_hours (numeric, self-reported hours per week) and score (numeric, test score in marks); there are no missing values and no missing-value codes. My question is: do students who report more study hours tend to score higher, how strong and what shape is the association, and does it differ by tutorial group? Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows, the missing count for each variable and the group sizes first; (2) reports the means, standard deviations (stating the denominator) and quartiles (stating the quantile convention) of both variables; (3) computes the Pearson correlation pooled and within each group and the Spearman correlation pooled, naming the function and method used; (4) counts the points in the four quadrants split at the two means; (5) recomputes the pooled correlation without the two extreme points (1.2 hours, 43 marks) and (7.2 hours, 85 marks), reporting both values; and (6) checks two constructed cases, the parabola y = 25 - (x-5)^2 at x = 0, 0.5, ..., 10 and y = x^2 at x = 1, ..., 10, reporting Pearson and Spearman for each. Also describe the scatterplot by direction, form, strength and unusual points before quoting any correlation. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language, because the hours were self-reported and not assigned. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what
-   it means and give me corrected code, showing what changed." (For
-   example, correlating a sorted score column against unsorted hours
-   silently pairs the wrong students and changes every within-group
-   correlation; the fix keeps each row intact.)
-2. Explain the code: "Explain each line of this code, and tell me what
-   every default does — especially which correlation method `cor()` and
-   `.corr()` use by default, which denominator the standard deviation
-   uses, and which quantile convention the quartiles use."
-3. Check assumptions: "Is Pearson's r a fair summary here? What would
-   Spearman's rho, the subgroup correlations and the scatterplot add,
-   and what may I still not claim?" A good answer reports direction,
-   form, strength and unusual points, and refuses causal language.
-4. Cross-check: "Produce the scatterplot coloured by tutorial group in
-   both R and Python so I can cross-check, and explain any difference
-   between the two plots." The subgroup figure in this topic is that
-   plot, redrawn in TikZ from the same data.
+1. Debugging: "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed." A subtler bug needs no error message: correlating a sorted score column against unsorted hours silently pairs the wrong students and changes every within-group correlation, so we check that each row stays intact.
+2. Explain the code: "Explain each line of this code, and tell me what every default does - especially which correlation method cor() and .corr() use by default, which denominator the standard deviation uses, and which quantile convention the quartiles use."
+3. Check assumptions: "Is Pearson's r a fair summary here? What would Spearman's rho, the subgroup correlations and the scatterplot add, and what may I still not claim?" A good answer reports direction, form, strength and unusual points, and refuses causal language.
+4. Cross-check: "Produce the scatterplot coloured by tutorial group in both R and Python so I can cross-check, and explain any difference between the two plots." The subgroup figure earlier in this topic is that plot, redrawn in TikZ from the same data.
 
 ## Prompt card (fill in the blanks and reuse)
 
-> I am analysing [synthetic / approved open] data. File [name] has [n]
-> rows: [x variable] (numeric, [units]) and [y variable] (numeric,
-> [units]), plus [group variable, if any]; missing values are coded
-> [code / none]. My question is: [association question, no causal verb
-> unless the design supports it]. Write R code ([packages]) and Python
-> code ([packages]) that: (1) prints n, missing counts and group sizes
-> first; (2) describes the scatterplot by direction, form, strength and
-> unusual points before any number; (3) reports means, standard
-> deviations (denominator stated) and quartiles (convention stated);
-> (4) computes Pearson r pooled and within groups and Spearman rho,
-> naming function and method; (5) recomputes r without [named unusual
-> points], reporting both values. State the seed, or say there is no
-> randomness so no seed is needed. Separate results, interpretation and
-> assumptions; no causal language unless the design supports it. Follow
-> the five-clause prompt contract pasted above.
+> I am analysing [synthetic / approved open] data. File [name] has [n] rows: [x variable] (numeric, [units]) and [y variable] (numeric, [units]), plus [group variable, if any]; missing values are coded [code / none]. My question is: [association question, no causal verb unless the design supports it]. Write R code ([packages]) and Python code ([packages]) that: (1) prints n, missing counts and group sizes first; (2) describes the scatterplot by direction, form, strength and unusual points before any number; (3) reports means, standard deviations (denominator stated) and quartiles (convention stated); (4) computes Pearson r pooled and within groups and Spearman rho, naming function and method; (5) recomputes r without [named unusual points], reporting both values. State the seed, or say there is no randomness so no seed is needed. Separate results, interpretation and assumptions; no causal language unless the design supports it. Follow the five-clause prompt contract pasted above.
 
 
 ---
 
 ## topics/W04/T4_3/prompts/back_transform_prompts.md
 
-# 4.3.3 Prompt, code, result
+# Topic 4.3 (4.3.3) - Prompts: Back-Transforming
 
-## Weak prompt
-"Average the logs and convert back to get the average income."
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9)
-I am a non-statistics major analysing synthetic teaching data. The file
-`income_synthetic.csv` has 40 rows: `household` (integer id) and
-`monthly_income_hkd_thousand` (numeric, HK$ thousand per month, ratio scale,
-no missing-value code). Question: what exactly do I get when I average on the
-log10 scale and back-transform, how does it compare with the arithmetic mean
-and median, and how is a 0.1 log10 difference reported on the original scale?
-Method: geometric mean, back-transformed medians, AM/GM ratio, sd of ln x
-with the divisor stated. Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first, before any statistic; states the log base explicitly everywhere; checks the domain (zeros/negatives) and shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above (Topic 1.9). Synthetic or approved open data only, in Copilot on the CUHK account.
+## Weak prompt (do not use)
 
-## Follow-ups
-1. Explain: "Why is the back-transformed mean a geometric mean, in one paragraph with the formula?"
-2. Defaults: "Where do R `sd()` and numpy `std()` differ, and which divisor did the exp(sigma^2/2) check use?"
-3. Reporting: "Rewrite my results paragraph naming every centre and keeping units attached."
+> Average the logs and convert back to get the average income.
+
+## Improved prompt (use this)
+
+> I am a non-statistics major analysing synthetic teaching data. The file income_synthetic.csv has 40 rows: household (integer id) and monthly_income_hkd_thousand (numeric, HK$ thousand per month, ratio scale, no missing-value code). Question: what exactly do I get when I average on the log10 scale and back-transform, how does it compare with the arithmetic mean and the median, and how is a 0.1 log10 difference reported on the original scale? Method: geometric mean, back-transformed medians, AM/GM ratio, and the standard deviation of ln x with its divisor stated. Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first; states the log base explicitly everywhere; checks the domain and the shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above.
+
+## Follow-up prompts
+
+1. Explain: "Why is the back-transformed mean a geometric mean? Answer in one paragraph, with the formula." If the tool cannot derive it, do not trust its label for the number.
+2. Explain the defaults: "Where do R sd() and numpy std() differ, and which divisor did the exp(sigma^2/2) check use?" This surfaces the $0.6340$ versus $0.6260$ trap.
+3. Reporting: "Rewrite my results paragraph naming every centre and keeping the units attached to every number." Compare the rewrite against the rules in ``Rules for Reporting a Transformed Analysis''.
 
 ## Prompt card
-See `prompts/prompt_card.md`.
+
+See prompt_card.md in this folder (source copy); on the slides the card is complete in the body and the appendix.
 
 
 ---
 
 ## topics/W04/T4_3/prompts/choose_transform_prompts.md
 
-# 4.3.2 Prompt, code, result
+# Topic 4.3 (4.3.2) - Prompts: Choosing a Transformation
 
-## Weak prompt
-"My counts have zeros. Just add 1 and log them, OK?"
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9)
-I am a non-statistics major analysing synthetic teaching data. The file
-`returns_synthetic.csv` has 24 rows: `day` (integer) and `returns_per_day`
-(count per day, ratio scale, zeros are real values, no missing-value code).
-Question: is a log transformation defensible with zeros present, and how
-sensitive is it to the added constant c in log10(x+c) for c = 0.1, 1, 10?
-Also check a doubling colony (3, 6, 12, 24, 48 thousand cells hourly) on a
-log2 scale. Method: count zeros first, compare sqrt with log10(x+c), report
-the 0-vs-10 gap for each c. Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first, before any statistic; states the log base explicitly everywhere; checks the domain (zeros/negatives) and shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above (Topic 1.9). Synthetic or approved open data only, in Copilot on the CUHK account.
+## Weak prompt (do not use)
 
-## Follow-ups
-1. Assumptions: "What share of zeros would make you model the zeros separately instead?"
-2. Sensitivity: "Redo with c = 0.5 and c = 2; which conclusions change?"
-3. Explain: "Why is log2 the natural base for a doubling colony, and what does slope 1 mean?"
+> My counts have zeros. Just add 1 and log them, OK?
+
+## Improved prompt (use this)
+
+> I am a non-statistics major analysing synthetic teaching data. The file returns_synthetic.csv has 24 rows: day (integer) and returns_per_day (count per day, ratio scale, zeros are real values, no missing-value code). Question: is a log transformation defensible with zeros present, and how sensitive is it to the added constant c in log10(x + c) for c = 0.1, 1, 10? Also check a doubling colony (3, 6, 12, 24, 48 thousand cells hourly) on a log2 scale. Method: count zeros first, compare sqrt(x) with log10(x + c), report the 0-vs-10 gap for each c. Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first; states the log base explicitly everywhere; checks the domain and the shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above.
+
+## Follow-up prompts
+
+1. Check assumptions: "What share of zeros would make you model the zeros separately instead of transforming?" A good answer names a threshold and a two-part analysis, rather than defending $\log_{10}(x+1)$ by habit.
+2. Sensitivity: "Redo the analysis with c = 0.5 and c = 2. Which conclusions change, and which survive?" Conclusions that flip with $c$ must be reported as fragile.
+3. Explain: "Why is log2 the natural base for a doubling colony, and what does a slope of 1 per hour mean in plain words?"
 
 ## Prompt card
-See `prompts/prompt_card.md`.
+
+See prompt_card.md in this folder (source copy); on the slides the card is complete in the body and the appendix.
 
 
 ---
@@ -7466,325 +8009,193 @@ See `prompts/prompt_card.md`.
 
 # Prompt card: Transformations (4.3)
 
-I am a non-statistics major analysing [context; synthetic/approved open data
-only]. The file [file] has [n] rows; [variable] is [type, unit, scale,
-missing code, are zeros real?]. My question is [shape/summaries after
-transforming / is log defensible with zeros / what does back-transforming
-give]. Please write R (base R) and Python (pandas, numpy) code that prints
-rows, missing counts and valid n first; states the log base explicitly
-(log10/log2/ln — never bare log); checks the domain and shape before and
-after; names every centre (arithmetic mean, median, geometric mean); and
-converts log differences to ratios. No randomness, so no seed is needed; say
-so. Separate results, interpretation and assumptions; no causal language.
-Follow the five-clause prompt contract (Topic 1.9).
+Source copy only: students copy the card complete from the slides (body and Copy-ready prompts appendix).
+
+> I am a non-statistics major analysing [context; synthetic or approved open data only]. The file [file] has [n] rows; [variable] is [type, unit, scale, missing code, are zeros real?]. My question is [shape and summaries after transforming / is log defensible with zeros / what does back-transforming give]. Please write R (base R) and Python (pandas, numpy) code that prints rows, missing counts and valid n first; states the log base explicitly (log10 / log2 / ln, never bare log); checks the domain and shape before and after; names every centre (arithmetic mean, median, geometric mean); and converts log differences to ratios. No randomness, so no seed is needed; say so. Separate results, interpretation and assumptions; no causal language. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 
 ---
 
 ## topics/W04/T4_3/prompts/transform_incomes_prompts.md
 
-# 4.3.1 Prompt, code, result
+# Topic 4.3 (4.3.1) - Prompts: Transforming Incomes
 
-## Weak prompt
-"Log my income data and tell me the average."
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9)
-I am a non-statistics major analysing synthetic teaching data. The file
-`income_synthetic.csv` has 40 rows: `household` (integer id) and
-`monthly_income_hkd_thousand` (numeric, HK$ thousand per month, ratio scale,
-no missing-value code; check for missing values anyway). Question: how do
-log10, square-root and reciprocal transformations change the shape and the
-summaries, and which order do they preserve? Method: summaries on each scale
-plus histogram counts (width 20 on the original scale, width 0.2 on log10).
-Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first, before any statistic; states the log base explicitly everywhere; checks the domain (zeros/negatives) and shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above (Topic 1.9). Synthetic or approved open data only, in Copilot on the CUHK account.
+## Weak prompt (do not use)
 
-## Follow-ups
-1. Debug: "Here is the error/warning I got: [paste]. Explain it and show what changed."
-2. Explain defaults: "What base does `log()` use in R and `np.log` in Python, and where did the code override it?"
-3. Cross-check: "Draw both histograms in R and Python; do the bin counts agree with the printed counts?"
+> Log my income data and tell me the average.
+
+## Improved prompt (use this)
+
+> I am a non-statistics major analysing synthetic teaching data. The file income_synthetic.csv has 40 rows: household (integer id) and monthly_income_hkd_thousand (numeric, HK$ thousand per month, ratio scale, no missing-value code; check for missing values anyway). Question: how do log10, square-root and reciprocal transformations change the shape and the summaries, and which order do they preserve? Method: summaries on each scale plus histogram counts (width 20 originally, width 0.2 on log10). Please write R code (base R) and Python code (pandas, numpy) that prints rows, missing counts and valid n first; states the log base explicitly everywhere; checks the domain and the shape before and after transforming; and separates computed results, interpretation and assumptions. There is no randomness, so no seed is needed; say so. No causal language: these are synthetic teaching data. Follow the five-clause prompt contract pasted above.
+
+## Follow-up prompts
+
+1. Debugging: "Here is the error or warning I got: [paste it]. Explain what it means and give corrected code, showing what changed." The output changes from a guess to an explained fix you can re-run.
+2. Explain the defaults: "What base does log() use in R and np.log in Python, and where did the code override it?" This is how a base-$e$ answer labelled $\log_{10}$ surfaces.
+3. Cross-check: "Draw both histograms in R and Python. Do the bin counts agree with the printed counts, and with each other?"
 
 ## Prompt card
-See `prompts/prompt_card.md`.
+
+See prompt_card.md in this folder (source copy); on the slides the card is complete in the body and the appendix.
 
 
 ---
 
 ## topics/W04/T4_4/prompts/chart_choice_prompts.md
 
-# Topic 4.4 — Prompts (Prompt → Code → Result)
+# Topic 4.4 - Visual encoding and chart choice - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
-> Make me a nice chart of why students are late and show fees are rising
-> faster.
+> Make me a nice chart of why students are late and show fees are rising faster.
 
-It names no file, no variable, no denominator and no method, so the tool
-must guess the encoding, the base period and even the data.
+It names no file, no variable, no denominator and no method, so the tool must guess the encoding, the base period and even the data.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data. File
-> `delay_causes_synthetic.csv` has 5 rows: `cause` (categorical, five
-> mutually exclusive reasons) and `count` (count of late students, no
-> missing values). File `fee_enrolment_synthetic.csv` has 5 rows: `year`
-> (2022–2026), `fee_hkd_thousand` (HK$ thousand) and `enrolment`
-> (headcount), with -99 meaning missing. File `library_synthetic.csv` has
-> 5 rows: `year` (1–5), `visits_thousand` and `downloads_thousand`
-> (thousands, no missing values). My questions are: how do the reasons
-> rank as shares, what pie angles would they make, and how do the fee,
-> enrolment, visits and downloads series compare as index numbers? Please
-> write R code (base R) and Python code (pandas) that: (1) prints rows,
-> missing counts and the total n first; (2) computes shares sorted
-> ascending for a bar chart, checks they sum to 100%, and computes pie
-> angles; (3) computes index numbers with 2022 = 100 (fee, enrolment) and
-> year 1 = 100 (library), the 2026 index gap, and the fee index rebased
-> to 2024; (4) checks the base values are positive before dividing. There
-> is no randomness, so no seed is needed; say so. Present computed
-> results, interpretation and assumptions in separate sections, with no
-> causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data. File delay_causes_synthetic.csv has 5 rows: cause (categorical, five mutually exclusive reasons) and count (count of late students, no missing values). File fee_enrolment_synthetic.csv has 5 rows: year (2022-2026), fee_hkd_thousand (HK$ thousand) and enrolment (headcount), with -99 meaning missing. File library_synthetic.csv (scoped: T4_4/library_synthetic.csv) has 5 rows: year (1-5), visits_thousand and downloads_thousand (thousands, no missing values). My questions are: how do the reasons rank as shares, what pie angles would they make, and how do the fee, enrolment, visits and downloads series compare as index numbers? Please write R code (base R) and Python code (pandas) that: (1) prints rows, missing counts and the total n first; (2) computes shares sorted ascending for a bar chart, checks they sum to 100%, and computes pie angles; (3) computes index numbers with 2022 = 100 (fee, enrolment) and year 1 = 100 (library), the 2026 index gap, and the fee index rebased to 2024; (4) checks the base values are positive before dividing. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what
-   it means and give me corrected code, showing what changed."
-2. "Explain each line of this code, and tell me what every default
-   argument does — especially missing-value handling in `sum()` and the
-   sort direction."
-3. "Are these five reasons mutually exclusive and exhaustive, is the base
-   period typical, and what would change if I rebased to a peak year?"
-4. "Draw the sorted bar chart in both R and Python, with bars starting at
-   zero, direct value labels, and a title that states the claim with its
-   number, so I can cross-check."
+1. Debugging: "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed."
+2. Explain the code: "Explain each line of this code, and tell me what every default argument does - especially missing-value handling in sum() and the sort direction."
+3. Check assumptions: "Are these five reasons mutually exclusive and exhaustive, is the base period typical, and what would change if I rebased to a peak year?"
+4. Cross-check the chart: "Draw the sorted bar chart in both R and Python, with bars starting at zero, direct value labels, and a title that states the claim with its number, so I can cross-check."
 
 ## Prompt card (fill in the blanks)
 
-> I am a non-statistics major analysing [context; synthetic or approved
-> open data only]. The file [file] has [n] rows; [var1] is [type, unit,
-> missing code] and [var2] is [type, unit]. My question is [rank
-> categories / part-to-whole / relative change over time]. Please write R
-> (base R) and Python (pandas) code that prints rows, missing counts and
-> the total n first, then computes [shares sorted for a bar chart / pie
-> angles / index numbers with base period stated], checks [shares sum to
-> 100% / base value positive], and states the encoding and its reference
-> points. There is no randomness, so no seed is needed. Separate results,
-> interpretation and assumptions; no causal language. Follow the
-> five-clause prompt contract.
+> I am a non-statistics major analysing [context; synthetic or approved open data only]. The file [file] has [n] rows; [var1] is [type, unit, missing code] and [var2] is [type, unit]. My question is [rank categories / part-to-whole / relative change over time]. Please write R (base R) and Python (pandas) code that prints rows, missing counts and the total n first, then computes [shares sorted for a bar chart / pie angles / index numbers with base period stated], checks [shares sum to 100% / base value positive], and states the encoding and its reference points. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; no causal language. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_5/prompts/chart_audit_prompts.md
 
-# Topic 4.5 — Prompts (Prompt → Code → Result)
+# Topic 4.5 - Misleading and accessible charts - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
-> Are these charts misleading? Tell me which group is best and whether the
-> two series move together.
+> Are these charts misleading? Tell me which group is best and whether the two series move together.
 
-It names no file, no axis origin, no n and no method, so the tool must
-guess, and its verdict cannot be checked.
+It names no file, no axis origin, no n and no method, so the tool must guess, and its verdict cannot be checked.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1, 2 and 3 on the slides, pasted together)
 
-> I am a non-statistics major auditing charts drawn from synthetic teaching
-> data. Files: `pass_rates_synthetic.csv` (2 rows; `section`,
-> `pass_rate_pct` in %, no missing values; the bar chart's axis starts at
-> 81); `group_scores_synthetic.csv` (45 rows; `group` A/B/C, `student`,
-> `score` in marks, `plot_x`); `dual_series_synthetic.csv` (5 rows;
-> `period`, `series_a`, `series_b`); `palette_synthetic.csv` (2 rows;
-> `series`, `hex`, `marker`, `linestyle`); `missed_tutorial_synthetic.csv`
-> (5 rows; `reason`, `count`); `faculty_failures_synthetic.csv` (3 rows;
-> `faculty`, `failed`, `n`). My questions: how distorted is the truncated
-> bar ratio, what do the group spreads say, can the dual axis be
-> manufactured, do the two colours differ in lightness, what shares must
-> the alt text quote, and which faculty rate is too small to publish?
-> Please write R code (base R) and Python code (pandas, NumPy) that:
-> (1) prints rows and missing counts first; (2) computes the true and
-> visible ratios, group n/mean/SD (state the denominator)/median/range,
-> growth rates, the rescaling alpha,beta and index series, relative
-> luminance, shares with total n, and rates with 100/n and the Wald
-> plug-in SE named as such; (3) flags groups with n<5 as an illustrative
-> course rule, not a standard. There is no randomness, so no seed is
-> needed; say so. Present computed results, interpretation and assumptions
-> in separate sections, with no causal language. Follow the five-clause
-> prompt contract pasted above.
+> I am a non-statistics major auditing charts drawn from synthetic teaching data. Files: pass_rates_synthetic.csv (2 rows; section, pass_rate_pct in %, no missing values; the bar chart's axis starts at 81); group_scores_synthetic.csv (45 rows; group A/B/C, student, score in marks, plot_x); dual_series_synthetic.csv (5 rows; period, series_a, series_b); palette_synthetic.csv (2 rows; series, hex, marker, linestyle); missed_tutorial_synthetic.csv (5 rows; reason, count); faculty_failures_synthetic.csv (3 rows; faculty, failed, n). My questions: how distorted is the truncated bar ratio, what do the group spreads say, can the dual axis be manufactured, do the two colours differ in lightness, what shares must the alt text quote, and which faculty rate is too small to publish? Please write R code (base R) and Python code (pandas, NumPy) that: (1) prints rows and missing counts first; (2) computes the true and visible ratios, group n/mean/SD (state the denominator)/median/range, growth rates, the rescaling alpha,beta and index series, relative luminance, shares with total n, and rates with 100/n and the Wald plug-in SE named as such; (3) flags groups with n<5 as an illustrative course rule, not a standard. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what it
-   means and give me corrected code, showing what changed."
-2. "Explain each line, and tell me what every default does — especially the
-   SD denominator in `sd()`, `.std()` and `np.std`, and missing-value
-   handling in sums."
-3. "Which of these charts could still mislead even if every number you
-   computed is correct, and what would you redraw first?"
-4. "Redraw the pass-rate bars from zero, the groups as points with mean
-   lines, and the two series indexed on one axis, in both R and Python,
-   with direct labels, so I can cross-check."
-5. "Using only the shares and n you computed, draft alt text with chart
-   type, quantity and units, takeaway, and key values — and flag anything
-   you had to assume."
+1. Debugging: "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed."
+2. Explain the defaults: "Explain each line, and tell me what every default does - especially the SD denominator in sd(), .std() and np.std, and missing-value handling in sums."
+3. Check assumptions: "Which of these charts could still mislead even if every number you computed is correct, and what would you redraw first?"
+4. Cross-check the redesign: "Redraw the pass-rate bars from zero, the groups as points with mean lines, and the two series indexed on one axis, in both R and Python, with direct labels, so I can cross-check."
+5. Draft the alt text: "Using only the shares and n you computed, draft alt text with chart type, quantity and units, takeaway, and key values - and flag anything you had to assume."
 
-## Prompt card (fill in the blanks)
+## Prompt card (fill in the blanks; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major auditing a chart drawn from [context;
-> synthetic or approved open data only]. The file [file] has [n] rows;
-> [var1] is [type, unit, missing code], [var2] is [type, unit], and the
-> chart's axis starts at [origin] with group sizes [n per group]. My
-> questions are [visible vs true ratio / spread behind the means /
-> dual-axis rescaling / colour lightness / shares for alt text /
-> small-group rates]. Please write R (base R) and Python (pandas, NumPy)
-> code that prints rows, missing counts and every n first, then computes
-> [quantities, with SD denominator and any standard-error method named],
-> flags [small groups under a stated rule], and states each encoding and
-> its reference points. There is no randomness, so no seed is needed.
-> Separate results, interpretation and assumptions; no causal language.
-> Follow the five-clause prompt contract.
+> I am a non-statistics major auditing a chart drawn from [context; synthetic or approved open data only]. The file [file] has [n] rows; [var1] is [type, unit, missing code], [var2] is [type, unit], and the chart's axis starts at [origin] with group sizes [n per group]. My questions are [visible vs true ratio / spread behind the means / dual-axis rescaling / colour lightness / shares for alt text / small-group rates]. Please write R (base R) and Python (pandas, NumPy) code that prints rows, missing counts and every n first, then computes [quantities, with SD denominator and any standard-error method named], flags [small groups under a stated rule], and states each encoding and its reference points. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; no causal language. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_6/prompts/join_reshape_prompts.md
 
-# Topic 4.6 — Prompts (Prompt → Code → Result)
+# Topic 4.6 - Joining and reshaping tables - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
-> Join my tables and tell me how many students are in each faculty, and
-> reshape the quiz marks so I can average them.
+> Join my tables and tell me how many students are in each faculty, and reshape the quiz marks so I can average them.
 
-It names no file, no key, no join type and no grain, so the tool must
-guess, and its counts cannot be checked.
+It names no file, no key, no join type and no grain, so the tool must guess, and its counts cannot be checked.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1, 2 and 3 on the slides, pasted together)
 
-> I am a non-statistics major joining and reshaping synthetic teaching
-> tables. Files: `students_synthetic.csv` (4 rows; `sid` integer id,
-> `surname` text, `faculty` text, no missing values);
-> `enrolments_synthetic.csv` (4 rows; `sid` integer id, `course` text,
-> no missing values); `quiz_wide_synthetic.csv` (2 rows; `student`
-> text, `q1`/`q2`/`q3` scores in marks out of 10, empty cell = missing);
-> `quiz_info_synthetic.csv` (3 rows; `quiz` integer 1–3, `max_mark`
-> in marks). My questions: which columns are keys, what row counts do
-> the inner and left joins produce and which rows are lost on each
-> side, what happens if a student row is duplicated, how does the
-> Science share change when the grain changes, and does the wide-to-long
-> reshape preserve rows and non-missing values? Please write R code
-> (base R) and Python code (pandas) that: (1) prints rows and missing
-> counts first; (2) checks uniqueness (distinct count vs rows, no
-> missing key) before joining; (3) predicts inner/left row counts with
-> the ledger sum of m_i and sum of max(1, m_i), then joins with the
-> join type and key stated explicitly (pandas: `validate=` and
-> `indicator=`), and lists unmatched rows on both sides; (4) repeats
-> the join with student 101 duplicated and reports the row explosion;
-> (5) reshapes wide to long keeping missing occasions as NA rows,
-> checks the invariants (rows = units × occasions, non-missing count
-> unchanged), joins on `quiz`, and shows what your tool does with a
-> duplicated cell. There is no randomness, so no seed is needed; say
-> so. Present computed results, interpretation and assumptions in
-> separate sections, state the grain of every table, and use no causal
-> language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major joining and reshaping synthetic teaching tables. Files: students_synthetic.csv (scoped: T4_6/students_synthetic.csv) (4 rows; sid integer id, surname text, faculty text, no missing values); enrolments_synthetic.csv (scoped: T4_6/enrolments_synthetic.csv) (4 rows; sid integer id, course text, no missing values); quiz_wide_synthetic.csv (2 rows; student text, q1/q2/q3 scores in marks out of 10, empty cell = missing); quiz_info_synthetic.csv (3 rows; quiz integer 1-3, max_mark in marks). My questions: which columns are keys, what row counts do the inner and left joins produce and which rows are lost on each side, what happens if a student row is duplicated, how does the Science share change when the grain changes, and does the wide-to-long reshape preserve rows and non-missing values? Please write R code (base R) and Python code (pandas) that: (1) prints rows and missing counts first; (2) checks uniqueness (distinct count vs rows, no missing key) before joining; (3) predicts inner/left row counts with the ledger sum of m_i and sum of max(1, m_i), then joins with the join type and key stated explicitly (pandas: validate= and indicator=), and lists unmatched rows on both sides; (4) repeats the join with student 101 duplicated and reports the row explosion; (5) reshapes wide to long keeping missing occasions as NA rows, checks the invariants (rows = units x occasions, non-missing count unchanged), joins on quiz, and shows what your tool does with a duplicated cell. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, state the grain of every table, and use no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain
-   what it means and give me corrected code, showing what changed."
-2. "Explain each line, and tell me what every default does — especially
-   the join type, row sorting, what happens if the key argument is
-   omitted, and how missing keys are matched."
-3. "Which rows did each join drop, and what would you ask the data
-   owner about enrolment 105 before reporting any count?"
-4. "Redo the joins with enrolments on the left, and as a full join, in
-   both R and Python, printing the ledger prediction first each time,
-   so I can cross-check."
-5. "Using only the counts you computed, draft a two-sentence report of
-   the faculty shares that states the grain and the denominator — and
-   flag anything you had to assume."
+1. Debugging: "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed."
+2. Explain the defaults: "Explain each line, and tell me what every default does - especially the join type, row sorting, what happens if the key argument is omitted, and how missing keys are matched."
+3. Check the losses: "Which rows did each join drop, and what would you ask the data owner about enrolment 105 before reporting any count?"
+4. Cross-check the other direction: "Redo the joins with enrolments on the left, and as a full join, in both R and Python, printing the ledger prediction first each time, so I can cross-check."
+5. Draft the report: "Using only the counts you computed, draft a two-sentence report of the faculty shares that states the grain and the denominator - and flag anything you had to assume."
 
-## Prompt card (fill in the blanks)
+## Prompt card (fill in the blanks; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major joining and reshaping [context; synthetic
-> or approved open data only]. Files: [left file] ([n] rows; [key] is
-> [type], [other variables, types, units, missing codes]); [right
-> file] ([n] rows; [key] is [type], [variables]). My questions are
-> [which columns are keys / predicted and actual join row counts and
-> rows lost on each side / duplicated-key explosion / grain change /
-> reshape invariants]. Please write R (base R) and Python (pandas) code
-> that prints rows and missing counts first, checks uniqueness before
-> joining, predicts row counts with the ledger, states the join type
-> and key explicitly (pandas `validate=`/`indicator=`), lists unmatched
-> rows on both sides, and keeps missing occasions as NA rows when
-> reshaping. There is no randomness, so no seed is needed. Separate
-> results, interpretation and assumptions; state the grain of every
-> table; no causal language. Follow the five-clause prompt contract.
+> I am a non-statistics major joining and reshaping [context; synthetic or approved open data only]. Files: [left file] ([n] rows; [key] is [type], [other variables, types, units, missing codes]); [right file] ([n] rows; [key] is [type], [variables]). My questions are [which columns are keys / predicted and actual join row counts and rows lost on each side / duplicated-key explosion / grain change / reshape invariants]. Please write R (base R) and Python (pandas) code that prints rows and missing counts first, checks uniqueness before joining, predicts row counts with the ledger, states the join type and key explicitly (pandas validate=/indicator=), lists unmatched rows on both sides, and keeps missing occasions as NA rows when reshaping. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions; state the grain of every table; no causal language. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_7/prompts/audit_defaults_prompts.md
 
-# Topic 4.7 — Prompts (Prompt → Code → Result)
+# Topic 4.7 - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
-> Clean my survey data and tell me the average commute and sleep, and
-> the five shortest commutes.
+> Clean my survey data and tell me the average commute and sleep, and the
+> five shortest commutes.
 
 It names no file, no variable, no missing-value code and no method, so
-the tool must guess every default — and its guesses cannot be checked.
+the tool must guess every default - and its guesses cannot be checked.
 This is exactly how the sentinel code -99 survives as data.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1 to 3 on the slides, pasted together)
 
-> I am a student in a Copilot lab learning to audit AI-written code, and
-> I am analysing synthetic teaching data. The file
-> `w02_survey_synthetic.csv` has 60 rows and 6 columns: `id` (integer),
-> `faculty` (categorical), `year` (integer 1–4), `sleep_hours`
-> (numeric, hours, with blank cells and the word `unknown` meaning
-> missing), `commute_min` (numeric, minutes, with -99 meaning missing)
-> and `satisfaction_1to5` (integer 1–5). My question is: what are the
-> mean, sample standard deviation and first quartile of commute time,
-> the mean sleep under subset deletion and under complete-case
-> deletion, and the five smallest valid commutes? Please write R code
-> (base R) and Python code (pandas and numpy) that: (1) prints the
-> number of rows and the missing count in each analysed column first;
-> (2) recodes `unknown`, blanks and -99 as missing explicitly before
-> any summary; (3) makes every default explicit — `na.rm` in R,
-> `ddof=1` for the sample standard deviation and linear interpolation
-> (type 7) for the quartile in Python; (4) sorts by commute time and
-> then `id` so ties are broken deterministically. There is no
-> randomness, so no seed is needed; say so. State the missingness
-> assumption behind each deletion, present computed results,
-> interpretation and assumptions in separate sections, and use no
-> causal language. Follow the five-clause prompt contract pasted above.
+> I am a student in a Copilot lab learning to audit AI-written code, and I
+> am analysing synthetic teaching data. The file w02_survey_synthetic.csv
+> has 60 rows and 6 columns: id (integer), faculty (categorical), year
+> (integer 1-4), sleep_hours (numeric, hours, with blank cells and the
+> word unknown meaning missing), commute_min (numeric, minutes, with -99
+> meaning missing) and satisfaction_1to5 (integer 1-5). My question is:
+> what are the mean, sample standard deviation and first quartile of
+> commute time, the mean sleep under subset deletion and under
+> complete-case deletion, and the five smallest valid commutes? Please
+> write R code (base R) and Python code (pandas and numpy) that: (1)
+> prints the number of rows and the missing count in each analysed column
+> first; (2) recodes unknown, blanks and -99 as missing explicitly before
+> any summary; (3) makes every default explicit - na.rm in R, ddof=1 for
+> the sample standard deviation and linear interpolation (type 7) for the
+> quartile in Python; (4) sorts by commute time and then id so ties are
+> broken deterministically. There is no randomness, so no seed is needed;
+> say so. State the missingness assumption behind each deletion, present
+> computed results, interpretation and assumptions in separate sections,
+> and use no causal language. Follow the five-clause prompt contract
+> pasted above.
 
 ## Follow-up prompts
 
-1. Explain the defaults: "Explain each line of this code, and tell me
-   what every default argument does — especially `na.rm`, `ddof`,
-   `skipna`, `how` in `dropna` and the quartile interpolation type."
-   The output changes from bare numbers to an auditable list of
+1. Explain the defaults: "Explain each line of this code, and tell me what every default argument does - especially na.rm, ddof, skipna, how in dropna and the quartile interpolation type." The output changes from bare numbers to an auditable list of
    decisions.
-2. Debugging: "On the raw file, `d.dropna()['sleep_hours'].mean()`
-   raises a TypeError. Explain why, and show the corrected import."
-   The fix declares `na_values=['unknown']`, after which the sleep
+2. Debugging: "On the raw file, d.dropna()['sleep_hours'].mean() raises a TypeError. Explain why, and show the corrected import." The fix declares na_values=['unknown'], after which the sleep
    mean exists at all (6.91 hours on n = 56) instead of an error.
-3. Cross-check: "Recompute the same quantities in Excel formulas
-   (`COUNT`, `AVERAGE`, `STDEV.S`, `QUARTILE.INC`) on the recoded
-   ranges, and compare the sample sizes." Agreement across tools with
+3. Cross-check: "Recompute the same quantities in Excel formulas (COUNT, AVERAGE, STDEV.S, QUARTILE.INC) on the recoded ranges, and compare the sample sizes." Agreement across tools with
    different defaults is evidence; disagreement locates the default
    responsible. Note how restricting deletion to the sleep column
    changes the answer from n = 54, mean 6.93 to n = 56, mean 6.91.
@@ -7792,23 +8203,26 @@ This is exactly how the sentinel code -99 survives as data.
 ## Prompt card (fill in the blanks)
 
 > I am [role] analysing [context] with synthetic or approved open data.
-> The file [file] has [n] rows; [var1] is [type, unit, missing codes]
-> and [var2] is [type, unit, missing codes]. My question is [summary /
-> comparison / sorted list]. Please write R (base R) and Python
-> (pandas, numpy) code that prints n and missing counts first, recodes
-> every missing code explicitly, states every default (`na.rm`,
-> `ddof`, `skipna`, deletion subset, sort keys and tie-break), and
-> checks [assumptions]. There is no randomness, so no seed is needed
-> [or: set seed …]. Separate results, interpretation and assumptions;
-> no causal language. Follow the five-clause prompt contract.
+> The file [file] has [n] rows; [var1] is [type, unit, missing codes] and
+> [var2] is [type, unit, missing codes]. My question is [summary /
+> comparison / sorted list]. Please write R (base R) and Python (pandas,
+> numpy) code that prints n and missing counts first, recodes every
+> missing code explicitly, states every default (na.rm, ddof, skipna,
+> deletion subset, sort keys and tie-break), and checks [assumptions].
+> There is no randomness, so no seed is needed [or: set seed ...].
+> Separate results, interpretation and assumptions; no causal language.
+> Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W04/T4_8/prompts/audit_exhibits_prompts.md
 
-# Topic 4.8 — Prompts (Prompt → Code → Result)
+# Topic 4.8 - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
 five-clause prompt contract at the start of the lab first. The two exhibits
 are separate files and must never be merged.
@@ -7818,24 +8232,24 @@ are separate files and must never be merged.
 > Is the clinic slow? Analyse my data.
 
 It names no file, no variable, no treatment of blanks and no standard for
-"slow", so the tool must guess all four — and a guess cannot be audited.
+"slow", so the tool must guess all four - and a guess cannot be audited.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1 to 3 on the slides, pasted together)
 
 > I am a non-statistics major auditing two separate synthetic teaching
 > files; do not merge them. File 1,
-> `exhibit_a_monthly_visits_synthetic.csv`, has 12 rows: `month` (2026-01
-> to 2026-12) and `visits` (count of visits; a blank cell means missing,
-> not zero). File 2, `exhibit_b_waits_reconstruction_synthetic.csv`, has
-> 220 rows: `row_id`, `wait_minutes` (numeric, minutes; blank means
-> missing) and `provenance` (text). My question is: what do the recorded
-> values support, and how do the summaries change if blanks are wrongly
-> treated as zero? Please write R code (base R) and Python code (pandas,
-> numpy) that: (1) prints the row count and missing count of each file
-> first; (2) computes, for Exhibit A, the recorded-only mean and median,
-> the zero-filled mean and median, and December's share of the recorded
-> total; (3) computes, for Exhibit B, the recorded n, median, count and
-> share above 20.4 minutes, and the same summaries zero-filled, labelling
+> exhibit_a_monthly_visits_synthetic.csv, has 12 rows: month (2026-01 to
+> 2026-12) and visits (count of visits; a blank cell means missing, not
+> zero). File 2, exhibit_b_waits_reconstruction_synthetic.csv, has 220
+> rows: row_id, wait_minutes (numeric, minutes; blank means missing) and
+> provenance (text). My question is: what do the recorded values support,
+> and how do the summaries change if blanks are wrongly treated as zero?
+> Please write R code (base R) and Python code (pandas, numpy) that: (1)
+> prints the row count and missing count of each file first; (2) computes,
+> for Exhibit A, the recorded-only mean and median, the zero-filled mean
+> and median, and December's share of the recorded total; (3) computes,
+> for Exhibit B, the recorded n, median, count and share above 20.4
+> minutes, and the same summaries zero-filled, labelling
 > reconstruction-only quantities as such. There is no randomness, so no
 > seed is needed; say so. Check and report how each language treats blanks
 > by default. Present computed results, interpretation and assumptions in
@@ -7845,15 +8259,10 @@ It names no file, no variable, no treatment of blanks and no standard for
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what
-   it means and give me corrected code, showing what changed."
-2. "Explain each line of this code, and tell me what every default
-   argument does — especially `na.rm` in R and `skipna` in pandas."
-3. "What have we assumed about the blank months and blank waits? Rewrite
-   the summaries as sensitivity bounds under a stated assumption instead
-   of zero-filling."
-4. "Recompute the same summaries in the other language and in a
-   spreadsheet, and list any disagreement."
+1. Debugging: "Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed."
+2. Explain the defaults: "Explain each line of this code, and tell me what every default argument does - especially na.rm in R and skipna in pandas."
+3. Check assumptions: "What have we assumed about the blank months and blank waits? Rewrite the summaries as sensitivity bounds under a stated assumption instead of zero-filling."
+4. Cross-check: "Recompute the same summaries in the other language and in a spreadsheet, and list any disagreement."
 
 ## Prompt card (fill in the blanks)
 
@@ -7874,10 +8283,13 @@ It names no file, no variable, no treatment of blanks and no standard for
 
 ## topics/W04/T4_9/prompts/check_exam_answers_prompts.md
 
-# Topic 4.9 — Prompts (Prompt → Code → Result)
+# Topic 4.9 - Prompts (Prompt to Code to Result)
 
+SOURCE ONLY: students copy every prompt directly from the slides (main flow
+and the Copy-ready prompts appendix at the end of the deck); do not refer
+students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 AI is used only after the hand-worked attempt, to check the arithmetic.
 
 ## Weak prompt (do not use)
@@ -7889,66 +8301,55 @@ the tool must guess the denominator in Item 3, the quartile convention
 in Item 4 and the treatment of the three blank gains. Its guesses
 cannot be checked, and a matching answer would prove nothing.
 
-## Improved prompt (use this)
+## Improved prompt (use this; Parts 1 to 3 on the slides, pasted together)
 
-> I am a student who has finished a hand-worked practice examination
-> and now wants AI only to check the arithmetic, using synthetic
-> teaching data. The files are: `item3_counts.csv` (2 rows: `group`
-> categorical, `joint` and `total` integer counts, no missing values);
-> `item4_values.csv` (5 rows: `x` numeric, no missing values);
-> `groups_synthetic.csv` (45 rows: `group` categorical A/B/C,
-> `study_hours` numeric hours, `score` numeric points, no missing
-> values); `income_synthetic.csv` (40 rows: `household` integer,
-> `monthly_income_hkd_thousand` numeric, HK$ thousand, no missing
-> values); `postcheck_gains_synthetic.csv` (43 rows: `id` integer,
-> `gain_points` numeric points out of 100, blank for 3
-> non-completers). My question is: recompute the Item 3 within-group
-> proportions and their difference in percentage points, the Item 4
-> mean, sample standard deviation and type-7 quartiles, the Item 5
-> approximate 95% margin of error for 30% in n = 400, the Item 8
-> correlation and income mean, median and geometric mean, and the mean
-> gain with its normal-approximation interval. Please write R code
-> (base R) and Python code (pandas and numpy) that: (1) prints the row
-> count of every file and the missing count in the gains column first;
+> I am a student who has finished a hand-worked practice examination and
+> now wants AI only to check the arithmetic, using synthetic teaching
+> data. The files are: item3_counts.csv (2 rows: group categorical, joint
+> and total integer counts, no missing values); item4_values.csv (5 rows:
+> x numeric, no missing values); groups_synthetic.csv (45 rows: group
+> categorical A/B/C, study_hours numeric hours, score numeric points, no
+> missing values); income_synthetic.csv (40 rows: household integer,
+> monthly_income_hkd_thousand numeric, HK$ thousand, no missing values);
+> postcheck_gains_synthetic.csv (scoped: T4_9/postcheck_gains_synthetic.csv) (43 rows: id integer, gain_points numeric
+> points out of 100, blank for 3 non-completers). My question is:
+> recompute the Item 3 within-group proportions and their difference in
+> percentage points, the Item 4 mean, sample standard deviation and type-7
+> quartiles, the Item 5 approximate 95% margin of error for 30% in n =
+> 400, the Item 8 correlation and income mean, median and geometric mean,
+> and the mean gain with its normal-approximation interval. Please write R
+> code (base R) and Python code (pandas and numpy) that: (1) prints the
+> row count of every file and the missing count in the gains column first;
 > (2) conditions Item 3 within each group; (3) makes every default
-> explicit — sample standard deviation with divisor n − 1 (`ddof=1`
-> in Python) and type-7 linear-interpolation quartiles; (4) excludes
-> the blank gains explicitly and states that the gain describes
-> completers only. There is no randomness, so no seed is needed; say
-> so. State the assumptions behind each quantity, present computed
-> results, interpretation and assumptions in separate sections, and
-> use no causal language. Follow the five-clause prompt contract
-> pasted above.
+> explicit - sample standard deviation with divisor n - 1 (ddof=1 in
+> Python) and type-7 linear-interpolation quartiles; (4) excludes the
+> blank gains explicitly and states that the gain describes completers
+> only. There is no randomness, so no seed is needed; say so. State the
+> assumptions behind each quantity, present computed results,
+> interpretation and assumptions in separate sections, and use no causal
+> language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Explain the defaults: "Explain each line of this code, and tell me
-   what every default argument does — especially `ddof`, the quartile
-   interpolation type, `skipna` and how each tool reads a blank cell."
-   The output changes from bare numbers to an auditable list of
+1. Explain the defaults: "Explain each line of this code, and tell me what every default argument does - especially ddof, the quartile interpolation type, skipna and how each tool reads a blank cell." The output changes from bare numbers to an auditable list of
    decisions.
-2. Debugging the scope: "What happens to the mean gain if the three
-   blank gains are filled with zeros instead of excluded?" The output
-   changes from 11.00 points on n = 40 completers to 10.23 points on
-   n = 43 rows — a different quantity answering a different question.
-3. Cross-check: "Recompute Item 4 and the gain interval in Excel
-   formulas (`AVERAGE`, `STDEV.S`, `QUARTILE.INC`) on the same ranges,
-   and compare the sample sizes." Agreement at s = 3.5355 and n = 40
+2. Debugging the scope: "What happens to the mean gain if the three blank gains are filled with zeros instead of excluded?" The output changes from 11.00 points on n = 40 completers to 10.23 points on
+   n = 43 rows - a different quantity answering a different question.
+3. Cross-check: "Recompute Item 4 and the gain interval in Excel formulas (AVERAGE, STDEV.S, QUARTILE.INC) on the same ranges, and compare the sample sizes." Agreement at s = 3.5355 and n = 40
    locates any disagreement in a default, not in the arithmetic.
 
 ## Prompt card (fill in the blanks)
 
-> I am [role] who has finished [hand-worked task] and now wants AI
-> only to check the arithmetic, using synthetic or approved open data.
-> The files are [file: n rows; variables with types, units and missing
-> codes]. My question is [quantities and methods, item by item].
-> Please write R (base R) and Python (pandas, numpy) code that prints
-> row counts and missing counts first, conditions on the stated
-> denominator, states every default (n − 1 divisor / `ddof=1`,
-> quartile type, missing-value handling and scope), and checks
-> [assumptions]. There is no randomness, so no seed is needed [or: set
-> seed …]. Separate results, interpretation and assumptions; no causal
-> language. Follow the five-clause prompt contract.
+> I am [role] who has finished [hand-worked task] and now wants AI only to
+> check the arithmetic, using synthetic or approved open data. The files
+> are [file: n rows; variables with types, units and missing codes]. My
+> question is [quantities and methods, item by item]. Please write R (base
+> R) and Python (pandas, numpy) code that prints row counts and missing
+> counts first, conditions on the stated denominator, states every default
+> (n - 1 divisor / ddof=1, quartile type, missing-value handling and
+> scope), and checks [assumptions]. There is no randomness, so no seed is
+> needed [or: set seed ...]. Separate results, interpretation and
+> assumptions; no causal language. Follow the five-clause prompt contract.
 
 
 ---
@@ -7957,36 +8358,44 @@ cannot be checked, and a matching answer would prove nothing.
 
 # Topic 5.1 prompts: checking Item 7 denominators by code
 
+Source only: students copy the prompts from the slides (main Part B
+frames and the Copy-ready prompts appendix), not from this file.
 Use Copilot with your CUHK account. Synthetic or approved open data only.
 Attempt the pre-check without AI first; use this only after submission.
+The plain-text listings on the slides are prompts/weak_prompt.txt,
+prompts/improved_prompt.txt, prompts/followup_prompts.txt and
+prompts/prompt_card.txt, reproduced verbatim below.
 
 ## Weak prompt (do not use)
 
-> The test is 90% accurate, so what is the chance a positive person has the
-> condition?
+The test is 90% accurate, so what is the chance a positive
+person has the condition?
 
 It repeats the advertisement's mistake in Item 9: it names no denominator, so
 the tool can only swap the conditionals back at you.
 
-## Improved prompt (paste after the five-clause prompt contract, Topic 1.9)
+## Improved prompt (paste after the five-clause prompt contract, Topic 1.4; revisited in Topic 1.9)
 
-> I am a FlippedStat student who has just submitted the Block B pre-check and
-> wants to check Item 7 by code. The file `screening_counts_synthetic.csv`
-> (synthetic data) has 4 rows and 3 columns: `condition` (text: yes/no),
-> `result` (text: positive/negative) and `count` (integer number of people;
-> no missing-value code, report any blanks). The four counts are 18, 2, 98
-> and 882, so n = 1,000 people. My question is: what are the prevalence,
-> P(positive | condition), the false-positive rate and
-> P(condition | positive), each shown as a count over its denominator?
-> Please write R code (base R) and Python code (pandas) that: (1) prints the
-> number of rows, the missing count and the total n first; (2) extracts the
-> four cells by their labels, not by row position; (3) prints each
-> probability as numerator/denominator = value. Check the assumption that
-> the four cells are exhaustive and sum to n. There is no randomness, so no
-> seed is needed; say so. Present computed results, interpretation and
-> assumptions in separate sections, and use no causal language, because
-> these counts describe one screened group. Follow the five-clause prompt
-> contract pasted above.
+I am a FlippedStat student who has just submitted the Block B
+pre-check and wants to check Item 7 by code. The file
+screening_counts_synthetic.csv (synthetic data) has 4 rows and
+3 columns: condition (text: yes/no), result (text:
+positive/negative) and count (integer number of people; no
+missing-value code, report any blanks). The four counts are
+18, 2, 98 and 882, so n = 1,000 people. My question is: what
+are the prevalence, P(positive | condition), the
+false-positive rate and P(condition | positive), each shown as
+a count over its denominator? Please write R code (base R) and
+Python code (pandas) that: (1) prints the number of rows, the
+missing count and the total n first; (2) extracts the four
+cells by their labels, not by row position; (3) prints each
+probability as numerator/denominator = value. Check the
+assumption that the four cells are exhaustive and sum to n.
+There is no randomness, so no seed is needed; say so. Present
+computed results, interpretation and assumptions in separate
+sections, and use no causal language, because these counts
+describe one screened group. Follow the five-clause prompt
+contract pasted above.
 
 Shipped code: `code/check_denominators.R`, `code/check_denominators.py`.
 Verbatim outputs: `outputs/check_denominators_r.txt`,
@@ -7994,27 +8403,32 @@ Verbatim outputs: `outputs/check_denominators_r.txt`,
 
 ## Follow-up prompts
 
-1. Explain the code: "Explain each line, and state in words which group
-   forms the denominator of each of the four probabilities."
-2. Check the assumption: "Verify that the four cells are exhaustive, that
-   they sum to n = 1,000, and that no cell was selected by row position.
-   What would change if one count were blank?"
-3. Cross-check and refuse: "An advertisement claims that a 90% detection
-   rate means a positive person has a 90% chance of having the condition.
-   Using only these counts, list what is wrong with that sentence and what
-   extra evidence a real claim would need, without inventing numbers."
+1. Explain the code: "Explain each line, and state in words
+which group forms the denominator of each of the four
+probabilities."
+2. Check the assumption: "Verify that the four cells are
+exhaustive, that they sum to n = 1,000, and that no cell was
+selected by row position. What would change if one count were
+blank?"
+3. Cross-check and refuse: "An advertisement claims that a 90%
+detection rate means a positive person has a 90% chance of
+having the condition. Using only these counts, list what is
+wrong with that sentence and what extra evidence a real claim
+would need, without inventing numbers."
 
 ## Prompt card (fill in the blanks and reuse)
 
-> I am a [role] checking [item/claim] in [context]. The file [file]
-> (synthetic data) has [n rows]; [var1] is [type, values], [var2] is [type,
-> values] and [count] is [integer people, missing code]. My question is
-> [both conditionals, each as count over denominator]. Please write R (base
-> R) and Python (pandas) code that prints rows, missing counts and total n
-> first, extracts cells by label, and checks that the cells sum to n. There
-> is no randomness, so no seed is needed; say so. Separate results,
-> interpretation and assumptions; no causal language unless the design
-> supports it. Follow the five-clause prompt contract.
+I am a [role] checking [item/claim] in [context]. The file
+[file] (synthetic data) has [n rows]; [var1] is [type,
+values], [var2] is [type, values] and [count] is [integer
+people, missing code]. My question is [both conditionals, each
+as count over denominator]. Please write R (base R) and Python
+(pandas) code that prints rows, missing counts and total n
+first, extracts cells by label, and checks that the cells sum
+to n. There is no randomness, so no seed is needed; say so.
+Separate results, interpretation and assumptions; no causal
+language unless the design supports it. Follow the five-clause
+prompt contract.
 
 
 ---
@@ -8024,7 +8438,7 @@ Verbatim outputs: `outputs/check_denominators_r.txt`,
 # Topic 5.10 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Timing: the audit prompt below may be used during the lab; the model code
 and verbatim outputs in this deck are debrief material, shown after
 submission, so they cannot substitute for your own audit.
@@ -8072,11 +8486,11 @@ guess the very denominator this lab is auditing.
 
 1. Debugging: "Here is the error message I got: [paste it]. Explain what it
    means and give me corrected code, showing what changed."
-2. "Explain each line, and state the conditioning event for every division."
-3. "What would have to be true for these row-wise rates to transport to a
+2. Explain the code: "Explain each line, and state the conditioning event for every division."
+3. Check assumptions: "What would have to be true for these row-wise rates to transport to a
    real population, and what evidence would you request?"
-4. "Recompute Population A's PPV by Bayes' theorem and by the odds form,
-   and show all three routes agree."
+4. Cross-check: "Recompute the PPV for Population A by the theorem of
+   Bayes and by the odds form, and show all three routes agree."
 
 ## Prompt card (fill in the blanks)
 
@@ -8099,55 +8513,84 @@ guess the very denominator this lab is auditing.
 
 ## topics/W05/T5_2/prompts/region_counts_prompts.md
 
-# Topic 5.2 — Prompts (Prompt → Code → Result)
+# Topic 5.2 - Prompts (Prompt -> Code -> Result)
 
+Source only: students copy the prompts from the slides (main Part B
+frames and the Copy-ready prompts appendix), not from this file.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
+The plain-text listings on the slides are prompts/weak_prompt.txt,
+prompts/contract_prompt.txt, prompts/improved_prompt.txt,
+prompts/followup_prompts.txt and prompts/prompt_card.txt, reproduced
+verbatim below.
 
 ## Weak prompt (do not use)
 
-> How many students used the MTR or a bus? Analyse my data and tell me.
+How many students used the MTR or a bus? Analyse my data and
+tell me.
 
 It names no file, no variable, no coding and no region, so the tool must
-guess — and the guess it reaches for first, adding the two margins, is
+guess - and the guess it reaches for first, adding the two margins, is
 exactly the double count this topic warns against.
+
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
+
+1. Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each
+column.
+2. Show the code or formula for every number. If you did not
+execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures
+that are not in the file or this prompt.
+5. End with three checks a human should perform before
+trusting this output.
 
 ## Improved prompt (use this)
 
-> I am a FlippedStat student studying sample spaces and events. The file
-> `t5_2_commute_synthetic.csv` (synthetic teaching data) has 120 rows and
-> 2 columns: `mtr` and `bus`, each an integer code with 1 = used that mode
-> in the past week and 0 = did not; missing values would be blank or NA,
-> and none are expected. My question is: how many students fall in each
-> of the four Venn regions (both modes, MTR only, bus only, neither), how
-> many used at least one mode, and how many are "not both"? Please write
-> R code (base R) and Python code (pandas) that: (1) prints the number of
-> rows and the missing count first, and checks that each column takes
-> only the values 0 and 1; (2) counts the four regions directly from the
-> 0/1 codes and checks that they sum to 120; (3) prints the two margins,
-> the at-least-one count formed from the regions, and the margin sum for
-> comparison, so the double counting is visible. Do not add the two
-> margins to count "at least one". There is no randomness, so no seed is
-> needed; say so. Present computed results, interpretation and
-> assumptions in separate sections, and use no causal language: these
-> counts describe one survey group (synthetic data) only. Follow the five-clause
-> prompt contract pasted above.
+I am a FlippedStat student studying sample spaces and events.
+The file t5_2_commute_synthetic.csv (synthetic teaching data)
+has 120 rows and 2 columns: mtr and bus, each an integer code
+with 1 = used that mode in the past week and 0 = did not;
+missing values would be blank or NA, and none are expected. My
+question is: how many students fall in each of the four Venn
+regions (both modes, MTR only, bus only, neither), how many
+used at least one mode, and how many are "not both"? Please
+write R code (base R) and Python code (pandas) that: (1)
+prints the number of rows and the missing count first, and
+checks that each column takes only the values 0 and 1; (2)
+counts the four regions directly from the 0/1 codes and checks
+that they sum to 120; (3) prints the two margins, the
+at-least-one count formed from the regions, and the margin sum
+for comparison, so the double counting is visible. Do not add
+the two margins to count "at least one". There is no
+randomness, so no seed is needed; say so. Present computed
+results, interpretation and assumptions in separate sections,
+and use no causal language: these counts describe one survey
+group (synthetic data) only. Follow the five-clause prompt
+contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "My region counts sum to 130, not 120. Here is my code and
-   the output: [paste them]. Which students have been counted twice, and
-   what corrected code counts each student once?" The output changes from
-   the margin sum to the four-region partition that sums to n.
-2. "Explain each line of this code, and tell me what every default does —
-   especially how R `table()` and pandas `crosstab()` treat missing
-   values and values that never occur." This is how the `useNA = "no"`
-   versus `dropna = True` difference surfaces.
-3. "Check the assumptions: does `mtr = 1` mean the student used only the
-   MTR? What would you need to know about the survey question before
-   calling the overlap 'both modes', and what plot would you draw to
-   cross-check the four regions?" A good answer separates the coding from
-   its meaning and asks for the questionnaire wording.
+1. Debugging: "My region counts sum to 130, not 120. Here is
+my code and the output: [paste them]. Which students have been
+counted twice, and what corrected code counts each student
+once?"
+2. Explain the code: "Explain each line of this code, and tell
+me what every default does - especially how R table() and
+pandas crosstab() treat missing values and values that never
+occur."
+3. Check assumptions: "Does mtr = 1 mean the student used only
+the MTR? What would you need to know about the survey question
+before calling the overlap "both modes", and what plot would
+you draw to cross-check the four regions?"
+
+The debugging follow-up changes the output from the margin sum to the
+four-region partition that sums to n. The explain-the-code follow-up is
+how the useNA = "no" versus dropna = True difference surfaces. A good
+answer to the check-assumptions follow-up separates the coding from its
+meaning and asks for the questionnaire wording.
 
 ## Method-transfer exercise
 
@@ -8159,16 +8602,18 @@ C.R.O.S.S. audit. The worked answer is in the self-study build.
 
 ## Prompt card (fill in the blanks)
 
-> I am a [role] studying [events A and B in context]. The file [file]
-> (synthetic or approved open data) has [n] rows; [var_a] and [var_b] are
-> each coded [1 = event occurred, 0 = did not, missing code]. My question
-> is [the four region counts, at least one, and not both]. Please write R
-> (base R) and Python (pandas) code that prints n and missing counts
-> first, checks the coding, counts the four regions directly, and checks
-> that they sum to n; do not add the margins to count "at least one".
-> There is no randomness, so no seed is needed. Separate results,
-> interpretation and assumptions; no causal language unless the design
-> supports it. Follow the five-clause prompt contract.
+I am a [role] studying [events A and B in context]. The file
+[file] (synthetic or approved open data) has [n] rows; [var_a]
+and [var_b] are each coded [1 = event occurred, 0 = did not,
+missing code]. My question is [the four region counts, at
+least one, and not both]. Please write R (base R) and Python
+(pandas) code that prints n and missing counts first, checks
+the coding, counts the four regions directly, and checks that
+they sum to n; do not add the margins to count "at least one".
+There is no randomness, so no seed is needed. Separate
+results, interpretation and assumptions; no causal language
+unless the design supports it. Follow the five-clause prompt
+contract.
 
 
 ---
@@ -8177,70 +8622,94 @@ C.R.O.S.S. audit. The worked answer is in the self-study build.
 
 # Topic 5.3 — Prompts (Prompt → Code → Result)
 
-Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+Synthetic teaching data only. Use your CUHK Copilot account. Every prompt
+below is reproduced copy-ready on the slides and in the appendix at the end
+of the deck; students copy from the slides, not from this file.
 
 ## Weak prompt (do not use)
 
-> Is the 30% rain forecast right? Analyse my data and prove it.
+Is the 30% rain forecast right? Analyse my data and prove it.
 
 It names no file, no variable, no coding and no method, and it asks for a
 proof that no finite record can give — so the tool must guess, and its
 guess cannot be checked.
 
-## Improved prompt (use this)
+## Five-clause contract (paste first, from Topic 1.4 (revisited in Topic 1.9))
 
-> I am a non-statistics major analysing a synthetic teaching record of
-> Hong Kong rain forecasts. The file `t5_3_forecast_synthetic.csv` has 200
-> rows and 2 columns: `forecast_pct` (numeric, percent, 30 on every row)
-> and `rained` (integer code, 1 = rain fell, 0 = no rain; missing values
-> would be blank or NA, and none are expected). My question is: how often
-> did it rain on these 30%-forecast days, what is the complementary
-> proportion, and do the numbers obey the probability axioms? Please write
-> R code (base R) and Python code (pandas) that: (1) prints the number of
-> rows and the missing count first; (2) checks that the forecast is
-> constant and that `rained` takes only the values 0 and 1; (3) computes
-> the rainy and dry counts and proportions (the proportion is the mean of
-> the 0/1 indicator), checks that they sum to 1, and computes the
-> complement of 0.30 and the reciprocal 1/0.30 for comparison; (4) checks
-> three quoted assignments against the axioms: a die with probabilities
-> 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, four exhaustive outcomes quoted at 0.3
-> each, and two-sided quotes of 0.6 for rain and 0.6 for no rain. There
-> is no randomness, so no seed is needed; say so. Present computed
-> results, interpretation and assumptions in separate sections. Do not
-> claim that the forecast is proved or refuted, and use no causal
-> language: calibration is a claim about many similar days under stable
-> conditions. Follow the five-clause prompt contract pasted above.
+1. Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each
+column.
+2. Show the code or formula for every number. If you did not
+execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures
+that are not in the file or this prompt.
+5. End with three checks a human should perform before
+trusting this output.
+
+## Improved prompt (use this, after the contract)
+
+I am a non-statistics major analysing a synthetic teaching
+record of Hong Kong rain forecasts. The file
+t5_3_forecast_synthetic.csv has 200 rows and 2 columns:
+forecast_pct (numeric, percent, 30 on every row) and rained
+(integer code, 1 = rain fell, 0 = no rain; missing values
+would be blank or NA, and none are expected). My question is:
+how often did it rain on these 30%-forecast days, what is the
+complementary proportion, and do the numbers obey the
+probability axioms? Please write R code (base R) and Python
+code (pandas) that: (1) prints the number of rows and the
+missing count first; (2) checks that the forecast is constant
+and that rained takes only the values 0 and 1; (3) computes
+the rainy and dry counts and proportions (the proportion is
+the mean of the 0/1 indicator), checks that they sum to 1, and
+computes the complement of 0.30 and the reciprocal 1/0.30 for
+comparison; (4) checks three quoted assignments against the
+axioms: a die with probabilities 0.1, 0.1, 0.1, 0.1, 0.1, 0.5,
+four exhaustive outcomes quoted at 0.3 each, and two-sided
+quotes of 0.6 for rain and 0.6 for no rain. There is no
+randomness, so no seed is needed; say so. Present computed
+results, interpretation and assumptions in separate sections.
+Do not claim that the forecast is proved or refuted, and use
+no causal language: calibration is a claim about many similar
+days under stable conditions. Follow the five-clause prompt
+contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "The mean came back as NA in R. Here is my code and the
-   output: [paste them]. Explain what NA means here and give me corrected
-   code, showing what changed." The output changes from a silent failure
-   to an explained missing-value check you can re-run.
-2. "Explain each line of this code, and tell me what every default
-   argument does — especially how R `mean()` and pandas `.mean()` treat
-   missing values, and why `mean(d$rained == 0)` works in R." This is how
-   the `na.rm` versus `skipna` difference surfaces.
-3. "Check the assumptions: does an observed frequency of 0.27 show that
-   the 30% forecasts were well calibrated? What else would you need to
-   know, and what plot would you draw to cross-check?" A good answer asks
-   for many more forecast days at several forecast values and refuses the
-   word "proved".
+1. Debugging: "The mean came back as NA in R. Here is my code
+and the output: [paste them]. Explain what NA means here and
+give me corrected code, showing what changed."
+2. Explain the code: "Explain each line of this code, and tell
+me what every default argument does, especially how R mean()
+and pandas .mean() treat missing values, and why the rained ==
+0 average works in R."
+3. Check assumptions: "Does an observed frequency of 0.27 show
+that the 30% forecasts were well calibrated? What else would
+you need to know, and what plot would you draw to
+cross-check?"
+
+The debugging follow-up changes the output from a silent failure to an
+explained missing-value check you can re-run. The explain-the-code
+follow-up is how the na.rm versus skipna difference surfaces. A good
+answer to the check-assumptions follow-up asks for many more forecast
+days at several forecast values and refuses the word "proved".
 
 ## Prompt card (fill in the blanks)
 
-> I am a non-statistics major analysing [context]. The file [file] has [n]
-> rows; [event_var] is coded [1 = event, 0 = no event, missing code] and
-> [forecast_var] is [type, unit]. My question is [how often did the event
-> occur, and what is the complementary proportion?]. Please write R (base
-> R) and Python (pandas) code that prints n and missing counts first,
-> checks the coding, then computes the event and complement counts and
-> proportions, checks that they sum to 1, and tests any quoted
-> probabilities against the axioms (non-negative, summing to 1). There is
-> no randomness, so no seed is needed. Separate results, interpretation
-> and assumptions; no causal or proof language. Follow the five-clause
-> prompt contract.
+I am a non-statistics major analysing [context]. The file
+[file] has [n] rows; [event_var] is coded [1 = event, 0 = no
+event, missing code] and [forecast_var] is [type, unit]. My
+question is [how often did the event occur, and what is the
+complementary proportion?]. Please write R (base R) and Python
+(pandas) code that prints n and missing counts first, checks
+the coding, then computes the event and complement counts and
+proportions, checks that they sum to 1, and tests any quoted
+probabilities against the axioms (non-negative, summing to 1).
+There is no randomness, so no seed is needed. Separate
+results, interpretation and assumptions; no causal or proof
+language. Follow the five-clause prompt contract.
 
 
 ---
@@ -8250,90 +8719,114 @@ guess cannot be checked.
 # Topic 5.4 Counting — prompts and prompt card (v1.4)
 
 Use Copilot with your CUHK account. Upload only synthetic or approved open
-data; the society file here is synthetic teaching data.
+data; the society file here is synthetic teaching data. Every prompt below
+is reproduced copy-ready on the slides and in the appendix at the end of
+the deck; students copy from the slides, not from this file.
 
 ## Weak prompt (do not use)
-"How many 3-person teams with a senior can we make from 12 people?
-Give me the probability."
+
+How many 3-person teams with a senior can we make from 12
+people? Give me the probability.
 
 Why it is weak: it never says how many seniors there are, whether order
 within a team matters, or what file to use, so the assistant must guess the
 object being counted — exactly where ordered/unordered errors enter.
 
 ## Improved prompt (full, as shown on slides)
-You are helping a statistics student check a counting calculation. Use only
-the attached file `t5_4_society_synthetic.csv` (12 rows; columns: `member`
-= ID 1–12, `senior` = 1 if senior, 0 otherwise; exactly two 1s; no missing
-values, missing would be blank). This is synthetic teaching data.
-Question: a 3-person team is chosen uniformly at random, and order within a
-team does not matter. Count (a) all unordered teams, (b) teams with no
-senior, (c) teams with at least one senior, and (d) P(at least one senior).
-Method: use combinations and the complement rule; also enumerate all teams
-in code as a cross-check. Give runnable R code (base R: `choose`, `combn`)
-and Python code (standard library `math.comb`, `itertools.combinations`;
-pandas only to read the CSV). First print the number of rows and the number
-of missing values in `senior`. There is no randomness, so no seed is needed.
-State the assumption check explicitly: every 3-person subset is equally
-likely only under uniform selection. Separate computed results,
-interpretation and assumptions. Do not use causal language; nothing was
-assigned. Show the code or formula for every number, and say so if you did
-not execute code. End with three checks a human should perform before
-trusting this output.
+
+You are helping a statistics student check a counting
+calculation. Use only the attached file
+t5_4_society_synthetic.csv (12 rows; columns: member = ID
+1-12, senior = 1 if senior, 0 otherwise; exactly two 1s; no
+missing values, missing would be blank). This is synthetic
+teaching data. Question: a 3-person team is chosen uniformly
+at random, and order within a team does not matter. Count (a)
+all unordered teams, (b) teams with no senior, (c) teams with
+at least one senior, and (d) P(at least one senior). Method:
+use combinations and the complement rule; also enumerate all
+teams in code as a cross-check. Give runnable R code (base R:
+choose, combn) and Python code (standard library math.comb,
+itertools.combinations; pandas only to read the CSV). First
+print the number of rows and the number of missing values in
+senior. There is no randomness, so no seed is needed. State
+the assumption check explicitly: every 3-person subset is
+equally likely only under uniform selection. Separate computed
+results, interpretation and assumptions. Do not use causal
+language; nothing was assigned. Show the code or formula for
+every number, and say so if you did not execute code. End with
+three checks a human should perform before trusting this
+output.
 
 ## Follow-up prompts
-1. Debug: "Your count used ordered triples. Recompute with unordered teams
-   and explain what changed and by what factor."
-2. Explain: "Explain in two sentences why the complement count is easier
-   here, and when that trick would not help."
-3. Cross-check: "Enumerate every team in code and confirm the formula
-   counts; report any disagreement instead of averaging the answers."
-4. Assumptions: "What selection mechanism would make 100/220 not a
-   probability? Name one realistic mechanism."
+
+1. Debug: "Your count used ordered triples. Recompute with
+unordered teams and explain what changed and by what factor."
+2. Explain: "Explain in two sentences why the complement count
+is easier here, and when that trick would not help."
+3. Cross-check: "Enumerate every team in code and confirm the
+formula counts; report any disagreement instead of averaging
+the answers."
+4. Assumptions: "What selection mechanism would make 100/220
+not a probability? Name one realistic mechanism."
 
 ## Prompt card (final slide)
-- Name the object first: ordered arrangement or unordered selection?
-- Give the file, n, variables, types, units and missing-value codes.
-- State the method (or ask the assistant to propose one and justify it).
-- Ask for runnable R and Python, named packages, n/missing printed first.
-- No randomness here, so no seed; seed whenever simulation is used.
-- Separate results, interpretation and assumptions; no causal language
-  unless the design assigned the treatment.
-- Demand an independent cross-check (enumeration or symmetry) and three
-  human checks before trusting the output.
+
+- Name the object first: ordered arrangement or unordered
+  selection?
+- Give the file, n, variables, types, units and missing-value
+  codes.
+- State the method (or ask the assistant to propose one and
+  justify it).
+- Ask for runnable R and Python, named packages, n/missing
+  printed first.
+- No randomness here, so no seed; seed whenever simulation is
+  used.
+- Separate results, interpretation and assumptions; no causal
+  language unless the design assigned the treatment.
+- Demand an independent cross-check (enumeration or symmetry)
+  and three human checks before trusting the output.
 
 
 ---
 
 ## topics/W05/T5_5/prompts/clubs_union_prompts.md
 
-# Topic 5.5 Addition law — prompts (style v1.4)
+# Topic 5.5 Addition law - prompts (style v1.4)
 
-Paste into Copilot (CUHK account) after the five-clause prompt contract
-(Topic 1.9); synthetic or approved open data only.
+Source only: students copy the prompts from the slides (main Part B
+frames and the Copy-ready prompts appendix), not from this file.
+Synthetic teaching data only. Use your CUHK Copilot account. Paste the
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
+The plain-text listings on the slides are prompts/weak_prompt.txt,
+prompts/improved_prompt.txt, prompts/followup_prompts.txt and
+prompts/prompt_card.txt, reproduced verbatim below.
 
 ## Weak prompt (do not use)
 
-> What percentage of students joined a club? Analyse my data.
+What percentage of students joined a club? Analyse my data.
 
 It names no file, no variables, no missing-value code and no method, so the
-tool must guess — and adding 40% + 35% + 30% is exactly the guess that
+tool must guess - and adding 40% + 35% + 30% is exactly the guess that
 produces the impossible 105%.
 
-## Improved prompt (in full)
+## Improved prompt (use this)
 
-I am a non-statistics major analysing synthetic teaching data about student
-club membership. The file `clubs_synthetic.csv` has 100 rows and 4 columns:
-`student_id` (integer), and `club_a`, `club_b`, `club_c` (each 0/1, where 1
-means the student joined that club; missing values would be coded -99).
-My question is: what proportion of students joined at least one club, and
-what proportion joined none? Please write R code (base R) and Python code
-(pandas) that: (1) prints the number of rows and the missing count first;
-(2) computes the three single counts, the three pairwise overlap counts and
-the triple count; (3) applies inclusion–exclusion for three events and
-cross-checks it with a direct row count; (4) reports the naive sum of the
-single proportions and the union bounds. There is no randomness, so no seed
-is needed; say so. Present computed results, interpretation and assumptions
-in separate sections, with no causal language. Follow the five-clause prompt
+I am a non-statistics major analysing synthetic teaching data
+about student club membership. The file clubs_synthetic.csv
+has 100 rows and 4 columns: student_id (integer), and club_a,
+club_b, club_c (each 0/1, where 1 means the student joined
+that club; missing values would be coded -99). My question is:
+what proportion of students joined at least one club, and what
+proportion joined none? Please write R code (base R) and
+Python code (pandas) that: (1) prints the number of rows and
+the missing count first; (2) computes the three single counts,
+the three pairwise overlap counts and the triple count; (3)
+applies inclusion-exclusion for three events and cross-checks
+it with a direct row count; (4) reports the naive sum of the
+single proportions and the union bounds. There is no
+randomness, so no seed is needed; say so. Present computed
+results, interpretation and assumptions in separate sections,
+with no causal language. Follow the five-clause prompt
 contract pasted above.
 
 Shipped code: `code/clubs_union.R`, `code/clubs_union.py` (AI-generated code,
@@ -8342,93 +8835,112 @@ checked by running: R 4.3.3, Python 3.12.3). Verbatim outputs:
 
 ## Follow-up prompts
 
-- Debugging: "Here is the error message I got: [paste it]. Explain what it
-  means and give me corrected code, showing what changed."
-- Explain the code: "Explain each line of this code, and tell me what every
-  default argument does — especially `na.strings` in R and `na_values` in
-  pandas, and how each language sums a 0/1 column."
-- Check assumptions: "Are these three events mutually exclusive? What would
-  go wrong if I simply added the three proportions?"
-- Cross-check: "Draw a bar chart of the eight Venn-region counts in both R
-  and Python so I can cross-check that they sum to 100."
+1. Debugging: "Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what
+changed."
+2. Explain the code: "Explain each line of this code, and tell
+me what every default argument does, especially na.strings in
+R and na_values in pandas, and how each language sums a 0/1
+column."
+3. Check assumptions: "Are these three events mutually
+exclusive? What would go wrong if I simply added the three
+proportions?"
+4. Cross-check: "Draw a bar chart of the eight Venn-region
+counts in both R and Python so I can cross-check that they sum
+to 100."
 
 ## Prompt card (fill in the blanks and reuse)
 
-I am a non-statistics major analysing [context]. The file [file] has [n]
-rows; [event A], [event B] and [event C] are 0/1 columns (1 = event
-occurred; missing coded [code]). My question is: what proportion had at
-least one of these events, and what proportion had none? Please write R
-(base R) and Python (pandas) code that prints n and the missing count
-first, then computes the single, pairwise and triple counts, applies
-inclusion–exclusion, cross-checks with a direct row count, and reports the
-naive sum and the union bounds. Separate results, interpretation and
-assumptions; no causal language. Follow the five-clause prompt contract.
+I am a non-statistics major analysing [context]. The file
+[file] has [n] rows; [event A], [event B] and [event C] are
+0/1 columns (1 = event occurred; missing coded [code]). My
+question is: what proportion had at least one of these events,
+and what proportion had none? Please write R (base R) and
+Python (pandas) code that prints n and the missing count
+first, then computes the single, pairwise and triple counts,
+applies inclusion-exclusion, cross-checks with a direct row
+count, and reports the naive sum and the union bounds.
+Separate results, interpretation and assumptions; no causal
+language. Follow the five-clause prompt contract.
 
 
 ---
 
 ## topics/W05/T5_6/prompts/conditional_rates_prompts.md
 
-# Topic 5.6 — Prompts (Prompt → Code → Result)
+# Topic 5.6 - Prompts (Prompt -> Code -> Result)
 
+Source only: students copy the prompts from the slides (main Part B
+frames and the Copy-ready prompts appendix), not from this file.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
+The plain-text listings on the slides are prompts/weak_prompt.txt,
+prompts/improved_prompt.txt, prompts/followup_prompts.txt and
+prompts/prompt_card.txt, reproduced verbatim below.
 
 ## Weak prompt (do not use)
 
-> What is the probability of being late? Analyse my commute data.
+What is the probability of being late? Analyse my commute
+data.
 
 It names no file, no variables and no conditioning group, so the tool must
-guess the denominator — and may report P(late | MTR) when you needed
+guess the denominator - and may report P(late | MTR) when you needed
 P(MTR | late), or add a causal claim about travel mode.
 
 ## Improved prompt (use this)
 
-> I am a non-statistics major studying conditional probability with synthetic
-> teaching data about a rainy-morning commute. The file
-> `cuhk_commute_synthetic.csv` has 2 rows and 3 columns: `mode` (categorical:
-> MTR, Bus/minibus), `late` (count of students arriving late) and `on_time`
-> (count arriving on time); there are no missing values and no missing-value
-> code. My question is: what are P(late | MTR), P(late | Bus/minibus),
-> P(late) and P(MTR | late), each as a count divided by its named
-> denominator? Please write R code (base R) and Python code (pandas) that:
-> (1) prints the number of rows and the missing count first; (2) prints the
-> table, row totals, column totals and grand total; (3) computes the two
-> row-conditional late rates, the overall late rate, a total-probability
-> check (share-weighted average of the row rates), and the reversed
-> conditional P(MTR | late). There is no randomness, so no seed is needed;
-> say so. Present computed results, interpretation and assumptions in
-> separate sections, with no causal language: do not claim that travel mode
-> causes lateness, and do not describe these synthetic counts as real CUHK
-> or MTR figures. Follow the five-clause prompt contract pasted above.
+I am a non-statistics major studying conditional probability
+with synthetic teaching data about a rainy-morning commute.
+The file cuhk_commute_synthetic.csv has 2 rows and 3 columns:
+mode (categorical: MTR, Bus/minibus), late (count of students
+arriving late) and on_time (count arriving on time); there are
+no missing values and no missing-value code. My question is:
+what are P(late | MTR), P(late | Bus/minibus), P(late) and
+P(MTR | late), each as a count divided by its named
+denominator? Please write R code (base R) and Python code
+(pandas) that: (1) prints the number of rows and the missing
+count first; (2) prints the table, row totals, column totals
+and grand total; (3) computes the two row-conditional late
+rates, the overall late rate, a total-probability check
+(share-weighted average of the row rates), and the reversed
+conditional P(MTR | late). There is no randomness, so no seed
+is needed; say so. Present computed results, interpretation
+and assumptions in separate sections, with no causal language:
+do not claim that travel mode causes lateness, and do not
+describe these synthetic counts as real CUHK or MTR figures.
+Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what it
-   means and give me corrected code, showing what changed."
-2. "Explain each line of this code, and tell me what every default argument
-   does — especially row/column orientation in R matrices and `axis` in
-   pandas. Which line divides by the row total, and which by the column
-   total?"
-3. "Check the assumptions: what would I need before claiming that one mode
-   makes students late, rather than describing this table? What else should
-   I report?"
-4. "Produce a bar chart of the late rate in each row, with the overall rate
-   marked, in both R and Python so I can cross-check the denominators."
+1. Debugging: "Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what
+changed."
+2. Explain the code: "Explain each line of this code, and tell
+me what every default argument does, especially row/column
+orientation in R matrices and axis in pandas. Which line
+divides by the row total, and which by the column total?"
+3. Check assumptions: "What would I need before claiming that
+one mode makes students late, rather than describing this
+table? What else should I report?"
+4. Cross-check: "Produce a bar chart of the late rate in each
+row, with the overall rate marked, in both R and Python so I
+can cross-check the denominators."
 
 ## Prompt card (fill in the blanks)
 
-> I am a non-statistics major studying conditional probability in [context].
-> The file [file] has [n] rows; [row variable] is [type, levels] and
-> [column counts] are [type, unit, missing code]. My question is: what are
-> P([event] | [group 1]), P([event] | [group 2]), P([event]) and the
-> reversed conditional P([group 1] | [event]), each as a count divided by
-> its named denominator? Please write R (base R) and Python (pandas) code
-> that prints n and missing counts first, then the table, row/column/grand
-> totals, the row-conditional rates, the overall rate, a total-probability
-> check, and the reversed conditional. No randomness, so no seed is needed
-> (say so if true). Separate results, interpretation and assumptions; no
-> causal language. Follow the five-clause prompt contract.
+I am a non-statistics major studying conditional probability
+in [context]. The file [file] has [n] rows; [row variable] is
+[type, levels] and [column counts] are [type, unit, missing
+code]. My question is: what are P([event] | [group 1]),
+P([event] | [group 2]), P([event]) and the reversed
+conditional P([group 1] | [event]), each as a count divided by
+its named denominator? Please write R (base R) and Python
+(pandas) code that prints n and missing counts first, then the
+table, row, column and grand totals, the row-conditional
+rates, the overall rate, a total-probability check, and the
+reversed conditional. No randomness, so no seed is needed (say
+so if true). Separate results, interpretation and assumptions;
+no causal language. Follow the five-clause prompt contract.
 
 
 ---
@@ -8438,7 +8950,9 @@ P(MTR | late), or add a causal claim about travel mode.
 # Topic 5.7 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
+The prompts below are reproduced copy-ready on the slides and in the
+deck's Copy-ready prompts appendix; this file is the source only.
 
 ## Weak prompt (do not use)
 
@@ -8450,49 +8964,58 @@ conditioning event, or add a causal claim.
 
 ## Improved prompt (use this)
 
-> I am a non-statistics major checking independence in synthetic teaching
-> data about a morning commute. The file `hk_commute_synthetic.csv` has
-> 2 rows and 3 columns: `route` (categorical: MTR, other), `early` (count
-> arriving before 9 a.m.) and `late` (count not arriving before 9 a.m.);
-> there are no missing values and no missing-value code. Let A be travelling
-> by MTR and B be arriving early. My question is: do the proportions in this
-> table satisfy the product rule for independence? Please write R code
-> (base R) and Python code (pandas, numpy) that: (1) prints the number of
-> rows and the missing count first; (2) prints the table, row totals, column
-> totals and grand total; (3) computes the early-arrival rate in each row
-> with its denominator, the joint proportion P(A and B), the product
-> P(A)P(B), and the expected count in every cell under independence
-> (row total × column total / grand total). Do not run a chi-squared test;
-> this is a descriptive check of the table. There is no randomness, so no
-> seed is needed; say so. Present computed results, interpretation and
-> assumptions in separate sections, with no causal language: do not claim
-> that the MTR causes, or does not affect, early arrival. Follow the
-> five-clause prompt contract pasted above.
+> I am a non-statistics major checking independence in synthetic
+> teaching data about a morning commute. The file
+> hk_commute_synthetic.csv has 2 rows and 3 columns: route
+> (categorical: MTR, other), early (count arriving before 9
+> a.m.) and late (count not arriving before 9 a.m.); there are
+> no missing values and no missing-value code. Let A be
+> travelling by MTR and B be arriving early. My question is: do
+> the proportions in this table satisfy the product rule for
+> independence? Please write R code (base R) and Python code
+> (pandas, numpy) that: (1) prints the number of rows and the
+> missing count first; (2) prints the table, row totals, column
+> totals and grand total; (3) computes the early-arrival rate in
+> each row with its denominator, the joint proportion P(A and
+> B), the product P(A)P(B), and the expected count in every cell
+> under independence (row total x column total / grand total).
+> Do not run a chi-squared test; this is a descriptive check of
+> the table. There is no randomness, so no seed is needed; say
+> so. Present computed results, interpretation and assumptions
+> in separate sections, with no causal language: do not claim
+> that the MTR causes, or does not affect, early arrival. Follow
+> the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what it
-   means and give me corrected code, showing what changed."
-2. "Explain each line of this code, and tell me what every default argument
-   does — especially row/column orientation in R matrices and `axis` in
-   pandas. What would `chisq.test` in R and `chi2_contingency` in scipy do
-   by default about Yates' correction if I later asked for a test?"
-3. "Check the assumptions: what would I need before claiming independence
-   in a population, rather than in this table? What else should I report?"
-4. "Produce a bar chart of the early-arrival rate in each row, with the
-   overall rate marked, in both R and Python so I can cross-check."
+1. Debugging: "Here is the error message I got: [paste it].
+   Explain what it means and give me corrected code, showing
+   what changed."
+2. Explain the code: "Explain each line of this code, and tell
+   me what every default argument does - especially row/column
+   orientation in R matrices and axis in pandas. What would
+   chisq.test in R and chi2_contingency in scipy do by default
+   about Yates' correction if I later asked for a test?"
+3. Check assumptions: "Check the assumptions: what would I
+   need before claiming independence in a population, rather
+   than in this table? What else should I report?"
+4. Cross-check: "Produce a bar chart of the early-arrival rate
+   in each row, with the overall rate marked, in both R and
+   Python so I can cross-check."
 
 ## Prompt card (fill in the blanks)
 
-> I am a non-statistics major checking independence in [context]. The file
-> [file] has [n] rows; [row variable] is [type, levels] and [column
-> variable / counts] are [type, unit, missing code]. Let A be [event] and B
-> be [event]. My question is: do the proportions in this table satisfy the
-> product rule? Please write R (base R) and Python (pandas, numpy) code
-> that prints n and missing counts first, then the table, row/column/grand
-> totals, the rate of B in each row with denominators, the joint proportion,
-> the product of the separate proportions, and expected counts under
-> independence. No test unless I ask for one by name. Separate results,
+> I am a non-statistics major checking independence in
+> [context]. The file [file] has [n] rows; [row variable] is
+> [type, levels] and [column variable / counts] are [type, unit,
+> missing code]. Let A be [event] and B be [event]. My question
+> is: do the proportions in this table satisfy the product rule?
+> Please write R (base R) and Python (pandas, numpy) code that
+> prints n and missing counts first, then the table,
+> row/column/grand totals, the rate of B in each row with
+> denominators, the joint proportion, the product of the
+> separate proportions, and expected counts under independence.
+> No test unless I ask for one by name. Separate results,
 > interpretation and assumptions; no causal language. Follow the
 > five-clause prompt contract.
 
@@ -8505,6 +9028,8 @@ conditioning event, or add a causal claim.
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
 five-clause prompt contract at the start of the lab first.
+The prompts below are reproduced copy-ready on the slides and in the
+deck's Copy-ready prompts appendix; this file is the source only.
 
 ## Weak prompt (do not use)
 
@@ -8517,53 +9042,64 @@ and reports 0.111, 0.333, 0.556 — numbers that sum to one yet drop the priors.
 
 ## Improved prompt (use this)
 
-> I am a non-statistics major analysing synthetic teaching data about morning
-> trips to CUHK. The file `hk_trips_synthetic.csv` has 3 rows and 3 columns:
-> `mode` (categorical: East Rail Line, Franchised bus, Minibus or other — one
-> main mode per trip, so the rows form a partition), `prior` (probability,
-> P(mode)) and `p_late_given_mode` (probability, P(late | mode)). There are
-> no missing-value codes; an empty cell would be missing. My question is:
-> given that a student arrived late, what is P(mode | late) for each mode?
-> Note the conditioning direction. Please write R code (base R) and Python
-> code (pandas) that: (1) prints the number of rows, the missing count, the
-> modes in order and the prior sum first; (2) computes each joint
-> P(mode and late), then P(late) by the law of total probability, then each
-> posterior P(mode | late) by Bayes' theorem; (3) checks that the posteriors
-> sum to one and repeats the calculation as natural frequencies per 1,000
-> trips. There is no randomness, so no seed is needed; say so. Present
-> computed results, interpretation and assumptions in separate sections, use
-> no causal language and no outside Hong Kong transport figures. Follow the
-> five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data
+> about morning trips to CUHK. The file hk_trips_synthetic.csv
+> has 3 rows and 3 columns: mode (categorical: East Rail Line,
+> Franchised bus, Minibus or other - one main mode per trip, so
+> the rows form a partition), prior (probability, P(mode)) and
+> p_late_given_mode (probability, P(late | mode)). There are no
+> missing-value codes; an empty cell would be missing. My
+> question is: given that a student arrived late, what is P(mode
+> | late) for each mode? Note the conditioning direction. Please
+> write R code (base R) and Python code (pandas) that: (1)
+> prints the number of rows, the missing count, the modes in
+> order and the prior sum first; (2) computes each joint P(mode
+> and late), then P(late) by the law of total probability, then
+> each posterior P(mode | late) by Bayes' theorem; (3) checks
+> that the posteriors sum to one and repeats the calculation as
+> natural frequencies per 1,000 trips. There is no randomness,
+> so no seed is needed; say so. Present computed results,
+> interpretation and assumptions in separate sections, use no
+> causal language and no outside Hong Kong transport figures.
+> Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 
-1. Debugging: "Here is the error message I got: [paste it]. Explain what it
-   means and give me corrected code, showing what changed."
-2. "Explain each line of this code. How do you know the priors and the late
-   rates are aligned to the same mode order, and what would happen if one
-   vector were sorted differently?"
-3. "Check the assumptions: is the partition exhaustive? What changes if a
-   mode is missing, or if the East Rail late rate were 0.08 instead of 0.04?"
+1. Debugging: "Here is the error message I got: [paste it].
+   Explain what it means and give me corrected code, showing
+   what changed."
+2. Explain the code: "Explain each line of this code. How do
+   you know the priors and the late rates are aligned to the
+   same mode order, and what would happen if one vector were
+   sorted differently?"
+3. Check assumptions: "Check the assumptions: is the partition
+   exhaustive? What changes if a mode is missing, or if the
+   East Rail late rate were 0.08 instead of 0.04?"
    (Checked sensitivity: joints 0.044, 0.036, 0.030; P(late) = 0.110;
    posteriors 0.400, 0.327, 0.273 — the ranking flips.)
-4. "Produce a grouped bar chart of prior P(mode) against posterior
-   P(mode | late), in both R and Python so I can cross-check." (The chart in
-   this topic is that figure, redrawn in TikZ from the same numbers.)
-5. Cross-check: "Repeat the calculation in Excel formulas and as counts per
-   1,000 trips, and confirm all three routes agree."
+4. Plot: "Produce a grouped bar chart of prior P(mode) against
+   posterior P(mode | late), in both R and Python so I can
+   cross-check."
+   (The chart in this topic is that figure, redrawn in TikZ from the same
+   numbers.)
+5. Cross-check: "Repeat the calculation in Excel formulas and
+   as counts per 1,000 trips, and confirm all three routes
+   agree."
 
 ## Prompt card (fill in the blanks)
 
-> I am a non-statistics major analysing [context]. The file [file] has [k]
-> rows forming a partition by [group]; `prior` is P([group]) and
-> `likelihood` is P([evidence] | [group]) (probabilities; [missing code]).
-> My question is P([group] | [evidence]) — note the direction. Please write
-> R (base R) and Python (pandas) code that prints rows, missing counts, group
-> order and the prior sum first, then computes the joints, P([evidence]) by
-> total probability, the posteriors by Bayes' theorem, a posterior-sum check
-> and natural frequencies per [N]. There is no randomness, so no seed is
-> needed. Separate results, interpretation and assumptions; no causal
-> language; no outside figures. Follow the five-clause prompt contract.
+> I am a non-statistics major analysing [context]. The file
+> [file] has [k] rows forming a partition by [group]; prior is
+> P([group]) and likelihood is P([evidence] | [group])
+> (probabilities; [missing code]). My question is P([group] |
+> [evidence]) - note the direction. Please write R (base R) and
+> Python (pandas) code that prints rows, missing counts, group
+> order and the prior sum first, then computes the joints,
+> P([evidence]) by total probability, the posteriors by Bayes'
+> theorem, a posterior-sum check and natural frequencies per
+> [N]. There is no randomness, so no seed is needed. Separate
+> results, interpretation and assumptions; no causal language;
+> no outside figures. Follow the five-clause prompt contract.
 
 
 ---
@@ -8573,7 +9109,7 @@ and reports 0.111, 0.333, 0.556 — numbers that sum to one yet drop the priors.
 # Topic 5.9 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -8611,13 +9147,13 @@ sensitivity itself, which swaps the conditional.
 
 1. Debugging: "Here is the error message I got: [paste it]. Explain what it
    means and give me corrected code, showing what changed."
-2. "Explain each line of this code, and tell me what every default does —
+2. Explain the code: "Explain each line of this code, and tell me what every default does —
    especially how missing values are read in R `read.csv` versus pandas
    `read_csv`, and why prevalence must be a proportion, not a percentage."
-3. "Check the assumptions: what must be true for the same sensitivity and
+3. Check assumptions: "What must be true for the same sensitivity and
    specificity to apply in a new population? What else should I report
    besides PPV?"
-4. "Plot PPV against prevalence from 0.001 to 0.20 for the screening test,
+4. Cross-check: "Plot PPV against prevalence from 0.001 to 0.20 for the screening test,
    marking the 1% and 10% scenarios, in both R and Python so I can
    cross-check." (The curve in this topic is that figure, redrawn in TikZ
    from the CSV the Python code writes.)
@@ -8646,7 +9182,7 @@ sensitivity itself, which swaps the conditional.
 Source only: students copy the prompts from the slides (main Part B
 frames and the Copy-ready prompts appendix), not from this file.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 The plain-text listings on the slides are prompts/weak_prompt.txt,
 prompts/improved_prompt.txt, prompts/followup_prompts.txt and
 prompts/prompt_card.txt, reproduced verbatim below.
@@ -8727,7 +9263,7 @@ the five-clause prompt contract.
 # Topic 6.2 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -8803,7 +9339,7 @@ audit. Expected: P(X>=12) ≈ 0.0905 via `1 - pbinom(11, 15, 0.6)` /
 # Topic 6.3 prompts: Poisson counts and rare events
 
 Use Copilot with your CUHK account. Synthetic or approved open data only.
-Paste the five-clause prompt contract (Topic 1.9) before the improved prompt.
+Paste the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
 
 ## Weak prompt (do not use)
 
@@ -8891,7 +9427,7 @@ audit. (Answer in the self-study build.)
 # Topic 6.4 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching inputs only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -9037,7 +9573,7 @@ language. Follow the five-clause prompt contract.
 
 # Topic 6.6 prompts (synthetic data only, Copilot CUHK account)
 
-## Five-clause contract (paste first, Topic 1.9)
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -9071,7 +9607,7 @@ I am a non-statistics major analysing [synthetic/approved open] data in [file] w
 
 # Topic 6.7 prompts (Copilot, CUHK account; synthetic parameters only)
 
-Five-clause prompt contract (Topic 1.9): include it, or point to Topic 1.9,
+Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9): include it, or point to Topic 1.9,
 in every prompt below. Data files: `data/lab_parameters_synthetic.csv`
 (1 row: scenario, n_items=1000, p_event=0.001, threshold=4,
 replications_B=100000, seed=6707; no missing codes) and
@@ -9093,7 +9629,7 @@ sqrt(phat(1-phat)/B), the mean events per batch and an approximate 95%
 interval. Check and state the assumptions (independence, constant p).
 Give results, interpretation and assumptions separately, with no causal
 language and no invented threshold. State whether you executed the code.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Simulate the rare-event risk and tell me if it is safe."
 Improved: the prompt above (files, variables, units, seed, B, checks,
@@ -9119,7 +9655,7 @@ Carlo standard error units, and the B needed for 5% and 2% relative
 standard error. There is no randomness in this comparison, so no seed is
 needed. Give results, interpretation and assumptions separately, keep
 approximation error and Monte Carlo error distinct, and use no causal
-language. The five-clause prompt contract (Topic 1.9) applies.
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Is my simulation close enough to theory?"
 Follow-ups: (a) "Explain why sf(k-1) / pbinom(k-1, lower.tail=FALSE)
@@ -9155,7 +9691,7 @@ unless the design supports it. The five-clause prompt contract (Topic
 uncheckable, and a reversed conditional or wrong tail looks identical
 to a correct answer.)
 
-## Improved prompt (paste after the five-clause contract from Topic 1.9)
+## Improved prompt (paste after the five-clause contract from Topic 1.4 (revisited in Topic 1.9))
 I am a non-statistics major checking my own hand-worked answers after
 the timer has stopped, using synthetic teaching inputs only. The file
 `data/helpdesk_format_synthetic.csv` has 2 rows (one per format,
@@ -9175,7 +9711,7 @@ so no seed is needed; do not rerun any simulation. State the model
 assumptions behind each quantity, report computed results,
 interpretation and assumptions in separate sections, use no causal
 language, and do not change any input. I paste the five-clause prompt
-contract from Topic 1.9 with this prompt.
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
 
 ## Follow-up prompts
 1. "Recompute Item 1 as natural frequencies per 10,000 people and show
@@ -9247,7 +9783,7 @@ needed. Give computed results, interpretation and assumptions in separate
 sections, with no causal language and no claim about real CUHK students.
 The five-clause prompt contract below applies.
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
    columns you read and the missing values in each column.
@@ -9291,7 +9827,7 @@ ddof, quantile definition), check [assumptions], and set a seed only if
 simulation is used (otherwise state that no seed is needed). Give computed
 results, interpretation and assumptions separately, with no causal language
 unless the design supports it and no claim beyond the rows. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -9306,7 +9842,7 @@ How many people do I need for a survey?
 ## Improved prompt
 I am a non-statistics major planning a survey (synthetic data) on my CUHK
 Copilot account; synthetic or approved open data only. The file
-`data/planning_inputs_synthetic.csv` has 4 rows and variables `plan`,
+`data/planning_inputs_synthetic.csv (scoped: T7_10/planning_inputs_synthetic.csv)` has 4 rows and variables `plan`,
 `estimand`, `planning_value` (sigma in minutes for a mean, p for a
 proportion), `E` (target margin, same units), `conf_level` and
 `response_rate`; no missing-value codes. Question: plan n at 95% confidence
@@ -9319,7 +9855,7 @@ margin achieved at n - 1, iterate a t critical value for the small mean
 (sigma = 4, E = 2), and name every method and default. There is no
 randomness, so no seed is needed. Give results, interpretation and
 assumptions separately, with no causal language. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Follow-ups
 - Debugging: Here is the error message [paste it]. Explain the cause and fix
@@ -9347,7 +9883,7 @@ for a small mean, compares conservative p = 1/2 with any pilot p, and
 inflates by dividing by the response/retention rate. State whether a seed
 is needed (only if randomness is used), name every method and default, and
 give results, interpretation and assumptions separately, with no causal
-language. The five-clause prompt contract (Topic 1.9) applies.
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -9357,7 +9893,7 @@ language. The five-clause prompt contract (Topic 1.9) applies.
 # Topic 7.2 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -9431,7 +9967,7 @@ self-study build.)
 # Topic 7.3 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching model only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -9502,7 +10038,7 @@ approximation accurate enough for the probability requested.
 ## Method-transfer prompt (ferry waiting times)
 
 > I am a non-statistics major analysing a synthetic teaching model of
-> ferry waiting times. The file `transfer_ferry_synthetic.csv` has 1 row
+> ferry waiting times. The file `transfer_ferry_synthetic.csv (scoped: T7_3/transfer_ferry_synthetic.csv)` has 1 row
 > and 6 columns: `scenario_id` (label T), `n` (sample size 40), `mu_min`
 > and `sigma_min` (population mean and SD, minutes, both 6),
 > `threshold_min` (9 minutes) and `replicates` (B = 20,000 simulated
@@ -9628,9 +10164,9 @@ the five-clause contract.]
 Five-clause prompt contract (Spec v3.5 §3.3): include it, or point to
 Topic 1.9, in every prompt below.
 
-## 1. Commute estimators and their simulation (commute_synthetic.csv)
+## 1. Commute estimators and their simulation (commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv))
 I am a non-statistics major using Copilot on my CUHK account, with
-synthetic data only. `commute_synthetic.csv` has 25 rows; `student_id`
+synthetic data only. `commute_synthetic.csv (scoped: T7_5/commute_synthetic.csv)` has 25 rows; `student_id`
 is an integer ID and `commute_min` is a numeric one-way commute time in
 minutes; a blank cell is the only missing code, and there are none.
 Question: estimate the population mean mu and compare the rules Xbar,
@@ -9660,8 +10196,8 @@ Shipped code: code/commute_estimators.R/.py, code/simulate_estimators.R/.py
 Verbatim outputs: outputs/commute-R.txt, outputs/commute-python.txt,
 outputs/simulate-R.txt, outputs/simulate-python.txt.
 
-## 2. Method transfer (transfer_synthetic.csv)
-Modify prompt 1 for `transfer_synthetic.csv` (16 rows, `queue_min` in
+## 2. Method transfer (transfer_synthetic.csv (scoped: T7_5/transfer_synthetic.csv))
+Modify prompt 1 for `transfer_synthetic.csv (scoped: T7_5/transfer_synthetic.csv)` (16 rows, `queue_min` in
 minutes, no missing codes), shrinkage 0.75*Xbar+2.5 toward a prior guess
 of 10 minutes, teaching model sigma=4; run both languages, explain the
 R/NumPy divisor-default difference, price exact MSE at mu=11 and mu=16,
@@ -9680,7 +10216,7 @@ needed), report simulated bias, variance and MSE beside exact theory,
 and check [assumptions]. Give results, interpretation and assumptions
 separately, with no causal language unless the design supports it, and
 do not call any estimator "best" without the criterion and the
-parameter range. The five-clause prompt contract (Topic 1.9) applies.
+parameter range. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -9694,7 +10230,7 @@ Find the confidence interval for this sleep data and tell me what it means.
 
 ## Improved prompt
 I am a non-statistics major analysing synthetic sleep data. The file
-`data/sleep_synthetic.csv` has n=28 rows and one variable, `sleep_hours`
+`data/sleep_synthetic.csv (scoped: T7_6/sleep_synthetic.csv)` has n=28 rows and one variable, `sleep_hours`
 (numeric, hours, no missing-value codes). Question: what is a 95%
 confidence interval for the mean, and does the procedure really cover at
 95%? Please write R code (base R) and Python code (pandas, scipy, numpy)
@@ -9705,7 +10241,7 @@ a coverage simulation (B=10,000, n=28, mu=6.4, sigma=1.0, seed 7628 —
 randomness is used, so a seed is needed). Name every method and default.
 Give results, interpretation and assumptions separately, with no causal
 language and no "95% probability the mean is in the interval" or "95% of
-students" wording. The five-clause prompt contract (Topic 1.9) applies.
+students" wording. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 Use only synthetic or approved open data in Copilot on the CUHK account.
 
 ## Follow-ups
@@ -9732,7 +10268,7 @@ explicitly), check the assumptions, and, if coverage is claimed, verify
 it by exact calculation or a seeded simulation (seed only if randomness
 is used). Give results, interpretation and assumptions separately, with
 no causal language and no "95% probability the parameter is in the
-interval" wording. The five-clause prompt contract (Topic 1.9) applies.
+interval" wording. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -9741,7 +10277,7 @@ interval" wording. The five-clause prompt contract (Topic 1.9) applies.
 
 # Topic 7.7 prompts (Copilot, CUHK account; synthetic data only)
 
-Five-clause prompt contract (Topic 1.9): include it, or point to it, in
+Five-clause prompt contract (Topic 1.4; revisited in Topic 1.9): include it, or point to it, in
 every prompt below.
 
 ## 1. Mercury t interval (fish_mercury_synthetic.csv)
@@ -9773,7 +10309,7 @@ scipy) that first print rows and missing values, then the mean, median,
 sample SD, range, quartiles, skewness with its exact definition, and the
 largest value in SDs above the mean. State what the code cannot check
 (independence). Separate results, interpretation and assumptions. The
-five-clause prompt contract (Topic 1.9) applies. There is no randomness, so
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. There is no randomness, so
 no seed is needed.
 
 ## 3. Robustness simulation (seed 7707)
@@ -9784,7 +10320,7 @@ Exp(1) and LogNormal(0,1), using seed 7707 in each language, and print the
 proportion of intervals containing the true mean in each case. State the true
 means, the t critical values used, and the Monte Carlo standard error.
 Separate results, interpretation and assumptions; make no claim about any
-real population. The five-clause prompt contract (Topic 1.9) applies.
+real population. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Method-transfer exercise (library_loan_synthetic.csv)
 Modify prompt 1 for `library_loan_synthetic.csv` (18 rows, `loan_days` in
@@ -9803,7 +10339,7 @@ definition, largest value; state that independence cannot be checked from the
 file). Set a seed only if simulation is used, otherwise state that no seed is
 needed. Give results, interpretation and assumptions separately, with no
 causal language unless the design supports it. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -9903,7 +10439,7 @@ the file; end with three checks I can run myself.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/tutorial_scores_synthetic.csv has 54 rows.
+The synthetic file data/tutorial_scores_synthetic.csv (scoped: T7_9/tutorial_scores_synthetic.csv) has 54 rows.
 Variables: student_id (ID), tutorial_group (A or B, independent
 groups), score (marks). There are no missing-value codes.
 Question: estimate mu_A - mu_B with a Welch 95 percent interval.
@@ -9915,7 +10451,7 @@ Print the difference, SE, t, df, p-value and interval, check
 independence, normality and outliers in each group, and keep
 results, interpretation and assumptions separate. Use no causal
 language, because group membership was not randomised. The
-five-clause prompt contract (Topic 1.9) applies. There is no
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. There is no
 randomness, so no seed is needed. Use synthetic data only.
 ```
 
@@ -9934,7 +10470,7 @@ Newcombe interval; use the pooled SE only for the test of
 p1 = p2, and show Yates correction on and off in prop.test and
 chi2_contingency. Check success-failure counts in each group.
 Keep results, interpretation and assumptions separate, with no
-causal language. The five-clause prompt contract (Topic 1.9)
+causal language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. No randomness, so no seed is needed. Synthetic data only.
 ```
 
@@ -9942,7 +10478,7 @@ applies. No randomness, so no seed is needed. Synthetic data only.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/paired_scores_synthetic.csv has 18 rows,
+The synthetic file data/paired_scores_synthetic.csv (scoped: T7_9/paired_scores_synthetic.csv) has 18 rows,
 one per student measured twice. Variables: student_id (ID),
 before and after (marks). There are no missing-value codes.
 Question: estimate the mean of after - before with a paired
@@ -9955,7 +10491,7 @@ difference, SD of differences, SE, t, df, p-value, interval and
 the before-after correlation. Check the differences for roughly
 normal shape and outliers. Keep results, interpretation and
 assumptions separate; claim no causal effect without a control
-group. The five-clause prompt contract (Topic 1.9) applies.
+group. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 There is no randomness, so no seed is needed. Synthetic only.
 ```
 
@@ -9963,7 +10499,7 @@ There is no randomness, so no seed is needed. Synthetic only.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/cycling_transfer_synthetic.csv has 42 rows.
+The synthetic file data/cycling_transfer_synthetic.csv (scoped: T7_9/cycling_transfer_synthetic.csv) has 42 rows.
 Variables: rider_id (ID), route (riverside or road, independent
 groups), minutes (journey time). No missing-value codes.
 Question: estimate the riverside minus road mean journey time
@@ -9975,7 +10511,7 @@ do by default. Print difference, SE, t, df, p-value, interval,
 and check independence, normality and outliers per group.
 Separate results, interpretation and assumptions; no causal
 language, because riders chose their route. The five-clause
-prompt contract (Topic 1.9) applies. No randomness, so no
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies. No randomness, so no
 seed is needed. Use synthetic data only.
 ```
 
@@ -10012,7 +10548,7 @@ stating var.equal, equal_var, Yates correction and every default.
 Print estimates, SE, df or z, p-value and interval with the method
 named, check the design conditions, and separate results,
 interpretation and assumptions. No causal language unless the
-design supports it. Five-clause contract (Topic 1.9) applies.
+design supports it. Five-clause contract (Topic 1.4; revisited in Topic 1.9) applies.
 Seed only if randomness is used; otherwise say none is needed.
 ```
 
@@ -10560,7 +11096,7 @@ rows; variables student_id, group (A or B, independent groups)
 and score_marks (marks); no missing codes. Question: compare
 the group means with Welch's two-sample t-test, and also show
 the pooled (Student) test only as a labelled comparison.
-(3) data/paired_scores_synthetic.csv has 20 rows,
+(3) data/paired_scores_synthetic.csv (scoped: T8_4/paired_scores_synthetic.csv) has 20 rows,
 one per student; variables student_id, pre_marks, post_marks
 and gain_marks (marks); no missing codes. Question: is the
 mean gain different from zero? Use a paired t-test on the
@@ -10575,7 +11111,7 @@ approximate normality and outliers, plotting the differences
 for the paired design. Give results, interpretation and
 assumptions in separate sections, with no causal language.
 There is no randomness, so no seed is needed. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Conditions check (8.4.2)
@@ -10597,7 +11133,7 @@ as an audit rather than a deletion. Report t, df, exact
 p-value and the median both ways. Give results, interpretation
 and assumptions separately, with no causal language. There is
 no randomness, so no seed is needed. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Prompt card
@@ -10646,7 +11182,7 @@ and Pearson and adjusted residuals, and check the expected-count
 condition. Give computed results, interpretation and assumptions in
 separate sections, with no causal language. Name every method and default
 you use. There is no randomness, so no seed is needed. The five-clause
-prompt contract (Topic 1.9) applies.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Are the formats equally popular? Give me the p-value."
 Improved: the prompt above (data dictionary, method, code, checks,
@@ -10656,7 +11192,7 @@ Follow-ups: (a) "Explain each line of this code." (b) "The expected
 counts are all 50; what would change if one format had expected count
 3?" (c) "Write the same analysis in Python so I can cross-check."
 
-## 2. Independence (study_mode_synthetic.csv, transport_synthetic.csv)
+## 2. Independence (study_mode_synthetic.csv, transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv))
 I am a non-statistics major analysing synthetic data. The file
 study_mode_synthetic.csv has 3 rows (Online, In-person, Hybrid) and
 variables mode (category), pass and fail (counts, 100 students per row,
@@ -10668,8 +11204,8 @@ Cramer's V from the uncorrected X-squared statistic, and check expected
 counts. State whether Yates' correction was applied and why. Separate
 results, interpretation and assumptions; no causal language, because
 students chose their mode. There is no randomness, so no seed is needed.
-The five-clause prompt contract (Topic 1.9) applies. Then repeat for the
-2x2 file transport_synthetic.csv (Rainy/Dry by MTR/Bus, n=200), showing
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies. Then repeat for the
+2x2 file transport_synthetic.csv (scoped: T8_5/transport_synthetic.csv) (Rainy/Dry by MTR/Bus, n=200), showing
 Yates' correction on and off.
 
 Weak version: "Is there a relationship between mode and passing?"
@@ -10691,7 +11227,7 @@ in R and a Wald confidence interval in Python (labelled as such), and
 Pearson's chi-square test with Yates' correction on and off for
 comparison. Separate results, interpretation and assumptions; no causal
 claim beyond the pilot design. There is no randomness, so no seed is
-needed. The five-clause prompt contract (Topic 1.9) applies.
+needed. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 Weak version: "Is the treatment significant?"
 Follow-ups: (a) "Why do the Wald and exact intervals disagree about 1?"
@@ -10722,10 +11258,10 @@ unless the design supports it. The five-clause prompt contract
 # Topic 8.6 prompts: one-way ANOVA, assumptions, Tukey follow-up
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 (This file is the prompt source; students copy prompts from the slides.)
 
-## Five-clause prompt contract (verbatim, Topic 1.9)
+## Five-clause prompt contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 > 1. Use only the attached file. Before any analysis, report the rows and
 >    columns you read and the missing values in each column.
@@ -10809,7 +11345,7 @@ Shipped code: `code/tukey.R`, `code/tukey.py`. Verbatim outputs:
 
 ## Method-transfer exercise prompt (canteen queues)
 
-Modify improved prompt 1 for `canteen_queue_synthetic.csv` (30 rows;
+Modify improved prompt 1 for `canteen_queue_synthetic.csv (scoped: T8_6/canteen_queue_synthetic.csv)` (30 rows;
 outlet North/Middle/South with n = 12/12/6; wait_min numeric minutes,
 no missing codes): name Welch's ANOVA as primary because group sizes
 and variances are unequal, keep the classic test as a sensitivity
@@ -10915,7 +11451,7 @@ interpretation and assumptions in separate sections, with no
 causal language, because students chose their format. There
 is no randomness, so no seed is needed. Use only this
 synthetic file or approved open data. The five-clause prompt
-contract (Topic 1.9) applies.
+contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 ## Prompt card
 
@@ -10938,7 +11474,7 @@ computed results, interpretation and assumptions in separate
 sections, with no causal language unless the design supports
 it. There is no randomness, so no seed is needed (set a seed
 only if simulation is used). Use only synthetic or approved
-open data. The five-clause prompt contract (Topic 1.9)
+open data. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies.
 
 
@@ -11078,7 +11614,6 @@ for every number; separate interpretation; no claims beyond
 the file; end with three checks I can run myself.
 
 
-
 ---
 
 ## topics/W08/T8_9/prompts/prompts.md
@@ -11213,7 +11748,6 @@ used. Paste the five-clause contract first.
 ```
 
 
-
 ---
 
 ## topics/W09/T9_2/prompts/prompts_9_2.md
@@ -11223,7 +11757,7 @@ used. Paste the five-clause contract first.
 Source copy of the copy-ready plain-text prompts and prompt cards shown on
 the slides (including the "Copy-ready prompts" appendix). Keep in sync with
 content.tex; students copy from the slides. Paste the five-clause prompt
-contract from Topic 1.9 with each prompt, as stated in the prompt text.
+contract from Topic 1.4 (revisited in Topic 1.9) with each prompt, as stated in the prompt text.
 
 ## 9.2.1 Weak prompt (do not use)
 Is the new treatment better? Analyse the recovery data.
@@ -11245,7 +11779,7 @@ plus a Cochran-Mantel-Haenszel test naming any continuity correction.
 Check the smallest cell count. Separate results, interpretation and
 assumptions, name every method and default, and use no causal language
 because randomisation was not stated. I paste the five-clause prompt
-contract from Topic 1.9 with this prompt.
+contract from Topic 1.4 (revisited in Topic 1.9) with this prompt.
 
 ## 9.2.1 Follow-up prompts
 Follow-up 1: Repeat the standardisation with weights 0.25 young and
@@ -11288,7 +11822,9 @@ Write R code (base R) and Python code (pandas, scipy) that first prints
 rows, total patients and missing counts. There is no randomness, so no
 seed is needed; say so. Compute each difference with a Wald (unpooled)
 standard error, z value and two-sided p-value, adjust the family of
-three, and report the Bonferroni bound and independence benchmark for
+three (show the Holm step-down explicitly in Python, as a teaching
+choice, so I can check the multipliers against R), and report the
+Bonferroni bound and independence benchmark for
 the smallest p-value. Check the smallest cell count and rerun the young
 stratum with a Fisher exact test and a chi-square test with and without
 the Yates correction, naming each method and default. Separate results,
@@ -11481,7 +12017,7 @@ improvement is significant.
 ```text
 I am a student checking my submitted Block C practice in the debrief.
 Use Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is postcheck_gains_synthetic.csv with 44 rows,
+teaching file. The file is postcheck_gains_synthetic.csv (scoped: T9_5/postcheck_gains_synthetic.csv) with 44 rows,
 one row per starter. Columns: learner_id (text ID) and gain_points
 (numeric paired gain in points on a 0 to 100 scale). The value -999
 means missing because the learner did not complete the post-check;
@@ -11502,7 +12038,7 @@ results, interpretation and assumptions in separate sections. Do not
 claim the labs caused any gain: there is no comparison group.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -11541,7 +12077,7 @@ states the attrition, and makes no causal claim about the labs.
 ```text
 I am a student checking a new synthetic cohort in the debrief. Use
 Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is transfer_gains_synthetic.csv with 46
+teaching file. The file is transfer_gains_synthetic.csv (scoped: T9_5/transfer_gains_synthetic.csv) with 46
 rows, one row per starter. Columns: learner_id (text ID) and
 gain_points (numeric paired gain in points on a 0 to 100 scale).
 The value -999 means missing because the learner did not complete
@@ -11672,7 +12208,7 @@ five-clause contract.]
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_hours_synthetic.csv has 12 rows.
+The synthetic file data/study_hours_synthetic.csv (scoped: T10_1/study_hours_synthetic.csv) has 12 rows.
 Variables: student_id (ID), study_hours (hours per week,
 numeric), quiz_score (marks out of 100, numeric). There are
 no missing-value codes. Hours were self-selected, not assigned.
@@ -11734,7 +12270,7 @@ SD with denominator n - 2, plus the numpy std with ddof=1
 labelled as the wrong denominator. State the order in which
 numpy polyfit returns its coefficients. Keep results,
 interpretation and assumptions separate. Use no causal
-language. The five-clause prompt contract (Topic 1.9)
+language. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed. Use
 synthetic or approved open data only.
 ```
@@ -11759,7 +12295,7 @@ order of polyfit. Check linearity and equal spread from
 residuals; independence and normality cannot be proved from
 the file. Separate results, interpretation and assumptions.
 No causal language unless x was assigned. Five-clause
-contract (Topic 1.9) applies. Seed only if randomness is
+contract (Topic 1.4; revisited in Topic 1.9) applies. Seed only if randomness is
 used; otherwise say no seed is needed.
 ```
 
@@ -11774,7 +12310,7 @@ used; otherwise say no seed is needed.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, 1 to 12), quiz_marks (marks out of 100). There are
 no missing-value codes.
@@ -11787,7 +12323,7 @@ standard deviations. State which value each function returns
 first. Check linearity and outliers from a scatterplot summary.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -11796,7 +12332,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week), quiz_marks (marks out of 100). No missing codes.
 Question: refit the least squares line with study time in
@@ -11808,7 +12344,7 @@ time. Explain percentage points versus percent. Check that the
 fitted values are unchanged apart from the rescaling.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -11817,7 +12353,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, 1 to 12, so 0 was not observed), quiz_marks (marks
 out of 100). There are no missing-value codes.
@@ -11829,7 +12365,7 @@ slope with units. Say which intercepts may be interpreted and
 why, and confirm the slope and SSE do not change.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -11838,7 +12374,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/study_synthetic.csv has 12 rows, one
+The synthetic file data/study_synthetic.csv (scoped: T10_2/study_synthetic.csv) has 12 rows, one
 per student. Variables: student_id (ID), study_hours (hours
 per week, observed range 1 to 12), quiz_marks (marks out of
 100, so 100 is a ceiling). There are no missing-value codes.
@@ -11850,7 +12386,7 @@ missing cells and the observed range. Warn me if a prediction
 breaks the mark ceiling, and refuse to interpret it.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -11859,7 +12395,7 @@ Use only this synthetic file; upload nothing personal.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/cycling_transfer_synthetic.csv has 14
+The synthetic file data/cycling_transfer_synthetic.csv (scoped: T10_2/cycling_transfer_synthetic.csv) has 14
 rows, one per rider. Variables: rider_id (ID), training_hours
 (hours per week, 2 to 11), time_10km_min (minutes for 10 km).
 There are no missing-value codes.
@@ -11871,7 +12407,7 @@ missing cells and the observed range, then intercept, slope,
 correlation and SSE. Flag any prediction outside 2 to 11 hours.
 Keep results, interpretation and assumptions in separate
 sections. Use no causal verbs, because the design is
-observational. The five-clause prompt contract (Topic 1.9)
+observational. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9)
 applies. There is no randomness, so no seed is needed.
 Use only this synthetic file; upload nothing personal.
 ```
@@ -11932,7 +12468,7 @@ stored as plain text beside this file: `weak_prompt.txt`,
 `improved_prompt.txt`, `followup_prompts.txt`, `transfer_prompt.txt`,
 `prompt_card.txt`. The slides and the copy-ready appendix reproduce
 them verbatim via `\lstinputlisting`. Synthetic or approved open
-data only; paste after the five-clause contract (Topic 1.9) into
+data only; paste after the five-clause contract (Topic 1.4; revisited in Topic 1.9) into
 Copilot on a CUHK account.
 
 
@@ -12281,7 +12817,7 @@ the five-clause prompt contract pasted above.
 
 # Topic 10.8 prompts (Copilot, CUHK account; synthetic data only)
 
-## Five-clause contract (paste first, Topic 1.9)
+## Five-clause contract (paste first, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis,
@@ -12375,7 +12911,7 @@ language and compare every number line by line.
 ```text
 You are helping a non-statistics major in a CUHK
 statistics course. Use only the synthetic teaching
-file "transfer_library_synthetic.csv": 13 rows,
+file "transfer_library_synthetic.csv" (scoped: T10_8/transfer_library_synthetic.csv): 13 rows,
 "member" (integer ID), "visits" (library visits in a
 term, numeric, no missing-value code) and "books"
 (books borrowed, numeric, no missing-value code).
@@ -12420,7 +12956,6 @@ the code cannot check. Separate results,
 interpretation and assumptions; no causal verbs.
 Follow the five-clause contract pasted above.
 ```
-
 
 
 ---
@@ -12651,7 +13186,7 @@ randomness), checks residual spread by group and linearity,
 then reports coefficients with units, predictions and gaps only at
 stated values of [x], and any unprinted contrast with its standard
 error. Separate results, interpretation and assumptions; no causal
-language unless assigned. [Paste the Topic 1.9 contract.]
+language unless assigned. [Paste the Topic 1.4 contract.]
 
 
 ---
@@ -12704,7 +13239,7 @@ state what the code cannot check: unmeasured confounding
 and measurement error. Separate computed results,
 interpretation and assumptions. Do not use causal language,
 because neither design assigned the exposure. Follow the
-five-clause prompt contract from Topic 1.9 pasted above
+five-clause prompt contract from Topic 1.4 pasted above
 this prompt.
 ```
 
@@ -12777,9 +13312,8 @@ functional form and overlap, and state what adjustment
 cannot fix: unmeasured confounding and measurement error.
 Separate results, interpretation and assumptions; no causal
 language unless the design assigned the exposure. Follow
-the five-clause prompt contract from Topic 1.9.
+the five-clause prompt contract from Topic 1.4.
 ```
-
 
 
 ---
@@ -12793,7 +13327,7 @@ Copy-ready plain-text files shown verbatim on the slides:
 - `weak_prompt.txt` — weak prompt, shown only for contrast; do not use.
 - `improved_prompt.txt` — improved prompt for `housing_synthetic.csv`
   (62 rows, `-99` missing, valid n = 60), pasted after the five-clause
-  contract from Topic 1.9 into Copilot (CUHK account); synthetic or
+  contract from Topic 1.4 into Copilot (CUHK account); synthetic or
   approved open data only.
 - `followup_prompts.txt` — five follow-ups (debugging, defaults,
   assumptions, remedies, cross-check).
@@ -12828,7 +13362,7 @@ or referees, and it invites the AI to crown a winner by R-squared alone.
 See `improved_prompt.txt` (quiz_models_synthetic.csv, 120 rows; four
 nested models on the same rows; adjusted R-squared, nested F tests, AIC,
 BIC and 5-fold CV RMSE all requested), followed verbatim by
-`five_clause_contract.txt` (Topic 1.9).
+`five_clause_contract.txt` (Topic 1.4).
 
 ## Follow-up prompts
 
@@ -12853,7 +13387,7 @@ See `prompt_card.txt`; fill in every bracket before pasting.
 
 - `weak_prompt.txt` — weak prompt, do not use.
 - `improved_prompt.txt` — improved audit prompt, copy-ready on slides;
-  append `five_clause_contract.txt` (Topic 1.9, verbatim) after it.
+  append `five_clause_contract.txt` (Topic 1.4, verbatim) after it.
 - `followup_prompts.txt` — three follow-up prompts.
 - `transfer_prompt.txt` — method-transfer prompt for the workplace file;
   append the five-clause contract after it.
@@ -12879,9 +13413,10 @@ rows, variables or referee, and invites a causal claim.
 
 ## Improved prompt
 
-See `improved_prompt.txt` (capstone_synthetic.csv, 240 rows, 170
+See `improved_prompt.txt` (capstone_synthetic.csv (scoped: T11_7/capstone_synthetic.csv), 240 rows, 170
 complete cases), followed verbatim by `five_clause_contract.txt`
-(Topic 1.9).
+(Topic 1.4, where the contract is first taught;
+Topic 1.9 revisits it).
 
 ## Follow-up prompts
 
@@ -12890,7 +13425,7 @@ and plot, cross-check).
 
 ## Method-transfer prompt (Exercise 6)
 
-See `transfer_prompt.txt` (transfer_library_synthetic.csv, 180 rows,
+See `transfer_prompt.txt` (transfer_library_synthetic.csv (scoped: T11_7/transfer_library_synthetic.csv), 180 rows,
 118 complete cases), followed verbatim by the five-clause contract.
 
 ## Prompt card
@@ -13026,7 +13561,7 @@ Then append the five-clause contract, word for word.
 # Topic 12.1 prompts (source only; students copy from slides)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Each improved
-prompt below begins with the five-clause prompt contract verbatim (Topic 1.9).
+prompt below begins with the five-clause prompt contract verbatim (Topic 1.4; revisited in Topic 1.9).
 Shipped code checked by running: code/loss_compare.R/.py,
 code/complexity_compare.R/.py, code/umbrella_compare.R/.py.
 Verbatim outputs in outputs/. No jamovi.
@@ -13262,7 +13797,7 @@ missing values would be handled in each language.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 recommend deployment from these synthetic rows alone.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
@@ -13306,11 +13841,11 @@ needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 predict my next order from these synthetic rows.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -13383,7 +13918,7 @@ is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language. Finish with
 a one-sentence C.R.O.S.S. audit of your own output.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 (revisited in Topic 1.9) after this
 prompt and follow it.
 ```
 
@@ -13416,7 +13951,7 @@ needed [or: set seed ...]."
 7. Scope: "Separate results, interpretation and assumptions.
 No causal language. No deployment claim from synthetic rows.
 End with a one-sentence C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4 (revisited in Topic 1.9).
 ```
 
 
@@ -13559,7 +14094,7 @@ whether the tool shortlisted the applicant). No units apply.
 Missing values are coded as empty cells; report them first.
 Question: by group, what are the base rate, sensitivity,
 false positive rate, precision and selection rate, and which
-of equalized odds, predictive parity and selection-rate parity
+of equalised odds, predictive parity and selection-rate parity
 hold? Use these definitions exactly; do not substitute others.
 Write runnable code in R (base R only) and in Python (pandas).
 Each program must first print the number of rows and the
@@ -13618,7 +14153,7 @@ values are empty cells; report rows and missing first.
 By district, report the base rate, sensitivity, false
 positive rate, precision and selection rate with
 denominators, in R (base R) and Python (pandas), then state
-separately whether equalized odds, predictive parity and
+separately whether equalised odds, predictive parity and
 selection-rate parity hold. No randomness, so no seed is
 needed. Keep results, interpretation and assumptions
 separate, use no causal language, and never write "fair"
@@ -13628,7 +14163,7 @@ without naming the definition.
 ## prompt_card
 ```text
 PROMPT CARD: auditing a classifier for fairness
-1. Name the definitions yourself: equalized odds,
+1. Name the definitions yourself: equalised odds,
    predictive parity, selection-rate parity.
 2. Give the file, rows, columns, types and missing codes;
    demand rows and missing values first.
@@ -13927,7 +14462,7 @@ the word "fair" without naming the criterion, and do not
 cite any law, threshold or policy that is not in this prompt.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -13983,7 +14518,7 @@ Prompt card: auditing "equally accurate, therefore fair"
 You are helping a statistics student audit an early-alert
 flag for tutorial support. Use Copilot with my CUHK account
 and only the attached file, which is synthetic teaching data.
-File: transfer_synthetic.csv, 1600 rows, one row per student.
+File: transfer_synthetic.csv (scoped: T12_7/transfer_synthetic.csv), 1600 rows, one row per student.
 Columns: faculty (text, "X" or "Y", 800 rows each),
 needs_support (0 or 1, the true need status), flagged
 (0 or 1, whether the system flagged the student). No units
@@ -14027,7 +14562,7 @@ improvement is significant.
 I am a student checking my submitted Block D post-check in the
 debrief, after submission. Use Copilot with my CUHK account and
 only the attached synthetic teaching file. The file is
-postcheck_gains_synthetic.csv with 45 rows, one row per starter.
+postcheck_gains_synthetic.csv (scoped: T12_8/postcheck_gains_synthetic.csv) with 45 rows, one row per starter.
 Columns: learner_id (text ID) and gain_points (numeric paired
 gain in percentage points). The value -999 means missing because
 the learner did not complete the post-check; it is not a real
@@ -14087,7 +14622,7 @@ causal claim about Block D.
 I am a student checking a new synthetic cohort in the debrief,
 after submission. Use Copilot with my CUHK account and only the
 attached synthetic teaching file. The file is
-transfer_gains_synthetic.csv with 52 rows, one row per starter.
+transfer_gains_synthetic.csv (scoped: T12_8/transfer_gains_synthetic.csv) with 52 rows, one row per starter.
 Columns: learner_id (text ID) and gain_points (numeric paired
 gain in percentage points). The value -999 means missing because
 the learner did not complete the post-check; it is not a real
@@ -14143,8 +14678,8 @@ See `weak_prompt.txt`: it embeds the verdict ("Confirm that ... raise")
 and never says what a blank quiz score means, inviting H4 and H1.
 
 ## Improved prompt
-See `improved_prompt.txt` (study_hours_synthetic.csv, 40 rows;
-quiz_synthetic.csv, 20 rows with 2 blanks), followed verbatim by
+See `improved_prompt.txt` (study_hours_synthetic.csv (scoped: T13_1/study_hours_synthetic.csv), 40 rows;
+quiz_synthetic.csv (scoped: T13_1/quiz_synthetic.csv), 20 rows with 2 blanks), followed verbatim by
 `five_clause_contract.txt`.
 
 ## Follow-up prompts
@@ -14152,7 +14687,7 @@ See `followup_prompts.txt` (frame-swap probe, missing-value default,
 debug, cross-check).
 
 ## Method-transfer prompt (exercise)
-See `transfer_prompt.txt` (transfer_practice_synthetic.csv, 24 rows,
+See `transfer_prompt.txt` (transfer_practice_synthetic.csv (scoped: T13_1/transfer_practice_synthetic.csv), 24 rows,
 3 blank scores), followed verbatim by the five-clause contract.
 
 ## Prompt card
@@ -14237,7 +14772,7 @@ between the two versions."
 
 I am a non-statistics major auditing a claim with Copilot on my
 CUHK account. Use only the attached synthetic file
-transfer_workshop_synthetic.csv. It has 60 rows; one row is one
+transfer_workshop_synthetic.csv (scoped: T13_2/transfer_workshop_synthetic.csv). It has 60 rows; one row is one
 synthetic student. Variables: student_id (identifier), workshop
 (yes or no, self-selected, not assigned), prior_score (numeric,
 marks) and outcome_score (numeric, marks). In outcome_score,
@@ -14284,7 +14819,7 @@ Set a seed only if simulation is used; otherwise state that no
 seed is needed. Give computed results, interpretation and
 assumptions separately. Use causal verbs only if the design
 assigned the treatment, and make no claim beyond these rows.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 
 
 ---
@@ -14343,7 +14878,7 @@ slides and in the copy-ready prompts appendix.
   (group_support_synthetic.csv), followed verbatim by the contract;
   follow-ups in `followup_prompts_2.txt`.
 - `transfer_prompt.txt`: method-transfer exercise
-  (transfer_library_synthetic.csv), followed verbatim by the contract.
+  (transfer_library_synthetic.csv (scoped: T13_4/transfer_library_synthetic.csv)), followed verbatim by the contract.
 - `prompt_card.txt`: fill in every bracket before pasting.
 
 
@@ -14407,7 +14942,7 @@ the files or this prompt. The five-clause prompt contract
 (Topic 1.9) applies: I append it word for word after this prompt.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -14441,7 +14976,7 @@ what the inner join silently dropped. Do not change my files."
 ```text
 You are helping a non-statistics major audit a synthetic teaching
 dataset in Copilot (CUHK account). Use only the attached synthetic
-file workshop_transfer_synthetic.csv (96 rows). Never ask for real
+file workshop_transfer_synthetic.csv (scoped: T13_5/workshop_transfer_synthetic.csv) (96 rows). Never ask for real
 identifiers: the id values here are synthetic labels, and for real
 data I would attach only a de-identified extract.
 One row should represent one workshop participant. Variables: id
@@ -14493,7 +15028,7 @@ denominator). Set a seed only if randomness is used; otherwise
 state that no seed is needed. Give computed results,
 interpretation and assumptions separately, never claim the
 missingness mechanism is proved, and delete nothing silently.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 
@@ -14545,7 +15080,7 @@ claim why any student was confident or not: these files record
 verdicts, not causes.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -14731,7 +15266,7 @@ delete; correlations on stated rows, exploratory.
 Forbid silent deletion, modelling and causal verbs.
 Demand runnable R and Python code before results,
 results separated from interpretation/assumptions.
-Append the five-clause contract (Topic 1.9) verbatim.
+Append the five-clause contract (Topic 1.4; revisited in Topic 1.9) verbatim.
 Audit with C.R.O.S.S. before believing any sentence.
 
 
@@ -14814,7 +15349,7 @@ score sits exactly on a bin edge."
 
 You are my statistics workbench in Copilot Chat (CUHK
 account). I attach one synthetic teaching file only:
-transfer_workshop_synthetic.csv, 180 rows, 4 columns.
+transfer_workshop_synthetic.csv (scoped: T13_7/transfer_workshop_synthetic.csv), 180 rows, 4 columns.
 baseline = baseline quiz (points, complete).
 practice = practice hours per week (blank = missing).
 attended = 1 if the workshop was attended, else 0.
@@ -14850,9 +15385,8 @@ delete; correlations on stated rows, exploratory.
 Forbid silent deletion, modelling and causal verbs.
 Demand runnable R and Python code before results,
 results separated from interpretation/assumptions.
-Append the five-clause contract (Topic 1.9) verbatim.
+Append the five-clause contract (Topic 1.4; revisited in Topic 1.9) verbatim.
 Audit with C.R.O.S.S. before believing any sentence.
-
 
 
 ---
@@ -14861,7 +15395,7 @@ Audit with C.R.O.S.S. before believing any sentence.
 
 You are my statistics workbench in Copilot Chat (CUHK
 account). I attach one synthetic teaching file only:
-transfer_workshop_synthetic.csv, 180 rows, 4 columns.
+transfer_workshop_synthetic.csv (scoped: T13_7/transfer_workshop_synthetic.csv), 180 rows, 4 columns.
 baseline = baseline quiz (points, complete).
 practice = practice hours per week (blank = missing).
 attended = 1 if the workshop was attended, else 0.
@@ -14899,7 +15433,7 @@ results, and tell me the average score.
 ## topics/W14/T14_1/prompts/prompt_card.md
 
 PROMPT CARD -- capstone main analysis (fill in and reuse)
-Paste the five-clause contract from Topic 1.9 first, word
+Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, word
 for word. Then add: file name and that the data are
 synthetic or approved open data only; rows, variables,
 types, units, missing codes and data dictionary; the
@@ -14950,7 +15484,7 @@ term is contradicted, in association language only.
 
 You are helping with a FlippedStat capstone main analysis in
 Microsoft Copilot Chat on my CUHK account. Use only the
-synthetic file capstone.csv that I attach; do not use any
+synthetic file capstone_synthetic.csv (scoped: T14_1/capstone_synthetic.csv) that I attach; do not use any
 real student data.
 1. Use only the attached file. Before any analysis, report
 the rows and columns you read and the missing values in
@@ -14983,7 +15517,7 @@ mean-only baseline using the holdout column. There is no
 randomness in these fits, so no seed is needed; do not
 re-split the data.
 Write runnable R code (base R only) and runnable Python
-code (pandas, numpy, scipy) that read capstone.csv and
+code (pandas, numpy, scipy) that read capstone_synthetic.csv (scoped: T14_1/capstone_synthetic.csv) and
 print every number above. In Python state explicitly how
 you force the Welch version, because the scipy default
 differs from R. Keep interpretation in association
@@ -15017,13 +15551,14 @@ quickly and tell me it is robust.
 ```text
 I am a student verifying a capstone regression report.
 Use Copilot with my CUHK account and only the attached
-synthetic teaching file. The file is capstone_synthetic.csv
-with 240 rows, one row per student. Columns: student_id
-(text ID), prior (numeric prior attainment in points),
-hours (numeric self-reported study hours per week), tutor
-(1 if tutored, 0 if not) and score (numeric score in
-points). A blank hours or score value means missing; it is
-not zero. Nobody assigned study hours or tutoring.
+synthetic teaching file. The file is capstone_synthetic.csv (scoped: T14_2/capstone_synthetic.csv)
+with 240 rows, one row per student. Columns: id (row
+number), hours (numeric self-reported study hours per
+week), prior (numeric prior attainment in points), tutor
+(1 if tutored, 0 if not), score (numeric score in points)
+and holdout (train or test for complete cases, blank
+otherwise). A blank hours or score value means missing;
+it is not zero. Nobody assigned hours or tutoring.
 The report claims, on 205 complete cases, an adjusted
 hours slope of 1.42 points per hour with a 95 percent
 confidence interval of 0.93 to 1.91, a t statistic of 5.73
@@ -15097,13 +15632,14 @@ whatever checks look best and summarise the conclusion.
 ```text
 I am a student stress-testing a capstone regression report.
 Use Copilot with my CUHK account and only the attached
-synthetic teaching file. The file is capstone_synthetic.csv
-with 240 rows, one row per student. Columns: student_id
-(text ID), prior (numeric prior attainment in points),
-hours (numeric self-reported study hours per week), tutor
-(1 if tutored, 0 if not) and score (numeric score in
-points). A blank hours or score value means missing; it is
-not zero. Nobody assigned study hours or tutoring.
+synthetic teaching file. The file is capstone_synthetic.csv (scoped: T14_2/capstone_synthetic.csv)
+with 240 rows, one row per student. Columns: id (row
+number), hours (numeric self-reported study hours per
+week), prior (numeric prior attainment in points), tutor
+(1 if tutored, 0 if not), score (numeric score in points)
+and holdout (train or test for complete cases, blank
+otherwise). A blank hours or score value means missing;
+it is not zero. Nobody assigned hours or tutoring.
 The primary fit regresses score on hours, prior and tutor
 on 205 complete cases and reports an hours slope of 1.42
 points per hour (95 percent confidence interval 0.93 to
@@ -15193,7 +15729,7 @@ hours and for coaching.
 Prompt card: verify first, then price fragility.
 1. Attach only the named synthetic or approved file; use
    Copilot with your CUHK account; append the five-clause
-   contract from Topic 1.9 word for word.
+   contract from Topic 1.4 (revisited in Topic 1.9) word for word.
 2. Count first: rows, missing values per column, and the
    complete-case denominator before any fit.
 3. Verify every headline number by a second route that
@@ -15226,31 +15762,37 @@ headline for the memo.
 ```text
 I am a student writing my capstone report. Use Copilot with my
 CUHK account and only the attached synthetic teaching file. The
-file is capstone_synthetic.csv with 60 rows, one row per student.
-Columns: student_id (text ID), score (numeric, exam points),
-hours (numeric, revision hours) and prior (numeric, prior
-attainment points). Empty cells mean missing; they are not zeros
-and there is no numeric missing-value code. Question: among
-students with similar prior attainment, how many points higher
-is the score per extra revision hour, with a 95 percent t
-confidence interval? Please write R code (base R only) and
+file is capstone_synthetic.csv (scoped: T14_3/capstone_synthetic.csv) with 240 rows, one row per
+student, identical to the Topic 14.1 capstone file. Columns:
+id (integer ID), hours (numeric, revision hours), prior
+(numeric, prior attainment points), tutor (0/1, tutored or
+not), score (numeric, exam points) and holdout (train/test,
+empty where the model row is incomplete). Empty cells mean
+missing; they are not zeros and there is no numeric
+missing-value code. Question: among students with similar
+prior attainment and the same tutoring status, how many points
+higher is the score per extra revision hour, with a 95 percent
+t confidence interval? Please write R code (base R only) and
 Python code (pandas, numpy, scipy) that first prints the rows
-in the file, the missing values in each column and the complete
-rows analysed, then fits the crude model score on hours and the
-adjusted model score on hours and prior by least squares on the
-complete rows. Print both slopes with standard errors, and for
-the adjusted slope also t, degrees of freedom, the p-value, the
-95 percent t interval, the prior coefficient and R-squared.
-Name every default that matters, especially how each tool
-handles missing rows. There is no randomness, so no seed is
-needed. Check the assumptions you can check from the file, such
-as residual spread, and say which you cannot check. Report
-computed results, interpretation and assumptions in separate
-sections. Revision hours were observed, not assigned, so do
-not use causal language and do not draft a policy headline.
+in the file, the missing values in each model column and the
+complete rows analysed, then fits the crude model score on
+hours and the adjusted model score on hours, prior and tutor
+by least squares on the complete rows. Print both slopes with
+standard errors, and for the adjusted model also t, degrees of
+freedom, the p-value, the 95 percent t interval, the
+intercept, the prior and tutor coefficients with the tutor
+interval, and R-squared. Name every default that matters,
+especially how each tool handles missing rows and why holdout
+is excluded from the complete-case rule. There is no
+randomness, so no seed is needed. Check the assumptions you
+can check from the file, such as residual spread, and say
+which you cannot check. Report computed results,
+interpretation and assumptions in separate sections. Revision
+hours and tutoring were observed, not assigned, so do not use
+causal language and do not draft a policy headline.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -15268,9 +15810,10 @@ not use causal language and do not draft a policy headline.
 
 ```text
 1. Show the crude and adjusted slopes side by side, fit prior
-on hours, and check the identity crude = adjusted + prior
-coefficient times that slope. Explain in one sentence why the
-crude slope is larger, without causal language.
+on hours and tutor on hours, and check the identity crude =
+adjusted + prior coefficient times the first slope + tutor
+coefficient times the second slope. Explain in one sentence
+why the crude slope is larger, without causal language.
 2. Check the adjusted model residuals: print the residual
 standard deviation, the largest absolute residual and a
 Shapiro-Wilk normality check in both R and Python. Say what
@@ -15278,8 +15821,8 @@ these checks can and cannot establish about the interval.
 3. Rewrite the headline and the five memo lines (Measured,
 Missing, Comparison, Supported, Not supported) so every number
 matches the output above, the comparison is students with
-similar prior attainment, and no verb claims that requiring an
-extra hour would raise scores.
+similar prior attainment and the same tutoring status, and no
+verb claims that requiring an extra hour would raise scores.
 ```
 
 ## Transfer prompt
@@ -15318,8 +15861,8 @@ Data dictionary: [n] rows, one row per [unit]; columns [names,
 types, units]; missing values are [empty cells / code], never
 zeros or real values.
 Question and method: [estimand], by [named method, e.g. least
-squares adjusting for prior attainment, 95 percent t interval
-on the residual degrees of freedom].
+squares adjusting for prior attainment and tutoring status,
+95 percent t interval on the residual degrees of freedom].
 Code: R ([packages]) and Python ([packages]); print rows,
 missing per column and complete rows first; state the
 missing-row default in each tool.
@@ -15338,7 +15881,7 @@ Then append the five-clause contract, word for word.
 
 # Topic 14.4 prompts (source only; students copy from slides)
 
-- `contract.txt` — five-clause prompt contract (Topic 1.9), verbatim.
+- `contract.txt` — five-clause prompt contract (Topic 1.4; revisited in Topic 1.9), verbatim.
 - `audit_prompt.txt` — improved peer-review audit prompt (Part B).
 - `followups.txt` — debug, assumptions and adjustment follow-ups.
 - `transfer_prompt.txt` — method-transfer exercise prompt.
@@ -15358,7 +15901,7 @@ data, no recomputation and no claim budget.
 
 Use in Copilot Chat with your CUHK account. Synthetic or approved open
 data only; never upload personal or confidential data. The five-clause
-prompt contract (Topic 1.9) applies to every prompt below.
+prompt contract (Topic 1.4; revisited in Topic 1.9) applies to every prompt below.
 
 ## Weak prompt (do not use)
 
@@ -15373,29 +15916,32 @@ refusal, and "proving" invites causal language the design cannot support.
 ```text
 I am a student using Copilot on my CUHK account to prepare a
 five-minute recorded briefing for a non-specialist. Use synthetic
-data only. The file data/capstone_briefing_synthetic.csv has 60 rows.
-Variables: student_id (ID), hours (revision hours, numeric, blank
-means missing), prior (starting score in points, numeric, blank
-means missing), score (final score in points, numeric). Nobody was
-assigned revision time; this is an observational design.
+data only. The file data/capstone_synthetic.csv (scoped: T14_5/capstone_synthetic.csv) has 240 rows.
+Variables: id (ID), hours (revision hours, numeric, blank means
+missing), prior (starting score in points, numeric), tutor
+(tutoring status, 0 or 1), score (final score in points, numeric,
+blank means missing), holdout (train/test label, blank where the
+model variables are incomplete). Nobody was assigned revision
+time; this is an observational design.
 First recompute the headline numbers. Write R code (base R) and
 Python code (pandas, numpy, scipy) that first print the number of
-rows, the missing count in each column, and the complete-case n.
-Then fit score on hours and prior by least squares on complete
-cases and print the hours slope, its standard error, t, degrees of
+rows, the missing count in each model column, and the complete-
+case n for hours, prior, tutor and score. Then fit score on
+hours, prior and tutor by least squares on those complete cases
+and print the hours slope, its standard error, t, degrees of
 freedom, and the 95 percent t interval, naming how each language
 handles incomplete rows by default. There is no randomness, so no
 seed is needed; say so.
 Then draft a spoken script of at most 650 words (130 words per
 minute for five minutes). Keep these exactly: the denominator
-"53 had complete information" out of 60, the interval "roughly 1.3
-to 3.1" points, and this refusal sentence verbatim: "But nobody was
-assigned revision time, so this does not show that requiring the
-hour would raise anyone's score." List every number you use and
-where it came from. Keep computed results, interpretation and
-assumptions in separate sections, use no causal language, and do
-not promise any individual student a score gain. The five-clause
-prompt contract (Topic 1.9) applies.
+"205 had complete information" out of 240, the interval "roughly
+0.9 to 1.9" points, and this refusal sentence verbatim: "But
+nobody was assigned revision time, so this does not show
+requiring the hour would raise anyone's score." List every number
+you use and where it came from. Keep computed results,
+interpretation and assumptions in separate sections, use no
+causal language, and do not promise any individual student a
+score gain. The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Follow-up prompts
@@ -15410,7 +15956,7 @@ every default: na.omit in R lm, dropna in pandas, and why numpy
 lstsq gives no standard error. Which printed numbers would change
 if incomplete rows were kept or blanks were treated as zero?"
 Follow-up 3 (assumptions and scope): "Check the assumptions behind
-the interval: linearity, residual spread, and whether the 7
+the interval: linearity, residual spread, and whether the 35
 incomplete records could shift the slope. Then shorten the script
 by 100 words without removing the denominator, the interval, or
 the refusal sentence, and list every number that remains."
@@ -15438,7 +15984,7 @@ Then give one spoken sentence for a non-specialist that keeps the
 denominator, the spoken interval, and the refusal that no
 requirement effect is shown. Keep computed results, interpretation
 and assumptions in separate sections and use no causal language.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.
 ```
 
 ## Prompt card
@@ -15504,7 +16050,7 @@ respondents, never as all students, and make no causal claim
 about the programme: there is no comparison group.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4; revisited in Topic 1.9)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -15542,7 +16088,7 @@ no claim that the programme caused anything.
 I am a student reporting a library workshop feedback survey.
 Use Copilot with my CUHK account and only the attached
 synthetic teaching file. The file is
-transfer_library_synthetic.csv with 60 rows, one row per
+transfer_library_synthetic.csv (scoped: T14_6/transfer_library_synthetic.csv) with 60 rows, one row per
 invited attendee. Columns: attendee_id (text ID) and
 item_workshop (integer 1 to 5, where 1 is strongly disagree
 and 5 is strongly agree). The value -9 means the attendee did

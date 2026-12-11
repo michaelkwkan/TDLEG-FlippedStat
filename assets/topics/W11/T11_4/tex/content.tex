@@ -1,0 +1,1175 @@
+% Topic 11.4 Multicollinearity | v1.4 (Kan 2026-12-10)
+% Datasets in data/*.csv; code/ outputs/ prompts/ shipped; numbers in
+% data/verify_T11_4_v14.py (+ expected values); figures \addplot table
+% from data/fig_*.csv (see FIGURE_MANIFEST.md). Multicollinearity framing
+% adapted from IMS2 S25.2: credited on the end Credits slide and in
+% docs/SOURCES.md only; no citations elsewhere on student slides.
+\section{Symptoms}
+% FS-ID: 11.4.1 | FS-STAGE: outcomes, predict
+\begin{frame}[label=fs114-outcomes]{Topic 11.4: Outcomes and a Prediction}
+\FSLO{W11.3 --- Recognise multicollinearity and compare nested models on
+the same rows (subtopics 11.4.1--11.4.3).}
+\FSPredict{Two predictors correlate at $0.970$, each is sensible alone,
+yet together one coefficient turns negative. Predict whether the model
+is biased, whether predictions inside the data cloud are ruined, and
+what happens to the standard errors.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your three predictions in mind: this topic separates
+\FSKey{bias} from \FSConcept{variance}, and \FSGood{prediction} from
+\FSWarn{coefficient interpretation}.
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: question
+\begin{frame}[label=fs114-two-predictors]{Two Predictors, One Story, Wild Coefficients}
+\begin{itemize}\fsitems[0.9em]
+\item We consider a Hong Kong housing model based on a sample of size
+$n=\FSNum{60}$ valid rows. \FSSynthetic{}
+\item The two predictors are the standardised floor area $x_1$ and the
+standardised room count $x_2$, and their correlation is
+$\FSNum{0.970}$.
+\item The correlation is so high because big flats usually have more
+rooms.
+\item The truth used to generate the data is $y=5+2x_1+\text{noise}$, so
+the room count $x_2$ has no role of its own in the generating process.
+\item The outcome $y$ is a price index, and knowing the truth lets us
+judge exactly what the fitted model gets wrong.
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: question
+\begin{frame}[label=fs114-sensible-alone]{Sensible Alone, Wild Together}
+\begin{itemize}\fsitems[0.9em]
+\item Each predictor looks sensible when it is used on its own in a
+simple regression.
+\item The two coefficients become $\FSNum{3.29}$ and $\FSNum{-1.36}$
+when both predictors are included together.
+\item The negative room coefficient is difficult to defend in a housing
+model, because it suggests that extra rooms are associated with lower
+prices once area is held fixed.
+\item Loan data meet the same issue, where correlated borrower variables
+complicate model estimation.
+\item We now put a price on that complication by measuring how much
+precision the correlation destroys.
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs114-exact-near]{Exact Versus Near Collinearity}
+\begin{definition}
+We say that predictors are \emph{collinear} when one of them is, or
+nearly is, a linear combination of the others.
+\FSKey{Exact collinearity} makes the coefficients unidentified, because
+infinitely many coefficient combinations produce exactly the same fitted
+values.
+\FSConcept{Near collinearity} leaves the coefficients identified in
+principle, but it makes them very imprecise in practice.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The distinction matters because software behaves very differently
+in the two cases.
+\item We examine the exact case first and the near case second.
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs114-exact-practice]{Exact Collinearity and Near Collinearity in Practice}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a third predictor satisfies $x_3=2x_1$ exactly, so
+that the design matrix has $3$ predictor columns but only rank $2$.
+\item This situation is the dummy trap of Topic 11.2 dressed in
+continuous clothing.
+\item Software confronted with exact collinearity will drop a column,
+fail outright, or impose a constraint that it does not announce to the
+user.
+\item Our housing correlation of $0.970$ is not equal to $1$, so the
+software happily prints numbers for both coefficients.
+\item Those printed numbers carry standard errors that are inflated
+about fourfold, as we quantify in \emph{The VIF in Our Housing Example}.
+\item \textbf{Printing a number is not the same as knowing it.}
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: example
+\begin{frame}[label=fs114-symptom-table]{The Symptom Table Uses the Same Rows Throughout}
+The table below compares three models that are all fitted to the same
+$60$ valid rows, so every change in the estimates comes from the
+predictors rather than from a changing sample. \FSSynthetic{}
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Model ($n=60$) & $x_1$ coef (SE) & $x_2$ coef (SE) & $R^2$\\\midrule
+$x_1$ alone & $1.89\ (0.16)$ & --- & $0.694$\\
+$x_2$ alone & --- & $1.63\ (0.18)$ & $0.593$\\
+Both & $3.29\ (0.65)$ & $-1.36\ (0.61)$ & $0.718$\\\bottomrule
+\end{tabular}
+\end{center}
+We read the table from the single-predictor rows down to the joint row,
+because that comparison reveals the \FSKey{symptoms}.
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: example
+\begin{frame}[label=fs114-fingerprint]{Reading the Fingerprint in the Table}
+\begin{itemize}\fsitems[0.9em]
+\item The standard error on $x_1$ balloons from $\FSNum{0.16}$ to
+$\FSNum{0.65}$ when $x_2$ joins the model.
+\item The coefficient on $x_2$ flips its sign, moving from $1.63$ on
+its own to $-1.36$ in the joint model.
+\item The value of $R^2$ barely moves, rising only from $0.694$ to
+$0.718$, even though the coefficients swing wildly.
+\item The joint $t$-ratios are approximately $5.0$ and $-2.2$, so both
+coefficients are conventionally significant.
+\item \textbf{Statistical significance does not rescue the
+interpretation of either coefficient.}
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: visual, example
+\begin{frame}[label=fs114-se-bars]{Standard Errors Balloon When the Twin Enters}
+The bars below are the standard errors from
+\emph{The Symptom Table Uses the Same Rows Throughout}, redrawn from the
+shipped data.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=22pt,ymin=0,ymax=0.78,xmin=0.3,xmax=4.7,
+  xtick={1,2,3,4},xticklabels={$x_1$ alone,$x_1$ joint,$x_2$ alone,$x_2$ joint},
+  ylabel={standard error},nodes near coords,
+  nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=idx,y=se,col sep=comma]
+  {data/fig_se_bars.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Each standard error roughly quadruples in the joint model, while $R^2$
+gains only $0.024$: precision is the price of asking the data to
+\FSWarn{separate twins}.
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs114-holding-fixed]{Holding Fixed Asks About Flats That Barely Exist}
+\begin{itemize}\fsitems[0.9em]
+\item The coefficient on $x_1$ in the joint model describes what
+happens when floor area increases while the room count is
+\FSKey{held fixed}.
+\item That comparison asks about flats that grow larger without gaining
+any rooms.
+\item Such flats are rare in these data, because area and room count
+move together with a correlation of $0.970$.
+\item The regression must therefore answer a question about a kind of
+flat that the sample hardly contains.
+\item The next frame shows this shortage of relevant data as a picture.
+\end{itemize}
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: visual
+\begin{frame}[label=fs114-scatter]{Why ``Holding Fixed'' Runs Out of Data}
+The $60$ valid rows themselves form a thin diagonal cloud with
+correlation $0.970$. \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.8cm,xmin=-2.9,xmax=2.9,
+  ymin=-2.9,ymax=2.9,
+  xlabel={$x_1$ (standardised area)},ylabel={$x_2$ (standardised rooms)},
+  xtick={-2,-1,0,1,2},ytick={-2,-1,0,1,2},
+  legend style={at={(0.02,0.98)},anchor=north west,font=\small,
+    draw=FSGrey!50,fill=white,fill opacity=0.9,text opacity=1}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSNavy]
+  table[x=x1,y=x2,col sep=comma] {data/fig_housing_scatter.csv};
+\addlegendentry{60 valid rows}
+\addplot[FSError,dashed,line width=1.1pt]
+  table[x=x,y=y,col sep=comma] {data/fig_diagonal.csv};
+\addlegendentry{$x_2=x_1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Separating the effect of $x_1$ from the effect of $x_2$ means
+extrapolating \FSWarn{perpendicular to the cloud}, where the data are
+silent.
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs114-checklist]{A Diagnostic Checklist for Multicollinearity}
+\begin{enumerate}\fsitems[0.6em]
+\item We first check whether the predictor correlations, or
+equivalently the auxiliary values $R_j^2$, are large, and in our
+example the auxiliary value is $0.941$.
+\item We then check whether the standard errors balloon and the signs
+flip when a correlated predictor enters a model fitted to the
+\emph{same rows}.
+\item We also check whether $R^2$ and the fitted values barely move
+while the individual coefficients swing a great deal.
+\item We do not require the individual $t$-ratios to be weak, because
+in this example they are $5.0$ and $-2.2$ and are conventionally
+significant.
+\item The fingerprint in this example is instead the combination of a
+\FSWarn{wrong sign} and a \FSWarn{ballooning standard error}.
+\end{enumerate}
+We should run these checks before interpreting any coefficient, rather
+than after a surprising sign has embarrassed the report.
+\FSID{11.4.1}
+\end{frame}
+
+\section{Unstable signs}
+\begin{frame}[label=fs114-predict-signs]{Opening Question: Unstable Signs}
+\FSPredict{The joint coefficients are $3.29$ and $-1.36$, yet their sum
+is $1.93$, close to the $x_1$-alone slope of $1.89$. Predict whether
+that agreement is a coincidence, and what it tells us about what the
+data can and cannot estimate.}
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fs114-sum-pinned]{The Sum Is Pinned and the Split Is Not}
+\begin{proposition}
+Suppose that $x_2$ is approximately equal to $x_1$ when both predictors
+are measured in the same units.
+The fitted values then depend mainly on the \FSKey{sum} $b_1+b_2$, so
+many different \FSWarn{splits} of that sum fit the data almost equally
+well.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The data can tell us a great deal about the combined contribution
+of the two predictors.
+\item The data can tell us very little about how that combined
+contribution should be divided between them.
+\end{itemize}
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: proof, example
+\begin{frame}[label=fs114-why-sum]{Why the Data Price the Sum Rather Than the Split}
+\begin{proofup}
+The fitted contribution $b_1x_1+b_2x_2$ is approximately equal to
+$(b_1+b_2)x_1$ whenever $x_2$ is approximately equal to $x_1$.
+Changing the split while keeping the sum fixed therefore changes the
+fitted values only slightly.
+The data consequently price the sum of the coefficients rather than the
+split between them.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item In our example the estimated sum is
+$b_1+b_2=3.29-1.36=\FSNum{1.93}$.
+\item That sum is close to the slope of $1.89$ from the model that uses
+$x_1$ alone.
+\item The wild individual coefficients are therefore two large numbers
+that nearly cancel each other.
+\end{itemize}
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: visual, example
+\begin{frame}[label=fs114-coef-points]{Coefficients Alone Versus Together}
+The four points below are the coefficients from the symptom table; the
+dashed line marks zero.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.8cm,xmin=0.4,xmax=4.6,
+  ymin=-2.1,ymax=3.9,xtick={1,2,3,4},
+  xticklabels={$x_1$ alone,$x_1$ joint,$x_2$ alone,$x_2$ joint},
+  ylabel={coefficient},nodes near coords,
+  nodes near coords style={font=\small}]
+\addplot[FSError,dashed,line width=1.1pt]
+  table[x=idx,y=zero,col sep=comma] {data/fig_zero_line.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSNavy]
+  table[x=idx,y=coef,col sep=comma] {data/fig_coef_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Alone, both coefficients are positive and similar; together, one
+overshoots and the other crosses zero, while their \FSKey{sum} stays
+near $1.9$.
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs114-variance-bias]{A Variance Problem Rather Than a Bias Problem}
+\begin{itemize}\fsitems[0.9em]
+\item Under a correctly specified model with exogenous predictors,
+multicollinearity is a \FSConcept{variance} problem rather than a
+\FSKey{bias} problem.
+\item The estimates remain centred on the truth, but they spread out
+very widely around it from sample to sample.
+\item The centre itself moves when the model is misspecified, because
+then the coefficients estimate a different quantity altogether.
+\item \textbf{Collinearity is therefore not an alibi for a badly
+specified model.}
+\end{itemize}
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs114-prediction-stable]{Prediction Is Comparatively Stable}
+\begin{itemize}\fsitems[0.9em]
+\item Fitted values and predictions remain comparatively stable for new
+rows that lie \emph{inside} the cloud of observed data.
+\item Inside the cloud the predictors $x_1$ and $x_2$ move together in
+the same way as they did in the training data.
+\item Such predictions rely mainly on the pinned sum $b_1+b_2$, which
+the data estimate well: at $x_1=x_2=1$ the joint model predicts
+$\FSNum{6.91}$ and the $x_1$-only model predicts $\FSNum{6.91}$, against
+a true mean of $7$.
+\item The word \emph{stable} is comparative rather than absolute,
+because the prediction variance is still inflated relative to an
+orthogonal design.
+\end{itemize}
+\FSID{11.4.2}
+\end{frame}
+
+% FS-ID: 11.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs114-interpretation-unstable]{Interpretation Is Not Stable at All}
+\begin{itemize}\fsitems[0.9em]
+\item The meaning of each individual coefficient is not stable, because
+the data cannot separate the two predictors.
+\item Predictions far off the diagonal are equally unstable, and a huge
+flat with only one room is exactly such a case: at $x_1=2$, $x_2=-1$
+the joint model predicts $\FSNum{12.92}$, the $x_1$-only model predicts
+$8.80$, and the true mean is $9$.
+\item Predicting for that flat amounts to extrapolation wearing the
+clothes of an ordinary regression prediction.
+\item Our goal decides the remedy, because a prediction task may keep
+both predictors while an interpretation task may not.
+\item An interpretation task must instead combine the predictors, drop
+one of them on subject-matter grounds, or collect new data that
+separate them.
+\end{itemize}
+\FSID{11.4.2}
+\end{frame}
+
+\section{Variance inflation factor as an idea}
+\begin{frame}[label=fs114-predict-vif]{Opening Question: Variance Inflation Factor}
+\FSPredict{The auxiliary $R^2$ for $x_1$ on $x_2$ is $0.941$, so only
+about $6\%$ of the variation in $x_1$ is independent of $x_2$. Predict
+roughly how many times larger the variance of $b_1$ becomes, and how
+many times larger its standard error becomes.}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs114-vif-definition]{The Variance Inflation Factor Prices the Inflation}
+\begin{definition}
+We regress the predictor $x_j$ on all of the other predictors,
+including an intercept in that \FSConcept{auxiliary regression}.
+We denote the coefficient of determination from that auxiliary
+regression by $R_j^2$.
+The \emph{variance inflation factor} for $x_j$ is then defined by
+$\mathrm{VIF}_j=1/(1-R_j^2)$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The auxiliary regression asks how well the other predictors can
+already explain $x_j$.
+\item A large value of $R_j^2$ means that very little independent
+variation in $x_j$ remains for identifying its own coefficient.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fs114-vif-multiplies]{The VIF Multiplies the Variance of the Coefficient}
+\begin{proposition}
+Suppose that we hold the error variance $\sigma^2$ and the centred sum
+of squares of $x_j$ fixed.
+The variance $\Var(b_j)$ is then multiplied by $\mathrm{VIF}_j$
+relative to an orthogonal design.
+The standard error of $b_j$ is correspondingly multiplied by
+$\sqrt{\mathrm{VIF}_j}$.
+\end{proposition}
+\begin{proofup}
+Orthogonalising $x_j$ against the other predictors leaves only the
+fraction $1-R_j^2$ of its variation available to identify $b_j$.
+The variance of the estimator scales with the reciprocal of that usable
+variation.
+That reciprocal is exactly the variance inflation factor
+$\mathrm{VIF}_j=1/(1-R_j^2)$.
+\end{proofup}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: example
+\begin{frame}[label=fs114-vif-housing]{The VIF in Our Housing Example}
+\begin{itemize}\fsitems[0.9em]
+\item The auxiliary value in our example is $R_j^2=\FSNum{0.941}$, so
+the variance inflation factor is approximately
+$\mathrm{VIF}\approx\FSNum{16.85}$ for each predictor.
+\item The standard errors therefore inflate by a factor of about
+$\sqrt{16.85}\approx\FSNum{4.10}$ relative to an orthogonal design.
+\item The observed ratio of standard errors for $x_1$ is
+$0.65/0.16\approx3.97$, which agrees with the prediction only
+approximately.
+\item The agreement is only approximate because the model with $x_1$
+alone is not the orthogonal comparator that the theory describes.
+\item We should therefore treat the match between $4.10$ and $3.97$ as
+reassuring rather than exact.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: visual, example
+\begin{frame}[label=fs114-vif-curve]{The VIF Grows Without Mercy Near $R_j^2=1$}
+The curve below shows how quickly the variance inflation factor
+explodes as the auxiliary value $R_j^2$ approaches $1$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,xmin=0,xmax=1,ymin=0,
+  ymax=22,xlabel={auxiliary $R_j^2$},ylabel={VIF},
+  xtick={0,0.5,0.8,0.9,0.95},ytick={0,5,10,15,20},
+  legend style={at={(0.02,0.98)},anchor=north west,font=\small,
+    draw=FSGrey!50,fill=white,fill opacity=0.9,text opacity=1}]
+\addplot[FSBlue,line width=1.4pt]
+  table[x=r2,y=vif,col sep=comma] {data/fig_vif_curve.csv};
+\addlegendentry{$\mathrm{VIF}=1/(1-R_j^2)$}
+\addplot[only marks,mark=*,mark size=3.2pt,FSError]
+  table[x=r2,y=vif,col sep=comma] {data/fig_vif_point.csv};
+\addlegendentry{this example: $R_j^2=0.941$, VIF $16.85$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Quote the standard-error multiplier, not a magic threshold: a VIF above
+$10$ is a \FSWarn{flag to think}, not a verdict (VIF $2$, $5$, $10$, $20$
+at $R_j^2$ equal to $0.5$, $0.8$, $0.9$, $0.95$).
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs114-remedies]{Three Genuine Remedies}
+\begin{itemize}\fsitems[0.9em]
+\item We can \FSGood{combine} near-duplicate predictors into a single
+meaningful quantity, such as the floor area per room, or here their
+mean: that fit gives a coefficient of $\FSNum{1.78}$ with standard
+error $0.17$ and $R^2=0.650$, a stable answer to a combined question.
+\item We can \FSKey{drop} one predictor on subject-matter grounds,
+provided that we accept the consequences of that choice.
+\item Dropping a confounder trades variance for bias and changes the
+estimand, as Topic 11.3 explained.
+\item We can \FSGood{collect} new data in which the two predictors
+vary separately, so that the design itself separates them.
+\item Each remedy changes either the question, the model, or the data,
+and none of them is free.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs114-non-remedies]{Two Popular Non-Remedies}
+\begin{itemize}\fsitems[0.9em]
+\item Centring the predictors does not cure \emph{essential}
+collinearity between two genuinely correlated variables: centring
+$x_1$ and $x_2$ here leaves the slopes at $3.29$ and $-1.36$ and their
+standard errors at $0.65$ and $0.61$, exactly as before.
+\item In a product-term model, centring removes only the non-essential
+correlation between $x$ and $xD$, and it re-aims the lower-order
+coefficients at a new reference point.
+\item The fitted values and the standard error of the slope difference
+remain unchanged by centring, as Topic 11.2 showed.
+\item Collecting more rows of exactly the same kind shrinks all of the
+standard errors together.
+\item Those extra rows nevertheless leave the inflation factor itself
+standing, because the predictors remain just as correlated as before.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: example
+\begin{frame}[label=fs114-transfer-example]{Transfer to Economics and Advertising}
+\begin{example}
+We consider marketing data in which television spend and social-media
+spend rise together during campaign weeks. \FSSynthetic{}
+One of the two coefficients turns negative when both channels enter the
+model together.
+The budget question asks which channel works, and that is exactly the
+question that these data cannot separate.
+\end{example}
+\begin{solution*}
+We report the association for the combined spend rather than for either
+channel separately.
+We state the variance inflation factor and the corresponding
+standard-error multiplier alongside that combined estimate.
+We design separating variation, such as staggered campaigns across
+weeks or regions, before we allocate any budget according to individual
+coefficients.
+\end{solution*}
+\FSID{11.4.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Multicollinearity with AI}
+\begin{frame}[label=fs114-predict-prompt]{Opening Question: Prompt, Code, Result}
+\FSPredict{You ask Copilot ``which predictor matters? Drop the
+insignificant one.'' Predict what that instruction does to a
+multicollinear model, and what a checkable prompt must forbid.}
+\begin{itemize}\fsitems[0.7em]
+\item We return to the housing worked example and now start from data:
+\texttt{data/housing\_synthetic.csv} \FSSynthetic{}, with $62$ rows,
+two $-99$ missing codes and valid $n=60$.
+\item The \FSWarn{weak prompt} names no file, no variables, no missing
+codes and no method, and it orders automatic deletion --- exactly the
+move this topic warns against.
+\item An \FSGood{improved prompt} states the role, describes the data,
+states the question and the method, and asks for runnable code in both
+R and Python.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-weak-improved]{Weak Prompt Versus Improved Prompt}
+\begin{itemize}\fsitems[0.85em]
+\item \FSWarn{Weak:} ``Fit a regression to my housing data and tell me
+which predictor matters. Drop whichever variable is not significant.''
+It names no file, no variables, no missing codes and no checks, so any
+number returned is uncheckable, and the deletion rule is indefensible
+under collinearity.
+\item \FSGood{Improved:} the prompt on the next slides names the role,
+the file, $n$, variables, types, units and missing codes, the
+same-rows method, the code languages and packages, and the checks to
+print first.
+\item The prompting skill lies in forbidding the automatic deletion and
+in demanding the sum $b_1+b_2$, because that pinned quantity exposes
+what the data actually know.
+\item The lesson is that better prompts produce more correct, more
+\FSKey{checkable} analyses; the prompt is part of the method.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-prompt1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account) after the five-clause contract
+(Topic 1.9); synthetic or approved open data only. Copy the plain text
+below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-prompt2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-prompt3]{The Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/multicollinearity_11_4.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints rows and the missing count \FSKey{before} any
+statistic, removes the $-99$ codes explicitly, and fits every model on
+the \FSConcept{same valid rows}.
+\item There is \FSGood{no randomness} in this calculation, so no seed
+is needed, exactly as the prompt required the code to state.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/multicollinearity_11_4.R}
+\begin{itemize}\fsitems[0.4em]
+\item The three same-rows fits print coefficients, standard errors and
+$R^2$ for direct comparison with the symptom table.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=26]{code/multicollinearity_11_4.R}
+\begin{itemize}\fsitems[0.4em]
+\item In R, \texttt{lm(y \textasciitilde{} x1 + x2)} includes the
+\FSConcept{intercept by default}, and the VIFs are computed from the
+auxiliary regressions in the definition; \texttt{car::vif(fit)} reports
+the same two named values when package \texttt{car} is installed, and
+never a VIF for the intercept.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/multicollinearity_11_4.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads $-99$ as an ordinary number, so the filter
+must be written out in full, exactly as in R.
+\item Python's \texttt{statsmodels} does \FSWarn{not} add an intercept
+automatically: \texttt{add\_constant} must be called, and its column
+order decides the indices used later.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/multicollinearity_11_4.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same three same-rows fits are printed with coefficients,
+standard errors and $R^2$, so the Python output can be checked line by
+line against the R output.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=29]{code/multicollinearity_11_4.py}
+\begin{itemize}\fsitems[0.4em]
+\item The joint fit is stored so that its coefficients can be summed
+after the VIFs are computed.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=30,lastline=38]{code/multicollinearity_11_4.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{variance\_inflation\_factor}
+takes a design matrix and a column index, so indices $1$ and $2$ are
+$x_1$ and $x_2$ only because the constant was added first; index $0$
+would ask for a meaningless VIF for the constant itself.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/multicollinearity_11_4_R.txt}
+This is the verbatim console output of running
+\texttt{code/multicollinearity\_11\_4.R} with Rscript (R 4.3.3, base R);
+it was not typed by hand.
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=19]{outputs/multicollinearity_11_4_R.txt}
+The joint fit, auxiliary $R^2$ values, VIFs and pinned sum are the
+numbers from \emph{The Symptom Table Uses the Same Rows Throughout} and
+\emph{The VIF in Our Housing Example}.
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/multicollinearity_11_4_python.txt}
+This is the verbatim console output of running
+\texttt{code/multicollinearity\_11\_4.py} (Python 3.12.3, statsmodels
+0.15.0, pandas 2.1.4, numpy 1.26.4); it was not typed by hand.
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=16]{outputs/multicollinearity_11_4_python.txt}
+The scatter in \emph{Why ``Holding Fixed'' Runs Out of Data} is the
+TikZ redrawn from R/Python output of the same $60$ valid rows.
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-reading-output]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $62$ rows were read, $2$ were
+missing ($-99$), and the valid sample size is $n=60$ for every model.
+Every comparison rests on those counts.
+\item The correlation $\FSNum{0.970}$ and auxiliary $R^2=\FSNum{0.941}$
+say the predictors are near-twins; the VIF of $\FSNum{16.85}$ prices
+that as a standard-error multiplier of about $\FSNum{4.10}$.
+\item The joint coefficients $3.29$ and $-1.36$ are the unstable split;
+their sum $1.93$ is the pinned quantity, and $R^2$ rising only from
+$0.694$ to $0.718$ shows the second predictor adds little fit.
+\item We can check the arithmetic in Excel, where
+\texttt{=1/(1-0.941)} gives approximately $16.95$ on the rounded
+auxiliary $R^2$, and \texttt{=SQRT(16.85)} gives approximately $4.10$.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-defaults]{Comparing R and Python: Same VIF, Different Defaults}
+\begin{itemize}\fsitems[0.45em]
+\item \FSKey{R:} \texttt{lm} adds the intercept by default, and
+\texttt{car::vif(fit)} takes the fitted model, so it knows which column
+is the intercept and reports VIFs for $x_1$ and $x_2$ only (generalised
+VIFs for multi-degree-of-freedom terms). Our checked R code computes
+the same values from the auxiliary regressions, because package
+\texttt{car} is not installed in the checking environment.
+\item \FSKey{Python:} \texttt{variance\_inflation\_factor} takes a raw
+design matrix and an index. You must add the constant yourself, skip
+its index, and name the \texttt{standardize=True} default, which
+centres each column before the auxiliary fit in statsmodels 0.15.0.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-defaults-trap]{Comparing R and Python (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{The trap, computed:} shift the predictors to means near
+$10$ and $8$ (correlation unchanged) and call the function with
+\texttt{standardize=False} and no constant column, and the VIF explodes
+to about $\FSNum{543}$; asking for the constant column's own VIF gives
+about $\FSNum{203}$. Both numbers are artefacts of intercept handling,
+not collinearity.
+\item Agreement after naming the intercept handling is the real
+cross-check: both languages give VIF $16.85$ and $\sqrt{\mathrm{VIF}}$
+equal to $4.10$ here.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-defaults2]{Defaults That Change the Question, Not Just the Number}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Correlation versus VIF:} with two predictors the auxiliary
+$R^2$ is simply the squared correlation, $0.970^2=0.941$, so both VIFs
+are equal; with more predictors each VIF uses its own auxiliary
+regression and the pairwise correlations no longer tell the story.
+\item \FSKey{Dropping versus combining:} dropping $x_2$ answers the
+$x_1$-alone question (coefficient $1.89$, $R^2=0.694$) and risks omitted
+variable bias if $x_2$ is a confounder; combining into the mean answers
+a combined question (coefficient $1.78$, standard error $0.17$,
+$R^2=0.650$). Neither recovers separate effects.
+\item \FSKey{Prediction versus interpretation:} keeping both predictors
+is defensible for prediction inside the cloud ($6.91$ at $x_1=x_2=1$)
+and indefensible for interpreting either coefficient, or for
+predicting off the diagonal ($12.92$ at $x_1=2$, $x_2=-1$).
+\item Name the goal first; the same output supports one use and refuses
+the other.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means and give corrected code, showing what changed.
+Did the $-99$ missing codes reach any fit, and are all three models
+still on the same valid rows?'' The output changes from a silent wrong
+fit to an explicit row count.
+\item \FSKey{Explain the defaults:} ``Explain each line. Where does R
+add the intercept, what would \texttt{car::vif} report, why must Python
+add a constant column before \texttt{variance\_inflation\_factor}, and
+what does \texttt{standardize=True} do?'' The output changes from two
+bare VIFs to a named-default comparison.
+\item \FSKey{Check assumptions:} ``Plot $x_2$ against $x_1$ and
+residuals against fitted values in both languages. How much data lie
+off the diagonal, and what can this file not tell you about
+independence or confounding?'' The scatter earlier in this topic is
+that plot, redrawn from the shipped CSV.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Remedies without deleting by $p$-value:} ``Compare keeping
+both predictors for prediction inside the cloud, combining $x_1$ and
+$x_2$ into their mean, and dropping $x_2$ on subject-matter grounds, all
+on the same rows. How does the question change each time?'' The output
+changes from one automatic deletion to three named estimands.
+\item \FSKey{Cross-check:} ``Recompute the VIF from the correlation and
+from the auxiliary regressions. Do R and Python agree to two decimals,
+and does $\sqrt{\mathrm{VIF}}$ roughly match the ratio of joint to
+single-predictor standard errors?'' Here they agree at $16.85$, and
+$4.10$ roughly matches $3.97$, for the comparator reason already given.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up forces the tool to expose a row count, an
+intercept or an estimand that the first answer hid.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+\begin{frame}[label=fs114-predict-cross]{Opening Question: Verification}
+\FSPredict{R and Python agree, the VIF is $16.85$, and both joint
+coefficients are significant. Name one conclusion that would still be
+wrong, which no amount of re-running the code would reveal.}
+\begin{itemize}\fsitems[0.7em]
+\item We now run the \FSConcept{C.R.O.S.S.} audit on the \FSKey{same
+output} we have just produced, so the full cycle is visible: prompt,
+then code, then result, then verify, then interpret.
+\item Agreement between tools checks arithmetic and intercept handling;
+it cannot check whether rooms confound area, or whether either
+coefficient has a causal meaning.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-cross-same]{C.R.O.S.S. Audit on the Housing Output}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Count:} $62$ rows read, $2$ missing ($-99$), valid $n=60$
+for all three models --- printed before any statistic, as the prompt
+required, so the nested comparison is on the same rows.
+\item \FSKey{Recompute:} $0.970^2=0.941$ and $1/(1-0.941)\approx16.9$
+reproduce the VIF of $16.85$; $\sqrt{16.85}=4.10$ roughly matches the
+standard-error ratio $0.65/0.16\approx3.97$; and $b_1+b_2=1.93$ is the
+pinned sum.
+\item \FSKey{Other tools:} R (\texttt{lm} plus auxiliary regressions;
+\texttt{car::vif} would report the same pair) and Python
+(\texttt{statsmodels} with \texttt{add\_constant} and
+\texttt{standardize=True}) agree once intercept handling is named;
+Excel reproduces the VIF arithmetic from the rounded auxiliary $R^2$.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-cross-same2]{C.R.O.S.S. Audit on the Housing Output (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Statistical principles:} a sign flip with ballooning
+standard errors and barely moving $R^2$ is the fingerprint of
+collinearity \FSHcode{H2}; significance does not rescue the unstable
+split \FSHcode{H4}; and a VIF threshold is a flag, not a verdict.
+\item \FSKey{Sources and scope:} the predictors are standardised
+teaching variables \FSSynthetic{}, so no claim about the real Hong Kong
+housing market follows, and no causal verb has been earned.
+\item Our verdict: report the combined association or the $x_1$-alone
+model with its changed question, state the VIF and its square root,
+and refuse separate-effect language for area and rooms.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-ai-audit]{AI Audit With C.R.O.S.S. on an Illustrative Output}
+\begin{fsai}[Illustrative AI output (invented)]
+``Rooms reduce price ($-1.36$, $p<0.05$); drop area, it is redundant.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count:} We check that all three fits use the same valid
+sample size of $n=60$ before we compare them.
+\item \textbf{Recompute:} We recompute the correlation of $0.970$, the
+variance inflation factor of approximately $16.85$, and the pinned sum
+$b_1+b_2=1.93$ for ourselves.
+\item \textbf{Other tools:} We may consult a fresh chat as a second
+opinion, but we remember that agreement between tools is not proof.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-ai-audit2]{AI Audit and the Remaining C.R.O.S.S. Checks}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Statistical principles:} We recognise the combination of
+a sign flip and a ballooning standard error as the fingerprint of
+collinearity \FSHcode{H2}.
+\item \textbf{Statistical principles:} We also remember that
+statistical significance does not rescue the interpretation of an
+unstable coefficient \FSHcode{H4}.
+\item \textbf{Sources and scope:} We note that the predictors are
+standardised teaching variables \FSSynthetic{}, so no claim about the
+real Hong Kong housing market follows from this example.
+\item Our verdict is that the illustrative output must be rejected,
+because it interprets the unstable split and then deletes a predictor
+automatically.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fs114-predict-exercises]{Opening Question: Exercises}
+\FSPredict{Before computing, predict which exercise is settled by a
+square root, which by the pinned sum, and which by refusing a threshold
+or a centring claim.}
+\FSID{11.4}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: practice
+\begin{frame}[label=fs114-exercises1]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that the auxiliary value is $R_j^2=0.96$, and compute both
+the variance inflation factor and the standard-error multiplier.
+Suppose instead that two predictors have a correlation of $0.8$, and
+compute the variance inflation factor in that case as well.
+
+\item Suppose that both coefficients are significant, that one sign is
+implausible, and that the standard errors quadruple when a predictor is
+added.
+State your diagnosis and describe the next step that you would take.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.4.1}
+\end{frame}
+
+% FS-ID: 11.4.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs114-exercises1-answers]{Exercises I: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The variance inflation factor is $1/0.04=25$, so the standard
+error is multiplied by $5$. A correlation of $0.8$ gives $R_j^2=0.64$,
+so the variance inflation factor is $1/0.36\approx2.78$, a
+standard-error multiplier of about $1.67$.}
+\item \FSAnswer{This pattern is the fingerprint of multicollinearity, so we
+check the correlation, the auxiliary value $R_j^2$, the pinned sum
+$b_1+b_2$, and whether the rows stayed the same. We do not interpret
+the individual signs, and we do not drop a predictor automatically.}
+\end{enumerate}
+\FSID{11.4.1}
+\end{frame}
+\fi
+
+% FS-ID: 11.4.1, 11.4.3 | FS-STAGE: practice
+\begin{frame}[label=fs114-exercises1b]{Exercises I Continued}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Explain why a prediction inside the cloud of observed data is
+safer than either individual coefficient.
+
+\item Consider a clinic example in which the variance inflation factor
+for height and weight is $12$. \FSSynthetic{}
+A colleague centres both predictors and declares that the collinearity
+is cured, and your task is to repair that claim.
+
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs114-exercises1b-answers]{Exercises I (continued): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{A new row inside the cloud needs mainly the pinned sum
+$b_1+b_2$, which the data estimate well. Each individual coefficient
+instead needs the unpinned split, which the data estimate very poorly.}
+\item \FSAnswer{Centring only re-aims the intercepts and the lower-order
+terms at a new reference point, and the standard errors still inflate
+by $\sqrt{12}\approx3.46$. The essential collinearity, the fitted
+values, and the slope standard errors are all unchanged. We should
+instead combine the predictors, drop one with an explicit warning
+about the estimand, or gather data that separate them.}
+\end{enumerate}
+\FSID{11.4.3}
+\end{frame}
+\fi
+
+% FS-ID: 11.4.3 | FS-STAGE: practice
+\begin{frame}[label=fs114-exercises2]{Exercises II and the Scope of the Topic}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item A colleague argues that a variance inflation factor of $9$ is
+below $10$ and therefore presents no problem.
+Decide whether you accept that argument, and repair it if you reject
+it.
+
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item Multicollinearity inflates variances and destabilises the split
+between correlated predictors.
+\item It does not bias the estimates from a correctly specified model.
+\item No numerical threshold can replace our judgement about whether
+the remaining precision is enough.
+\end{itemize}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{11.4.3}
+\end{frame}
+
+% FS-ID: 11.4.3 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs114-exercises2-answers]{Exercises II: Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \FSAnswer{We reject the threshold logic, because the standard errors
+still inflate by a factor of $\sqrt9=3$. We should report that
+multiplier and explain its consequence for the question that we are
+actually asking.}
+\end{enumerate}
+\FSID{11.4.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs114-transfer]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\setcounter{enumi}{5}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_marketing\_synthetic.csv}
+\FSSynthetic{} records TV spend (\texttt{tv\_spend}) and social-media
+spend (\texttt{social\_spend}), both in thousand HKD per week, and a
+sales index (\texttt{sales\_index}) for $48$ weeks, with no
+missing-value code. Modify the improved prompt of this topic for this
+dataset, run the generated code in both R and Python, and report:
+valid $n$, the predictor correlation, coefficients, standard errors
+and $R^2$ for each spend alone and both together on the same rows, the
+VIFs and their square roots, and the sum of the joint coefficients.
+Name one default difference between the languages (intercept handling
+for VIFs), one assumption the predictor scatter can and cannot check,
+and finish with a one-sentence C.R.O.S.S. audit of your own output.
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\end{enumerate}
+\FSID{11.4.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs114-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.5em]
+\item Valid $n=48$ with no missing values; the spends correlate at
+$\FSNum{0.922}$, so the VIF is $\FSNum{6.66}$ for each and standard
+errors inflate by about $\FSNum{2.58}$ relative to an orthogonal
+design.
+\item TV alone: coefficient $0.86$ (SE $0.09$), $R^2=0.648$; social
+alone: $0.76$ (SE $0.13$), $R^2=0.443$; both together: $1.36$ (SE
+$0.23$) and $-0.59$ (SE $0.25$), $R^2=0.687$, with joint sum $0.78$.
+The sign flip and ballooning standard errors are the fingerprint, even
+though the VIF is below $10$.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-transfer-answer2]{Method Transfer: Worked Answer (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item R's \texttt{lm} adds the intercept and \texttt{car::vif} would
+report the two spend VIFs from the fitted model, whereas Python needs
+\texttt{add\_constant} first, indices $1$ and $2$ for the spends, and
+the named \texttt{standardize=True} default.
+\item The predictor scatter can show the thin cloud and far weeks, but
+it cannot check independence across weeks or confounding by campaign
+timing.
+\item C.R.O.S.S. audit: counts, same rows, correlation, VIFs and the
+pinned sum were checked in both languages and the claim is scoped to
+combined-spend association in these $48$ synthetic weeks, but separate
+channel effects and any causal budget claim remain unproven.
+\end{itemize}
+\FSID{11.4.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs114-scope]{Scope of This Topic}
+\begin{fsinterpret}
+Multicollinearity is a precision problem for the split between
+correlated predictors, priced by the VIF and its square root. It does
+not bias a correctly specified model, it barely harms prediction
+inside the observed cloud, and it ruins separate-coefficient
+interpretation and off-cloud prediction. Topic 11.5 turns to model
+selection, where these warnings decide what may be dropped and why.
+\end{fsinterpret}
+\FSID{11.4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-card1]{Prompt Card: Multicollinearity and VIFs (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-card2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=13,lastline=23]{prompts/prompt_card.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[label=fs114-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The multicollinearity framing of this topic --- correlated
+predictors complicating model estimation, as in loan data --- is
+adapted from \IMSlic, \S25.2. No other adapted third-party material is
+used.
+\item Every dataset is an original teaching construction with invented
+numbers: the Hong Kong housing file ($62$ rows, valid $n=60$), the
+marketing transfer file ($n=48$) and the clinic exercise.
+\FSSynthetic{}
+\item The datasets shipped with this topic
+(\texttt{data/housing\_synthetic.csv} and
+\texttt{data/transfer\_marketing\_synthetic.csv}) were generated for
+teaching and describe no real flats, borrowers or campaigns.
+\end{itemize}
+\FSID{11.4}
+\end{frame}
+
+% AI-ERROR-CASEBOOK F6 (audit the auditor): predict-then-reveal,
+% before the copy-ready appendix. Numbers recomputed from
+% data/housing_synthetic.csv: r(x1,x2)=0.090 on all 62 shipped rows
+% (with -99 codes left in) and 0.970 on the 60 valid rows.
+\section{Authentic AI Error Case}
+\begin{frame}[label=fs114-case-f6]{Authentic Case F6: The Auditor Who Kept the $-99$ Codes}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- independent reviewer, Dec 2026, corrected. While checking this topic, the reviewer refitted the housing data and reported a predictor correlation of $r=0.09$, and on that basis queried the slide value of $0.970$ used throughout this topic.
+\item Recall the shipped file from \emph{Prompt, Code, Result}: \texttt{data/housing\_synthetic.csv} \FSSynthetic{} has $62$ rows, two $-99$ missing codes, and valid $n=60$, and every model in this topic is fitted on those same $60$ valid rows.
+\end{itemize}
+\FSPredict{Before the reveal: predict who is right, the slide ($0.970$) or the auditor ($0.09$). What is the first thing you would ask the auditor to state, and which C.R.O.S.S. step does that question belong to?}
+\FSID{11.4.1, 11.4.3}
+\end{frame}
+\begin{frame}[label=fs114-case-f6-reveal]{Authentic Case F6: The Reveal --- Audit the Auditor}
+\begin{itemize}\fsitems[0.55em]
+\item The slide is right. The auditor refitted the housing data \FSWarn{without removing the two $-99$ codes}, so the correlation was computed over all $62$ shipped rows instead of the $60$ valid rows: recomputing from the shipped file gives $r=0.090$ on all $62$ rows and $r=0.970$ on the $60$ valid rows, exactly the slide value.
+\item The damage is done mainly by one code: row $62$ carries $x_2=-99$ in a standardised variable whose genuine values lie within a few units of zero, so that single invented ``flat'' sits far outside the thin diagonal cloud and destroys the correlation; the other code, $y=-99$ in row $61$, likewise poisons any refitted regression that keeps it.
+\end{itemize}
+\FSID{11.4.1, 11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-case-f6-reveal-2]{Authentic Case F6: The Reveal (continued)}
+\begin{itemize}\fsitems[0.55em]
+\item Honestly classified, this is \FSKey{Type F} in the claim --- ``the correlation is $0.09$, so the slide is wrong'' is a false statement about the analysed rows --- with a \FSKey{Type L} cause: the label $-99$, which means \emph{missing}, was read as if it were a measured value. The auditor's arithmetic on the $62$ rows was not the problem; the rows themselves were.
+\item The catching checks are the first two C.R.O.S.S. steps. \FSKey{Count:} state $n$ before any number --- $62$ rows read, $2$ missing ($-99$), valid $n=60$ --- and a reported $n=62$ would have exposed the mismatch at once. \FSKey{Recompute:} recompute on the \emph{same rows} as the claim being checked, because a recomputation on different rows tests a different statement.
+\end{itemize}
+\FSID{11.4.1, 11.4.3}
+\end{frame}
+
+\begin{frame}[label=fs114-case-f6-reveal-3]{Authentic Case F6: Audit the Auditor}
+\begin{itemize}\fsitems[0.55em]
+\item The transferable rule is to \FSKey{audit the auditor}: when a check disagrees with the original, compare row sets, missing-code handling and definitions before declaring either side wrong, and require every checker --- including yourself --- to state the rows and cleaning behind a ``correction''.
+\item No product is being blamed here: the point of the case is that any checker --- human or AI --- can make exactly this mistake, and the habit that catches it is one you can apply to your own checking.
+\end{itemize}
+\FSID{11.4.1, 11.4.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+\begin{frame}[label=fs114-app-predict]{Opening Question: Copy-Ready Prompts}
+\FSPredict{Which of the prompts in this appendix would you paste first
+for a new pair of correlated predictors, and which single line of it
+protects you from automatic deletion?}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-imp1]{Copy-Ready Prompts: Improved Prompt}
+Paste after the five-clause contract (Topic 1.4) into Copilot (CUHK
+account); synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-imp2]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/improved_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-imp3]{Copy-Ready Prompts: Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-follow1]{Copy-Ready Prompts: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=14]{prompts/followup_prompts.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-follow2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=15,lastline=28]{prompts/followup_prompts.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-transfer1]{Copy-Ready Prompts: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=13]{prompts/transfer_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-transfer2]{Copy-Ready Prompts: Method-Transfer Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=14,lastline=25]{prompts/transfer_prompt.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-card1]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{11.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs114-app-card2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=13,lastline=23]{prompts/prompt_card.txt}
+\FSID{11.4}
+\end{frame}

@@ -13,7 +13,7 @@ or referees, and it invites the AI to crown a winner by R-squared alone.
 See `improved_prompt.txt` (quiz_models_synthetic.csv, 120 rows; four
 nested models on the same rows; adjusted R-squared, nested F tests, AIC,
 BIC and 5-fold CV RMSE all requested), followed verbatim by
-`five_clause_contract.txt` (Topic 1.9).
+`five_clause_contract.txt` (Topic 1.4).
 
 ## Follow-up prompts
 

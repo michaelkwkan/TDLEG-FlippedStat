@@ -1,0 +1,1266 @@
+% Topic 14.2 Capstone: verification and sensitivity, v1.4.
+% Two data-analysis subtopics, each with Prompt -> Code -> Result
+% before its C.R.O.S.S. audit. All data are synthetic teaching
+% constructions; every number is asserted by
+% data/verify_T14_2_v14.py and the shipped code was checked by
+% running (R 4.3.3, Python 3.12.3). The illustrative AI claim and
+% the proposed rubric are labelled as such on their slides.
+\theoremstyle{definition}
+\newtheorem*{solutionup}{Solution}
+\section{Verification log}
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[label=fs142-opening]{Topic 14.2: Outcomes and a Prediction}
+\FSLO{\FSKey{W14.2} --- verify every reported number and test
+\FSConcept{sensitivity} to key analytic decisions.}
+\FSPredict{The headline slope is $1.42$ with interval $0.93$--$1.91$.
+Predict the \FSNum{two different ways} that headline could still let a
+reader down, even though it was computed by software.}
+\begin{itemize}\fsitems[0.7em]
+\item We work on the capstone file of \FSNum{240 students}
+\FSSynthetic, the same file as Topics 13.7 and 14.1.
+\item First we \FSKey{verify}: are the reported numbers the numbers the
+stated method produces on the stated rows?
+\item Then we price \FSConcept{fragility}: how far do conclusions move
+under other defensible decisions?
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs142-headline]{Verification Asks ``Right?''; Sensitivity Asks ``Fragile?''}
+\begin{itemize}\fsitems[0.9em]
+\item In Topic 14.1, we headlined an adjusted \FSKey{hours slope} of \FSNum{$1.42$} points
+per hour.
+\item The reported $95\%$ confidence interval for that slope was
+$0.93$--$1.91$, and the fit used $n=205$ synthetic complete cases.
+\item We now owe the reader two different audits of that headline result.
+\item The first audit asks whether the reported numbers are \emph{right}.
+\item The second audit asks whether the conclusion is \emph{fragile}.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: concept
+\begin{frame}[label=fs142-two-audits]{Two Different Audits}
+\begin{definition}[Two different audits]
+\FSConcept{Verification} checks that the reported numbers are the numbers that
+the stated method produces on the stated rows. \FSConcept{Sensitivity} checks
+whether the conclusions survive other defensible decisions.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A verified number can still be fragile, because a correctly computed
+estimate may move when a defensible decision changes.
+\item A robust-looking number can still be miscomputed, because stability
+across decisions does not prove that any one computation was correct.
+\item We therefore owe the reader both audits, and neither audit can
+substitute for the other.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: example
+\begin{frame}[label=fs142-log]{The Verification Log: Every Headline Number, Two Routes}
+\begin{itemize}\fsitems[0.7em]
+\item The table below records a \FSKey{second route} for every headline number.
+\item Each second route must be capable of producing a \FSWarn{different answer},
+because only then can agreement count as evidence.
+\end{itemize}
+\relax{\centering\small
+\begin{tabular}{@{}llll@{}}\toprule
+Quantity & reported & second route & verdict\\\midrule
+Complete cases & 205 & $240-24-13+2$ & pass\\
+Hours slope & 1.42 & FWL residual-on-residual 1.4191 & pass\\
+Slope $t$ & 5.73 & $1.4191/0.2478$ (Excel) & pass\\
+95\% CI & 0.93--1.91 & $1.4191\pm1.972(0.2478)$ & pass\\
+Tutoring & 2.69 & R and Python refits & pass\\\bottomrule
+\end{tabular}\par}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: remark
+\begin{frame}[label=fs142-reading-log]{Reading the Verification Log}
+\begin{itemize}\fsitems[0.9em]
+\item The log records the \FSKey{route} that produced each check, so a
+reader can repeat the check rather than merely trust it.
+\item The log also records the \FSKey{rows} that each route used, because
+two routes that silently use different rows are not checking the same
+number.
+\item The log finally records the \FSConcept{tolerance} within which agreement
+counts as a pass, and the slide ``Tolerance Rule'' states that tolerance rule.
+\item The phrase ``checked in software'' is not a route, because it names
+no computation that a reader could repeat.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: proposition, proof
+\begin{frame}[label=fs142-tolerance]{Tolerance Rule: Half a Unit of the Last Reported Digit}
+\begin{proposition}
+A recomputation verifies a rounded report if it differs from the report by
+at most \FSNum{half a unit} of the last reported digit. A larger gap is a
+\FSWarn{discrepancy} that we must log, and it is not rounding that we may excuse.
+\end{proposition}
+\begin{proofup}
+Correct rounding moves a value by at most half a unit of the last digit
+that we keep. Anything larger than that has changed the number itself,
+rather than merely changing its presentation. \qed
+\end{proofup}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: example
+\begin{frame}[label=fs142-tolerance-ex]{Applying the Tolerance Rule to the Hours Slope}
+\begin{example}
+Suppose that the recomputed slope is $1.4191$, and suppose that the
+reported slope is $1.42$. Does the recomputation verify the report?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The difference is \FSNum{$0.0009$}, and this difference is at most the
+tolerance of $0.005$, so the check \FSGood{passes}.
+\item If the second route had instead printed $1.38$, then the gap would
+have been $0.04$, and the check would have failed.
+\item In that failing case, we would stop the report until somebody had
+explained the discrepancy.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: concept, verify
+\begin{frame}[label=fs142-second-routes]{Second Routes That Actually Execute}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Frisch--Waugh--Lovell.} We residualise score and hours on
+prior attainment and tutoring, and we then regress the score residual on
+the hours residual.
+\item That residual-on-residual slope must return $1.4191$, and the Prompt--Code--Result sequence below executes this route in code rather than merely naming it.
+\item \FSConcept{Excel identities.} The identity
+$t=\hat\beta/\text{SE}=1.4191/0.2478=5.73$ checks the printed $t$
+statistic against the printed estimate and standard error.
+\item The identity
+$\text{CI}=1.4191\pm1.972(0.2478)=(0.93,1.91)$ likewise checks the
+printed interval against the printed table itself.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: concept, verify
+\begin{frame}[label=fs142-witnesses]{Other Tools Are Witnesses, Not Judges}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Other tools.} A fresh chat or a second AI tool is a
+\FSKey{witness}, and it is \FSWarn{not a judge}.
+\item Agreement between two tools is not proof, especially when both tools
+have read the same wrong rows.
+\item A genuine second route must be capable of \FSWarn{disagreeing} with the first
+route.
+\item Re-reading the same output cannot disagree with itself, so re-reading
+is not verification.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-weak]{Weak Prompt Versus Improved Prompt: Verification}
+The weak prompt below \FSWarn{orders the conclusion} and never names
+the rows, the method or a second route, so agreement with itself is all
+it can return.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_verify_prompt.txt}
+\begin{itemize}\fsitems[0.65em]
+\item It asks the tool to ``confirm'', so it bakes in the
+\FSWarn{verdict} we are supposed to test.
+\item It never states the \FSKey{denominator}, the tolerance rule, or a
+route that could disagree.
+\item The improved prompt on the next three slides fixes the rows, the
+\FSConcept{second route} and the tolerance in advance. Only the
+synthetic file is attached \FSSynthetic; we use Copilot with a CUHK
+account, as in Topic 1.9.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-improved-1]{The Improved Verification Prompt, in Full (1 of 3)}
+Copy-ready prompt, continued outside this block: attach the synthetic file \FSSynthetic and paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-improved-2]{The Improved Verification Prompt, in Full (2 of 3)}
+Copy-ready prompt, continued outside this block: attach the synthetic file \FSSynthetic and paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-improved-3]{The Improved Verification Prompt, in Full (3 of 3)}
+Copy-ready prompt, continued outside this block: attach the synthetic file \FSSynthetic and paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=36]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-contract-1]{The Five-Clause Prompt Contract, Verbatim (1 of 2)}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9), continued outside this block: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/five_clause_contract.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-contract-2]{The Five-Clause Prompt Contract, Verbatim (2 of 2)}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9), continued outside this block: append word for word after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=10]{prompts/five_clause_contract.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[label=fs142-clauses-why]{Why the Contract Clauses Matter Here}
+\begin{itemize}\fsitems[0.8em]
+\item We paste the five clauses \FSKey{word for word}, as the course
+upload and prompt rule requires, and the improved prompt carries the task
+line for this topic.
+\item \FSConcept{Clause 1} forces the denominator into the open: rows
+read, missing values per column, complete cases counted first.
+\item \FSConcept{Clause 2} makes the verification log reproducible,
+because every number must arrive with the code or formula that produced
+it, and the tool must say if it did not execute code.
+\item \FSConcept{Clause 5} turns the tool into its own first sceptic,
+because the tool must name the checks that a human should perform.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-r-1]{Generated R Code, Checked by Running (1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=1,lastline=13]{code/verify_log.R}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-r-2]{Generated R Code, Checked by Running (2 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=14,lastline=25]{code/verify_log.R}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-py-1]{Generated Python Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=1,lastline=13]{code/verify_log.py}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-py-2]{Generated Python Code, Checked by Running (2 of 3)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=14,lastline=25]{code/verify_log.py}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-py-3]{Generated Python Code, Checked by Running (3 of 3)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=26,lastline=37]{code/verify_log.py}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-r-out-1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim console output from running the R code above (R 4.3.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/verify_log_R.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-r-out-2]{Actual R Output, Verbatim (2 of 2)}
+Verbatim console output from running the R code above (R 4.3.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/verify_log_R.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-py-out-1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/verify_log_python.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-py-out-2]{Actual Python Output, Verbatim (2 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/verify_log_python.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs142-checking-fwl]{Checking the FWL Code Output}
+\begin{itemize}\fsitems[0.9em]
+\item If either route prints anything other than \FSNum{$1.4191$}, within the tolerance of the slide ``Tolerance Rule'', then the check has \FSWarn{failed}.
+\item Such a failure means that the headline table and the code disagree
+about the rows or about the variables.
+\item We must then \FSWarn{stop}, and we must find out which of the two is wrong
+before we report either number.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[label=fs142-verify-defaults]{Reading the Output: R and Python Defaults}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Missing rows:} complete cases are defined on \texttt{hours}, \texttt{prior}, \texttt{tutor} and \texttt{score}; pandas also counts the $35$ blank \texttt{holdout} cells as missing, whereas R reads them as empty text. R \texttt{lm} uses \texttt{na.omit} by
+default, so the last line of the R output shows the full-file fit
+silently using \FSNum{$n=205$}; pandas instead keeps blanks as
+\texttt{NaN} until an explicit \texttt{dropna} removes them, so the
+denominator stays visible in the Python code.
+\item \FSKey{Intercept:} the R formula adds an intercept automatically,
+whereas \texttt{numpy.linalg.lstsq} does not, so the Python code adds
+the column of ones by hand; forgetting it is a classic
+\FSWarn{second-route bug}.
+\item \FSConcept{Intervals:} R \texttt{confint} and the Python
+\texttt{scipy.stats.t} calculation both give the ordinary least
+squares $t$ interval $0.93$--$1.91$ on $201$ degrees of freedom;
+neither is a bootstrap interval, and there is no randomness, so no
+seed is needed.
+\item Both languages return the \FSGood{FWL slope $1.4191$}, within
+the $0.005$ tolerance of the reported $1.42$.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-verify-followups]{Follow-Up Prompts That Test the Verification}
+Copy-ready follow-ups. Follow-up 1 changes the rows, so the slope moves to the mean-imputed value \FSNum{$1.35$} on $n=227$ --- that is a sensitivity check, \FSWarn{not a verification} of the $n=205$ report. Follow-up 3 applies the tolerance rule to a failing second route.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_verify_prompts.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[label=fs142-verify-cross]{C.R.O.S.S. Audit of the Verification}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Count} \FSHcode{H1}: $240$ rows read, hours missing for
+$24$, score missing for $13$, both missing for $2$, so
+$240-24-13+2=\FSNum{205}$ complete cases.
+\item \FSKey{Recompute} \FSHcode{H3}: the FWL route and the identity
+route both return $1.4191$, $t=5.73$ and $0.93$--$1.91$ within
+tolerance, in \FSGood{both languages}.
+\item \FSKey{Other tools}: a fresh chat is a witness, not a judge;
+agreement on the same wrong rows would prove nothing.
+\item \FSKey{Statistical principles} \FSHcode{H2}\FSHcode{H4}:
+verification settles arithmetic, not confounding or selection, and
+the verbs stay \FSConcept{associational}.
+\item \FSKey{Sources and scope}: the file is synthetic \FSSynthetic,
+so the verified numbers describe this teaching file only.
+\end{itemize}
+\FSID{14.2.1}
+\end{frame}
+
+\section{One sensitivity check per key decision}
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-sens-opening]{Opening Question: One Check per Decision}
+\FSPredict{Five decisions were logged before the headline was fit.
+Predict which single check you expect to move the hours slope
+\FSWarn{most}, and which claim --- hours or tutoring --- you expect to
+look less settled afterwards.}
+\begin{itemize}\fsitems[0.7em]
+\item Each check changes \FSKey{one decision} and reports an estimate,
+a $95\%$ confidence interval and its denominator $n$.
+\item The primary fit stays primary; we are pricing
+\FSConcept{fragility}, not shopping for a prettier slope.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs142-decisions]{The Decision List: Five Decisions, Five Checks}
+\begin{itemize}\fsitems[0.7em]
+\item Topic 13.7 handed forward a log of \FSNum{five} key analytic decisions.
+\item We run exactly \FSKey{one sensitivity check} for each logged decision, with
+no more and no fewer, so there are five checks in total.
+\item Each check reports an estimate, a $95\%$ confidence interval and the
+sample size $n$ that produced them.
+\end{itemize}
+\relax{\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Decision & alternative & check\\\midrule
+Missing data & mean-impute hours & Check 1\\
+Flagged row & drop largest residual & Check 2\\
+Functional form & log / quadratic hours & Check 3\\
+Covariate set & drop tutoring & Check 4\\
+Subgroups & split at prior 62 & Check 5\\\bottomrule
+\end{tabular}\par}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: concept, remark
+\begin{frame}[label=fs142-pricing]{Sensitivity Prices Fragility; It Does Not Shop}
+\begin{itemize}\fsitems[0.9em]
+\item Sensitivity analysis is \FSWarn{not model selection} under another name.
+\item We are \FSConcept{pricing fragility}, which means that we are measuring
+how far the conclusion moves when a defensible decision changes.
+\item We are \FSWarn{not shopping} for the prettiest slope, because choosing the
+most attractive check afterwards would bias the headline.
+\item The \FSKey{primary fit} therefore stays primary, and every check is reported
+alongside it.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check1]{Check 1 --- Missing Data: Mean Imputation}
+\begin{itemize}\fsitems[0.8em]
+\item We impute each missing hours value with the observed-hours mean,
+which is \FSNum{$5.90$} over $216$ students.
+\item The $13$ students with missing scores remain excluded, so the
+imputed fit uses \FSNum{$n=227$} students.
+\end{itemize}
+\begin{solutionup}
+The hours slope is $1.35$, and its $95\%$ confidence interval is
+$0.86$--$1.84$. The tutoring coefficient is $2.64$ in this fit. For
+comparison, the primary slope was $1.42$ with interval $0.93$--$1.91$ on
+$n=205$ students.
+\end{solutionup}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-reading1]{Reading Check 1: What Mean Imputation Shows}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSGood{sign, size and interval conclusion} all survive this
+check.
+\item The slope moves down slightly, and that movement is consistent with
+imputed hours carrying no signal about the outcome.
+\item Single mean imputation does not \FSWarn{bound} the missing-data worry,
+because it prices only one simple alternative.
+\item Missingness was related to prior attainment in Topic 13.7, so the
+honest sentence must name that limit.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check2]{Check 2 --- Flagged Row: Drop and Refit}
+\begin{itemize}\fsitems[0.8em]
+\item We drop the row with the \FSKey{largest residual}, which Topic 14.1 flagged
+with a score of $89.6$ and Cook's \FSNum{$D=0.06$}.
+\item We then refit the same model on the remaining $n=204$ students.
+\end{itemize}
+\begin{solutionup}
+The hours slope is $1.46$, and its $95\%$ confidence interval is
+$0.99$--$1.94$. The tutoring coefficient is $2.43$ in this fit, whereas it
+was $2.69$ in the primary fit.
+\end{solutionup}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-reading2]{Reading Check 2: Visible but Not Influential}
+\begin{itemize}\fsitems[0.9em]
+\item The headline slope barely moves, so the flagged row was \FSKey{visible} but
+\FSGood{not influential}.
+\item That behaviour is exactly what Cook's $D$ promised in Topic 14.1.
+\item The tutoring coefficient moves more than the hours slope moves, and
+we should remember that asymmetry when we reach the verdict slides.
+\item Deletion here is a \emph{check} that we report alongside the primary
+fit, and it is \FSWarn{never a silent replacement} for that fit.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check3q]{Check 3 --- Functional Form: The Quadratic Fit}
+\begin{itemize}\fsitems[0.9em]
+\item In the quadratic fit, the coefficient on hours is \FSNum{$1.68$}, and the
+coefficient on hours$^2$ is $-0.022$.
+\item The quadratic term has $p=0.796$, so this fit gives \FSGood{no evidence of
+curvature}.
+\item The \FSKey{marginal slope} at $6$ hours is
+$1.68+2(-0.022)(6)=1.41$, and its $95\%$ confidence interval is
+$0.92$--$1.91$.
+\item That marginal slope reproduces the primary slope of $1.42$ almost
+exactly.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check3l]{Check 3 --- Functional Form: The Log Fit}
+\begin{itemize}\fsitems[0.8em]
+\item In the log fit, the coefficient on $\log(1+\text{hours})$ is $8.30$
+per log-unit.
+\item We must convert that coefficient before we compare it with the
+primary slope, because the two coefficients live on different scales.
+\item The marginal effect at $6$ hours is $8.30/(1+6)=1.19$ points per
+hour, and this is the \FSWarn{most discrepant value} in the whole set of checks.
+\item The $+1$ inside the logarithm is a \FSConcept{modelling choice}, because hours
+can be zero, and we state that choice rather than hiding it.
+\item The tutoring coefficient under the log form is $2.66$, which is close
+to the primary value of $2.69$.
+\item Coefficients on transformed scales are therefore \FSWarn{not comparable} until
+we convert them to a \FSKey{marginal effect} at a stated value.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check4]{Check 4 --- Covariate Set: Drop Tutoring}
+\begin{itemize}\fsitems[0.8em]
+\item We now refit the model with hours and prior attainment only, so
+\FSKey{tutoring leaves} the covariate set.
+\item This refit uses the same \FSNum{$n=205$} complete cases as the \FSKey{primary fit}.
+\end{itemize}
+\begin{solutionup}
+The hours slope is $1.31$, and its $95\%$ confidence interval is
+$0.82$--$1.80$. For comparison, the primary slope was $1.42$ with interval
+$0.93$--$1.91$.
+\end{solutionup}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-reading4]{Reading Check 4: Pricing the Covariate Decision}
+\begin{itemize}\fsitems[0.9em]
+\item Removing a pre-declared covariate moves the headline by \FSNum{$0.11$}
+points per hour.
+\item \FSGood{No interval conclusion changes}, because the interval still excludes
+zero by a wide margin.
+\item This check prices the covariate decision, which means that it tells
+us what that decision was worth.
+\item The check does not license us to drop tutoring from the headline
+merely because the smaller model is ``simpler''.
+\item Dropping tutoring for that reason would be selection after seeing the
+results, and \FSWarn{selection after seeing results} biases the report.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs142-check5]{Check 5 --- Subgroups: Split at Prior 62}
+\begin{itemize}\fsitems[0.8em]
+\item We cut the sample at a prior attainment of $62$, which is near the
+complete-case \FSKey{median} of \FSNum{$61.1$}.
+\item The median fixed that cut, so we \FSGood{did not choose} the cut by looking
+at the outcome.
+\end{itemize}
+\relax{\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Subgroup & $n$ & hours (95\% CI) & tutoring (95\% CI)\\\midrule
+Prior $<62$ & 112 & 1.54 (0.89--2.20) & 2.26 ($-0.16$--4.68)\\
+Prior $\ge62$ & 93 & 1.26 (0.51--2.02) & 3.18 (0.35--6.01)\\\bottomrule
+\end{tabular}\par}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-reading5]{Reading Check 5: No Subgroup Story Is Established}
+\begin{itemize}\fsitems[0.9em]
+\item The two subgroup hours slopes \FSGood{bracket} the primary slope of \FSNum{$1.42$}.
+\item Their intervals are wide, and those intervals overlap each other
+substantially.
+\item \FSWarn{No subgroup story} is therefore established by this check.
+\item The tutoring interval crosses zero in the lower-prior subgroup, so
+tutoring is the \FSWarn{less settled} of the two claims.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: visual, interpret
+\begin{frame}[label=fs142-figure]{Summary Figure: Intervals, Zero Line, Denominators}
+\begin{itemize}\fsitems[0.2em]
+\item The figure below plots every \FSKey{comparable hours slope} with its $95\%$
+\FSNum{confidence interval} \FSSynthetic.
+\item Each row label also gives the \FSConcept{denominator} $n$, because an interval
+without its denominator hides how much data produced it.
+\end{itemize}
+\vspace{-4mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.5cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},xlabel={hours slope (points/hour) with 95\% CI},xmin=-0.2,xmax=2.6,ymin=0.4,ymax=7.6,
+ytick={1,2,3,4,5,6,7},yticklabels={{prior $\ge62$ ($n=93$)},{prior $<62$ ($n=112$)},{drop tutoring ($n=205$)},{quadratic @6h ($n=205$)},{drop flagged ($n=204$)},{mean-impute ($n=227$)},{primary ($n=205$)}},
+title={No defensible decision crosses zero}]
+\addplot[only marks,mark=*,mark size=3pt,color=FSBlue,error bars/.cd,x dir=both,x explicit]
+table[x=est,y=y,x error plus expr=\thisrow{errplus},x error minus expr=\thisrow{errminus},col sep=comma]{data/fig_sensitivity.csv};
+\draw[dashed,FSError,line width=1pt] (axis cs:0,0.4) -- (axis cs:0,7.6);
+\node[font=\small,anchor=west] at (axis cs:0.04,0.72) {zero};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-reading-figure]{Reading the Summary Figure}
+\begin{itemize}\fsitems[0.9em]
+\item The comparable hours slopes span the range from \FSNum{$1.26$} to \FSNum{$1.54$}
+points per hour.
+\item \FSGood{Every interval} in the figure excludes zero.
+\item The horizontal axis shows zero explicitly, so the reader can see
+that exclusion rather than taking our word for it.
+\item The picture therefore supports the sentence that we are about to
+write in the verdict.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-verdict-hours]{Verdict: Robust Hours, Less Settled Tutoring}
+\begin{definition}[Robust, as used here]
+A claim is \FSConcept{robust} when its sign, its size \emph{and} its interval
+conclusion survive every logged check.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Hours.} The hours slope ranges from $1.26$ to $1.54$ across the comparable specifications in the summary figure.
+\item Every confidence interval for hours excludes zero, so the hours
+claim is \FSGood{robust}.
+\item Interval evidence now backs that verdict, rather than point
+estimates alone.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-verdict-tutoring]{The Tutoring Verdict Is Different}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Tutoring.} The tutoring coefficient ranges from $2.26$ to
+$3.18$ across the two subgroups in ``Check 5 --- Subgroups: Split at Prior 62''.
+\item One of those subgroup intervals crosses zero, and the flagged row in ``Check 2 --- Flagged Row: Drop and Refit'' moves the tutoring coefficient the most.
+\item We therefore report tutoring as \FSKey{associated} with the outcome,
+we report it with its interval, and we report it \FSWarn{without celebration}.
+\item \FSConcept{Differentiated verdicts} are the whole point of this exercise.
+\item One blanket sentence claiming that ``results are robust'' would
+claim more than the trail of checks actually shows.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-weak]{Weak Prompt Versus Improved Prompt: Sensitivity}
+The weak prompt below lets the tool \FSWarn{choose the checks} and
+orders a blanket verdict, which is exactly the shopping this topic
+forbids.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_sensitivity_prompt.txt}
+\begin{itemize}\fsitems[0.65em]
+\item ``Pick whatever checks look best'' licenses
+\FSWarn{selection after seeing results}.
+\item ``Fully robust'' and ``tutoring works'' bake in both the verdict
+and a \FSWarn{causal verb}.
+\item The improved prompt fixes \FSKey{one check per logged decision},
+with estimate, interval and $n$ for every check. Only the synthetic
+file is attached \FSSynthetic; Copilot with a CUHK account, and the
+five-clause contract from Topic 1.4 (revisited in Topic 1.9) is appended word for word.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-improved-1]{The Improved Sensitivity Prompt, in Full (1 of 3)}
+Copy-ready: attach \FSSynthetic, paste parts in order, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-improved-2]{The Improved Sensitivity Prompt, in Full (2 of 3)}
+Copy-ready: attach \FSSynthetic, paste parts in order, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=25]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-improved-3]{The Improved Sensitivity Prompt, in Full (3 of 3)}
+Copy-ready: attach \FSSynthetic, paste parts in order, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=26,lastline=39]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-1]{Generated R Code, Checked by Running (1 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=1,lastline=11]{code/sensitivity_loop.R}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-2]{Generated R Code, Checked by Running (2 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=12,lastline=22]{code/sensitivity_loop.R}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-3]{Generated R Code, Checked by Running (3 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=23,lastline=33]{code/sensitivity_loop.R}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-4]{Generated R Code, Checked by Running (4 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=34,lastline=44]{code/sensitivity_loop.R}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-5]{Generated R Code, Checked by Running (5 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Rlang,firstline=45,lastline=55]{code/sensitivity_loop.R}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-1]{Generated Python Code, Checked by Running (1 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=1,lastline=12]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-2]{Generated Python Code, Checked by Running (2 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=13,lastline=24]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-3]{Generated Python Code, Checked by Running (3 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=25,lastline=36]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-4]{Generated Python Code, Checked by Running (4 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=37,lastline=48]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-5]{Generated Python Code, Checked by Running (5 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=49,lastline=60]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-6]{Generated Python Code, Checked by Running (6 of 6)}
+AI-generated code, checked by running (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,language=Python,firstline=61,lastline=69]{code/sensitivity_loop.py}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-out-1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim console output from running the R code above (R 4.3.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/sensitivity_loop_R.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-r-out-2]{Actual R Output, Verbatim (2 of 2)}
+Verbatim console output from running the R code above (R 4.3.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/sensitivity_loop_R.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-out-1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{outputs/sensitivity_loop_python.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-py-out-2]{Actual Python Output, Verbatim (2 of 2)}
+Verbatim console output from running the Python code above (Python 3.12.3). Continued outside this block.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=23]{outputs/sensitivity_loop_python.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-sens-defaults]{Reading the Output: Defaults and Denominators}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{One loop, no hand-copied rows:} every row of the table is
+printed by the same code path, so no estimate is transcribed by hand.
+\item \FSKey{Missing rows:} R \texttt{lm} would silently drop
+incomplete rows by default (\texttt{na.omit}); the code subsets
+explicitly instead, which is how the denominators
+\FSNum{$205$, $227$ and $204$} stay honest. Pandas keeps blanks as
+\texttt{NaN} until \texttt{dropna} or \texttt{fillna} is called.
+\item \FSConcept{Median split:} R \texttt{median} and pandas
+\texttt{median} both average the two middle values here, giving
+$61.1$; the pre-declared cut at $62$ is what the subgroups use.
+\item \FSConcept{Intervals:} every interval is the ordinary least
+squares $t$ interval from \texttt{confint} in R (4.3.3; Python packages pandas 2.1.4, numpy 1.26.4, scipy 1.11.4) and the matching
+\texttt{scipy.stats.t} calculation in Python; the two outputs agree
+row by row, and no seed is needed because nothing is random.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-sens-followups]{Follow-Up Prompts That Sharpen the Verdict}
+Copy-ready follow-ups. Follow-up 1 shows the log marginal effect moving from \FSNum{$2.08$} at $3$ hours to $1.19$ at $6$ hours; follow-up 2 forces the tutoring subgroup intervals, one of which \FSWarn{crosses zero}, into the open.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_sensitivity_prompts.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs142-checking-loop]{Checking the Sensitivity Loop}
+\begin{itemize}\fsitems[0.9em]
+\item For each row, the \FSConcept{Excel identity route} recomputes
+$t=\hat\beta/\text{SE}$ from the printed estimate and standard error.
+\item The same route also recomputes both confidence interval endpoints
+from that estimate and standard error.
+\item Every printed $n$ must \FSKey{match the decision} that produced the row, so
+the three denominators here must read $205$, $227$ and $204$.
+\item A loop that \FSWarn{silently reuses} the same rows for every decision fails
+Clause 1 of the five-clause contract.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs142-cross1]{Auditing Invented AI Output (Illustrative)}
+\begin{fsai}
+``All sensitivity checks confirm the findings; results are fully robust and tutoring works.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Count} \FSHcode{H1}. Which checks did the tool actually run,
+and on which rows did it run them?
+\item We demand the table behind the summary figure, with the sample size $n$ stated for
+every row.
+\item \FSKey{Recompute} \FSHcode{H3}. We rerun the sensitivity loop code, and the
+estimates and intervals must reappear within tolerance.
+\item \textbf{Other tools.} A fresh chat or a second tool can serve as a
+witness, but agreement between tools is still not proof.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs142-cross2]{Auditing the AI Output: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Statistical principles} \FSHcode{H2}\FSHcode{H4}. The phrase
+``fully robust'' \FSWarn{ignores} the tutoring subgroup interval that crosses zero in ``Check 5 --- Subgroups: Split at Prior 62''.
+\item The word ``works'' is \FSWarn{causal language}, and this design cannot fund a
+causal claim.
+\item \FSKey{Sources and scope.} The file is synthetic, and the checks
+cover only the logged decisions.
+\item \FSWarn{Decisions that nobody logged} were not checked, so the audit says
+nothing about them.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fs142-rubric]{Proposed Rubric}
+\begin{itemize}\fsitems[0.7em]
+\item The rubric below is \FSWarn{proposed}: it is a teaching
+proposal for this topic, not an official marks scheme.
+\item The marks reward the \FSKey{audit trail} itself, rather than rewarding a
+\FSWarn{favourable slope}.
+\end{itemize}
+\relax{\centering\small
+\begin{tabular}{@{}lr@{}}\toprule
+Criterion & marks\\\midrule
+The verification log is complete, with two routes per number & 30\\
+One check per logged decision, with CI and $n$ each & 40\\
+A differentiated verdict, with no blanket robustness & 20\\
+The code loop is reproduced and annotated & 10\\\midrule
+Total & 100\\\bottomrule
+\end{tabular}\par}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: interpret, remark
+\begin{frame}[label=fs142-pricing-note]{Pricing Fragility Versus Choosing Models}
+\begin{itemize}\fsitems[0.9em]
+\item Sensitivity analysis \FSConcept{prices the fragility} of a pre-declared analysis.
+\item \FSConcept{Model selection}, by contrast, chooses among competing models.
+\item \FSWarn{Conflating} those two activities invites shopping, because a student
+can then present the most attractive model as if it were merely a check.
+\item The rubric therefore marks the differentiated verdict
+separately from the checks themselves.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-ex-opening]{Opening Question: Exercises}
+\FSPredict{These exercises use \FSKey{new numbers and settings}, not
+the capstone file. Predict which audit step you will be tempted to skip
+when the setting changes.}
+\begin{itemize}\fsitems[0.7em]
+\item Answers are in the \FSGood{self-study build} only.
+\item Keep the order: \FSKey{count}, verify by a second route, price
+fragility one decision at a time, then differentiate the verdict.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: practice
+\begin{frame}[label=fs142-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item A second route recomputes a slope that we reported as \FSNum{$2.69$}, and it
+prints $2.685$. Does that recomputation pass or fail under the tolerance rule, and what happens if the second route instead prints $2.61$?
+\item Convert the log-model coefficient of \FSNum{$8.30$} to a \FSKey{marginal effect} at
+$3$ hours per week, and state the modelling choice that hides inside
+$\log(1+\text{hours})$.
+\end{enumerate}
+
+\FSID{14.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs142-ex1-ans]{Exercises I --- Answer (Self-Study)}
+\FSAnswer{(1) The difference $|2.685-2.69|=0.005$ sits exactly at the
+half-unit boundary, so the check passes and we log it. The value $2.61$
+differs by $0.08$, so that check fails and we stop and explain it. (2) The
+marginal effect is $8.30/(1+3)=2.08$ points per hour. The $+1$ handles
+zero hours, and it is a stated choice that affects the scale.}
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 14.2.2 | FS-STAGE: practice
+\begin{frame}[label=fs142-ex2]{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer (medicine, synthetic).} Suppose that a treatment
+association \FSGood{survives} the \FSKey{missing-data check} and the outlier check, but
+suppose that it \FSWarn{crosses zero} in one pre-declared subgroup. Write the
+\FSConcept{differentiated verdict} for that study.
+\end{enumerate}
+
+\FSID{14.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs142-ex2-ans]{Exercises I, Continued --- Answer (Self-Study)}
+\FSAnswer{(3) The headline association is robust to the first two
+decisions, because its sign, size and interval conclusion survive both
+checks. The subgroup claim is unsettled, because its interval crosses
+zero. The report must therefore state both findings, and it must not
+claim blanket robustness.}
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 14.2.2 | FS-STAGE: practice
+\begin{frame}[label=fs142-ex3]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]
+\item A report shows eleven of twelve logged sensitivity checks, and the
+omitted check \FSWarn{crosses zero}. Write the \FSKey{refusal} that this report deserves,
+and then write the repair that would fix it.
+\item Your AI tool lists the sensitivity decisions, but it returns \FSWarn{point
+estimates only}. Which \FSConcept{contract clause} do you invoke, and what exactly do
+you demand for each check?
+\end{enumerate}
+
+\FSID{14.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs142-ex3-ans]{Exercises II --- Answer (Self-Study)}
+\FSAnswer{(1) We refuse the robustness claim as stated, because the
+omitted check contradicts it. The repair reports all twelve checks with
+an estimate, a confidence interval and $n$ for each one, and it then
+differentiates the verdict. (2) We invoke Clause 2, which requires the
+code or formula for every number, together with the task line. We demand
+an estimate, a $95\%$ confidence interval and $n$ for every decision, and
+we demand that executed code produce those numbers.}
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 14.2.2 | FS-STAGE: practice
+\begin{frame}[label=fs142-ex4]{Exercises II, Continued, and Scope}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer (dropout early-warning, synthetic).} Name \FSNum{three}
+decisions that a \FSKey{sceptic} would challenge in such a system, and describe
+the \FSConcept{sensitivity check} that you would run for each decision.
+\end{enumerate}
+
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Scope.} \FSKey{Verification} and \FSConcept{sensitivity} close the analysis
+itself.
+\item \FSKey{Reporting}, peer review and briefing follow in Topics 14.3--14.5.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs142-ex4-ans]{Exercises II, Continued, and Scope --- Answer (Self-Study)}
+\FSAnswer{(3) A sceptic would challenge the missing-data rule, a
+leakage-prone predictor and the threshold choice, for example. The
+matching checks are an imputation refit, a predictor-removed refit and a
+threshold sweep. Each check must report its intervals and its
+denominators.}
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-transfer-ex]{Method Transfer: A New Dataset}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{3}
+\item \textbf{Method transfer.} A new file,
+\texttt{transfer\_athletes\_synthetic.csv}, holds \FSNum{$150$ athletes}
+\FSSynthetic, with baseline fitness, self-reported training hours that
+are blank for some athletes, a coaching indicator and a performance
+score. Nobody assigned training hours or coaching. (a) Modify the
+improved verification and sensitivity prompts for this file and run the
+analysis in both R and Python. (b) State one \FSConcept{default
+difference} between the tools for missing rows and how you made the
+denominator visible. (c) Give \FSConcept{separate verdicts} for hours and for
+coaching, and finish with a one-sentence \textbf{C.R.O.S.S.} audit.
+\end{enumerate}
+
+\FSID{14.2.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 14.2.2 | FS-STAGE: practice
+\begin{frame}[label=fs142-transfer-answer-text]{Method Transfer: Worked Answer}
+Self-study answer only. \FSKey{Complete cases} \FSNum{$138$ of $150$} (hours missing $10$,
+performance missing $2$). Primary adjusted hours slope $1.23$ points
+per hour (ordinary least squares $t$ CI $0.68$--$1.78$), coaching
+$0.96$; FWL second route $1.2312$, verifying the report within
+tolerance. Checks: mean-impute $1.24$ ($0.64$--$1.84$, $n=148$);
+drop flagged row $1.24$ ($0.70$--$1.78$, $n=137$); drop coaching
+$1.22$ ($0.67$--$1.77$, $n=138$); baseline below median $59.2$:
+$1.60$ ($0.78$--$2.42$, $n=69$); at or above median: $0.91$
+($0.13$--$1.68$, $n=69$). Default difference: R \texttt{lm}
+\texttt{na.omit} silently drops incomplete rows, whereas pandas keeps
+blanks as \texttt{NaN} until \texttt{dropna}; explicit subsets and a
+printed $n$ expose the denominator in both. Verdict: the hours
+association is \FSGood{robust} across the logged checks ($0.91$--$1.60$, every
+interval excludes zero); coaching is less settled and is reported
+with its interval, without a causal verb. C.R.O.S.S.: counts,
+recomputed slopes in two languages, a second tool as witness,
+confounding principles and synthetic scope all support an adjusted
+association among complete cases, not an effect of training.
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-transfer-answer]{Method Transfer: Answer in Figures}
+Self-study answer only. The adjusted hours slope is \FSNum{$1.23$}
+($0.68$--$1.78$) on $138$ complete cases \FSSynthetic, and every
+logged check keeps the interval above zero, while the subgroup slopes
+$1.60$ and $0.91$ \FSGood{bracket} the primary value.
+\vspace{-4mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.5cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},xlabel={hours slope (points/hour) with 95\% CI},xmin=-0.2,xmax=2.8,ymin=0.4,ymax=6.6,
+ytick={1,2,3,4,5,6},yticklabels={{baseline $\ge$ median ($n=69$)},{baseline $<$ median ($n=69$)},{drop coaching ($n=138$)},{drop flagged ($n=137$)},{mean-impute ($n=148$)},{primary ($n=138$)}},
+title={Transfer file: no logged check crosses zero}]
+\addplot[only marks,mark=*,mark size=3pt,color=FSBlue,error bars/.cd,x dir=both,x explicit]
+table[x=est,y=y,x error plus expr=\thisrow{errplus},x error minus expr=\thisrow{errminus},col sep=comma]{data/fig_transfer.csv};
+\draw[dashed,FSError,line width=1pt] (axis cs:0,0.4) -- (axis cs:0,6.6);
+\node[font=\small,anchor=west] at (axis cs:0.04,0.72) {zero};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{14.2.2}
+\end{frame}
+\fi
+
+\section{Prompt card and data appendix}
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-card-opening]{Opening Question: Prompt Card and Data}
+\FSPredict{Predict the \FSKey{first line} of a prompt card you would
+want beside you the next time a tool hands you a slope with no
+denominator and no second route.}
+\begin{itemize}\fsitems[0.7em]
+\item The card compresses both audits --- \FSKey{verify} first, then
+price \FSConcept{fragility} --- into six lines.
+\item The data appendix then lists every shipped dataset, so every
+number in this topic can be recomputed.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-prompt-card]{Prompt Card: Verify First, Then Price Fragility (1 of 2)}
+Copy-ready prompt card (1 of 2): paste both parts together (contract: \FSKey{Topic 1.4, revisited in Topic 1.9}, appended word for word).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/prompt_card.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-prompt-card-2]{Prompt Card: Verify First, Then Price Fragility (2 of 2, continued)}
+Copy-ready prompt card (2 of 2, continued): paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{prompts/prompt_card.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-data-appendix]{Data Appendix: Every Dataset Shipped}
+\begin{center}\footnotesize
+\begin{tabular}{@{}p{61mm}p{50mm}@{}}\toprule
+File & Contents\\\midrule
+\texttt{data/capstone\_synthetic.csv} & $240$ students (canonical file, as in Topic 14.1); hours blank $24$, score blank $13$, holdout blank $35$\\
+\texttt{data/transfer\_athletes\_synthetic.csv} & $150$ athletes;
+hours blank $10$, performance blank $2$\\
+\texttt{data/fig\_*.csv} & figure data, written by the verify script\\
+\texttt{code/verify\_log.R}, \texttt{.py} & verification code, checked
+by running\\
+\texttt{code/sensitivity\_loop.R}, \texttt{.py} & sensitivity code,
+checked by running\\
+\texttt{code/transfer\_check.R}, \texttt{.py} & transfer code, checked
+by running\\
+\texttt{outputs/*.txt} & verbatim console outputs and figure checks\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item Every dataset is a \FSKey{synthetic teaching construction}
+\FSSynthetic, generated and \FSGood{asserted} by the topic verify script.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.75em]
+\item All scenarios, datasets, figures, the illustrative AI claim and
+the rubric in this topic are \FSKey{original synthetic teaching
+constructions} created for FlippedStat \FSSynthetic; no text, example
+or figure is adapted from any textbook.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9)
+contract, quoted verbatim.
+\item \FSWarn{No real student or athlete data} are used, and no claim about
+real students or athletes is supported by this topic.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[label=fs142-appendix-open]{Appendix: Copy-Ready Prompts}
+\FSPredict{Before you copy anything, predict which prompt you would
+send first, and what you must attach and append to it.}
+\begin{itemize}\fsitems[0.7em]
+\item Attach only the \FSKey{synthetic file} named in the prompt
+\FSSynthetic, and use Copilot with your CUHK account.
+\item Append the \FSKey{five-clause contract} after the improved or
+transfer prompt, every time.
+\end{itemize}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-weak-v]{Appendix: Weak Verification Prompt (Do Not Use)}
+Shown only so that you can recognise it: it orders the conclusion and names no rows or second route.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-v-1]{Appendix: Improved Verification Prompt (1 of 3)}
+Copy-ready prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-v-2]{Appendix: Improved Verification Prompt (2 of 3)}
+Copy-ready prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-v-3]{Appendix: Improved Verification Prompt (3 of 3)}
+Copy-ready prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=36]{prompts/improved_verify_prompt.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-contract-1]{Appendix: Five-Clause Contract (1 of 2)}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9), continued outside this block: append word for word.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=5]{prompts/five_clause_contract.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-contract-2]{Appendix: Five-Clause Contract (2 of 2)}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9), continued outside this block: append word for word.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=6,lastline=10]{prompts/five_clause_contract.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-followups-v]{Appendix: Verification Follow-Up Prompts}
+Send these after the first output, one at a time, and watch what changes.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_verify_prompts.txt}
+\FSID{14.2.1}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-weak-s]{Appendix: Weak Sensitivity Prompt (Do Not Use)}
+Shown only so that you can recognise it: it lets the tool choose the checks and orders a blanket verdict.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-s-1]{Appendix: Improved Sensitivity Prompt (1 of 3)}
+Copy-ready prompt: paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-s-2]{Appendix: Improved Sensitivity Prompt (2 of 3)}
+Copy-ready prompt: paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=25]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-improved-s-3]{Appendix: Improved Sensitivity Prompt (3 of 3)}
+Copy-ready prompt: paste the parts in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=26,lastline=39]{prompts/improved_sensitivity_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-followups-s]{Appendix: Sensitivity Follow-Up Prompts}
+Send these after the first output, one at a time, and watch what changes.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_sensitivity_prompts.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-transfer-1]{Appendix: Transfer Prompt (1 of 3)}
+Copy-ready transfer prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/transfer_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-transfer-2]{Appendix: Transfer Prompt (2 of 3)}
+Copy-ready transfer prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/transfer_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-transfer-3]{Appendix: Transfer Prompt (3 of 3)}
+Copy-ready transfer prompt, continued outside this block: paste in order, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=32]{prompts/transfer_prompt.txt}
+\FSID{14.2.2}
+\end{frame}
+
+% FS-ID: 14.2.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs142-app-card]{Appendix: Prompt Card}
+Copy-ready prompt card for verifying and stress-testing any headline regression.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{14.2.2}
+\end{frame}
+

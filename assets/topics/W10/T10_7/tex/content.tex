@@ -1,0 +1,1437 @@
+% Topic 10.7 Copilot lab: fit, interpret, reproduce | slide source v1.4
+% All datasets are original synthetic teaching constructions, shipped in
+% data/ with verify_T10_7_v14.py and expected values; illustrative AI
+% output invented and labelled. IMS2-adapted framing is credited only on
+% the end Credits slide and in docs/SOURCES.md; no Bruce et al. material.
+% Code in code/ was actually run (R 4.3.3, Python 3.12.3); outputs/ are
+% verbatim. Figures are plotted from script-generated CSVs in data/.
+\section{Copilot fits and interprets}
+\begin{frame}[label=fs107-predict-1]{Predict First: Copilot fits and interprets}
+\FSLO{W10.4 --- Reproduce an AI-fitted regression and correct its interpretation.}
+\FSPredict{Copilot returns a fitted line, an $R^2$ and a confident
+paragraph about revision hours and quiz scores. Predict which is more
+likely to be wrong: the digits, or the verbs and units wrapped around
+them --- and what you would check first.}
+\begin{itemize}\fsitems[0.4em]
+\item This lab has two halves: first Copilot fits and interprets, and
+then you reproduce every coefficient yourself and audit every verb.
+\item Nothing in this topic uses real student data, and no claim here
+goes beyond the rows in front of us \FSSynthetic{}.
+\item We call this dataset \FSConcept{Study C} (slope $3.5$ marks per hour; Topics 10.7--10.8), distinct from Study A ($3.47$; Topics 10.1--10.3) and Study B ($5.37$; Topic 10.4).
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+% FS-ID: 10.7.1 | FS-STAGE: question
+\begin{frame}{Revision Hours and a Quiz: What May We Claim?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we have Study C, a \emph{synthetic} CUHK tutorial group, and
+suppose that this group contains $n=12$ students.
+\item For each student, we record $x$, which is the number of
+self-reported revision hours in the week before a quiz, and the observed
+values of $x$ run from $1$ hour to $9$ hours.
+\item We also record $y$, which is the quiz score in marks, and the
+observed values of $y$ run from $48$ marks to $75$ marks.
+\item The students chose their own revision hours, so the hours were
+\emph{not assigned} by any experimenter.
+\item Our lab question is therefore a careful one: we shall let Copilot
+fit the line, and we shall then reproduce every coefficient ourselves and
+audit every verb that the output uses.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: question, figure
+\begin{frame}{The Twelve Synthetic Rows}
+\begin{itemize}\fsitems[0.35em]
+\item The figure below plots the quiz score against the revision hours
+for all twelve synthetic students \FSSynthetic{}.
+\item The points rise from the lower left to the upper right, so the
+figure shows a strong positive \emph{association} in these twelve rows.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,
+ title={Scores rise with hours --- association in 12 synthetic rows},
+ xlabel={Revision hours $x$ (h)},ylabel={Quiz score $y$ (marks)},
+ xmin=0,xmax=10,ymin=42,ymax=80,xtick={0,2,4,6,8,10}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,forget plot]
+ table[x=hours,y=score,col sep=comma]{data/fig_scatter.csv};
+\node[font=\small,anchor=west] at (axis cs:0.3,45)
+ {$n=12$, $\bar x=4.67$, $\bar y=61.33$, $r=0.974$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, prompt
+\begin{frame}{Prompting Skill: Contract First, Then the Task (1 of 2)}
+\begin{itemize}\fsitems[0.8em]
+\item An AI tool drafts code and wording quickly, but it cannot know your
+rows, your direction of regression, your units, or your \emph{verb budget}.
+\item We therefore paste the following contract into the prompt verbatim,
+and we add the specific task only after the contract.
+\end{itemize}
+\begin{fsconcept}[Five-clause prompt contract (course design)]
+{\small\begin{enumerate}\fsitems[0.7em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\end{enumerate}}
+\end{fsconcept}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, prompt
+\begin{frame}{Prompting Skill: Contract First, Then the Task (2 of 2)}
+\begin{fsconcept}[Five-clause prompt contract, continued]
+{\small\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{3}
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}}
+\end{fsconcept}
+\begin{itemize}\fsitems[0.8em]
+\item The fourth clause protects the \emph{verb budget}, because it
+forbids causal language whenever the design did not assign the
+treatment.
+\item The fifth clause asks the tool to name its own checks, and we
+shall perform those checks ourselves rather than merely read them.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, prompt
+\begin{frame}{Prompting Skill: The Task Additions (1 of 2)}
+\begin{itemize}\fsitems[0.4em]
+\item After the contract, we append the task additions exactly as written
+in the box below.
+\end{itemize}
+\begin{fsconcept}[Task additions to the prompt]
+{\small 12 rows, no missing; fit $y$
+(marks) \emph{on} $x$ (hours); report intercept, slope with units,
+$R^2$, residual SD, predictions at $x=6,12$ (flag $x$ outside
+$1$--$9$); ``associated/predicted'' only.}
+\end{fsconcept}
+\begin{itemize}\fsitems[0.4em]
+\item The additions pin down the \emph{direction} of the regression,
+because we fit the score $y$ on the hours $x$ and not the other way round.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}{Prompting Skill: The Task Additions (2 of 2)}
+\begin{itemize}\fsitems[0.6em]
+\item The additions also demand units for the slope, and they require the
+tool to flag any prediction that falls outside the observed range from
+$1$ hour to $9$ hours.
+\item Finally, the additions restrict the wording to
+``associated'' and ``predicted'', because the design does not earn any
+stronger verb.
+\item The copy-ready improved prompt later in this section writes the
+contract and these additions out in full, in plain text that you can
+paste into Copilot on your CUHK account.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: concept
+\begin{frame}{What Copilot Is Fitting: Least Squares}
+\begin{definition}
+For each student $i$, the \emph{fitted value} is
+$\hat y_i=a+bx_i$, and the \emph{residual} is the difference
+$e_i=y_i-\hat y_i$ between the observed score and the fitted value.
+The method of \emph{least squares} chooses the intercept $a$ and the
+slope $b$ so that the sum of squared errors
+$\mathrm{SSE}=\sum_i e_i^2$ is as small as possible.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The residual measures how far the line misses each individual
+student, and its unit is marks.
+\item Because the residuals are squared before they are added, a miss of
+$3$ marks counts nine times as much as a miss of $1$ mark.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: proposition, proof
+\begin{frame}{The Least-Squares Coefficients}
+\begin{proposition}
+The least-squares coefficients satisfy the \emph{normal equations}
+$\sum_i e_i=0$ and $\sum_i x_i e_i=0$, and these equations give the
+slope $b=S_{xy}/S_{xx}$ and the intercept $a=\bar y-b\bar x$.
+\end{proposition}
+\begin{proofup}
+We set both derivatives of $\sum_i(y_i-a-bx_i)^2$ equal to zero, and
+this step gives us the two normal equations. We then solve the equations
+for our twelve synthetic rows, and we obtain the slope
+$b=240.33/68.67=3.50$ marks per hour and the intercept
+$a=61.33-3.50(4.67)=45.0$ marks. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The fitted line is therefore $\hat y=45.0+3.5x$, and every later
+number in this lab must agree with this line.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: example, figure
+\begin{frame}{The Fitted Line --- Drawn Only Where Data Live}
+\begin{itemize}\fsitems[0.7em]
+\item The figure below draws the fitted line only between $x=1$ and
+$x=9$, because those are the smallest and largest hours that any student
+actually reported \FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+ title={$\hat y=45.0+3.5x$: line ends at $x=9$, the largest observed hour},
+ xlabel={Revision hours $x$ (h)},ylabel={Quiz score $y$ (marks)},
+ xmin=0,xmax=10,ymin=42,ymax=80,xtick={0,2,4,6,8,10}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,forget plot]
+ table[x=hours,y=score,col sep=comma]{data/fig_scatter.csv};
+\addplot[FSError,line width=1.4pt,forget plot]
+ table[x=hours,y=fit,col sep=comma]{data/fig_line.csv};
+\node[font=\small,anchor=west] at (axis cs:0.3,77)
+ {$\hat y(6)=66.0$, $\hat y(9)=76.5$; $n=12$};
+\node[font=\small,FSError,anchor=east] at (axis cs:9.9,47)
+ {$x=12$ h is outside the data: no line drawn there};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: example, interpret
+\begin{frame}{Reading Predictions From the Line}
+\begin{itemize}\fsitems[0.9em]
+\item At $x=0$ hours, the line predicts $\hat y(0)=45.0$ marks, but this
+value lies just outside the observed range, so we must read it with care.
+\item At $x=6$ hours, the line predicts $\hat y(6)=66.0$ marks, and this
+prediction sits comfortably inside the observed range.
+\item At $x=9$ hours, the line predicts $\hat y(9)=76.5$ marks, and this
+value is the prediction at the largest observed number of hours.
+\item At $x=12$ hours, the arithmetic gives $\hat y(12)=87.0$ marks, but
+this number is \emph{arithmetic rather than evidence}.
+\item The reason is that $x=12$ lies beyond $x=9$, so the prediction is
+an \emph{extrapolation} that assumes the pattern continues where no
+student was observed.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: interpret, example, solution
+\begin{frame}{Interpreting Slope and Intercept, With Units (1 of 2)}
+\begin{example}
+Suppose that Copilot returns the fitted line $\hat y=45.0+3.5x$. We must
+now write interpretation sentences that a marker would accept.
+\end{example}
+\begin{solution*}\upshape
+\begin{itemize}\fsitems[0.8em]
+\item The \emph{slope} says that one more reported hour is associated
+with a score that is about $3.5$ \emph{marks} higher, so the unit of the
+slope is marks per hour and not percent, and the verb is not ``boost''.
+\item The \emph{intercept} is $45.0$ marks at $x=0$ hours, but no
+student reported $0$ hours because the observed hours run from $1$ to
+$9$, so the intercept is the line's anchor rather than a finding.
+\end{itemize}
+\end{solution*}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: interpret, example, solution
+\begin{frame}{Interpreting Slope and Intercept, With Units (2 of 2)}
+\begin{itemize}\fsitems[0.9em]
+\item The \emph{design} used self-chosen hours, so our sentences may
+claim an association only.
+\item In general, we state the units of every coefficient that we
+report.
+\item We also check whether $x=0$ was actually observed before we
+interpret any intercept as a finding.
+\item Finally, we let the design rather than the size of the slope
+choose the verb, because a large slope cannot repair an observational
+design.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: concept, proposition, proof
+\begin{frame}{$R^2$: Proportion of Variation Explained}
+\begin{definition}
+The coefficient of determination is $R^2=1-\mathrm{SSE}/\mathrm{SST}$,
+where $\mathrm{SSE}$ is the variation that remains around the line and
+$\mathrm{SST}$ is the total variation of the scores about their mean
+$\bar y$.
+\end{definition}
+\begin{proposition}
+In a simple regression that includes an intercept, the coefficient of
+determination equals the square of the correlation, so $R^2=r^2$.
+\end{proposition}
+\begin{proofup}
+The explained sum of squares is
+$\mathrm{SSR}=b^2S_{xx}=S_{xy}^2/S_{xx}$, and dividing this quantity by
+$\mathrm{SST}=S_{yy}$ gives
+$R^2=S_{xy}^2/(S_{xx}S_{yy})=r^2$. \qed
+\end{proofup}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: interpret, example
+\begin{frame}{Reading $R^2$ in This Lab}
+\begin{itemize}\fsitems[0.9em]
+\item In our lab, the coefficient of determination is
+$R^2=1-45.50/886.67=0.9487$, and this value also equals $0.974^2$.
+\item We therefore say that about $94.9\%$ of the \emph{variation in
+scores} is accounted for by the linear relation with hours.
+\item The percentage describes variation, and it does not describe a
+percentage of students.
+\item The value of $R^2$ also says nothing about cause, because a large
+$R^2$ can arise from any design, including our observational one.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: verify, figure
+\begin{frame}{Residual Checks Before Any Verb Is Trusted}
+\begin{itemize}\fsitems[0.7em]
+\item The figure below plots each residual against the revision hours
+for the twelve synthetic students \FSSynthetic{}, and we inspect this
+plot before we trust any verb in the output.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+ title={Residuals scatter either side of zero: no obvious curve, $s=2.13$ marks},
+ xlabel={Revision hours $x$ (h)},ylabel={Residual $e_i$ (marks)},
+ xmin=0,xmax=10,ymin=-4,ymax=4,xtick={0,2,4,6,8,10},
+ ytick={-4,-2,0,2,4}]
+\addplot[FSTeal,line width=1.2pt,forget plot]
+ table[x=hours,y=zero,col sep=comma]{data/fig_zero.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue,forget plot]
+ table[x=hours,y=resid,col sep=comma]{data/fig_residuals.csv};
+\node[font=\small,anchor=east] at (axis cs:9.9,-3.4)
+ {residuals $-2.5$ to $+3.0$ marks; $n=12$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: verify, interpret
+\begin{frame}{Reading the Residual Checks}
+\begin{itemize}\fsitems[0.8em]
+\item The twelve residuals show no clear curve and no clear funnel
+shape, so the straight line is a reasonable summary of these points.
+\item The residual standard deviation is
+$s=\sqrt{45.50/10}=2.13$ marks, so a typical student scores about
+$2.13$ marks away from the line.
+\item Because this fit \emph{has an intercept}, the identities
+$\sum e_i=0$ and $\sum x_ie_i=0$ hold exactly, whereas a through-origin
+fit need not pass the zero-sum check.
+\item The standard error of the slope is $0.257$, and the corresponding
+$t$ statistic is $t=13.60$.
+\item These last two numbers measure the precision of the
+\emph{association}, and they never license a causal verb.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, interpret
+\begin{frame}{Illustrative AI Output: Right Numbers, Wrong Verbs}
+\begin{fsai}[Illustrative AI output --- invented for this lab, unverified]
+``Each extra revision hour \textbf{boosts} your score by
+\textbf{3.5\%}, \textbf{proving} revision works. The model
+\textbf{explains 94.9\% of students}, so at 12 hours you
+\textbf{will score 87}.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item The digits $3.5$, $94.9$ and $87$ all match the fit, so a check
+that compares numbers only would pass this paragraph.
+\item Nevertheless, every verb and every unit in the paragraph fails, as
+the next page shows in detail.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Auditing the Illustrative Output, Error by Error}
+\begin{itemize}\fsitems[0.8em]
+\item The output reports a percent where the slope should carry the unit
+marks per hour. \FSHcode{H3}
+\item The verbs ``boosts'' and ``proving'' reach for a causal claim,
+even though the students chose their own hours. \FSHcode{H4}
+\item The output says that $R^2$ explains students, even though $R^2$
+describes the variation in scores instead. \FSHcode{H2}
+\item The output states the $12$-hour extrapolation as a promise, even
+though no student was observed beyond $9$ hours. \FSHcode{H4}
+\item Your lab task is therefore twofold: you reproduce the
+coefficients yourself, and you then repair each sentence, which is the
+work of the rest of this topic.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: ai, prompt, code, verify
+\begin{frame}[fragile,label=fs107-weak-fit]{Weak Prompt or Improved Prompt?}
+\begin{itemize}\fsitems[0.6em]
+\item We now do the lab for real, starting from data:
+\texttt{data/revision\_quiz\_synthetic.csv} \FSSynthetic{}, with $12$
+rows, no missing values, hours from $1$ to $9$ and scores in marks.
+\item The \FSWarn{weak prompt} below names no file, no variable, no
+direction and no observed range, so the tool must guess --- and it
+invites exactly the percent and causal errors we have just audited.
+\end{itemize}
+The weak prompt, shown only so you can recognise what is missing:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_fit.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSGood{improved prompt} on the next slides states the role,
+describes the data, states the question and the method, and asks for
+runnable code in both R and Python.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-fit-1]{The Improved Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account) after the five-clause contract shown
+earlier in this section; synthetic or approved open data only. Copy the
+plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_fit.txt}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-fit-2]{The Improved Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=21]{prompts/improved_prompt_fit.txt}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-fit-3]{The Improved Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt_fit.txt}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-fit-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/fit_interpret.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the version, the rows read and the missing count
+\FSKey{before} any statistic, and \texttt{lm(score \textasciitilde{}
+hours)} pins the direction as score \FSConcept{on} hours, with the
+intercept included by default.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-fit-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/fit_interpret.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{summary} volunteers standard errors, $t$ statistics,
+$s$ with the \FSKey{$n-2$ divisor} and adjusted $R^2$ beside $R^2$ ---
+name which quantity you quote, every time.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-fit-3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=18,lastline=24]{code/fit_interpret.R}
+\begin{itemize}\fsitems[0.4em]
+\item The $12$-hour value is \FSWarn{flagged as extrapolation} rather
+than printed as a prediction, exactly as the prompt required, and the
+residual range and the $|\sum e_i|<10^{-9}$ check are printed, not assumed.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-fit-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/fit_interpret.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{numpy.polyfit} has no formula
+interface, so it returns the \FSKey{slope first} and the intercept
+second --- swapping them is the classic silent error here.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-fit-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/fit_interpret.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python prints no standard error, no $t$ and no adjusted $R^2$
+unless you build them, and $s$ must use the \FSKey{$n-2$ divisor} by
+hand --- \texttt{sqrt(SSE/n)} would flatter the fit.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-fit-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=18,lastline=25]{code/fit_interpret.py}
+\begin{itemize}\fsitems[0.4em]
+\item There is \FSGood{no randomness} in this calculation, so no seed
+is needed, exactly as the prompt required the code to state.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-output-r-fit]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/fit_interpret_r.txt}
+This is the verbatim console output of running
+\texttt{code/fit\_interpret.R} with Rscript (R 4.3.3); it was not typed
+by hand. The residual plot earlier in this section is redrawn from the
+shipped CSV.
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-output-py-fit]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/fit_interpret_python.txt}
+This is the verbatim console output of running
+\texttt{code/fit\_interpret.py} (Python 3.12.3, numpy 1.26.4, pandas
+2.1.4); it was not typed by hand.
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[label=fs107-reading-fit]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $12$ rows were read, none was
+missing, and the valid sample size is $n=12$, so $df=10$ stands behind
+every standard error.
+\item The line is $\hat y=\FSNum{45.0000}+\FSNum{3.5000}x$, so one more
+reported hour is associated with a score about $3.5$
+\FSConcept{marks per hour} higher --- marks, not percent.
+\item The typical residual is $s=\FSNum{2.1331}$ marks, the slope's
+standard error is $0.2574$ with $t=13.60$, and $R^2=\FSNum{0.9487}$
+with adjusted $R^2=0.9436$ named separately.
+\item Predictions at $6$ and $9$ hours are $66.00$ and $76.50$ marks
+inside the observed range, while $12$ hours is flagged, not promised.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[label=fs107-defaults-fit]{Comparing R, Python and Excel: Same Fit, Different Defaults}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{R} \texttt{lm} adds the intercept by default and
+\texttt{summary} reports $s$ (``residual standard error'', $n-2$
+divisor), $R^2$ and adjusted $R^2$ together.
+\item \FSKey{Python} \texttt{numpy.polyfit(x, y, 1)} returns slope then
+intercept and reports nothing else: standard errors, $s$, $R^2$ and the
+residual checks are yours to build, which is where divisor and
+coefficient-order errors enter.
+\item \FSKey{Excel} \texttt{SLOPE}, \texttt{INTERCEPT}, \texttt{RSQ} and
+\texttt{STEYX} each take the $y$ range first, and \texttt{STEYX} has
+the $n-2$ divisor built in; none of them shows you a residual.
+\item All three agree on $45.0$, $3.500$, $s=2.133$ and $R^2=0.9487$
+once each quantity is named; agreement after naming the quantity is the
+real cross-check.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+\begin{frame}[label=fs107-followups-fit]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} paste the error message back and ask what it
+means, for corrected code showing what changed, and whether the
+intercept was dropped or the direction swapped. The output changes
+from a silent wrong fit to an explicit row count and direction check.
+\item \FSKey{Explain the defaults:} ask where R adds the intercept, in
+what order Python returns the coefficients, which divisor gives $s$,
+and why adjusted $R^2$ ($0.9436$) is smaller than $R^2$ ($0.9487$).
+The output changes from bare numbers to a named-default comparison.
+\item \FSKey{Check assumptions:} ask for residuals against hours in
+both languages, whether there is a bend, a fan shape or a far point,
+and what the file cannot tell you about independence or cause. The
+residual plot earlier in this section is that plot, redrawn from the
+shipped CSV.
+\end{itemize}
+\FSID{10.7.1}
+\end{frame}
+
+
+\section{Learner reproduces coefficients and audits every verb}
+\begin{frame}[label=fs107-predict-2]{Predict First: Learner reproduces coefficients and audits every verb}
+\FSPredict{your R and Python reproductions agree with Copilot to every
+decimal place. Predict whether the paragraph Copilot wrote is now
+safe to submit, and name one error that perfect agreement cannot
+detect.}
+\begin{itemize}\fsitems[0.7em]
+\item Reproduction settles the digits; the verb audit settles the
+claims, and the two jobs need different prompts and different checks.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, prompt, code, verify
+\begin{frame}[fragile,label=fs107-weak-audit]{Weak Prompt or Improved Prompt, for the Audit?}
+\begin{itemize}\fsitems[0.6em]
+\item Reproduction is a second, separate job: we hand the tool the
+Copilot values and the flawed paragraph, and we demand a verdict on
+each number and each verb.
+\item The \FSWarn{weak prompt} below states no tolerance, no direction
+and no design, so ``checking'' can quietly become re-asserting.
+\end{itemize}
+The weak prompt, shown only so you can recognise what is missing:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_audit.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSGood{improved prompt} on the next slides decides the
+tolerances in advance and lists the exact claims to be audited.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-audit-1]{The Improved Audit Prompt, in Full (Copy-Ready)}
+Paste into Copilot (CUHK account) after the five-clause contract shown
+earlier in this topic; synthetic or approved open data only. Copy the
+plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/improved_prompt_audit.txt}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-audit-2]{The Improved Audit Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=18]{prompts/improved_prompt_audit.txt}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-audit-3]{The Improved Audit Prompt (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=19,lastline=27]{prompts/improved_prompt_audit.txt}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-prompt-audit-4]{The Improved Audit Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=28,lastline=34]{prompts/improved_prompt_audit.txt}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-audit-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/reproduce_audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item The reproduced values and the Copilot values sit side by side in
+the code, with the \FSKey{tolerances decided in advance} --- the
+verdict is computed, not eyeballed.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-audit-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=19]{code/reproduce_audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item The loop prints each difference and its verdict, and the
+\FSConcept{reversed regression} \texttt{lm(hours \textasciitilde{}
+score)} is fitted explicitly rather than guessed as $1/3.5$.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-r-audit-3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=20,lastline=28]{code/reproduce_audit.R}
+\begin{itemize}\fsitems[0.4em]
+\item The product of the two slopes and the slope as a percent of the
+mean score are printed so that both tempting wrong numbers,
+$1$ and $5.71\%$, are confronted directly.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-audit-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/reproduce_audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item The Python code mirrors the R audit quantity for quantity, so a
+disagreement between the two outputs would itself be a finding.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-audit-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/reproduce_audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Default trap:} \texttt{polyfit} again returns slope
+first, and $s$ is built by hand with the \FSKey{$n-2$ divisor}; R
+volunteered both, Python volunteered neither.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-code-py-audit-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/reproduce_audit.py}
+\begin{itemize}\fsitems[0.4em]
+\item The residual identities $\sum e_i=0$ and $\sum x_ie_i=0$ are
+printed in both languages; they hold because the fit
+\FSConcept{has an intercept}.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-output-r-audit]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/reproduce_audit_r.txt}
+This is the verbatim console output of running
+\texttt{code/reproduce\_audit.R} with Rscript (R 4.3.3); it was not
+typed by hand.
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-output-py-audit]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/reproduce_audit_python.txt}
+This is the verbatim console output of running
+\texttt{code/reproduce\_audit.py} (Python 3.12.3, numpy 1.26.4, pandas
+2.1.4); it was not typed by hand.
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[label=fs107-reading-audit]{Reading the Audit Output}
+\begin{itemize}\fsitems[0.5em]
+\item All five reproduced values fall \FSGood{within tolerance} of the
+Copilot values, and the two nonzero differences ($0.0003$ for $R^2$ and
+$0.0031$ for $s$) are exactly the rounding the tolerances allowed.
+\item The reversed slope is $\FSNum{0.2711}$ hours per mark, not
+$1/3.5=0.2857$, and the product of the slopes is $0.9487=R^2$, not $1$.
+\item The slope as a percent of the mean score is $5.71\%$, which is a
+different and unasked quantity --- printing it is how we refuse it.
+\item Both residual-sum checks pass ($|\sum e_i|<10^{-9}$ and
+$|\sum x_ie_i|<10^{-9}$), as the intercept in the fit requires.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[label=fs107-followups-audit]{Follow-Up Prompts: From Verdicts to Repairs}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Rounding or error:} ask, for each quantity, whether the
+difference is rounding or a real discrepancy, with the difference, the
+tolerance and the verdict shown, and what to check first outside
+tolerance. The output changes from five verdicts to a diagnosis plan.
+\item \FSKey{Reversed regression:} ask why the slope of hours on score
+is not $1$ divided by $3.5$, what the product of the slopes equals,
+and which question each slope answers. The output changes from a
+number, $0.2711$, to an explanation you can defend.
+\item \FSKey{Repair the verbs:} ask for the audited paragraph rewritten
+so that every verb, unit and scope word is earned by the design and
+the observed range, keeping the numbers that survived reproduction.
+The output changes from a list of errors to a paragraph you may sign.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, code, verify
+% FS-ID: 10.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{Annotating the R Output Before Quoting It}
+\begin{itemize}\fsitems[0.9em]
+\item We entered $n=12$ rows, so the residual degrees of freedom are
+$df=10$, and both numbers should appear in our annotation.
+\item The intercept is $45.0$ marks, and the slope is $3.500$ marks per
+hour.
+\item The residual standard error is $s=2.13$ marks, and this quantity
+is not the standard error of the slope, which is $0.257$.
+\item If your value of $n$ or your value of $df$ differs from ours, you
+should stop, because a row was probably dropped or duplicated.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, code, verify
+% FS-ID: 10.7.2 | FS-STAGE: ai, code, verify
+\begin{frame}{Reproduce It a Third Time in Excel (1 of 2)}
+\begin{itemize}\fsitems[0.8em]
+\item We finally cross-check the fit in Excel, and we note carefully
+that Excel expects the $y$ range first in each of these formulas.
+\item The formula \texttt{=SLOPE(y\_range,x\_range)} returns $3.500$,
+which is the slope in marks per hour.
+\item The formula \texttt{=INTERCEPT(y\_range,x\_range)} returns
+$45.000$, which is the intercept in marks.
+\item The formula \texttt{=RSQ(y\_range,x\_range)} returns $0.9487$,
+which is the coefficient of determination.
+\item The formula \texttt{=STEYX(y\_range,x\_range)} returns $2.133$
+marks, which is the residual standard deviation.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, code, verify
+\begin{frame}{Reproduce It a Third Time in Excel (2 of 2)}
+\begin{itemize}\fsitems[0.9em]
+\item If we swapped the two ranges, we would fit the hours on the score
+instead of fitting the score on the hours.
+\item That reversed regression has a different slope of $0.271$, as
+Exercises II will show.
+\item The difference between $3.500$ and $0.271$ is therefore not a
+rounding difference, because the two slopes answer two different
+questions.
+\item We consequently record the argument order in our log whenever we
+report an Excel reproduction.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify
+\begin{frame}{Discrepancy Log: Tolerances Decided in Advance}
+\begin{itemize}\fsitems[0.7em]
+\item We decide our tolerances before we compare any numbers, and the
+table below records the Copilot value, the reproduced value and the
+tolerance for each quantity.
+\end{itemize}
+\begin{center}
+{\small\begin{tabular}{@{}p{30mm}p{26mm}p{26mm}p{20mm}@{}}
+\toprule
+Quantity & Copilot & Reproduced & Tolerance\\
+\midrule
+Intercept (marks) & $45.0$ & $45.000$ (R/Py/Excel) & $\pm0.05$\\
+Slope (marks/h) & $3.5$ & $3.500$ & $\pm0.005$\\
+$R^2$ & $0.949$ & $0.9487$ & $\pm0.001$\\
+Residual SD (marks) & $2.13$ & $2.133$ & $\pm0.01$\\
+$\hat y(6)$ (marks) & $66$ & $66.0$ & $\pm0.1$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify
+\begin{frame}{Reading the Discrepancy Log}
+\begin{itemize}\fsitems[0.9em]
+\item When a difference falls within its tolerance, we treat the
+difference as rounding, and we log it and move on.
+\item When a difference falls outside its tolerance, we stop, and we
+check the rows that were read, the direction of the regression, the
+units, and whether any code actually ran, as clause 2 of the contract
+requires.
+\item A discrepancy is a \emph{finding} rather than an embarrassment, so
+we record the quantity, both values, the cause that we found, and the
+decision that we took.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{Verb Audit: Claim, Verdict, Repair (1 of 2)}
+\begin{center}
+{\small\begin{tabular}{@{}p{38mm}p{58mm}p{14mm}@{}}
+\toprule
+AI claim & Repair & Code\\
+\midrule
+``boosts by 3.5\%'' & We write instead that one extra hour is
+``associated with $3.5$ marks higher per extra hour'', and we note that
+$3.5$ is $5.71\%$ of $\bar y$, which is a different and unasked
+quantity. & \FSHcode{H3}\\
+``proving revision works'' & We note that the hours were self-chosen,
+so we write instead that the data are ``consistent with an
+association''. & \FSHcode{H4}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Each repair keeps the number but replaces the verb or the unit
+that the design could not support.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify, interpret
+\begin{frame}{Verb Audit: Claim, Verdict, Repair (2 of 2)}
+\begin{center}
+{\small\begin{tabular}{@{}p{38mm}p{58mm}p{14mm}@{}}
+\toprule
+AI claim & Repair & Code\\
+\midrule
+``explains 94.9\% of students'' & We write instead that the model
+``accounts for $94.9\%$ of the variation in scores''. & \FSHcode{H2}\\
+``at 12 h you will score 87'' & We note that $12>9$, so the value is an
+extrapolation, and we write that $\hat y(12)=87$ would hold only if the
+pattern continued. & \FSHcode{H4}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item Our audit rule is that every verb, every unit and every scope
+word must be earned by the design and by the observed range.
+\item Matching digits are therefore necessary, but they are never
+sufficient.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify
+\begin{frame}{C.R.O.S.S. on This Lab, in Full (1 of 2)}
+\begin{enumerate}\fsitems[0.8em]
+\item \textbf{Count.} We count $12$ rows and $2$ columns with no missing
+values, so $n=12$ and $df=10$ stand behind every number, and the values
+of $x$ range from $1$ hour to $9$ hours.
+\item \textbf{Recompute.} We recompute the slope, the intercept and
+$R^2$ in R, in Python and in Excel, as the reproduction frames earlier in this section showed, and we check
+that the residuals sum to $0$ because the fit includes an intercept.
+\item \textbf{Other tools.} A fresh chat or a second tool may repeat the
+claim ``boosts by 3.5\%'', but agreement is not proof, because both
+tools can share the same verb habit.
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: verify
+\begin{frame}{C.R.O.S.S. on This Lab, in Full (2 of 2)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item \textbf{Statistical principles.} We keep the direction as $y$ on
+$x$, we keep the slope unit as marks per hour, we read $R^2$ as a
+statement about variation, we refuse a causal verb because the design is
+observational, and we make no prediction past $x=9$ without a warning.
+\item \textbf{Sources and scope.} The rows come from a synthetic
+tutorial group, so our claims stop at these $12$ students and this quiz,
+and we make no statement about CUHK students in general.
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: assessment
+% FS-ID: 10.7.2 | FS-STAGE: assessment
+% FS-ID: 10.7.2 | FS-STAGE: assessment, interpret
+\ifFSselfstudy
+\begin{frame}{Debrief: Model Five-Line Memo (1 of 2)}
+\begin{itemize}\fsitems[0.7em]
+\item The memo below is a model answer, shown in the self-study build
+after you have written your own.
+\end{itemize}
+\begin{fsinterpret}[Model memo]
+{\small\begin{enumerate}\fsitems[0.7em]
+\item The data consist of $12$ synthetic tutorial-group rows, where $x$
+is the number of revision hours from $1$ to $9$ and $y$ is the quiz
+score in marks, and there are no missing values.
+\item The fit is $\hat y=45.0+3.5x$ with $R^2=0.9487$ and a residual
+standard deviation of $2.13$ marks, and we reproduced the fit in R, in
+Python and in Excel within tolerance.
+\item One more reported hour is associated with a score that is about
+$3.5$ marks higher, and $94.9\%$ of the variation in scores is
+accounted for by the linear relation.
+\end{enumerate}}
+\end{fsinterpret}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: assessment, interpret
+\begin{frame}{Debrief: Model Five-Line Memo (2 of 2)}
+\begin{fsinterpret}[Model memo, continued]
+{\small\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{3}
+\item The residuals show no obvious curve, and we found and repaired
+the AI claims about percent, causation, $R^2$ of students and the
+$12$-hour prediction.
+\item The hours were self-chosen and the data are synthetic, so we make
+no causal claim, no prediction beyond $9$ hours and no generalisation.
+\end{enumerate}}
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item The memo earns its marks because each line states a number, a
+check or a limit in a complete sentence.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: example, transfer
+\fi
+
+\begin{frame}{Transfer: Seedlings, Light, and the Same Audit}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a synthetic ecology practical records $x$, which is
+the light in hours per day with observed values from $2$ to $8$, and
+$y$, which is the seedling height in centimetres.
+\item Suppose further that the stipulated fit has a slope of $0.42$
+centimetres per hour of light and an $R^2$ of $0.81$.
+\item We may then give a scoped reading: seedlings at $8$ hours per day
+and seedlings at $2$ hours per day differ in predicted height by
+$0.42\times6=2.52$ centimetres, and this comparison stays inside the
+observed range with its units attached.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: example, transfer
+\begin{frame}{Transfer: The Claims We Refuse}
+\begin{itemize}\fsitems[0.8em]
+\item We refuse the claim that ``light boosts growth by $0.42\%$'',
+because the slope carries centimetres per hour rather than percent.
+\FSHcode{H3}
+\item We refuse any sentence of the form ``at $14$ h/day height will
+be\ldots'', because $14>8$ places the prediction outside the observed
+range. \FSHcode{H4}
+\item We refuse the claim that the model ``explains $81\%$ of
+seedlings'', because $R^2$ describes variation in height rather than a
+share of seedlings. \FSHcode{H2}
+\item We use the same five clauses and the same C.R.O.S.S. checklist in
+this new discipline, because the audit travels with us: it is about
+design, units and scope rather than about quizzes.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[label=fs107-transfer-exercise]{Method Transfer: A New Dataset, Your Prompt}
+\begin{enumerate}\fsitems[0.7em]
+\item The file \texttt{data/transfer\_seedlings\_synthetic.csv}
+\FSSynthetic{} records light in hours per day (\texttt{light\_hours},
+$2$ to $8$) and seedling height in centimetres (\texttt{height\_cm})
+for $12$ bean seedlings, with no missing values. Modify the improved
+prompt of this topic for this dataset, run the generated code in both
+R and Python, and report: valid $n$, intercept, slope with units,
+residual standard deviation with its divisor, $R^2$ and adjusted
+$R^2$, and the largest absolute residual with its \texttt{light\_hours}
+value. Name one default difference between the languages and one
+assumption the residual plot can and cannot check, audit one verb an
+AI tool might over-claim here, and finish with a one-sentence
+C.R.O.S.S. audit of your own output.
+{\color{FSGrey}\small(Answer on the next frame in the self-study build.)}
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fs107-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.5em]
+\item Valid $n=12$ with no missing values; the line is
+$\hat y=3.0794+0.8158x$, so seedlings receiving one more hour of light
+per day are associated with a height about $0.82$ centimetres greater,
+over the observed $2$ to $8$ hours per day.
+\item The residual standard deviation is $s=0.4266$ centimetres with
+the $n-2=10$ divisor, $R^2=0.9329$ and adjusted $R^2=0.9262$, and the
+largest absolute residual is $0.5899$ centimetres at $7$ hours per day.
+\item R's \texttt{lm} adds the intercept and volunteers adjusted $R^2$
+in \texttt{summary}, whereas Python's \texttt{polyfit} returns slope
+then intercept and $s$ must be built by hand with the $n-2$ divisor.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}[label=fs107-transfer-answer-2]{Method Transfer: Worked Answer (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item The residual plot can check bend, fan shape and far points, but
+it cannot check independence, confounding, or whether light was
+assigned; ``light boosts height by $0.82\%$'' would still be refused,
+because the slope carries centimetres per hour per day.
+\item C.R.O.S.S. audit: counts, divisors and both languages were
+checked and the claim is scoped to association in these $12$ synthetic
+seedlings, but any causal reading and any prediction beyond $8$ hours
+per day remain unproven.
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+\fi
+
+
+\section{Exercises}
+\begin{frame}[label=fs107-predict-exercises]{Predict First: Exercises}
+\FSPredict{the exercise class below has a slope of about $2.87$ marks
+per hour and $R^2$ of about $0.96$. Before computing, predict whether
+the slope of hours on score will be nearer $0.35$ or $0.34$ hours per
+mark, and whether a $12$-hour prediction from hours observed only up
+to $8$ should be stated as a promise.}
+\FSID{10.7}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: practice
+\begin{frame}[label=fs107-ex1-1]{Exercises I: Guided Practice (1 of 2)}
+\begin{itemize}\fsitems[0.7em]
+\item A separate synthetic class \FSSynthetic{}, shipped as
+\texttt{data/exercise\_class\_synthetic.csv}, gives the fitted line
+$\hat y=52.14+2.87x$ with $R^2=0.9636$ and $s=1.36$ marks, from
+$n=14$ students whose self-reported hours run from $1$ to $8$ and whose
+mean score is $\bar y=65.07$ marks. These are new rows, not the lab
+rows, so every number must be recomputed rather than recalled.
+\end{itemize}
+\begin{enumerate}\fsitems[0.8em]
+\item Predict the score at $5$ revision hours, and state the scope of
+that prediction.
+\item A student who reported $3$ hours scored $59$ marks. Find the
+residual, and interpret its sign.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs107-ex1-1-answers]{Exercises I: Guided Practice (1 of 2): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The prediction is $\hat y(5)=52.14+2.87(5)=66.51$ marks, and
+it is a predicted mean for students like these at $5$ hours, which lies
+inside the observed range from $1$ to $8$ hours. One student's score
+will typically differ from this mean by about $s=1.36$ marks.}
+\item \FSAnswer{The fitted value is $\hat y(3)=60.76$ marks, so the residual
+is $e=59-60.76=-1.76$ marks. The negative sign means that the student
+scored about $1.76$ marks below the line's prediction at $3$ hours.}
+\end{enumerate}
+\FSID{10.7.1}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs107-ex1-2]{Exercises I: Guided Practice (2 of 2)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item Write one correct sentence for the slope, and write one correct
+sentence for $R^2$.
+\item State whether the intercept may be reported as a finding for
+this class, and why.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.7.1}
+\end{frame}
+
+% FS-ID: 10.7.1 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs107-ex1-2-answers]{Exercises I: Guided Practice (2 of 2): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{For the slope, we write that one more reported hour is
+associated with a score that is about $2.87$ marks higher. For $R^2$,
+we write that $96.4\%$ of the variation in scores is accounted for by
+the linear relation with hours.}
+\item \FSAnswer{No student reported $0$ hours, because the observed hours
+run from $1$ to $8$, so the intercept of $52.14$ marks is the line's
+anchor rather than a finding about any observed student.}
+\end{enumerate}
+\FSID{10.7.1}
+\end{frame}
+\fi
+
+% FS-ID: 10.7.2 | FS-STAGE: practice
+\begin{frame}[label=fs107-ex2-1]{Exercises II: Audit the Next Output (1 of 3)}
+\begin{enumerate}\fsitems[0.8em]
+\item An AI tool fits the hours on the score for the exercise class,
+and it reports a slope of $0.348=1/2.87$ hours per mark. Check this
+reported slope.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs107-ex2-1-answers]{Exercises II: Audit the Next Output (1 of 3): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{0}
+\item \FSAnswer{The reported slope is wrong, because reversing a regression
+does not invert its slope. The slope of $x$ on $y$ is $0.335$ hours per
+mark, and the product $2.87\times0.335=0.964$ equals $R^2$ rather than
+$1$, as Topic 10.8 will explain. \FSHcode{H3}}
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs107-ex2-2]{Exercises II: Audit the Next Output (2 of 3)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{1}
+\item Repair the following claim about the exercise class: ``Revision
+raises scores by $4.42\%$ per hour, so 12 hours guarantees $86.6$
+marks.''
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs107-ex2-2-answers]{Exercises II: Audit the Next Output (2 of 3): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item \FSAnswer{The value $4.42\%$ is $2.87/\bar y$ with $\bar y=65.07$, so
+it is not the meaning of the slope, whose value is $2.87$ marks per
+hour with an association only. The value of $12$ hours lies beyond the
+observed range from $1$ to $8$ hours, so the figure of $86.6$ marks is
+an extrapolation and never a guarantee. \FSHcode{H3} \FSHcode{H4}}
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs107-ex2-3]{Exercises II: Audit the Next Output (3 of 3)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item State, in one sentence, what this lab does \emph{not} show.
+\end{enumerate}
+\begin{itemize}\fsitems[0.8em]
+\item The scope of this lab is that it certifies reproduction and verb
+audit for one simple regression.
+\item Slope inference, diagnostics in depth and influence follow in
+Topics 10.4--10.6 and 10.8.
+\end{itemize}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercises before reading them.}\par
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: practice, answer
+\ifFSselfstudy
+\begin{frame}[label=fs107-ex2-3-answers]{Exercises II: Audit the Next Output (3 of 3): Answers (Self-Study)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item \FSAnswer{The lab does not show that revising more causes higher
+scores, and it shows nothing about real CUHK students, because the
+hours were self-chosen and the rows in every dataset here are
+synthetic.}
+\end{enumerate}
+\FSID{10.7.2}
+\end{frame}
+\fi
+
+
+\begin{frame}[fragile,label=fs107-card-1]{Prompt Card: Fit, Reproduce, Audit (Copy-Ready)}
+Fill in the blanks and reuse; copy the plain text below exactly as shown.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-card-2]{Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=13,lastline=24]{prompts/prompt_card.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[label=fs107-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The least-squares set-up, the slope and intercept interpretation,
+$R^2$ as the proportion of variation explained, the residual-check
+routine and the guided-practice format are adapted from \IMSlic,
+Ch.~7.
+\item Every dataset in this topic --- the revision-hours lab rows, the
+exercise class and the bean-seedling transfer file --- is an original
+teaching construction with invented numbers \FSSynthetic{}, shipped
+with this topic, and describes no real students or seedlings. The
+illustrative AI output is likewise invented for diagnosis and labelled
+as such wherever it appears.
+\item The five-clause prompt contract and the C.R.O.S.S. checklist are
+FlippedStat's own teaching devices, stated in full in this topic.
+\end{itemize}
+\FSID{10.7}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W10-2 (A29): Same Name, Different Data}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent
+while writing this course (v1.4, Dec 2026), caught in independent
+review. The original presentation appears only inside this framed case.
+\item This is a \FSKey{Type L} case, a labelling and consistency
+failure rather than an arithmetic error: in one week, three different
+synthetic datasets were all described as twelve CUHK students with
+hours predicting a quiz score, with slopes of $3.47$ marks per hour
+(Topics 10.1--10.3), $5.37$ marks per hour (Topic 10.4) and $3.5$
+marks per hour (this lab, Topics 10.7--10.8).
+\end{itemize}
+\FSPredict{Each fit is correct for its own rows. Before the reveal:
+your notes say only ``the twelve students, slope \ldots'' and all
+three files sit in one folder. What goes wrong, and which slope is
+the right one?}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W10-2 (A29): The Reveal}
+\begin{itemize}\fsitems[0.65em]
+\item All three slopes are right, for three different sets of rows.
+The collision is in the \FSKey{story and the name}, not in any
+number, so comparing or merging by label manufactures a contradiction
+that no recomputation can settle. A course-wide scan comparing files
+by content hash (see \texttt{docs/DATASET\_REGISTRY.md}) found $169$
+file names reused across topics, $131$ of them carrying different data
+under the same name ($59$ of those are student datasets rather than
+figure-input files).
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\begin{frame}{Authentic Case W10-2 (A29): The Reveal (continued)}
+\begin{itemize}\fsitems[0.65em]
+\item Compare by meaning, not by label (audit skill S33), and check
+identity before comparing (S28): cite the scoped file and topic ---
+\texttt{T10\_1/study\_hours\_synthetic.csv} (10.1),
+\texttt{T10\_4/revision\_hours\_synthetic.csv} (10.4),
+\texttt{T10\_7/revision\_quiz\_synthetic.csv} (this lab) --- never ``the
+twelve students'' alone. This is C.R.O.S.S. \textbf{O} across
+documents: the same label in another topic is another dataset until
+its content proves otherwise.
+\item Transferable rule: \FSKey{one name, one dataset; give every
+dataset a scoped name, and quote that name with every number.}
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W10-1 (A30): Reproducible Only on My Machine}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent
+while writing this course (v1.4, Dec 2026), caught in independent
+review. The original presentation appears only inside this framed case.
+\item This is a \FSKey{Type L} case, a check inconsistent with its own
+purpose rather than a statistical error: a Week 10 verification script
+asserted its author's exact Python and library versions before
+checking anything, so it failed on its first line on every other
+machine. With the version asserts removed, all $29$ numerical checks
+passed. A related form printed a residual sum of about $3.2\times
+10^{-13}$ as if it were a result.
+\end{itemize}
+\FSPredict{Before the reveal: were the numbers wrong, and is a
+stricter script not a better script? Decide what such a script should
+assert, and what it should merely record.}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W10-1 (A30): The Reveal}
+\begin{itemize}\fsitems[0.65em]
+\item The numbers were right; the check verified the
+\FSKey{environment} instead of the result. \FSKey{Record} versions
+--- print and log them, warn if they differ --- and \FSKey{assert}
+results, with tolerances, so a different machine can still reproduce
+the verification. ``Record the versions used'' is good practice;
+mechanising it into ``assert the versions used'' is not.
+\item Print tests, not noise: report
+\texttt{abs(sum(e)) < 1e-9} as a pass, as this topic's verification
+script does, instead of printing $3.2\times10^{-13}$, whose last
+digits vary with version and summation order and then ``fail'' an
+exact-match comparison.
+\item Transferable rule (audit skill S34; C.R.O.S.S. \textbf{O} other
+runs, \textbf{R} recompute): \FSKey{run every reproducibility check
+in a second environment --- reproducible only on my machine is not
+reproducible.}
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Cases W10-3 and W10-4: Audit the Auditor, Precisely}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic cases} --- one in the course text and one
+in the independent reviewer's own tool, both caught in review of this
+course (v1.4, Dec 2026). Both are \FSKey{Type L}: labelling and
+checking failures, not statistical errors, and neither is a verdict
+on any product.
+\item W10-3: a course-wide exact scan found a doubled word in three
+frame titles and a doubled adverb in one sentence, and only those
+four; a first, broader scan had over-counted. W10-4: the reviewer's
+frame extractor stripped the opening of \texttt{\textbackslash
+partial} and reported the fragment ``tial'' as a defect in the
+slides.
+\end{itemize}
+\FSPredict{Before the reveal: which of these findings are real
+defects in the slides, and what single habit settles each one before
+anything is ``fixed''?}
+\FSID{10.7.2}
+\end{frame}
+
+% FS-ID: 10.7.2 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Cases W10-3 and W10-4: The Reveal}
+\begin{itemize}\fsitems[0.65em]
+\item The doubled words were real, mechanical duplication in the
+source. The ``tial'' fragment was not: the source correctly contained
+\texttt{\textbackslash partial}, and the defect was in the extractor.
+Verify at the source (audit skill S20) --- read the raw file, not an
+extracted or rendered copy, before reporting or repairing anything.
+\item Precision cuts both ways: a broad scan over-reports, as the
+byte-level file scan in Case W10-2 over-counted ($41$ names by bytes,
+$38$ by parsed content), while a label-only check under-reports.
+Classify every finding first --- real error, stale check, or tool
+artefact --- because ``fixing'' correct source to match a broken
+extractor would create the very error it claims to remove.
+\item Transferable rule: \FSKey{audit the auditor with the same
+precision you demand of the audited.}
+\end{itemize}
+\FSID{10.7.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+\begin{frame}[label=fs107-app-predict]{Predict First: Appendix: Copy-Ready Prompts}
+\FSPredict{which of the prompts in this appendix would you paste first
+for a new regression dataset, and which single line of it protects you
+from stating a prediction beyond the observed range as a promise?}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-weak-fit]{Copy-Ready Prompts: Weak Prompt, Fit (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-fit-1]{Copy-Ready Prompts: Improved Prompt, Fit}
+Paste after the five-clause contract into Copilot (CUHK account);
+synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=10]{prompts/improved_prompt_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-fit-2]{Copy-Ready Prompts: Improved Prompt, Fit (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=11,lastline=21]{prompts/improved_prompt_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-fit-3]{Copy-Ready Prompts: Improved Prompt, Fit (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=22,lastline=31]{prompts/improved_prompt_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-follow-fit-1]{Copy-Ready Prompts: Follow-Up Prompts, Fit}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=7]{prompts/followup_prompts_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-follow-fit-2]{Copy-Ready Prompts: Follow-Up Prompts, Fit (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=8,lastline=13]{prompts/followup_prompts_fit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-weak-audit]{Copy-Ready Prompts: Weak Prompt, Audit (Do Not Use)}
+Shown only so you can recognise what is missing; do not paste this one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{prompts/weak_prompt_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-audit-1]{Copy-Ready Prompts: Improved Prompt, Audit}
+Paste after the five-clause contract into Copilot (CUHK account);
+synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=9]{prompts/improved_prompt_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-audit-2]{Copy-Ready Prompts: Improved Prompt, Audit (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=10,lastline=18]{prompts/improved_prompt_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-audit-3]{Copy-Ready Prompts: Improved Prompt, Audit (continued)}
+The prompt continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=19,lastline=27]{prompts/improved_prompt_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-imp-audit-4]{Copy-Ready Prompts: Improved Prompt, Audit (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=28,lastline=34]{prompts/improved_prompt_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-follow-audit-1]{Copy-Ready Prompts: Follow-Up Prompts, Audit}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=7]{prompts/followup_prompts_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-follow-audit-2]{Copy-Ready Prompts: Follow-Up Prompts, Audit (continued)}
+The follow-ups continue below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=8,lastline=14]{prompts/followup_prompts_audit.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-transfer-1]{Copy-Ready Prompts: Method-Transfer Prompt}
+Paste after the five-clause contract into Copilot (CUHK account);
+synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=11]{prompts/transfer_prompt.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-transfer-2]{Copy-Ready Prompts: Method-Transfer Prompt (continued)}
+The prompt concludes below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=12,lastline=21]{prompts/transfer_prompt.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-card-1]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks and reuse.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{10.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fs107-app-card-2]{Copy-Ready Prompts: Prompt Card (continued)}
+The card continues below; this heading is outside the copy-ready text.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single,firstline=13,lastline=24]{prompts/prompt_card.txt}
+\FSID{10.7}
+\end{frame}

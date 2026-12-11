@@ -72,7 +72,7 @@ between the two versions."
 
 I am a non-statistics major auditing a claim with Copilot on my
 CUHK account. Use only the attached synthetic file
-transfer_workshop_synthetic.csv. It has 60 rows; one row is one
+transfer_workshop_synthetic.csv (scoped: T13_2/transfer_workshop_synthetic.csv). It has 60 rows; one row is one
 synthetic student. Variables: student_id (identifier), workshop
 (yes or no, self-selected, not assigned), prior_score (numeric,
 marks) and outcome_score (numeric, marks). In outcome_score,
@@ -119,4 +119,4 @@ Set a seed only if simulation is used; otherwise state that no
 seed is needed. Give computed results, interpretation and
 assumptions separately. Use causal verbs only if the design
 assigned the treatment, and make no claim beyond these rows.
-The five-clause prompt contract (Topic 1.9) applies.
+The five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) applies.

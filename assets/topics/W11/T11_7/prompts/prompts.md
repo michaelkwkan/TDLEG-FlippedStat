@@ -13,7 +13,7 @@ rows, variables or referee, and invites a causal claim.
 
 ## Improved prompt
 
-See `improved_prompt.txt` (capstone_synthetic.csv, 240 rows, 170
+See `improved_prompt.txt` (capstone_synthetic.csv (scoped: T11_7/capstone_synthetic.csv), 240 rows, 170
 complete cases), followed verbatim by `five_clause_contract.txt`
 (Topic 1.4, where the contract is first taught;
 Topic 1.9 revisits it).
@@ -25,7 +25,7 @@ and plot, cross-check).
 
 ## Method-transfer prompt (Exercise 6)
 
-See `transfer_prompt.txt` (transfer_library_synthetic.csv, 180 rows,
+See `transfer_prompt.txt` (transfer_library_synthetic.csv (scoped: T11_7/transfer_library_synthetic.csv), 180 rows,
 118 complete cases), followed verbatim by the five-clause contract.
 
 ## Prompt card

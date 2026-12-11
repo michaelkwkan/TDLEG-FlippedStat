@@ -1,0 +1,1078 @@
+% Topic 13.7 Capstone: exploration, v1.4.
+% One data-analysis subtopic (13.7.1): worked exploration, then
+% Prompt -> Code -> Result, then the C.R.O.S.S. audit.
+% All data are synthetic teaching constructions (capstone seed 137,
+% transfer seed 138); every number is asserted by
+% data/verify_T13_7_v14.py. The illustrative AI output is invented
+% for diagnosis and labelled as such.
+\section{Descriptive summaries and charts}
+% FS-ID: 13.7.1 | FS-STAGE: question
+\begin{frame}[label=fs137-opening]{Topic 13.7: Outcomes and a Prediction}
+\FSLO{\FSKey{W13.4} --- audit and explore a capstone dataset with
+every number checked. (W13.4 is shared with Topic 13.5; this topic
+carries the exploration half of it.)}
+\FSPredict{A file arrives with \FSNum{240 rows}, but study hours are
+blank for some students and the final score is blank for others.
+Predict the \FSWarn{first three counts} you would demand before
+believing any mean computed from this file.}
+\begin{itemize}\fsitems[0.3em]\small
+\item The file for this topic is the \FSKey{capstone exploration cohort
+(seed 137)} \FSSynthetic{} (\texttt{capstone\_exploration\_synthetic.csv}).
+It is \FSWarn{not} Topic 13.5's capstone audit cohort: they are two
+different synthetic cohorts in two different files, and their numbers
+must not be carried across. The next two slides contrast the two cohorts
+explicitly.
+\item Exploration is \FSConcept{audit work}: we describe this file,
+with a \FSKey{denominator} on every number, before any model exists.
+Nothing in this topic confirms a claim about real students
+\FSSynthetic.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7 | FS-STAGE: concept
+\begin{frame}{Continuity: Two Capstone Cohorts, Two Different Files}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{Continuity warning.} This topic and Topic 13.5 use \FSKey{two different synthetic capstone cohorts in two different files}. They are not the same students, they are not earlier and later versions of one file, and this exploration cohort is not the audit cohort after cleaning.
+\item The two cohorts differ on purpose, because they teach different jobs. The \FSKey{audit cohort} in Topic 13.5 was built with faults to find and reconcile --- duplicate rows, coding faults and missing values --- whereas this \FSKey{exploration cohort (seed 137)} was built for exploration and for preparing later modelling, with distributions, missingness patterns and candidate relationships to describe. Exploring a file still full of audit faults would contaminate every summary, and auditing a file without planted faults would teach little auditing.
+\end{itemize}
+\FSID{13.7}
+\end{frame}
+
+% FS-ID: 13.7 | FS-STAGE: concept
+\begin{frame}{Continuity, Continued: The Two Cohorts Side by Side}
+\begin{itemize}\fsitems[0.3em]
+\item \FSWarn{Do not carry numbers across the two topics.} The $213$ complete cases belong only to the audit cohort, the $205$ only to the exploration cohort. Even $240$ differs: in Topic 13.5 it is students left after $12$ duplicates are removed from $252$ rows; in Topic 13.7 the file starts with $240$ rows for $240$ students.
+\end{itemize}
+\begin{center}\footnotesize\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}p{66mm}ccc@{}}\toprule
+Cohort and file \FSSynthetic{} & Rows & Students & Complete cases\\\midrule
+\FSKey{Audit cohort} (Topic 13.5)\\\texttt{capstone\_audit\_raw\_synthetic.csv} & $252$ & $240$ & $213$\\
+\FSKey{Exploration cohort, seed 137} (Topic 13.7)\\\texttt{capstone\_exploration\_synthetic.csv} & $240$ & $240$ & $205$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.3em]
+\item We state these counts up front, before deriving them in either topic, so the cohorts can never be confused. Quote the \FSKey{cohort name and scoped file} (\texttt{T13\_5/capstone\_audit\_raw\_synthetic.csv} or \texttt{T13\_7/capstone\_exploration\_synthetic.csv}) with every capstone number; if a denominator will not reconcile, check which cohort you are in.
+\end{itemize}
+\FSID{13.7}
+\end{frame}
+
+
+% FS-ID: 13.7.1 | FS-STAGE: question
+\begin{frame}{Exploration: What Is in the File Before Any Model?}
+\begin{itemize}\fsitems[0.8em]
+\item The capstone exploration cohort (seed 137) is a CUHK-style cohort \FSSynthetic, and we emphasise at the outset that it contains no real students. It is a different synthetic cohort from Topic 13.5's audit cohort, so none of that topic's counts --- in particular its $213$ complete cases --- applies to this file.
+\item The file was generated with seed $137$, and it contains $240$ rows in total.
+\item Each row records \FSKey{prior attainment}, weekly \FSKey{study hours}, \FSKey{tutorial uptake} and a \FSKey{final score}.
+\item Tutorial uptake was recorded for \FSNum{84 of the 240} students, which is $84/240=35.0\%$ of the file.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: question
+\begin{frame}{The Questions That Exploration Must Answer}
+\begin{itemize}\fsitems[0.8em]
+\item Our first question is what these data actually look like before any model is fitted.
+\item Our second question is who is \FSWarn{missing} from each variable, and whether that \FSConcept{missingness} follows a pattern.
+\item Our third question is which decisions must be logged before Topic 14.1 fits anything at all.
+\item Exploration describes \emph{this file}, and it does not yet \FSWarn{confirm} any claim about CUHK students in general.
+\item Every number in this topic therefore carries its \FSKey{denominator}, because a mean without its $n$ is \FSWarn{unfinished}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, proposition
+\begin{frame}{Exploration Is Not Confirmation}
+\begin{definition}[Exploration vs.\ confirmation]
+\FSConcept{Exploration} searches the file for structure, for faults and for candidate questions. \FSConcept{Confirmation} tests a claim that was stated \emph{before} the outcome pattern was seen, on stated rows and with a stated method.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The distinction is not a matter of taste, because the two activities support different kinds of claim.
+\item A pattern that exploration suggests is a \FSKey{candidate} for confirmation, and it is \FSWarn{not yet} a confirmed finding.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, proposition
+\begin{frame}{Why a Searched Pattern Cannot Confirm Itself}
+\begin{proposition}
+A pattern found by searching cannot be confirmed by the same search, because its apparent strength is inflated by \FSConcept{selection}, as the slide ``Twenty Looks Manufacture `Significance'\,'' will price.
+\end{proposition}
+\begin{proofup}[Proof idea]
+Selection keeps the \FSKey{largest noisy contrast} that the search happens to find. The maxima of noise are positive even when there is \FSWarn{no true effect} at all. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Exploration is nevertheless \FSGood{essential}, because it catches \FSKey{denominators}, coding faults and missingness while repair is still cheap.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, solution
+\begin{frame}{Count First: How Many Complete Cases Are There?}
+\begin{example}
+Study hours are missing for \FSNum{24 students}, and the final score is missing for \FSNum{13 students}. Both variables are missing for $2$ students. How many \FSKey{complete cases} can a regression use?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We answer this question by counting carefully, and we keep every count visible as we do so.
+\item The tool that we need is the principle of \FSConcept{inclusion--exclusion}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, solution
+\begin{frame}{Solution: Two Hundred and Five Complete Cases}
+\begin{solution*}
+We apply inclusion--exclusion to the three counts that the example gave us. The calculation is
+\begin{align*}
+n_{\text{complete}}&=240-24-13+2=205,\\
+\text{hours missing}&=24/240=10.0\%,\qquad
+\text{score missing}=13/240=5.4\%.
+\end{align*}
+Adding the $2$ back is not pedantry, because those two students were \FSWarn{subtracted twice}. Any output that reports ``$n=240$ analysed'' has therefore already \FSWarn{failed Clause 1}.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The number \FSNum{205} is the \FSKey{denominator} that Topic 14.1 must headline.
+\item The number $240$ is only the size of the file, and it is \FSWarn{not} the size of the analysed sample.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, visual
+\begin{frame}{Missingness Is Not Uniform --- and That Matters}
+\begin{itemize}\fsitems[0.45em]
+\item Study hours are missing far more often for students with \FSKey{lower prior attainment} \FSSynthetic.
+\item The complete cases are therefore a \FSWarn{selected} subset of the file, and they are not a random subset.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries},ybar,bar width=16mm,ymin=0,ymax=26,xmin=0.35,xmax=2.65,ylabel={hours missing (\%)},xtick={1,2},xticklabels={{prior $<55$ ($n=62$)},{prior $\ge55$ ($n=178$)}},
+title={Missing hours concentrate where prior attainment is low ($n=240$)},
+nodes near coords,point meta=explicit symbolic,every node near coord/.append style={font=\small\bfseries,yshift=2pt}]
+\addplot[fill=FSError!65,draw=FSError,bar shift=0pt] table[x=x,y=pct,meta=label,skip coords between index={1}{2},col sep=comma]{data/fig_missing.csv};
+\addplot[fill=FSBlue!55,draw=FSBlue,bar shift=0pt] table[x=x,y=pct,meta=label,skip coords between index={0}{1},col sep=comma]{data/fig_missing.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, visual
+\begin{frame}{Reading the Missingness Figure}
+\begin{itemize}\fsitems[0.8em]
+\item Among students whose prior attainment was below $55$, hours were missing for \FSNum{13 of 62} students, which is $21.0\%$.
+\item Among students whose prior attainment was at least $55$, hours were missing for \FSNum{11 of 178} students, which is $6.2\%$.
+\item The mean prior attainment is \FSNum{56.46} among the students whose hours are missing, whereas it is \FSNum{62.38} among the students whose hours are observed.
+\item Deleting the incomplete rows can therefore \FSWarn{bias} the estimates that come later, and Topic 14.2 will price that bias.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, example
+\begin{frame}{Summaries With Denominators}
+\begin{itemize}\fsitems[0.45em]
+\item The table below reports each variable on the rows where that variable was \FSKey{actually observed} \FSSynthetic, and the ranges in the final column are \FSWarn{rounded}, as the column heading says.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Variable & $n$ & mean & median & SD & Q1--Q3 & range (rounded)\\\midrule
+Prior attainment & 240 & 61.79 & 60.90 & 11.41 & 54.94--69.07 & 29--95\\
+Study hours/week & 216 & 5.90 & 5.84 & 1.92 & 4.66--7.10 & 1--11\\
+Final score & 227 & 62.28 & 62.31 & 9.89 & 56.59--68.45 & 32--98\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, example
+\begin{frame}{Reading the Summary Table}
+\begin{itemize}\fsitems[0.8em]
+\item Three different values of $n$ in one table are \FSGood{normal} in real files, and they are exactly what \FSWarn{silent row-deletion} hides.
+\item The mean score is 62.65 on the $205$ complete cases, but it is 62.28 over all $227$ observed scores.
+\item Neither of these two means is ``wrong'', because they answer \FSKey{different questions} about \FSKey{different rows}.
+\item We state the rounding when we round, because this deck teaches \FSConcept{auditability} and it therefore practises auditability.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: visual
+\begin{frame}{Shape First: The Score Histogram}
+\begin{itemize}\fsitems[0.45em]
+\item The histogram below uses bins that are \FSKey{ten points wide}, and the \FSNum{peak bin} is labelled \FSSynthetic, and that bin width is stated on the figure itself.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=5.0cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries},ybar,bar width=9mm,ymin=0,ymax=102,xlabel={final score (10-point bins, left-closed)},ylabel={students},
+xtick={25,35,45,55,65,75,85,95},title={Roughly bell-shaped, thin upper tail ($n=227$ observed scores)}]
+\addplot[fill=FSBlue!55,draw=FSBlue,bar shift=0pt] table[x=centre,y=count,col sep=comma]{data/fig_score_hist.csv};
+\node[font=\small\bfseries] at (axis cs:65,94) {peak bin 60--70: 89};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: visual
+\begin{frame}{Reading the Histogram}
+\begin{itemize}\fsitems[0.8em]
+\item The distribution of final scores is roughly \FSConcept{bell-shaped}, and its upper tail is thin.
+\item The \FSKey{peak bin} runs from $60$ to $70$, and it contains \FSNum{89 of the 227} observed scores.
+\item The \FSKey{bin width} is part of the claim, so the words ``ten-point bins, $n=227$'' belong on the figure and not in your memory.
+\item Study hours, which are not shown in the figure, peak at four to six hours per week.
+\item Their counts over two-hour bins are $4$, $26$, $87$, $67$, $28$ and $4$, and those counts rest on \FSNum{$n=216$} observed values.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, visual
+\begin{frame}{IQR Fences Flag Six Scores}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSConcept{interquartile range} of the scores is $68.45-56.59=11.86$ \FSSynthetic.
+\item The two \FSKey{fences} therefore sit at $56.59-1.5(11.86)=38.81$ and at $68.45+1.5(11.86)=86.23$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries},xlabel={final score},ytick=\empty,xmin=25,xmax=105,ymin=-0.75,ymax=0.85,xtick={32,38.81,62.31,86.23,98},
+title={Six flags of 227 (2.6\%); normal benchmark $\approx$1.6 (0.70\%)},
+unbounded coords=jump]
+\addplot[draw=FSNavy,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_box_segments.csv};
+\addplot[FSAmber,dashed,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_fences.csv};
+\addplot[only marks,mark=*,mark size=3pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_outliers.csv};
+\node[font=\small\bfseries,FSError,above] at (axis cs:95.5,0.62) {six flagged};
+\node[font=\small,FSAmber!70!black,above] at (axis cs:38.81,0.56) {fence};
+\node[font=\small,FSAmber!70!black,above,anchor=east] at (axis cs:85.6,0.56) {fence};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, visual
+\begin{frame}{Reading the Boxplot Against the Normal Benchmark}
+\begin{itemize}\fsitems[0.8em]
+\item \FSNum{Six of the 227} scores fall outside the fences, and that is $2.6\%$ of the observed scores.
+\item For a \FSConcept{normal} variable, the fences lie at $\mu\pm2.70\sigma$, so only about $0.70\%$ of values would fall outside them.
+\item The \FSKey{normal benchmark} is therefore about $1.6$ flagged scores out of $227$, and we observe six flags, which is roughly four times that benchmark.
+\item Six flags suggest a \FSConcept{mixture} or heavy tails, and they are a reason to \emph{look} at those students.
+\item They are \FSWarn{never}, by themselves, a licence to delete those students.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, visual
+\begin{frame}{Binned Means: Association Visible, Spread Hidden}
+\begin{itemize}\fsitems[0.45em]
+\item We now group the \FSKey{complete cases} by study hours \FSSynthetic, and we plot the \FSKey{mean score} within each of the five bins, with every \FSNum{bin size} labelled.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=5.0cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries},xlabel={mean study hours in bin},ylabel={mean final score},xmin=0,xmax=11,ymin=50,ymax=76,
+title={Mean score rises with hours bin (complete cases $n=205$)},
+nodes near coords,point meta=explicit symbolic,every node near coord/.append style={font=\small,yshift=3pt}]
+\addplot[only marks,mark=*,mark size=3.2pt,color=FSBlue] table[x=mean_hours,y=mean_score,meta=label,col sep=comma]{data/fig_binned_means.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: example, visual
+\begin{frame}{Reading the Binned Means}
+\begin{itemize}\fsitems[0.8em]
+\item The mean score \FSGood{rises steadily} as we move from the lowest hours bin to the highest hours bin.
+\item All five \FSKey{bin sizes} are labelled on the figure, because the two end bins rest on only \FSNum{15 and 13} students respectively.
+\item The middle bins rest on $52$, $83$ and $42$ students, so their means are considerably more stable.
+\item Binned means \FSWarn{hide the spread} of scores within each bin, so the scatterplot on the next slide must accompany them.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: visual
+\begin{frame}{The Scatterplot the Binned Means Were Hiding}
+\begin{itemize}\fsitems[0.45em]
+\item The scatterplot shows \FSKey{every complete case} \FSSynthetic, split by \FSKey{tutoring}; the \FSConcept{correlation} is in the title.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=5.0cm,axis lines=left,grid=major,grid style={gray!15},tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries},xlabel={study hours per week},ylabel={final score},xmin=0,xmax=12,ymin=25,ymax=105,
+legend pos=south east,legend style={font=\small},title={Hours vs score, $r=0.499$ (complete cases $n=205$)}]
+\addplot[only marks,mark=*,mark size=2.2pt,color=FSBlue] table[x=hours,y=score,col sep=comma]{data/fig_scatter_no_tutor.csv};
+\addlegendentry{no tutoring ($n=134$)}
+\addplot[only marks,mark=triangle*,mark size=2.8pt,color=FSError] table[x=hours,y=score,col sep=comma]{data/fig_scatter_tutor.csv};
+\addlegendentry{tutoring ($n=71$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: visual
+\begin{frame}{Reading the Scatterplot}
+\begin{itemize}\fsitems[0.8em]
+\item The cloud of points rises genuinely with study hours, and the \FSConcept{correlation} is \FSNum{$r=0.499$} on the $205$ complete cases.
+\item The vertical spread around that rise is nevertheless \FSWarn{wide}, and $r^2\approx0.25$ tells us that most of the variation in scores lies elsewhere.
+\item The tutoring triangles sit slightly higher than the other points, but the two groups \FSWarn{overlap heavily}.
+\item We therefore reach \FSWarn{no verdict} about tutoring at this stage, because exploration has only described the file.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, example
+\begin{frame}{Correlations, Labelled Exploratory}
+\begin{itemize}\fsitems[0.8em]
+\item We now compute the correlations on the \FSNum{205 complete cases}, and we label every one of them as \FSWarn{exploratory}.
+\item The correlation between hours and score is $r(\text{hours, score})=0.499$, and the Spearman correlation is $0.498$.
+\item The \FSConcept{monotone} and linear readings therefore agree, so no single bend in the relationship is driving the value of $r$.
+\item The correlation between prior attainment and score is $r(\text{prior, score})=0.717$, and the correlation between hours and prior attainment is $r(\text{hours, prior})=0.385$.
+\item Prior attainment is thus \FSWarn{entangled} with both of the other variables, so the crude hours slope will move when we \FSKey{adjust} for it in Topic 14.1.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: concept, example
+\begin{frame}{Group Descriptives for Tutoring}
+\begin{itemize}\fsitems[0.8em]
+\item The mean score among the tutored students is \FSNum{63.94}, with a standard deviation of $9.68$ and $n=71$.
+\item The mean score among the students without tutoring is \FSNum{61.97}, with a standard deviation of $9.56$ and $n=134$.
+\item The \FSKey{gap} between the two groups is therefore $1.98$ points.
+\item Topic 14.1 must price the \FSConcept{uncertainty} in that gap before anyone celebrates it.
+\item None of the numbers on this slide or the previous slide is a \FSWarn{finding} yet, because they are logged candidates with denominators.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: proposition, proof
+\begin{frame}{Multiplicity: The Arithmetic of Many Looks}
+\begin{proposition}
+If $m$ independent \FSConcept{null looks} are each tested at level $\alpha$, then the expected number of \FSWarn{false positives} is $m\alpha$, and the probability of at least one false positive is $P(\text{at least one})=1-(1-\alpha)^m$.
+\end{proposition}
+\begin{proofup}
+\FSConcept{Expectation} adds over the individual looks, and that addition gives $m\alpha$. \FSConcept{Independence} multiplies the no-error probabilities, and that multiplication gives $(1-\alpha)^m$. \qed
+\end{proofup}
+
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: proposition, proof
+\begin{frame}{Twenty Looks Manufacture ``Significance''}
+\begin{example}
+Suppose that we take \FSNum{$m=20$} independent null looks, and suppose that each look is tested at level $\alpha=0.05$. How many \FSWarn{false positives} should we expect, and how likely is at least one of them?
+\end{example}
+\begin{solution*}
+We expect \FSNum{1.0 false positive} in total. The probability of at least one false positive is $P(\text{at least one})=1-0.95^{20}=0.642$.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item After twenty independent looks, a ``significant'' pattern is therefore the \FSWarn{expected outcome} rather than a surprise.
+\item Real exploration looks are correlated with one another, and that correlation changes the arithmetic but \FSWarn{not the warning}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: interpret
+\begin{frame}{Hand Forward: Rows and Flags}
+\begin{itemize}\fsitems[0.8em]
+\item Exploration ends with a written hand-forward list, and that list is addressed to Topics 14.1--14.2.
+\item \FSKey{Rows.} The primary analysis will use the \FSNum{205 complete cases}, because those are the rows that a regression can use.
+\item Missingness is related to prior attainment, as the slides ``Missingness Is Not Uniform'' and ``Reading the Missingness Figure'' showed, so a missing-data sensitivity check is owed.
+\item \FSKey{Flags.} The six fence-flagged scores from the slide ``IQR Fences Flag Six Scores'' stay in the analysis unless a recording error is shown.
+\item A check that drops the flagged scores is nevertheless \FSWarn{owed}, so that we can see whether they drive any conclusion.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: interpret
+\begin{frame}{Hand Forward: Form and Covariates}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Form.} The relationship between hours and score looks roughly linear in the binned-means and scatter-plot slides.
+\item Checks using a logarithm and a quadratic term are nevertheless \FSWarn{owed}, and they must not be assumed away.
+\item \FSKey{Covariates.} Prior attainment and tutoring are pre-declared from the research question, and they are not shopped for by their $p$-values.
+\item A decision that you cannot find in the log is a decision that a sceptic will assume was \FSWarn{made by the results}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+\section{Prompt, code and result}
+% FS-ID: 13.7.1 | FS-STAGE: ai
+\begin{frame}[label=fs137-partb-predict]{Opening Question: Prompt, Code and Result}
+\FSPredict{We are about to ask an AI tool to redo this exploration.
+Predict the \FSWarn{one instruction} whose absence would let the tool
+delete the flagged scores, average the complete cases, and announce
+that tutoring \FSWarn{boosts} scores.}
+\begin{itemize}\fsitems[0.7em]
+\item The exploration order is fixed in the prompt \FSKey{before} the
+tool sees any numbers: count, describe, flag, and only then correlate.
+\item Only the exploration-cohort file is attached \FSSynthetic; we use Copilot
+with a CUHK account, as in Topic 1.9, and no real student data is
+ever uploaded.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-weak]{Weak Prompt Versus Improved Prompt}
+The weak prompt below \FSWarn{orders the conclusion}, orders the
+deletion, and never asks who is missing.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.md}
+\begin{itemize}\fsitems[0.65em]
+\item It says ``prove'' and ``boosts'', so it bakes in the
+\FSWarn{causal verb} that exploration must refuse.
+\item It never names the file, the columns, the blank meaning, or the
+\FSKey{denominator} of any mean.
+\item The improved prompt on the next three slides fixes the order,
+the denominators and the \FSGood{association language} in advance.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-improved-1]{The Improved Exploration Prompt, in Full (1 of 3)}
+\FSKey{Copy-ready prompt}, part 1 of 3: attach the synthetic file and paste this part \FSGood{first}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-improved-2]{The Improved Exploration Prompt, in Full (2 of 3)}
+\FSKey{Copy-ready prompt}, part 2 of 3: paste immediately after \FSNum{part 1}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-improved-3]{The Improved Exploration Prompt, in Full (3 of 3)}
+\FSKey{Copy-ready prompt}, part 3 of 3: paste after part 2, then append the \FSConcept{contract}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=30]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-contract-1]{The Five-Clause Prompt Contract, Verbatim (1 of 2)}
+\FSKey{Copy-ready contract} (Topic 1.4; revisited in Topic 1.9), part 1 of 2: append \FSGood{word for word} after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/five_clause_contract.md}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Clause 1} forces the counts first, and \FSKey{Clause 2}
+forces the code into the open.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-contract-2]{The Five-Clause Prompt Contract, Verbatim (2 of 2)}
+\FSKey{Copy-ready contract} (Topic 1.4; revisited in Topic 1.9), part 2 of 2: append \FSGood{word for word} after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=13]{prompts/five_clause_contract.md}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Clause 4} does the heavy lifting here, because it
+\FSWarn{forbids the causal language} in an observational file.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-r-code-1]{Generated R Code, Checked by Running (1 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/explore_check.R}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-r-code-2]{Generated R Code, Checked by Running (2 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/explore_check.R}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-r-code-3]{Generated R Code, Checked by Running (3 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=36]{code/explore_check.R}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-r-code-4]{Generated R Code, Checked by Running (4 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=37,lastline=41]{code/explore_check.R}
+\begin{itemize}\fsitems[0.6em]
+\item The last lines are the \FSKey{defaults check}: the same Q1 under
+two \FSConcept{quantile definitions}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-py-code-1]{Generated Python Code, Checked by Running (1 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/explore_check.py}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-py-code-2]{Generated Python Code, Checked by Running (2 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/explore_check.py}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-py-code-3]{Generated Python Code, Checked by Running (3 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/explore_check.py}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fs137-py-code-4]{Generated Python Code, Checked by Running (4 of 4)}
+\FSKey{AI-generated code}, \FSGood{checked by running} (Python 3.12.3; pandas 2.1.4, numpy 1.26.4, scipy 1.11.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=45]{code/explore_check.py}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, result
+\begin{frame}[fragile,label=fs137-r-output-1]{Actual R Output, Verbatim (1 of 2)}
+\FSKey{Verbatim console output} from \FSGood{running} the R code above (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/explore_check_R.txt}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, result
+\begin{frame}[fragile,label=fs137-r-output-2]{Actual R Output, Verbatim (2 of 2)}
+\FSKey{Verbatim console output} from \FSGood{running} the R code above (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/explore_check_R.txt}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, result
+\begin{frame}[fragile,label=fs137-py-output-1]{Actual Python Output, Verbatim (1 of 2)}
+\FSKey{Verbatim console output} from \FSGood{running} the Python code above (Python 3.12.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/explore_check_python.txt}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, result
+\begin{frame}[fragile,label=fs137-py-output-2]{Actual Python Output, Verbatim (2 of 2)}
+\FSKey{Verbatim console output} from \FSGood{running} the Python code above (Python 3.12.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{outputs/explore_check_python.txt}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: verify
+\begin{frame}[label=fs137-defaults]{Reading the Output: R and Python Defaults}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Missing values:} R reads a blank as \texttt{NA} and
+pandas reads it as \texttt{NaN}, and both tools keep the row until
+your code says otherwise. Nothing was deleted silently here, because
+the complete-case filter \FSGood{names its rows} in both languages.
+\item \FSKey{Quantiles:} R's default type 7 and the pandas/numpy
+linear default are the same definition, so Q1 of score is
+$56.592$ in both outputs, and the summary table agrees to two
+decimals in both languages.
+\item \FSKey{Standard deviation:} R \texttt{sd} and pandas
+\texttt{std} both divide by $n-1$ by default, giving $9.893$ for
+score, whereas numpy \texttt{std} divides by $n$ unless you pass
+\texttt{ddof=1}, giving $9.871$. An unnamed ``SD'' is therefore an
+\FSWarn{unfinished claim}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: verify
+\begin{frame}[label=fs137-defaults-2]{Reading the Output: Defaults, Continued}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Histogram bins:} numpy bins are left-closed,
+$[60,70)$, by default, whereas R \texttt{hist} is right-closed,
+$(60,70]$, by default, so our R code sets \texttt{right=FALSE} to
+match the stated convention. The counts $0,4,22,63,89,43,5,1$ then
+agree exactly in both outputs.
+\item \FSKey{Correlations:} pandas \texttt{corr} deletes pairwise by
+default, so each pair could rest on different rows, whereas R
+\texttt{cor} returns \texttt{NA} if any value is missing. Both
+programs here filter to the \FSNum{205 complete cases} first, so
+$r=0.499$ rests on stated rows in both languages.
+\item \FSGood{Agreement} between the two outputs checks the
+arithmetic, and it does not check whether exploration was the right
+activity. That judgement stays human.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: verify
+\begin{frame}[label=fs137-excel]{The Excel Route and the Three-Way Check}
+\begin{itemize}\fsitems[0.8em]
+\item The Excel route reaches the same counts by a different path, and
+that \FSGood{independence} is what makes it useful as a check.
+\item The formula \texttt{=COUNTBLANK(hours)} returns \FSNum{24},
+which is the number of missing hours values.
+\item The formula \texttt{=AVERAGEIF(prior,"<55",score)} averages only
+the stated rows, and it averages no others.
+\item All three routes must print $24$, $13$ and $205$ before any
+summary from any of them is \FSWarn{trusted}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-followups]{Follow-Up Prompts That Probe the Defaults}
+\FSKey{Copy-ready follow-up prompts}: paste \FSNum{one at a time} after the first answer.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: verify
+\begin{frame}[label=fs137-followup-results]{What the Follow-Ups Changed}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Quantile definition:} Q1 of score moves from $56.592$
+under the default linear (type 7) definition to $56.581$ under the
+inverted-CDF (type 1) definition, as the last lines of both outputs
+show. No row changed; only the \FSConcept{definition} changed, and
+the two-decimal summary $56.59$ survives either way.
+\item \FSKey{SD denominator:} the SD of score is $9.893$ with
+\texttt{ddof=1} and $9.871$ with \texttt{ddof=0}, so a tool that
+reports ``SD $=9.87$'' has probably used the numpy default without
+saying so.
+\item \FSKey{Bin convention:} right-closed bins change \FSGood{no
+count at all} in this file, because no observed score sits exactly
+on a bin edge. A follow-up that changes nothing is still evidence,
+because it prices the convention instead of assuming it.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs137-cross-1]{Auditing Invented AI Output (Illustrative)}
+\begin{fsai}
+``All 240 students averaged 62.65; tutoring clearly boosts scores; six outliers were removed for cleanliness.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We audit this invented output with the \FSConcept{C.R.O.S.S.}
+checklist, and we begin by counting and recomputing.
+\item \textbf{Count} \FSHcode{H1}: the value $62.65$ is the mean over
+the \FSNum{205 complete cases}, and it is not a mean over $n=240$, as
+the slides ``Solution: Two Hundred and Five Complete Cases'' and
+``Reading the Summary Table'' showed.
+\item \textbf{Recompute} \FSHcode{H3}: we rerun the R and Python code
+above ourselves, and the counts $24$, $13$ and $205$ must reappear.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs137-cross-2]{Auditing the AI Output, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools}: we check the claim in a fresh chat or with
+a second tool, which acts as a \FSKey{witness}, and we remember that
+agreement is \FSWarn{not proof}.
+\item \textbf{Statistical principles} \FSHcode{H2}\FSHcode{H4}: the
+word ``boosts'' is causal language drawn from an observational file,
+and fence flags are not deletions, as the slides ``IQR Fences Flag
+Six Scores'' and ``Reading the Boxplot'' showed.
+\item \textbf{Sources and scope}: this is a CUHK-style cohort
+\FSSynthetic, and the analysis covers complete cases only.
+\item Nothing in this output therefore describes real CUHK students,
+and no sentence in it may claim otherwise.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+
+% FS-ID: 13.7.1 | FS-STAGE: transfer
+\begin{frame}{Transfer: The Same Habits in Ecology}
+\begin{itemize}\fsitems[0.8em]
+\item A wetland survey logs \FSNum{240 plots} \FSSynthetic, and water depth is missing more often at the driest sites.
+\item That pattern is exactly the pattern that we saw when hours were missing where prior attainment was \FSWarn{low}.
+\item We \FSKey{count first}, so we report the plots in the file against the plots analysed, and we use \FSConcept{inclusion--exclusion} to reconcile the two numbers.
+\item We examine \FSConcept{missingness by site type} before we quote any mean species richness.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: transfer
+\begin{frame}{Transfer, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item We visit the \FSKey{fence-flagged} plots and we explain them, and we do \FSWarn{not delete} them merely to obtain a cleaner scatterplot.
+\item We remember that twenty candidate predictors screened at the $5\%$ level still manufacture \FSNum{one false ``discovery''} in expectation.
+\item The \FSGood{discipline} transfers to ecology because the \FSWarn{failure modes} transfer to ecology.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}[label=fs137-ex-predict]{Opening Question: Exercises}
+\FSPredict{Before you compute anything, predict which of these
+exercises can be answered by \FSKey{counting alone}, and which one
+needs the \FSConcept{normal benchmark} for the fences.}
+\begin{itemize}\fsitems[0.7em]
+\item Every exercise uses \FSGood{new numbers}, so no answer can be
+copied from the worked exploration.
+\item Write the \FSKey{denominator} in every answer, exactly as the
+topic has demanded throughout.
+\item Attempt each exercise before opening the self-study build: the
+worked solutions sit on separate self-study-only slides after an
+attempt-first stop divider, and they do not appear in the teaching build.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}[label=fs137-ex1]{Exercises I}
+\begin{enumerate}\fsitems[0.8em]
+\item An MTR-station file has \FSNum{180 stations} \FSSynthetic. Exit counts are missing for $15$ stations, interchange status is missing for $6$ stations, and both are missing for $3$ stations. How many \FSKey{complete cases} are there, and what are the two missing rates?
+\item In a housing file, the mean rent is HK\$18,400 on the $162$ complete cases and HK\$17,950 over all $174$ observed rents. Explain in two sentences why both means can be \FSGood{correct}, and name the \FSKey{denominator} of each mean as you do so.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.7.1}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercises I, Questions 1--2
+\begin{frame}{Solution (Self-Study): Exercises I, Questions 1--2}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{(1) Inclusion--exclusion gives $180-15-6+3=162$ complete cases, and the missing rates are $15/180=8.3\%$ and $6/180=3.3\%$. (2) The value HK\$18,400 is the mean over the $162$ complete cases, whereas HK\$17,950 is the mean over the $174$ observed rents, so the two means cover different rows and answer different questions.}
+\FSID{13.7.1}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item A classmate deletes nine fence-flagged scores out of $200$ ``because boxplots mark outliers''. Write the \FSWarn{refusal}, and cite the \FSKey{normal benchmark} as you do so.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.7.1}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercises I, Question 3
+\begin{frame}{Solution (Self-Study): Exercises I, Question 3}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{(3) The fences flag about $0.70\%$ of values even under normality, which is about $1.4$ of the $200$ scores, so nine flags signal a mixture or heavy tails that we must investigate, and they do not signal errors that we may delete.}
+\FSID{13.7.1}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises II}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that we take \FSNum{ten independent null looks} at the $5\%$ level. How many \FSWarn{false positives} do we expect, and what is $P(\text{at least one})$?
+\item Write the \FSKey{Clause-1 task line} that you would paste before asking AI to summarise a new capstone file, and name the H-code that the task line targets.
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.7.1}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercises II, Questions 1--2
+\begin{frame}{Solution (Self-Study): Exercises II, Questions 1--2}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{(1) We expect $0.5$ false positives, and the probability of at least one is $1-0.95^{10}=0.401$. (2) The task line asks for rows, columns and missingness first, it demands denominators everywhere, and it forbids deletion, and it targets \FSHcode{H1}.}
+\FSID{13.7.1}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item \FSKey{Transfer.} Consider HK housing listings \FSSynthetic, and suppose that rent is missing more often for \FSWarn{subdivided units}. Which table in the style of the slide ``Missingness Is Not Uniform'' do you demand before quoting the mean rent, and why do you demand it?
+\end{enumerate}
+{\small\color{FSGrey}\textit{Attempt first --- stop here. Write your attempt before advancing; the worked solution follows on a separate slide in the self-study build only, and it does not appear in the teaching build.}\par}
+\FSID{13.7.1}
+\end{frame}
+\ifFSselfstudy
+% Self-study solution (attempt first): Solution (Self-Study): Exercises II, Question 3
+\begin{frame}{Solution (Self-Study): Exercises II, Question 3}
+\noindent{\small\color{FSGrey}\textit{Compare this with the attempt you wrote before advancing past the attempt-first stop divider.}\par}
+\vspace{2mm}
+\FSAnswer{(3) We demand a table of missingness by unit type, with the denominator stated for each type, because the complete cases would under-represent subdivided units and would therefore bias the mean rent.}
+\FSID{13.7.1}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.7.1 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs137-transfer-ex]{Method Transfer: A New Dataset}
+\begin{itemize}\fsitems[0.65em]
+\item A workshop file arrives \FSSynthetic: $180$ rows with
+baseline (points, complete), \FSKey{practice} hours per week
+(blank = missing), \FSKey{attended} ($1$/$0$) and a final
+quiz score (blank = missing).
+\item Adapt the improved prompt to this file, changing the file name,
+the variable dictionary, the subgroup cut (baseline below $52$) and
+every denominator, and paste it into Copilot with your CUHK account.
+\item Run the returned code in \FSGood{both} R and Python, and report
+rows, missingness by subgroup, summaries with $n$, the two quiz
+means, the fence flags, and the complete-case correlations.
+\item Explain one \FSConcept{default or assumption} that differs
+between the two languages in your run, and finish with a
+one-sentence \FSConcept{C.R.O.S.S.} audit of your own output.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: 13.7.1 | FS-STAGE: practice, transfer, answer
+\begin{frame}[label=fs137-transfer-answer]{Method Transfer: Answer (1 of 2)}
+\begin{itemize}\fsitems[0.6em]
+\item Counts first: \FSNum{180 rows}, practice missing $16$, quiz
+missing $8$, both missing $0$, so there are \FSNum{156 complete
+cases}, and $75$ of the $180$ attended the workshop.
+\item Practice is missing for $10$ of $48$ students with baseline
+below $52$ ($20.8\%$), but for only $6$ of $132$ at or above $52$
+($4.5\%$), so the complete cases are again a \FSWarn{selected}
+subset.
+\item Summaries on observed rows: baseline $n=180$, mean $58.12$;
+practice $n=164$, mean $3.79$; quiz $n=172$, mean $57.43$, median
+$58.03$, SD $8.20$, Q1--Q3 $50.94$--$62.68$.
+\item Mean quiz is $57.72$ on the $156$ complete cases and $57.43$
+on all $172$ observed scores. The quiz fences are $33.33$ and
+$80.29$, and \FSGood{none} of the $172$ scores is flagged.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: practice, transfer, answer
+\begin{frame}[label=fs137-transfer-answer-2]{Method Transfer: Answer (2 of 2)}
+\begin{itemize}\fsitems[0.6em]
+\item On complete cases, $r(\text{practice, quiz})=0.553$ and
+$r(\text{baseline, quiz})=0.680$, both labelled exploratory; mean
+quiz is $59.00$ ($n=63$, attended) against $56.85$ ($n=93$), with no
+causal verb licensed.
+\item Default difference, for example: numpy \texttt{std} would
+divide by $n$ where R \texttt{sd} and pandas divide by $n-1$, so
+the SD must be named. C.R.O.S.S. in one sentence: counts recomputed
+in both languages agree, the verb stays associational, and the
+scope is this synthetic file's complete cases only.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+\fi
+
+
+% FS-ID: 13.7.1 | FS-STAGE: practice
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item This topic has explored one file \FSGood{honestly} \FSSynthetic, and it has logged every decision that the exploration produced.
+\item \FSConcept{Confirmation} belongs to the topics that follow, and it does not belong to this topic.
+\item Modelling and sensitivity analysis likewise belong to Topics 14.1--14.2, where the \FSKey{hand-forward list} will be used.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+\section{Prompt card and data}
+% FS-ID: 13.7.1 | FS-STAGE: ai
+\begin{frame}[label=fs137-card-predict]{Opening Question: Prompt Card and Data}
+\FSPredict{Predict the \FSKey{five things} a prompt card for
+exploration must fix before the tool sees the file, if the card is to
+fit on one slide and still prevent silent deletion.}
+\begin{itemize}\fsitems[0.7em]
+\item The card compresses the improved prompt, and it does not
+replace the \FSConcept{five-clause contract} that follows it.
+\item The data appendix then states exactly which files this topic
+ships, so that every number can be \FSGood{recomputed}.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-prompt-card]{Prompt Card: Explore Before You Model}
+\FSKey{Copy-ready prompt card}: keep it beside the keyboard for every \FSKey{capstone file}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: interpret
+\begin{frame}[label=fs137-data-appendix]{Data Appendix: Every Dataset Shipped}
+\begin{itemize}\fsitems[0.65em]
+\item \texttt{capstone\_exploration\_synthetic.csv}: the \FSKey{worked file}
+\FSSynthetic, $240$ rows and $4$ columns (prior, hours, tutor,
+score), with blanks for the $24$ missing hours and $13$ missing
+scores.
+\item \texttt{transfer\_workshop\_synthetic.csv} (scoped: \texttt{T13\_7/transfer\_workshop\_synthetic.csv}): the method-transfer
+file \FSSynthetic, $180$ rows and $4$ columns (baseline, practice,
+attended, quiz), with $16$ practice blanks and $8$ quiz blanks.
+\item Figure data ship beside them as \texttt{fig\_*.csv} files, and
+every statistical figure in this deck is plotted from those files \FSGood{only},
+never from hand-typed coordinates.
+\item The exercise files (MTR stations, housing rents) are stipulated
+counts in the question text, so they need no CSV; their arithmetic
+is checked with the rest of the topic's numbers.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: interpret
+\begin{frame}[label=fs137-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The exercise style in this topic (count the \FSKey{denominators} first,
+then describe, then flag) is adapted from \emph{Introduction to
+Modern Statistics} (\c{C}etinkaya-Rundel and Hardin, OpenIntro),
+exploratory data analysis chapters, licensed CC BY-SA 3.0. All
+wording, numbers and figures here are our own.
+\item Both datasets are \FSGood{original} synthetic teaching constructions
+\FSSynthetic, generated for this topic; no real student, station or
+housing records are used anywhere in the deck.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9)
+contract, quoted verbatim. The audited AI sentence is invented for
+diagnosis and labelled as such on its slide.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+
+\section{Authentic Case: Auditing This Course}
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W13-1: Two Files, One Name}
+\begin{itemize}\fsitems[0.65em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent
+while writing this course (v1.4, Dec 2026), caught in independent
+review. The original confusion is quoted only inside this framed case,
+and this case is not a verdict on, or blame of, any product.
+\item This is a \FSKey{Type L} case, a labelling and consistency
+failure rather than a statistical error: every number was correct for
+its own file. Topic 13.5 audited a file of $252$ rows that became
+$240$ students and $213$ complete cases, while Topic 13.7 then
+described a different $240$-row file, with $205$ complete cases, as
+``our running capstone file'' --- wording that invited students to
+carry the audit numbers into the exploration topic, where they do
+not connect.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W13-1: Predict Before the Reveal}
+\begin{itemize}\fsitems[0.8em]
+\item The two files had been made different deliberately, and a
+comment in the slide source even said so. But that comment was
+visible only to the authors: the student slides never told students
+that there were two cohorts at all.
+\item So the authors' own notes contained exactly the fact that
+would have prevented the confusion, while the slides that students
+received did not contain it at all.
+\end{itemize}
+\FSPredict{Before the reveal: no number is wrong, and the authors
+knew the files differed. So what exactly failed, and what check ---
+applied to the slides students actually see --- would have caught it?}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W13-1: The Reveal}
+\begin{itemize}\fsitems[0.65em]
+\item What failed was the \FSKey{labelling}, not the arithmetic: one
+shared description, ``capstone file'', named two different datasets,
+and the disambiguating knowledge lived where readers could not see
+it. \FSKey{Knowledge in author notes is not in the artefact} ---
+knowledge that stays in the author's notes is not in the artefact
+students receive, so for students it may as well not exist.
+\item The check is to audit what the \FSKey{reader} can see, not what
+the author knows: read the student slides as a student who carries
+each topic's numbers into the next, and ask whether every name still
+refers to one thing. That is the same namespace discipline as
+quoting a cohort name and file with every number, which the
+continuity slides at the start of this topic now do.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, verify
+\begin{frame}{Authentic Case W13-1: The Reveal, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item The repair, already applied in Topics 13.5 and 13.7, changed
+no number, code or output: the cohorts were given distinct names
+--- the \FSKey{audit cohort} and the \FSKey{exploration cohort
+(seed 137)} --- the difference and its reason were stated on the
+student slides at the start of both topics, and the misleading
+wording was removed.
+\item Transferable rule: \FSKey{one name, one dataset; and if a fact
+matters to the reader, it must be in the artefact the reader sees.}
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+\section{Appendix: copy-ready prompts}
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[label=fs137-appendix-open]{Appendix: Copy-Ready Prompts}
+\FSPredict{Predict which prompt in this appendix you would paste
+\FSWarn{never}, and which one you would paste \FSGood{first} on a new
+capstone file.}
+\begin{itemize}\fsitems[0.7em]
+\item Every prompt from this topic is repeated here in full, in
+plain text, so that it can be copied straight from the slides.
+\item Paste into Copilot with your CUHK account, attach only
+synthetic or approved open data, and append the
+\FSConcept{five-clause contract} word for word.
+\end{itemize}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-weak]{Appendix: Weak Prompt (Do Not Use)}
+\FSWarn{Copy-ready weak prompt}, shown only so that its \FSWarn{faults} can be recognised.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-improved-1]{Appendix: Improved Exploration Prompt (1 of 3)}
+\FSKey{Copy-ready prompt}, part 1 of 3: attach the synthetic file and paste this part \FSGood{first}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-improved-2]{Appendix: Improved Exploration Prompt (2 of 3)}
+\FSKey{Copy-ready prompt}, part 2 of 3: paste immediately after \FSNum{part 1}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-improved-3]{Appendix: Improved Exploration Prompt (3 of 3)}
+\FSKey{Copy-ready prompt}, part 3 of 3: paste after part 2, then append the \FSConcept{contract}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=30]{prompts/improved_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-contract-1]{Appendix: Five-Clause Contract (1 of 2)}
+\FSKey{Copy-ready contract} (Topic 1.4; revisited in Topic 1.9), part 1 of 2: append \FSGood{word for word} after the prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{prompts/five_clause_contract.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-contract-2]{Appendix: Five-Clause Contract (2 of 2)}
+\FSKey{Copy-ready contract} (Topic 1.4; revisited in Topic 1.9), part 2 of 2: append \FSGood{word for word} after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=13]{prompts/five_clause_contract.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-followups]{Appendix: Follow-Up Prompts}
+\FSKey{Copy-ready follow-up prompts}: paste \FSNum{one at a time} after the first answer.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-transfer-1]{Appendix: Transfer Prompt (1 of 2)}
+\FSKey{Copy-ready transfer prompt}, part 1 of 2: attach the synthetic workshop file \FSGood{first}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/transfer_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-transfer-2]{Appendix: Transfer Prompt (2 of 2)}
+\FSKey{Copy-ready transfer prompt}, part 2 of 2: paste after part 1, then append the \FSConcept{contract}.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/transfer_prompt.md}
+\FSID{13.7.1}
+\end{frame}
+
+% FS-ID: 13.7.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fs137-app-card]{Appendix: Prompt Card}
+\FSKey{Copy-ready prompt card}: the whole \FSConcept{exploration discipline} on one slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.md}
+\FSID{13.7.1}
+\end{frame}
