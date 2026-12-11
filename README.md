@@ -7,9 +7,15 @@ AI-assisted analysis: draft, check, then judge.
 
 <https://michaelkwkan.github.io/TDLEG-FlippedStat/>
 
-Current version: **v11.31** (deployed 2026-12-11). See
-[DEPLOYMENT.md](DEPLOYMENT.md) for packaging, hashes, and the update
-procedure.
+Current version: **v11.32** (Expo edition, deployed 2026-12-11), including a
+teacher page (`#teachers`) and a guided demo (`#demo`). A frozen copy of the
+Expo edition is preserved at
+<https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/>. See
+[DEPLOYMENT.md](DEPLOYMENT.md) for packaging, hashes, the versioning policy,
+and the update procedure.
+
+Student scripts, prompts, datasets and outputs are under
+[`assets/`](assets/README.md).
 
 ## Run locally
 
