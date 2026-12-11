@@ -1,0 +1,957 @@
+% Topic E1.13 Protocols and pre-registration | style v1.4 (Kan 2026-12-10):
+% Part A + Part B (protocol-drafting prompt + selective-reporting/power
+% simulation). All scenarios and inputs synthetic, shipped in data/ and
+% asserted by data/verify_E1_13_v14.py; figures plotted from its CSVs via
+% addplot table. Design-principles wording adapted from IMS2, credited on
+% the final Credits slide only. Illustrative AI output invented for
+% diagnosis, not a real Copilot run. No institutional or journal policy
+% requirements are stated; proposed templates are labelled PROPOSED.
+\section{Pre-specified Outcomes and Analyses}
+% FS-ID: E1.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse113-predict-protocol]{Predict First: Pre-specified Outcomes and Analyses}
+\FSPredict{A trial tests ten outcomes and one secondary outcome gives $p=0.03$ while the primary outcome does not reach significance. Predict: may the team headline the secondary outcome --- and what error rate would that headline really carry? Keep your answer; this section prices it.}
+\FSLO{E1.LO3 --- Plan a sample size by formula and by simulation, and write a pre-specified protocol.}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: question
+\begin{frame}[label=fse113-story]{A Study App, Ten Outcomes, One Temptation}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a proposed CUHK study-app trial is described in a
+synthetic scenario, and suppose that the trial records quiz score as its
+\FSKey{primary outcome} together with secondary outcomes such as
+app opens, so that ten outcomes are tested in total. \FSSynthetic
+\item Suppose further that, after the data arrive, one of the secondary
+outcomes looks exciting while the primary outcome does not, and the team
+asks whether it may simply promote the exciting outcome to headline
+status.
+\item In this topic we write the rules \FSKey{before} we see the results,
+so that the answer is decided by the protocol rather than by whichever
+$p$-value happens to be smallest.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-protocol-def]{What a Protocol Fixes in Advance}
+\begin{definition}
+A \FSKey{protocol} is a dated plan that is written before the outcome data
+are examined. \FSConcept{Pre-specification} means that we fix the primary
+outcome, the analysis, and the sample-size rule in that plan. Anything
+that we choose later is labelled as \FSWarn{exploratory} or as a
+\FSConcept{sensitivity analysis}, because the timing of the choice is part of
+what the result means.
+\end{definition}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-design-first]{What a Protocol Fixes in Advance (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The design of the study still comes first, because we should
+\FSKey{control} what we can, \FSKey{randomise} the assignment where
+possible, \FSKey{replicate} the observations, and \FSKey{block} on known
+sources of variation.
+\item The protocol then protects that design from well-meaning
+re-interpretation after the results are known, because the decisions
+that matter most have already been recorded.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-five-boxes]{Five Boxes Every Protocol Should Fill}
+We should write one short entry in each of the five boxes below before
+data collection begins, and we use the synthetic study-app trial as the
+running example throughout this topic. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}[>=stealth,
+  pbox/.style={draw=FSNavy,fill=FSBlue!12,rounded corners,
+    text width=19mm,minimum height=15mm,align=center,inner sep=2pt}]
+\node[pbox] (a) at (0,0) {\textbf{Question}\\one aim};
+\node[pbox] (b) at (2.45,0) {\textbf{Outcomes}\\one primary};
+\node[pbox] (c) at (4.90,0) {\textbf{Analysis}\\named test};
+\node[pbox,fill=FSAmber!20] (d) at (7.35,0) {\textbf{Sample size}\\rule stated};
+\node[pbox,fill=FSTeal!15] (e) at (9.80,0) {\textbf{Deviations}\\log kept};
+\draw[->,line width=1pt,FSNavy] (a) -- (b);
+\draw[->,line width=1pt,FSNavy] (b) -- (c);
+\draw[->,line width=1pt,FSNavy] (c) -- (d);
+\draw[->,line width=1pt,FSNavy] (d) -- (e);
+\end{tikzpicture}\par}
+If a box is left empty, then that decision will be made later, and it may
+be made after we have seen which choice gives the nicest result.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse113-fwer-def]{Why Ten Outcomes Change the Error Rate}
+\begin{definition}
+The \FSKey{family-wise error rate}, which we abbreviate as FWER, is the
+probability of at least one false rejection among a family of $k$ tests.
+\end{definition}
+Suppose that all $k$ null hypotheses are true, that the tests are
+independent, and that each test uses level $0.05$. Under these
+assumptions, the family-wise error rate is
+\begin{align*}
+\text{FWER}&=1-P(\text{no false rejection})=1-0.95^{k}.
+\end{align*}
+The \FSConcept{independence} assumption is a benchmark here, and the
+next slides show what survives without it.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse113-fwer-table]{Why Ten Outcomes Change the Error Rate (continued)}
+The following table evaluates the formula $1-0.95^{k}$ for four values of
+the number of tests $k$, so that we can see how quickly the error rate
+grows.
+\par\medskip\relax{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+$k$ & $1$ & $5$ & $10$ & $20$\\\midrule
+FWER & $0.050$ & $0.226$ & $0.401$ & $0.642$\\
+\bottomrule
+\end{tabular}\par}\medskip
+\begin{itemize}\fsitems[0.7em]
+\item When we test ten outcomes, the chance of at least one false alarm
+is \FSNum{0.401}, even though each individual test uses level $0.05$.
+\item Ten chances to be fooled are therefore not the same as one chance
+repeated politely, because each additional test adds a new opportunity
+for a false rejection.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-union-bound]{Proposition: The Union Bound Needs No Independence}
+\begin{proposition}
+Suppose that we carry out $k$ tests, each at level $\alpha$. Then the
+family-wise error rate satisfies $\text{FWER}\le k\alpha$, whatever the
+dependence between the tests may be. If we test each hypothesis at level
+$\alpha/k$, which is the \FSKey{Bonferroni} correction, then we therefore
+keep $\text{FWER}\le\alpha$.
+\end{proposition}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-union-proof]{Proposition: The Union Bound (continued)}
+\begin{proofup}
+Let $A_i$ be the event that test $i$ falsely rejects its null
+hypothesis. The family-wise error rate is then the probability of the
+union of these events, and the union bound gives
+\begin{align*}
+\text{FWER}=P(A_1\cup\cdots\cup A_k)
+&\le \sum_{i=1}^{k}P(A_i)\le k\alpha .
+\end{align*}
+If we replace $\alpha$ by $\alpha/k$ in this inequality, then we obtain
+the Bonferroni guarantee. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item The bound can be \FSWarn{conservative}, because the union bound may
+overstate the probability of the union.
+\item The bound is nevertheless a \FSGood{guarantee} rather than a hope,
+because it holds without any assumption about dependence.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse113-switching]{Outcome Switching: $p=0.03$ Is Not the Whole Story}
+\begin{example}
+Suppose that, in the synthetic trial, the best of the secondary outcomes
+gives a $p$-value of $0.03$, where ten outcomes were tested in total.
+Suppose also that the pre-specified primary outcome, which is quiz
+score, does not reach significance. The question is whether the team may
+headline the secondary outcome instead. \FSSynthetic
+\end{example}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse113-switching-sol]{Outcome Switching: $p=0.03$ (continued)}
+\begin{solution*}
+We adjust the reported $p$-value for the family of outcomes that was
+actually searched, and the \FSKey{Bonferroni adjustment} gives
+\begin{align*}
+p_{\text{Bonferroni}}&=\min(1,\,10\times0.03)=0.30.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item We report the primary result as primary, because the protocol
+named it in advance.
+\item We report the secondary result as \FSWarn{exploratory}, together
+with its adjusted value of \FSNum{0.30}.
+\item Promoting it afterwards would report a $0.30$-level finding as
+if it were a $0.03$-level one.
+\end{itemize}
+\end{solution*}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example
+\begin{frame}[label=fse113-sample-size]{Sample Size: A Planning Figure, Stated in Advance}
+\begin{example}
+Suppose that the synthetic planning inputs are a difference of $5$ marks
+that is worth detecting and a standard deviation of $10$ marks in each
+arm. Suppose also that the two group sizes are equal, so that we need to
+find the number of students required in each group. \FSSynthetic
+\end{example}
+The inputs are shipped in \texttt{data/protocol\_inputs\_synthetic.csv},
+so that every number that follows can be recomputed from them.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example
+\begin{frame}[label=fse113-sample-size-sol]{Sample Size: A Planning Figure (continued)}
+\begin{solution*}
+We use the equal-$n$ two-sample \FSKey{normal approximation} at two-sided
+level $0.05$ with power $0.80$ (hence $1.96$ and $0.84$), and we make no
+inflation for attrition in this calculation. The required sample size
+per group is
+\begin{align*}
+n\text{ per group}
+&=2\left(\frac{(1.96+0.84)\times10}{5}\right)^{2}
+=62.72\ \longrightarrow\ 63,
+\end{align*}
+so the trial requires \FSNum{126} students in total.
+\end{solution*}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse113-reading-n]{Reading the Sample-Size Figure}
+\begin{itemize}\fsitems[0.8em]
+\item The figure of $63$ students per group is a \FSKey{planning figure}
+that holds under the stated assumptions, and it is not a promise about
+what the trial will find.
+\item We can also check the formula by a \FSConcept{simulation} route, in
+which we simulate many trials under the same inputs and count how often
+the test rejects.
+\item The simulation route is especially useful when the assumptions are
+less tidy than the normal approximation requires, because the simulation
+can follow the design that we actually intend to run.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse113-fig-fwer]{More Outcomes, More False Alarms}
+The figure plots the family-wise error rate at per-test level $0.05$
+under the independence benchmark $1-0.95^{k}$, redrawn from the
+script-generated CSV in the topic data folder.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,
+  title={Ten tests: FWER $0.401$, not $0.05$},
+  xlabel={number of tests $k$},ylabel={FWER},
+  xmin=0,xmax=21,ymin=0,ymax=0.72,
+  xtick={1,5,10,20},ytick={0,0.2,0.4,0.6},
+  legend pos=north west,legend style={font=\small}]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2pt]
+  table[x=k,y=fwer,col sep=comma]{data/fig_fwer.csv};
+\addlegendentry{$1-0.95^{k}$}
+\addplot[FSError,dashed,line width=1pt,domain=0:21]{0.05};
+\addlegendentry{per-test level $0.05$}
+\node[font=\small\bfseries] at (axis cs:10,0.46) {$0.401$};
+\node[font=\small\bfseries] at (axis cs:19.2,0.675) {$0.642$};
+\end{axis}
+\end{tikzpicture}\par}
+Naming one primary outcome in advance is what keeps the headline error
+rate near $0.05$, instead of letting it drift towards $0.40$.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse113-fig-power]{Power Grows with the Planned Sample Size}
+Normal-approximation power for a true difference of $5$ marks with
+standard deviation $10$ marks, redrawn from the script-generated CSV.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,
+  title={Planned $n=63$ per group gives power about $0.80$},
+  xlabel={$n$ per group},ylabel={power},
+  xmin=20,xmax=120,ymin=0,ymax=1,
+  xtick={20,40,63,80,100,120},ytick={0,0.2,0.4,0.6,0.8,1},
+  legend pos=south east,legend style={font=\small}]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=1.8pt]
+  table[x=n,y=power,col sep=comma]{data/fig_power.csv};
+\addlegendentry{normal-approx.\ power}
+\addplot[FSError,dashed,line width=1pt,domain=20:120]{0.80};
+\addlegendentry{target power $0.80$}
+\node[font=\small\bfseries] at (axis cs:70,0.72) {$(63,\ 0.80)$};
+\end{axis}
+\end{tikzpicture}\par}
+The protocol states the target before recruitment, so a shortfall is
+reported as a deviation, not quietly redefined away.
+\FSID{E1.13.1}
+\end{frame}
+
+\section{Prompt, Code, Result: Drafting the Protocol with AI}
+% FS-ID: E1.13.1 | FS-STAGE: predict, ai
+\begin{frame}[label=fse113-predict-ai]{Predict First: Prompt, Code, Result: Drafting the Protocol with AI}
+\FSPredict{An AI assistant is asked to ``write a pre-registration and tell me the sample size'' for the study-app trial, and it already knows that app opens gave $p=0.03$. Predict which protocol box it will quietly rewrite first --- and which clause of a careful prompt would stop it.}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai
+\begin{frame}[label=fse113-ai-drift]{How AI Helps Draft a Protocol --- and Where It Drifts}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Your app clearly boosts engagement ($p=0.03$), so headline the app-opens
+result. A sample of about $60$ per group should be plenty.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The quoted summary sounds helpful, but it quietly reverses the
+decision that the protocol had already made.
+\item We therefore audit the summary on the next slide before we use any
+part of it.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai
+\begin{frame}[label=fse113-ai-audit]{How AI Helps Draft a Protocol (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The assistant can genuinely help us by turning the five boxes on
+the slide titled ``Five Boxes Every Protocol Should Fill'' into a checklist, by drafting the wording
+of the protocol, and by writing code for the calculations.
+\item The assistant drifts when it promotes a secondary outcome, when it
+adds causal language that the design may not support, and when it rounds
+the sample size without showing a formula.
+\item The prompting skill is therefore to pin these choices down
+\FSKey{before} the drafting begins, and the five-clause prompt contract
+on the next slide shows how we do this.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[label=fse113-weak-improved]{Weak Versus Improved: Ask for a Protocol, Not a Verdict}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSWarn{weak prompt} --- ``Write me a pre-registration for my
+study-app trial and tell me the sample size. The app opens result looks
+great, so make that the headline outcome'' --- invites the assistant to
+invent results, rules and numbers, and it pre-decides the outcome
+switch that the protocol exists to prevent.
+\item An \FSGood{improved prompt} states that no data exist yet, fixes
+the primary outcome and the planning inputs, forbids invented results
+and invented institutional or journal requirements, labels proposals as
+PROPOSED, and asks for runnable simulation code whose output we can
+audit line by line.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[label=fse113-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to a
+protocol, and we state its clauses as complete instructions. Paste the
+contract first, then the improved prompt on the next two slides.
+\begin{itemize}\fsitems[0.9em]
+\item We attach the file and ask for the row counts first.
+\item We require code or a formula for every number that the reply
+reports.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language beyond what the design supports, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse113-prompt-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching study: a randomised study-app trial with quiz score as the primary outcome and nine secondary outcomes (ten outcomes tested in total). No data have been collected and there are no results yet. The planning inputs, in 'protocol_inputs_synthetic.csv', are: a difference of 5 marks worth detecting, a standard deviation of 10 marks in each arm, equal group sizes, and a two-sided level of 0.05. Please critique and draft a pre-registration protocol for this study. Do not invent any results, data, thresholds, institutional rules or journal requirements; label anything you propose as PROPOSED.
+\end{lstlisting}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse113-prompt-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Your draft must: (1) name the primary outcome and list the secondary outcomes as exploratory unless a multiplicity adjustment is pre-specified; (2) name the primary analysis and the intention-to-treat rule, with any per-protocol analysis labelled as a sensitivity analysis; (3) show the sample-size formula and code for every number; (4) include a deviations log with columns for when the deviation was found, what changed, the action taken and how it will be reported; (5) write R code (base R) and Python code (numpy, scipy) simulating selective reporting among 10 independent null outcomes and power at the planned sample size, with seed 20261210 stated, printing the primary-only, any-of-10 and Bonferroni rejection rates and the simulated power with its Monte Carlo standard error. Present the protocol, interpretation and assumptions in separate sections, use no causal language beyond random assignment, and follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse113-sim-design]{The Simulation the Prompt Asks For}
+\begin{itemize}\fsitems[0.8em]
+\item Each simulated trial draws \FSNum{10} independent standard normal
+test statistics, because all ten null hypotheses are true, and each
+outcome is tested two-sided at level $0.05$.
+\item We record three rejection rates over $20{,}000$ simulated trials:
+the \FSKey{primary outcome only}, \FSWarn{any of the ten} (the
+selective-reporting headline), and any of the ten under the
+\FSKey{Bonferroni} level $0.005$.
+\item The same code recomputes the sample size by formula and then
+simulates the \FSConcept{power} at $n=63$ per group under a true
+difference of $5$ marks, so the formula and the simulation audit each
+other.
+\item Randomness is present, so the \FSKey{seed} $20261210$ is pinned in
+both languages before anything is drawn.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse113-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/protocol_simulation.R}
+The seed is pinned first, and the matrix holds one row per simulated
+trial and one column per outcome, exactly as the prompt required.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse113-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/protocol_simulation.R}
+The second half recomputes $n$ by formula before simulating power, so
+the two routes to the planning figure sit side by side.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse113-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=13]{code/protocol_simulation.py}
+Python draws the same design with \texttt{default\_rng} and the same
+seed value, although the underlying random stream is not the same.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse113-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=14,lastline=25]{code/protocol_simulation.py}
+The printed lines mirror the R output line for line, which is what makes
+the cross-language audit a comparison rather than a second opinion.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse113-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/protocol_simulation_r.txt}
+Run with R 4.3.3; the output file is shipped verbatim in the topic
+\texttt{outputs/} folder.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse113-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/protocol_simulation_python.txt}
+Run with Python 3.12.3; the output file is shipped verbatim in the topic
+\texttt{outputs/} folder.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse113-reading-output]{Reading the Output: Selection Is the Inflation}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSGood{primary-only} rate sits near the nominal $0.05$ in both
+languages, because one pre-specified test carries one chance of a false
+alarm.
+\item The \FSWarn{any-of-10} rate sits near the theoretical $0.401$ from
+the slide titled ``Why Ten Outcomes Change the Error Rate (continued)'', because headlining the best of ten
+outcomes searches the whole family.
+\item The \FSKey{Bonferroni} rate returns to near $0.05$, because each
+test is run at level $0.005$ and the union bound does the rest.
+\item The simulated power at $n=63$ sits near the $0.80$ target, with a
+Monte Carlo standard error of about $0.003$, so the simulation confirms
+the formula rather than replacing it.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse113-fig-sim]{The Simulation, Drawn Honestly}
+Bars are the simulated rejection rates from the Python run, redrawn from
+the script-generated CSV; diamonds are the theoretical rates.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=30pt,
+  title={Selective reporting inflates the false-alarm rate},
+  ylabel={rejection rate},ymin=0,ymax=0.60,
+  xtick={1,2,3},xticklabels={primary only,any of 10,any of 10 Bonferroni},
+  xmin=0.4,xmax=3.6,ytick={0,0.1,0.2,0.3,0.4,0.5},
+  legend pos=north west,legend style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy]
+  table[x=x,y=simulated,col sep=comma]{data/fig_sim.csv};
+\addlegendentry{simulated ($B=20{,}000$)}
+\addplot[only marks,mark=diamond*,mark size=3.5pt,FSError]
+  table[x=x,y=theory,col sep=comma]{data/fig_sim.csv};
+\addlegendentry{theory}
+\end{axis}
+\end{tikzpicture}\par}
+The middle bar is the temptation from the opening slide, measured:
+searching ten outcomes multiplies the false-alarm rate roughly eightfold.
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse113-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item The same seed value does \FSWarn{not} give the same draws, because
+R's \texttt{set.seed} drives a Mersenne-Twister stream whereas numpy's
+\texttt{default\_rng} drives a PCG64 stream, so the two rates agree only
+within Monte Carlo error --- which is exactly the agreement we want.
+\item R's \texttt{qnorm} and scipy's \texttt{norm.ppf} return the same
+critical value $1.96$ to the precision printed, so the test itself is
+not a source of disagreement.
+\item Both languages round only at printing time through the format
+string, so no hidden rounding separates the simulated rate from the
+theoretical $0.4013$.
+\item Had we summarised simulated differences with a standard deviation,
+numpy would need \texttt{ddof=1} to match R's \texttt{sd}, a default
+worth naming whenever spreads are printed.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: prompt
+\begin{frame}[label=fse113-followups]{Follow-Up Prompts: Making the Draft More Checkable}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what changed
+--- and check whether my outcome count or my seed changed.''
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default argument does --- especially the random
+number generator and the critical value.''
+\item \FSKey{Check assumptions:} ``The simulation assumes independent
+outcomes. What happens to the any-of-10 rate if the outcomes are
+positively correlated, and what sensitivity simulation should I also
+report? Keep the seed stated.''
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: prompt
+\begin{frame}[label=fse113-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Recompute the family-wise error rate, the
+Bonferroni adjusted $p$-value and the sample size from the formulas
+alone, and place them beside the simulated values.''
+\item \FSKey{Critique the draft:} ``Read my draft protocol and list every
+decision that is still unspecified, every number without code or a
+formula, and every place where a secondary outcome could be promoted
+after the results. Label each suggested fix PROPOSED.''
+\item \FSKey{Scope the conclusion:} ``Rewrite the protocol summary in
+one sentence that a sceptical reader would accept, naming the primary
+outcome, the analysis rule and the deviations log.''
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E1.13.1 | FS-STAGE: predict, verify
+\begin{frame}[label=fse113-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this protocol in one confident sentence. Predict which phrase will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse113-cross1]{C.R.O.S.S. Check on the Draft Protocol}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} We first count the outcomes, and we confirm that
+ten outcomes were tested in total and that one of them was named as the
+primary outcome before data collection.
+\item \textbf{Recompute.} We recompute the family-wise error rate as
+$1-0.95^{10}\approx0.401$, the adjusted $p$-value as $0.30$, and the
+sample size as $n=63$ students per group, and we place them beside the
+simulated rates from the code on the slide titled ``Generated R Code (AI-Generated Code, Checked by Running)''.
+\item \textbf{Other tools.} We ask a second AI tool, or a fresh chat, to
+re-derive the same numbers, and we treat agreement as reassuring rather
+than as proof.
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse113-cross2]{C.R.O.S.S. Check on the Draft Protocol (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Statistical principles.} We remember that selection over
+outcomes inflates the error rate \FSHcode{H3}, and we remember that
+causal wording requires the treatment to have been assigned
+\FSHcode{H4}.
+\item \textbf{Sources and scope.} We state plainly that the inputs are
+synthetic, so that no real CUHK policy and no Hong Kong statistics are
+being claimed \FSHcode{H5}. \FSSynthetic
+\end{itemize}
+\FSID{E1.13.1}
+\end{frame}
+
+\section{Handling Deviations}
+% FS-ID: E1.13.2 | FS-STAGE: predict
+\begin{frame}[label=fse113-predict-deviations]{Predict First: Handling Deviations}
+\FSPredict{Midway through the study-app trial, an app outage loses some app-opens records, and later the adherers look much better than everyone else. Predict: which of these may change the headline analysis, and which must only be logged and labelled?}
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse113-deviations]{Deviations Happen: Log Them, Do Not Hide Them}
+A \FSKey{deviation} is any departure from the protocol, and we record each
+deviation when we find it rather than when it is convenient to do so. The
+rows in the following PROPOSED log template are synthetic illustrations.
+\FSSynthetic
+\par\medskip\relax{\centering\small
+\begin{tabular}{@{}p{26mm}p{36mm}p{30mm}p{26mm}@{}}\toprule
+When found & Deviation & Action & Reported as\\\midrule
+Before data & Extra outcome added & Amend protocol & Pre-specified\\
+During study & App outage, missing opens & Note affected records & Limitation\\
+After results & Analysis changed & Keep original too & Sensitivity\\
+\bottomrule
+\end{tabular}\par}\medskip
+The timing is the key column, because a change that is made before we see
+the outcomes is an \FSGood{amendment}, whereas the same change afterwards
+is \FSWarn{exploratory}.
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: example
+\begin{frame}[label=fse113-itt]{Intention-to-Treat Versus Per-Protocol}
+\begin{example}
+Suppose that, in the synthetic treated arm, $45$ adherers average $72$
+marks and $15$ non-adherers average $64$ marks. Suppose also that the
+control arm averages $66$ marks, so that the adherence rate in the
+treated arm is $45/60=75\%$. \FSSynthetic
+\end{example}
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: example
+\begin{frame}[label=fse113-itt-sol]{Intention-to-Treat Versus Per-Protocol (continued)}
+\begin{solution*}
+We compute the two candidate estimates as follows.
+\begin{align*}
+\text{ITT treated mean}&=\frac{45(72)+15(64)}{60}=70.0,
+&\text{difference}&=70.0-66=4.0,\\
+\text{per-protocol}&:\ 72\text{ vs whole control arm }66,
+&\text{difference}&=6.0.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{intention-to-treat} analysis, which we abbreviate as
+ITT, keeps everyone in the arm to which they were assigned.
+\item The \FSConcept{per-protocol} analysis here compares the treated
+adherers with the whole control arm.
+\end{itemize}
+\end{solution*}
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: interpret
+\begin{frame}[label=fse113-why-differ]{Why the Two Answers Differ}
+\begin{itemize}\fsitems[0.8em]
+\item The adherers chose, or managed, to keep using the app, so they may
+differ from the non-adherers in motivation or in prior attainment, and
+this difference is \FSWarn{self-selection} rather than necessarily an
+effect of the app.
+\item The intention-to-treat analysis preserves the comparison that the
+random assignment created, so the difference of \FSNum{4.0} marks is the
+headline estimate for offering the app.
+\end{itemize}
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: interpret
+\begin{frame}[label=fse113-why-differ2]{Why the Two Answers Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The per-protocol difference of $6.0$ marks may still be reported,
+provided that we label it as a \FSConcept{sensitivity analysis} and
+attach its selection caveat.
+\end{itemize}
+\begin{remark*}
+If we pre-specify ``ITT primary, per-protocol sensitivity'' in the
+protocol, then we stop the larger number from winning by default,
+because the headline analysis has been chosen before either number is
+known.
+\end{remark*}
+\FSID{E1.13.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.13.1, E1.13.2 | FS-STAGE: predict
+\begin{frame}[label=fse113-predict-exercises]{Predict First: Exercises}
+\FSPredict{One exercise tests eight outcomes and another asks for the smallest family that makes a false alarm more likely than not. Predict both answers roughly before you compute either --- is the second number nearer $5$, $14$ or $50$?}
+\FSID{E1.13.1, E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse113-ex1]{Exercises I: Error Rates}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a synthetic study tests $k=8$ outcomes, each at level
+$0.05$, and suppose that the tests are independent and that all of the
+null hypotheses are true. Find the family-wise error rate, and find the
+Bonferroni per-test level that gives a family level of $0.05$.
+\FSSynthetic
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse113-ex2]{Exercises I: Error Rates (continued)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{2}
+\item What is the smallest value of $k$ for which the
+independence-benchmark family-wise error rate exceeds $0.50$?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.13.1}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: practice
+\begin{frame}[label=fse113-ex3]{Exercises II: Transfer and Refusal}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer.} Suppose that a housing-estate team trials a
+synthetic energy-saving app, and suppose that the team records
+electricity use together with several secondary outcomes. Write the five
+protocol boxes from the slide titled ``Five Boxes Every Protocol Should Fill'' for this study in one
+line each, and name both the primary outcome and the deviation rule.
+\FSSynthetic
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13.2 | FS-STAGE: practice
+\begin{frame}[label=fse113-ex4]{Exercises II: Transfer and Refusal (continued)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item A teammate says: ``The primary outcome missed, but a secondary hit
+$p=0.03$, so the app works --- headline that.'' Refuse or qualify this
+claim.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.13.2}
+\end{frame}
+
+
+% FS-ID: E1.13 | FS-STAGE: stop gate
+\begin{frame}[label=fse113-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.13}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse113-ex1-answer-1]{Answer: Exercises I: Error Rates}
+\textbf{Answer.} The family-wise error rate is $1-0.95^{8}\approx0.337$,
+because each of the eight tests contributes its own chance of a false
+rejection. The Bonferroni per-test level is $0.05/8=0.00625$, because we
+divide the family level equally among the eight tests.
+\FSID{E1.13}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse113-ex2-answer-2]{Answer: Exercises I: Error Rates (continued)}
+\textbf{Answer.} The smallest such value is $k=14$, because
+$1-0.95^{14}\approx0.512$ exceeds $0.50$ while the value at $k=13$ stays
+below $0.50$. Even a coin-flip chance of a false alarm therefore needs
+only $14$ tests.
+\FSID{E1.13}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse113-ex3-answer-3]{Answer: Exercises II: Transfer and Refusal}
+\textbf{Answer.} The question is whether offering the app cuts electricity use.
+Electricity use is the primary outcome and the remaining measures are
+secondary outcomes. The analysis is the intention-to-treat comparison
+that is named in advance. The sample size comes from a formula or a
+simulation with stated inputs. Deviations are logged with their timing,
+and changes that are made after the results are seen are labelled as
+exploratory.
+\FSID{E1.13}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse113-ex4-answer-4]{Answer: Exercises II: Transfer and Refusal (continued)}
+\textbf{Answer.} We refuse the headline, because ten outcomes were tested in
+total and the adjusted value is therefore $0.30$, as on
+the slide titled ``Outcome Switching: $p=0.03$ (continued)''. We report the primary result as the
+primary result, and we report the secondary result as exploratory.
+\FSID{E1.13}
+\end{frame}
+\fi
+
+% FS-ID: E1.13.1 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse113-method-transfer]{Method-Transfer Exercise: New Inputs, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{5}
+\item \textbf{Method transfer.} A new synthetic study tests $6$ outcomes
+in total, its best secondary outcome gives $p=0.02$, and its planning
+inputs are a difference of $4$ marks worth detecting with a standard
+deviation of $10$ marks in each arm. \FSSynthetic{} The inputs are
+shipped in \texttt{data/transfer\_protocol\_inputs\_synthetic.csv}.
+Modify the improved prompt for these inputs, run the resulting code in
+both R and Python with seed $20261210$, and report the family-wise error
+rate, the Bonferroni adjusted $p$-value, the sample size per group and
+the simulated any-of-6 and power rates. Explain one default or
+assumption difference between the two languages, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E1.13.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse113-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} The family-wise error rate under independence is
+$1-0.95^{6}\approx0.2649$, and the Bonferroni adjusted $p$-value for the
+best secondary outcome is $\min(1,6\times0.02)=0.12$, so it is reported
+as exploratory, not as the headline. The sample size by the
+normal-approximation formula is
+$2((1.96+0.84)\times10/4)^{2}=98.0$, hence $98$ students per group. With
+seed $20261210$ and $20{,}000$ trials, the simulated any-of-6 rate should
+sit near $0.265$ and the simulated power at $n=98$ near $0.80$, each
+within a few Monte Carlo standard errors (about $0.003$); the exact
+printed values differ between R and Python because the same seed drives
+different random streams (Mersenne-Twister versus PCG64), and that
+agreement-within-error is the check. C.R.O.S.S. audit: six outcomes were
+counted first, the error rate, adjusted $p$-value and sample size were
+recomputed by formula and by simulation in both languages, the two tools
+cross-checked each other, random assignment alone licenses causal
+wording, and the synthetic inputs support no claim about any real study.
+\FSID{E1.13}
+\end{frame}
+\fi
+
+% FS-ID: E1.13.1, E1.13.2 | FS-STAGE: scope
+\begin{frame}[label=fse113-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have studied pre-specification, multiplicity, and
+deviation reporting for a simple two-arm study, and we have seen how a
+protocol decides in advance which result is allowed to be the headline.
+\item This topic does not replace ethics review, registration
+requirements, or subject-matter design advice, because those obligations
+come from outside the statistical argument, and no institutional or
+journal requirement is stated here.
+\item You can now also prompt for a protocol draft, simulate selective
+reporting and power in two languages, and audit the reply before
+believing a word of it.
+\end{itemize}
+\FSID{E1.13.1, E1.13.2}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse113-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching study: a randomised [context] trial with [primary outcome] as the primary outcome and [number] secondary outcomes ([total] outcomes tested in total). No data have been collected and there are no results yet. The planning inputs, in '[file]', are: a difference of [difference] [units] worth detecting, a standard deviation of [sd] [units] in each arm, equal group sizes, and a two-sided level of 0.05. Please critique and draft a pre-registration protocol for this study. Do not invent any results, data, thresholds, institutional rules or journal requirements; label anything you propose as PROPOSED.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+\begin{frame}[fragile,label=fse113-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Your draft must: (1) name the primary outcome and list the secondary outcomes as exploratory unless a multiplicity adjustment is pre-specified; (2) name the primary analysis and the intention-to-treat rule, with any per-protocol analysis labelled as a sensitivity analysis; (3) show the sample-size formula and code for every number; (4) include a deviations log with columns for when the deviation was found, what changed, the action taken and how it will be reported; (5) write R code (base R) and Python code (numpy, scipy) simulating selective reporting among the stated number of independent null outcomes and power at the planned sample size, with a stated seed, printing the primary-only, any-of-k and Bonferroni rejection rates and the simulated power with its Monte Carlo standard error. Present the protocol, interpretation and assumptions in separate sections, use no causal language beyond random assignment, and follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: credits
+\begin{frame}[label=fse113-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The design principles of controlling, randomising, replicating and
+blocking are adapted from IMS2, \c{C}etinkaya-Rundel \& Hardin,
+\emph{Introduction to Modern Statistics}, OpenIntro, CC~BY-SA~3.0
+(\S2.2), relocated to a Hong Kong setting; wording, figures and all
+numbers are our own.
+\item The study-app scenario, planning inputs and deviations log are
+synthetic teaching constructions invented for FlippedStat, shipped in
+the topic \texttt{data/} folder with the verification script and
+expected values; every statistical figure is plotted from a
+script-generated CSV in that folder. The log template is PROPOSED
+teaching design, not an institutional or journal requirement.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification section
+was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.13}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Write me a pre-registration for my study-app trial and tell me the sample size. The app opens result looks great, so make that the headline outcome.
+\end{lstlisting}
+It invites invented results, rules and numbers, and it pre-decides the outcome switch that the protocol exists to prevent.
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching study: a randomised study-app trial with quiz score as the primary outcome and nine secondary outcomes (ten outcomes tested in total). No data have been collected and there are no results yet. The planning inputs, in 'protocol_inputs_synthetic.csv', are: a difference of 5 marks worth detecting, a standard deviation of 10 marks in each arm, equal group sizes, and a two-sided level of 0.05. Please critique and draft a pre-registration protocol for this study. Do not invent any results, data, thresholds, institutional rules or journal requirements; label anything you propose as PROPOSED.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Your draft must: (1) name the primary outcome and list the secondary outcomes as exploratory unless a multiplicity adjustment is pre-specified; (2) name the primary analysis and the intention-to-treat rule, with any per-protocol analysis labelled as a sensitivity analysis; (3) show the sample-size formula and code for every number; (4) include a deviations log with columns for when the deviation was found, what changed, the action taken and how it will be reported; (5) write R code (base R) and Python code (numpy, scipy) simulating selective reporting among 10 independent null outcomes and power at the planned sample size, with seed 20261210 stated, printing the primary-only, any-of-10 and Bonferroni rejection rates and the simulated power with its Monte Carlo standard error. Present the protocol, interpretation and assumptions in separate sections, use no causal language beyond random assignment, and follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed - and check whether my outcome count or my seed changed.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially the random number generator and the critical value.'
+3. 'Check the assumptions: the simulation assumes independent outcomes. What happens to the any-of-10 rate if the outcomes are positively correlated, and what sensitivity simulation should I also report? Keep the seed stated.'
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+\begin{frame}[fragile,label=fse113-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Recompute the family-wise error rate, the Bonferroni adjusted p-value and the sample size from the formulas alone, and place them beside the simulated values.'
+5. 'Read my draft protocol and list every decision that is still unspecified, every number without code or a formula, and every place where a secondary outcome could be promoted after the results. Label each suggested fix PROPOSED.'
+6. 'Rewrite the protocol summary in one sentence that a sceptical reader would accept, naming the primary outcome, the analysis rule and the deviations log.'
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-transfer]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the transfer exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching study with 6 outcomes tested in total, a best secondary outcome p-value of 0.02, and planning inputs in 'transfer_protocol_inputs_synthetic.csv': a difference of 4 marks worth detecting, a standard deviation of 10 marks in each arm, equal group sizes, and a two-sided level of 0.05. No data have been collected and there are no results yet. Please critique and draft a pre-registration protocol. Do not invent any results, data, thresholds, institutional rules or journal requirements; label anything you propose as PROPOSED.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+\begin{frame}[fragile,label=fse113-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Your draft must name the primary outcome, list secondary outcomes as exploratory unless a multiplicity adjustment is pre-specified, name the primary analysis and intention-to-treat rule, show the sample-size formula and code for every number, and include a deviations log. Also write R code (base R) and Python code (numpy, scipy), with seed 20261210 stated, that prints the family-wise error rate for 6 outcomes, the Bonferroni adjusted p-value, the sample size per group, and simulated any-of-6 and power rates over 20000 trials with Monte Carlo standard errors, naming one default that differs between R and Python. Present the protocol, interpretation and assumptions separately, finish with a one-sentence C.R.O.S.S. audit, use no causal language beyond random assignment, and follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+% FS-ID: E1.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse113-appendix-card]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching study: a randomised [context] trial with [primary outcome] as the primary outcome and [number] secondary outcomes ([total] outcomes tested in total). No data have been collected and there are no results yet. The planning inputs, in '[file]', are: a difference of [difference] [units] worth detecting, a standard deviation of [sd] [units] in each arm, equal group sizes, and a two-sided level of 0.05. Please critique and draft a pre-registration protocol for this study. Do not invent any results, data, thresholds, institutional rules or journal requirements; label anything you propose as PROPOSED.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}
+
+\begin{frame}[fragile,label=fse113-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Your draft must: (1) name the primary outcome and list the secondary outcomes as exploratory unless a multiplicity adjustment is pre-specified; (2) name the primary analysis and the intention-to-treat rule, with any per-protocol analysis labelled as a sensitivity analysis; (3) show the sample-size formula and code for every number; (4) include a deviations log with columns for when the deviation was found, what changed, the action taken and how it will be reported; (5) write R code (base R) and Python code (numpy, scipy) simulating selective reporting among the stated number of independent null outcomes and power at the planned sample size, with a stated seed, printing the primary-only, any-of-k and Bonferroni rejection rates and the simulated power with its Monte Carlo standard error. Present the protocol, interpretation and assumptions in separate sections, use no causal language beyond random assignment, and follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.13}
+\end{frame}

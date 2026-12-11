@@ -1,0 +1,1172 @@
+% Topic E3.5 k-nearest neighbours, style v1.4 (Kan 2026-12-10).
+% All data are original synthetic teaching constructions; no textbook
+% example is adapted. Numbers verified by data/verify_E3_5_v14.py and
+% the preserved shared script topics/E3/data/verify_E3_4_E3_6.py.
+\begin{frame}[label=fse35-lo]{What This Topic Enables You to Do}
+\FSLO{E3.LO3 --- Fit and compare $k$NN, regularised regression, trees
+and ensembles on held-out data.}
+\begin{itemize}\fsitems[0.8em]
+\item In this topic we fit the $k$NN member of that comparison honestly:
+we choose the \FSKey{distance}, the \FSKey{scaling} and the value of
+$k$ without leaking held-out information.
+\item The three subtopics are E3.5.1 distance, E3.5.2 scaling and
+E3.5.3 choosing $k$.
+\item Every dataset in this topic is a synthetic teaching construction.
+\FSSynthetic
+\end{itemize}
+\FSID{E3.5}
+\end{frame}
+
+\section{Distance}
+% FS-ID: E3.5.1 | FS-STAGE: predict
+\begin{frame}[label=fse35-predict-distance]{Predict First: Distance}
+\FSPredict{A query student studies $6$ hours a day with a $45$-minute
+commute. Past student D studies $4$ hours with a $45$-minute commute,
+and past student C studies $6.5$ hours with a $40$-minute commute.
+Predict: which of C and D is ``nearest'' to the query student --- and
+what hidden assumption decides your answer?}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: question
+\begin{frame}[label=fse35-resemblance]{Prediction by Resemblance}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that a new CUHK student asks whether past students with
+similar study hours, sleep and commute went on to pass.
+\item The method called \FSConcept{$k$-nearest neighbours}, or $k$NN for
+short, answers this question quite literally.
+\item We find the $k$ most similar past students, and we then take a
+\FSKey{majority vote} of their labels when the task is classification.
+\item For regression, we instead predict the \FSKey{average} outcome of
+those same $k$ neighbours.
+\item Notice that there is no fitted equation anywhere in this method,
+because the training data itself \emph{is} the model.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: concept, definition
+\begin{frame}[label=fse35-rule]{The $k$NN Rule, Stated Precisely}
+\begin{definition}[Euclidean distance and $k$NN rule]
+Let $x$ and $z$ be feature vectors in $\mathbb{R}^d$. The
+\emph{Euclidean distance} between them is
+$d(x,z)=\sqrt{\sum_{j=1}^d (x_j-z_j)^2}$. To predict for a query point
+$x_0$, we order the training points by their distance to $x_0$, and we
+predict the majority label among the first $k$ of them, or their mean
+outcome when the task is regression.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The word \FSWarn{nearest} therefore has no meaning until we have
+chosen a distance, and that choice is part of the model.
+\item The next two frames examine what that choice can do to the answer.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: proposition
+\begin{frame}[label=fse35-distance-choices]{Distance Choices Are Modelling Choices}
+\begin{proposition}
+The following two statements hold.
+\begin{enumerate}\fsitems[0.7em]
+\item The \emph{Manhattan distance} $\sum_j|x_j-z_j|$ and the Euclidean
+distance can rank the same neighbours in different orders.
+\item Suppose that the coordinates are independent and standard normal.
+Then the expected squared distance satisfies $\E\|X-X'\|^2=2d$, so
+typical squared distances grow linearly with the dimension $d$ while
+their relative spread shrinks.
+\end{enumerate}
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The second statement is the heart of the \FSConcept{curse of
+dimensionality}, because in high dimensions the word ``nearest''
+gradually stops meaning ``similar''.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: proof
+\begin{frame}[label=fse35-proof]{Proof of the Two Statements}
+\begin{proofup}
+\begin{itemize}\fsitems[0.5em]
+\item For statement (i), the offsets $(1,0)$ and $(0.6,0.6)$ have
+Euclidean distances satisfying $1>0.85$ but Manhattan distances
+satisfying $1<1.2$, so their ranking reverses.
+\item For statement (ii), each coordinate difference has mean $0$ and
+variance $1+1=2$, so $\E[(X_j-X'_j)^2]=2$, and summing over $d$
+coordinates gives $2d$.
+\item The standard deviation of the sum grows only like $\sqrt d$,
+slower than the mean $2d$, so the distances concentrate. \qed
+\end{itemize}
+\end{proofup}
+\begin{itemize}\fsitems[0.5em]
+\item For example, $d=2$, $10$ and $50$ give mean squared distances of
+\FSNum{4}, \FSNum{20} and \FSNum{100} respectively.
+\item We conclude that $k$NN needs few, meaningful features, or else a
+learned distance.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: visual
+\begin{frame}[label=fse35-curse-fig]{The Curse, Drawn}
+The mean squared distance $2d$ grows without bound as noise features
+are added, while its relative spread shrinks, so neighbours stop being
+selected for similarity. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,xlabel={dimension $d$},
+  ylabel={mean squared distance $2d$},ymin=0,
+  title={Typical squared distance grows linearly in $d$}]
+\addplot[FSBlue,mark=*] table[x=d,y=mean_sq,col sep=comma]
+  {data/fig_curse.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: example
+\begin{frame}[label=fse35-six]{Worked Example: Six Students, One Query}
+\begin{example}
+Suppose that the query student studies for $6$ hours and has a commute
+of $45$ minutes. Suppose also that we have six past students, and that
+each student is described by the triple (hours, commute, passed?). The
+six students are A $(7,80,1)$, B $(5,50,0)$, C $(6.5,40,1)$,
+D $(4,45,0)$, E $(8,30,1)$ and F $(6,90,0)$. What are the raw
+Euclidean distances from the query student to each of these six
+students? \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall compute the six distances on the next frame, and we
+shall then ask what the $1$NN and $3$NN rules predict.
+\item We shall also ask whether the raw distances are measuring
+similarity in a way that we would defend.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: solution
+\begin{frame}[label=fse35-raw]{Solution: The Raw Distances}
+\begin{solution*}
+We compute each distance from the definition in ``The $k$NN Rule,
+Stated Precisely''.
+\begin{itemize}\fsitems[0.5em]
+\item The nearest distances are $d_D=2.00$,
+$d_C=\sqrt{0.5^2+5^2}=5.02$ and $d_B=\sqrt{1+25}=5.10$.
+\item The remaining distances are $d_E=15.13$, $d_A=35.01$ and
+$d_F=45.00$.
+\item The raw $1$NN rule chooses student D, so it predicts
+\FSWarn{failure}.
+\item The raw $3$NN rule chooses D, C and B, with labels $0$, $1$ and
+$0$, so it also predicts failure.
+\end{itemize}
+\end{solution*}
+\FSID{E3.5.1}
+\end{frame}
+
+% FS-ID: E3.5.1 | FS-STAGE: remark, interpret
+\begin{frame}[label=fse35-raw-worry]{Why the Raw Answer Should Worry Us}
+\begin{itemize}\fsitems[0.9em]
+\item Notice what the raw distance has silently assumed about the
+units of the two features.
+\item In the raw calculation, a difference of $1$ hour counts for
+exactly as much as a difference of $1$ minute.
+\item The commute is measured in the larger numbers, so the commute
+\FSWarn{silently dominates} every distance that we computed.
+\item This dominance is a modelling decision, but it is a decision
+that nobody made on purpose.
+\item We therefore need to repair the measurement of similarity before
+we trust any neighbour that the method returns, and the next section
+makes that repair.
+\end{itemize}
+\FSID{E3.5.1}
+\end{frame}
+
+\section{Scaling}
+% FS-ID: E3.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse35-predict-scaling]{Predict First: Scaling}
+\FSPredict{We now divide study hours by $2$ hours and commute by $20$
+minutes before computing distances. Predict: does the nearest
+neighbour of the query student stay D, or change --- and does the
+$3$NN prediction have to change with it?}
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: question, concept, example
+\begin{frame}[label=fse35-scaling]{Scaling Decides What ``Similar'' Means}
+\begin{itemize}\fsitems[0.8em]
+\item We \FSConcept{standardise} each feature by dividing it by a scale
+that we estimate from the training set.
+\item In this example, the scales are stipulated values taken from a
+larger training file, so we divide hours by $2$ hours and we divide
+commute by $20$ minutes.
+\item We emphasise that these scales are not the standard deviations
+of the six students themselves.
+\item After this scaling, the distances from the query student are
+$0.354$ to C, $0.559$ to B, $1.000$ to D, $1.250$ to E, $1.820$ to A
+and $2.250$ to F.
+\item The nearest neighbour is now student C rather than student D, so
+the repair has changed the \FSKey{neighbourhood itself}.
+\end{itemize}
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: visual, example
+\begin{frame}[label=fse35-scatter]{The Neighbourhood, Drawn}
+Scaled coordinates; the query is the star and C is nearest at
+$0.354$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.8cm,xlabel={study hours / 2},
+  ylabel={commute min / 20},xmin=1.6,xmax=4.4,ymin=1.0,ymax=5.1,
+  legend pos=north west,
+  title={Scaled neighbourhood: C nearest; raw distances chose D}]
+\addplot[only marks,mark=*,mark size=3pt,FSGreen]
+  table[x=x,y=y,col sep=comma] {data/fig_scatter_passed.csv};
+\addlegendentry{passed}
+\addplot[only marks,mark=o,mark size=3.5pt,FSError,thick]
+  table[x=x,y=y,col sep=comma] {data/fig_scatter_failed.csv};
+\addlegendentry{failed}
+\addplot[only marks,mark=star,mark size=5pt,FSNavy]
+  table[x=x,y=y,col sep=comma] {data/fig_scatter_query.csv};
+\addlegendentry{query}
+\node[font=\small] at (axis cs:3.62,4.0) {A};
+\node[font=\small] at (axis cs:4.12,1.5) {E};
+\node[font=\small] at (axis cs:3.14,4.5) {F};
+\node[font=\small,anchor=west] at (axis cs:3.34,2.0) {C pass};
+\node[font=\small,anchor=east] at (axis cs:2.42,2.5) {B fail};
+\node[font=\small,anchor=east] at (axis cs:1.92,2.25) {D fail};
+\node[font=\small,anchor=west] at (axis cs:3.08,2.38) {query};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The query sits between C and B: report $k$ and the \FSKey{vote
+margin}, not only the winning label.
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: visual
+\begin{frame}[label=fse35-bars]{Scaled Distances, Ranked}
+The scaled distances in increasing order; the $3$NN neighbourhood is
+C, B and D, with labels $1$, $0$ and $0$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=14pt,ymin=0,ymax=2.6,symbolic x coords={C,B,D,E,A,F},
+  xtick=data,xlabel={student},ylabel={scaled distance},
+  nodes near coords,nodes near coords style={font=\footnotesize},
+  title={Scaled distance from the query student}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=student,y=scaled_d,col sep=comma]
+  {data/fig_scaled_distances.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse35-scaling-changed]{What the Scaling Changed}
+\begin{itemize}\fsitems[0.3em]
+\item The $1$NN prediction flips from student D, who failed, to
+student C, who passed, so the scaling changed the answer and not
+merely the arithmetic.
+\item The $3$NN rule now chooses students C, B and D, whose labels are
+$1$, $0$ and $0$, so it still predicts failure, but it now does so
+for a defensible reason.
+\item If we use the Manhattan distance on the scaled features instead,
+then student C is at distance $0.25+0.25=0.50$ and student D is at
+distance $1.00+0=1.00$, so the order is the same in this example.
+\item Statement (i) in ``Distance Choices Are Modelling Choices''
+nevertheless gives a genuine pair of points whose order reverses, so
+the two distances are not interchangeable in general.
+\item Finally, the scales are themselves fitted quantities, so we must
+estimate them on the \FSKey{training folds only}, as the pipeline rule
+of Topic E3.4 requires, or else the neighbours will leak information.
+\end{itemize}
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: concept
+\begin{frame}[label=fse35-scales]{Choosing Scales Honestly: Three Options}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{$z$-score}, which centres by the mean and scales
+by the standard deviation, is the usual default choice.
+\item We prefer \FSConcept{robust scaling}, which centres by the
+median and scales by the interquartile range, when outliers would
+otherwise inflate the standard deviation.
+\item We prefer \FSConcept{range scaling} when the bounds of a feature
+are themselves meaningful, as they are for a score that runs from $0$
+to $100$.
+\item Whichever option we choose, we are declaring what size of
+difference in each feature counts as \FSKey{one unit of dissimilarity}.
+\end{itemize}
+\FSID{E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.2 | FS-STAGE: interpret
+\begin{frame}[label=fse35-scaling-not]{What Scaling Does Not Do}
+\begin{itemize}\fsitems[0.6em]
+\item Scaling equalises the \emph{spread} of the features, but it does
+not equalise their \FSWarn{importance}.
+\item A noisy feature that has been scaled to standard deviation $1$
+votes just as loudly as a genuinely predictive feature.
+\item Feature selection and feature weighting are therefore further
+choices, and we must validate them rather than assume them.
+\item Categorical features have no Euclidean distance at all, and
+one-hot encoding makes any two distinct categories equally far apart,
+which may or may not match the science, so we must state the choice
+that we made.
+\item \textbf{Transfer.} Suppose that we match patients for a clinic
+study by age in years and income in Hong Kong dollars. Without
+scaling, the income decides every neighbour, because its numbers are
+so much larger.
+\end{itemize}
+\FSID{E3.5.2}
+\end{frame}
+
+\section{Choosing $k$}
+% FS-ID: E3.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse35-predict-k]{Predict First: Choosing $k$}
+\FSPredict{On $600$ synthetic observations from two overlapping
+classes, predict the shape of the cross-validation error as $k$ grows
+from $1$ to $121$: monotone decreasing, monotone increasing, or
+falling to a flat plateau? What would each shape tell you?}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: question, concept
+\begin{frame}[label=fse35-bias-variance]{$k$ Trades Variance for Bias}
+\begin{itemize}\fsitems[0.9em]
+\item When $k=1$, the prediction copies the noise of a single student,
+so the method has low bias but \FSWarn{high variance} and it draws
+jagged boundaries.
+\item When $k$ is large, the prediction averages over a wide
+neighbourhood, so it is stable, but it is biased wherever the truth
+changes quickly.
+\item If $k$ grows large enough, the method eventually predicts the
+majority class everywhere.
+\item This is the \FSConcept{bias--variance trade-off} controlled by a
+single dial, and that simplicity makes $k$NN the cleanest place to
+learn how tuning works.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse35-choosing-honestly]{Choosing $k$ Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item We choose $k$ by \FSKey{cross-validation}, and we use grouped or
+time-aware folds when the data demand them, as Topic E3.4 explained.
+\item We never choose $k$ by the training error, because the training
+error of $1$NN is $0$ by construction and therefore proves nothing.
+\item An \FSGood{odd} value of $k$ avoids tied votes when there are
+two classes.
+\item Distance weighting is a further option that we may consider, but
+we must validate it rather than treat it as a free upgrade.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse35-cv-curve]{Worked Example: CV Error Against $k$}
+The data contain $n=600$ observations from two overlapping classes
+(seed $3503$); error is estimated by $5$-fold cross-validation with
+scaling fitted inside each fold. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xlabel={$k$ (log scale)},
+  ylabel={CV error rate},xmode=log,ymin=0.14,ymax=0.21,
+  title={Error falls 0.193 to a flat 0.162 plateau}]
+\addplot[FSBlue,mark=*,mark size=2.4pt]
+  table[x=k,y=cv_error,col sep=comma] {data/fig_cv_curve.csv};
+\node[font=\small] at (axis cs:1.7,0.199) {$k=1$: 0.193};
+\node[font=\small] at (axis cs:38,0.176) {plateau $\approx$0.162};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: interpret
+\begin{frame}[label=fse35-plateau]{Reading the Plateau, Not the Argmin}
+\begin{itemize}\fsitems[0.9em]
+\item The values of $k$ from $25$ to $71$ are indistinguishable in the
+figure in ``Worked Example: CV Error Against $k$'', because their
+cross-validation errors all lie on the same \FSKey{flat plateau}.
+\item We therefore choose a value in the middle of the plateau, such
+as $k=41$, rather than chasing the argmin of the noise.
+\item We also report the whole curve, and we note that its $y$-axis is
+truncated to the range from $0.14$ to $0.21$.
+\item The score at the minimum is still \FSWarn{selection-biased},
+because we used the same curve both to choose $k$ and to judge it, as
+Topic E3.4 explained.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse35-cannot-explain]{What $k$NN Cannot Do: Extrapolate or Explain}
+\begin{itemize}\fsitems[0.9em]
+\item The method cannot \FSWarn{extrapolate}, because regression $k$NN
+predicts averages of outcomes that it has already seen.
+\item It therefore cannot predict a score above the training maximum,
+however strong the trend in the data may be.
+\item The method also cannot \emph{explain} in the way that a
+coefficient does, because the statement ``students like these passed''
+is a description rather than an estimated effect.
+\item Measuring feature importance for $k$NN needs extra machinery,
+and that machinery needs care.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse35-cannot-scale]{What $k$NN Cannot Do: Scale Cheaply}
+\begin{itemize}\fsitems[0.9em]
+\item The method does not scale to big data cheaply, because every
+prediction searches through the training set.
+\item Storage is therefore a real deployment cost, and so is
+\FSWarn{privacy}, because the model \emph{is} the records of the past
+students.
+\item \textbf{Transfer.} Suppose that we recommend MTR routes by
+looking at similar past trips. The recommendation works until a new
+line opens, because after that moment no past neighbours resemble the
+future.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+\section{Prompt, Code, Result: $k$NN with AI}
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse35-prompt-weak]{Prompt First: Ask for the Pipeline, Not a Number}
+\FSPredict{Which prompt produces checkable work --- ``tell me the
+best $k$ and the accuracy'' or one naming both files, the scales, the
+fold rule and the tie rules?}
+\begin{itemize}\fsitems[0.45em]
+\item A \FSWarn{weak prompt} --- ``Predict passed from hours and
+commute with $k$NN and tell me the best $k$ and the accuracy'' ---
+names no file, no scaling and no validation design, so the reply can
+scale the whole file first, tune on training error, and still sound
+confident.
+\item An \FSGood{improved prompt} states the role, describes both
+files, fixes the query, the scales, the folds and the $k$ grid, and
+asks for runnable code in both R and Python whose output we can audit
+line by line.
+\item Default AI code often scales before splitting, so it
+\FSWarn{leaks}; the prompt must forbid that order explicitly.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse35-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause prompt contract from Topic~1.4 (revisited in Topic~1.9) verbatim first,
+then the improved prompt on the next four slides. Applied here, its
+clauses mean the following.
+\begin{itemize}\fsitems[0.9em]
+\item We attach both synthetic files and ask for the row counts,
+missing-cell counts and class counts first.
+\item We require code for every number that the reply reports, in R
+and in Python.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language about study hours or commuting, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can
+run.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse35-prompt-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 4)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major learning k-nearest neighbours at CUHK with synthetic teaching data. Two files are attached. The first file, 'knn_six_synthetic.csv', has 6 rows and 4 columns: 'student' (A to F), 'hours' (study hours per day), 'commute_min' (commute in minutes) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. The query student studied 6 hours with a 45 minute commute, and the stipulated scales from a larger training file are 2 hours and 20 minutes.
+\end{lstlisting}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse35-prompt-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+The second file, 'knn_cv_synthetic.csv', has 600 rows and 3 columns: 'feature1' and 'feature2' (unitless synthetic measurements) and 'label' (1 or 0); there are no missing-value codes. My questions are: how do raw and scaled distances change the nearest neighbours of the query student, and which values of k does cross-validation support on the second file?
+\end{lstlisting}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse35-prompt-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (the class package) and Python code (numpy and pandas, with k-nearest neighbours implemented manually and not with scikit-learn, so that every tie rule is visible) that: (1) prints the row counts, the missing-cell counts and the class counts first; (2) computes the raw Euclidean distances and the scaled Euclidean distances from the query student to all six students, and prints the 1-nearest and 3-nearest neighbours and their labels under both distances; (3) on the 600-row file, runs 5-fold cross-validation with the five contiguous blocks of 120 rows as folds, standardising each feature with the mean and standard deviation fitted on the training folds only, and prints the full cross-validation error curve for k equal to 1, 3, 5, 9, 15, 25, 41, 71 and 121.
+\end{lstlisting}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse35-prompt-4]{The Improved Prompt, in Full (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+The code must use exactly k neighbours, and must state every default it relies on, including how ties in distance and in the vote are broken and which standard deviation denominator is used. There is no randomness in this analysis because the folds are fixed and exactly k neighbours are used, so no seed is needed; say so, and warn me if a default would introduce random tie breaking. Do not scale the whole file before splitting, do not choose k by training error, and do not report only the best k: show the whole curve and describe any plateau. Keep computed results, interpretation and assumptions in separate sections, make no causal claim about study hours or commuting, and finish with three checks that I can run by hand or in the other language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: ai, interpret
+\begin{frame}[label=fse35-why-prompt]{Why This Prompt Works}
+\begin{itemize}\fsitems[0.9em]
+\item The prompting skill is that we asked for the \FSKey{curve} and the
+\FSKey{vote margin}, and not only for a single accuracy number.
+\item That request forces the AI to show us the plateau that we saw in
+``Worked Example: CV Error Against $k$''.
+\item The same request also forces the AI to show us the borderline
+query student that we saw in ``The Neighbourhood, Drawn''.
+\item If we had asked only for accuracy, then one number would have
+hidden both of those facts from us.
+\item Naming the fold rule and the tie rules also removes the two
+places where silent defaults most often change a $k$NN answer.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse35-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/knn.R}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come \FSKey{first}, exactly as the prompt required, and
+the comment records that \texttt{class::knn} does \FSWarn{no scaling}
+for us: scaling is our job, inside the folds.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/knn.R}
+\begin{itemize}\fsitems[0.4em]
+\item Step 1 is the distance-and-scaling subtopics in code: raw
+distances first, then distances after dividing by the stipulated
+scales of $2$ hours and $20$ minutes.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=36]{code/knn.R}
+\begin{itemize}\fsitems[0.4em]
+\item The scaler is fitted with \texttt{colMeans} and \texttt{sd} on
+the \FSKey{training folds only}, and the same centre and scale are
+then applied to the held-out fold.
+\end{itemize}
+\FSID{E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=37,lastline=48]{code/knn.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{use.all = FALSE} forces \FSKey{exactly $k$ neighbours};
+the default \texttt{TRUE} also includes $k$th-distance ties, which can
+make the vote even and then broken at random, as a follow-up shows.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse35-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/knn.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure, but $k$NN is implemented
+\FSKey{manually} with NumPy: scikit-learn is not used in this
+topic, and the manual version makes every tie rule visible.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=24]{code/knn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The stable sort means that distance ties keep \FSKey{file order}
+in the manual Python version, a stated rule rather than a hidden one.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=37]{code/knn.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{ddof=1} is stated explicitly so that the Python standard
+deviation matches R's \texttt{sd}; NumPy's own default is
+\texttt{ddof=0}.
+\end{itemize}
+\FSID{E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=38,lastline=50]{code/knn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The vote is the mean label among the $k$ neighbours compared
+with $0.5$, and the final line records the Python, NumPy and pandas
+versions that produced the output.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse35-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/knn_r.txt}
+First half of the verbatim console output; continued on the next slide.
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-output-r2]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=23]{outputs/knn_r.txt}
+This is the verbatim console output of running \texttt{code/knn.R}
+with Rscript (R version 4.3.3, class 7.3.22); it is shipped as
+\texttt{outputs/knn\_r.txt} and was not typed by hand.
+\FSID{E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/knn_python.txt}
+First half of the verbatim console output; continued on the next slide.
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-output-py2]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=23]{outputs/knn_python.txt}
+This is the verbatim console output of running \texttt{code/knn.py}
+with Python 3.12.3, NumPy 1.26.4 and pandas 2.1.4, implementing $k$NN
+manually because scikit-learn is not used in this topic; it is shipped as
+\texttt{outputs/knn\_python.txt} and was not typed by hand.
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: output, interpret
+\begin{frame}[label=fse35-reading-output]{Reading the Output: Distance, Scaling, Plateau}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $6$ and $600$ rows were read,
+no cell was missing, and the $600$-row classes split $288$ to $312$,
+so every later number prices the stated files and no others.
+\item The distances reproduce the hand calculation exactly: raw $1$NN
+is D at $2.00$, scaled $1$NN is C at \FSNum{0.354}, and the scaled
+$3$NN labels $1,0,0$ predict failure with a vote of $1$ of $3$.
+\item The cross-validation curve falls from $0.193$ at $k=1$ to the
+plateau value \FSNum{0.162} at $k=41$ and $k=71$, in both languages to
+every printed digit.
+\item We therefore report the plateau $k=25$ to $71$ and choose a
+middle value such as $k=41$, rather than reporting an argmin.
+\item The plateau error is still \FSWarn{selection-biased}, so it is
+not the expected error on new students; nested cross-validation or a
+held-out test set prices the chosen procedure honestly, as Topic E3.4
+explained.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.2, E3.5.3 | FS-STAGE: output, defaults
+\begin{frame}[label=fse35-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Scaling.} R's \texttt{class::knn} does no scaling at all,
+and neither does our manual Python code, so in both languages the
+scaler is a separate fitted step that must live \FSKey{inside} the
+folds; a pipeline object in other libraries would enforce that order,
+but here the code structure must.
+\item \FSWarn{Standard deviation denominator.} R's \texttt{sd} divides
+by $n-1$, whereas NumPy's \texttt{std} divides by $n$ by default
+(\texttt{ddof=0}); our Python code states \texttt{ddof=1} to match R.
+Here the difference is a common factor on both features and cannot
+change neighbour order, but with unequal fold sizes or one feature
+rescaled by hand it could.
+\item \FSWarn{Exactly $k$ neighbours.} R's default
+\texttt{use.all = TRUE} also includes candidates tied for the $k$th
+distance, so the vote can involve more than $k$ neighbours; our code
+sets \texttt{use.all = FALSE}, and the manual Python code always takes
+exactly $k$.
+\end{itemize}
+\FSID{E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[label=fse35-defaults-2]{Comparing R and Python: Ties and Seeds}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Vote ties.} When the vote is tied, R's
+\texttt{class::knn} breaks the tie \FSWarn{at random}, whereas our
+manual Python rule is stated in advance and deterministic; the
+follow-up slides show both behaviours on the same tied neighbourhood.
+\item \FSWarn{Distance ties.} The manual Python code uses a stable
+sort, so equal distances keep file order; R instead includes tied
+candidates under its default, which is a different answer to the same
+question.
+\item \FSGood{Seed.} With fixed folds, odd $k$ and exactly $k$
+neighbours there is no randomness in the main analysis, so no seed is
+needed; a seed becomes necessary the moment a default breaks ties at
+random, as the follow-up demonstrates.
+\item The lesson is that the same prompt can return two different
+neighbourhoods unless it names the \FSKey{distance, scaling, fold rule
+and tie rules}, as ours does.
+\end{itemize}
+\FSID{E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: prompt, follow-up
+\begin{frame}[label=fse35-followups]{Follow-Up Prompts: Changing One Choice at a Time}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Manhattan distance:} ``Repeat the cross-validation with
+Manhattan distance instead of Euclidean distance, keeping the scaling
+inside the folds, and print both curves so I can see whether the
+choice of distance changes which $k$ values are supported.'' The
+output changes: at $k=41$ the error is $0.165$ instead of $0.162$,
+and the smallest Manhattan error, $0.162$, occurs at $k=121$.
+\item \FSKey{Leaky scaling as a trap:} ``Show me the leaky version as
+a labelled trap: standardise the whole $600$-row file once before
+cross-validation, print its curve next to the honest curve, and
+explain why the leaky numbers are not a valid estimate even when they
+are close.'' The output changes only slightly, from $0.185$ to $0.183$
+at $k=3$, because an unsupervised scaler on $600$ rows leaks little
+here; the method is still wrong, and with supervised preprocessing it
+would not be slight.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[label=fse35-followups-2]{Follow-Up Prompts (continued): The Tied Vote}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Tie breaking:} ``Use $k$ equal to $2$ for the query
+student with the scaled distances. The two nearest neighbours
+disagree, so explain exactly how your code breaks the tie in R and in
+Python, and what changes if the tie rule changes.''
+\item The scaled $2$NN are C, who passed, and B, who failed, so the
+vote is tied $1$--$1$ and the tie rule \emph{is} the prediction.
+\item Our manual Python rule, stated in advance, lets the single
+nearest neighbour win, so it predicts pass every time.
+\item R's \texttt{class::knn} breaks the tie at random, so the same
+data and the same $k$ give different answers on different runs unless
+a seed is fixed; the verbatim outputs on the next two slides show
+both.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-followup-output-py]{Follow-Up Output, Python (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/knn_followups_python.txt}
+Verbatim output of \texttt{code/knn\_followups.py} (Python 3.12.3):
+Manhattan and leaky-scaling curves, then the stated tie rule.
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse35-followup-output-r]{Follow-Up Output, R (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/knn_followups_r.txt}
+Verbatim output of \texttt{code/knn\_followups.R} (R 4.3.3, class
+7.3.22): the tied $2$NN vote split $12$ to $8$ over $20$ seeded runs,
+and at $k=41$ the default \texttt{use.all = TRUE} gave error $0.160$
+under two seeds and $0.162$ under a third, where
+\texttt{use.all = FALSE} gives $0.162$ deterministically.
+\FSID{E3.5.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse35-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to review our $k$NN output and advise
+which $k$ to deploy. Predict which two faults its advice is most
+likely to contain --- and which C.R.O.S.S. checks would catch them.}
+\FSID{E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse35-audit-claim]{Auditing an AI $k$NN Claim}
+Suppose that an AI tool offers the following advice, which we will
+audit on the next two slides.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``With $k=1$ the model achieves 100\% accuracy on the data, and
+scaling is unnecessary since both features are numeric. Deploy $k=1$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item Both halves of this advice are wrong, and each half is wrong for
+a reason that this topic has already priced.
+\item We audit the claim rather than merely disagreeing with it,
+because the audit is the reusable skill.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+\begin{frame}[label=fse35-cross-1]{C.R.O.S.S. on the Claim: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount what was actually measured, and notice that the
+accuracy was computed on the \FSWarn{training data}, where each point
+is its own nearest neighbour. \FSHcode{H1}
+\item \textbf{R}ecalculate the claim, and notice that the
+cross-validation error at $k=1$ is $0.193$, which is the worst value
+on the curve in ``Worked Example: CV Error Against $k$'', whereas the
+plateau error is $0.162$. \FSHcode{H3}
+\item \textbf{O}ther tools should be consulted as a check, because a
+fresh chat that we ask for a cross-validation curve should reproduce
+the plateau shape rather than the claim of $100\%$ accuracy; our R and
+Python runs agree to every printed digit.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+\begin{frame}[label=fse35-cross-2]{C.R.O.S.S. on the Claim: Principles, Scope, Verdict}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{S}tatistical principles expose the second error in the
+claim, because an unscaled distance lets commute minutes swamp study
+hours, as ``Why the Raw Answer Should Worry Us'' and ``Scaling Decides
+What `Similar' Means'' showed. \FSHcode{H2}
+\item \textbf{S}ources and scope limit what we may conclude, because
+these are synthetic teaching data and no claim about real students
+follows from them. \FSSynthetic
+\item \textbf{Verdict:} we \FSWarn{reject} the advice to deploy $k=1$,
+because both its accuracy claim and its claim about scaling are
+wrong.
+\item The same audit applied to our own output asks whether the folds,
+the scaler and the tie rules were the ones the prompt specified, and
+the verbatim outputs let us check.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.5.1, E3.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse35-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 a new query student is compared with two new
+past students, first raw and then scaled. Predict: must scaling
+reverse their order, can it, or can it never?}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+
+% FS-ID: E3.5.1, E3.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse35-exercise-1]{Exercises I: Distance and Scaling}
+\begin{enumerate}\fsitems[0.8em]
+\item A new query student studies $5$ hours with a $60$-minute
+commute. Two new past students are G $(7,40)$ and H $(4,90)$, given as
+(hours, commute). Compute the raw distances and the scaled distances,
+with scales of $2$ hours and $20$ minutes, from the query student to G
+and to H, and decide whether the scaling changes their order.
+\item Suppose that one feature is income in Hong Kong dollars with a
+standard deviation of $15{,}000$, and suppose that the other feature
+is age in years with a standard deviation of $10$. Without scaling, a
+one-year age gap equals how many Hong Kong dollars of income gap, and
+what does $z$-scaling assume instead?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+
+
+\begin{frame}[label=fse35-exercise-2]{Exercises I, Continued: Noise Features}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{3}
+\item Suppose that we add $50$ standardised noise features to the $2$
+real features. Use statement (ii) in ``Distance Choices Are Modelling
+Choices'' to explain why the neighbours become almost arbitrary.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+
+
+% FS-ID: E3.5.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse35-exercise-3]{Exercises II: Transfer and the Plateau}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{4}
+\item \textbf{Transfer.} Suppose that a clinic matches new patients to
+past patients in order to predict recovery. Name the grouping or time
+issue that arises if the same patients appear repeatedly, and name one
+feature whose scaling is a clinical judgement.
+\item With Manhattan distance, the cross-validation errors from the
+follow-up output are $0.170$ when $k=5$, $0.165$ when $k=41$ and
+$0.162$ when $k=121$. A report claims that $k=121$ is optimal and
+that it will achieve $16.2\%$ error, so repair that sentence.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.5.3}
+\end{frame}
+
+
+\begin{frame}[label=fse35-exercise-4]{Exercises II, Continued: Refusal}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{6}
+\item \textbf{Refusal.} A colleague claims that $k$NN regression
+predicts that next year's top score will exceed every past score
+because study hours are rising. Refuse this claim, and explain the
+mechanism that makes it impossible.
+\end{enumerate}
+\begin{itemize}\fsitems[0.6em]
+\item The scope of this topic is to choose the distance, the scaling
+and $k$ honestly with cross-validation, and Topic E3.6 studies
+penalised linear models, which can extrapolate.
+\end{itemize}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.5.3}
+\end{frame}
+
+
+% FS-ID: E3.5.1, E3.5.2, E3.5.3 | FS-STAGE: practice, transfer
+\begin{frame}[label=fse35-transfer]{Method-Transfer Exercise: Clinic Recovery}
+\begin{itemize}\fsitems[0.6em]
+\item A new dataset, \texttt{transfer\_clinic\_synthetic.csv}, holds
+$240$ synthetic patients with \texttt{age\_years},
+\texttt{systolic\_bp} in mmHg and \texttt{recovered} ($1$ or $0$), and
+no missing-value codes. \FSSynthetic
+\item Modify the improved prompt for this dataset, as in the
+copy-ready appendix, and run the resulting code in \FSKey{both} R and
+Python: $5$-fold cross-validation with contiguous blocks of $48$
+rows, scaling fitted on the training folds only, and the full error
+curve for $k$ equal to $1, 3, 5, 9, 15, 25$ and $41$.
+\item State which values of $k$ the curve supports, name one default
+that differs between the two languages, and finish with a
+one-sentence C.R.O.S.S. audit.
+\item There is no randomness because the folds are fixed, so no seed
+is needed; say so in your prompt and in your answer.
+\end{itemize}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: stop gate
+\begin{frame}[label=fse35-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.5}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fse35-exercise-1-answer]{Exercises I: Answers}
+\begin{itemize}\fsitems[0.8em]
+\item (1) The raw distances are $20.10$ to G and $30.02$ to H, and the
+scaled distances are $1.414$ to G and $1.581$ to H, so G is nearer
+under both distances and the order is unchanged; scaling \emph{can}
+reverse an order, as C and D showed, but it need not.
+\item (2) A one-year age gap equals $1$ Hong Kong dollar of income
+gap, because the units alone decide the comparison. The $z$-scaling
+instead assumes that one standard deviation of age, $10$ years,
+matters about as much as one standard deviation of income, $15{,}000$
+Hong Kong dollars, and that is an assumption that we must state rather
+than a fact.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse35-exercise-2-answer]{Exercises I, Continued: Answer}
+\begin{itemize}\fsitems[0.8em]
+\item (3) The mean squared distance is $2d=104$ when $d=52$, and the
+$50$ noise coordinates dominate that total. The $2$ signal coordinates
+contribute only about $4$, so the ranking of the neighbours is mostly
+noise.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse35-exercise-3-answer]{Exercises II: Answers}
+\begin{itemize}\fsitems[0.8em]
+\item (4) We should group the folds by patient, or use time-aware
+folds when we predict for future patients, and the scaling of blood
+pressure against age is a clinical weighting.
+\item (5) The Manhattan curve is still falling slowly at the edge of
+the grid, so $k=121$ is the smallest value tried rather than a
+demonstrated optimum, and the error $0.162$ is a selection-biased
+cross-validation estimate, so nested cross-validation or a test set
+prices it honestly; the grid and the distance should both be reported.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse35-exercise-4-answer]{Exercises II, Continued: Answer}
+\begin{itemize}\fsitems[0.8em]
+\item (6) The $k$NN method averages outcomes that it has already
+seen, so its predictions lie inside the training range, and
+extrapolation needs a model that contains a trend term.
+\end{itemize}
+\FSID{E3.5.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse35-transfer-answer]{Method-Transfer Exercise: Answer}
+\begin{itemize}\fsitems[0.3em]
+\item Both languages print $240$ rows, no missing cells, and recovered
+counts of $126$ not recovered to $114$ recovered.
+\item The cross-validation errors agree in R and Python at every $k$:
+$0.325, 0.267, 0.267, 0.237, 0.229, 0.233$ and $0.237$ for
+$k=1,3,5,9,15,25$ and $41$.
+\item The curve falls to a shallow plateau from about $k=9$ to $k=41$,
+so a middle value such as $k=15$ or $k=25$ is defensible; the minimum
+$0.229$ at $k=15$ is selection-biased and is not a promised error rate
+for new patients.
+\item One differing default: R's \texttt{class::knn} breaks vote ties
+at random and by default includes $k$th-distance ties, whereas the
+manual Python code takes exactly $k$ neighbours deterministically.
+\item C.R.O.S.S. audit: counts and curve were recomputed in two
+languages and agree, scaling was fitted inside the folds, and the
+conclusion is scoped to these synthetic patients, with no causal claim
+about age or blood pressure.
+\end{itemize}
+\FSID{E3.5.1, E3.5.2, E3.5.3}
+\end{frame}
+\fi
+
+% FS-ID: E3.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse35-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major learning k-nearest neighbours at [setting] with synthetic teaching data. The file '[file]' has [rows] rows and [columns] columns: '[feature 1]' ([units]), '[feature 2]' ([units]) and '[label]' (1 for [positive class], 0 for [negative class]); missing codes are [codes/none]. My question is: which values of k does cross-validation support for predicting [label] from [features], and how do the distance and scaling choices change the neighbours?
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse35-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (the class package) and Python code (numpy and pandas, with k-nearest neighbours implemented manually) that: (1) prints the row count, the missing-cell count and the class counts first; (2) prints raw and scaled distances to the query case [query] with scales [scales], and the nearest neighbours under both; (3) runs [folds]-fold cross-validation with folds defined as [fold rule], standardising each feature with the mean and standard deviation fitted on the training folds only, and prints the full error curve for k equal to [k grid].
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse35-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+State every default, including tie breaking and the standard deviation denominator. If there is randomness, fix seed [seed]; if the folds are fixed, say that no seed is needed. Do not scale before splitting, do not choose k by training error, and show the whole curve, not only the best k. Keep computed results, interpretation and assumptions separate, make no causal claim beyond the design, and finish with three checks I can run. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: credits
+\begin{frame}[label=fse35-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item All examples, datasets and figures in this topic are original
+synthetic teaching constructions; no textbook example or figure is
+adapted or reproduced. \FSSynthetic
+\item The six-student file, the $600$-row cross-validation file (seed
+$3503$) and the $240$-row clinic transfer file (seed $3535$) are
+shipped in the topic \texttt{data/} folder with the verification
+script and expected values; every statistical figure is plotted from
+a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+with class 7.3.22, and Python 3.12.3 with NumPy 1.26.4 and pandas
+2.1.4, implementing $k$NN manually because scikit-learn is not
+used in this topic), and its verbatim outputs are shipped
+in \texttt{outputs/}; the illustrative AI claim in the verification
+section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E3.5}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Predict passed from hours and commute with kNN and tell me the best k
+and the accuracy.
+\end{lstlisting}
+It names no file, no scaling, no fold rule and no tie rule, and it asks for a single number instead of checkable work.
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 4)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major learning k-nearest neighbours at CUHK with synthetic teaching data. Two files are attached. The first file, 'knn_six_synthetic.csv', has 6 rows and 4 columns: 'student' (A to F), 'hours' (study hours per day), 'commute_min' (commute in minutes) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. The query student studied 6 hours with a 45 minute commute, and the stipulated scales from a larger training file are 2 hours and 20 minutes.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+The second file, 'knn_cv_synthetic.csv', has 600 rows and 3 columns: 'feature1' and 'feature2' (unitless synthetic measurements) and 'label' (1 or 0); there are no missing-value codes. My questions are: how do raw and scaled distances change the nearest neighbours of the query student, and which values of k does cross-validation support on the second file?
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (the class package) and Python code (numpy and pandas, with k-nearest neighbours implemented manually and not with scikit-learn, so that every tie rule is visible) that: (1) prints the row counts, the missing-cell counts and the class counts first; (2) computes the raw Euclidean distances and the scaled Euclidean distances from the query student to all six students, and prints the 1-nearest and 3-nearest neighbours and their labels under both distances; (3) on the 600-row file, runs 5-fold cross-validation with the five contiguous blocks of 120 rows as folds, standardising each feature with the mean and standard deviation fitted on the training folds only, and prints the full cross-validation error curve for k equal to 1, 3, 5, 9, 15, 25, 41, 71 and 121.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-improved-4]{Appendix: Improved Prompt (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+The code must use exactly k neighbours, and must state every default it relies on, including how ties in distance and in the vote are broken and which standard deviation denominator is used. There is no randomness in this analysis because the folds are fixed and exactly k neighbours are used, so no seed is needed; say so, and warn me if a default would introduce random tie breaking. Do not scale the whole file before splitting, do not choose k by training error, and do not report only the best k: show the whole curve and describe any plateau. Keep computed results, interpretation and assumptions in separate sections, make no causal claim about study hours or commuting, and finish with three checks that I can run by hand or in the other language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+Copy one at a time, after the improved prompt's code has run.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Repeat the cross-validation with Manhattan distance instead of Euclidean distance, keeping the scaling inside the folds, and print both curves so I can see whether the choice of distance changes which k values are supported.'
+2. 'Show me the leaky version as a labelled trap: standardise the whole 600-row file once before cross-validation, print its curve next to the honest curve, and explain why the leaky numbers are not a valid estimate even when they are close.'
+3. 'Use k equal to 2 for the query student with the scaled distances. The two nearest neighbours disagree, so explain exactly how your code breaks the tie in R and in Python, and what changes if the tie rule changes.'
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the clinic method-transfer exercise; paste after the five-clause contract (Topic 1.4; revisited in Topic 1.9). Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major learning k-nearest neighbours at CUHK with synthetic teaching data. The file 'transfer_clinic_synthetic.csv' has 240 rows and 3 columns: 'age_years' (age in years), 'systolic_bp' (systolic blood pressure in mmHg) and 'recovered' (1 for recovered, 0 for not recovered); there are no missing-value codes. My question is: which values of k does cross-validation support for predicting recovery from age and blood pressure, and how much does the scaling of years against mmHg matter?
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (the class package) and Python code (numpy and pandas, with k-nearest neighbours implemented manually) that: (1) prints the row count, the missing-cell count and the class counts first; (2) runs 5-fold cross-validation with the five contiguous blocks of 48 rows as folds, standardising each feature with the mean and standard deviation fitted on the training folds only, and prints the full error curve for k equal to 1, 3, 5, 9, 15, 25 and 41.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+The code must also: (3) name one default that differs between R and Python. There is no randomness because the folds are fixed, so no seed is needed; say so. Keep computed results, interpretation and assumptions in separate sections, make no causal claim about age or blood pressure, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major learning k-nearest neighbours at [setting] with synthetic teaching data. The file '[file]' has [rows] rows and [columns] columns: '[feature 1]' ([units]), '[feature 2]' ([units]) and '[label]' (1 for [positive class], 0 for [negative class]); missing codes are [codes/none]. My question is: which values of k does cross-validation support for predicting [label] from [features], and how do the distance and scaling choices change the neighbours?
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (the class package) and Python code (numpy and pandas, with k-nearest neighbours implemented manually) that: (1) prints the row count, the missing-cell count and the class counts first; (2) prints raw and scaled distances to the query case [query] with scales [scales], and the nearest neighbours under both; (3) runs [folds]-fold cross-validation with folds defined as [fold rule], standardising each feature with the mean and standard deviation fitted on the training folds only, and prints the full error curve for k equal to [k grid].
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}
+
+% FS-ID: E3.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse35-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+State every default, including tie breaking and the standard deviation denominator. If there is randomness, fix seed [seed]; if the folds are fixed, say that no seed is needed. Do not scale before splitting, do not choose k by training error, and show the whole curve, not only the best k. Keep computed results, interpretation and assumptions separate, make no causal claim beyond the design, and finish with three checks I can run. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.5}
+\end{frame}

@@ -1,0 +1,1273 @@
+% Topic E2.5 Tests for tables | style v1.4: Part A + Part B per subtopic.
+% All datasets are original synthetic teaching data shipped in data/ and
+% asserted by data/verify_E2_5_v14.py; figures plotted from its CSVs.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Chi-Square and Fisher's Exact Tests Revisited}
+% FS-ID: E2.5.1 | FS-STAGE: predict
+\begin{frame}[label=fse25-predict-1]{Predict First: Chi-Square and Fisher's Exact Tests Revisited}
+\FSPredict{Attendees at a review session pass at $80\%$ and non-attendees at $60\%$. Predict: does a \FSNum{$p$-value} near $0.002$ \FSWarn{prove} the session helped --- and which fact about how students came to attend matters more than the test you choose?}
+\FSLO{E2.LO2 --- Analyse two-way, matched and stratified tables.}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: question
+\begin{frame}[label=fse25-review-story]{Does the Review Session Help, or Is It Noise?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we look at CUHK-style teaching data in which \FSNum{$96$}
+of the $120$ students who attended a review session passed, so that the
+pass rate among attendees was $80\%$. \FSSynthetic
+\item Suppose also that only \FSNum{$48$} of the $80$ students who did not
+attend passed, so that the pass rate among non-attendees was $60\%$, and
+the observed \FSKey{risk difference} between the two groups was therefore
+$20$ percentage points.
+\item This gap looks large, but attendance was \FSWarn{self-selected}
+rather than assigned, and even a genuine gap of this size would first
+need to be checked against the variation that \FSConcept{sampling noise}
+alone could produce.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: question
+\begin{frame}[label=fse25-design-lens]{Does the Review Session Help? (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Topic~8.5 introduced tests for contingency tables, and this topic
+revisits those tests through the \FSKey{design lens} of Topic~E2.4, so we
+ask which test fits the design, whether the test should be exact or approximate, and whether the observations
+are paired or unpaired.
+\item We also ask what each $p$-value \FSWarn{does not say}, because a test
+can price sampling noise correctly and still leave the most important
+question about the design unanswered.
+\item The three tools in this topic are Pearson's \FSKey{chi-square} test,
+Fisher's \FSKey{exact} test, and McNemar's test for \FSKey{matched pairs},
+and choosing among them is a \FSKey{design question} before it is a computing question.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-expected-def]{Expected Counts: The Null Made Concrete}
+\begin{definition}
+Under the null hypothesis of \FSConcept{independence}, the
+\FSKey{expected count} in a cell is
+$E=(\text{row total}\times\text{column total})/n$, where $n$ is the
+total sample size. Pearson's statistic is
+$X^2=\sum (O-E)^2/E$, where the sum runs over all cells and $O$ is the
+observed count in a cell, and we compare this statistic with a
+chi-square distribution on $(r-1)(c-1)$ \FSKey{degrees of freedom},
+where $r$ and $c$ are the numbers of rows and columns.
+\end{definition}
+The expected counts are the \FSGood{null hypothesis made concrete}: they
+show the table we would expect, on average, if attendance and passing
+had nothing to do with each other.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-expected-numbers]{Expected Counts for the Review-Session Table}
+\begin{itemize}\fsitems[0.8em]
+\item In the table on the slide titled ``Does the Review Session Help,
+or Is It Noise?'' the row totals are $120$ attendees and $80$
+non-attendees, the column totals are $144$ students who passed and $56$
+students who failed, and the total sample size is \FSNum{$n=200$}.
+\item The expected number of passes among attendees is therefore
+$120\times144/200=\FSNum{86.4}$, whereas the number we actually observed
+was $96$, so attendees passed more often than independence would predict.
+\item The full table of expected counts is
+$(86.4,33.6;\,57.6,22.4)$, and because every expected count is
+comfortably above $5$, the chi-square \FSConcept{approximation} has room
+to work in this example.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-conditions]{Conditions: Check Them Before You Run the Test}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{conditions} for Pearson's chi-square test are that the
+observations are \FSConcept{independent} of one another and that every
+cell has an expected count of at least $5$, so that the continuous
+chi-square curve can approximate the discrete distribution of $X^2$.
+\item Independence is a property of the \FSKey{design}, not of the
+numbers: students measured twice, or whole classes assigned together,
+break it however large the sample is.
+\item The habit to carry away is that you check the conditions
+\FSGood{before} you run the test, not after a surprising $p$-value makes
+you suspicious, and you name the exact version of the test you ran.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: example
+\begin{frame}[label=fse25-worked-chi]{Worked Example: Chi-Square for the Review Session}
+We now substitute the four observed counts and the four expected counts
+into Pearson's statistic, with \FSKey{no Yates continuity correction},
+and we obtain the following calculation.
+\begin{align*}
+X^2&=\frac{(96-86.4)^2}{86.4}+\frac{(24-33.6)^2}{33.6}
++\frac{(48-57.6)^2}{57.6}+\frac{(32-22.4)^2}{22.4}\\
+&=1.07+2.74+1.60+4.11=\FSNum{9.52},\qquad \text{df}=1,\quad p\approx0.0020.
+\end{align*}
+Every cell contributes the same squared gap, $9.6^2$, but the
+\FSConcept{absent-and-failed} cell contributes most, \FSNum{$4.11$},
+because its expected count, $22.4$, is the smallest: $X^2$ weights gaps
+by $1/E$.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: example
+\begin{frame}[label=fse25-worked-chi-interp]{Worked Example: Interpreting the Result}
+\begin{itemize}\fsitems[0.8em]
+\item The gap is hard to explain by sampling noise alone \emph{if} the
+attendees and the non-attendees were \FSConcept{exchangeable}, but they
+were not exchangeable, because stronger or more motivated students may
+be the ones who choose to attend, as Topic~11.3 explains.
+\item The test therefore prices \FSKey{noise}, and it does not price
+\FSWarn{confounding}, so the small $p$-value cannot by itself turn this
+association into evidence that the session caused the higher pass rate.
+\item You should report the \FSGood{effect} together with the test, so
+you would say that the pass rates were $80\%$ and $60\%$, that the
+difference was $20$ percentage points, and that $p\approx0.002$ for the
+noise-only story, naming the test as Pearson's chi-square with no Yates
+correction.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-yates]{Yates, and When the Approximation Bites}
+\begin{itemize}\fsitems[0.8em]
+\item The chi-square distribution is \FSConcept{continuous}, whereas
+counts are \FSConcept{discrete}, and this mismatch is the reason that
+the approximation can misbehave when the expected counts are small.
+\item Yates' \FSKey{continuity correction} shrinks each $|O-E|$ by $0.5$
+before squaring, and in our example this correction lowers $X^2$ from
+\FSNum{$9.52$} to \FSNum{$8.56$} and raises the $p$-value from $0.0020$
+to $0.0034$.
+\item The conclusion is the same in this example, because the corrected
+test is only slightly more \FSConcept{conservative}, but you still need
+to know which version your software has computed.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-yates-practice]{Yates in Modern Practice}
+\begin{itemize}\fsitems[0.7em]
+\item If every expected count is at least $5$, and some authors prefer
+at least $10$, then Pearson's test is fine, but you should report
+whether a correction was applied because software defaults differ, and
+both R's \texttt{chisq.test} and SciPy's \texttt{chi2\_contingency}
+apply the \FSWarn{Yates correction to $2\times2$ tables by default}.
+\item If any expected count is small, then the \FSConcept{approximation}
+is the problem rather than the data, so you should use Fisher's exact
+test instead, as the next frames explain, and you should say that you
+did so.
+\item If a $p$-value sits near $0.05$ and flips sides when the
+correction is applied, then the result is \FSWarn{borderline} either
+way, and you must not shop for the version that you like.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: visual
+\begin{frame}[label=fse25-fig-obs-exp]{Observed vs Expected: Where the Statistic Comes From}
+The chart shows the counts by attendance for the sample of
+\FSNum{$n=200$} students, plotted from the shipped data, and the fail
+cells contribute most of $X^2$ because their expected counts are
+smaller. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.5cm,ybar,bar width=12pt,
+  ylabel={students},ymin=0,ymax=112,ytick={0,25,50,75,100},
+  xmin=0.4,xmax=4.6,xtick={1,2,3,4},
+  xticklabels={attend pass,attend fail,absent pass,absent fail},
+  legend pos=north east,nodes near coords,
+  nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=-7pt]
+  table[x=x,y=observed,col sep=comma]{data/fig_review_obs_exp.csv};
+\addlegendentry{observed}
+\addplot[fill=FSAmber!55,draw=FSNavy,bar shift=7pt]
+  table[x=x,y=expected,col sep=comma]{data/fig_review_obs_exp.csv};
+\addlegendentry{expected}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The takeaway is that $X^2$ is a \FSKey{weighted sum} of these four gaps,
+and cells with small expected counts receive large weight, which is
+exactly where the approximation needs care.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-fisher-def]{Fisher's Exact Test: Condition on the Margins}
+\begin{definition}
+Fisher's test fixes both \FSKey{margins} of the table and uses the
+\FSConcept{hypergeometric} distribution of one cell under independence,
+so that in the example below the probability of the cell count $a$ is
+$P(A=a)=\binom{9}{a}\binom{7}{8-a}/\binom{16}{8}$. The two-sided
+$p$-value is the sum of the probabilities of all tables that are
+\FSKey{no more probable} than the table we actually observed.
+\end{definition}
+Because the margins are fixed, only \FSNum{one cell} is free to vary,
+and every possible table can be listed and priced exactly, with no
+continuous approximation anywhere.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-tasting]{A Tasting Experiment with Small Expected Counts}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that in a canteen tasting, \FSNum{$7$} of the $8$ students
+who received a free sample prefer the new recipe, whereas only \FSNum{$2$}
+of the $8$ students in a control group prefer it. \FSSynthetic
+\item The expected counts in this table are $4.5$, $3.5$, $4.5$ and
+$3.5$, and because these values fall below $5$, the expected counts are
+too small for us to trust the chi-square \FSWarn{approximation}.
+\item The sample \FSKey{odds ratio} is $(7\times6)/(1\times2)=\FSNum{21}$,
+which looks enormous but is almost meaningless at a sample size of
+$n=16$, and the exact test prices that uncertainty honestly.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: example
+\begin{frame}[label=fse25-fisher-by-hand]{Worked Example: Fisher by Hand}
+The row margins are $8$ and $8$, and the column margins are $9$
+students who prefer the recipe and $7$ students who do not, so the
+observed cell count $a=7$ has the following \FSConcept{hypergeometric}
+probability, computed in upright steps.
+\[
+P(A=7)=\frac{\binom{9}{7}\binom{7}{1}}{\binom{16}{8}}
+=\frac{36\times7}{12870}\approx\FSNum{0.0196}.
+\]
+The tables at least as extreme in probability are $a\in\{1,2,7,8\}$,
+and by symmetry their probabilities pair up, which the figure on the
+next slide draws in full.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: visual
+\begin{frame}[label=fse25-fig-fisher]{Every Possible Table, Priced Exactly}
+Each bar is $P(A=a)$ with margins fixed; red bars are counted in the
+\FSKey{two-sided} Fisher $p$-value. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.5cm,ybar,bar width=16pt,bar shift=0pt,
+  xlabel={cell count $a$ (sample group, prefer new)},ylabel={probability},
+  ymin=0,ymax=0.40,xtick={1,2,3,4,5,6,7,8},legend pos=north west]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=a,y=prob,col sep=comma]{data/fig_fisher_hypergeom.csv};
+\addlegendentry{all tables}
+\addplot[fill=FSError!55,draw=FSNavy,bar shift=0pt]
+  table[x=a,y=tail,col sep=comma]{data/fig_fisher_hypergeom.csv};
+\addlegendentry{counted in $p$}
+\node[font=\small,anchor=south] at (axis cs:7,0.035) {observed $a=7$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The eight probabilities sum to $1$, and the red bars sum to
+\FSNum{$p\approx0.0406$}: that sum, not a curve, is the exact test.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: example
+\begin{frame}[label=fse25-fisher-interp]{Worked Example: Fisher by Hand (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The one-sided $p$-value is $P(A\ge7)\approx\FSNum{0.0203}$,
+whereas the two-sided $p$-value sums the probabilities of every table
+whose probability is at most $0.0196$, and this sum is approximately
+\FSNum{$0.0406$}.
+\item You must state which version you report, because writing
+``Fisher $p=0.02$'' without the words ``one-sided'' is exactly how
+\FSWarn{borderline results get dressed up}.
+\item You should also keep the \FSGood{effect} in view, because the
+comparison of $7/8$ with $2/8$ is compatible with a wide range of true
+differences, and the exactness of the $p$-value is not the same thing
+as precision of the estimate.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse25-effects]{Effect Sizes, With Every Method Named}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Risk difference} (review): $0.80-0.60=\FSNum{0.20}$, with an
+unpooled Wald $95\%$ interval of $(0.071,\ 0.329)$, using
+each group's own proportion in the standard error; a pooled standard
+error belongs to the test, not to this interval.
+\item \FSKey{Odds ratio} (review): the sample odds ratio is $2.67$ with
+a Wald log-scale $95\%$ interval of $(1.42,\ 5.02)$, whereas
+the conditional maximum-likelihood estimate is $2.65$ with an
+exact conditional interval of $(1.35,\ 5.28)$, and Fisher's
+exact two-sided $p$ is $0.0024$.
+\item \FSKey{Cram\'er's $V$} (review): $V=\sqrt{X^2/n}=\FSNum{0.218}$,
+computed from the uncorrected Pearson statistic; feeding
+the Yates-corrected $X^2$ into the same formula would understate $V$.
+\item Naming the method is not decoration: \FSWarn{Wald} intervals
+assume a normal curve on some scale, whereas \FSGood{exact} intervals
+invert the discrete distribution itself.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fse25-wald-vs-exact]{Wald vs Exact: Why the Intervals Disagree}
+\begin{itemize}\fsitems[0.6em]
+\item For the tasting table the sample odds ratio is \FSNum{$21$} with a
+Wald log-scale interval of $(1.50,\ 293)$, whereas the conditional
+estimate is $16.2$ with an exact conditional interval of about
+$(1.09,\ 1090)$: the \FSWarn{exact interval is far wider above}, because
+with a cell count of $1$ the likelihood is badly skewed and the Wald
+normal approximation on the log scale is too tidy.
+\item The two intervals answer slightly different questions, since the
+exact interval conditions on the margins and inverts Fisher's test,
+whereas the Wald interval does not condition; at $n=200$ they nearly
+agree, and at $n=16$ they honestly do not.
+\end{itemize}
+The figure on the next slide draws all four intervals on a log scale.
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[label=fse25-fig-effects]{Odds-Ratio Intervals: Wald vs Exact, Drawn}
+Each point and bar is an \FSKey{odds-ratio} estimate and $95\%$ interval, redrawn from the R/Python output below; \FSConcept{Wald} and \FSConcept{exact} intervals nearly agree at $n=200$ and diverge at $n=16$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.5cm,xmode=log,xmin=0.8,xmax=2500,
+  ymin=0.4,ymax=4.6,ytick={1,2,3,4},
+  yticklabels={tasting exact,tasting Wald,review exact,review Wald},
+  xlabel={odds ratio (log scale), 95\% interval}]
+\addplot[FSGrey,dashed] coordinates {(1,0.4) (1,4.6)};
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=estimate,y=y,x error minus=err_minus,x error plus=err_plus,
+  col sep=comma]{data/fig_effects_or.csv};
+\node[font=\small,anchor=west] at (axis cs:1.08,0.62) {no association};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt
+\begin{frame}[label=fse25-prompt-weak-1]{Prompt First: Ask for a Named Test, Not a Verdict}
+\FSPredict{Which prompt produces checkable work --- ``Did the review session work? Tell me if it is significant'' or a prompt that names the files, the design, the correction and the interval methods?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Did the review session work? Analyse
+these tables and tell me if it is significant'' --- names no file, no
+design and no method, so the reply can choose the Yates correction, the
+sidedness and the causal verb silently.
+\item An \FSGood{improved prompt} declares that the groups are
+\FSKey{independent} and attendance was self-selected, fixes each test
+and interval by name, and asks for runnable R and Python whose output
+we can audit line by line.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt
+\begin{frame}[label=fse25-contract-1]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 first, word for word, and
+then the improved prompt on the next two slides; each clause forbids a
+specific default error in table tests.
+\begin{itemize}\fsitems[0.7em]
+\item We attach the files and ask for row counts, tables and
+\FSKey{expected counts} first, because a wrong table orientation or a
+small expected count announces itself there.
+\item We require code for every number, so the Yates flag and the
+sidedness are visible in the code rather than buried in prose.
+\item We require results, interpretation and assumptions in separate
+sections, and we forbid causal language because attendance was
+\FSWarn{self-selected}.
+\item We require three human checks at the end, and we use Copilot on a
+CUHK account with synthetic or approved open data only.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse25-prompt-1a]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data about a review session and a canteen tasting. The file 'review_session_synthetic.csv' has 200 rows and 3 columns: 'student_id' (1 to 200), 'attended' (yes for 120 students, no for 80) and 'passed' (1 or 0); attendance was self-selected, not assigned. The file 'tasting_synthetic.csv' has 16 rows and 3 columns: 'student_id' (1 to 16), 'group' (sample or control, 8 students each) and 'prefer_new' (1 or 0). There are no missing-value codes in either file. My questions are: is passing associated with attendance, and is preferring the new recipe associated with receiving a sample?
+\end{lstlisting}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse25-prompt-1b]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, both 2 by 2 tables and the expected counts first; (2) for the review table runs Pearson's chi-square test with no Yates continuity correction and also with the Yates correction, labelling which is each program's default; (3) runs Fisher's exact test, two-sided, on both tables; (4) reports the sample odds ratio with a Wald log-scale 95 percent interval and the conditional odds ratio with its exact 95 percent interval, naming each method; (5) reports the risk difference with an unpooled Wald 95 percent interval and Cramer's V from the uncorrected Pearson statistic. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not use causal language, because attendance was self-selected. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse25-code-r1a]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/table_tests_independent.R}
+\begin{itemize}\fsitems[0.4em]
+\item Factor levels are fixed explicitly, so tables cannot \FSWarn{flip rows} alphabetically, and counts print \FSKey{first}.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-r1b]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/table_tests_independent.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{correct = FALSE} names the uncorrected Pearson test; omitting it shows R's \FSConcept{Yates default}, labelled.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-r1c]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=37]{code/table_tests_independent.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{fisher.test} reports the \FSKey{conditional} odds ratio; Wald and unpooled intervals are written by formula, so methods are visible.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py1a]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/table_tests_independent.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python asserts the table against the shipped file, so a \FSWarn{transposed table} fails loudly instead of silently.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py1b]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=22]{code/table_tests_independent.py}
+\begin{itemize}\fsitems[0.4em]
+\item SciPy also defaults to \FSConcept{Yates} (\texttt{correction=True}); its Fisher statistic is the \FSKey{sample} odds ratio.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py1c]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=30]{code/table_tests_independent.py}
+\begin{itemize}\fsitems[0.4em]
+\item The conditional estimate needs \texttt{odds\_ratio} with \texttt{kind="conditional"}, named explicitly.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py1d]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=31,lastline=37]{code/table_tests_independent.py}
+\begin{itemize}\fsitems[0.4em]
+\item Cram\'er's $V$ uses the \FSKey{uncorrected} statistic, and the \FSGood{version} prints last.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-output-r1]{Actual R Output (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/table_tests_independent_r.txt}
+Verbatim console output of \texttt{code/table\_tests\_independent.R} run with Rscript (R 4.3.3); expected counts print column by column.
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-output-r1b]{Actual R Output (Verbatim, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=19]{outputs/table_tests_independent_r.txt}
+Continued verbatim output; together the two parts reproduce the shipped R output file exactly.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse25-output-py1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/table_tests_independent_python.txt}
+Verbatim console output of \texttt{code/table\_tests\_independent.py}
+run with Python 3.12.3; every $p$-value matches the R output.
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: output
+\begin{frame}[label=fse25-defaults-1]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Same Yates default, opposite trap.} Both R
+\texttt{chisq.test} and SciPy \texttt{chi2\_contingency} apply Yates
+by default on $2\times2$ tables, giving $p=0.003441$; our headline
+$X^2=9.5238$, $p=0.002028$ is the \FSKey{uncorrected} Pearson test,
+requested explicitly in both languages.
+\item \FSWarn{Different odds ratios from Fisher.} R prints the
+conditional estimate ($2.6528$ review; $16.1994$ tasting), whereas
+SciPy's \texttt{fisher\_exact} prints the sample odds ratio ($2.6667$;
+$21.0000$); the two-sided $p$-values agree exactly.
+\item \FSWarn{Exact interval endpoints differ in the tail.} For the
+tasting table the exact upper endpoint is $1088.4$ in R and $1099.0$
+in SciPy, a numerical root-finding difference in a very flat tail;
+report it as ``about $1090$'', never to four significant figures.
+\item \FSGood{What agrees} is the substance: expected counts, both
+Pearson versions, Fisher $p$-values, Wald intervals, the unpooled
+risk-difference interval and Cram\'er's $V=0.2182$.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: output
+\begin{frame}[label=fse25-excel-1]{The Same Test in Excel}
+\begin{itemize}\fsitems[0.8em]
+\item In Excel you place the observed counts in \texttt{B2:C3} and the
+expected counts in \texttt{B5:C6}, and the formula
+\texttt{=CHISQ.TEST(B2:C3,B5:C6)} then returns \FSNum{$0.0020$}, the
+\FSKey{uncorrected} Pearson $p$-value, because Excel applies no Yates
+correction.
+\item Excel has \FSWarn{no Fisher exact function} and no odds-ratio
+interval, so the tasting table and every interval above must come from
+R or Python, not from a spreadsheet workaround.
+\item If your Excel, R and Python $p$-values disagree, check the
+\FSConcept{Yates flag} first: such a mismatch comes from differing
+defaults rather than from differing mathematics.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt
+\begin{frame}[label=fse25-followups-1]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Debugging:} ``My R and Python $p$-values for the review
+table differ: $0.003441$ against $0.002028$. Explain which default
+caused this and show me the code that makes both programs compute the
+same named test.'' The output changes from two unexplained numbers to
+one \FSGood{labelled Yates-versus-uncorrected pair}.
+\item \FSKey{Explain the code:} ``Explain every default in this code,
+especially \texttt{correct} in R and \texttt{correction} in SciPy, and
+why the two Fisher functions report different odds ratios.'' This
+surfaces the \FSConcept{conditional-versus-sample} distinction.
+\item \FSKey{Check assumptions:} ``The tasting table has expected
+counts of $4.5$ and $3.5$. Which test should be primary, and what
+changes if I ask for a one-sided Fisher test?'' The answer must move
+the headline from $p=0.0406$ two-sided to \FSWarn{$p=0.0203$ one-sided},
+labelled, or refuse the switch.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse25-cross-1]{C.R.O.S.S. Audit: A Confident Sentence, Checked}
+Suppose an AI assistant produces the following illustrative output,
+invented for diagnosis: ``The review session significantly raised pass
+rates by $20$ points (Fisher $p=0.02$), so students should be required
+to attend.'' We audit it with the \FSKey{C.R.O.S.S.} checks.
+\begin{itemize}\fsitems[0.4em]
+\item \textbf{C}ount: $200$ students split $120$/$80$, with expected
+counts $(86.4,33.6;\,57.6,22.4)$; no cell is small, so Fisher was not
+needed and its review $p$ is $0.0024$, not $0.02$. \FSHcode{H2}
+\item \textbf{R}ecompute: Pearson uncorrected $X^2=9.52$, $p=0.0020$;
+risk difference $0.20$ with unpooled Wald interval $(0.071,0.329)$.
+\item \textbf{O}ther tools: R, Python and Excel agree once the Yates
+flag is named; agreement still does not repair the design.
+\item \textbf{S}tatistical principles: attendance was
+\FSWarn{self-selected}, so ``raised'' and ``required'' are causal claims
+the design cannot support. \FSHcode{H4}
+\item \textbf{S}ources and scope: the data are synthetic teaching data,
+so the defensible claim is an \FSGood{association in these rows}, full
+stop. \FSSynthetic
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\section{McNemar's Test for Matched Pairs}
+% FS-ID: E2.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse25-predict-2]{Predict First: McNemar's Test for Matched Pairs}
+\FSPredict{The same $100$ students pass at $61\%$ before a workshop and $73\%$ after it. Predict: is the evidence for change stronger or weaker than two independent groups of $100$ with the same percentages --- and which students carry that evidence?}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: question
+\begin{frame}[label=fse25-workshop-story]{Before/After: The Pairs Are the Design}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that $100$ students take a quiz before a workshop and then
+take the quiz again after the workshop, so every student contributes a
+\FSKey{pair} of measurements. \FSSynthetic
+\item Suppose that $55$ students pass both times, that \FSNum{$18$}
+students move from fail to pass, that \FSNum{$6$} students move from
+pass to fail, and that $21$ students fail both times.
+\item The pass rate therefore rises from $61\%$ before the workshop to
+$73\%$ after the workshop, and the question is whether this rise is
+more than \FSConcept{noise} would produce.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: concept
+\begin{frame}[label=fse25-mcnemar-def]{McNemar's Test: Only the Changers Speak}
+\begin{definition}
+McNemar's test uses only the \FSKey{discordant} pairs, which are the
+$18$ students who improved and the $6$ students who went backwards in
+our example, because under the null hypothesis of no change the
+discordant pairs split equally between the two directions. The test
+statistic is $X^2=(b-c)^2/(b+c)$ on $1$ degree of freedom, or
+equivalently we can run an \FSConcept{exact binomial} test on $b$
+successes out of $b+c$ discordant pairs with $p=0.5$, and the
+\FSKey{matched odds ratio} is $b/c$.
+\end{definition}
+The concordant pairs, of which there are $55+21$, carry no information
+about \FSConcept{change}, and if we included them as though they were
+independent observations then we would \FSWarn{double-count students}.
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: example
+\begin{frame}[label=fse25-mcnemar-worked]{Worked Example: McNemar, Three Ways}
+We now apply the three named versions of the test to the discordant
+counts of $18$ and $6$, and we obtain the following calculations.
+\begin{align*}
+X^2&=\frac{(18-6)^2}{18+6}=\FSNum{6.00}
+&&\text{asymptotic, no Yates}, & p&\approx0.0143,\\
+X^2_{\text{cc}}&=\frac{(|18-6|-1)^2}{24}=\FSNum{5.04}
+&&\text{asymptotic, Yates}, & p&\approx0.0247,\\
+&&&\text{exact binomial}, & p&\approx\FSNum{0.0227}.
+\end{align*}
+The exact $p$-value sits between the two asymptotic versions here, and
+with only $b+c=24$ discordant pairs it is the version to
+\FSGood{report as primary}.
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: example
+\begin{frame}[label=fse25-mcnemar-interp]{Worked Example: McNemar, Interpreted}
+\begin{itemize}\fsitems[0.75em]
+\item The matched odds ratio is $18/6=\FSNum{3.0}$, which means that a
+student who changed was three times as likely to change upward as to
+change downward; its \FSConcept{exact} $95\%$ interval, from the
+Clopper--Pearson interval for $18/24$ transformed, is $(1.14,\ 9.23)$,
+whereas the \FSConcept{Wald log-scale} interval is $(1.19,\ 7.56)$,
+narrower because it trusts a normal approximation on $24$ pairs.
+\item All three $p$-values agree that the shift is unlikely under the
+null hypothesis of no change, and you should report the
+\FSKey{exact} $p$-value when the number of discordant pairs $b+c$ is
+small, as it is here with $b+c=24$.
+\item The scope of the conclusion is limited, because without a control
+group the \FSWarn{practice effect} and \FSWarn{regression to the mean}
+remain rival explanations that this test cannot remove.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: concept
+\begin{frame}[label=fse25-wrong-test]{The Wrong Test on the Same Numbers}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose instead that we treat the before measurements and the
+after measurements as two \FSWarn{independent} samples of $100$
+students each, so that we compare $61/100$ with $73/100$ using an
+unpaired Pearson chi-square test with no Yates correction.
+\item That wrong analysis gives $X^2=\FSNum{3.26}$ with $p\approx0.071$,
+and the headline would therefore read that the change is ``not
+significant''.
+\item The paired exact analysis gives $p\approx\FSNum{0.023}$ instead,
+so the same margins produce \FSKey{opposite headlines} depending on
+whether the analysis respects the design.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: visual
+\begin{frame}[label=fse25-fig-pairing]{Pairing Is Information}
+Pass rate $61\%$ to $73\%$ (left); discordant pairs \FSNum{$18$} up
+against \FSNum{$6$} down (right), from the shipped data. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=5.9cm,height=4.5cm,ybar,bar width=22pt,bar shift=0pt,
+  title={Pass rate},ylabel={pass (\%)},ymin=0,ymax=88,ytick={0,20,40,60,80},
+  xmin=0.4,xmax=2.6,xtick={1,2},xticklabels={before,after},nodes near coords,
+  nodes near coords style={font=\small}]
+\addplot[fill=FSTeal!50,draw=FSNavy]
+  table[x=x,y=rate,col sep=comma]{data/fig_mcnemar_rates.csv};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=5.9cm,height=4.5cm,ybar,bar width=22pt,bar shift=0pt,
+  title={Discordant pairs},ylabel={students},ymin=0,ymax=21,ytick={0,5,10,15,20},
+  xmin=0.4,xmax=2.6,xtick={1,2},xticklabels={improved,worsened},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!50,draw=FSNavy]
+  table[x=x,y=count,col sep=comma]{data/fig_mcnemar_discordant.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Pairing removes \FSConcept{between-student} variation; the
+\FSKey{design comes first}, the test second (Topic~8.7).
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fse25-prompt-weak-2]{Prompt First: Declare the Pairing, or Lose It}
+\FSPredict{Which prompt protects the design --- ``Did the pass rate improve significantly? Compare the before and after percentages'' or a prompt that states each student was measured twice and names McNemar's exact test?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} invites the tool's most common default, an
+unpaired chi-square test on $61/100$ against $73/100$, which returns
+$p=0.071$ and the wrong headline for these data.
+\item An \FSGood{improved prompt} declares the \FSKey{paired structure}
+in its first paragraph, names the exact binomial form of McNemar's
+test as primary, and forbids pooling before and after as independent
+samples; paste the five-clause contract from Topic~1.4 before it.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse25-prompt-2a]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' (scoped: E2_5/workshop_synthetic.csv) has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
+\end{lstlisting}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse25-prompt-2b]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, as the primary analysis; (3) also prints the asymptotic McNemar statistic with no Yates correction and with the Yates correction, labelling each program's default; (4) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming each method; (5) does not pool before and after as independent samples. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not claim the workshop caused any change, because there was no control group. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse25-code-r2a]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/mcnemar_paired.R}
+\begin{itemize}\fsitems[0.4em]
+\item Rows are \FSKey{before}, columns \FSKey{after}, fixed by factor levels, so $b=18$ and $c=6$ cannot swap.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-r2b]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/mcnemar_paired.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{mcnemar.test} defaults to \FSWarn{Yates}; the exact test is \texttt{binom.test} on discordant pairs.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-r2c]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=29]{code/mcnemar_paired.R}
+\begin{itemize}\fsitems[0.4em]
+\item The Clopper--Pearson interval transforms into the \FSConcept{exact} matched odds-ratio interval; the wrong test is labelled wrong.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py2a]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/mcnemar_paired.py}
+\begin{itemize}\fsitems[0.4em]
+\item The crosstab is asserted against the shipped file, so \FSKey{discordant counts} are verified before testing.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py2b]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/mcnemar_paired.py}
+\begin{itemize}\fsitems[0.4em]
+\item Statsmodels defaults to \FSGood{exact=True}, opposite to R; SciPy \texttt{binomtest} reproduces the exact $p$-value.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-code-py2c]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=32]{code/mcnemar_paired.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSWarn{Wald} interval is printed labelled beside the exact one, never passed off as exact.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-output-r2]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/mcnemar_paired_r.txt}
+Verbatim console output of \texttt{code/mcnemar\_paired.R} run with
+Rscript (R 4.3.3).
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse25-output-py2]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/mcnemar_paired_python.txt}
+Verbatim console output of \texttt{code/mcnemar\_paired.py} run with
+Python 3.12.3; every $p$-value matches the R output.
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: output
+\begin{frame}[label=fse25-defaults-2]{Comparing R and Python: Opposite McNemar Defaults}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{R defaults to asymptotic with Yates:}
+\texttt{mcnemar.test(tab)} gives $X^2=5.0417$, $p=0.024745$, and the
+exact version must be built from \texttt{binom.test(18, 24)}.
+\item \FSWarn{Statsmodels defaults to exact:}
+\texttt{mcnemar(tab)} gives $p=0.022656$ directly, and the asymptotic
+versions need \texttt{exact=False} plus an explicit
+\texttt{correction} choice.
+\item \FSKey{The uncorrected asymptotic} $p=0.014306$ is the smallest
+of the three and the least trustworthy at $b+c=24$, because the
+continuous curve is coarse where the binomial steps are wide; that
+gap is approximation error, not extra evidence.
+\item Both languages agree on the \FSGood{exact} answer, the matched
+odds ratio of $3.0$ and its exact interval $(1.14,\ 9.23)$ once the
+same named method is requested in each.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: output
+\begin{frame}[label=fse25-excel-2]{The Exact McNemar Test in Excel}
+\begin{itemize}\fsitems[0.8em]
+\item For the exact McNemar test the formula
+\texttt{=1-BINOM.DIST(17,24,0.5,TRUE)} returns
+$P(X\ge18)\approx\FSNum{0.0113}$, and you double this one-sided value
+to obtain the two-sided $p$-value of approximately $0.0227$, because
+the null binomial distribution here is symmetric.
+\item Doubling is legitimate \FSGood{only} because $p=0.5$ makes the
+two tails mirror images; it is not a general recipe for one-sided
+$p$-values from other tests.
+\item Excel cannot tell you that the data are \FSWarn{paired}: the
+discordant counts $18$ and $6$ must come from your reading of the
+design, exactly as the prompt declares them.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fse25-followups-2]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Debugging:} ``My matched odds ratio came out as $0.3333$
+instead of $3$. Explain how the table orientation could flip it, and
+show me the check that catches this.'' The output changes from a
+\FSWarn{silently inverted effect} to a labelled $b$ and $c$.
+\item \FSKey{Explain the code:} ``Explain every default in this code,
+especially \texttt{correct} in R and \texttt{exact} in statsmodels,
+and why the exact and asymptotic $p$-values differ here.'' The answer
+must name $0.0227$, $0.0247$ and $0.0143$ as three different methods.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+one sentence a sceptical reader would accept, stating the same $100$
+students were measured twice and giving the discordant counts.'' The
+output changes from a verdict about the workshop to a claim about
+\FSGood{change over time} that the design can support.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse25-cross-2]{C.R.O.S.S. Audit: A Default Error With a Headline Attached}
+Suppose an AI assistant produces the following illustrative output,
+invented for diagnosis: ``The pass rate rose from $61\%$ to $73\%$
+(chi-square $p=0.071$), so the workshop had no significant effect.''
+We audit it with the \FSKey{C.R.O.S.S.} checks.
+\begin{itemize}\fsitems[0.4em]
+\item \textbf{C}ount: $100$ students were measured twice, not $200$
+independent observations, and the discordant pairs split $18$ against
+$6$. \FSHcode{H1}
+\item \textbf{R}ecompute: the exact McNemar $p$-value is $0.0227$ and
+the matched odds ratio is $3.0$; the quoted $X^2=3.26$ is the
+\FSWarn{unpaired} statistic. \FSHcode{H2}
+\item \textbf{O}ther tools: a second tool repeating the unpaired test
+adds agreement, not \FSConcept{validity}.
+\item \textbf{S}tatistical principles: pairing violates the unpaired
+test's independence assumption, and even the correct test leaves
+practice effects standing, so a causal claim would be the next error.
+\FSHcode{H4}
+\item \textbf{S}ources and scope: the data are synthetic teaching data,
+and the defensible conclusion is about \FSGood{change}, not about the
+workshop's causal effect. \FSSynthetic
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E2.5 | FS-STAGE: predict
+\begin{frame}[label=fse25-predict-ex]{Predict First: Exercises}
+\FSPredict{In Exercise 3, wetland plots with a boardwalk show more egret nesting, and the uncorrected chi-square $p$-value is $0.041$ while Fisher's exact $p$-value is $0.100$. Predict which one you would report --- and what design fact could make both of them the wrong test.}
+\FSID{E2.5}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex1]{Exercises (1 of 6)}
+\begin{enumerate}\fsitems[0.9em]
+\item A new synthetic table records $42$ of $60$ students who used a
+library study room passing, against $25$ of $60$ who did not. Compute
+the expected count of failing study-room users and that cell's
+contribution to Pearson's $X^2$ with no Yates correction, state the
+statistic and its $p$-value, and say which cells contribute most and
+why. \FSSynthetic
+\end{enumerate}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex2]{Exercises (2 of 6)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{2}
+\item Suppose that a $2\times2$ table from independent groups has
+expected counts $(3.1, 6.9;\,4.9, 10.1)$. Choose a test for this table,
+justify your choice in one sentence, and state what else you would
+report besides the $p$-value, naming each method.
+\end{enumerate}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex3]{Exercises (3 of 6)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item Consider a transfer problem from ecology in which $9$ of the $12$
+Mai Po wetland plots with a new boardwalk show egret nesting, whereas
+only $4$ of the $12$ plots without a boardwalk show egret nesting.
+State which test you would report, given that the uncorrected Pearson
+$p$-value is $0.041$, the Yates-corrected $p$-value is $0.101$ and
+Fisher's exact two-sided $p$-value is $0.100$, and state what fact
+about the design could change your answer. \FSSynthetic
+\end{enumerate}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex4]{Exercises (4 of 6): Discordant Pairs}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item Suppose that the discordant pairs in a new matched study split
+$9$ against $3$. Compute McNemar's $X^2$ statistic with no Yates
+correction, its $p$-value, the exact two-sided $p$-value, and the
+matched odds ratio. Explain why the two $p$-values differ more here
+than they did for the workshop data.
+\end{enumerate}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex5]{Exercises (5 of 6): Refusals and Repairs}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{5}
+\item In a new synthetic tasting, $5$ of $6$ students given a sample
+prefer the new recipe against $1$ of $6$ controls, and an AI assistant
+reports ``Fisher $p=0.040$, significant''. Repair that sentence so that
+it says exactly what was computed. \FSSynthetic
+\end{enumerate}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse25-ex6]{Exercises (6 of 6): Refusals and Repairs}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{6}
+\item Refuse or repair the following claim about a new synthetic
+survey: ``Evening-library users scored higher ($p=0.002$), so opening
+the library later raises scores by $20$ points.''
+\end{enumerate}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse25-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{7}
+\item \textbf{Method transfer.} A residents' campaign survey measures
+the same $90$ residents before and after a campaign, with no control
+group; the response is support ($1$) or not ($0$). \FSSynthetic{} The
+data ship in \texttt{data/transfer\_campaign\_synthetic.csv} ($90$
+rows, no missing values). Modify the improved matched-pairs prompt for
+this dataset, run the resulting code in both R and Python, and report
+the paired table, the discordant counts, McNemar's exact two-sided
+$p$-value as primary, the asymptotic versions with and without Yates,
+and the matched odds ratio with its exact $95\%$ interval. Explain one
+default or assumption difference between the two languages, and finish
+with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E2.5.2}
+\end{frame}
+
+
+% FS-STAGE: gate
+\begin{frame}{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared on the question slides.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on separate frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{E2.5.1, E2.5.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Exercise 1 Answer (Self-Study)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} Expected counts are $(33.5,26.5;\,33.5,26.5)$, so failing
+users have $E=26.5$ and contribute $(18-26.5)^2/26.5=2.73$. The
+statistic is $X^2=9.77$ on $1$ df with $p\approx0.0018$ (uncorrected
+Pearson). The two fail cells contribute most, $2.73$ each, because
+every cell has the same gap, $8.5$, but the fail cells have the
+smaller expected count.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}{Exercise 2 Answer (Self-Study)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} Use Fisher's exact test, two-sided unless a one-sided
+alternative was fixed in advance, because an expected count below $5$
+makes the chi-square approximation unreliable. Also report the two
+proportions, the risk difference with an unpooled Wald interval, and
+the odds ratio with its exact conditional interval, so the effect and
+its uncertainty are visible beside the $p$-value.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}{Exercise 3 Answer (Self-Study)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} The plots are independent and the expected counts are $6.5$
+and $5.5$, so the approximation is borderline; report Fisher's exact
+two-sided $p\approx0.100$ as primary (the Yates version agrees), and
+treat the uncorrected $0.041$ as the optimistic approximation it is.
+If the same plots had been surveyed before and after the boardwalk was
+built, the data would be paired and McNemar's test would replace both.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}{Exercise 4 Answer (Self-Study): Discordant Pairs}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} $X^2=(9-3)^2/12=3.00$ with $p\approx0.083$ (asymptotic, no
+Yates), the exact two-sided $p$-value is $p\approx0.146$, and the
+matched odds ratio is $9/3=3.0$. They differ more because there are
+only $12$ discordant pairs, so the binomial distribution takes coarse
+steps and the continuous chi-square curve approximates it poorly; the
+exact version is the one to report.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}{Exercise 5 Answer (Self-Study): Refusals and Repairs}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} The Fisher exact two-sided $p$-value is approximately
+$0.080$ for the comparison of $5/6$ with $1/6$; the quoted $0.040$ is
+the one-sided value, which is reportable only if that direction was
+fixed before seeing the data. The sample odds ratio is $25$, but at
+$n=12$ its exact interval is extremely wide, so ``significant'' was
+doing work the data cannot support.
+\end{itemize}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}{Exercise 6 Answer (Self-Study): Refusals and Repairs}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} Refuse the causal verb. If library use was self-selected,
+the test prices sampling noise under exchangeability, which the
+design does not supply, and no $p$-value converts a $20$-point
+association into a $20$-point effect of opening hours. Report the
+association, its interval with the method named, and its scope; a
+causal claim would need assignment or a design that breaks the
+self-selection.
+\end{itemize}
+\FSID{E2.5.2}
+\end{frame}
+
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.5 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse25-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $90$ rows, no missing values; the paired
+table is $38$ support both times, $14$ move to support, $5$ move away
+and $33$ support neither time, so support rises from $43/90$ ($47.8\%$)
+to $52/90$ ($57.8\%$) and the discordant pairs split $14$ against $5$.
+McNemar's exact two-sided $p$-value is $p\approx0.0636$; the asymptotic
+version with no Yates correction gives $X^2=81/19=4.26$, $p\approx0.0389$,
+whereas the Yates version gives $X^2=64/19=3.37$, $p\approx0.0665$, so
+the uncorrected approximation alone would cross $0.05$ and must not be
+the headline at $b+c=19$. The matched odds ratio is $14/5=2.8$ with an
+exact $95\%$ interval of $(0.95,\ 9.93)$, which includes $1$. The
+default difference to name is that R \texttt{mcnemar.test} defaults to
+the asymptotic Yates version whereas statsmodels \texttt{mcnemar}
+defaults to exact. C.R.O.S.S. audit: counts and discordant pairs were
+printed first, the exact $p$-value and interval were recomputed in
+both languages, the two tools cross-checked each other, the paired
+design licenses a claim about change only, and the synthetic data
+support no claim about any real campaign.
+\FSID{E2.5}
+\end{frame}
+\fi
+
+% FS-ID: E2.5 | FS-STAGE: concept
+\begin{frame}[label=fse25-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item Pearson's chi-square test and Fisher's exact test serve
+\FSKey{independent} tables, with the expected counts deciding whether
+the approximation may be trusted, whereas McNemar's test serves
+\FSKey{matched pairs} through their discordant counts alone.
+\item Every effect in this topic carried its method's name ---
+\FSConcept{Wald} or \FSConcept{exact}, pooled or unpooled, Yates or
+not --- because an unnamed interval is an unauditable one.
+\item Stratified tables come next in Topic~E2.6, while modelling these
+binary outcomes follows in Topics~E2.7 to E2.9.
+\end{itemize}
+\FSID{E2.5}
+\end{frame}
+
+% FS-ID: E2.5.1 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse25-card-1a]{Prompt Card: Independent Table (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt, after the five-clause contract (Topic 1.4).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing [synthetic or approved open] data on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[group]' ([group A] or [group B], [n] each) and '[outcome]' (1 or 0); missing codes are [codes/none]. The groups are independent and [assigned or self-selected]. My question is: is [outcome] associated with [group]?
+\end{lstlisting}
+\FSID{E2.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-card-1b]{Prompt Card: Independent Table (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints rows, missing cells, the 2 by 2 table and expected counts first; (2) runs Pearson's chi-square test stating whether the Yates correction is applied, and Fisher's exact test, two-sided, if any expected count is small; (3) reports the sample odds ratio with a Wald log-scale 95 percent interval, the conditional odds ratio with its exact interval, the risk difference with an unpooled Wald interval, and Cramer's V, naming every method. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, and use causal language only if the design assigned the groups. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5.1}
+\end{frame}
+
+% FS-ID: E2.5.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse25-card-2a]{Prompt Card: Matched Pairs (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt, after the five-clause contract (Topic 1.4).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing [synthetic or approved open] paired data on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[before]' (1 or 0) and '[after]' (1 or 0); each unit was measured twice and there was [a control group or no control group]. Missing codes are [codes/none]. My question is: did [outcome] change from before to after?
+\end{lstlisting}
+\FSID{E2.5.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-card-2b]{Prompt Card: Matched Pairs (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, and also the asymptotic version with and without the Yates correction, labelling each default; (3) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming every method, and never pools before and after as independent samples. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, and claim causation only if the design supports it. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5.2}
+\end{frame}
+
+% FS-ID: E2.5 | FS-STAGE: credits
+\begin{frame}[label=fse25-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The expected-count framing, the chi-square conditions and the
+conditioning idea behind Fisher's test follow the standard treatment
+in IMS2, \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0 (Ch.~18); all wording, examples,
+figures and numbers here are our own, relocated to Hong Kong settings.
+\item The review-session, tasting, workshop and campaign datasets are
+synthetic teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected
+values; every statistical figure is plotted from a script-generated
+CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claims in the audit sections
+were invented for diagnosis and are labelled as such.
+\end{itemize}
+\FSID{E2.5}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E2.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse25-app-weak-1]{Appendix: Weak Prompt, Independent Tables (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Did the review session work? Analyse these tables and tell me if it is significant.
+\end{lstlisting}
+It names no file, no design, no correction and no scope, and it asks for a verdict instead of checkable work.
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-improved-1a]{Appendix: Improved Prompt, Independent Tables (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data about a review session and a canteen tasting. The file 'review_session_synthetic.csv' has 200 rows and 3 columns: 'student_id' (1 to 200), 'attended' (yes for 120 students, no for 80) and 'passed' (1 or 0); attendance was self-selected, not assigned. The file 'tasting_synthetic.csv' has 16 rows and 3 columns: 'student_id' (1 to 16), 'group' (sample or control, 8 students each) and 'prefer_new' (1 or 0). There are no missing-value codes in either file. My questions are: is passing associated with attendance, and is preferring the new recipe associated with receiving a sample?
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-improved-1b]{Appendix: Improved Prompt, Independent Tables (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, both 2 by 2 tables and the expected counts first; (2) for the review table runs Pearson's chi-square test with no Yates continuity correction and also with the Yates correction, labelling which is each program's default; (3) runs Fisher's exact test, two-sided, on both tables; (4) reports the sample odds ratio with a Wald log-scale 95 percent interval and the conditional odds ratio with its exact 95 percent interval, naming each method; (5) reports the risk difference with an unpooled Wald 95 percent interval and Cramer's V from the uncorrected Pearson statistic. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not use causal language, because attendance was self-selected. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-follow-1]{Appendix: Follow-Up Prompts, Independent Tables (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'My R and Python p-values for the review table differ: 0.003441 against 0.002028. Explain which default caused this and show me the code that makes both programs compute the same named test.'
+2. 'Explain every default in this code, especially correct in R chisq.test, correction in scipy chi2_contingency, and why R fisher.test and scipy fisher_exact report different odds ratios for the tasting table.'
+3. 'Check the assumptions: the tasting table has expected counts of 4.5 and 3.5. Which test should be primary there, and what changes if I ask for a one-sided Fisher test instead of two-sided?'
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-weak-2]{Appendix: Weak Prompt, Matched Pairs (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Did the pass rate improve significantly after the workshop? Compare the before and after percentages.
+\end{lstlisting}
+It never declares the pairing, so it invites the unpaired test and the wrong headline.
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-improved-2a]{Appendix: Improved Prompt, Matched Pairs (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' (scoped: E2_5/workshop_synthetic.csv) has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-improved-2b]{Appendix: Improved Prompt, Matched Pairs (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, as the primary analysis; (3) also prints the asymptotic McNemar statistic with no Yates correction and with the Yates correction, labelling each program's default; (4) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming each method; (5) does not pool before and after as independent samples. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not claim the workshop caused any change, because there was no control group. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-follow-2]{Appendix: Follow-Up Prompts, Matched Pairs (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'My matched odds ratio came out as 0.3333 instead of 3. Explain how the table orientation or the order of the discordant counts could flip it, and show me the check that catches this.'
+2. 'Explain every default in this code, especially correct in R mcnemar.test and exact and correction in statsmodels mcnemar, and why the exact and asymptotic p-values differ here.'
+3. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating that the same 100 students were measured twice, giving the discordant counts, and not claiming the workshop caused the change.'
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-transfer-a]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the campaign exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data from a residents' campaign survey. The file 'transfer_campaign_synthetic.csv' has 90 rows and 3 columns: 'resident_id' (1 to 90), 'before_support' (1 or 0) and 'after_support' (1 or 0); each resident was surveyed twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did support change from before the campaign to after it?
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-transfer-b]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, as the primary analysis, and also prints the asymptotic version with no Yates correction and with the Yates correction, labelling each default; (3) reports the matched odds ratio with an exact 95 percent interval, naming the method, and names one default that differs between R and Python. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and do not claim the campaign caused any change. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-card-1a]{Appendix: Prompt Card, Independent Table (Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing [synthetic or approved open] data on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[group]' ([group A] or [group B], [n] each) and '[outcome]' (1 or 0); missing codes are [codes/none]. The groups are independent and [assigned or self-selected]. My question is: is [outcome] associated with [group]?
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-card-1b]{Appendix: Prompt Card, Independent Table (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints rows, missing cells, the 2 by 2 table and expected counts first; (2) runs Pearson's chi-square test stating whether the Yates correction is applied, and Fisher's exact test, two-sided, if any expected count is small; (3) reports the sample odds ratio with a Wald log-scale 95 percent interval, the conditional odds ratio with its exact interval, the risk difference with an unpooled Wald interval, and Cramer's V, naming every method. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, and use causal language only if the design assigned the groups. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-card-2a]{Appendix: Prompt Card, Matched Pairs (Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing [synthetic or approved open] paired data on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[before]' (1 or 0) and '[after]' (1 or 0); each unit was measured twice and there was [a control group or no control group]. Missing codes are [codes/none]. My question is: did [outcome] change from before to after?
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse25-app-card-2b]{Appendix: Prompt Card, Matched Pairs (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, and also the asymptotic version with and without the Yates correction, labelling each default; (3) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming every method, and never pools before and after as independent samples. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, and claim causation only if the design supports it. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.5}
+\end{frame}

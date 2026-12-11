@@ -1,7 +1,7 @@
 # Topic E2.6 prompts (source only; students copy from the PDF)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only.
+(Topic 1.4); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -9,7 +9,7 @@ Which tutorial programme is better? Analyse this data and tell me which one to e
 
 ## Improved prompt (copy both parts, in order, as one prompt)
 
-I am a non-statistics major analysing a synthetic teaching dataset comparing two tutorial programmes. The file 'tutorials_synthetic.csv' has 480 rows and 4 columns: 'student_id' (1 to 480), 'programme' (A or B, 240 students each), 'prior_band' (high or low, measured before the programme started) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. Students chose their programme, so it was not randomised. My question is: which programme is associated with higher pass rates once prior band is taken into account, and does the pooled answer agree?
+I am a non-statistics major analysing a synthetic teaching dataset comparing two tutorial programmes. The file 'tutorials_synthetic.csv' (scoped: E2_6/tutorials_synthetic.csv) has 480 rows and 4 columns: 'student_id' (1 to 480), 'programme' (A or B, 240 students each), 'prior_band' (high or low, measured before the programme started) and 'passed' (1 for pass, 0 for fail); there are no missing-value codes. Students chose their programme, so it was not randomised. My question is: which programme is associated with higher pass rates once prior band is taken into account, and does the pooled answer agree?
 
 Please write R code (base R) and Python code (pandas, statsmodels) that: (1) prints rows, programme-by-band counts and missing cells first; (2) prints pass counts and rates pooled and within each band; (3) prints the crude odds ratio (A versus B), stratum odds ratios, and Mantel-Haenszel common odds ratio with 95 percent Robins-Breslow-Greenland interval; (4) prints the Cochran-Mantel-Haenszel test with and without continuity correction, naming each program's default, plus a Breslow-Day homogeneity check; (5) fixes row and column order explicitly (A versus B, pass before fail). There is no randomness, so no seed is needed. Present results, interpretation and assumptions separately. State whether crude and adjusted conclusions agree; if not, explain using group composition. No causal language: programme was not randomised. Follow the five-clause prompt contract pasted above.
 

@@ -1,0 +1,706 @@
+% Topic E4.10 Association rules | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result. Baskets shipped in data/baskets_synthetic.csv (n=200,
+% transaction order); transfer library loans in data/library_synthetic.csv
+% (n=120). All numbers asserted by data/verify_E4_10.py. The conditional-
+% proportion and observational-caution ideas are adapted from IMS2
+% (CC BY-SA 3.0); see the Credits and Data Sources slide. arules and
+% mlxtend are not installed on this machine (checked 2026-12-10), so all
+% mining below is hand-implemented counting in base R and pandas, run for
+% real; no package run is claimed. Illustrative AI output is invented.
+\section{Support, Confidence and Lift}
+% FS-ID: E4.10.1 | FS-STAGE: predict
+\begin{frame}[label=fs410-predict-rules]{Predict First: Support, Confidence and Lift}
+\FSPredict{milk tea and a pineapple bun appear together in $48$ of $200$ baskets. Is that a \FSKey{real pairing}, or are two popular items simply colliding by chance? What two extra counts do you need before you can answer? Keep your answer; this topic is about the difference.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: question
+\begin{frame}[label=fs410-question]{Milk Tea and Pineapple Bun: A Real Pairing?}
+\FSLO{E4.LO5 --- Mine association rules and interpret support, confidence and lift.}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a Hong Kong cha chaan teng records $200$ baskets, where each basket is one customer's transaction \FSSynthetic.
+\item In these records, milk tea appears in $80$ baskets, a pineapple bun appears in $60$ baskets, and the two items appear together in $48$ baskets.
+\item The manager asks whether this pairing is real or whether two popular items are simply colliding by chance.
+\item The manager also asks whether a real pairing would be worth a set-meal promotion, and that second question will need more care than the first one.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept
+\begin{frame}[label=fs410-definitions]{Three Definitions, All Proportions}
+\begin{definition}
+Suppose that we observe $n$ baskets and that we consider two items, which we call $A$ and $B$. The \FSConcept{association rule} $A\to B$ then has the following three quantities, and each quantity is a proportion that you already know from contingency tables.
+\[
+\text{support}=\frac{\#(A\text{ and }B)}{n},\qquad
+\text{confidence}=\frac{\#(A\text{ and }B)}{\#(A)},\qquad
+\text{lift}=\frac{\text{support}}{P(A)P(B)}.
+\]
+\end{definition}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept
+\begin{frame}{Three Definitions, All Proportions (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSKey{support} of the rule tells us how common the pair is among all of the baskets that we recorded.
+\item The \FSKey{confidence} of the rule tells us what proportion of the baskets containing $A$ also contain $B$, so confidence is a row proportion in the $2\times2$ table.
+\item The \FSKey{lift} of the rule compares the frequency of the pair with the frequency that independence between the two items would predict.
+\item A lift of $1$ means that knowing about $A$ tells you nothing about $B$, whereas a lift of $2$ means that the pair occurs twice as often as independence predicts.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: example
+\begin{frame}[label=fs410-worked]{Worked Example: Tea $\to$ Bun}
+\begin{example}
+Suppose that we write $T$ for milk tea and $B$ for a pineapple bun in our baskets \FSSynthetic. The total number of baskets is $n=200$, milk tea appears in $80$ baskets, a pineapple bun appears in $60$ baskets, and the two items appear together in $48$ baskets.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We will compute the support, both confidences and the lift for this pair, and we will then compare the observed count with the count that independence would predict.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: example
+\begin{frame}{Worked Example: Tea $\to$ Bun (continued)}
+\begin{solution*}
+\begin{align*}
+\text{support}&=48/200=\FSNum{0.24},\qquad
+\text{lift}=\frac{0.24}{(80/200)(60/200)}=\FSNum{2.0},\\
+\text{confidence}(T\to B)&=48/80=\FSNum{0.60},\qquad
+\text{confidence}(B\to T)=48/60=\FSNum{0.80}.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item Under independence, we would expect $200(0.40)(0.30)=24$ joint baskets, but we actually observe $48$ joint baskets, which is exactly double the expected number.
+\item The two confidences are different because confidence is \FSWarn{not symmetric}, and the direction of the rule therefore matters whenever we report it.
+\end{itemize}
+\end{solution*}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept, example, visual
+\begin{frame}[label=fs410-lift-chart]{Lift $=1$: Co-occurrence Without Association}
+Suppose that egg tarts appear in $50$ baskets and that $20$ of those baskets also contain tea. The confidence of the rule from tart to tea is then $20/50=0.40$, which is just the overall tea rate, and the lift is $1.0$, so there is no association to report.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,ybar,bar width=30pt,bar shift=0pt,
+  ylabel={lift},ymin=0,ymax=2.6,xtick={1,2,3},
+  xticklabels={tea--bun, tart--tea, sauce--noodles},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title={Lift 2.0, 1.0, 2.0 --- but support 0.24, 0.10, 0.04 ($n=200$)},
+  title style={font=\small\bfseries}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[x=x,y=lift,col sep=comma]{figures/lift_bars.csv};
+\draw[dashed,FSError,thick] (axis cs:0.4,1) -- (axis cs:3.6,1);
+\node[font=\small,text=FSError,fill=white,inner sep=1pt]
+  at (axis cs:1.5,1.22) {independence};
+\node[font=\small] at (axis cs:1,2.18) {2.0};
+\node[font=\small] at (axis cs:2,1.18) {1.0};
+\node[font=\small] at (axis cs:3,2.18) {2.0};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept, interpret
+\begin{frame}{Reading the Lift Chart}
+\begin{itemize}\fsitems[0.9em]
+\item The first bar shows that the tea and bun pair has a lift of $2.0$, and its support of $0.24$ tells us that the pair is also common in absolute terms.
+\item The second bar shows that the tart and tea pair has a lift of $1.0$, and its support is $0.10$, so the two items co-occur without any association between them.
+\item The third bar also reaches a lift of $2.0$, but its support is only $0.04$, and this third bar is the trap that the next slide examines.
+\item You should therefore always report the lift \FSKey{with the support}, because lift alone cannot tell you how many baskets a rule actually describes.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs410-rare]{The Rare-Item Trap: Confidence $=1$, Support $=0.04$}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that XO sauce appears in only $8$ baskets and that all $8$ of those baskets also contain instant noodles, which appear in $100$ baskets in total \FSSynthetic.
+\item The confidence of the rule from sauce to noodles is then $8/8=\FSNum{1.00}$, and the lift of the rule is $2.0$, which is the same lift as the tea and bun pair.
+\item The support of the rule is nevertheless only $8/200=\FSNum{0.04}$, so this apparently perfect rule describes just $8$ baskets.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: example, interpret
+\begin{frame}{The Rare-Item Trap (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item If one additional sauce buyer skips the noodles next week, then the confidence of the rule falls to $8/9\approx0.89$, so a single basket changes the headline number substantially.
+\item Confidence without support is how mining software manufactures headlines, and every rule that you report should therefore carry all three numbers together with the total $n$.
+\end{itemize}
+\begin{remark*}
+The direction of the rule matters commercially, because the confidence of the reverse rule from noodles to sauce is only $8/100=0.08$. Promoting sauce to noodle buyers would therefore target $92$ baskets that do not contain sauce at all.
+\end{remark*}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs410-apriori]{Why Mining Is Feasible: Support Only Shrinks}
+\begin{proposition}
+Suppose that $S$ and $S'$ are itemsets with $S\subseteq S'$. The support of the larger itemset then satisfies $\text{support}(S')\le\text{support}(S)$, and consequently any itemset that contains an infrequent subset is itself infrequent. This fact is called the \FSConcept{Apriori principle}.
+\end{proposition}
+\begin{proofup}
+Every basket that contains all of the items in $S'$ also contains all of the items in $S$, so the counts satisfy $\#(S')\le\#(S)$. Dividing both sides of this inequality by $n$ gives the claimed inequality for the supports. \qed
+\end{proofup}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: concept, example
+\begin{frame}{Why Mining Is Feasible (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item For example, the support of the triple containing tea, bun and tart is $15/200=0.075$, and this value lies below every pair support, which are $0.24$, $0.10$ and $0.09$ respectively.
+\item This one inequality prunes the search space very effectively, because a shop with $20$ items has $2^{20}\approx10^6$ possible itemsets, yet only the frequent itemsets survive each round of the search.
+\item The mining algorithm can therefore discard every superset of an infrequent itemset without ever counting it, and this pruning is what makes the computation feasible.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fs410-scatter]{All $20$ Directed Rules: Support Against Confidence}
+Each point is one directed rule ($n=200$); dashed lines are our thresholds, support $\ge0.05$, confidence $\ge0.5$ \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.97,0.03)},anchor=south east},
+  title={Only 4 of 20 rules pass both thresholds},
+  xlabel={support},ylabel={confidence},
+  xmin=0,xmax=0.27,ymin=0,ymax=1.08,xtick={0,0.05,0.10,0.15,0.20,0.25},xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue] table[x=support,y=confidence,col sep=comma]{figures/rules_scatter.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0.05,0) -- (axis cs:0.05,1.05);
+\draw[FSError,dashed,line width=1pt] (axis cs:0,0.5) -- (axis cs:0.27,0.5);
+\node[font=\small\bfseries,anchor=east] at (axis cs:0.232,0.68) {tea $\to$ bun};
+\node[font=\small\bfseries,anchor=west] at (axis cs:0.048,1.0) {sauce $\to$ noodles};
+\addlegendentry{directed rules}
+\addlegendimage{FSError,dashed,line width=1pt}\addlegendentry{thresholds}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The sauce rule is top-left: perfect confidence, support below the line.
+\FSID{E4.10.1}
+\end{frame}
+
+\section{Market-Basket Analysis}
+% FS-ID: E4.10.2 | FS-STAGE: predict
+\begin{frame}[label=fs410-predict-basket]{Predict First: Market-Basket Analysis}
+\FSPredict{the tea-to-bun rule has lift $2.0$ in all $200$ baskets. If we split the baskets into the first $100$ and the second $100$ by time, do you expect the confidence to stay at $0.60$ in both halves? What would convince you that the rule is stable enough to act on?}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: concept
+\begin{frame}[label=fs410-workflow]{From Rules to Decisions: The Workflow}
+Mining the rules is only one step in a longer workflow, and the following diagram shows the steps that surround it.
+\par\relax{\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[fsbox,text width=22mm] (a) {Define basket\\(one receipt?)};
+\node[fsbox,text width=22mm,right=of a] (b) {Clean items\\(codes, duplicates)};
+\node[fsbox,text width=22mm,right=of b] (c) {Mine with\\thresholds};
+\node[fsbox,text width=22mm,right=of c] (d) {Validate on\\holdout};
+\node[fsver,text width=22mm,right=of d] (e) {Decide: bundle,\\place, or drop};
+\draw[fsarrow] (a)--(b); \draw[fsarrow] (b)--(c);
+\draw[fsarrow] (c)--(d); \draw[fsarrow] (d)--(e);
+\end{tikzpicture}\par}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: concept
+\begin{frame}{From Rules to Decisions (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The unit of analysis is a decision that you must make, because one receipt, one Octopus-card day and one online order will give different rules from the same shop.
+\item The coding of the items is also a decision that you must make, because splitting ``milk tea'' into hot and iced versions halves every support count that involves milk tea.
+\item An AI tool will not ask you about either decision, so your prompt must state both decisions explicitly before the mining begins.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: verify
+\begin{frame}[label=fs410-holdout]{Holdout Validation: Does the Rule Survive?}
+The shipped file is in transaction order, so we split it by time into the first $100$ baskets and the second $100$ baskets, and we then recompute the tea to bun rule in each half \FSSynthetic. These counts are stipulated to sum to the pooled table, and a time split tests drift as well as sampling noise, whereas a random split would test noise alone.
+\par\relax{\centering
+\begin{tabular}{lcccc}
+\toprule
+Half & tea & bun & both & confidence / lift\\
+\midrule
+First $100$ & $42$ & $32$ & $28$ & $\FSNum{0.667}$ / $\FSNum{2.08}$\\
+Second $100$ & $38$ & $28$ & $20$ & $\FSNum{0.526}$ / $\FSNum{1.88}$\\
+\bottomrule
+\end{tabular}\par}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: verify
+\begin{frame}{Holdout Validation (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The rule survives the split because the lift stays near $2$ in both halves, but the confidence still moves by $14$ percentage points between the two halves.
+\item You should therefore quote the holdout range when you report the rule, rather than quoting the pooled confidence of $0.60$ as if it were exact.
+\item A rule that is mined \FSWarn{and} judged on the same baskets is being graded on its own homework, and this is the leakage lesson of Topic 12.2 in basket form.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs410-multiplicity]{Multiplicity: $380$ Rules, About $19$ False Alarms}
+\begin{itemize}\fsitems[0.9em]
+\item A shop with $20$ items has $20\times19=\FSNum{380}$ directed single-item rules, because each item can serve as the antecedent for every other item.
+\item If each of those rules were tested at the $5\%$ level, then about $380\times0.05=\FSNum{19}$ apparently significant rules would be expected from pure noise alone.
+\item This calculation is a hypothetical testing frame, because mining itself runs no tests and the rules are heavily dependent, so we quote it only to size the selection problem and not as a formal error rate.
+\item Mining software returns the top of that long list sorted to look convincing, and this is the multiple-comparisons problem of Topic 8.8 with a shopping basket.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: concept, interpret
+\begin{frame}{Multiplicity (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item You should state your thresholds before you mine, because thresholds chosen after seeing the output cannot control the selection that the software has already performed.
+\item You should demand a support \FSKey{count} and not just a support proportion, because the count tells you how many baskets a rule actually rests on.
+\item You should validate every surviving rule on holdout baskets that played no part in mining it.
+\item You should treat a lift near $1$ as no association, however large the confidence of the rule may look.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fs410-causal]{Association Is Not a Promotion Effect}
+\begin{itemize}\fsitems[0.9em]
+\item Tea and bun may pair together because both are breakfast items and the time of day confounds them, because the set meal already bundles them, or because one type of customer buys both.
+\item A lift of $2$ cannot separate these explanations from one another, because all three explanations produce the same baskets.
+\item Moving the buns beside the tea counter is an \FSConcept{intervention}, and estimating its effect needs a comparison across different weeks or different branches, ideally with randomisation, rather than a bigger lift.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: interpret
+\begin{frame}{Association Is Not a Promotion Effect (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The same caution transfers to other settings, because a CUHK library rule from statistics textbook to highlighter may simply reflect assignment week rather than a shelving opportunity.
+\item The numbers in such a rule deserve the same caution as the basket numbers, because observational data cannot support causal claims on their own. \FSHcode{H4}
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: predict
+\begin{frame}[label=fs410-predict-prompt]{Predict First: Prompt, Code, Result}
+\FSPredict{you paste the basket file into an AI tool and type ``find the best bundles''. Which decisions --- basket definition, thresholds, rule direction, small counts, promotion claims --- do you expect the tool to make silently on your behalf?}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs410-weak]{Prompting AI to Mine Rules: Pin the Thresholds}
+An AI tool will write the mining code happily, but it is often careless about thresholds, about the direction of each rule and about the denominators behind the proportions. Compare the weak prompt with what a checkable prompt must pin down.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_weak.txt}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt delegates every decision and invites a \FSWarn{causal promotion claim} in a single sentence.
+\item The improved prompt on the next three slides pins each decision down, after the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9), quoted word for word and never paraphrased.
+\item Use Copilot on your CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs410-prompt-1]{Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide). Paste the five-clause contract from Topic 1.4 first, exactly as written there.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs410-prompt-2]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs410-prompt-3]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=29]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt). The thresholds, the small-count flag and the sorting are pinned in the prompt itself.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai
+\begin{frame}{The Prompting Skill Behind the Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item The thresholds in the prompt and the small-count flag are \FSKey{your decisions}, and you should state them before you see any output from the tool; if you leave them to the tool, it will choose them in whatever way makes the list of rules look impressive.
+\item Asking for the raw counts alongside every proportion also protects you, because you can then recompute each number by hand and check the direction of each rule.
+\item The prompt asks for hand counting in base R and pandas, because the usual mining packages, arules in R and mlxtend in Python, are \FSWarn{not installed} on the machine used for these slides, checked on 2026-12-10; we therefore claim no package run, and the prompt makes any package use name its default thresholds.
+\item There is no randomness in counting rules, so no seed is needed.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-r-code-1]{R Code from the Prompt}
+AI-generated code, checked by running (R 4.3.3, base R only; arules not installed, so rules are counted by hand). The code prints the row count and the missing counts before it mines anything.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=11]{code/rules_baskets.R}
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-r-code-2]{R Code from the Prompt (continued)}
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=12,lastline=22]{code/rules_baskets.R}
+{\small Part 2 of 2. Note the inclusive thresholds and the sorting by lift, then support, then rule name, exactly as prompted.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-r-output]{R Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_baskets.txt}
+{\small Verbatim output (R 4.3.3): four rules pass, tea to bun at $0.24/0.60/2.0$ as by hand; sauce excluded.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-py-code-1]{Python Code from the Prompt}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4; mlxtend not installed, so rules are counted by hand).
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=11]{code/rules_baskets.py}
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-py-code-2]{Python Code from the Prompt (continued)}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=12,lastline=25]{code/rules_baskets.py}
+{\small Part 2 of 2: same inclusive thresholds, same sorting.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-py-output]{Python Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_baskets.txt}
+{\small Verbatim output (Python 3.12.3, pandas 2.1.4): every number agrees with R.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs410-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.7em]
+\item Both routes keep exactly $4$ of the $20$ directed rules, and you can check the arithmetic in Excel with the formulas \texttt{=48/200}, \texttt{=48/80} and \texttt{=(48/200)/((80/200)*(60/200))}, which reproduce the support, the confidence and the lift respectively.
+\item The boundary matters: bun to noodles has confidence exactly $\FSNum{0.50}$, so it is kept only because our thresholds are \FSKey{inclusive} in both languages; a strict inequality, or a package default you did not state, would silently drop it. \FSHcode{H3}
+\item Two kept rules show almost no association: tart to noodles has lift $1.04$ and bun to noodles has lift $1.00$, because noodles are in half of all baskets, so a confidence of $0.50$ is just the base rate.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}{Reading the Output: Defaults Compared (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item Hand counting has no hidden defaults, which is its virtue here; if Copilot instead uses arules or mlxtend on your machine, make it name the package, its default support and confidence thresholds, and whether its inequalities are inclusive, before you trust its list.
+\item If a rule appears that your hand count cannot reproduce, then you should suspect duplicated basket rows before you suspect anything else.
+\end{itemize}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup1]{Follow-Up 1: Lower the Support Threshold}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it in both languages.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup1-output]{Follow-Up 1: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=3]{outputs/r_followups.txt}
+Python output (Python 3.12.3, pandas 2.1.4), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=2]{outputs/py_followups.txt}
+{\small Lowering the support threshold to $0.04$ admits exactly one extra rule, sauce to noodles, with confidence $1.00$ and lift $2.0$ on a both-count of only $8$: the rare-item trap, manufactured by a threshold choice.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup2]{Follow-Up 2: Confidence Without Association}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+{\small Copy-ready plain text. The next slide shows the output change: the rule passes the confidence threshold yet its lift is $1$.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup2-output]{Follow-Up 2: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=4,lastline=7]{outputs/r_followups.txt}
+Python output (Python 3.12.3, pandas 2.1.4), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=3,lastline=5]{outputs/py_followups.txt}
+{\small The confidence $0.50$ equals the noodle base rate $0.5$, so knowing about the bun adds nothing; and the two tea-and-bun directions, $0.60$ and $0.80$, must never be swapped.}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup3]{Follow-Up 3: Holdout Validation in Code}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+{\small Copy-ready plain text. This is the market-basket subtopic in code: the same prompt discipline, applied to the time split.}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs410-followup3-output]{Follow-Up 3: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=8,lastline=12]{outputs/r_followups.txt}
+Python output (Python 3.12.3, pandas 2.1.4), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=6,lastline=8]{outputs/py_followups.txt}
+{\small The halves reproduce the holdout table exactly: confidence $0.667$ then $0.526$, lift $2.083$ then $1.880$. Quote that range, not the pooled $0.60$ alone.}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs410-ai-claim]{AI and Verification: ``Customers Who Buy Tea Love Buns''}
+The box shows illustrative AI output that we invented for diagnosis, and the output concerns the cha chaan teng baskets \FSSynthetic.
+\begin{fsai}
+``Tea buyers are $80\%$ likely to add a bun, so bundling will raise bun sales by $80\%$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.9em]
+\item This invented output contains two errors, and the first error is that the value $0.80$ is the confidence of the rule from bun to tea, which is the wrong direction for the claim being made.
+\item The second error is that no observational rule can price an intervention, so the promised rise in bun sales does not follow from the baskets at all, as habits H3 and H4 remind us.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 1--3}
+\begin{itemize}\fsitems[0.8em]
+\item For the \FSKey{count} check, we confirm that there are $200$ baskets, that tea appears in $80$ of them, that bun appears in $60$ of them and that both appear in $48$ of them.
+\item For the \FSKey{recompute} check, we verify by hand that $48/80=0.60$, that $48/60=0.80$ and that the lift is $2.0$, and our R and Python runs reproduce all three.
+\item For the \FSKey{other tools} check, a fresh chat or a second tool re-mines the baskets, although agreement between tools is not proof because both tools can inherit the same duplicated rows.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 4--5}
+\begin{itemize}\fsitems[0.8em]
+\item For the \FSKey{statistical principles} check, we examine the direction of the rule, the base rates, the holdout behaviour and the multiplicity of the search.
+\item For the \FSKey{sources and scope} check, we remember that the baskets are synthetic, so they support no claim about any real Hong Kong shop.
+\end{itemize}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs410-card]{Prompt Card: Association Rules}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+{\small Copy-ready plain text; paste the Topic 1.4 contract before it.}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.10.1 | FS-STAGE: practice
+\begin{frame}{Exercises (1 of 4)}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a MTR kiosk records $500$ baskets, that umbrellas appear in $60$ of them, that raincoats appear in $40$ of them and that both items appear together in $24$ of them \FSSynthetic. Compute the support, both confidences and the lift, and explain why the lift is large while the support is small.
+
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: practice
+\begin{frame}{Exercises (2 of 4)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Suppose that a rule has confidence $0.90$ and lift $1.0$. What is the base rate of the consequent, and is the rule useful for deciding where to place the consequent?
+
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: practice
+\begin{frame}{Exercises (3 of 4): Refusals and Scope}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Suppose that an AI tool reports $40$ rules mined from $30$ items, that the top lift is $3.1$ and that no holdout validation was performed. Write the two-sentence refusal or repair that you would send back.
+
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: practice
+\begin{frame}{Exercises (4 of 4): Refusals and Scope}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that a pharmacy finds a rule from vitamins to sunscreen with lift $1.8$ in its summer data. Name one confounder that could explain the rule and one validation that you would run before bundling the two products.
+
+\end{enumerate}
+The scope of this topic covers support, confidence, lift, Apriori pruning, holdout validation and multiplicity for basket data, whereas sequential patterns and causal promotion effects lie beyond it.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs410-transfer]{Method-Transfer Exercise: Library Loans}
+\begin{itemize}\fsitems[0.7em]
+\item A new file, \texttt{library\_synthetic.csv} (scoped: \texttt{E4\_10/library\_synthetic.csv}), contains $120$ library loan baskets with three $0/1$ items: statistics textbook, highlighter and notebook \FSSynthetic.
+\item Adapt the improved prompt from this topic to the new file: change the file, the items and the support threshold, and justify every change.
+\item Run the adapted prompt's code in both R and Python with support at least $0.10$ and confidence at least $0.5$, both inclusive; there is no randomness, so no seed is needed.
+\item Explain any difference between the two outputs, including the inclusive boundary, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+{\small The copy-ready transfer prompt is collected in the appendix. The worked answer is in the self-study build.}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: practice, transfer
+% FS-ID: E4.10 | FS-STAGE: stop gate
+\begin{frame}[label=fse410-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.10}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.10.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse410-answer-1]{Answer: Exercises (1 of 4)}
+\FSAnswer{The support is $24/500=0.048$, the confidence from umbrella to raincoat is $24/60=0.40$ and the reverse confidence is $24/40=0.60$, while the lift is $0.048/(0.12\times0.08)=5.0$. Both items are rare and weather-driven, so their co-occurrence is $5$ times the independence level even though it covers under $5\%$ of the baskets.}
+\FSID{E4.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.10.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse410-answer-2]{Answer: Exercises (2 of 4)}
+\FSAnswer{A lift of $1$ means that the confidence equals the base rate, so the consequent appears in $90\%$ of all baskets. The antecedent therefore adds nothing, and the rule is not useful for the placement decision.}
+\FSID{E4.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse410-answer-3]{Answer: Exercises (3 of 4): Refusals and Scope}
+\FSAnswer{The tool screened $30\times29=870$ directed rules, so the top lifts are selection-biased and cannot be taken at face value. We require pre-stated thresholds, support counts and holdout replication before any decision is made.}
+\FSID{E4.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse410-answer-4]{Answer: Exercises (4 of 4): Refusals and Scope}
+\FSAnswer{The season and its sunshine confound both purchases, so the rule may reflect the weather rather than any link between the products. We would validate the rule on winter baskets or at a second branch before bundling them.}
+\FSID{E4.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs410-transfer-answer]{Method-Transfer Answer: R}
+AI-generated code, checked by running. R output (R 4.3.3, base R), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_transfer.txt}
+{\small Four of six rules pass; textbook to highlighter has support $0.300$, confidence $0.60$ and lift $1.50$, and the reverse confidence is $0.75$.}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+\fi
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs410-transfer-answer-2]{Method-Transfer Answer: Python and Audit}
+Python output (Python 3.12.3, pandas 2.1.4), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_transfer.txt}
+{\small Outputs agree exactly. Both notebook rules sit on the inclusive $0.50$ boundary; notebook to textbook has lift $1.00$, so no association despite passing. C.R.O.S.S. audit: counted $120$ rows ($60/48/40$), recomputed by hand, cross-checked languages, checked thresholds and base rates, scoped claims to these synthetic baskets, no causal language.}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+\fi
+
+\begin{frame}{What Good Looks Like: Compare With Independence}
+\FSKey{Predict first:} a rule has confidence 0.80. Is that, by
+itself, evidence of a real association?
+
+\pause
+\textbf{What this deck does well (kept after independent review).}
+It always pairs confidence with lift: milk tea to pineapple bun has
+lift \FSNum{2.0}, twice the independence baseline, while egg tart
+and milk tea have lift \FSNum{1.0}, exactly independence, however
+popular the items are.
+
+High confidence can come from a popular item alone. Compare every
+association with its independence baseline before calling it a
+pattern.
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[label=fs410-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, exactly as written in Topic 1.4, then the improved prompt. Synthetic or approved open data only.
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small The contract is quoted word for word from Topic 1.4; do not paraphrase it.}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-weak]{Copy-Ready: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_weak.txt}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-improved-1]{Copy-Ready: Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-improved-2]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-improved-3]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=29]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.10.1}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-followups]{Copy-Ready: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-followup3]{Copy-Ready: Follow-Up Prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+\FSID{E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-transfer-1]{Copy-Ready: Method-Transfer Prompt (1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 1 of 3 (paste all parts together).}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-transfer-2]{Copy-Ready: Method-Transfer Prompt (2 of 3, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=19]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 2 of 3 (paste immediately after part 1).}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-transfer-3]{Copy-Ready: Method-Transfer Prompt (3 of 3, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=20,lastline=28]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 3 of 3 (paste immediately after part 2).}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs410-copy-card]{Copy-Ready: Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}
+
+% FS-ID: E4.10.1, E4.10.2 | FS-STAGE: credits
+\begin{frame}[label=fs410-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.35em]
+\item The conditional-proportion idea behind confidence, and the caution that observational data cannot support causal claims on their own, are adapted from \emph{Introduction to Modern Statistics} (IMS2) by \c{C}etinkaya-Rundel and Hardin, OpenIntro, licensed CC BY-SA 3.0; all rows, numbers and examples in this topic are original synthetic teaching constructions.
+\item The five-clause prompt contract is FlippedStat's own course material from Topic 1.4, quoted word for word.
+\item Datasets shipped with this topic: \texttt{baskets\_synthetic.csv} ($n=200$, transaction order) and \texttt{library\_synthetic.csv} (scoped: \texttt{E4\_10/library\_synthetic.csv}) ($n=120$), both synthetic.
+\item Code was run in R 4.3.3 (base R) and Python 3.12.3 (pandas 2.1.4); arules and mlxtend were not installed and were not run, so rules were counted by hand, and outputs on the slides are verbatim console output.
+\end{itemize}
+\FSID{E4.10.1, E4.10.2}
+\end{frame}

@@ -1,0 +1,853 @@
+% Topic E3.15 Copilot lab: a modelling pipeline | style v1.4 (Kan 2026-12-10)
+% Lab integrity: brief, data dictionary, faulty-code diagnosis task and
+% submission gate come first; worked pipeline, Part B, debrief rubric and
+% model memo are post-gate only. Protocol/rubric PROPOSED (curriculum specification v3.5 fixes
+% titles only). All data original synthetic constructions shipped in data/
+% and asserted by data/verify_E3_15_v14.py; figures from its CSVs.
+% Illustrative AI output is invented for diagnosis, never a real Copilot
+% run. scikit-learn is not used in this topic and tidymodels is not
+% installed in this environment, so shipped code is explicit
+% numpy/pandas and base R, checked by running.
+\section{Copilot writes a pipeline}
+% FS-ID: E3.15.1 | FS-STAGE: predict
+\begin{frame}[label=fse315-predict-lab]{Predict First: Copilot writes a pipeline}
+\FSPredict{You ask an AI tool to ``build the best model to predict crowding and tell me how good it is''. Predict: which choices will the tool make silently for you --- and which of those choices could make the reported score look better than the honest score? Keep your list; the lab is priced against it.}
+\FSLO{E3.LO3 --- Fit and compare kNN, regularised regression, trees and ensembles on held-out data. In this lab you fit a regularised logistic pipeline on held-out data and audit how it was built.}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: question, concept
+\begin{frame}[label=fse315-brief]{Lab Brief: Let Copilot Draft, Then Earn the Numbers}
+\begin{itemize}\fsitems[0.85em]
+\item This lab follows a \FSWarn{PROPOSED protocol}, and the protocol, timing and submission route will be confirmed before the lab begins; nothing on these slides is an approved marks scheme.
+\item You will work in pairs, and you will prompt Copilot (CUHK account) to build a modelling pipeline for the campus shuttle departures. \FSSynthetic
+\item The pipeline must predict which shuttle departures are \FSKey{crowded}, and the data contain \FSNum{$n=1200$} departures in total.
+\item Of these $1200$ departures, $438$ are crowded, which is a proportion of \FSNum{$36.5\%$}.
+\item The worked pipeline, the debrief and the model memo are \FSConcept{withheld until after the submission gate} later in this deck, so your prompt and your audit must be your own work first.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: question, concept
+\begin{frame}[label=fse315-submit]{Lab Brief: What You Submit and What Is Forbidden}
+\begin{itemize}\fsitems[0.5em]
+\item Your submission must contain the \FSKey{exact prompt} that you used, the code that the AI produced, and your rerun log with new seeds.
+\item Your submission must also contain a \FSConcept{leakage check} and an audit memo that is five lines long.
+\item The allowed features are peak, rain, headway, teaching week and event, and each of these features is known \FSGood{before} departure.
+\item You must not use the post-departure load factor, and you must not tune anything on the \FSWarn{test set}.
+\item The primary metric is declared in advance, and this metric is the \FSKey{Brier score}.
+\item The decision threshold comes from the stated costs $C_{FN}:C_{FP}=2:1$ by Topic~E3.10's method (costs as on the Topic~E3.13 model card), chosen on validation, never on test.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: concept
+\begin{frame}[label=fse315-dictionary]{The Data Dictionary: Timing Is Part of the Data}
+The file \texttt{data/shuttle\_synthetic.csv} (scoped: \texttt{E3\_15/shuttle\_synthetic.csv}) has $1200$ rows and $8$ columns, and there are no missing-value codes. \FSSynthetic
+\begin{center}\small
+\begin{tabular}{@{}p{30mm}p{52mm}p{40mm}@{}}\toprule
+Variable & Meaning, type and units & Known when?\\\midrule
+\texttt{peak} & Peak hour, $0$ or $1$ & Before departure\\
+\texttt{rain} & Rainfall in millimetres, $0$ means dry & Before departure\\
+\texttt{headway} & Scheduled minutes between departures & Before departure\\
+\texttt{teaching}, \texttt{event} & Teaching week and campus event, each $0$ or $1$ & Before departure\\
+\texttt{load\_factor} & Load after departure, a proportion & \FSWarn{After departure}\\
+\texttt{crowded} & Outcome, $0$ or $1$; $438$ crowded & After departure\\
+\texttt{split} & Train, validation or test label & Fixed in advance\\
+\bottomrule
+\end{tabular}
+\end{center}
+The split column is the seed-$42$ stratified split, with $719$ training, $180$ validation and $301$ test departures, and the test set contains $110$ crowded departures.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse315-prompting-skill]{Prompting Skill: Specify the Pipeline, Not Just the Goal}
+\begin{itemize}\fsitems[0.85em]
+\item An AI assistant helps most by drafting the \FSConcept{boilerplate} quickly, and this boilerplate includes the split, the scaling, the model fitting and the scoring.
+\item The prompting skill is to pin down the split, the leakage rules, the metric and the output format in your prompt, before any code comes back.
+\item If you do not pin these choices down, then the tool will choose them for you, and it may choose them \FSWarn{badly} while still sounding confident.
+\item Your prompt should apply the \FSKey{five-clause contract} from Topic~1.4 (revisited in Topic~1.9), and it should state the file, the counts and the feature timing explicitly.
+\item Use Copilot on your CUHK account, and attach only synthetic or approved open data, never real operational or personal records.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: ai, example
+\begin{frame}[fragile,label=fse315-faulty]{What Comes Back May Look Like This (Invented)}
+The code below is illustrative AI output, and we invented this output so that you can practise diagnosing it; it is not a real Copilot run.
+\begin{fsai}[AI-written pipeline --- planted faults to find]
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+X = df[['peak','rain','headway','teaching','event','load_factor']]
+Xs = StandardScaler().fit_transform(X)          # all rows
+Xtr,Xte,ytr,yte = train_test_split(Xs,y,test_size=.25)
+model.fit(Xtr,ytr)
+print('accuracy', model.score(Xte,yte))         # 0.844
+\end{lstlisting}
+\end{fsai}
+In your pair, list every fault you can find before the gate, and for each fault write one sentence explaining why it inflates or misleads the reported performance.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fse315-honest-diagram]{The Honest Pipeline, Drawn}
+The diagram below shows the honest order of operations, and every step in this order respects the boundary between training and testing.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\foreach \lab/\sub [count=\i] in {Split first/{seed 42, stratified},Fit on train/{scaler + model},Choose on validation/{threshold by cost},Score once on test/{Brier, AUC, counts},Audit/{seeds + leakage}}{
+ \node[fsbox,text width=23mm,minimum height=17mm,font=\small] (s\i) at ({(\i-1)*2.75},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i); \fi}
+\node[font=\small\bfseries,FSNavy] at (5.5,1.5) {Nothing fitted on test; nothing measured after departure};
+\end{tikzpicture}
+\end{center}
+Use this order as the checklist for your own prompt, and state each step explicitly rather than hoping the tool infers it.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: concept
+\begin{frame}[label=fse315-order]{Why the Order Is the Method}
+\begin{itemize}\fsitems[0.85em]
+\item The order of the steps is itself the \FSKey{method}, and it is not merely a matter of tidy code.
+\item Every fitted object is fitted without the rows on which it will be judged, and these objects include the \FSConcept{scaler}, the imputer, the feature selector, the model and the threshold.
+\item The same rule applies inside cross-validation, where preprocessing and feature selection belong \FSGood{inside each fold}, never on all rows before folding.
+\item A pipeline object in code enforces this order mechanically, and that enforcement is exactly what you ask the AI to write.
+\item Duplicate rows across the split break the same boundary quietly, so your leakage check should look for them as well.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: gate
+\begin{frame}[label=fse315-gate]{Submission Gate: Stop Here and Submit}
+\begin{fscaution}[Lab protocol --- to be confirmed before the lab]
+\begin{itemize}\fsitems[0.7em]
+\item Submit your exact prompt, the AI-produced code, your new-seed rerun log, your leakage check and your five-line audit memo before reading further.
+\item Everything after this slide is the debrief: the fault diagnosis, the worked honest pipeline, the seed reruns, the leakage ablation, the copy-ready prompt with checked R and Python code, the rubric and the model memo.
+\item Reading ahead before submitting would turn the lab into copying, so the gate is part of the assessment design, not a formatting device.
+\end{itemize}
+\end{fscaution}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+\section{Learner reruns with new seeds and checks for leakage}
+% FS-ID: E3.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse315-predict-seeds]{Predict First: Learner reruns with new seeds and checks for leakage}
+\FSPredict{The debrief reruns one honest pipeline with eight different split seeds, changing nothing else. Predict: how far apart will the best and worst test accuracies be --- under one point, about three points, or over ten points? And predict what happens to every metric when the post-departure load factor is allowed back in as a feature.}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: verify, concept
+\begin{frame}[label=fse315-diagnose-leakage]{Debrief Diagnosis: Leakage and Preprocessing Faults}
+The table below names the first two faults in the invented code, and it explains why each fault inflates or misleads the reported performance.
+\begin{center}\small
+\begin{tabular}{@{}p{38mm}p{84mm}@{}}\toprule
+Fault & Why it inflates or misleads\\\midrule
+\texttt{load\_factor} is included & The load factor is measured after departure, so the answer leaks into the features. \FSHcode{H2}\\
+The scaler is fit on all rows & The test rows influence the training preprocessing, so the split is no longer clean.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The returned code runs without error, and it prints a better-looking number than the honest pipeline prints, which is exactly why running code is not the same as \FSKey{correct} code.
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: verify, concept
+\begin{frame}[label=fse315-diagnose-metric]{Debrief Diagnosis: Metric Drift and Missing Counts}
+The table below names the remaining faults, and these faults concern what is reported rather than how the model is fitted.
+\begin{center}\small
+\begin{tabular}{@{}p{38mm}p{84mm}@{}}\toprule
+Fault & Why it inflates or misleads\\\midrule
+Accuracy at $0.50$ is reported & The brief declared the Brier score as primary and the threshold from the costs, so this \FSWarn{metric drift} hides the decision.\\
+No seed and no counts are given & The split cannot be rerun, and the sample size $n$ behind the score is unstated. \FSHcode{H1}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The value $0.844$ printed by the invented code is \FSConcept{illustrative}, because we invented that output; the priced and controlled leakage ablation later in this debrief is where the honest comparison is made.
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: verify, concept
+\begin{frame}[label=fse315-lesson]{The Lesson of the Diagnosis}
+\begin{itemize}\fsitems[0.85em]
+\item Each fault in the diagnosis is a \FSConcept{design} error, and each such error is invisible to the question ``does it run?''.
+\item A prompt that forbids these faults in advance gives you the checklist for the audit, so you check the returned output against your own prompt, clause by clause.
+\item The honest pipeline below is \FSKey{ridge-penalised logistic regression} with penalty $\lambda=1$ on standardised slopes, the scaler fitted on training rows only, and the threshold chosen on validation by the stated cost.
+\item The theory threshold for costs $C_{FN}:C_{FP}=2:1$ is $1/(1+2)=0.333$ if the probabilities are calibrated, and the validation grid below is how we choose in practice.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example
+\begin{frame}[label=fse315-reference]{The Honest Pipeline: Reference Results}
+\begin{itemize}\fsitems[0.75em]
+\item On the validation set, the costs $\mathrm{FP}+2\mathrm{FN}$ at thresholds $0.25, 0.30, 0.35, 0.40, 0.45, 0.50$ are \FSNum{$72, 71, 67, 74, 79, 81$}, so the chosen threshold is \FSKey{$0.35$}.
+\item Scored once on the test set ($n=301$, with $110$ crowded), the honest pipeline gives a \FSKey{Brier score of $0.170$} and an AUC of $0.811$, with accuracy $0.734$ at the $0.50$ threshold.
+\item At the chosen threshold of $0.35$, the confusion counts TP/FP/FN/TN are \FSNum{$85/58/25/133$}, as in Topic~E3.13.
+\item The sensitivity is therefore $85/110=0.773$, the precision is $85/143=0.594$, the flag rate is $47.5\%$, and the cost is $58+2\times25=108$, against $127$ at the $0.50$ threshold.
+\item These values are reproduced by the checked R and Python code in the next section, in both languages to every printed digit.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: verify
+\begin{frame}[label=fse315-excel]{Reading the Counts: Excel as the Count Check}
+\begin{itemize}\fsitems[0.85em]
+\item Excel needs no model to verify the decision arithmetic, because the counts alone give the sensitivity $85/(85+25)=0.773$.
+\item The same counts give the cost $58+2\times25=\FSNum{108}$ in Excel, matching the code output exactly.
+\item This agreement is the \FSKey{recompute} step of C.R.O.S.S., and it catches transposed confusion counts, which are a common silent error.
+\item If your rerun disagrees with the reference values by more than rounding, then you should check the split, the leakage rules and the scaler, in that order.
+\item A different penalty or an unpenalised fit is a different method, so any such difference must be named and explained rather than hidden.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example, visual
+\begin{frame}[label=fse315-seed-intro]{Rerun With New Seeds: How Much Is Split Luck?}
+\begin{itemize}\fsitems[0.85em]
+\item We now rerun the same honest logistic pipeline with split seeds $1$ to $8$, and all of these data remain synthetic. \FSSynthetic
+\item Each seed re-splits the data into training, validation and test sets, so the test rows themselves change from seed to seed.
+\item This rerun therefore prices the \FSConcept{split luck} in a single reported score.
+\item This rerun is not eight looks at one sealed test set, because each seed judges the model on different rows.
+\item The figure on the next slide plots the Python rerun, and the R rerun is reported alongside it in the checked outputs.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example, visual
+\begin{frame}[label=fse315-fig-seed]{Test Accuracy Across the Eight Seeds}
+The figure below plots the test accuracy for each seed, and the vertical scale is chosen so that the seed-to-seed movement is visible. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.8cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Test accuracy ranges 0.714--0.741 across seeds: quote a range},
+  xlabel={Split seed (Python rerun)},ylabel={Test accuracy},ymin=0.69,ymax=0.76,
+  xtick={1,2,3,4,5,6,7,8}]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.6pt]
+  table[x=seed,y=accuracy,col sep=comma]{data/fig_seed.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example
+\begin{frame}[label=fse315-seed-lesson]{What the Seed Reruns Teach Us}
+\begin{itemize}\fsitems[0.8em]
+\item In the Python rerun, the accuracy moves by \FSNum{$2.7$ points} across the seeds, from $0.714$ to $0.741$, and the AUC ranges from $0.767$ to $0.824$, which is a range of $0.057$.
+\item In the R rerun with the same seed numbers, the accuracy ranges from $0.714$ to $0.744$ and the AUC from $0.756$ to $0.802$, because the two languages use different \FSConcept{random number streams}, so the same seed number does not mean the same split.
+\item This movement comes from the seed alone, because the pipeline and the data are otherwise unchanged.
+\item A single-seed score that is quoted to three decimals is therefore \FSWarn{false precision}.
+\item You should report the seed that you used, and you should report the \FSKey{spread across seeds} as well.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example, visual
+\begin{frame}[label=fse315-fig-leakage]{Leakage Check: Ablate the Suspicious Feature}
+The figure below compares the pipeline with and without the post-departure \texttt{load\_factor}, changing nothing else. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.8cm,ybar,bar width=16pt,ymin=0,ymax=1.24,xmin=0.35,xmax=2.65,area legend,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},nodes near coords,
+  nodes near coords style={font=\footnotesize,/pgf/number format/precision=3,/pgf/number format/fixed},
+  legend style={font=\footnotesize,draw=none,fill=none,at={(0.5,0.99)},anchor=north,legend columns=2},
+  title={Leakage flatters every metric: AUC 0.933 vs honest 0.811},
+  ylabel={Score},xtick={1,2},xticklabels={Accuracy,AUC},
+]
+\addplot[fill=FSError!45,draw=FSError]
+  table[x=x,y=leak,col sep=comma]{data/fig_leakage.csv};
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=honest,col sep=comma]{data/fig_leakage.csv};
+\legend{with load\_factor (leak), honest features}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: example
+\begin{frame}[label=fse315-leakage-lesson]{What the Leakage Ablation Teaches Us}
+\begin{itemize}\fsitems[0.85em]
+\item The Brier score also ``improves'' when the load factor is included, and it moves from $0.170$ to \FSNum{$0.103$}, while accuracy moves from $0.734$ to $0.844$ and AUC from $0.811$ to $0.933$.
+\item This controlled ablation adds only the one feature, with train-only scaling and the same seed-$42$ split, so the whole jump is priced to \FSWarn{leakage} alone.
+\item A jump of this size from a single feature is a \FSConcept{leakage alarm}, and it should make you suspicious rather than pleased.
+\item You should ask \FSKey{when} each feature is measured, and you should not ask only how well the feature predicts.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: concept
+\begin{frame}[label=fse315-randomness-1]{Three Kinds of Randomness: Split and Model}
+\begin{itemize}\fsitems[0.85em]
+\item The first kind is \FSConcept{split randomness}, as in the seed figure, and this randomness decides which rows judge the model.
+\item The fix for split randomness is a fixed seed for comparability, together with several seeds for honesty.
+\item The second kind is \FSConcept{model randomness}, and this randomness arises in forests, in boosting and in neural nets.
+\item Model randomness means that the same data can produce a different fit, so the fix is to seed the model and then to average the results or to report their spread.
+\item Our ridge logistic pipeline has no model randomness once the split is fixed, which is why the seed rerun isolates the first kind cleanly.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: concept
+\begin{frame}[label=fse315-randomness-2]{Three Kinds of Randomness: The Data Themselves}
+\begin{itemize}\fsitems[0.85em]
+\item The third kind is \FSConcept{data randomness}, because a new term's departures are new draws from the process.
+\item No seed fixes data randomness, and only fresh labelled data and continued monitoring can address it, as the model card expiry in Topic~E3.13 illustrates.
+\end{itemize}
+\begin{remark*}
+The instruction to rerun with new seeds tests the first two kinds of randomness. Passing that test says nothing about the third kind, so you should scope your claim accordingly, and the \FSKey{scope} sentence in your memo is where that honesty belongs.
+\end{remark*}
+\FSID{E3.15.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Auditing the Pipeline with AI}
+% FS-ID: E3.15.1 | FS-STAGE: predict
+\begin{frame}[label=fse315-predict-partb]{Predict First: Prompt, Code, Result: Auditing the Pipeline with AI}
+\FSPredict{The improved prompt names the file, the feature timing, the split, the penalty, the metric and the seeds. Predict: which single clause, if deleted, would most likely bring back a flattering but dishonest score --- and how would your audit catch it?}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse315-weak-improved]{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSWarn{weak prompt} --- ``Build the best model to predict crowding and tell me how good it is'' --- names no file, no feature timing, no split, no metric and no seed, so the reply can choose all five silently.
+\item An \FSGood{improved prompt} states the role and context, describes the data file with its variables, types, units and missing-value codes, and fixes the question and the method.
+\item The improved prompt also demands counts first, pins every seed, forbids the post-departure feature, and requires a leakage ablation and a new-seed rerun.
+\item The next slides give the improved prompt in full, as copy-ready plain text, followed by checked R and Python code and its verbatim output.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse315-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract from Topic~1.4 (revisited in Topic~1.9) applied to a modelling pipeline. Paste the contract first, then the improved prompt on the next three slides, into Copilot on your CUHK account, with synthetic or approved open data only.
+\begin{itemize}\fsitems[0.7em]
+\item We attach the file and ask for the row counts, split counts and missing cells \FSKey{first}.
+\item We require code for every number that the reply reports, in both R and Python with the packages named.
+\item We require the reply to separate the \FSConcept{results}, the interpretation and the assumptions from one another.
+\item We forbid causal language, because these are observational synthetic departures, and we forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run before trusting the pipeline.
+\end{itemize}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse315-prompt-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student in a modelling lab analysing a synthetic teaching dataset of campus shuttle departures. The file 'shuttle_synthetic.csv' (scoped: E3_15/shuttle_synthetic.csv) has 1200 rows and 8 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'headway' (scheduled minutes between departures), 'teaching' (0 or 1), 'event' (0 or 1), 'load_factor' (measured after departure), 'crowded' (0 or 1, the outcome; 438 of 1200 departures are crowded) and 'split' (train, validation or test). There are no missing-value codes. The first five features are known before departure; 'load_factor' is not. My question is: how well can we predict crowded departures before they leave, and at what threshold should we flag a departure when a missed crowded departure costs twice a needless flag?
+\end{lstlisting}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse315-prompt-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (numpy and pandas only; do not use scikit-learn or tidymodels in this topic) that: (1) prints the number of rows, columns, missing cells, split counts and crowded count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 42 stratified split: 719 train, 180 validation, 301 test) and never tunes anything on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, with the scaler fitted on training rows only, and any imputation or feature selection also fitted inside the training data or inside each fold, never on all rows; (4) never uses 'load_factor' as a feature in the honest pipeline;
+\end{lstlisting}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse315-prompt-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(5) chooses the flagging threshold on the validation set from 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50 by minimising false positives plus twice false negatives, then scores the test set once, reporting the Brier score as the primary metric, plus AUC, accuracy at 0.50, and the confusion counts at the chosen threshold; (6) reruns the same pipeline with new stratified split seeds 1 to 8 and reports the range of test accuracy and AUC; (7) runs one leakage ablation that adds only 'load_factor', so I can see how much leakage flatters the metrics. Set and state every seed. Present computed results, interpretation and assumptions in separate sections, use no causal language, and end with three checks I should perform before trusting this pipeline. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/shuttle_pipeline.R}
+Counts come \FSKey{before} modelling, exactly as the prompt required.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/shuttle_pipeline.R}
+The scaler is fitted on training rows only; R \texttt{sd} divides by $n-1$.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/shuttle_pipeline.R}
+The Newton steps fit the ridge penalty $\lambda=1$ on standardised slopes.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=31,lastline=40]{code/shuttle_pipeline.R}
+AUC uses tie-averaged ranks, so tied probabilities are handled honestly.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=41,lastline=50]{code/shuttle_pipeline.R}
+The threshold is chosen on validation before the test set is scored once.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r6]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=51,lastline=60]{code/shuttle_pipeline.R}
+Only after honest scoring is the labelled leakage ablation run.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r7]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=61,lastline=70]{code/shuttle_pipeline.R}
+The seed rerun re-splits stratified by outcome for seeds $1$ to $8$.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-r8]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=71,lastline=77]{code/shuttle_pipeline.R}
+The final line prints the R version that produced the output.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/shuttle_pipeline.py}
+Counts come \FSKey{before} modelling; scikit-learn is not used in this topic.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/shuttle_pipeline.py}
+The scaler is fitted on training rows only; numpy \texttt{std} divides by $n$.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=30]{code/shuttle_pipeline.py}
+The Newton steps fit the same ridge penalty as the R code.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=31,lastline=40]{code/shuttle_pipeline.py}
+AUC uses tie-averaged ranks, matching the R calculation.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=41,lastline=50]{code/shuttle_pipeline.py}
+The honest feature list excludes \texttt{load\_factor} throughout.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=51,lastline=60]{code/shuttle_pipeline.py}
+The forbidden feature appears only in the labelled leakage ablation.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py7]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=61,lastline=70]{code/shuttle_pipeline.py}
+The seed rerun uses \texttt{default\_rng} for seeds $1$ to $8$.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse315-code-py8]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=71,lastline=78]{code/shuttle_pipeline.py}
+The final line prints the Python, numpy and pandas versions.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse315-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuttle_r.txt}
+This is the verbatim console output of running the R code with Rscript (R version 4.3.3, 2024-02-29), shipped as \texttt{outputs/shuttle\_r.txt} and not typed by hand.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse315-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuttle_python.txt}
+This is the verbatim console output of running the Python code with Python 3.12.3 (numpy 1.26.4, pandas 2.1.4), shipped as \texttt{outputs/shuttle\_python.txt} and not typed by hand.
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: output
+\begin{frame}[label=fse315-reading-output]{Reading the Output: Counts, Threshold, Scores, Ranges}
+\begin{itemize}\fsitems[0.65em]
+\item The \FSKey{diagnostics} come first: $1200$ rows, $8$ columns, no missing cells, split counts $719/180/301$ and $438$ crowded departures, in both languages.
+\item The validation costs $72, 71, 67, 74, 79, 81$ choose the threshold $0.35$ before the test set is touched, and the test output then gives Brier $0.170$, AUC $0.811$ and counts $85/58/25/133$.
+\item The leakage ablation line prices the forbidden feature at accuracy $0.844$, AUC $0.933$ and Brier $0.103$, against the honest $0.734$, $0.811$ and $0.170$.
+\item The seed lines report ranges, not winners: Python accuracy $0.714$--$0.741$ and AUC $0.767$--$0.824$, while R gives accuracy $0.714$--$0.744$ and AUC $0.756$--$0.802$.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: output
+\begin{frame}[label=fse315-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Scaler divisor.} R \texttt{sd} divides by $n-1$ while numpy \texttt{std} divides by $n$ unless \texttt{ddof=1} is set; on training rain the two SDs are $3.2133$ and $3.2111$ millimetres, a ratio of $\sqrt{719/718}$, and the headline metrics agree to three decimals either way.
+\item \FSWarn{Random number streams.} The same seed numbers $1$ to $8$ give different splits in R and Python, so the seed ranges differ; a seed pins a stream within one language, not across languages.
+\item \FSWarn{Model defaults.} Base R \texttt{glm} is unpenalised and library logistic models usually carry a default penalty, so the prompt names the ridge penalty $\lambda=1$ explicitly; scikit-learn is not used in this topic and tidymodels is not installed here, so this deck never claims to have run them.
+\item \FSWarn{Missing values.} R \texttt{read.csv} reads \texttt{NA} as missing while pandas also treats several strings as missing by default, so the printed missing-cell count is the check that both read the same file.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: prompt
+\begin{frame}[label=fse315-followups-1]{Follow-Up Prompts: Seeds and Leakage}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{New-seed rerun:} ``Rerun exactly the same pipeline with stratified split seeds 1 to 8, changing nothing else. Print the test accuracy and AUC for every seed and their ranges, and explain in two sentences why a single-seed score quoted to three decimals is false precision.'' The output changes from one winning number to an honest \FSConcept{range}.
+\item \FSKey{Leakage check:} ``Audit this pipeline for leakage. For every feature, state when it is measured. Check that the scaler, any imputation and any feature selection are fitted inside the training data or inside each fold, check for duplicate rows across the split, and run the ablation that adds only the post-departure load factor.'' The output changes from a score to a \FSConcept{timing audit} with a priced ablation.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: prompt
+\begin{frame}[label=fse315-followups-2]{Follow-Up Prompts: Debug, Defaults, Scope}
+\begin{itemize}\fsitems[0.75em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means, give me corrected code showing what changed, and check whether my split column, feature list or threshold was silently altered.''
+\item \FSKey{Explain defaults:} ``Explain each line of this code and every default that differs between R and Python here, especially the standard deviation divisor, the random number streams behind the same seed number, missing-value handling, and what an unpenalised glm or a default-penalty library model would change.''
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in one sentence a sceptical reader would accept, stating that the data are synthetic, the test size, the primary metric, the seed range, and that no causal or real-operations claim follows.''
+\item The lesson is that \FSGood{better prompts produce more checkable pipelines}: every follow-up forces the tool to expose something the first answer hid.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S. and the Debrief}
+% FS-ID: E3.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse315-predict-cross]{Predict First: Verification with C.R.O.S.S. and the Debrief}
+\FSPredict{An AI tool is about to summarise this lab in one confident sentence. Predict which word in that sentence will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse315-cross-1]{C.R.O.S.S. on the Lab Output: Count, Recompute, Other}
+\begin{itemize}\fsitems[0.75em]
+\item For \FSKey{Count}, the data contain $1200$ rows, the split is $719/180/301$, and the test set contains $110$ crowded departures, so any other sample size stops the audit. \FSHcode{H1}
+\item For \FSKey{Recompute}, you obtain the Brier score and the AUC by a second route in the other language, and you check the counts $85/58/25/133$ at the threshold of $0.35$ in Excel.
+\item For \FSKey{Other tools}, you open a fresh chat with the same prompt, and you compare the \FSConcept{design choices} about the split, the leakage rules and the metric, rather than comparing the scores alone.
+\item Both tools agreeing on a flattering score is still not evidence, because both may have made the same silent choice.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse315-cross-2]{C.R.O.S.S. on the Lab Output: Principles and Scope}
+\begin{itemize}\fsitems[0.85em]
+\item For \FSKey{Statistical principles}, the preprocessing sits inside the training data, the threshold is chosen on the validation set, and every feature is timed before departure. \FSHcode{H2}
+\item The seed rerun and the leakage ablation are principles checks too, because they price split luck and leakage instead of asserting them away.
+\item For \FSKey{Sources and scope}, the shuttle data are synthetic, so no claim about real CUHK operations follows from this lab. \FSSynthetic
+\item The word ``proving'' is therefore the first thing that we delete from any AI summary of this lab, because the design supports a scoped predictive statement and nothing stronger.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: interpret, practice
+\begin{frame}[label=fse315-rubric]{Debrief: The Rubric}
+\begin{itemize}\fsitems[0.75em]
+\item The \FSWarn{PROPOSED} rubric carries $10$ marks in total, and it will be confirmed before the lab; it is not an approved course requirement.
+\item The prompt quality carries $2$ marks, and the honest pipeline, covering the split and the preprocessing, carries $3$ marks.
+\item The seed reruns carry $2$ marks when you report them as a \FSKey{range}, and the leakage check with its ablation carries $2$ marks.
+\item The audit memo carries the remaining $1$ mark.
+\item Your mark is capped at $5/10$ if a leakage feature or any test-set tuning survives in your submission.
+\end{itemize}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: interpret, practice
+\begin{frame}[label=fse315-memo]{Debrief: A Model Five-Line Memo}
+The box below gives a model audit memo, and it belongs after the submission gate, once every pair has submitted.
+\begin{fsinterpret}[Debrief --- model five-line memo]
+Measured: $1200$ synthetic departures, test $n=301$, crowded $110$; ridge logistic pipeline, scaler in training, threshold $0.35$ on validation; Brier $0.170$, AUC $0.811$, sensitivity $0.773$.
+
+Missing: no real operations data; post-departure load factor excluded.
+
+Comparison: Python seeds $1$--$8$ accuracy $0.714$--$0.741$; leakage ablation AUC $0.933$ with load factor vs $0.811$ honest.
+
+Supported: a peak-hour flagging tool on synthetic data.
+
+Not supported: causal claims or use on real routes.
+\end{fsinterpret}
+\FSID{E3.15.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse315-predict-exercises]{Predict First: Exercises}
+\FSPredict{In one exercise a pipeline reports an AUC of $0.93$, and in another a pair wants to submit the higher-scoring leaky pipeline. Predict which single check you would run first in each case, before you read the questions in full.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse315-exercises-1]{Exercises (1 of 4)}
+\begin{enumerate}\fsitems[0.85em]
+\item Rewrite this weak prompt so that it pins down the split, the leakage rules, the metric and the counts: ``Build the best model to predict crowding and tell me how good it is.''
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item A pipeline reports an AUC of $0.93$. Name three checks, in order, that you would perform before believing this value.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse315-exercises-2]{Exercises (2 of 4)}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{3}
+\item Your rerun gives an accuracy of $0.714$, whereas your partner's seed gives an accuracy of $0.741$. Neither of you has made an error, so explain this difference and state what you would report.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item \textbf{Refuse or repair.} A pair argues as follows: ``Copilot's pipeline scored $0.844$ accuracy, which beats our honest $0.734$, so we submitted Copilot's pipeline.'' Decide whether this argument should be refused or repaired, and justify your decision.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse315-exercises-3]{Exercises (3 of 4)}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{5}
+\item \textbf{Transfer.} List the leakage risks in a pipeline that predicts examination failure from synthetic student records, and include one preprocessing leak in your list.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse315-exercises-4]{Exercises (4 of 4)}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{6}
+\item \textbf{Transfer.} You prompt an AI to predict heavy rain in the next hour from synthetic weather-station data. The returned pipeline includes ``rainfall in the next hour'' as a feature, and it scales the data by using all of the rows. What is wrong, and how should the prompt have prevented it?
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse315-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{7}
+\item \textbf{Method transfer.} A new synthetic dataset records $900$ library hours, of which $278$ are full, with features peak, rain in millimetres, exam week and event known before the hour, and seats taken measured after the hour starts. \FSSynthetic{} The data are shipped in \texttt{data/transfer\_library\_synthetic.csv} (scoped: \texttt{E3\_15/transfer\_library\_synthetic.csv}) with a seed-$7$ stratified split of $539$ training, $135$ validation and $226$ test hours and no missing values. Modify the improved prompt for this dataset, run the resulting code in both R and Python, and report the validation-chosen threshold, the test Brier score, AUC, accuracy at $0.50$ and confusion counts, plus one leakage ablation. Explain one default or assumption difference between the two languages, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15 | FS-STAGE: stop gate
+\begin{frame}[label=fse315-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.15}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-1-answer-1]{Answer: Exercises (1 of 4) --- Exercise 1}
+\FSAnswer{Your prompt should resemble the improved prompt in the Prompt, Code, Result section, because it states the file and the counts first, it fixes a stratified split with a seed, it places the preprocessing inside the training data, it names the forbidden feature, it declares the metric and the threshold rule, it asks for code behind every number in both languages, and it requests three human checks.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-1-answer-2]{Answer: Exercises (1 of 4) --- Exercise 2}
+\FSAnswer{You should check the feature timing with a leakage ablation first, you should check the preprocessing and split order secondly, and you should check the counts and the metric and threshold against the brief thirdly. The ablation in this topic moves AUC from $0.811$ honest to $0.933$ with the load factor, so $0.93$ is a leakage alarm until priced otherwise.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-2-answer-3]{Answer: Exercises (2 of 4) --- Exercise 3}
+\FSAnswer{The difference is split randomness, because the Python accuracies across seeds $1$ to $8$ range from $0.714$ to $0.741$, and the R range with the same seed numbers is $0.714$ to $0.744$. You should report the seed or seeds that you used together with the range, and you should not report a single winning value.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-2-answer-4]{Answer: Exercises (2 of 4) --- Exercise 4}
+\FSAnswer{The higher value is worse evidence here, because the controlled ablation shows that $0.844$ is what the post-departure load factor produces, against $0.734$ honest. The repair is the honest pipeline, with a Brier score of $0.170$ and the seed range reported, and under the rubric a surviving leakage feature caps the mark at $5/10$.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-3-answer-5]{Answer: Exercises (3 of 4)}
+\FSAnswer{The final grade and a post-exam counselling flag would both leak if they were used as features, because each is recorded after the outcome is known. Imputing or scaling with all of the students before splitting is a preprocessing leak, tuning the threshold on the test cohort is a further leak, and duplicate students across the split would break the boundary quietly.}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-exercises-4-answer-6]{Answer: Exercises (4 of 4)}
+\FSAnswer{The diagnosis is the same in this new domain, because the rainfall feature is the future itself and is therefore leakage, and the scaling must be fitted on the training rows only. The splits should also respect time, so you train on the earlier months and test on the later months rather than shuffle storms across the boundary, and the prompt must state the feature timing and the split design because the tool will not infer them from the goal alone. \FSHcode{H2}}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse315-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $900$ rows, $7$ columns, no missing cells, split $539/135/226$, with $278$ full hours and $70$ full in test. The validation costs at thresholds $0.25$ to $0.50$ are $50, 51, 51, 62, 58, 60$, so the chosen threshold is $0.25$, which sits at the edge of the grid and should be flagged as such rather than celebrated. On test, the honest pipeline gives Brier $0.188$, AUC $0.716$ and accuracy $0.704$ at $0.50$; at $0.25$ the counts TP/FP/FN/TN are $55/75/15/81$, with sensitivity $0.786$ and cost $105$. The leakage ablation adding only seats taken after the hour starts flatters accuracy to $0.929$, AUC to $0.977$ and Brier to $0.054$, which is a leakage alarm, not a discovery. A default difference to name is the scaler divisor (R $n-1$, numpy $n$). C.R.O.S.S. audit: counts were printed first, the threshold was chosen on validation and test scored once in both languages, the forbidden post-outcome feature was priced by ablation, and the synthetic data support no claim about real library hours.
+\FSID{E3.15.2}
+\end{frame}
+\fi
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: interpret
+\begin{frame}[label=fse315-scope]{Scope of This Lab and What Comes Next}
+\begin{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item In this lab, you prompt for a pipeline with the split, the feature timing and the metric pinned down in advance.
+\item You then rerun the pipeline across seeds, you ablate the suspicious features, and you audit the whole output with C.R.O.S.S.
+\item The claims stay inside the synthetic shuttle departures, because no real operations data were used and no causal design was run. \FSSynthetic
+\item The next topic is E3.16, which is the held-out comparison project.
+\end{itemize}
+\end{fsinterpret}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse315-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: fill in the blanks, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about [context]. The file '[file]' has [rows] rows and [columns] columns: [each variable with type and units, the outcome, and any variable measured after the outcome]. Missing-value codes are [codes or none]. Features known before the outcome are [list]; forbidden post-outcome features are [list]. My question is: how well can we predict [outcome] in advance, and at what threshold should we flag a case when a missed case costs [ratio] times a needless flag?
+\end{lstlisting}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse315-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code ([packages]) and Python code ([packages]) that: (1) prints rows, columns, missing cells, split counts and outcome count first, and checks duplicates; (2) uses the stated split [seed and sizes] and never tunes on the test set; (3) fits [model and penalty], with scaler, imputation and feature selection fitted inside training data or each fold only; (4) chooses the threshold on validation by the stated cost, then scores test once with [primary metric] primary plus [secondary metrics and counts]; (5) reruns with new split seeds [seeds] and reports ranges; (6) runs a leakage ablation adding only [forbidden feature]. Set and state every seed. Present results, interpretation and assumptions separately, use no causal language unless the design supports it, and end with three checks I should perform. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.15.1}
+\end{frame}
+
+% FS-ID: E3.15 | FS-STAGE: credits
+\begin{frame}[label=fse315-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.75em]
+\item All datasets in this topic are original synthetic teaching constructions, generated with stated seeds and shipped in the topic data folder with a verification script and expected values. \FSSynthetic
+\item The shuttle departures, the library transfer hours, the invented faulty AI code, the lab protocol and the rubric are our own teaching constructions, and no claim about real CUHK operations follows from them.
+\item The five-clause prompt contract is FlippedStat's own Topic~1.4 contract (revisited in Topic~1.9), applied here to a modelling pipeline.
+\item Code was checked by running it with R 4.3.3 (base R) and Python 3.12.3 (numpy 1.26.4, pandas 2.1.4); scikit-learn and tidymodels were not used in this topic and were not run.
+\end{itemize}
+\FSID{E3.15}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+This weak prompt is shown only so that you can recognise and repair it.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Build the best model to predict crowding and tell me how good it is.
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text from the PDF; paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student in a modelling lab analysing a synthetic teaching dataset of campus shuttle departures. The file 'shuttle_synthetic.csv' (scoped: E3_15/shuttle_synthetic.csv) has 1200 rows and 8 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'headway' (scheduled minutes between departures), 'teaching' (0 or 1), 'event' (0 or 1), 'load_factor' (measured after departure), 'crowded' (0 or 1, the outcome; 438 of 1200 departures are crowded) and 'split' (train, validation or test). There are no missing-value codes. The first five features are known before departure; 'load_factor' is not. My question is: how well can we predict crowded departures before they leave, and at what threshold should we flag a departure when a missed crowded departure costs twice a needless flag?
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (numpy and pandas only; do not use scikit-learn or tidymodels in this topic) that: (1) prints the number of rows, columns, missing cells, split counts and crowded count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 42 stratified split: 719 train, 180 validation, 301 test) and never tunes anything on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, with the scaler fitted on training rows only, and any imputation or feature selection also fitted inside the training data or inside each fold, never on all rows; (4) never uses 'load_factor' as a feature in the honest pipeline;
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(5) chooses the flagging threshold on the validation set from 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50 by minimising false positives plus twice false negatives, then scores the test set once, reporting the Brier score as the primary metric, plus AUC, accuracy at 0.50, and the confusion counts at the chosen threshold; (6) reruns the same pipeline with new stratified split seeds 1 to 8 and reports the range of test accuracy and AUC; (7) runs one leakage ablation that adds only 'load_factor', so I can see how much leakage flatters the metrics. Set and state every seed. Present computed results, interpretation and assumptions in separate sections, use no causal language, and end with three checks I should perform before trusting this pipeline. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+Copy-ready plain text from the PDF; paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. New-seed rerun: 'Rerun exactly the same pipeline with stratified split seeds 1 to 8, changing nothing else. Print the test accuracy and AUC for every seed and their ranges, and explain in two sentences why a single-seed score quoted to three decimals is false precision. State which random number generator each language used.'
+2. Leakage check: 'Audit this pipeline for leakage. For every feature, state when it is measured. Check that the scaler, any imputation and any feature selection are fitted inside the training data or inside each fold, check for duplicate rows across the split, and run the ablation that adds only the post-departure load factor. Report how much each metric moves.'
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-followups-2]{Appendix: Follow-Up Prompts (continued)}
+Continued from the previous slide.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+3. Debugging: 'Here is the error message I got: [paste it]. Explain what it means, give me corrected code showing what changed, and check whether my split column, feature list or threshold was silently altered.'
+4. Explain defaults: 'Explain each line of this code and every default that differs between R and Python here, especially the standard deviation divisor, the random number streams behind the same seed number, missing-value handling, and what an unpenalised glm or a default-penalty library model would change.'
+5. Scope: 'Rewrite your interpretation in one sentence a sceptical reader would accept, stating that the data are synthetic, the test size, the primary metric, the seed range, and that no causal or real-operations claim follows.'
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text from the PDF; paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student in a modelling lab analysing a synthetic teaching dataset of library study-space occupancy. The file 'transfer_library_synthetic.csv' (scoped: E3_15/transfer_library_synthetic.csv) has 900 rows and 7 columns: 'peak' (0 or 1), 'rain' (millimetres, 0 means dry), 'exam_week' (0 or 1), 'event' (0 or 1), 'seats_after' (seats taken, measured after the hour starts), 'full' (0 or 1, the outcome; 278 of 900 hours are full) and 'split' (train, validation or test). There are no missing-value codes. The first four features are known before the hour; 'seats_after' is not. My question is: how well can we predict full hours in advance, and at what threshold should we flag an hour when a missed full hour costs twice a needless flag?
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (numpy and pandas only) that: (1) prints rows, columns, missing cells, split counts and full count first, and checks for duplicate rows; (2) uses the 'split' column as given (seed 7 stratified split: 539 train, 135 validation, 226 test) and never tunes on the test set; (3) fits ridge-penalised logistic regression with penalty lambda equal to 1 on standardised slopes, scaler fitted on training rows only, and any imputation or feature selection inside the training data or each fold; (4) never uses 'seats_after' in the honest pipeline;
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(5) chooses the threshold on validation from 0.25 to 0.50 in steps of 0.05 by minimising false positives plus twice false negatives, then scores test once with Brier score primary, plus AUC, accuracy at 0.50 and confusion counts; (6) runs one leakage ablation adding only 'seats_after'. Set and state every seed, name one default that differs between R and Python, present results, interpretation and assumptions separately, use no causal language, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text from the PDF; paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about [context]. The file '[file]' has [rows] rows and [columns] columns: [each variable with type and units, the outcome, and any variable measured after the outcome]. Missing-value codes are [codes or none]. Features known before the outcome are [list]; forbidden post-outcome features are [list]. My question is: how well can we predict [outcome] in advance, and at what threshold should we flag a case when a missed case costs [ratio] times a needless flag?
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}
+
+% FS-ID: E3.15.1, E3.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse315-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code ([packages]) and Python code ([packages]) that: (1) prints rows, columns, missing cells, split counts and outcome count first, and checks duplicates; (2) uses the stated split [seed and sizes] and never tunes on the test set; (3) fits [model and penalty], with scaler, imputation and feature selection fitted inside training data or each fold only; (4) chooses the threshold on validation by the stated cost, then scores test once with [primary metric] primary plus [secondary metrics and counts]; (5) reruns with new split seeds [seeds] and reports ranges; (6) runs a leakage ablation adding only [forbidden feature]. Set and state every seed. Present results, interpretation and assumptions separately, use no causal language unless the design supports it, and end with three checks I should perform. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E3.15.1, E3.15.2}
+\end{frame}

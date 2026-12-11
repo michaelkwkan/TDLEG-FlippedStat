@@ -1,0 +1,1165 @@
+% Topic E2.3 Risks and odds | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result. Main trial is original synthetic teaching data; stent
+% counts are quoted as reported in IMS Ch.1 (see Credits slide at deck end),
+% transforms recomputed. Numbers asserted by data/verify_E2_3_v14.py and
+% data/make_figure_data.py. Illustrative AI output is invented for diagnosis.
+\theoremstyle{definition}
+\newtheorem*{solutionup}{Solution}
+\begin{frame}{Topic E2.3: What You Will Be Able to Do}
+\FSLO{E2.LO1 --- compute and distinguish risk difference, risk ratio, odds ratio and number needed to treat, and match each to the study design that can estimate it.}
+\begin{itemize}\fsitems[0.9em]
+\item You will compute the \FSConcept{risk difference}, the \FSConcept{risk ratio}, the \FSConcept{odds} in each group, the \FSConcept{odds ratio} and the \FSConcept{number needed to treat} from one $2\times2$ table.
+\item You will name the \FSKey{method} behind every interval and test: Wald, Newcombe, pooled, unpooled, exact, Yates on or off.
+\item You will judge when an odds ratio may, and may not, be read as a risk ratio.
+\item You will use AI to start the analysis in R and Python, then verify the output with C.R.O.S.S.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+
+\section{Risk Difference}
+\begin{frame}{Predict First: Four Numbers From One Table}
+\FSPredict{A trial gives missed appointments of $30$ out of $200$ with reminders and $50$ out of $200$ without. Before any formula: which single number would you report to a clinic manager, and which to a patient? Commit to an answer and a reason.}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: question
+\begin{frame}{One Trial, Four Numbers: Which Do You Report?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a Hong Kong clinic trial \FSSynthetic{} randomises \FSNum{$400$} patients either to text-message reminders or to usual care, and suppose that we record whether each patient misses the appointment.
+\item The number of missed appointments is \FSNum{$30$ out of $200$} patients in the reminder group, whereas the number of missed appointments is \FSNum{$50$ out of $200$} patients in the control group.
+\item The corresponding risks are therefore \FSNum{$15\%$} with reminders and \FSNum{$25\%$} without reminders, and our task in this topic is to describe this contrast \FSKey{honestly}.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: question
+\begin{frame}{One Trial, Four Numbers (continued)}
+The table below records the full outcome counts for the two groups in the trial \FSSynthetic.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Missed & Attended & Total\\\midrule
+Reminder & $30$ & $170$ & $200$\\
+Control & $50$ & $150$ & $200$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item We might describe the effect as ``$10$ points'', as ``$40\%$ lower'', as ``odds halved'', or as ``treat $10$ to prevent one'', and all four descriptions are computable from this table.
+\item These four descriptions are \FSWarn{not interchangeable}, however, and this topic separates them carefully.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: concept
+\begin{frame}{Risk Difference: The Absolute Contrast}
+\begin{definition}
+If we write $p_1$ for the risk in the treated or exposed group and $p_0$ for the risk in the control group, then the \FSConcept{risk difference} is $\text{RD}=p_1-p_0$, and we report this difference in \FSKey{percentage points} whenever the risks themselves are percentages.
+\end{definition}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: example
+\begin{frame}{Risk Difference: The Absolute Contrast (continued)}
+\begin{solutionup}
+\begin{itemize}\fsitems[0.8em]
+\item In our trial the risk difference is $\text{RD}=0.15-0.25=\FSNum{-0.10}$, so reminders are associated with \FSNum{$10$ percentage points} fewer missed appointments.
+\item If we scale this difference to $1{,}000$ patients who receive reminders, then we expect about \FSNum{$100$ fewer misses}, and this is the scale on which a clinic manager budgets.
+\item The \FSWarn{sign convention} matters, so we must state the order of the subtraction, which here is reminder minus control, every time we report a risk difference.
+\end{itemize}
+\end{solutionup}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: concept
+\begin{frame}{Percentage Points Are Not Percent}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The phrase ``$10\%$ fewer'' would mean that the risk falls from $25\%$ to $22.5\%$, because a \FSKey{relative} reduction of $10\%$ removes one tenth of the original risk.
+\item The distinction between \FSConcept{points} and \FSConcept{percent} was the trap that we met in Topic~E2.1, and it remains the commonest reporting error in this elective.
+\end{itemize}
+\end{remark*}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: concept, proof
+\begin{frame}{Risk Differences Scale With Baseline Risk}
+\begin{proposition}
+If we write $\text{RR}=p_1/p_0$ for the risk ratio, then the risk difference satisfies $\text{RD}=p_0(\text{RR}-1)$, so at a fixed risk ratio the \FSKey{absolute} effect is proportional to the \FSConcept{baseline risk} $p_0$.
+\end{proposition}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: proof, example
+\begin{frame}{Risk Differences Scale With Baseline Risk (continued)}
+\begin{proofup}
+We obtain the identity by substituting $p_1=\text{RR}\cdot p_0$ into the definition, because $p_1-p_0=\text{RR}\cdot p_0-p_0=p_0(\text{RR}-1)$. \qed
+\end{proofup}
+\begin{solutionup}
+In our trial the risk ratio is $\text{RR}=0.60$ and the baseline risk is $p_0=0.25$, so the identity gives $\text{RD}=0.25\times(-0.40)=\FSNum{-0.10}$, which agrees with the direct calculation on the slide ``Risk Difference: The Absolute Contrast (continued)''.
+\end{solutionup}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: example, interpret
+\begin{frame}{Transporting an Absolute Effect to a New Baseline}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we transport the same relative effect to a clinic whose baseline risk is only $5\%$, so that the risk difference becomes $\text{RD}=0.05\times(-0.40)=\FSNum{-0.02}$, which is only $2$ percentage points.
+\item \FSKey{Absolute benefits} therefore shrink where the baseline risk is low, even when the relative effect stays exactly the same.
+\item We should consequently report the \FSConcept{baseline risk} beside every risk difference, because the difference alone does not tell the reader where it applies.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: concept, method
+\begin{frame}{Uncertainty for a Risk Difference: Name the Method}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{unpooled Wald} interval uses $\text{SE}=\sqrt{p_1(1-p_1)/n_1+p_0(1-p_0)/n_0}$ and gives \FSNum{$-0.178$ to $-0.022$} for our trial.
+\item The \FSConcept{Newcombe} interval, built from Wilson score intervals for the two risks, gives \FSNum{$-0.177$ to $-0.022$}; it behaves better when a risk is near $0$ or $1$.
+\item A test of $\text{RD}=0$ usually \FSKey{pools} the risks under the null: the pooled two-proportion $z$ is \FSNum{$-2.50$} with $p\approx0.0124$, and its square is Pearson's $X^2=6.25$ \FSWarn{without} Yates' correction.
+\item With \FSConcept{Yates' correction} the same table gives $X^2=5.64$ and $p\approx0.0175$, close to Fisher's exact two-sided $p\approx0.0172$; say which one you used.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+% FS-ID: E2.3.1 | FS-STAGE: visual, interpret
+\begin{frame}{Two Intervals for the Same Risk Difference}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.6cm,
+  title={RD $=-0.10$: unpooled Wald vs Newcombe 95\% intervals},
+  xlabel={risk difference (reminder minus control)},ylabel={method},
+  xmin=-0.22,xmax=0.04,ymin=0.4,ymax=2.6,
+  ytick={1,2},yticklabels={Newcombe,Wald (unpooled)},
+  xtick={-0.2,-0.1,0}]
+\addplot[FSError,dashed,line width=1pt] coordinates {(0,0.4) (0,2.6)};
+\addplot[FSBlue,line width=2.2pt] table[x=x,y=y,col sep=comma] {data/fig_rd_ci_wald.csv};
+\addplot[FSGreen,line width=2.2pt] table[x=x,y=y,col sep=comma] {data/fig_rd_ci_newcombe.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSNavy] table[x=x,y=y,col sep=comma] {data/fig_rd_ci_point.csv};
+\node[font=\small\bfseries,text=FSError,anchor=west] at (axis cs:0.004,2.35) {no effect};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item Both named intervals exclude $0$, so the data are \FSGood{incompatible} with no difference at the $5\%$ level, under either method.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+\section{Risk Ratio}
+\begin{frame}{Predict First: Points or Percent?}
+\FSPredict{The risks are $15\%$ versus $25\%$. Predict which headline a newspaper would choose --- ``$10$ points fewer'' or ``$40\%$ fewer'' --- and which one a clinic manager needs for budgeting. Why do the two answers differ?}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: concept
+\begin{frame}{Risk Ratio: The Relative Contrast}
+\begin{definition}
+The \FSConcept{risk ratio}, which is also called the \FSConcept{relative risk}, is $\text{RR}=p_1/p_0$, so a value of $\text{RR}=1$ means that the two risks are equal, whereas a value of $\text{RR}=0.60$ means that the treated risk is $0.60$ times the control risk.
+\end{definition}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: example
+\begin{frame}{Risk Ratio: The Relative Contrast (continued)}
+\begin{solutionup}
+\begin{itemize}\fsitems[0.8em]
+\item In our trial the risk ratio is $\text{RR}=0.15/0.25=\FSNum{0.60}$, so reminders are associated with a $40\%$ \FSKey{relative} reduction in missed appointments.
+\item The honest sentence carries both scales at once, as in ``$15\%$ versus $25\%$ missed --- $10$ percentage points lower, risk ratio $0.60$''.
+\item Either number on its own invites the reader to supply the \FSWarn{wrong baseline}, and that is why we report the two risks themselves as well.
+\end{itemize}
+\end{solutionup}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: concept
+\begin{frame}{Risk Ratios Need a Design That Estimates Risks}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item A risk ratio is a ratio of two risks, so it requires a study design that can \FSKey{estimate risks} in the first place.
+\item A cohort study or a randomised trial can estimate those risks, whereas a \FSWarn{case--control study cannot}, as Topic~E2.2 explains.
+\end{itemize}
+\end{remark*}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: example, visual
+\begin{frame}{Seeing Both Scales in One Figure}
+The figure below plots the two risks from our trial \FSSynthetic, so that we can read the absolute contrast and the relative contrast from the same pair of bars.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.8cm,ybar,bar width=18mm,
+  title={Missed appointments: 15\% vs 25\% --- RD -10 points, RR 0.60},
+  ylabel={risk},xtick={1,2},xticklabels={Reminder,Control},
+  xmin=0.3,xmax=2.7,ymin=0,ymax=0.32,ytick={0,0.1,0.2,0.3}]
+\addplot[ybar,bar shift=0pt,fill=FSGreen!45,draw=FSGreen,
+  nodes near coords,point meta=explicit symbolic,
+  every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+  table[x=x,y=risk,meta=label,col sep=comma] {data/fig_risk_reminder.csv};
+\addplot[ybar,bar shift=0pt,fill=FSError!35,draw=FSError,
+  nodes near coords,point meta=explicit symbolic,
+  every node near coord/.append style={font=\small,yshift=2pt,fill=white,inner sep=1pt}]
+  table[x=x,y=risk,meta=label,col sep=comma] {data/fig_risk_control.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: visual, interpret
+\begin{frame}{Reading the Two Bars}
+\begin{itemize}\fsitems[0.9em]
+\item The heights of the bars are the risks themselves, so the gap between the tops of the bars is the \FSConcept{risk difference} of $10$ percentage points.
+\item The ratio of the two heights is the \FSConcept{risk ratio} of $0.60$, because the reminder bar reaches three fifths of the height of the control bar.
+\item The \FSKey{zero baseline} keeps both readings honest, because a truncated axis would exaggerate the gap and distort the ratio at the same time.
+\end{itemize}
+\FSID{E2.3.2}
+\end{frame}
+
+% FS-ID: E2.3.2 | FS-STAGE: concept, method
+\begin{frame}{Uncertainty for a Risk Ratio: Wald on the Log Scale}
+\begin{itemize}\fsitems[0.8em]
+\item Ratios are skewed, so the standard interval is built for $\log\text{RR}$ and exponentiated back: this is the \FSConcept{Wald interval on the log scale}.
+\item Here $\text{SE}(\log\text{RR})=\sqrt{1/30-1/200+1/50-1/200}\approx0.208$, and the $95\%$ interval is \FSNum{$0.399$ to $0.902$}.
+\item The interval excludes $1$, agreeing with the pooled test and with Fisher's exact test, but it is \FSWarn{not symmetric} around $0.60$, and it should not be.
+\item Report it as ``RR $0.60$ (Wald log-scale $95\%$ CI $0.40$ to $0.90$)'' so that the method travels with the number.
+\end{itemize}
+\FSID{E2.3.2}
+\end{frame}
+
+\section{Odds}
+\begin{frame}{Predict First: Odds of Three}
+\FSPredict{A commentator says ``the odds are $3$ to $1$ in favour''. Predict the probability: is it $3$, $0.75$, or $1/3$? And what probability do odds of $0.176$ correspond to?}
+\FSID{E2.3.3}
+\end{frame}
+
+% FS-ID: E2.3.3 | FS-STAGE: concept
+\begin{frame}{Odds: Events per Non-Event}
+\begin{definition}
+The \FSConcept{odds} of an event whose probability is $p$ are $\text{odds}=p/(1-p)$, which we read as the expected number of \FSKey{events per non-event}, and we recover the probability from the odds by the inverse formula $p=\text{odds}/(1+\text{odds})$.
+\end{definition}
+\FSID{E2.3.3}
+\end{frame}
+
+% FS-ID: E2.3.3 | FS-STAGE: example
+\begin{frame}{Odds: Events per Non-Event (continued)}
+\begin{solutionup}
+\begin{itemize}\fsitems[0.8em]
+\item In the reminder group the odds are $30/170=\FSNum{0.176}$ missed appointments per attended appointment, and the inverse formula gives $0.176/1.176=0.15$, which recovers the risk.
+\item In the control group the odds are $50/150=\FSNum{0.333}$ missed appointments per attended appointment, which is larger because misses are more common in that group.
+\end{itemize}
+\end{solutionup}
+\FSID{E2.3.3}
+\end{frame}
+
+% FS-ID: E2.3.3 | FS-STAGE: concept, interpret
+\begin{frame}{Reading Odds Without Confusing Them With Probabilities}
+\begin{itemize}\fsitems[0.9em]
+\item Odds of $1$ mean that the probability is $p=0.5$, because the event and the non-event are then \FSKey{equally likely}.
+\item Odds of $3$ mean that the probability is $p=0.75$, and they do \FSWarn{not} mean that the event is ``$300\%$ likely'', because a probability can never exceed $1$.
+\item Odds live on the interval $(0,\infty)$ rather than on $[0,1]$, and this is exactly why the \FSConcept{log-odds} can be modelled by a straight line, as Topic~E2.7 will show.
+\end{itemize}
+\FSID{E2.3.3}
+\end{frame}
+
+% FS-ID: E2.3.3 | FS-STAGE: concept, visual
+\begin{frame}{Odds Stretch Away From Probabilities}
+The figure below plots the odds against the probability, and the marked points show where our two trial groups and the even-chance case sit on the curve.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.8cm,
+  title={Odds $\approx$ probability when rare; odds $=1$ at $p=0.5$, then stretch},
+  xlabel={probability $p$},ylabel={odds $p/(1-p)$},
+  xmin=0,xmax=0.8,ymin=0,ymax=4,legend pos=north west]
+\addplot[FSBlue,line width=1.4pt] table[x=p,y=odds,col sep=comma] {data/fig_odds_curve.csv};
+\addlegendentry{odds $=p/(1-p)$}
+\addplot[FSError,dashed,line width=1pt] table[x=p,y=odds,col sep=comma] {data/fig_odds_diag.csv};
+\addlegendentry{odds $=p$ (rare-event approximation)}
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy] table[x=p,y=odds,col sep=comma] {data/fig_odds_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.3.3}
+\end{frame}
+
+% FS-ID: E2.3.3 | FS-STAGE: visual, interpret
+\begin{frame}{Reading the Odds Curve}
+\begin{itemize}\fsitems[0.9em]
+\item At the risks in our trial, which are $0.15$ and $0.25$, the odds already exceed the probabilities by a visible amount, because the curve has begun to \FSKey{bend away} from the dashed line.
+\item Below a probability of about $p\approx0.05$ the two curves are nearly indistinguishable, because the denominator $1-p$ is then close to $1$.
+\item This near-equality for \FSConcept{rare events} is the seed of the approximation that we examine in the section ``OR Approximates RR''.
+\end{itemize}
+\FSID{E2.3.3}
+\end{frame}
+
+\section{Odds Ratio}
+\begin{frame}{Predict First: Half the Odds, Half the Risk?}
+\FSPredict{The odds are $0.176$ with reminders and $0.333$ without, a ratio of about $0.53$. Predict: is the risk also multiplied by $0.53$, or by something closer to $1$? What decides?}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: concept
+\begin{frame}{Odds Ratio: A Ratio of Odds}
+\begin{definition}
+The \FSConcept{odds ratio} is $\text{OR}=\dfrac{p_1/(1-p_1)}{p_0/(1-p_0)}$, and for a $2\times2$ table whose treated cells are $a$ events and $b$ non-events and whose control cells are $c$ events and $d$ non-events, the odds ratio is the \FSKey{cross-product} $\text{OR}=ad/(bc)$.
+\end{definition}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: proof
+\begin{frame}{Odds Ratio: A Cross-Product of Cells}
+\begin{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The odds in the treated group are $p_1/(1-p_1)=a/b$, because the counts $a$ and $b$ share the same group total, which cancels.
+\item The odds in the control group are likewise $p_0/(1-p_0)=c/d$, for exactly the same reason.
+\item Dividing the first pair of odds by the second pair therefore gives $(a/b)/(c/d)=ad/(bc)$, which is the \FSKey{cross-product formula}. \qed
+\end{itemize}
+\end{proofup}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: example
+\begin{frame}{The Odds Ratio in Our Trial}
+\begin{solutionup}
+\begin{itemize}\fsitems[0.8em]
+\item In our trial the odds ratio is $\text{OR}=(30\times150)/(170\times50)=\FSNum{0.529}$, so the \FSConcept{odds} of missing an appointment are about half as large with reminders as without them.
+\item We must say the word ``odds'' in that sentence, because the risk ratio is $0.60$ rather than $0.529$.
+\item The claim that patients are ``$47\%$ less likely'' to miss would therefore be \FSWarn{false}, because it reads an odds ratio as if it were a risk ratio.
+\end{itemize}
+\end{solutionup}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: concept, interpret
+\begin{frame}{Why the Odds Ratio Earns Its Keep}
+\begin{itemize}\fsitems[0.9em]
+\item The odds ratio has greater \FSKey{design reach} than the risk ratio, because it is estimable under case--control sampling, as Topic~E2.2 explains, and because it is the natural coefficient of logistic regression, where it appears as $e^{\beta}$, as Topic~E2.7 will show.
+\item Risks and risk ratios are not available in those settings, so the odds ratio is often the \FSConcept{only contrast} that the design allows us to estimate.
+\end{itemize}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: concept, interpret
+\begin{frame}{Why the Odds Ratio Earns Its Keep (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The odds ratio also has a useful \FSKey{symmetry}, because swapping the event and the non-event inverts it, so the odds ratio for attending is $1/0.529=1.89$, and swapping the exposure and the outcome leaves it unchanged, which are properties that the risk ratio lacks.
+\item The cost of these advantages is that the odds ratio lies \FSWarn{further from $1$} than the risk ratio whenever the event is common, so it exaggerates the effect when we read it in risk language.
+\item We should therefore report the two risks beside any odds ratio, and we should do so always, without exception.
+\end{itemize}
+\FSID{E2.3.4}
+\end{frame}
+
+% FS-ID: E2.3.4 | FS-STAGE: concept, method
+\begin{frame}{Uncertainty for an Odds Ratio: Wald Versus Exact}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{Wald interval on the log scale} uses $\text{SE}(\log\text{OR})=\sqrt{1/a+1/b+1/c+1/d}\approx0.257$ and gives \FSNum{$0.320$ to $0.876$} around the sample OR $0.529$.
+\item Fisher's \FSConcept{exact conditional} interval, which conditions on both margins, gives \FSNum{$0.308$ to $0.900$} around a conditional estimate of $0.530$, with exact two-sided $p\approx0.0172$.
+\item The two intervals nearly agree here because no cell is small; with a cell of $2$ or $3$ the Wald interval can exclude $1$ while the exact interval includes it, and then the exact one is the honest report.
+\item Name the method every time: ``OR $0.53$ (Wald log-scale $95\%$ CI $0.32$ to $0.88$)'' is a complete claim; ``OR $0.53$, significant'' is not.
+\end{itemize}
+\FSID{E2.3.4}
+\end{frame}
+
+\section{Number Needed to Treat}
+\begin{frame}{Predict First: Treat Ten, Prevent One --- Anywhere?}
+\FSPredict{Reminders prevent one missed appointment per $10$ patients treated in our trial, where the baseline risk is $25\%$. Predict the number needed in a clinic whose baseline risk is $5\%$: still $10$, or larger? By how much?}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: concept
+\begin{frame}{Number Needed to Treat: The RD Turned Upside Down}
+\begin{definition}
+When a treatment reduces the risk, the \FSConcept{number needed to treat} is $\text{NNT}=1/|\text{RD}|$, which is the average number of people whom we must treat in order to prevent one event, whereas when a treatment increases the risk, the same reciprocal is the \FSConcept{number needed to harm}, or NNH, and in both cases we round the answer \FSKey{up} to a whole number of people.
+\end{definition}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: example
+\begin{frame}{Number Needed to Treat in Our Trial}
+\begin{solutionup}
+\begin{itemize}\fsitems[0.8em]
+\item In our trial the number needed to treat is $\text{NNT}=1/0.10=\FSNum{10}$, so we must send reminders to $10$ patients, at this baseline risk, in order to prevent one missed appointment on average.
+\item In the clinic with a baseline risk of $5\%$ that we considered on the slide ``Transporting an Absolute Effect to a New Baseline'', the risk difference is $\text{RD}=-0.02$ and the number needed to treat rises to $\text{NNT}=50$.
+\item An NNT that is quoted without its \FSConcept{baseline risk} and its time horizon is therefore an unfinished number, which is the refusal that we made in Topic~E2.1, now with the algebra behind it.
+\end{itemize}
+\end{solutionup}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: concept, method, visual
+\begin{frame}{NNT Grows as Baseline Risk Falls}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.8cm,
+  title={Same RR $=0.60$: NNT $=1/(0.40\,p_0)$ against baseline risk},
+  xlabel={baseline risk $p_0$},ylabel={number needed to treat},
+  xmin=0,xmax=0.42,ymin=0,ymax=110,legend pos=north east]
+\addplot[FSBlue,line width=1.4pt] table[x=p0,y=nnt,col sep=comma,restrict y to domain=0:110] {data/fig_nnt_curve.csv};
+\addlegendentry{NNT at RR $=0.60$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSError] table[x=p0,y=nnt,col sep=comma] {data/fig_nnt_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item The marked points are \FSNum{NNT $50$} at $p_0=0.05$, \FSNum{$25$} at $p_0=0.10$ and \FSNum{$10$} at $p_0=0.25$: one relative effect, three different absolute promises.
+\end{itemize}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: concept, method
+\begin{frame}{Uncertainty for an NNT: Invert the RD Interval}
+\begin{itemize}\fsitems[0.8em]
+\item An NNT interval comes from \FSKey{inverting} the risk-difference interval, endpoint by endpoint, and swapping their order.
+\item Our unpooled Wald RD interval $-0.178$ to $-0.022$ inverts to an NNT interval of about \FSNum{$5.6$ to $45.0$}, which we report rounded up as roughly $6$ to $45$ patients.
+\item If the RD interval straddles $0$, the NNT interval runs through \FSWarn{infinity} and re-emerges as an NNH; software that prints a tidy finite interval in that case is hiding the most important fact.
+\item Always attach the baseline risk and horizon: ``NNT $10$ at a $25\%$ baseline risk of missing one appointment''.
+\end{itemize}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: example
+\begin{frame}{Transfer: Stents, Priced Four Ways}
+In the stent trial reported in the source credited on the final slide, a stroke occurred within a year in $45$ of $224$ patients in the stent group, which is $45/224=20.1\%$, and in $28$ of $227$ patients in the control group, which is $28/227=12.3\%$, and the patients were randomised.
+\begin{align*}
+\text{RD}&=0.201-0.123=+0.078 &&\text{(7.8 points; unrounded }0.0775\text{)},\\
+\text{RR}&=0.201/0.123=1.63, &
+\text{OR}&=\frac{45\times199}{179\times28}=1.79,\\
+\text{NNH}&=1/0.0775=12.9\to13.
+\end{align*}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: example, method
+\begin{frame}{Transfer: Stents, With Named Intervals}
+\begin{itemize}\fsitems[0.7em]
+\item The risk difference is $+7.8$ points with an \FSConcept{unpooled Wald} $95\%$ interval of \FSNum{$+1.0$ to $+14.5$ points} and a Newcombe interval of $+0.9$ to $+14.6$ points.
+\item The risk ratio is $1.63$ with a \FSConcept{Wald log-scale} interval of \FSNum{$1.06$ to $2.51$}.
+\item The odds ratio is $1.79$ with a Wald log-scale interval of $1.07$ to $2.98$ and an \FSConcept{exact conditional} interval of $1.04$ to $3.11$; Fisher's exact two-sided $p\approx0.0296$.
+\item Every named method agrees that the interval excludes no effect, so the conclusion does not depend on the choice --- but we still name the choice.
+\end{itemize}
+\FSID{E2.3.5}
+\end{frame}
+
+% FS-ID: E2.3.5 | FS-STAGE: example, interpret
+\begin{frame}{Transfer: The Honest Sentence}
+\begin{itemize}\fsitems[0.8em]
+\item The honest sentence is that strokes were more frequent with stents than without them ($20.1\%$ versus $12.3\%$; RD $+7.8$ points, RR $1.63$, OR $1.79$; about one extra stroke per $13$ patients treated).
+\item \FSKey{Randomisation} licenses the causal verb in that sentence, subject to follow-up that is near-complete and non-differential between the groups.
+\item The odds ratio still may not be read as ``$79\%$ more likely'', because that phrase describes a risk ratio, and the risk ratio here is $1.63$ rather than $1.79$.
+\end{itemize}
+\FSID{E2.3.5}
+\end{frame}
+
+\section{OR Approximates RR}
+\begin{frame}{Predict First: When Is ``Rare'' Rare Enough?}
+\FSPredict{Fix the risk ratio at $2$ and raise the baseline risk from $1\%$ to $40\%$. Predict the odds ratio at each end: does it stay near $2$, drift to about $3$, or reach $6$?}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: concept
+\begin{frame}{When Is the Odds Ratio Approximately the Risk Ratio?}
+\begin{proposition}
+The odds ratio and the risk ratio are related by $\text{OR}=\text{RR}\times\dfrac{1-p_0}{1-p_1}$, so the odds ratio is approximately equal to the risk ratio when both risks are \FSKey{small}, and the odds ratio is always \FSWarn{further from $1$} than the risk ratio, on the same side of $1$.
+\end{proposition}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: proof
+\begin{frame}{When Is the OR Approximately the RR? (continued)}
+\begin{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Rearranging the definition of the odds ratio gives $\text{OR}=\dfrac{p_1}{p_0}\cdot\dfrac{1-p_0}{1-p_1}$, in which the first factor is the risk ratio and the second factor is the \FSConcept{correction factor} that separates the two measures.
+\item If $p_1>p_0$, then the correction factor $(1-p_0)/(1-p_1)$ is greater than $1$, so we have $\text{OR}>\text{RR}>1$.
+\item If instead $p_1<p_0$, then the correction factor is below $1$, so we have $\text{OR}<\text{RR}<1$.
+\item When both $p_0$ and $p_1$ are close to $0$, the correction factor is close to $1$, and therefore the odds ratio is close to the risk ratio. \qed
+\end{itemize}
+\end{proofup}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: example
+\begin{frame}{The Approximation, Priced at RR $=2$}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we fix the risk ratio at $\text{RR}=2$ and vary the baseline risk $p_0$, so that the treated risk is $p_1=2p_0$ in every case.
+\item The odds ratio is then \FSNum{$2.02$} when the baseline risk is $p_0=0.01$, and it is \FSNum{$2.11$} when the baseline risk is $0.05$.
+\item The odds ratio rises further to $2.25$ when the baseline risk is $0.10$, to $3.00$ when the baseline risk is $0.25$, and to $6.00$ when the baseline risk is $0.40$.
+\end{itemize}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: example, visual
+\begin{frame}{The Approximation, Priced at RR $=2$ (continued)}
+The figure below plots those odds ratios against the baseline risk, so that we can see how quickly the approximation deteriorates as the event becomes common.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.8cm,
+  title={Same RR $=2$: OR drifts from 2.02 (rare) to 6.00 (common)},
+  xlabel={baseline risk $p_0$},ylabel={odds ratio},
+  xmin=0,xmax=0.45,ymin=1.8,ymax=6.4,legend pos=north west]
+\addplot[FSBlue,line width=1.4pt] table[x=p0,y=or,col sep=comma,restrict y to domain=1.8:6.4] {data/fig_or_curve.csv};
+\addlegendentry{OR $=2(1-p_0)/(1-2p_0)$}
+\addplot[FSError,dashed,line width=1pt] table[x=p0,y=or,col sep=comma] {data/fig_or_rrline.csv};
+\addlegendentry{RR $=2$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy] table[x=p0,y=or,col sep=comma] {data/fig_or_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: visual, interpret
+\begin{frame}{Reading the Approximation Curve}
+\begin{itemize}\fsitems[0.9em]
+\item We must check the word ``rare'' against \FSKey{both risks}, because the correction factor on the slide ``When Is the Odds Ratio Approximately the Risk Ratio?'' involves $p_0$ and $p_1$ together.
+\item At a baseline risk of $p_0=0.25$ the odds ratio is already $3.00$, so it overstates the risk ratio of $2$ by \FSWarn{half}.
+\end{itemize}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: example
+\begin{frame}{Rare Versus Common: Two Worked Contrasts}
+\begin{itemize}\fsitems[0.8em]
+\item In the \FSConcept{rare} case the risks are $2$ events per $1000$ people versus $4$ events per $1000$ people, so the risk ratio is $\text{RR}=0.50$ and the odds ratio is $\text{OR}=0.499$, and the approximation is excellent because either number tells the same story.
+\item In the \FSConcept{common} case the risks are $40$ events per $100$ people versus $60$ events per $100$ people, so the risk ratio is $\text{RR}=0.667$ but the odds ratio is $\text{OR}=0.444$.
+\item Reading that odds ratio as a risk ratio would claim a $56\%$ risk reduction, whereas the truth is a reduction of $33\%$.
+\end{itemize}
+\FSID{E2.3.6}
+\end{frame}
+
+% FS-ID: E2.3.6 | FS-STAGE: interpret
+\begin{frame}{A Rule of Practice for Translating Odds Ratios}
+\begin{itemize}\fsitems[0.9em]
+\item If either risk exceeds about \FSNum{$10\%$}, then we should not translate an odds ratio into risk language at all.
+\item We should instead recover the risks from a stated \FSConcept{baseline risk}, or else report the odds as odds and say so plainly.
+\end{itemize}
+\FSID{E2.3.6}
+\end{frame}
+
+\section{Prompt to Code to Result}
+\begin{frame}{Predict First: Driving the Analysis With AI}
+\FSPredict{You will ask Copilot for R and Python code for the three analyses in this topic. Predict where the two languages will disagree by default in a $2\times2$ table, and what you must specify in the prompt to make the outputs comparable.}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}{Prompting AI for Effect Measures: Vocabulary First}
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant computes the cross-product $ad/(bc)$ reliably, but it labels that quantity ``relative risk'' unreliably, because the arithmetic is easier than the \FSKey{vocabulary}.
+\item The prompting skill is therefore to name each measure explicitly, to demand the two risks first, and to forbid the translation that we fear.
+\item We paste the five-clause contract from Topic~1.4 in full, and each prompt below also restates it, so the prompt is complete on its own.
+\item Use your CUHK Copilot account, and only with synthetic or approved open data.
+\end{itemize}
+\FSID{E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Risk Difference and Risk Ratio}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic randomised trial.
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
+and variables group (category), missed and attended (counts of
+patients, 200 per row, total n=400, no missing-value codes).
+Question: how much do reminders change the risk of missing an
+appointment? Please write R code (base R) and Python code (pandas,
+scipy) that first print the number of rows, missing cells and total
+n, then report both risks with denominators, the risk difference in
+percentage points with an unpooled Wald 95 percent confidence
+interval and a Newcombe interval, the risk ratio with a Wald
+interval on the log scale, and a two-proportion test stating
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Risk Difference and Risk Ratio (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+whether Yates correction is on or off and whether the standard
+error is pooled. Name every method and default. Give computed
+results, interpretation and assumptions in separate sections. Do
+not describe any odds ratio as "times as likely". There is no
+randomness, so no seed is needed. The five-clause prompt contract
+(Topic 1.4) applies: use only the attached file and report rows,
+columns and missing values first; show the code for every number;
+separate results, interpretation and assumptions; no causal
+language beyond the randomised design and no introduced sources;
+end with three checks a human should perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: RD and RR}
+AI-generated code, checked by running (\texttt{code/rd\_rr.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/rd_rr.R}
+\begin{itemize}\fsitems[0.5em]
+\item Rows, missing cells and total $n$ print first, exactly as the prompt required; the risks come before any contrast.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: RD and RR (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/rd_rr.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{prop.test} \FSWarn{pools} under the null and applies Yates' correction by default (\texttt{correct=TRUE}); both versions are shown so the default is visible.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: RD and RR}
+AI-generated code, checked by running (\texttt{code/rd\_rr.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/rd_rr.py}
+\begin{itemize}\fsitems[0.5em]
+\item The unpooled Wald interval for the RD and the Wald log-scale interval for the RR are computed from named formulas, not hidden defaults.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: RD and RR (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/rd_rr.py}
+\begin{itemize}\fsitems[0.5em]
+\item scipy's \texttt{correction=True} is the default for $2\times2$ tables, so Yates is on unless you switch it off --- the same trap as in R.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): RD and RR}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/rd_rr-R.txt}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): RD and RR (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{outputs/rd_rr-R.txt}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): RD and RR (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=23,lastline=30]{outputs/rd_rr-R.txt}
+Verbatim console output of \texttt{code/rd\_rr.R}, shipped as \texttt{outputs/rd\_rr-R.txt}; the R version actually used is printed in the output itself.
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): RD and RR}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/rd_rr-python.txt}
+Verbatim console output of \texttt{code/rd\_rr.py}, shipped as \texttt{outputs/rd\_rr-python.txt}; the Python, pandas and scipy versions actually used are printed in the output itself.
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+
+\begin{frame}{Reading the Risk-Difference Output: R Versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages give risks \FSNum{$0.150$ versus $0.250$}, RD $-0.100$ with unpooled Wald interval $-0.178$ to $-0.022$, and RR $0.600$ with Wald log-scale interval $0.399$ to $0.902$.
+\item Pearson's test \FSWarn{without} Yates gives $X^2=6.250$, $p=0.0124$ in both; \FSWarn{with} Yates it gives $X^2=5.641$, $p=0.0175$ in both.
+\item The pooled $z=-2.50$ is the signed square root of the uncorrected $X^2$; pooling is a null-hypothesis device, while the RD interval is unpooled.
+\item Defaults agree across languages here only because both default to Yates on; naming the choice is still your job.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Odds and Odds Ratio}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic randomised trial.
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
+and variables group (category), missed and attended (counts 30/170
+versus 50/150, total n=400, no missing-value codes). Question: what
+are the odds of missing in each group, and what is the odds ratio?
+Please write R code (base R) and Python code (pandas, scipy) that
+first print the number of rows, missing cells and total n, then
+report both odds, the sample odds ratio with a Wald 95 percent
+confidence interval on the log scale, and Fisher exact test with
+its two-sided definition. In R also report the exact conditional
+odds-ratio estimate and interval from fisher.test, labelled as
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Odds and Odds Ratio (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+such, and explain how it differs from the sample odds ratio. Give
+computed results, interpretation and assumptions in separate
+sections, and never call the odds ratio a risk ratio or "times as
+likely". There is no randomness, so no seed is needed. The
+five-clause prompt contract (Topic 1.4) applies: use only the
+attached file and report rows, columns and missing values first;
+show the code for every number; separate results, interpretation
+and assumptions; no causal language beyond the randomised design
+and no introduced sources; end with three checks a human should
+perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Odds and Odds Ratio}
+AI-generated code, checked by running (\texttt{code/odds\_or.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/odds_or.R}
+\begin{itemize}\fsitems[0.5em]
+\item The sample odds ratio $ad/(bc)$ and its Wald log-scale interval are computed explicitly before any exact test.
+\end{itemize}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Odds and Odds Ratio (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=13]{code/odds_or.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{fisher.test} returns an \FSConcept{exact conditional} estimate and interval, not the sample odds ratio; the prompt forces that label.
+\end{itemize}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Odds and Odds Ratio}
+AI-generated code, checked by running (\texttt{code/odds\_or.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/odds_or.py}
+\begin{itemize}\fsitems[0.5em]
+\item scipy's \texttt{fisher\_exact} returns the \FSKey{sample} odds ratio and the exact $p$-value, but no interval.
+\end{itemize}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Odds and Odds Ratio (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=16]{code/odds_or.py}
+\begin{itemize}\fsitems[0.5em]
+\item The interval shown is therefore Wald on the log scale, computed by hand and labelled; do not let the tool call it exact.
+\end{itemize}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Odds and Odds Ratio}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/odds_or-R.txt}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Odds and Odds Ratio (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=16]{outputs/odds_or-R.txt}
+Verbatim console output of \texttt{code/odds\_or.R}, shipped as \texttt{outputs/odds\_or-R.txt}; the R version actually used is printed in the output itself.
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Odds and Odds Ratio}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/odds_or-python.txt}
+Verbatim console output of \texttt{code/odds\_or.py}, shipped as \texttt{outputs/odds\_or-python.txt}; the Python, pandas and scipy versions actually used are printed in the output itself.
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+
+\begin{frame}{Reading the Odds-Ratio Output: R Versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages give odds \FSNum{$0.176$ versus $0.333$}, sample OR $0.529$, Wald log-scale interval $0.320$ to $0.876$, and Fisher exact two-sided $p\approx0.0172$.
+\item R additionally gives the \FSConcept{exact conditional} estimate $0.530$ with interval $0.308$ to $0.900$; Python's scipy gives no exact interval, so the two outputs differ in what they offer, not in what they compute.
+\item Neither interval is a risk-ratio interval: the RR is $0.60$ with interval $0.40$ to $0.90$, from the previous sequence.
+\item In Excel, with the table in cells \texttt{B2:C3} as on the slide ``One Trial, Four Numbers (continued)'', the formula \texttt{=(B2*C3)/(C2*B3)} returns $0.529$; verify one measure by hand before trusting any of the four.
+\end{itemize}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: NNT and OR Approximates RR}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing two 2 by 2 tables. The file
+reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control) with
+missed/attended counts 30/170 versus 50/150 (n=400, no missing
+codes), and stent_trial_counts.csv has 2 rows (Stent, Control) with
+stroke/no-stroke counts 45/179 versus 28/199 (n=451, no missing
+codes). Questions: what are the number needed to treat and number
+needed to harm, with baseline risks stated, and how far does the
+odds ratio drift from a fixed risk ratio of 2 as baseline risk
+grows? Please write R code (base R) and Python code (pandas, scipy)
+that first print rows, missing cells and total n for each file,
+then compute the risk difference, invert its unpooled Wald 95
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Prompt: NNT and OR Approximates RR (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+percent interval for the NNT interval, tabulate the odds ratio at
+risk ratio 2 for baseline risks 0.01, 0.05, 0.10, 0.25 and 0.40,
+and run Fisher exact test on the stent table. Name every method.
+Give results, interpretation and assumptions separately. There is
+no randomness, so no seed is needed. The five-clause prompt
+contract (Topic 1.4) applies: use only the attached files and
+report rows, columns and missing values first; show the code for
+every number; separate results, interpretation and assumptions; no
+causal language beyond the randomised designs and no introduced
+sources; end with three checks a human should perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: NNT and the Approximation}
+AI-generated code, checked by running (\texttt{code/nnt\_approx.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/nnt_approx.R}
+\begin{itemize}\fsitems[0.5em]
+\item Both files are counted first; the NNT is reported with its \FSConcept{baseline risk} attached.
+\end{itemize}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: NNT and the Approximation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/nnt_approx.R}
+\begin{itemize}\fsitems[0.5em]
+\item The OR table at fixed RR $=2$ and Fisher's exact test on the stent table answer the two halves of the prompt.
+\end{itemize}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: NNT and the Approximation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=19]{code/nnt_approx.R}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: NNT and the Approximation}
+AI-generated code, checked by running (\texttt{code/nnt\_approx.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/nnt_approx.py}
+\begin{itemize}\fsitems[0.5em]
+\item The NNT interval is the inverted unpooled Wald RD interval, computed rather than typed.
+\end{itemize}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: NNT and the Approximation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/nnt_approx.py}
+\begin{itemize}\fsitems[0.5em]
+\item Rare versus common contrasts ($0.499$ against $0.444$) are printed beside the drift table.
+\end{itemize}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): NNT}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/nnt_approx-R.txt}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): NNT (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=19]{outputs/nnt_approx-R.txt}
+Verbatim console output of \texttt{code/nnt\_approx.R}, shipped as \texttt{outputs/nnt\_approx-R.txt}; the R version actually used is printed in the output itself.
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): NNT}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/nnt_approx-python.txt}
+Verbatim console output of \texttt{code/nnt\_approx.py}, shipped as \texttt{outputs/nnt\_approx-python.txt}; the Python, pandas and scipy versions actually used are printed in the output itself.
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+
+\begin{frame}{Reading the NNT Output: R Versus Python}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages give NNT \FSNum{$10.0$} at a $25\%$ baseline risk, with inverted-Wald interval $5.6$ to $45.0$, and the drift table $2.02$, $2.11$, $2.25$, $3.00$, $6.00$ at RR $=2$.
+\item For the stent table both give OR $1.79$ and Fisher exact two-sided $p\approx0.0296$; R's exact conditional interval is $1.04$ to $3.11$.
+\item The width of the NNT interval is the honest headline: the trial is compatible with treating as few as about $6$ or as many as $45$ patients per prevented miss.
+\end{itemize}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups}
+\begin{itemize}\fsitems[0.3em]
+\item \FSWarn{Weak:} ``Is there a relationship? Give me the $p$-value and how many times as likely.'' This invites percentages without counts, an unnamed test, silent Yates correction and an odds ratio read as a risk ratio.
+\item \FSGood{Improved:} the three prompts in this section, which name the file, $n$, variables, types, missing codes, each measure, packages, named interval methods and separate interpretation.
+\item Follow-up 1 (debug): paste the exact error message and ask for a fix \emph{with an explanation} of what was wrong.
+\item Follow-up 2 (defaults): ``Now switch Yates correction off, add a Newcombe interval for the risk difference, and show me exactly which numbers changed and why.'' The next slides run it.
+\item Follow-up 3 (cross-check): ``Repeat the same analysis in the other language with Yates off in both, and list any number that differs.''
+\end{itemize}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Follow-Up Code: Yates Off, Newcombe Interval (R)}
+AI-generated code, checked by running (\texttt{code/followup.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/followup.R}
+\begin{itemize}\fsitems[0.5em]
+\item The follow-up changes the \FSKey{method}, not the data: Yates off, and a Newcombe interval built from Wilson score intervals.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+\begin{frame}[fragile]{Follow-Up Code: Yates Off, Newcombe Interval (R) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=14]{code/followup.R}
+\begin{itemize}\fsitems[0.5em]
+\item Base R has no one-line Newcombe interval, so the code builds it from its definition --- checkable, line by line.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+\begin{frame}[fragile]{Follow-Up Code: Yates Off, Newcombe Interval (Python)}
+AI-generated code, checked by running (\texttt{code/followup.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/followup.py}
+\begin{itemize}\fsitems[0.5em]
+\item scipy's default is Yates on; the follow-up forces both versions into the open.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+\begin{frame}[fragile]{Follow-Up Code: Yates Off, Newcombe Interval (Python) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=15]{code/followup.py}
+\begin{itemize}\fsitems[0.5em]
+\item The Wilson/Newcombe construction is identical to the R version, so any disagreement would be a coding error.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+\begin{frame}[fragile]{Follow-Up Output (Verbatim): R}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=4]{outputs/followup-R.txt}
+Verbatim console output of \texttt{code/followup.R}, shipped as \texttt{outputs/followup-R.txt}.
+\FSID{E2.3.1}
+\end{frame}
+
+\begin{frame}[fragile]{Follow-Up Output (Verbatim): Python}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=3]{outputs/followup-python.txt}
+Verbatim console output of \texttt{code/followup.py}, shipped as \texttt{outputs/followup-python.txt}.
+\FSID{E2.3.1}
+\end{frame}
+
+
+\begin{frame}{What the Follow-Up Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Switching Yates off moved the $p$-value from \FSNum{$0.0175$} to \FSNum{$0.0124$} in both languages; the counts, risks and RD did not move at all.
+\item The Newcombe interval $-0.177$ to $-0.022$ is almost identical to the unpooled Wald interval $-0.178$ to $-0.022$ here, because neither risk is near a boundary.
+\item A good follow-up therefore changes \FSKey{one named choice at a time} and reports exactly which numbers moved; that is how a default stops being silent.
+\end{itemize}
+\FSID{E2.3.1}
+\end{frame}
+
+\begin{frame}{AI and Verification: A Claim to Diagnose}
+The box below shows an illustrative piece of AI output, which we have invented for this slide so that we can diagnose its errors together.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Reminders halve the risk of missing (OR $0.529$), a $47\%$ reduction. With NNT $=10$, reminding any $10$ patients prevents one missed appointment, in any clinic.''
+\end{fsai}
+\FSID{E2.3.1, E2.3.4, E2.3.5}
+\end{frame}
+
+\begin{frame}{AI and Verification: ``Halves the Risk, NNT 10 Anywhere''}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Count.} We first count the data, and we confirm that there are $200$ patients per group and that the risks are $15\%$ versus $25\%$.
+\item \textbf{Recompute.} We recompute the risk ratio as $\text{RR}=0.60$, which is a $40\%$ relative reduction, and we recognise that $0.529$ is the \FSConcept{odds ratio} instead. \FSHcode{H3}
+\item \textbf{Other tools.} We recompute the measures in a second package from the counts, and we remember that agreement between tools checks the arithmetic rather than the labelling.
+\item \textbf{Statistical principles.} The value $\text{NNT}=10$ holds only at a baseline risk of $25\%$, because at a baseline risk of $5\%$ the number needed to treat is $50$. \FSHcode{H4}
+\item \textbf{Sources and scope.} The trial \FSSynthetic{} supports no claim about any real clinic.
+\end{itemize}
+\FSID{E2.3.1, E2.3.4, E2.3.5}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Which Measure Survives?}
+\FSPredict{In the exercises, one event is rare-ish ($6\%$ versus $10\%$) and one is common ($80\%$ versus $50\%$). Predict in which exercise the odds ratio will stray furthest from the risk ratio, and why.}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+
+\begin{frame}{Exercises: Compute, Translate, Refuse}
+\begin{enumerate}\fsitems[0.8em]
+\item \textbf{Flu shot} \FSSynthetic. Suppose that influenza occurs in $18$ of $300$ vaccinated students and in $30$ of $300$ unvaccinated students, and compute both risks, the RD, the RR, the OR and the NNT, and then write one honest sentence that reports the result.
+\item \textbf{Transfer (gardening)} \FSSynthetic. Suppose that germination is $80$ of $100$ seeds with mulch and $50$ of $100$ seeds without mulch, and compute the RR and the OR, and then explain, by using the correction factor, why the two measures differ so much here.
+\item \textbf{Refuse or repair.} Consider the claim that, because the odds ratio was $1.79$, stent patients were $79\%$ more likely to have a stroke, and repair that claim.
+\end{enumerate}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to the First Two Questions}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Flu shot.} The risks are $6\%$ versus $10\%$, the risk difference is $-4$ percentage points, the risk ratio is $\text{RR}=0.60$, the odds ratio is $\text{OR}=0.57$, and the number needed to treat is $\text{NNT}=25$, so the honest sentence is that influenza risk was $6\%$ versus $10\%$ ($4$ points lower, RR $0.60$; OR $0.57$; NNT $25$ at this baseline). Fisher's exact two-sided $p\approx0.097$, so the interval estimates, not the point estimates, carry the uncertainty.
+\item \textbf{Gardening.} The risk ratio is $\text{RR}=1.6$ and the odds ratio is $\text{OR}=4.0$, because the risks of $0.80$ and $0.50$ are common, so the correction factor $(1-p_0)/(1-p_1)=0.5/0.2=2.5$ inflates the odds ratio.
+\end{itemize}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+
+\begin{frame}{Exercises: Answer to the Third Question}
+\begin{itemize}\fsitems[0.8em]
+\item The repaired sentence is that stroke risk was $20.1\%$ versus $12.3\%$ (RR $1.63$, RD $+7.8$ points), and that the \FSConcept{odds ratio} was $1.79$.
+\item ``$79\%$ more likely'' would require a risk ratio of $1.79$; the actual relative increase in risk is $63\%$.
+\end{itemize}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+\fi
+
+\begin{frame}{Method-Transfer Exercise: A New Dataset}
+\begin{itemize}\fsitems[0.7em]
+\item A study-skills workshop trial \FSSynthetic{} records quiz failure in $12$ of $150$ workshop students and $24$ of $150$ other students (file \texttt{workshop\_transfer\_synthetic.csv} (scoped: \texttt{E2\_3/workshop\_transfer\_synthetic.csv}): group, failed, passed; $n=300$, no missing codes).
+\item Modify the risk-difference/risk-ratio prompt for this dataset, run the analysis in \FSKey{both} R and Python, and report both risks, the RD with a named interval, the RR and OR with named intervals, and the NNT with its baseline risk.
+\item Explain one default or assumption difference between the two languages that you had to control, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2, E2.3.4, E2.3.5}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Exercise: Answer}
+\begin{itemize}\fsitems[0.6em]
+\item The risks are $8\%$ versus $16\%$; RD $=-8$ percentage points (unpooled Wald $95\%$ CI $-15.3$ to $-0.7$ points); RR $=0.50$ (Wald log-scale CI $0.26$ to $0.96$); OR $=0.457$ (Wald log-scale CI $0.22$ to $0.95$); NNT $=12.5$, reported as $13$ at a $16\%$ baseline risk.
+\item Pearson's test without Yates gives $p\approx0.0330$ and Fisher's exact two-sided $p\approx0.0495$, but \FSWarn{with} Yates --- the default in both R and scipy --- $p\approx0.0507$ crosses the $5\%$ line, so the named choice changes the headline.
+\item C.R.O.S.S. audit: counts and denominators were checked first, one measure was recomputed by hand, both languages agreed once Yates was set explicitly, the randomised design licenses cautious causal wording, and the synthetic scope supports no claim about real workshops.
+\end{itemize}
+\FSID{E2.3.1, E2.3.2, E2.3.4, E2.3.5}
+\end{frame}
+\fi
+
+\begin{frame}{What This Topic Has Covered}
+\begin{itemize}\fsitems[0.8em]
+\item This topic has covered the risk difference, the risk ratio, odds, the odds ratio, the number needed to treat or to harm, the rare-event approximation, and verified AI-assisted computation of all of these measures.
+\item Topic~E2.4 next asks which study designs can estimate these measures, and Topic~E2.5 then adds tests for tables.
+\end{itemize}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: Risks and Odds}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in
+[file], with [n] rows; [group] is [category], [event] and
+[non-event] are counts [a/b versus c/d], and missing codes are
+[codes/none]. My question is [question]. Please write R code (base
+R) and Python code (pandas, scipy) that first print rows, missing
+cells and total n, then report both risks with denominators, the
+risk difference in percentage points, the risk ratio, the odds in
+each group, the odds ratio labelled as an odds ratio, and the
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card: Risks and Odds (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+number needed to treat or harm with its baseline risk. Name the
+method for every interval and test (unpooled Wald, Newcombe, Wald
+on the log scale, exact conditional, pooled or unpooled, Yates on
+or off). State that no seed is needed unless simulation is used.
+Give results, interpretation and assumptions separately, with no
+causal language unless the design supports it, and never call an
+odds ratio "times as likely". The five-clause prompt contract
+(Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+
+
+
+\begin{frame}[label=fse23-case-g90]{What Good Looks Like (G90): There Is No ``NNT 10 Anywhere''}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{Positive exemplar} --- material produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because it models good practice rather than an error.
+\item In this topic the reminder trial gives $\text{NNT}=10$ at a $25\%$ baseline risk of missing an appointment, but the same relative effect gives $\text{NNT}=50$ at a $5\%$ baseline.
+\item An absolute effect therefore travels with its baseline: \FSGood{quote every NNT with its baseline risk and time horizon}, and refuse any summary, human or AI-written, that presents ``NNT 10'' as a property of the treatment alone.
+\end{itemize}
+\FSID{E2.3.1, E2.3.4, E2.3.6}
+\end{frame}
+
+\section{Copy-ready prompts}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Risk Difference and Risk Ratio}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic randomised trial.
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
+and variables group (category), missed and attended (counts of
+patients, 200 per row, total n=400, no missing-value codes).
+Question: how much do reminders change the risk of missing an
+appointment? Please write R code (base R) and Python code (pandas,
+scipy) that first print the number of rows, missing cells and total
+n, then report both risks with denominators, the risk difference in
+percentage points with an unpooled Wald 95 percent confidence
+interval and a Newcombe interval, the risk ratio with a Wald
+interval on the log scale, and a two-proportion test stating
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Risk Difference and Risk Ratio (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+whether Yates correction is on or off and whether the standard
+error is pooled. Name every method and default. Give computed
+results, interpretation and assumptions in separate sections. Do
+not describe any odds ratio as "times as likely". There is no
+randomness, so no seed is needed. The five-clause prompt contract
+(Topic 1.4) applies: use only the attached file and report rows,
+columns and missing values first; show the code for every number;
+separate results, interpretation and assumptions; no causal
+language beyond the randomised design and no introduced sources;
+end with three checks a human should perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Odds and Odds Ratio}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic randomised trial.
+The file reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control)
+and variables group (category), missed and attended (counts 30/170
+versus 50/150, total n=400, no missing-value codes). Question: what
+are the odds of missing in each group, and what is the odds ratio?
+Please write R code (base R) and Python code (pandas, scipy) that
+first print the number of rows, missing cells and total n, then
+report both odds, the sample odds ratio with a Wald 95 percent
+confidence interval on the log scale, and Fisher exact test with
+its two-sided definition. In R also report the exact conditional
+odds-ratio estimate and interval from fisher.test, labelled as
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Odds and Odds Ratio (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+such, and explain how it differs from the sample odds ratio. Give
+computed results, interpretation and assumptions in separate
+sections, and never call the odds ratio a risk ratio or "times as
+likely". There is no randomness, so no seed is needed. The
+five-clause prompt contract (Topic 1.4) applies: use only the
+attached file and report rows, columns and missing values first;
+show the code for every number; separate results, interpretation
+and assumptions; no causal language beyond the randomised design
+and no introduced sources; end with three checks a human should
+perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.3, E2.3.4}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: NNT and OR Approximates RR}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing two 2 by 2 tables. The file
+reminder_trial_synthetic.csv (scoped: E2_3/reminder_trial_synthetic.csv) has 2 rows (Reminder, Control) with
+missed/attended counts 30/170 versus 50/150 (n=400, no missing
+codes), and stent_trial_counts.csv has 2 rows (Stent, Control) with
+stroke/no-stroke counts 45/179 versus 28/199 (n=451, no missing
+codes). Questions: what are the number needed to treat and number
+needed to harm, with baseline risks stated, and how far does the
+odds ratio drift from a fixed risk ratio of 2 as baseline risk
+grows? Please write R code (base R) and Python code (pandas, scipy)
+that first print rows, missing cells and total n for each file,
+then compute the risk difference, invert its unpooled Wald 95
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: NNT and OR Approximates RR (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+percent interval for the NNT interval, tabulate the odds ratio at
+risk ratio 2 for baseline risks 0.01, 0.05, 0.10, 0.25 and 0.40,
+and run Fisher exact test on the stent table. Name every method.
+Give results, interpretation and assumptions separately. There is
+no randomness, so no seed is needed. The five-clause prompt
+contract (Topic 1.4) applies: use only the attached files and
+report rows, columns and missing values first; show the code for
+every number; separate results, interpretation and assumptions; no
+causal language beyond the randomised designs and no introduced
+sources; end with three checks a human should perform.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.5, E2.3.6}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Risks and Odds}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in
+[file], with [n] rows; [group] is [category], [event] and
+[non-event] are counts [a/b versus c/d], and missing codes are
+[codes/none]. My question is [question]. Please write R code (base
+R) and Python code (pandas, scipy) that first print rows, missing
+cells and total n, then report both risks with denominators, the
+risk difference in percentage points, the risk ratio, the odds in
+each group, the odds ratio labelled as an odds ratio, and the
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Risks and Odds (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+number needed to treat or harm with its baseline risk. Name the
+method for every interval and test (unpooled Wald, Newcombe, Wald
+on the log scale, exact conditional, pooled or unpooled, Yates on
+or off). State that no seed is needed unless simulation is used.
+Give results, interpretation and assumptions separately, with no
+causal language unless the design supports it, and never call an
+odds ratio "times as likely". The five-clause prompt contract
+(Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account).}
+\FSID{E2.3.1, E2.3.2, E2.3.3, E2.3.4, E2.3.5, E2.3.6}
+\end{frame}
+
+
+\section{Credits and Data Sources}
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The stent counts ($45$ of $224$ versus $28$ of $227$) are quoted as reported in IMS Chapter~1: Cetinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics} (IMS2), OpenIntro, CC~BY-SA~3.0. All transforms, intervals and tests were recomputed for this deck.
+\item Every other scenario and dataset in this topic is an original synthetic teaching construction, shipped in the topic \texttt{data/} folder with its verification script.
+\item The five-clause prompt contract is FlippedStat's own Topic~1.4 contract, restated in each prompt.
+\end{itemize}
+\FSID{E2.3.5}
+\end{frame}

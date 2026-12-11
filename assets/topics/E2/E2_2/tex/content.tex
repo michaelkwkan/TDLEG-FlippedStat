@@ -1,0 +1,1014 @@
+% Topic E2.2 Categorical outcomes | Style v1.4 (Kan 2026-12-10)
+% Main data: synthetic CUHK-style commute survey, n=240, shipped as
+% data/e2_commute_synthetic.csv. Trial counts credited on the final
+% Credits and Data Sources slide. Numbers asserted by verify_E2_2.py.
+% Illustrative AI summary is invented for diagnosis, not a real run.
+\begin{frame}{Topic E2.2: What You Will Be Able to Do}
+\FSLO{E2.LO1 --- compute and distinguish risk difference, risk ratio,
+odds ratio and number needed to treat, and match each to the study
+design that can estimate it.}
+\begin{itemize}\fsitems[0.9em]
+\item You will name the four \FSConcept{response types} --- binary,
+nominal, ordinal and count --- and choose summaries that respect each type.
+\item You will explain why a count needs an \FSKey{exposure} before it
+can be compared across groups.
+\item You will identify which margin a \FSConcept{sampling scheme} fixed,
+and therefore which percentages estimate population quantities.
+\item You will use AI to tabulate in R and Python, then audit the output
+with C.R.O.S.S.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\section{Response Types}
+\begin{frame}{Predict First: Four Questions}
+\FSPredict{A survey asks whether you were late (yes/no), how you mainly
+commute (MTR/bus/walk), how satisfied you are (1 to 5), and how many
+trips you made this week. Predict which of these four answers may
+honestly be averaged, and commit to a reason for each.}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: question
+\begin{frame}{Four Questions, Four Kinds of Answer}
+Suppose that a survey \FSSynthetic{} asks $240$ CUHK-style students
+four questions about their commute, and notice that each question
+produces a different kind of answer.
+\begin{itemize}\fsitems[0.8em]
+\item The first question asks whether the student was late today, and
+the answer is either \emph{yes} or \emph{no}.
+\item The second question asks how the student mainly commutes, and
+the answer is one of the labels \emph{MTR}, \emph{bus} or \emph{walk}.
+\item The third question asks how satisfied the student is with the
+commute, and the answer is a score from $1$ to $5$.
+\item The fourth question asks how many trips the student made this
+week, and the answer is a whole number of trips.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: question
+\begin{frame}{Four Questions, Four Kinds of Answer (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Each question produces a different \FSConcept{response type}, and
+the type of the response decides which summaries and which models are
+honest for that variable.
+\item If we average the commute codes, or if we report a ``mean
+satisfaction'' without showing the distribution, then we are treating
+labels as though they were numbers.
+\item In this topic we first name the four response types, and we then
+ask the design question that lies behind every table, namely which
+margins the sampling scheme fixed.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: concept
+\begin{frame}{Binary and Nominal Responses}
+\begin{definition}
+A \FSConcept{binary} response takes exactly two values, as the lateness
+response does when it records whether a student was late or not late.
+A \FSConcept{nominal} response takes categories that have no natural
+order, as the commute response does when it records whether a student
+mainly travels by MTR, by bus or on foot.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The binary response is the workhorse of this unit, because risks,
+odds and logistic regression are all built from binary outcomes.
+\item A summary of a nominal response must survive \FSKey{relabelling}
+of the categories, and therefore the mean of arbitrary category codes
+is never a meaningful summary.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: concept
+\begin{frame}{Ordinal and Count Responses}
+\begin{definition}
+An \FSConcept{ordinal} response takes ordered categories without any
+guarantee that the spacing between neighbouring categories is equal,
+as the satisfaction response does when it records a score from $1$
+to $5$. A \FSConcept{count} response is a non-negative integer with a
+meaningful zero, as the number of trips, the number of incidents or
+the number of snails in a plot does.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item For an ordinal response the order of the categories is real, but
+any claim of \FSWarn{equal spacing} between the categories must be
+argued rather than assumed.
+\item A count always needs an \FSKey{exposure} before it can be
+compared, and that exposure might be measured per week, per resident
+or per square metre.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: concept, proof, example
+\begin{frame}{Binary Responses: The Mean Is a Proportion}
+\begin{proposition}
+If $Y$ is a binary response that takes the values $0$ and $1$, and if
+$P(Y=1)=p$, then the mean of $Y$ is $\E(Y)=p$ and the variance of $Y$
+is $\Var(Y)=p(1-p)$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The proposition says that the mean of a $0/1$ coded variable is
+not a mysterious quantity, because it is exactly the \FSKey{proportion}
+of cases that fall in the category coded as $1$.
+\item The variance is determined by the same proportion, and it is
+largest when the proportion $p$ is close to one half.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: proof
+\begin{frame}{Binary Responses: The Mean Is a Proportion (continued)}
+\begin{proofup}
+The expectation is $\E(Y)=1\cdot p+0\cdot(1-p)=p$, because the value
+$1$ occurs with probability $p$ and the value $0$ occurs with
+probability $1-p$. The second moment is $\E(Y^2)=p$, because squaring
+does not change either $0$ or $1$, and therefore the variance is
+$\Var(Y)=p-p^2=p(1-p)$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The proof uses nothing beyond the definition of expectation,
+and yet it explains why software happily reports a ``mean'' for a
+binary variable.
+\item That reported mean is a \FSKey{proportion in disguise}, and we
+should always read it and report it as a proportion.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example
+\begin{frame}{Binary Responses: A Worked Example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item In the survey \FSSynthetic{}, $36$ of the $240$ students were
+late, and therefore the estimated proportion who were late is
+$\hat p=36/240=\FSNum{0.15}$.
+\item The sample mean of the $0/1$ codes is exactly $0.15$, because
+the $36$ ones and the remaining zeros average to the same proportion.
+\item The Bernoulli variance evaluated at $\hat p$ is
+$0.15\times0.85=\FSNum{0.1275}$, where the second factor is the
+proportion $1-\hat p$ of students who were not late.
+\item Coding ``late'' as $1$, rather than as $2$, is what makes the
+mean readable as a proportion, and we must always state which
+category has been coded as $1$.
+\end{itemize}
+\end{solution*}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example, visual
+\begin{frame}{Ordinal Responses: Show the Whole Distribution}
+The satisfaction counts in the survey of $240$ students
+\FSSynthetic{} are $12$, $28$, $70$, $85$ and $45$ for the scores
+$1$ to $5$, and the shape of this distribution, rather than any
+single average, is the honest summary.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,ybar,bar width=14mm,bar shift=0pt,
+  title={Satisfaction is left-skewed: mode 4, median category 4, mean of codes 3.51},
+  xlabel={satisfaction score (1 = very dissatisfied, 5 = very satisfied)},
+  ylabel={students ($n=240$)},
+  xtick={1,2,3,4,5},xmin=0.3,xmax=5.7,ymin=0,ymax=100,
+  nodes near coords,point meta=explicit symbolic,
+  every node near coord/.append style={font=\small,yshift=2pt}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=count,meta=label,col sep=comma] {data/fig_satisfaction.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example, interpret
+\begin{frame}{Ordinal Responses: Reading the Distribution}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSGood{takeaway} from the chart is that \FSNum{$54.2\%$} of
+the students are satisfied, because they gave scores of $4$ or $5$.
+\item At the same time, $40$ students score $1$ or $2$, so a
+substantial minority of the students are dissatisfied with the commute.
+\item A mean reported on its own would hide both of these facts, and
+that is why the \FSKey{whole distribution} must be shown for an
+ordinal response.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example, interpret
+\begin{frame}{Ordinal Summaries: The Median Category}
+\begin{itemize}\fsitems[0.9em]
+\item The cumulative counts for the satisfaction scores are $12$,
+$40$, $110$, $195$ and $240$, because each cumulative count adds the
+students in that category to all of the students below it.
+\item The middle students in the ordered sample occupy positions
+$120$ and $121$, and both of those positions fall inside category
+$4$, so the \FSConcept{median category} is \FSNum{$4$}.
+\item The mean of the coded scores is $843/240=\FSNum{3.51}$, where
+the numerator $843$ is the sum of the $240$ coded scores and the
+denominator is the number of students.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: interpret
+\begin{frame}{Ordinal Summaries: Shares and Careful Means}
+\begin{itemize}\fsitems[0.8em]
+\item We should report the whole distribution, the median category and
+meaningful shares such as the $54.2\%$ of students who are satisfied,
+because these summaries survive any \FSKey{monotone recoding} of the
+labels.
+\item A mean of $3.51$ is not forbidden, but it assumes that the
+spacing between neighbouring categories is equal, and therefore it
+must be labelled as a \FSWarn{mean of codes} and shown beside the
+distribution.
+\item Collapsing the ordinal response into a binary response, such as
+satisfied versus not satisfied, is legitimate and is often exactly
+the policy question, but the \FSKey{cut point} is a choice that we
+must report, and we should also check the neighbouring cut.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example
+\begin{frame}{Counts Need Exposure: A Transfer Example}
+Consider a transfer example from ecology, in which a field survey
+\FSSynthetic{} counts snails in two habitats, and notice that the two
+habitats were searched over different areas.
+\begin{itemize}\fsitems[0.9em]
+\item The survey found $140$ snails in $20\ \text{m}^2$ of shaded
+plots, so the shaded habitat produced the larger raw count.
+\item The survey found $90$ snails in $10\ \text{m}^2$ of sunny plots,
+so the sunny habitat produced the smaller raw count over a smaller area.
+\item Because the areas differ, the raw counts on their own cannot
+tell us which habitat has the higher \FSConcept{density} of snails.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example
+\begin{frame}{Counts Need Exposure: Comparing the Rates}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item We compare the habitats through their \FSConcept{rates}, and the
+shaded rate is $140/20=\FSNum{7.0}$ snails per $\text{m}^2$, whereas
+the sunny rate is $90/10=\FSNum{9.0}$ snails per $\text{m}^2$.
+\item The habitat with fewer snails therefore has the higher density,
+and this is the same denominator lesson as the hall incidents in
+Topic~E2.1, now with area playing the role of the exposure.
+\end{itemize}
+\end{solution*}
+\begin{remark*}
+Count models, such as the Poisson model and its relatives, formalise
+this adjustment with an \FSConcept{exposure offset}, and Topic~E2.11
+develops those models. The underlying habit, which is to divide by
+the exposure before comparing counts, is not optional from today onwards.
+\end{remark*}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example
+\begin{frame}{A Binary Outcome by Design: A Randomised Trial}
+A randomised trial enrolled $451$ at-risk patients, who were randomly
+assigned either to a stent together with medical management or to
+medical management alone, and the outcome recorded for each patient
+was the binary outcome of stroke or no stroke within a year.
+\begin{itemize}\fsitems[0.8em]
+\item The stent group contained $224$ patients, of whom $45$ had a
+stroke within the year.
+\item The medical-management-only group contained $227$ patients, of
+whom $28$ had a stroke within the year.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example, interpret
+\begin{frame}{What the Trial Design Licences}
+\begin{itemize}\fsitems[0.8em]
+\item Random assignment fixes the group sizes, which are the
+\FSKey{row margins} of the table, and the stroke counts are the
+random part of the table.
+\item That design is why the risks $45/224=\FSNum{20.1\%}$ and
+$28/227=\FSNum{12.3\%}$ are estimable, because each denominator was
+fixed by the researchers rather than produced by the outcome.
+\item A causal reading of the contrast is licensed by the design,
+provided that follow-up is near-complete and not differential, and
+not by the size of the contrast itself, as Topic~E2.3 will explain.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: example, interpret
+\begin{frame}{The Same Logic in Hong Kong}
+\begin{itemize}\fsitems[0.9em]
+\item We can adapt the example to Hong Kong by replacing the stent
+with any assigned intervention, such as reminder messages or tutorial
+places, and the logic of the table remains identical.
+\item In that adaptation the assigned group sizes would again be the
+\FSKey{fixed margins}, and the numbers of students with the binary
+outcome would again be the random part.
+\item The numbers on the previous slides nevertheless stay exactly as
+reported for the trial, because an adaptation of the setting is not a
+licence to change the reported counts.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Summarising by Response Type}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1, 1 = late); there are no missing-value codes.
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Summarising by Response Type (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Question: how should each response type be summarised? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the proportion late with its denominator, the full satisfaction distribution with cumulative counts, median category and share scoring 4-5, any mean of satisfaction codes labelled as a mean of codes, and counts for mode with no mean of mode codes. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Response Types}
+AI-generated code, checked by running (\texttt{code/response\_types.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/response_types.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{factor(..., levels = 1:5)} keeps every satisfaction
+category, even one with a zero count.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Response Types (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/response_types.R}
+\begin{itemize}\fsitems[0.6em]
+\item The median \FSConcept{category} comes from cumulative counts,
+not from averaging two middle codes.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Response Types}
+AI-generated code, checked by running (\texttt{code/response\_types.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/response_types.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{value\_counts().sort\_index()} restores the ordinal order
+that a frequency sort would destroy.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Response Types (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/response_types.py}
+\begin{itemize}\fsitems[0.6em]
+\item Mode is reported as \FSKey{counts only}; no code ever averages
+the nominal labels.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Response Types}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/response_types-R.txt}
+{\small Verbatim console output of \texttt{code/response\_types.R},
+shipped as \texttt{outputs/response\_types-R.txt}; the R version
+actually used is printed in the output itself.}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Response Types}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/response_types-python.txt}
+{\small Verbatim console output of \texttt{code/response\_types.py},
+shipped as \texttt{outputs/response\_types-python.txt}; the Python and
+pandas versions actually used are printed in the output itself.}
+\FSID{E2.2.1}
+\end{frame}
+
+% FS-ID: E2.2.1 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Response-Types Output}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages agree: late \FSNum{$36/240=0.150$}, satisfaction
+counts $12/28/70/85/45$, median category \FSNum{$4$}, share scoring
+4--5 \FSNum{$54.2\%$}, mean of codes $3.5125$.
+\item Default to watch: R \texttt{table()} and pandas
+\texttt{value\_counts()} both sort nominal labels alphabetically
+(MTR, bus, walk here), so check output by \FSKey{labels}, never by
+column position.
+\item A second default: a numeric \texttt{median()} would interpolate
+between middle codes, which an ordinal scale does not licence; the
+cumulative-count median category avoids that silent assumption.
+\end{itemize}
+\FSID{E2.2.1}
+\end{frame}
+
+\section{Sampling Schemes}
+\begin{frame}{Predict First: Which Margin Was Fixed?}
+\FSPredict{Two tables show identical cell counts. In one, researchers
+fixed the group sizes; in the other, they fixed how many cases and
+controls to sample. Predict which table lets you estimate risks, and
+which summary survives in both.}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: question, example
+\begin{frame}{One Table, Three Ways It Could Have Been Sampled}
+The table below cross-tabulates residence by main commute mode for
+the survey of $240$ students \FSSynthetic{}, and every cell count in
+the table is a count of students.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & MTR & Bus & Walk & Total\\\midrule
+Hall & $30$ & $20$ & $40$ & $90$\\
+Home & $90$ & $45$ & $15$ & $150$\\\midrule
+Total & $120$ & $65$ & $55$ & $240$\\\bottomrule
+\end{tabular}
+\end{center}
+The row totals tell us that $90$ students live in halls and $150$
+students live at home, whereas the column totals tell us that $120$
+students mainly use the MTR, $65$ mainly use the bus and $55$ mainly walk.
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: question, example
+\begin{frame}{One Table: Which Totals Did the Design Fix?}
+\begin{itemize}\fsitems[0.8em]
+\item The row percentages for hall students are $33.3\%$ for the MTR,
+$22.2\%$ for the bus and $44.4\%$ for walking, and the row
+percentages for home students are $60.0\%$, $30.0\%$ and $10.0\%$ in
+the same order.
+\item Before we interpret those percentages, we must ask which totals
+the design fixed, because the answer might be the $90/150$ residence
+split, the $120/65/55$ mode split, only the total of $240$, or none
+of these totals at all.
+\item The answer to that question decides which percentages estimate
+\FSKey{population quantities} and which percentages merely describe
+how the sample was assembled.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: concept, proof
+\begin{frame}{The Odds Ratio Survives Resampling the Outcome}
+\begin{proposition}
+If we multiply one column of a $2\times2$ table by a constant
+$k>0$, as happens when we sample twice as many cases, then the
+\FSConcept{odds ratio} is unchanged, but for non-degenerate rows both
+risks and the risk ratio change.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The proposition separates the summaries that survive
+outcome-based sampling from the summaries that are distorted by it.
+\item The odds ratio belongs to the first group, whereas each risk
+and the risk ratio belong to the second group.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: proof
+\begin{frame}{The Odds Ratio Survives Resampling (continued)}
+\begin{proofup}
+Suppose that the cells are $a$ and $b$ in the first row and $c$ and
+$d$ in the second row, with the event column written first, so that
+the odds ratio is $\text{OR}=ad/(bc)$. If we scale the event column
+by $k$, then the odds ratio becomes $(ka)d/(b\,kc)=ad/(bc)$, because
+the two factors of $k$ cancel. The risks $a/(a+b)$ and $c/(c+d)$
+instead become $ka/(ka+b)$ and $kc/(kc+d)$, and these differ from the
+original risks unless $k=1$ or a row is degenerate, meaning that the
+row contains all events or all non-events and its risk is $1$ or $0$
+either way. \qed
+\end{proofup}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: concept, interpret
+\begin{frame}{Why the Invariance of the Odds Ratio Matters}
+\begin{itemize}\fsitems[0.9em]
+\item This single algebraic fact is why \FSConcept{case--control}
+studies can estimate odds ratios but cannot estimate risks, because a
+case--control design deliberately rescales the outcome column.
+\item The same fact is why logistic regression works under
+outcome-based sampling, because the coefficients of a logistic model
+are log odds ratios, as Topic~E2.7 will show.
+\item Whenever we read a percentage from a table, we should therefore
+ask whether the \FSKey{denominator} was fixed by the design or chosen
+by the sampling scheme.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: concept, visual
+\begin{frame}{Three Sampling Schemes for Tables}
+The diagram below names the three sampling schemes that we meet in
+this topic, and it records for each scheme which margin the design
+fixes and which summaries remain estimable.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbox,text width=34mm,minimum height=15mm] (a) {Cross-sectional\\only $n$ fixed\\both margins random};
+\node[fsver,text width=34mm,minimum height=15mm,right=of a] (b) {Cohort / trial\\group sizes fixed\\risks estimable};
+\node[fswarn,text width=34mm,minimum height=15mm,right=of b] (c) {Case--control\\outcome counts fixed\\odds ratio only};
+\draw[fsarrow,line width=1pt] (a)--(b); \draw[fsarrow,line width=1pt] (b)--(c);
+\end{tikzpicture}
+\end{center}
+The three schemes differ only in which margin is fixed, and yet that
+single difference decides whether risks can be estimated at all.
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: concept
+\begin{frame}{Cross-Sectional and Cohort Sampling}
+\begin{itemize}\fsitems[0.9em]
+\item In a \FSConcept{cross-sectional} design, such as our commute
+survey if it was sampled as one group of $240$ students, both the row
+percentages and the column percentages describe the sampled
+population, and both margins carry sampling error.
+\item In a \FSConcept{cohort} study or a randomised trial, such as the
+stent trial, the group sizes are fixed by the design, and therefore
+we compare the risks across the groups.
+\item In both of these schemes the outcome is allowed to occur at its
+\FSKey{natural rate} within each group, and that is exactly what makes
+the risks estimable.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: concept
+\begin{frame}{Case--Control Sampling}
+\begin{itemize}\fsitems[0.9em]
+\item In a \FSConcept{case--control} design the cases and the controls
+are sampled separately, so the outcome margin is chosen by the
+researcher rather than produced by the population.
+\item Because the researcher chose that margin, the \FSWarn{risks and
+risk ratios are not estimable} from the resulting table, however
+large the sample may be.
+\item The odds ratio remains estimable, because the proposition and
+proof on the earlier slides showed that rescaling the outcome column
+leaves the odds ratio unchanged.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: example
+\begin{frame}{Worked Example: Doubling the Cases}
+\begin{itemize}\fsitems[0.8em]
+\item Consider a $2\times2$ table \FSSynthetic{} in which the two
+risks are $30/200=15\%$ and $50/200=25\%$, so the risk ratio is
+$0.60$ and the odds ratio is $0.529$.
+\item Suppose that we now sample twice as many events in each group,
+as a case--control design effectively does, and suppose that the
+cells consequently become $60$ and $170$ in the first row and $100$
+and $150$ in the second row.
+\item The question is which of the original summaries survive this
+change in the sampling scheme and which of them move.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: example
+\begin{frame}{Worked Example: Doubling the Cases (continued)}
+The calculation below recomputes the two risks, the risk ratio and
+the odds ratio after the event column has been doubled.
+\begin{align*}
+\text{new risks}&=\frac{60}{230}=0.261,\qquad \frac{100}{250}=0.400,\\
+\text{new risk ratio}&=0.261/0.400=0.652\neq0.60,\\
+\text{new odds ratio}&=\frac{60\times150}{170\times100}=0.529.
+\end{align*}
+\begin{itemize}\fsitems[0.8em]
+\item The risks and the risk ratio have moved, because the new risk
+ratio of \FSNum{$0.652$} no longer equals the original risk ratio of $0.60$.
+\item The odds ratio has not moved, because it still equals
+\FSNum{$0.529$}, exactly as the proposition promised.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: example, interpret
+\begin{frame}{Doubling the Cases: The Design Error to Avoid}
+\begin{itemize}\fsitems[0.9em]
+\item If we quoted $26.1\%$ as ``the risk'' from outcome-sampled
+data, then we would be committing a \FSWarn{design error}, however
+correct the division $60/230$ might be as arithmetic. \FSHcode{H2}
+\item The percentage $26.1\%$ describes the sample that the
+researcher assembled, and it does not estimate the risk in any population.
+\item The honest report from such data is the odds ratio, because
+the odds ratio is the summary that the sampling scheme leaves unchanged.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: example, visual
+\begin{frame}{Row Percentages Answer a Conditional Question}
+The chart plots the row percentages \emph{given} residence.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.6cm,ybar,bar width=16pt,
+  title={Home students ride the MTR (60.0\%); hall students walk (44.4\%)},
+  ylabel={row \% within residence},
+  xtick={1,2,3},xticklabels={MTR,Bus,Walk},xmin=0.35,xmax=3.65,
+  ymin=0,ymax=72,area legend,
+  legend style={at={(0.52,0.98)},anchor=north,draw=none,fill=none},
+  nodes near coords,point meta=explicit symbolic,
+  every node near coord/.append style={font=\footnotesize,yshift=2pt}]
+\addplot[fill=FSBlue!45,draw=FSNavy,bar shift=0pt]
+  table[x=x,y=pct,meta=label,col sep=comma] {data/fig_rowpct_hall.csv};
+\addlegendentry{Hall ($n=90$)}
+\addplot[fill=FSGreen!45,draw=FSGreen,bar shift=0pt]
+  table[x=x,y=pct,meta=label,col sep=comma] {data/fig_rowpct_home.csv};
+\addlegendentry{Home ($n=150$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: example, interpret
+\begin{frame}{Conditioning in the Reverse Direction}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSGood{takeaway} from the chart is that we must condition
+on what the question asks, because row percentages and column
+percentages answer different questions about the same table.
+\item If we reverse the conditioning, then among the MTR users we
+find that $30/120=\FSNum{25\%}$ live in halls, whereas the remaining
+$75\%$ live at home.
+\item Neither direction is wrong in itself, but reporting one
+direction while claiming to answer the other question is always an error.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: prompt
+\begin{frame}[fragile]{Prompt: Tables With the Conditioning Stated}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1); there are no missing-value codes, and neither margin was fixed by the design.
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt: Tables With the Conditioning Stated (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Question: how does commute mode differ by residence? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the residence-by-mode counts, the ROW percentages within residence, and separately the COLUMN percentages within mode, each labelled with its conditioning direction. Then show, for cells 30/170 versus 50/150, how doubling the event column changes the two risks and risk ratio but not the odds ratio. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code: Tables and Conditioning}
+AI-generated code, checked by running (\texttt{code/tables.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/tables.R}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{margin = 1} divides by row totals; \texttt{margin = 2}
+is the reverse conditioning, so the argument \emph{is} the question.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated R Code: Tables (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=16]{code/tables.R}
+\begin{itemize}\fsitems[0.6em]
+\item The loop recomputes risks, risk ratio and odds ratio at
+$k=1$ and $k=2$, so invariance is checked, not asserted.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code: Tables and Conditioning}
+AI-generated code, checked by running (\texttt{code/tables.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/tables.py}
+\begin{itemize}\fsitems[0.6em]
+\item \texttt{normalize="index"} is the pandas spelling of row
+percentages; \texttt{"columns"} reverses the conditioning.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Generated Python Code: Tables (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=21]{code/tables.py}
+\begin{itemize}\fsitems[0.6em]
+\item Explicit column order \texttt{["MTR", "bus", "walk"]} stops
+alphabetical sorting from silently reordering the report.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim): Tables}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/tables-R.txt}
+{\small Verbatim console output of \texttt{code/tables.R} (continued
+next), shipped as \texttt{outputs/tables-R.txt}.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual R Output (Verbatim): Tables (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13]{outputs/tables-R.txt}
+{\small The R version actually used is printed in the output itself.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Tables}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/tables-python.txt}
+{\small Verbatim console output of \texttt{code/tables.py} (continued
+next), shipped as \texttt{outputs/tables-python.txt}.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Tables (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=19]{outputs/tables-python.txt}
+{\small The Python and pandas versions actually used are printed in
+the output itself.}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.2 | FS-STAGE: output, interpret
+\begin{frame}{Reading the Tables Output: R Versus Python}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages agree: row percentages hall
+\FSNum{$33.3/22.2/44.4$} versus home \FSNum{$60.0/30.0/10.0$};
+column percentages for hall \FSNum{$25.0/30.8/72.7$}.
+\item Doubling check: risks $0.150/0.250$ become $0.261/0.400$, the
+risk ratio moves $0.600\to0.652$, and the odds ratio stays
+\FSNum{$0.529$} in both languages.
+\item Defaults compared: R \texttt{prop.table} needs \texttt{margin},
+pandas \texttt{crosstab} needs \texttt{normalize}; omitting either
+returns counts or proportions of the grand total, a third conditioning
+nobody asked for. If percentages sum to $100$ down the columns, the
+conditioning has been transposed.
+\end{itemize}
+\FSID{E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: prompt
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups}
+\begin{itemize}\fsitems[0.15em]
+\item \FSWarn{Weak:} ``Give me percentages for this survey.'' The
+assistant must guess the conditioning direction, the response types
+and the denominator, and it often guesses wrong.
+\item \FSGood{Improved:} the two prompts in this topic, naming file,
+$n$, types, missing codes, sampling scheme and conditioning.
+\item Follow-up 1 (reverse conditioning): ``Now give column
+percentages within mode.'' Shown change: hall--MTR moves from
+$33.3\%$ of hall students to \FSNum{$25.0\%$} of MTR users.
+\item Follow-up 2 (assumptions): ``Which margin did the design fix,
+and which summaries are therefore estimable?'' Shown change: risks
+are withdrawn for outcome-sampled data; only the odds ratio stays.
+\item Follow-up 3 (cross-check): ``Rewrite in the other language and
+compare labels and percentages.'' Shown change: none in the numbers,
+which is exactly the agreement we want to see.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification: A Flawed Summary to Diagnose}
+The box below shows an illustrative AI summary of our survey
+\FSSynthetic{}, and our task is to find every error that the summary
+contains.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Mean mode is $1.8$, mean satisfaction $3.51$: fairly satisfied.
+Hall students mostly take the MTR ($25\%$ of MTR users are hall).''
+\end{fsai}
+The summary contains three distinct faults, and the next two slides
+work through the C.R.O.S.S. checklist that exposes each of them.
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit: Count and Recompute}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{C}ount. We first count the data and confirm that the
+file contains $240$ rows, and we check that the satisfaction counts
+also sum to $240$, as the distribution chart reported.
+\item \textbf{R}ecompute. We then recompute the hall row percentages
+and obtain $33.3\%$, $22.2\%$ and $44.4\%$, so walking rather than
+the MTR is the commonest hall mode, and the claim in the summary has
+conditioned in the \FSWarn{wrong direction}. \FSHcode{H1}
+\item \textbf{O}ther tools. We next retabulate the data in another
+tool, but we remember that agreement on the counts does not rescue
+percentages that have been transposed.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit: Principles and Scope}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{S}tatistical principles. We check the response types
+and find that mode is nominal, so it has no mean and the reported
+mean mode of $1.8$ is meaningless, whereas satisfaction is ordinal,
+so the distribution and the median category must come before any
+mean of $3.51$. \FSHcode{H2}
+\item \textbf{S}ources and scope. We finally check the scope of the
+claim and remember that the data are synthetic, so the summary can
+support no claim about real CUHK students.
+\item The verdict is therefore that the summary must be rewritten
+from the distribution, the median category and the correctly
+conditioned row percentages.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: practice
+\begin{frame}{Exercises: Conditioning and Exposure}
+\begin{enumerate}\fsitems[0.8em]
+\item In a new survey \FSSynthetic{}, $80$ students live in halls and
+$72$ students use the bus, and $18$ students do both. What percentage
+of bus users live in halls, and what percentage of hall students use
+the bus? Explain in one sentence why the two answers differ.
+\item \textbf{Transfer (counts).} A clinic \FSSynthetic{} records $45$
+falls in a ward with $900$ patient-days and $30$ falls in a ward
+with $300$ patient-days, and you should compare the two wards honestly.
+\end{enumerate}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: practice
+\begin{frame}{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \FSWarn{Refuse or repair.} A case--control study sampled $200$
+cases and $200$ controls. Among the sampled exposed participants,
+$40$ are cases and $160$ are controls; among the sampled unexposed,
+$25$ are cases and $175$ are controls. A report claims ``the disease
+risk in the exposed group is $20\%$''. Explain the fault and state
+what may be reported instead, with its value.
+\end{enumerate}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: practice
+\begin{frame}{Method-Transfer Exercise: A New Dataset}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item \FSConcept{Method transfer.} The file
+\texttt{transfer\_canteen\_synthetic.csv} (scoped: \texttt{E2\_2/transfer\_canteen\_synthetic.csv}) \FSSynthetic{} has $180$
+rows: cohort (junior/senior, nominal), lunch\_source
+(canteen/restaurant/home, nominal), satisfaction (ordinal 1--5) and
+skipped\_lunch (binary 0/1), with no missing codes and neither margin
+fixed. Modify one prompt from this topic for this file, run it in
+both R and Python, report counts, row percentages within cohort, the
+satisfaction distribution with share scoring 4--5, and the skipped
+proportion by cohort. Explain one default or assumption difference
+between the languages, and finish with a one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+
+% FS-STAGE: gate
+\begin{frame}{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared on the question slides.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on separate frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Exercises 1--2 Answer (Self-Study): Conditioning and Exposure}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (1) The share of bus users who live in halls is
+$18/72=25.0\%$, whereas the share of hall students who use the bus
+is $18/80=22.5\%$, because the same cell is divided by two different
+denominators. (2) The rates are $5$ falls per $100$ patient-days in
+the first ward and $10$ falls per $100$ patient-days in the second
+ward, so the ward with fewer falls has double the rate.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\begin{frame}{Exercise 3 Answer (Self-Study): Refuse or Repair}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (3) The $20\%$ is $40/200$ in a sample whose outcome margin
+the researchers chose, so it estimates no population risk. The
+reportable summary is the odds ratio
+$(40\times175)/(160\times25)=1.750$, which outcome-based sampling
+leaves unchanged.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile]{Method-Transfer Answer (Self-Study)}
+Counts are junior $45/27/18$ and senior $30/36/24$ for
+canteen/restaurant/home, so row percentages within cohort are junior
+\FSNum{$50.0/30.0/20.0$} and senior \FSNum{$33.3/40.0/26.7$}.
+Satisfaction counts are $8/22/55/60/35$, with share scoring 4--5
+equal to $95/180=\FSNum{52.8\%}$. Skipped lunch is $18/90=0.20$ for
+juniors and $9/90=0.10$ for seniors. One default difference: pandas
+\texttt{crosstab} and R \texttt{table} both sort nominal labels
+alphabetically (canteen, home, restaurant), so the report must reorder
+or read by label; conditioning is \texttt{normalize="index"} in
+pandas but \texttt{margin = 1} in R. C.R.O.S.S. audit: counts sum to
+$180$, row percentages recompute from the counts, both languages
+agree, response types and conditioning are respected, and the
+synthetic scope supports no claim about real students. Checked code
+is shipped as \texttt{code/transfer.R} and \texttt{code/transfer.py}
+with verbatim outputs in the topic files.
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+\fi
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: prompt card
+\begin{frame}[fragile]{Prompt Card: Categorical Outcomes and Tables}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [var1] is [binary/nominal/ordinal/count, unit], [var2] is [type/unit], missing codes are [codes/none], and the sampling scheme fixed [group sizes / outcome counts / only n]. My question is [question].
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt Card: Categorical Outcomes and Tables (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas) that first print rows and missing cells, then give counts and percentages conditioned on [rows/columns, named explicitly], summaries that respect each response type (no mean of nominal codes; ordinal distribution and median category before any mean of codes; counts divided by exposure), and only the summaries my sampling scheme can estimate (odds ratio only if outcome-sampled). Give results, interpretation and assumptions separately, with no causal language unless the design supports it. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+% FS-ID: E2.2.1, E2.2.2 | FS-STAGE: scope
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have studied the four response types, the role
+of exposure in comparing counts, the three sampling schemes for
+tables and the invariance of the odds ratio under outcome-based sampling.
+\item In Topic~E2.3 we will price the contrasts themselves, because
+that topic develops the risk difference, the risk ratio, the odds
+ratio and the number needed to treat.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The stent-trial counts ($45$ strokes among $224$ patients with
+stent plus medical management; $28$ among $227$ with medical
+management alone) are as reported in \emph{Introduction to Modern
+Statistics} (IMS2), Cetinkaya-Rundel \& Hardin, OpenIntro,
+CC BY-SA 3.0.
+\item All other examples, exercises and datasets in this topic are
+original synthetic teaching constructions, shipped with the topic
+files together with the code and verbatim outputs shown on the slides.
+\end{itemize}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\section{Copy-ready prompts}
+\begin{frame}[fragile]{Copy-Ready Prompt: Response Types}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1, 1 = late); there are no missing-value codes.
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Response Types (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Question: how should each response type be summarised? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the proportion late with its denominator, the full satisfaction distribution with cumulative counts, median category and share scoring 4-5, any mean of satisfaction codes labelled as a mean of codes, and counts for mode with no mean of mode codes. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.1}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Tables and Conditioning}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing a synthetic cross-sectional survey. The file e2_commute_synthetic.csv has 240 rows and variables residence (hall/home, nominal), mode (MTR/bus/walk, nominal), satisfaction (ordinal 1-5) and late (binary 0/1); there are no missing-value codes, and neither margin was fixed by the design.
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt: Tables and Conditioning (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Question: how does commute mode differ by residence? Please write R code (base R) and Python code (pandas) that first print the number of rows and missing cells, then give the residence-by-mode counts, the ROW percentages within residence, and separately the COLUMN percentages within mode, each labelled with its conditioning direction. Then show, for cells 30/170 versus 50/150, how doubling the event column changes the two risks and risk ratio but not the odds ratio. Give computed results, interpretation and assumptions in separate sections, with no causal language. Name every default you use. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Categorical Outcomes}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [var1] is [binary/nominal/ordinal/count, unit], [var2] is [type/unit], missing codes are [codes/none], and the sampling scheme fixed [group sizes / outcome counts / only n]. My question is [question].
+\end{lstlisting}
+{\small Copy-ready plain text (part 1 of 2; continued next slide): paste both parts into Copilot (CUHK account) as one prompt; synthetic or approved open data only.}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}
+
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Categorical Outcomes (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas) that first print rows and missing cells, then give counts and percentages conditioned on [rows/columns, named explicitly], summaries that respect each response type (no mean of nominal codes; ordinal distribution and median category before any mean of codes; counts divided by exposure), and only the summaries my sampling scheme can estimate (odds ratio only if outcome-sampled). Give results, interpretation and assumptions separately, with no causal language unless the design supports it. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text (part 2 of 2): append directly after part 1 in the same Copilot prompt.}
+\FSID{E2.2.1, E2.2.2}
+\end{frame}

@@ -34,7 +34,7 @@ Please write R code (base R) and Python code (pandas, numpy) that: (1) prints th
 
 ## Method-Transfer Prompt (Copy-Ready, Part 1 of 2)
 
-I am a non-statistics major analysing a synthetic teaching dataset from a student survey. The file 'transfer_canteen_synthetic.csv' has 190 rows and 2 columns: 'respondent_id' (1 to 190) and 'canteen_queues' (the answer to 'The canteen queues are acceptable at lunch', coded 1 = strongly disagree, 2 = disagree, 3 = neutral, 4 = agree, 5 = strongly agree). A blank cell means the student did not answer, and the code 99 means 'not applicable'; neither is a score. My question is: how are the answers distributed, and what share of students agree?
+I am a non-statistics major analysing a synthetic teaching dataset from a student survey. The file 'transfer_canteen_synthetic.csv' (scoped: E1_8/transfer_canteen_synthetic.csv) has 190 rows and 2 columns: 'respondent_id' (1 to 190) and 'canteen_queues' (the answer to 'The canteen queues are acceptable at lunch', coded 1 = strongly disagree, 2 = disagree, 3 = neutral, 4 = agree, 5 = strongly agree). A blank cell means the student did not answer, and the code 99 means 'not applicable'; neither is a score. My question is: how are the answers distributed, and what share of students agree?
 
 ## Method-Transfer Prompt (Copy-Ready, Part 2 of 2)
 

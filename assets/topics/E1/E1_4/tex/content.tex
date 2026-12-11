@@ -1,0 +1,1390 @@
+% Topic E1.4 ANOVA for designed experiments | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result for both subtopics. Blocking as a design
+% principle adapted from IMS2 (CC BY-SA 3.0), credited on the final Credits
+% slide only; all data synthetic, shipped in data/ and asserted by
+% data/verify_E1_4_v14.py; figures plotted from its CSVs via addplot table.
+% Verified statistics preserved from the v1.2 deck (incl. useless-blocking
+% MSE x21/18). Illustrative AI output is invented, not a real Copilot run.
+\section{Completely Randomised and Randomised Block Designs}
+% FS-ID: E1.4.1 | FS-STAGE: predict
+\begin{frame}[label=fse14-predict-blocks]{Predict First: Completely Randomised and Randomised Block Designs}
+\FSPredict{A revision trial finds a $5.56$-mark gap between two formats, but students started at very different levels. Predict: if we account for starting level by design, will the evidence for the gap get stronger, weaker, or stay the same --- and which number in the ANOVA table will move?}
+\FSLO{E1.LO2 --- Analyse one-way, block, factorial and repeated-measures designs and interpret interaction.}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: question
+\begin{frame}[label=fse14-question]{Does Revision Format Matter --- or Only Who Started Ahead?}
+\begin{fsquestion}
+Suppose that a CUHK revision trial enrols $24$ students, and suppose that
+the trial compares three revision formats. The three formats are worked
+examples, peer discussion and AI-prompt practice, and every student
+receives a score out of $100$ marks. \FSSynthetic
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item The mean score is \FSNum{$62.15$ marks} for worked examples, and the
+mean score is \FSNum{$63.34$ marks} for peer discussion.
+\item The mean score is \FSNum{$67.71$ marks} for AI-prompt practice, so
+the gap between AI-prompt practice and worked examples is $5.56$ marks.
+\item Is this $5.56$-mark gap a \FSConcept{real effect} of the revision
+format, or is the gap drowned by the fact that the students started at
+very different levels?
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: question
+\begin{frame}[label=fse14-bands]{The Students Started at Very Different Levels}
+\begin{itemize}\fsitems[0.9em]
+\item Before the trial began, the students were grouped into four
+\FSKey{baseline bands} according to a pre-test, and these bands will
+serve as the \FSConcept{blocks} in our analysis.
+\item Within each band, two students were randomised to each of the three
+formats, so the design contains $4\times3\times2=24$ students in total.
+\item The mean score rises from \FSNum{$53.9$ marks} in the weakest band
+to \FSNum{$73.1$ marks} in the strongest band.
+\item This spread between the bands is far larger than the gap between
+the formats, so any analysis that ignores the bands compares the formats
+through that fog.
+\item In this topic, we first remove known variation by design through
+\FSKey{blocking}, and we then ask the two comparisons that were planned
+in advance through \FSKey{contrasts}.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: concept
+\begin{frame}[label=fse14-crd-rbd]{Blocking Means Randomising Within Homogeneous Groups}
+\begin{definition}[CRD and RBD]
+In a \FSKey{completely randomised design} (CRD), the treatments are
+assigned to all of the units at random. In a \FSKey{randomised block
+design} (RBD), the units are first grouped into \FSConcept{blocks} that
+are expected to respond similarly, and the treatments are then randomised
+\emph{within} each block.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item In our revision trial, the baseline band forms the block, because
+students in the same band started at a similar level.
+\item The revision format forms the \FSConcept{treatment}, because the
+format is the factor whose effect we want to compare.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: concept
+\begin{frame}[label=fse14-why-block]{Why We Block, and What Blocking Does Not Do}
+\begin{itemize}\fsitems[0.7em]
+\item Blocking is a \FSKey{design decision}, and we make this decision
+before we collect any data.
+\item In this trial, the baseline band is known to predict the final
+score, so we design this source of variation out rather than arguing
+about it afterwards.
+\item The randomisation within blocks is what licenses a
+\FSConcept{causal reading} of the format comparison.
+\item Blocking itself only buys us \FSGood{precision}, because blocking
+does not by itself remove confounding between the formats.
+\item We should therefore block on a variable that predicts the outcome
+but is not itself of interest.
+\item We must \FSWarn{never} block on anything that was measured after
+the treatment was applied.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse14-model]{The Additive Block Model}
+\begin{definition}[Randomised block model]
+Suppose that $Y_{ijk}$ is the score of student $k$ in block $i$ under
+format $j$. The randomised block model writes this score as
+\[
+Y_{ijk}=\mu+\beta_i+\tau_j+\varepsilon_{ijk},
+\qquad \sum_i\beta_i=\sum_j\tau_j=0 .
+\]
+In this equation, $\beta_i$ is the \FSConcept{block effect} and
+$\tau_j$ is the \FSConcept{format effect}.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The model is \FSKey{additive}, because the model assumes that the
+format effect $\tau_j$ is the same in every block.
+\item The constraints $\sum_i\beta_i=\sum_j\tau_j=0$ simply fix the
+reference level, so that $\mu$ can be read as the overall mean.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse14-conditions]{The Conditions Behind the Block Model}
+\begin{itemize}\fsitems[0.8em]
+\item The errors must satisfy \FSKey{independence}, which the
+randomisation within blocks supports as long as there is no spillover
+between students.
+\item The errors must have \FSKey{constant variance}, so we assume that
+$\Var(\varepsilon_{ijk})=\sigma^2$ in every block--format cell.
+\item The errors must be \FSKey{approximately normal}, because the exact
+$F$ and $t$ distributions require near-normal errors.
+\item The model must contain \FSWarn{no interaction}, so that one effect
+$\tau_j$ describes each format in every block, and Topic~E1.5 treats the
+case in which this assumption fails.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse14-fig-cells]{Cell Means Rise Steeply Across the Bands}
+Cell means in marks ($n=2$ per cell) from the shipped file
+\texttt{data/revision\_trial\_synthetic.csv}. \FSSynthetic{} Lines
+only guide the eye: bands are categories, not a trend to extrapolate.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,
+ xlabel={Baseline block (1 = weakest pre-test)},ylabel={Mean score (marks)},
+ xtick={1,2,3,4},ymin=45,ymax=82,
+ legend style={at={(0.02,0.98)},anchor=north west,font=\footnotesize}]
+\addplot[FSBlue,mark=*,mark size=2.4pt] table[x=block,y=worked,col sep=comma]{data/fig_cell_means.csv};
+\addlegendentry{worked examples}
+\addplot[FSTeal,mark=square*,mark size=2.4pt] table[x=block,y=peer,col sep=comma]{data/fig_cell_means.csv};
+\addlegendentry{peer discussion}
+\addplot[FSGreen,mark=triangle*,mark size=2.8pt] table[x=block,y=ai_prompt,col sep=comma]{data/fig_cell_means.csv};
+\addlegendentry{AI-prompt practice}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Block means rise from $53.9$ to $73.1$ marks and AI-prompt practice
+leads within every block; formats separate only modestly within bands.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: example
+\begin{frame}[label=fse14-anova-table]{Worked Example: The Analysis of Variance Table}
+\begin{example}
+Suppose that the grand mean of the $24$ scores is $64.40$ marks. We now
+partition the variation of these $24$ scores into a part for the blocks,
+a part for the formats and a part for the error. \FSSynthetic
+\end{example}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Source & df & SS & MS & $F$\\\midrule
+Block (baseline band) & 3 & 1238.0 & 412.7 & 46.30\\
+Format & 2 & 137.3 & 68.7 & 7.70\\
+Error & 18 & 160.4 & 8.91 & \\
+Total & 23 & 1535.8 & & \\\bottomrule
+\end{tabular}
+\end{center}
+Each $F$ statistic is the \FSKey{omnibus $F$ test} for its source,
+computed as its mean square divided by the error mean square $MSE$ on
+$18$ degrees of freedom.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse14-ss-solution]{Solution: Splitting the Sum of Squares}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The blocks absorb \FSNum{$1238.0$} of the total sum of squares
+$SS_{\text{total}}=1535.8$, so the blocks explain most of the variation.
+\item The error sum of squares is therefore
+$1535.8-1238.0-137.3=160.4$, and this error sum of squares carries $18$
+degrees of freedom.
+\item The mean squared error is $MSE=8.91$, so the residual standard
+deviation is $\sqrt{8.91}\approx3.0$ marks.
+\item The format statistic is the omnibus $F$ test
+$F_{\text{format}}=(137.3/2)/8.91=7.70$ on $(2,18)$ degrees of freedom,
+and the corresponding $p$-value is $p=0.0038$.
+\item The block statistic is $F_{\text{block}}=412.7/8.91=46.30$ on
+$(3,18)$ degrees of freedom with $p<0.0001$, which confirms that the
+bands really did predict the score.
+\end{itemize}
+\end{solution*}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse14-fig-ss]{Where the Variation Went}
+Sums of squares from the ANOVA table, plotted from the script-generated
+CSV; the shares sum to $100\%$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=4.6cm,ybar,bar shift=0pt,bar width=34pt,
+ xtick={1,2,3},xticklabels={{Block (df 3)},{Format (df 2)},{Error (df 18)}},
+ ylabel={Sum of squares},ymin=0,ymax=1400,xmin=0.3,xmax=3.7,
+ nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=x,y=ss,col sep=comma]{data/fig_ss_partition.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The blocks take $80.6\%$ of the total variation, the formats take
+$8.9\%$, and only $10.4\%$ is left as error --- that small error bar is
+exactly what blocking bought us.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: proposition, interpret
+\begin{frame}[label=fse14-blocking-buys]{What Blocking Buys in This Trial}
+\begin{proposition}
+Suppose that we ignore the blocks and analyse the trial as a completely
+randomised design. The block variation then stays inside the error term,
+so the error sum of squares becomes $SSE=1398.4$ on $21$ degrees of
+freedom and the mean squared error becomes $MSE=66.6$. The same format
+sum of squares then gives the omnibus $F$ test $F=1.03$ with $p=0.374$,
+whereas blocking removes the block variation from the error estimate,
+the mean squared error falls about $7.5$-fold, and the format effect
+becomes visible.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The data and the format means are exactly the same in both
+analyses, and only the \FSConcept{error term} has changed.
+\item An $F$ statistic near $1$ after a design factor has been dropped
+is therefore a \FSWarn{fingerprint} that we should hunt for.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: interpret
+\begin{frame}[label=fse14-useless]{What Useless Blocking Costs}
+\begin{itemize}\fsitems[0.9em]
+\item Blocking is not free, because the four blocks spend $3$ degrees of
+freedom in the analysis.
+\item Suppose that the block means had been nearly equal, so that
+blocking removed almost no variation from the error sum of squares.
+\item The error sum of squares would then barely change, but it would
+rest on $18$ degrees of freedom rather than on $21$ degrees of freedom.
+\item The mean squared error would consequently \FSWarn{rise} by the
+factor $21/18\approx1.17$, and the $F$ statistic would fall.
+\item This loss of precision is the priced cost of \FSConcept{useless
+blocking}, and the conditions on the slide ``The Conditions Behind the
+Block Model'' still apply throughout the analysis.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: transfer
+\begin{frame}[label=fse14-transfer-field]{Transfer: A Field Trial in the New Territories}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a field trial compares three fertiliser regimes on
+plots in the New Territories. \FSSynthetic
+\item The plots are grouped into bands according to their soil moisture,
+and the regimes are randomised within each band.
+\item The same additive model then applies to the trial, with the
+soil-moisture band replacing the baseline score as the block.
+\item Blocking on last season's yield is \FSGood{legitimate} in this
+trial, because last season's yield was measured before the treatment was
+applied.
+\item Blocking on this season's growth would instead be
+\FSWarn{illegitimate}, because such blocking would block away the very
+effect that the trial wants to measure.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: transfer
+\begin{frame}[label=fse14-transfer-mtr]{Transfer: Signage Across MTR Stations}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that three sign designs are trialled across MTR stations,
+and suppose that the stations are grouped into bands according to their
+passenger volume.
+\item The unit that we randomise must be the \FSKey{station}, because
+the sign design is applied to a whole station at a time.
+\item If we reuse the same stations week after week, then the
+station-weeks become repeated measures on a cluster, and they are not
+independent units, however the spreadsheet is laid out.
+\item In both transfer examples, we must name the unit, name the block
+and randomise within each block.
+\item We must also check in both examples that the block was fixed
+\FSConcept{before} the treatment was applied.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+\section{Prompt, Code, Result: The Block ANOVA with AI}
+% FS-ID: E1.4.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse14-prompt-weak]{Prompt First: Name the Design, or Lose the Blocks}
+\FSPredict{Which prompt is more likely to keep the blocks in the model --- ``Does revision format matter? Analyse this data and tell me which format is best'' or a prompt that names the blocks, the unit, the additive model and the error degrees of freedom?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} names no file, no blocks and no model, so
+the reply can fit a one-way analysis, drop the design, and still sound
+confident.
+\item An \FSGood{improved prompt} names the design structure inside the
+five-clause contract: the blocks, the unit, the additive model, and the
+error degrees of freedom as a checkable fingerprint.
+\item An AI tool can draft the ANOVA code quickly, but the tool cannot
+know our design unless we state the design ourselves.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse14-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to a
+designed experiment. Paste the contract first, then the improved prompt
+on the next three slides; use Copilot on your CUHK account, with synthetic
+or approved open data only.
+\begin{itemize}\fsitems[0.8em]
+\item We attach the file and ask for the row counts and cell counts
+\FSKey{first}.
+\item We require code or a formula for every number that the reply
+reports.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language beyond the randomised comparison, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can
+run --- here, the error degrees of freedom must be one of them.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse14-prompt1-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised block revision trial. The file 'revision_trial_synthetic.csv' has 24 rows and 4 columns: 'student_id' (1 to 24), 'block' (baseline band 1 to 4, weakest to strongest pre-test), 'format' (worked, peer or ai_prompt) and 'score' (final score in marks out of 100); there are no missing-value codes. Two students in each block were randomised to each format, so the design is a randomised block design with 4 blocks, 3 formats and 2 students per cell. My question is: does revision format matter once the baseline bands are accounted for?
+\end{lstlisting}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse14-prompt1-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and the block-by-format cell counts first; (2) prints n, mean and SD of score by format, stating the SD divisor; (3) fits the additive model score explained by block plus format and prints the ANOVA table with df, sums of squares, mean squares, F statistics and p-values, naming the sums-of-squares type and term order, plus the MSE and the error df and how that df is computed;
+\end{lstlisting}
+\FSID{E1.4.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-prompt1-2b]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) refits with the term order swapped and with blocks dropped, labelling the dropped-block fit as the wrong analysis for this design, so I can see the fingerprint; (5) checks residuals with a Shapiro-Wilk test and reports the cell SDs. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for the randomised format comparison within baseline bands; do not generalise beyond students like these. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse14-fingerprint]{Why the Prompt Demands the Error Degrees of Freedom}
+\begin{itemize}\fsitems[0.9em]
+\item The demand for the error degrees of freedom in the prompt is
+deliberate, and it is not a piece of bureaucratic decoration.
+\item If the tool reports \FSNum{$18$ error degrees of freedom}, then
+the blocks were modelled, exactly as the design requires:
+$23-3-2=18$.
+\item If the tool instead reports \FSWarn{$21$ error degrees of
+freedom}, then the blocks were dropped, and the slide ``What Blocking
+Buys in This Trial'' shows how badly that omission distorts the
+conclusion.
+\item We can check this single number before we read any conclusion that
+the tool offers us.
+\item A prompt that asks for a \FSKey{checkable fingerprint} therefore
+protects us far better than a prompt that only asks for a polished
+table.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-r1]{R Code (AI-Generated, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/revision_trial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count, the missing-cell count and the
+$4\times3$ cell counts \FSKey{before} any model, exactly as the prompt
+required.
+\item \texttt{aov} fits the additive block-plus-format model, and
+\texttt{sd} divides by $n-1$.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=20]{code/revision_trial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The swapped-order refit and the dropped-block refit are
+\FSConcept{deliberate checks}: the first should change nothing here,
+and the second is labelled wrong for this design.
+\item The Shapiro--Wilk test checks the residuals of the blocked model,
+not the raw scores.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-py1]{Python Code (AI-Generated, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/revision_trial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, then summaries by
+the \texttt{format} column, never by row position.
+\item Both SD divisors are printed side by side, so the
+\FSWarn{ddof default} cannot hide.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=18]{code/revision_trial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{anova\_lm} defaults to \FSWarn{Type I} sequential sums of
+squares (\texttt{typ=1}), in formula order, exactly like R's
+\texttt{aov} here.
+\item The \texttt{typ=2} refit is the cross-check that balance makes
+the choice irrelevant in this design.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-py2b]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=24]{code/revision_trial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The dropped-block refit is the labelled \FSWarn{wrong analysis},
+kept only so its fingerprint (error df $21$) can be recognised.
+\item The Shapiro--Wilk check uses the residuals of the blocked model.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse14-output-r1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/revision_trial_r.txt}
+Verbatim console output of \texttt{code/revision\_trial\_analysis.R}
+under Rscript (R version 4.3.3, 2024-02-29), shipped in
+\texttt{outputs/} and not typed by hand.
+\FSID{E1.4.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-output-r1b]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=20]{outputs/revision_trial_r.txt}
+Continued from the previous slide; together the two listings are the complete verbatim output file.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse14-output-py1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/revision_trial_python.txt}
+Verbatim console output of \texttt{code/revision\_trial\_analysis.py}
+under Python 3.12.3 (statsmodels 0.15.0), shipped in \texttt{outputs/}
+and not typed by hand.
+\FSID{E1.4.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-output-py1b]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=13,lastline=20]{outputs/revision_trial_python.txt}
+Continued from the previous slide; together the two listings are the complete verbatim output file.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output
+\begin{frame}[label=fse14-reading-output1]{Reading the Output: Counts, Table, Fingerprint}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $24$ rows, no missing cells,
+and $2$ students in every block--format cell, in both languages.
+\item The ANOVA tables reproduce our hand calculation: block
+$SS=1238.0$, format $SS=137.3$, error $SS=160.4$ on $18$ df,
+$MSE=8.91$, and the omnibus format $F(2,18)=7.70$ with $p=0.0038$.
+\item The fingerprint lines agree too: swapped term order leaves the
+format $SS$ at $137.3$, while dropping blocks gives error df $21$ and
+$MSE=66.6$ --- the wrong analysis, labelled as such.
+\item The Shapiro--Wilk residual check gives $W=0.950$ with $p=0.273$
+in both languages, so these residuals show no strong departure from
+normality; with $n=2$ per cell, that is reassurance, not proof.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output
+\begin{frame}[label=fse14-reading-output1b]{Reading the Output (continued)}
+\begin{itemize}\fsitems[0.6em]
+\item In Excel we would check the format means only, because
+\texttt{AVERAGEIFS} returns $62.15$, $63.34$ and $67.71$, and Excel
+does not verify the ANOVA table itself.
+\item We always say which numbers each tool actually verified, rather
+than claiming that every tool verified everything.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output, figure
+\begin{frame}[label=fse14-fig-residuals]{Residuals Against Fitted Values, Redrawn}
+The $24$ residuals of the additive model, redrawn in TikZ from the
+script CSV behind the R/Python output. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=4.6cm,
+ xlabel={Fitted score (marks)},ylabel={Residual (marks)},
+ ymin=-7,ymax=7]
+\addplot[FSGrey,dashed] coordinates {(48,0) (82,0)};
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=fitted,y=residual,col sep=comma]{data/fig_residuals.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+No funnel shape is visible and the largest residual is $4.85$ marks, but
+$24$ points can hide a lot: the plot supports the conditions, it does
+not establish them.
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: output
+\begin{frame}[label=fse14-defaults1]{Comparing R and Python: Sums of Squares and Divisors}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Type I order.} R \texttt{aov} and statsmodels
+\texttt{anova\_lm} (\texttt{typ=1}, the default) both compute
+\FSKey{sequential} sums of squares in formula order: each term is
+credited only with what earlier terms left unexplained.
+\item \FSGood{Why order is harmless here.} The design is balanced
+($2$ per cell), so block and format are orthogonal: swapping the order,
+or using \texttt{typ=2}, leaves the format $SS$ at $137.3$. In an
+unbalanced design the same defaults would give different tables, and
+the prompt must name the type.
+\item \FSWarn{SD divisor.} R \texttt{sd} and pandas \texttt{.std()}
+divide by $n-1$, giving format SDs $7.22$, $9.89$ and $7.06$ marks;
+numpy \texttt{.std()} divides by $n$ unless \texttt{ddof=1} is set,
+giving $6.76$, $9.25$ and $6.61$ instead.
+\item \FSWarn{Residual SD versus $\sqrt{MSE}$.} The residuals have SD
+$2.64$ marks with divisor $n-1=23$, whereas $\sqrt{MSE}=2.99$ marks
+uses the error df $18$; only the second belongs in standard errors.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: prompt
+\begin{frame}[label=fse14-followups1]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what changed
+--- and check whether my format labels are matched to the contrast
+coefficients by name rather than by alphabetical position.'' The output
+changes from a guess to an explained fix that you can re-run.
+\item \FSKey{Explain the defaults:} ``Explain each line of this code,
+and tell me what every default does: R \texttt{aov} term order and
+treatment contrasts, statsmodels \texttt{anova\_lm} \texttt{typ},
+patsy reference level, and the SD divisor \texttt{ddof}.'' This is how
+the defaults above would surface.
+\item \FSKey{Chase the fingerprint:} ``My output shows error df $21$,
+not $18$. Explain exactly which model was fitted, what happened to the
+block variation, and why the format conclusion changed.'' A good answer
+names the dropped blocks and the $7.5$-fold $MSE$ inflation.
+\end{itemize}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: ai, verify, example
+\begin{frame}[label=fse14-cross1]{Audit: The Dropped-Block Fingerprint}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Format effect not significant, $F=1.03$, $p=0.374$; AI-prompt practice
+shows no benefit.''
+\end{fsai}
+\begin{fsverify}[C.R.O.S.S. check]
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Count.} The trial contains $24$ students in $4$ blocks
+and $3$ formats, so the error degrees of freedom must equal
+$23-3-2=18$, not $21$. \FSHcode{H1}
+\item \textbf{Recompute.} The value $F=1.03$ is exactly the omnibus
+$F$ test we obtained when the blocks were ignored, whereas the blocked
+analysis gives $F(2,18)=7.70$ with $p=0.0038$. \FSHcode{H2}
+\end{itemize}
+\end{fsverify}
+\FSID{E1.4.1}
+\end{frame}
+
+% FS-ID: E1.4.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse14-cross1b]{Completing the C.R.O.S.S. Checklist}
+\begin{fsverify}[C.R.O.S.S. check, continued]
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools.} A fresh chat or a second tool that is given
+the design should also return $18$ error degrees of freedom, and such
+agreement is a check rather than a proof; our R and Python runs agree.
+\item \textbf{Statistical principles.} The blocks are part of the
+\FSKey{design} rather than an optional covariate, and dropping the
+blocks inflates the mean squared error $7.5$-fold.
+\item \textbf{Sources and scope.} The data are teaching data, so the
+claim covers these formats and these bands and nothing wider.
+\FSSynthetic{} \FSHcode{H4}
+\end{itemize}
+\end{fsverify}
+The invented AI output is therefore wrong because the tool analysed a
+different design from the design that was actually run.
+\FSID{E1.4.1}
+\end{frame}
+
+\section{Planned Contrasts}
+% FS-ID: E1.4.2 | FS-STAGE: predict
+\begin{frame}[label=fse14-predict-contrasts]{Predict First: Planned Contrasts}
+\FSPredict{The omnibus $F$ test says the formats differ somewhere ($p=0.0038$). Predict: does that license the claim that AI-prompt practice beats each other format separately --- and what two sharper questions did the trial actually plan?}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: concept
+\begin{frame}[label=fse14-contrasts-why]{Contrasts Ask the Comparisons We Planned}
+\begin{itemize}\fsitems[0.9em]
+\item The omnibus $F$ test only tells us that the formats differ
+somewhere, and it does not tell us which formats differ or by how much.
+\item The trial was designed to ask two sharper questions, and we wrote
+these questions down \FSKey{before} we saw the data.
+\item The first question asks whether AI-prompt practice beats the
+average of the other two formats.
+\item The second question asks whether peer discussion beats worked
+examples.
+\item A \FSConcept{contrast} is the tool that turns each of these
+planned questions into a single number that we can estimate and test.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: concept
+\begin{frame}[label=fse14-contrasts-def]{The Two Planned Contrasts, Defined}
+\begin{definition}[Contrast]
+A \FSKey{contrast} is a combination $\psi=\sum_j c_j\mu_j$ of the
+treatment means whose coefficients satisfy $\sum_j c_j=0$. In our
+trial, the means are ordered as worked examples, peer discussion and
+AI-prompt practice, and the two planned contrasts are
+\begin{align*}
+\psi_1&=\mu_{\text{AI}}-\tfrac12(\mu_{\text{worked}}+\mu_{\text{peer}}),
+&c_1&=(-\tfrac12,-\tfrac12,1),\\
+\psi_2&=\mu_{\text{peer}}-\mu_{\text{worked}},
+&c_2&=(-1,1,0).
+\end{align*}
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The requirement that the coefficients sum to zero is what makes
+$\psi$ a \FSConcept{comparison} rather than a level.
+\item If we add the same constant to every mean, then the value of
+$\psi$ does not change at all.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: proposition
+\begin{frame}[label=fse14-contrast-se]{The Standard Error of a Contrast}
+\begin{proposition}
+Suppose that treatment $j$ contains $n_j$ units, and suppose that the
+mean squared error $MSE$ on $\nu$ degrees of freedom estimates the
+error variance. The estimated contrast and its standard error, by the
+\FSKey{pooled-$MSE$ $t$ method}, are then
+\[
+\widehat\psi=\sum_j c_j\bar Y_j,\qquad
+\mathrm{SE}(\widehat\psi)=\sqrt{MSE\sum_j \frac{c_j^2}{n_j}},\qquad
+t=\widehat\psi/\mathrm{SE}(\widehat\psi)\sim t_\nu\ \text{under }H_0:\psi=0 .
+\]
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The formula weights each coefficient by the precision of its own
+treatment mean, because a mean based on more units is estimated more
+precisely.
+\item We prove this formula on the next slide, and we then apply the
+formula to the two planned contrasts.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse14-contrast-proof]{Proof of the Standard Error Formula}
+\begin{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The treatment means are independent of one another, and each mean
+satisfies $\Var(\bar Y_j)=\sigma^2/n_j$.
+\item This variance formula holds here under the fixed block effects of
+the additive block model, because the balance of the design makes the
+block effects cancel from every treatment mean.
+\item The variance of the estimated contrast is therefore
+$\Var(\widehat\psi)=\sigma^2\sum c_j^2/n_j$.
+\item When we replace $\sigma^2$ by its estimate $MSE$, we obtain the
+pooled-$MSE$ $t$ statistic, and this statistic is exact under
+near-normal errors. \qed
+\end{itemize}
+\end{proofup}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: concept
+\begin{frame}[label=fse14-orthogonal]{Our Two Contrasts Are Orthogonal}
+\begin{itemize}\fsitems[0.8em]
+\item Two contrasts are called \FSKey{orthogonal} at equal sample sizes
+when their coefficients satisfy $\sum_j c_jc'_j=0$.
+\item For our two planned contrasts, this sum is
+$(-\tfrac12)(-1)+(-\tfrac12)(1)+0=0$, so the two contrasts are indeed
+orthogonal.
+\item Orthogonality means that $\psi_1$ and $\psi_2$ extract
+\FSConcept{non-overlapping information} from the three format means.
+\item The first contrast therefore answers the AI-prompt question
+without reusing the information that answers the peer-discussion
+question.
+\item Orthogonality also partitions the format sum of squares:
+$SS_{\psi_1}=131.7$ and $SS_{\psi_2}=5.6$ sum to the format
+$SS=137.3$, and each contrast $F$ statistic is its $t$ statistic
+squared ($14.77$ and $0.63$).
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse14-psi1]{Worked Example: The First Planned Answer}
+\begin{example}
+Format means $62.15$, $63.34$ and $67.71$ marks (worked, peer,
+AI-prompt), $MSE=8.91$ on $18$ df, $n_j=8$ per format: estimate
+$\psi_1$ and $\psi_2$ with intervals. \FSSynthetic
+\end{example}
+\begin{solution*}
+For the first contrast, by the pooled-$MSE$ $t$ method, the estimate
+and its standard error are
+\begin{align*}
+\widehat\psi_1&=67.71-\tfrac12(62.15+63.34)=4.97,\quad
+\mathrm{SE}=\sqrt{8.91\times1.5/8}=1.29,\\
+t_{18}&=3.84,\ p=0.0012,\quad
+95\%\ \text{CI}=(2.25,\ 7.68)\text{ marks}.
+\end{align*}
+AI-prompt practice therefore beats the average of the other two formats
+by about $5$ marks, and the interval excludes zero by a comfortable
+margin.
+\end{solution*}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse14-psi2]{Worked Example: The Second Planned Answer}
+\begin{solution*}
+For the second contrast, by the same pooled-$MSE$ $t$ method, the
+estimate and its standard error are
+\begin{align*}
+\widehat\psi_2&=63.34-62.15=1.19,\quad
+\mathrm{SE}=\sqrt{8.91\times2/8}=1.49,\quad t_{18}=0.80,\ p=0.437,\\
+95\%\ \text{CI}&=(-1.95,\ 4.32)\text{ marks}.
+\end{align*}
+\begin{itemize}\fsitems[0.4em]
+\item Peer discussion scores $1.19$ marks above worked examples here.
+\FSSynthetic
+\item This comparison is nevertheless \FSWarn{unresolved}: the data
+remain compatible with a wide range of true differences.
+\item Unresolved is \textbf{not} proof that the formats are equal.
+\end{itemize}
+\end{solution*}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse14-fig-contrasts]{The Two Planned Answers, Drawn Honestly}
+Pooled-$MSE$ $t$ $95\%$ intervals, redrawn from the R/Python output. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.6cm,xmin=-4,xmax=10,
+ ymin=0.4,ymax=2.6,ytick={1,2},
+ yticklabels={{$\psi_2$ peer$-$worked},{$\psi_1$ AI$-$avg}},
+ xlabel={Contrast estimate (marks)}]
+\addplot[FSGrey,dashed] coordinates {(0,0.4) (0,2.6)};
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+ error bars/.cd,x dir=both,x explicit] table[x=estimate,y=y,x error minus=err_minus,x error plus=err_plus,col sep=comma]{data/fig_contrasts.csv};
+\node[font=\small,anchor=south] at (axis cs:4.97,2.12) {$4.97$, CI $(2.25,\ 7.68)$};
+\node[font=\small,anchor=south] at (axis cs:1.19,1.12) {$1.19$, CI $(-1.95,\ 4.32)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+One interval clears zero, the other straddles it: question one is
+answered, question two stays open.
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse14-multiplicity]{Planned Is Not a Multiplicity Exemption}
+\begin{itemize}\fsitems[0.9em]
+\item Planning fixes \emph{which} comparisons we ask, and each planned
+comparison is tested at its stated \FSKey{per-comparison} level.
+\item Planning does not by itself control a \FSConcept{family-wise}
+error rate, because the family-wise rate concerns the chance of at
+least one false claim in the whole family.
+\item Two planned contrasts that are each tested at the $5\%$ level can
+still carry up to $10\%$ family-wise error if we make the joint claim
+that both effects are real.
+\item The orthogonality of our two contrasts does not change this
+arithmetic, because orthogonality concerns overlapping information
+rather than error rates.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse14-error-rate]{State the Error Rate That Matches the Claim}
+\begin{itemize}\fsitems[0.8em]
+\item The unplanned route is worse, because all three pairwise tests at
+the $5\%$ level give a family-wise error rate of at most $15\%$ by the
+union bound, and the rate is $14.3\%$ if the tests are independent, as
+the discipline of Topic~8.8 explains.
+\item We should therefore state the error-rate choice together with the
+claim that we make.
+\item A per-comparison level suits separate pre-registered questions,
+whereas an adjustment such as \FSKey{Bonferroni} or Holm suits a family
+claim: here the Bonferroni $95\%$ family interval for $\psi_1$ is
+$(1.81,\ 8.13)$ marks and still excludes zero.
+\item The slogan that planned comparisons never need adjustment
+\FSWarn{over-licenses} the claim, and we should not use that slogan.
+\item Contrasts that the data themselves suggested need post-hoc
+methods such as Tukey or Scheff\'e, and they must not borrow the
+planned-contrast $t$ tests.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+\section{Prompt, Code, Result: The Planned Contrasts with AI}
+% FS-ID: E1.4.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse14-prompt2-weak]{Prompt First: Coefficients by Name, Not by Position}
+\FSPredict{Software lists the formats alphabetically as ai\_prompt, peer, worked. Predict: what happens if a prompt gives contrast coefficients $(-0.5,-0.5,1)$ without naming which format each coefficient belongs to?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``compare the formats and tell me
+which differences are significant'' --- invites unplanned pairwise
+tests and lets alphabetical order assign the coefficients silently.
+\item An \FSGood{improved prompt} matches every coefficient to a format
+\FSKey{by name}, names the pooled-$MSE$ $t$ method, and states the
+error-rate choice before any output appears.
+\item The five-clause contract first taught in Topic~1.4 (revisited in Topic~1.9) is pasted first, exactly
+as in the block-ANOVA prompt; Copilot on your CUHK account, synthetic
+or approved open data only.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse14-prompt2-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am continuing the same synthetic randomised block revision trial (24 students, 4 baseline blocks, formats worked, peer and ai_prompt, score in marks out of 100, no missing values, file 'revision_trial_synthetic.csv'). Before seeing the data we planned two contrasts, with coefficients matched to formats by name, never by position: contrast 1 is ai_prompt minus the average of worked and peer, and contrast 2 is peer minus worked. My question is: what are these two planned comparisons, and how precise is each one?
+\end{lstlisting}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse14-prompt2-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and cell counts first; (2) refits the additive block plus format model and prints the MSE and error df; (3) estimates both planned contrasts with standard errors from the pooled MSE, t statistics on the error df, two-sided p-values and 95 percent confidence intervals, naming that method; (4) checks that the contrast coefficients sum to zero and that the two contrasts are orthogonal at equal group sizes;
+\end{lstlisting}
+\FSID{E1.4.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-prompt2-2b]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(5) also prints the model coefficients under treatment coding and under sum coding, naming the reference level each time, so I can see the coding default. There is no randomness, so no seed is needed. State the per-comparison error rate, and also give the Bonferroni-adjusted interval if I claim both effects jointly; do not claim planning removes multiplicity. Present computed results, interpretation and assumptions in separate sections, with causal language only for the randomised format comparison within baseline bands. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-r3]{R Code, Contrasts (Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=28]{code/revision_trial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The means are reordered \FSKey{by name} to worked, peer,
+ai\_prompt before any coefficient touches them.
+\item The standard error is the pooled-$MSE$ formula from the proof
+slide, with $MSE$ and $18$ df taken from the blocked fit.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-r3b]{R Code, Coding (Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=29,lastline=34]{code/revision_trial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The same fit is printed under treatment coding and under sum
+coding, purely to expose the \FSWarn{coding default}.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-py3]{Python Code, Contrasts (Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=33]{code/revision_trial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python reorders the group means by name in exactly the same way,
+so both languages apply $(-0.5,-0.5,1)$ to the same formats.
+\item The contrast function is the pooled-$MSE$ $t$ method, with $MSE$
+and $18$ df taken from the blocked fit.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse14-code-py3b]{Python Code, Coding (Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=40]{code/revision_trial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{fit\_sum} refits with sum coding purely to expose the
+\FSWarn{coding default}; the fit itself does not change.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse14-output-r2]{Actual R Output, Contrasts (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=29]{outputs/revision_trial_r.txt}
+Verbatim console output of \texttt{code/revision\_trial\_analysis.R}
+under Rscript (R version 4.3.3, 2024-02-29), shipped in
+\texttt{outputs/} and not typed by hand.
+\FSID{E1.4.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-output-r2b]{Actual R Output, Contrasts (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=30,lastline=37]{outputs/revision_trial_r.txt}
+Continued from the previous slide; together the two listings are the complete verbatim output file.
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse14-output-py2]{Actual Python Output, Contrasts (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=25]{outputs/revision_trial_python.txt}
+Verbatim console output of \texttt{code/revision\_trial\_analysis.py}
+under Python 3.12.3 (statsmodels 0.15.0), shipped in \texttt{outputs/}
+and not typed by hand. The treatment-coding line wraps in the listing;
+the shipped file holds it on one line.
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: output
+\begin{frame}[label=fse14-reading-output2]{Reading the Output: Two Answers, One Open Question}
+\begin{itemize}\fsitems[0.6em]
+\item Both languages return $\widehat\psi_1=4.97$ marks with
+$\mathrm{SE}=1.29$, $t_{18}=3.84$, $p=0.0012$ and $95\%$ interval
+$(2.25,\ 7.68)$ by the pooled-$MSE$ $t$ method, matching the hand
+calculation to every printed digit.
+\item Both also return $\widehat\psi_2=1.19$ marks with
+$\mathrm{SE}=1.49$, $t_{18}=0.80$, $p=0.437$ and interval
+$(-1.95,\ 4.32)$: unresolved, not zero.
+\item Had the blocks been dropped, $\psi_1$ would keep its estimate
+$4.97$ but its standard error would inflate to $3.53$ with
+$t_{21}=1.41$ and $p=0.174$ --- the same fingerprint, now on the
+contrast.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: output
+\begin{frame}[label=fse14-defaults2]{Comparing R and Python: Coding Defaults}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Treatment coding is the shared default.} R \texttt{lm}
+and patsy both use treatment (dummy) coding with the alphabetically
+first level as reference, here \texttt{ai\_prompt} and block $1$: the
+intercept $57.20$ is the fitted mean for block $1$ under AI-prompt,
+and the format coefficients $-4.38$ (peer) and $-5.56$ (worked) are
+differences from AI-prompt, not effects $\tau_j$.
+\item \FSGood{Sum coding recovers the model.} With
+\texttt{contr.sum} in R or \texttt{C(format, Sum)} in patsy, the
+intercept is the grand mean $64.40$ and the printed coefficients are
+the effects themselves: $\tau_{\text{AI}}=3.31$,
+$\tau_{\text{peer}}=-1.06$ (so $\tau_{\text{worked}}=-2.25$), and
+block effects $-10.52$, $-2.15$, $4.00$ (so $\beta_4=8.67$).
+\item \FSWarn{Same fit, different questions.} Coding changes what each
+coefficient means; it never changes fitted values, $MSE$, the omnibus
+$F$ tests, or our planned contrasts.
+\item \FSWarn{Alphabetical order.} Both languages sort levels
+alphabetically by default, which is why the code reorders means by
+name before applying contrast coefficients.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: prompt
+\begin{frame}[label=fse14-followups2]{Follow-Up Prompts: Assumptions and Scope}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Check assumptions:} ``Each cell has only $2$ students.
+What can residual checks and cell SDs actually tell us here, and what
+would an interaction between block and format do to the additive
+model? Set and state a seed if any check uses randomness.'' The output
+changes from a verdict to a statement of what the design cannot see.
+\item \FSKey{Cross-check:} ``Recompute both contrasts from the format
+means and the $MSE$ by hand, in both R and Python, and confirm that
+the contrast sums of squares add to the format sum of squares.'' The
+identity $131.7+5.6=137.3$ is the check.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+two sentences a sceptical reader would accept, one per planned
+contrast, stating the error-rate choice and the interval rather than
+only the p-value.'' The output changes from ``significant / not
+significant'' to claims the design can support.
+\end{itemize}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: ai, verify, example
+\begin{frame}[label=fse14-cross2]{Audit: Two Slogans That Over-License}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Peer discussion and worked examples are equally effective
+($p=0.437$), and because the contrasts were planned, no multiplicity
+adjustment is ever needed.''
+\end{fsai}
+\begin{fsverify}[C.R.O.S.S. check]
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Count.} Two planned contrasts, each at the $5\%$
+per-comparison level, carry up to $10\%$ family-wise error for a joint
+claim. \FSHcode{H1}
+\item \textbf{Recompute.} The pooled-$MSE$ $t$ interval for $\psi_2$
+is $(-1.95,\ 4.32)$ marks: the data are compatible with peer discussion
+being worse by $2$ marks or better by $4$, so equality is not shown.
+\FSHcode{H3}
+\end{itemize}
+\end{fsverify}
+\FSID{E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse14-cross2b]{Completing the C.R.O.S.S. Checklist}
+\begin{fsverify}[C.R.O.S.S. check, continued]
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools.} R and Python agree on both contrasts to
+every printed digit, and a fresh chat given the design should too;
+agreement checks arithmetic, not interpretation.
+\item \textbf{Statistical principles.} Planning fixes which questions
+we ask; it does not repeal multiplicity, and an unresolved interval is
+not a proof of no effect. \FSHcode{H4}
+\item \textbf{Sources and scope.} The claim covers these formats,
+these baseline bands and students like these, and the data are
+teaching data. \FSSynthetic
+\end{itemize}
+\end{fsverify}
+Both slogans are therefore deleted, and the two intervals are reported
+with their error-rate choice instead.
+\FSID{E1.4.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: predict
+\begin{frame}[label=fse14-predict-exercises]{Predict First: Exercises}
+\FSPredict{Exercise 2 uses contrast coefficients $(1,1,-2)$ instead of $(-0.5,-0.5,1)$. Predict: will the $t$ statistic double, halve, or stay the same in magnitude --- and why?}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: practice
+\begin{frame}[label=fse14-exercises-1]{Exercises I: Compute the Design and the Contrast}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a randomised block design has $3$ blocks, $2$
+treatments and $5$ students in each cell. Give the degrees of freedom
+for the block, for the treatment and for the error, and give the total
+sample size $n$.
+\item For the revision-trial data, estimate the contrast whose
+coefficients are $(1,1,-2)$, and relate your estimate to
+$\widehat\psi_1$. What is the pooled-$MSE$ $t$ statistic for this
+contrast?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: practice
+\begin{frame}[label=fse14-exercises-2]{Exercises I, Continued: Pricing Useless Blocking}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Suppose that the four block means in our trial had been nearly
+equal to one another. What happens to the mean squared error and to the
+omnibus $F$ statistic when we block, and why does this happen?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: practice, transfer
+\begin{frame}[label=fse14-exercises-3]{Exercises II: Transfer the Design to the MTR}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item \textbf{Transfer (MTR signage).} Design a trial of three sign
+designs across stations whose passenger volumes differ very greatly.
+Name the unit, name the block and name one planned contrast, and state
+your error-rate choice.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: practice, transfer
+\begin{frame}[label=fse14-exercises-4]{Exercises II, Continued: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{4}
+\item \textbf{Refuse or repair.} A report makes the following claim.
+``We ran all pairwise $t$ tests; only AI vs worked was significant at
+5\%, so that is the finding.'' Name every problem with this claim by
+using the planned-contrast slides.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+
+% FS-ID: E1.4 | FS-STAGE: stop gate
+\begin{frame}[label=fse14-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse14-exercises-1-answer-1]{Answer: Exercises I: Compute the Design and the Contrast}
+\textbf{Answer.} (1) The total sample size is $n=3\times2\times5=30$ students.
+The block carries $2$ degrees of freedom, the treatment carries $1$
+degree of freedom, and the error carries $29-2-1=26$ degrees of
+freedom. (2) The estimate is $-9.94$ marks, which equals
+$-2\widehat\psi_1$. The standard error also doubles, so the statistic
+is $t_{18}=-3.84$, and the evidence is the same evidence under the
+opposite sign convention.
+\FSID{E1.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse14-exercises-2-answer-2]{Answer: Exercises I, Continued: Pricing Useless Blocking}
+\textbf{Answer.} (3) The block sum of squares satisfies
+$SS_{\text{block}}\approx0$, so the error sum of squares stays almost
+unchanged. The error sum of squares nevertheless rests on $18$ degrees
+of freedom rather than on $21$ degrees of freedom, so the mean squared
+error \emph{rises} by the factor $21/18\approx1.17$ and the $F$
+statistic falls. Useless blocking therefore costs precision, exactly as
+the slide ``What Useless Blocking Costs'' explained.
+\FSID{E1.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse14-exercises-3-answer-3]{Answer: Exercises II: Transfer the Design to the MTR}
+\textbf{Answer.} (4) The unit is the station, because station-weeks are
+clustered repeats on the same station rather than independent units.
+The block is the passenger-volume band, and we randomise the sign
+designs within each band. A suitable planned contrast compares the new
+design with the current design, and we declare the error-rate choice
+together with the claim.
+\FSID{E1.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse14-exercises-4-answer-4]{Answer: Exercises II, Continued: Refuse or Repair}
+\textbf{Answer.} (5) Selecting the significant pair from three unplanned tests
+inflates the family-wise error rate, which can reach $15\%$. We should
+instead use the planned contrasts or a post-hoc adjustment, and we
+should state the error rate that matches the claim.
+\FSID{E1.4}
+\end{frame}
+\fi
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse14-method-transfer]{Method-Transfer Exercise: New Dataset, Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A field trial randomises two plots in
+each of $5$ soil-moisture blocks to each of three fertiliser regimes
+(control, standard, enhanced); the response is yield in kilograms.
+\FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_field\_trial\_synthetic.csv} ($30$ plots, no
+missing values). Modify the improved prompts for this dataset, run the
+resulting code in both R and Python, and report the ANOVA table, the
+$MSE$ and error df, and the two planned contrasts (enhanced versus the
+average of control and standard; standard versus control) with
+pooled-$MSE$ $t$ intervals. Explain one default or assumption
+difference between the two languages, and finish with a one-sentence
+C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse14-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $30$ rows, $2$ plots in every
+block--regime cell, no missing values. Regime means are $24.31$ kg
+(control), $25.93$ kg (standard) and $28.76$ kg (enhanced). The
+additive model gives block $SS=552.2$ (df $4$), regime $SS=101.5$
+(df $2$), error $SS=25.0$ on $23$ df, $MSE=1.087$, and the omnibus
+regime $F(2,23)=46.65$ with $p<0.0001$. The planned contrasts by the
+pooled-$MSE$ $t$ method are enhanced versus average $=3.64$ kg
+($\mathrm{SE}=0.40$, $t_{23}=9.01$, $95\%$ CI $(2.80,\ 4.48)$) and
+standard versus control $=1.62$ kg ($\mathrm{SE}=0.47$, $t_{23}=3.47$,
+$p=0.0021$, CI $(0.66,\ 2.58)$). Dropping blocks shows error df $27$, $MSE=21.4$. The default difference to
+name is that R \texttt{aov} and statsmodels \texttt{anova\_lm} both
+default to Type I sequential sums of squares (harmless here because the
+design is balanced), while treatment coding in both uses the
+alphabetical reference (control) unless sum coding is requested.
+C.R.O.S.S. audit: counts and cell sizes were printed first, the table
+and contrasts were recomputed in both languages, the two tools
+cross-checked each other, randomisation within moisture bands licenses
+a causal reading for plots like these only, and the synthetic data
+support no claim about real fertiliser.
+\FSID{E1.4}
+\end{frame}
+\fi
+
+% FS-ID: E1.4.1, E1.4.2 | FS-STAGE: concept
+\begin{frame}[label=fse14-scope]{Scope of This Topic}
+\begin{fsinterpret}
+In this topic, we have learned to analyse completely randomised and
+randomised block designs, to partition the sum of squares and to
+estimate planned contrasts with honest multiplicity. Topic~E1.5 next
+asks what happens when the effects interact.
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item You can now also prompt for the analysis by naming the design,
+run it in two languages, and audit the reply by its error degrees of
+freedom before believing a word of it.
+\end{itemize}
+\FSID{E1.4.1, E1.4.2}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse14-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised block experiment on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[block]' ([block definition and levels]), '[treatment]' ([levels]) and '[response]' ([units]); missing codes are [codes/none]. Units were randomised to treatments within each block, with [replicates] units per cell. My planned contrasts, matched to treatments by name, are [contrast 1] and [contrast 2]. My question is: does [treatment] matter once [block] is accounted for, and what are the planned comparisons?
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse14-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and cell counts first; (2) fits the additive block plus treatment model and prints the ANOVA table with df, sums of squares, mean squares, F statistics and p-values, naming the sums-of-squares type and term order, plus the MSE and error df and how that df is computed; (3) estimates my planned contrasts with pooled-MSE standard errors, t statistics, p-values and 95 percent confidence intervals, naming that method; (4) checks residuals and states the assumptions. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, state the error-rate choice that matches my claim, and allow causal language only for the randomised treatment comparison within blocks. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: credits
+\begin{frame}[label=fse14-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item Blocking as a design principle is adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0 (Ch.~2), relocated to a Hong Kong
+revision-trial setting; wording, figures and all numbers are our own.
+\item The revision-trial and field-trial datasets are synthetic
+teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected
+values; every statistical figure is plotted from a script-generated
+CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3 with statsmodels 0.15.0), and its verbatim outputs
+are shipped in \texttt{outputs/}; the illustrative AI claims in the
+audit slides were invented for diagnosis and are labelled as such.
+\end{itemize}
+\FSID{E1.4}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Does revision format matter? Analyse this data and tell me which format is best.
+\end{lstlisting}
+It names no file, no blocks, no model and no planned comparisons, so the reply can drop the design and still sound confident.
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-contract]{Appendix: Five-Clause Contract (Copy-Ready)}
+Paste this contract (Topic 1.4) first, word for word, before either improved prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting this output.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-imp1-1]{Appendix: Improved Prompt 1 (Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised block revision trial. The file 'revision_trial_synthetic.csv' has 24 rows and 4 columns: 'student_id' (1 to 24), 'block' (baseline band 1 to 4, weakest to strongest pre-test), 'format' (worked, peer or ai_prompt) and 'score' (final score in marks out of 100); there are no missing-value codes. Two students in each block were randomised to each format, so the design is a randomised block design with 4 blocks, 3 formats and 2 students per cell. My question is: does revision format matter once the baseline bands are accounted for?
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-imp1-2]{Appendix: Improved Prompt 1 (Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and the block-by-format cell counts first; (2) prints n, mean and SD of score by format, stating the SD divisor; (3) fits the additive model score explained by block plus format and prints the ANOVA table with df, sums of squares, mean squares, F statistics and p-values, naming the sums-of-squares type and term order, plus the MSE and the error df and how that df is computed;
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-appendix-imp1-2b]{Appendix: Improved Prompt 1 (Part 3 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) refits with the term order swapped and with blocks dropped, labelling the dropped-block fit as the wrong analysis for this design, so I can see the fingerprint; (5) checks residuals with a Shapiro-Wilk test and reports the cell SDs. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for the randomised format comparison within baseline bands; do not generalise beyond students like these. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-imp2-1]{Appendix: Improved Prompt 2 (Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am continuing the same synthetic randomised block revision trial (24 students, 4 baseline blocks, formats worked, peer and ai_prompt, score in marks out of 100, no missing values, file 'revision_trial_synthetic.csv'). Before seeing the data we planned two contrasts, with coefficients matched to formats by name, never by position: contrast 1 is ai_prompt minus the average of worked and peer, and contrast 2 is peer minus worked. My question is: what are these two planned comparisons, and how precise is each one?
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-imp2-2]{Appendix: Improved Prompt 2 (Part 2 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and cell counts first; (2) refits the additive block plus format model and prints the MSE and error df; (3) estimates both planned contrasts with standard errors from the pooled MSE, t statistics on the error df, two-sided p-values and 95 percent confidence intervals, naming that method; (4) checks that the contrast coefficients sum to zero and that the two contrasts are orthogonal at equal group sizes;
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-appendix-imp2-2b]{Appendix: Improved Prompt 2 (Part 3 of 3)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(5) also prints the model coefficients under treatment coding and under sum coding, naming the reference level each time, so I can see the coding default. There is no randomness, so no seed is needed. State the per-comparison error rate, and also give the Bonferroni-adjusted interval if I claim both effects jointly; do not claim planning removes multiplicity. Present computed results, interpretation and assumptions in separate sections, with causal language only for the randomised format comparison within baseline bands. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-followups]{Appendix: Follow-Up Prompts (Part 1 of 2)}
+Use after either improved prompt; paste the error message or output where shown.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed - and check whether my format labels are matched to the contrast coefficients by name rather than by alphabetical position.'
+2. 'Explain each line of this code, and tell me what every default does: R aov term order and treatment contrasts, statsmodels anova_lm typ, patsy reference level, and the SD divisor ddof.'
+3. 'Check the assumptions: each cell has only 2 students. What can residual checks and cell SDs actually tell us here, and what would an interaction between block and format do to the additive model? Set and state a seed if any check uses randomness.'
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse14-appendix-followupsb]{Appendix: Follow-Up Prompts (Part 2 of 2)}
+Continued from the previous slide.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'My output shows error df 21, not 18. Explain exactly which model was fitted, what happened to the block variation, and why the format conclusion changed.'
+5. 'Rewrite your interpretation in two sentences a sceptical reader would accept, one per planned contrast, stating the error-rate choice and the interval rather than only the p-value.'
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-transfer-1]{Appendix: Transfer Prompt (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised block field trial. The file 'transfer_field_trial_synthetic.csv' has 30 rows and 4 columns: 'plot_id' (1 to 30), 'block' (soil-moisture band 1 to 5), 'regime' (control, standard or enhanced fertiliser) and 'yield_kg' (yield in kilograms); there are no missing-value codes. Two plots in each block were randomised to each regime. My planned contrasts, matched by name, are enhanced minus the average of control and standard, and standard minus control. My question is: does fertiliser regime matter once soil-moisture bands are accounted for, and what are the two planned comparisons?
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-transfer-2]{Appendix: Transfer Prompt (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and block-by-regime cell counts first; (2) fits the additive block plus regime model and prints the ANOVA table with df, sums of squares, mean squares, F statistics and p-values, naming the sums-of-squares type, plus the MSE and error df; (3) estimates both planned contrasts with pooled-MSE standard errors, t statistics, p-values and 95 percent confidence intervals, naming that method and one default that differs between R and Python. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and allow causal language only for the randomised regime comparison within moisture bands. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-card-1]{Appendix: Prompt Card (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised block experiment on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[block]' ([block definition and levels]), '[treatment]' ([levels]) and '[response]' ([units]); missing codes are [codes/none]. Units were randomised to treatments within each block, with [replicates] units per cell. My planned contrasts, matched to treatments by name, are [contrast 1] and [contrast 2]. My question is: does [treatment] matter once [block] is accounted for, and what are the planned comparisons?
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}
+
+% FS-ID: E1.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse14-appendix-card-2]{Appendix: Prompt Card (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, missing cells and cell counts first; (2) fits the additive block plus treatment model and prints the ANOVA table with df, sums of squares, mean squares, F statistics and p-values, naming the sums-of-squares type and term order, plus the MSE and error df and how that df is computed; (3) estimates my planned contrasts with pooled-MSE standard errors, t statistics, p-values and 95 percent confidence intervals, naming that method; (4) checks residuals and states the assumptions. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, state the error-rate choice that matches my claim, and allow causal language only for the randomised treatment comparison within blocks. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.4}
+\end{frame}

@@ -1,0 +1,933 @@
+% Topic E2.12 Ordinal and multinomial outcomes | slide source v1.4
+% Wording kept from v1.2; Part B Prompt->Code->Result per subtopic,
+% copy-ready prompts, scripted figures (data/verify_E2_12_v14.py).
+% All scenarios are original synthetic teaching constructions;
+% satisfaction and commute counts preserved from v1.2. The
+% illustrative AI outputs are invented for diagnosis.
+\begin{frame}[label=fse212-outcomes]{Topic E2.12: What You Will Be Able to Do}
+\FSLO{E2.LO5 --- model counts, rates and ordered categories with Poisson and ordinal models (this topic covers the ordered-category part, and adds nominal outcomes).}
+\begin{itemize}\fsitems[0.9em]
+\item You will fit and interpret a \FSConcept{proportional-odds model} for an ordered outcome, and check its shared-slope assumption from the cut-specific odds ratios.
+\item You will fit and interpret \FSConcept{multinomial logit} for a nominal outcome, reading every relative risk ratio against a named \FSKey{baseline}.
+\item You will refuse the two classic misreadings: a common odds ratio read as a probability ratio, and a relative risk ratio read as a share.
+\item You will prompt Copilot for R and Python code, run it, compare the sign and baseline defaults, and audit the output with C.R.O.S.S.
+\end{itemize}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\section{Proportional-odds model}
+
+\begin{frame}[label=fse212-po-predict]{Predict First: Proportional-odds model}
+\FSPredict{Two course formats are rated SD, D, A or SA. Before any model: predict whether comparing only ``agree or above'' wastes information, and whether coding the replies $1,2,3,4$ and comparing means is safe. Commit to a reason for each.}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-satisfaction]{Satisfaction Has an Order --- Use It}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we run a course-satisfaction survey \FSSynthetic{} with $200$ respondents in each of two groups, where group~A receives the current format and group~B receives a redesigned format.
+\item Each respondent chooses one of four \FSKey{ordered} replies, namely strongly disagree (SD), disagree (D), agree (A) or strongly agree (SA), and the order of these replies is part of the information that the survey collects.
+\item The counts in group~A are \FSNum{$20$, $50$, $80$ and $50$} across the four replies, whereas the counts in group~B are \FSNum{$10$, $30$, $80$ and $80$} across the same four replies.
+\item Our question is whether the redesigned format shifts satisfaction upward, and we want a model that uses the full ordering of the replies rather than discarding part of it.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-satisfaction-chart]{Satisfaction Has an Order --- Use It (continued)}
+The following chart shows the percentage of each group that chooses each reply, and it makes the upward shift in group~B visible \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  ybar,bar width=16pt,
+  title={Group B shifts mass upward, mainly D to SA ($n=200$ each)},
+  ylabel={\% of group},ymin=0,ymax=46,enlarge x limits=0.16,
+  symbolic x coords={SD,D,A,SA},xtick=data,legend pos=north west,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=-8pt]
+  table[x=reply,y=pctA,col sep=comma]{data/fig_satisfaction.csv};
+\addlegendentry{A: current}
+\addplot[fill=FSGreen!55,draw=FSNavy,bar shift=8pt]
+  table[x=reply,y=pctB,col sep=comma]{data/fig_satisfaction.csv};
+\addlegendentry{B: redesigned}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-satisfaction-reading]{Satisfaction: What Collapsing Would Lose}
+\begin{itemize}\fsitems[0.9em]
+\item If we collapsed the replies into agree and disagree, then we would throw away the distinction between SD and D and also the distinction between A and SA.
+\item If we treated the labels as unordered categories, then we would throw away the order itself, whereas the \FSConcept{proportional-odds model} keeps both the categories and their order.
+\item Group~B has the same agree share as group~A, $40\%$, so a collapsed agree-versus-disagree analysis would report a shift driven only by the SD and D replies and would miss the movement into SA entirely.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-cumulative]{Cumulative Odds: One Logistic Model per Cut}
+\begin{definition}
+Suppose that the ordered outcome $Y$ takes the values $1$ through $J$, and consider any \FSKey{cut} $k$ between $1$ and $J-1$. The \FSConcept{cumulative odds} of exceeding the cut $k$ are $P(Y>k)/P(Y\le k)$, and the \FSConcept{proportional-odds model} states that
+\[
+\operatorname{logit} P(Y>k\mid x)=\alpha_k+\beta^\top x,
+\qquad k=1,\dots,J-1,
+\]
+where each cut has its own intercept $\alpha_k$ but every cut shares the same slopes $\beta$.
+\end{definition}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-cumulative-2]{Cumulative Odds: One Logistic Model per Cut (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Each cut defines an ordinary binary logistic regression that compares the replies above $k$ with the replies at or below $k$, and the \FSKey{proportional-odds assumption} ties these $J-1$ regressions together by giving them one shared coefficient vector $\beta$.
+\item Because the slopes are shared, the quantity $e^{\beta}$ is a \FSConcept{common odds ratio}, which means that it is the factor by which the odds of a higher reply multiply at every cut.
+\item Different software packages use different \FSWarn{sign conventions}, so we must always check whether the software models $P(Y>k)$ or $P(Y\le k)$ before we read the sign of a coefficient, as the slide ``Reading the Ordinal Output: Defaults Decide'' will show.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-three-cuts]{Three Cuts, Nearly One Odds Ratio}
+The following table computes, for each of the three cuts, the cumulative odds of a reply above that cut in each group, and it then forms the odds ratio that compares group~B with group~A.
+\par\relax{\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+cut & odds A & odds B & OR (B vs A)\\\midrule
+above SD & $180/20=9.000$ & $190/10=19.000$ & $2.111$\\
+above D  & $130/70=1.857$ & $160/40=4.000$  & $2.154$\\
+above A  & $50/150=0.333$ & $80/120=0.667$  & $2.000$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.8em]
+\item The three \FSKey{cut-specific odds ratios} are \FSNum{$2.111$, $2.154$ and $2.000$}, so they are close to one another even though they are not exactly equal.
+\item This closeness is what makes a single common odds ratio a plausible summary of the shift between the two groups.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-cut-chart]{Three Cuts, Nearly One Odds Ratio (continued)}
+Cut-specific odds ratios against the fitted common value and $1$ \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Cut ORs 2.00--2.15 around fitted 2.067: proportional odds plausible},
+  xlabel={cut},ylabel={odds ratio, B vs A},
+  xmin=0.6,xmax=3.4,ymin=0.6,ymax=2.95,
+  xtick={1,2,3},xticklabels={above SD,above D,above A},
+  legend style={at={(0.5,0.36)},anchor=center,
+    font=\footnotesize,draw=none,fill=none}]
+\addplot[FSGrey,dashed,line width=1pt]
+  table[x=x,y=one,col sep=comma]{data/fig_or_lines.csv};
+\addlegendentry{OR $=1$ (no difference)}
+\addplot[FSTeal,dashed,line width=1pt]
+  table[x=x,y=fitted,col sep=comma]{data/fig_or_lines.csv};
+\addlegendentry{fitted common OR $=2.067$}
+\addplot[only marks,mark=*,mark size=3pt,FSBlue]
+  table[x=cut,y=or,col sep=comma]{data/fig_cut_ors.csv};
+\node[font=\footnotesize,anchor=south] at (axis cs:1,2.16) {2.111};
+\node[font=\footnotesize,anchor=south] at (axis cs:2,2.20) {2.154};
+\node[font=\footnotesize,anchor=south] at (axis cs:3,2.05) {2.000};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The fitted common odds ratio is \FSNum{$2.067$} ($\hat\beta=0.726$), and it summarises the upward shift well.
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-category-probs]{From Cumulative Probabilities to Category Probabilities}
+\begin{proposition}
+The probability of each individual category is the difference of two adjacent cumulative probabilities, so that $P(Y=k)=P(Y>k-1)-P(Y>k)$ for every category $k$, where we understand $P(Y>0)=1$ and where $P(Y>J-1)$ is the probability of the top category.
+\end{proposition}
+\begin{proofup}[Proof idea]
+The event $\{Y>k-1\}$ splits disjointly into the event $\{Y=k\}$ and the event $\{Y>k\}$, and therefore we obtain the \FSKey{category probability} when we subtract the second probability from the first. \qed
+\end{proofup}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-predicted-shares]{From Cumulative Probabilities to Category Probabilities (continued)}
+The fitted model, whose slope is $\hat\beta=0.726$, predicts the following category shares for group~B.
+\par\relax{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+& SD & D & A & SA\\\midrule
+model $P(Y=k\mid B)$ & $0.051$ & $0.153$ & $0.393$ & $0.403$\\
+observed B & $0.050$ & $0.150$ & $0.400$ & $0.400$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.8em]
+\item The model cumulative probabilities $P(Y>k\mid B)$ are $0.949$, $0.796$ and $0.403$ at the three cuts, whereas the observed cumulative shares are $0.950$, $0.800$ and $0.400$.
+\item One shared slope therefore reproduces all of the observed shares to within \FSNum{$0.007$}, which is further evidence that the proportional-odds summary fits these data well.
+\item For group~A the same model predicts shares $0.099$, $0.247$, $0.407$ and $0.246$, against observed shares $0.100$, $0.250$, $0.400$ and $0.250$.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-mean-trap]{The Mean-Score Trap}
+\begin{itemize}\fsitems[0.8em]
+\item If we code the replies SD, D, A and SA as the numbers $1$, $2$, $3$ and $4$, then the mean score is $2.80$ in group~A and $3.15$ in group~B, and we might be tempted to report an improvement of $0.35$ points.
+\item That sentence silently assumes that the step from SD to D equals the step from A to SA in satisfaction, which is an \FSWarn{equal-spacing} claim that the questionnaire never measured.
+\item If we recode SA as $10$ instead, then the means become $4.30$ and $5.55$ and the gap grows from $0.35$ to $1.25$, even though the data themselves have not changed at all.
+\item The common odds ratio of \FSNum{$2.067$} uses only the \FSKey{order} of the replies, and therefore it survives any monotone recoding of the labels.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-checking]{When Proportional Odds Fails: Checking the Assumption}
+\begin{itemize}\fsitems[0.9em]
+\item We should always \FSKey{check the assumption} before we report a common odds ratio, and the simplest check is to compare the cut-specific odds ratios, as we did on the slides ``Three Cuts, Nearly One Odds Ratio'' and its continuation.
+\item A more systematic check fits a separate binary logistic regression at each cut, and formal \FSConcept{Brant-type tests} then compare the cut-specific slopes jointly.
+\item We should not expect the cut-specific odds ratios to agree exactly, because sampling noise alone makes them differ by a little even when the assumption holds; but if they had differed wildly, then no single common odds ratio could have summarised the shift honestly.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-instead]{When Proportional Odds Fails: What to Do Instead}
+\begin{itemize}\fsitems[0.9em]
+\item If the assumption fails, then we can fit a \FSConcept{partial proportional-odds} model in which some slopes are allowed to vary by cut while the others remain shared.
+\item If the categories arise from sequential stages, then a \FSConcept{continuation-ratio} model may describe the process better than the cumulative model does.
+\item We can also report the cut-specific odds ratios honestly instead of forcing them into one summary that the data do not support.
+\item The \FSConcept{latent view} of the model imagines that $Y$ is a coarsened version of a continuous propensity that is cut at thresholds, so that $\beta$ shifts the whole distribution, and this is useful intuition rather than evidence that the propensity exists.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-weak]{Weak vs Improved Prompt: The Ordinal Fit}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Fit an ordinal regression to satisfaction\_synthetic.csv and tell me how much more satisfied group B is.'' This never states the order of the labels, the comparison group, or the sign convention, so a flipped sign would be interpreted as a finding.
+\item \FSGood{Improved:} the copy-ready prompt on the next slides, which names the file, the ordered labels, the comparison, the quantities to print, the cut-specific check, and the ban on causal language.
+\item An AI assistant can produce the fitting code quickly, but it may silently choose a sign convention and then report a coefficient whose sign means the opposite of what we assume.
+\item The prompting skill is therefore to demand the \FSKey{sign convention in words} and to supply the hand-computed odds ratios as a check, so that a sign flip is caught immediately rather than interpreted.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-prompt-1]{Prompt: Proportional-Odds Fit (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account, after the five-clause contract quoted in the appendix; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-prompt-2]{Prompt: Proportional-Odds Fit (Copy-Ready) (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-prompt-3]{Prompt: Proportional-Odds Fit (Copy-Ready) (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=23,lastline=33]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-rcode-1]{R Code: Proportional-Odds Fit}
+AI-generated code, checked by running. The comment records the \texttt{polr} sign convention before any number is read.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/ordinal.R}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-rcode-2]{R Code: Proportional-Odds Fit (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=21]{code/ordinal.R}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-rcode-3]{R Code: Proportional-Odds Fit (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=22,lastline=31]{code/ordinal.R}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-pycode-1]{Python Code: Proportional-Odds Fit}
+AI-generated code, checked by running. An independent implementation checks the sign convention, not merely the arithmetic.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/ordinal.py}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-pycode-2]{Python Code: Proportional-Odds Fit (continued 2 of 4)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/ordinal.py}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-pycode-3]{Python Code: Proportional-Odds Fit (continued 3 of 4)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=29]{code/ordinal.py}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-pycode-4]{Python Code: Proportional-Odds Fit (continued 4 of 4)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=30,lastline=36]{code/ordinal.py}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-rout-1]{R Output (Verbatim): Proportional-Odds Fit}
+Verbatim output of the R code above; the R and MASS versions actually used are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/ordinal-R.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-pyout-1]{Python Output (Verbatim): Proportional-Odds Fit}
+Verbatim output of the Python code above; the statsmodels and pandas versions actually used are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/ordinal-python.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-reading]{Reading the Ordinal Output: Defaults Decide}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages agree: $\hat\beta=\FSNum{0.726}$ with standard error $0.187$, common odds ratio \FSNum{$2.067$}, and Wald $95\%$ confidence interval $1.433$ to $2.982$ for the common odds ratio, built on the log scale and exponentiated back.
+\item The sign convention is the same in both packages once it is stated: \texttt{MASS::polr} models $\operatorname{logit} P(Y\le k)=\zeta_k-\eta$ with $\eta=\beta$ for group~B, and statsmodels \texttt{OrderedModel} likewise subtracts the linear predictor from its thresholds, so a positive coefficient means \FSGood{higher replies} in both.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-reading-1b]{Reading the Ordinal Output: Defaults Decide (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The thresholds agree too, at $\zeta=-2.204$, $-0.634$ and $1.119$; but \texttt{OrderedModel} stores the second and third threshold parameters as \FSWarn{log-increments} ($0.451$ and $0.562$ before transformation), so reading the raw parameter vector as thresholds is a trap.
+\item Two further defaults: R's \texttt{table} sorts the reply labels alphabetically (A, D, SA, SD) until the ordered factor levels are declared, and \texttt{polr} needs \texttt{Hess = TRUE} before standard errors exist at all.
+\item The lesson is to state the convention and the comparison group in the prompt, because the same fit can be printed with either sign and with thresholds in either parameterisation.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-reading-2]{Reading the Ordinal Output: What Is Not Established}
+\begin{itemize}\fsitems[0.8em]
+\item The predicted shares for group~B, $0.051$, $0.153$, $0.393$ and $0.403$, match the observed shares to within $0.007$, and the cut-specific odds ratios $2.111$, $2.154$ and $2.000$ bracket the common value $2.067$, so proportional odds is \FSGood{plausible} here rather than proved.
+\item Nothing in this output establishes that the redesign \FSWarn{caused} the shift, because the file records no random assignment of formats to respondents.
+\item The honest sentence is: group~B multiplies the \FSKey{odds of a reply above any given cut} by about $2.07$ (Wald $95\%$ CI $1.43$ to $2.98$), in these synthetic data.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-followups-1]{Follow-Up Prompts: Ordinal Fit (Copy-Ready)}
+Copy each follow-up into the same Copilot chat after the main prompt; all three are repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/ordinal_followups.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-followups-2]{Follow-Up Prompts: Ordinal Fit (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/ordinal_followups.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-ordinal-followout-1]{Follow-Up Output (Python): Ordinal Fit}
+Verbatim output of the follow-up code, checked by running; note how each answer changes.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/ordinal-followups-python.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-follow-reading]{What the Ordinal Follow-Ups Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 changed the sign and nothing else: comparing A with B gives $\hat\beta=-0.726$ and odds ratio $0.484=1/2.067$, so a \FSWarn{negative coefficient} is a coding statement before it is a finding.
+\item Follow-up 2 changed a plausibility claim into three numbers: the separate binary-logistic slopes at the cuts are $0.747$, $0.767$ and $0.693$, around the shared slope $0.726$, so one common odds ratio is defensible here.
+\item Follow-up 3 changed a ratio into shares: group~A is predicted at $0.099/0.247/0.407/0.246$ and group~B at $0.051/0.153/0.393/0.403$, which is what ``shifted upward'' actually looks like category by category.
+\item Each follow-up therefore asks for a \FSKey{new quantity} or a \FSKey{scope check}, never merely for the same answer in nicer words.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-cross-1]{C.R.O.S.S. Audit of an Invented AI Answer: Ordinal}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Group B is $2.07$ times as likely to be satisfied, and the mean score rises $0.35$ points, proving the redesign works.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C --- Count:} we confirm $200$ respondents in each group and counts $20/50/80/50$ against $10/30/80/80$, and we remember that the survey is synthetic \FSSynthetic.
+\item \textbf{R --- Recompute:} the cut-specific odds ratios are $2.111$, $2.154$ and $2.000$ and the fitted common odds ratio is $2.067$, so the arithmetic is right and the wording is where the error lives. \FSHcode{H3}
+\item \textbf{O --- Other tools:} \texttt{polr} and \texttt{OrderedModel} agree on $\hat\beta=0.726$ once the $\zeta_k-\eta$ convention is aligned, which verifies our coding of the variables; a fresh chat agreeing would prove nothing.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-ordinal-cross-2]{C.R.O.S.S. Audit of an Invented AI Answer: Ordinal (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{S --- Statistical principles:} the value $2.067$ multiplies the \FSKey{odds} of a higher reply at every cut, not the probability of being satisfied, and the gain of $0.35$ points assumes the equal spacing that the slide ``The Mean-Score Trap'' rejected. \FSHcode{H2}
+\item \textbf{S --- Sources and scope:} the word ``proving'' invents causation that this survey cannot show, because the file records no assignment of formats. \FSHcode{H4}
+\item A defensible rewrite is: ``In these synthetic data, group~B multiplies the odds of a reply above any given cut by about $2.07$ (Wald $95\%$ CI $1.43$ to $2.98$); whether the redesign caused the shift is not established by this file.''
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\section{Multinomial logit}
+
+\begin{frame}[label=fse212-multi-predict]{Predict First: Multinomial logit}
+\FSPredict{Commuters choose MTR, bus, walk or taxi, and rain empties walking. Before any model: predict whether the bus share must fall if its ratio to MTR is unchanged, and what a coefficient for bus could even mean when no mode ranks above another. Commit to a reason.}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-commute]{Commute Mode Has No Order}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we run a commute survey \FSSynthetic{} with $1000$ commuters on dry days and $1000$ commuters on rainy days, and suppose that the labels are Hong Kong-flavoured while the counts are invented for teaching.
+\item Each commuter chooses one of four modes, namely MTR, bus, walk or taxi, and these are \FSConcept{nominal} categories because no mode ranks above another.
+\item The counts on dry days are \FSNum{$400$, $200$, $300$ and $100$} across the four modes, whereas the counts on rainy days are \FSNum{$500$, $250$, $100$ and $150$}.
+\item Our question is how the choice of mode changes with the weather, and we need a model that compares each category with a chosen baseline because there is no order to exploit.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-commute-chart]{Commute Mode Has No Order (continued)}
+Rain empties walking while the other three modes absorb the difference \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  ybar,bar width=16pt,
+  title={Rain empties walking; MTR, bus and taxi absorb it},
+  ylabel={\% of commuters},ymin=0,ymax=56,enlarge x limits=0.16,
+  symbolic x coords={MTR,bus,walk,taxi},xtick=data,legend pos=north east,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=-8pt]
+  table[x=mode,y=pctDry,col sep=comma]{data/fig_commute.csv};
+\addlegendentry{dry}
+\addplot[fill=FSAmber!65,draw=FSNavy,bar shift=8pt]
+  table[x=mode,y=pctRainy,col sep=comma]{data/fig_commute.csv};
+\addlegendentry{rainy}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.6em]
+\item Because the modes have no order, we model each category against a chosen \FSKey{baseline} category, and the model that does this is called \FSConcept{multinomial logit}.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multinomial-def]{Multinomial Logit: Log-Odds Against a Baseline}
+\begin{definition}
+Suppose that we choose category $1$ as the \FSKey{baseline} category, which in our commute example is MTR. The \FSConcept{multinomial logit} model states that, for each other category $j$,
+\[
+\log\frac{P(Y=j\mid x)}{P(Y=1\mid x)}=\alpha_j+\beta_j^\top x,
+\]
+so that each category receives its own intercept and its own slopes, and the resulting $J-1$ equations are fitted jointly so that the category probabilities sum to $1$.
+\end{definition}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-rrr]{Multinomial Logit: Log-Odds Against a Baseline (continued)}
+\begin{proposition}
+The quantity $e^{\beta_j}$ is a \FSConcept{relative risk ratio}, which we abbreviate as RRR, and it is the factor by which the ratio $P(Y=j)/P(Y=1)$ multiplies when $x$ increases by one unit. Changing the baseline category merely reparameterises the same model, and the fitted probabilities are unchanged.
+\end{proposition}
+\begin{proofup}[Proof idea]
+We obtain the relative risk ratio when we exponentiate the defining equation, and for a new baseline $m$ we subtract the equation for $m$ from the equation for $j$, which gives $\log[P(Y=j)/P(Y=m)]$ directly. \qed
+\end{proofup}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-rrr-table]{Rainy versus Dry: Reading Relative Risk Ratios}
+We take MTR as the baseline and rainy weather as the predictor, and because there is only one binary predictor the model is \FSKey{saturated}, so the relative risk ratios are exact ratios of the observed ratios.
+\par\relax{\centering\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+mode & dry & rainy & ratio to MTR, dry $\to$ rainy & RRR & $\log$ RRR\\\midrule
+MTR (base) & $40\%$ & $50\%$ & --- & --- & ---\\
+bus  & $20\%$ & $25\%$ & $0.500\to0.500$ & $1.000$ & $0$\\
+walk & $30\%$ & $10\%$ & $0.750\to0.200$ & $0.267$ & $-1.322$\\
+taxi & $10\%$ & $15\%$ & $0.250\to0.300$ & $1.200$ & $0.182$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.8em]
+\item Each row of the table compares one mode with MTR, so no row of the table describes a mode's share on its own.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-rrr-reading]{Rainy versus Dry: Reading Relative Risk Ratios (continued)}
+\begin{example}
+\begin{itemize}\fsitems[0.8em]
+\item The relative risk ratio for walking is \FSNum{$0.267$}, which means that, relative to MTR, walking collapses on rainy days to about a quarter of its dry-day ratio.
+\item The relative risk ratio for bus is \FSNum{$1.000$}, but this does \FSWarn{not} mean that bus use is unchanged, because the bus share in fact rises from $20\%$ to $25\%$ in step with the MTR share.
+\item Relative risk ratios always describe ratios to the baseline and never a share alone, so we should pair them with the predicted shares, which on rainy days are $50\%$, $25\%$, $10\%$ and $15\%$ for MTR, bus, walk and taxi.
+\end{itemize}
+\end{example}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-iia]{The IIA Caveat: Independence of Irrelevant Alternatives}
+\begin{itemize}\fsitems[0.9em]
+\item Multinomial logit implies that the odds between two categories do not depend on which other categories exist, and this property is called the \FSConcept{independence of irrelevant alternatives}, which we abbreviate as IIA.
+\item Suppose that a new tram option drew its riders only from bus riders, so that the tram and the bus were close substitutes for each other.
+\item The model would instead predict that the tram draws riders from every mode in proportion to the current shares, and this failure is the classic red-bus and blue-bus problem.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-iia-when]{The IIA Caveat: When It Matters}
+\begin{itemize}\fsitems[0.9em]
+\item The IIA assumption is harmless when the categories are genuinely distinct, and satisfaction is not such a case because satisfaction is ordinal, so we use the proportional-odds model there rather than this one.
+\item The assumption is risky when categories are \FSWarn{close substitutes}, as bus and minibus are, or as two similar degree programmes are.
+\item Remedies beyond this topic include \FSConcept{nested logit}, which groups close substitutes together, and \FSConcept{mixed logit}, which uses random coefficients.
+\item We can also add predictors that explain \emph{why} categories substitute for one another, because such predictors weaken the mechanical proportionality that IIA imposes.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-iia-check]{The IIA Caveat: A Practical Check and the Parameter Cost}
+\begin{itemize}\fsitems[0.9em]
+\item A practical check asks whether adding, removing or splitting a category materially changes the other coefficients, and if it does then we should report that fragility rather than hide it.
+\item The model also carries a \FSKey{parameter cost}, because it fits $J-1$ equations and therefore estimates a separate coefficient vector for every non-baseline category.
+\item Sparse categories consequently give unstable estimates of $\beta_j$, which is the sparse-cell warning of Topic~E2.9 multiplied across the equations.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-weak]{Weak vs Improved Prompt: The Multinomial Fit}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Fit a multinomial regression to commute\_synthetic.csv and tell me how rain changes each mode.'' This leaves the baseline for the software to choose silently, so every relative risk ratio would be relative to an unnamed category.
+\item \FSGood{Improved:} the copy-ready prompt on the next slides, which names MTR as the baseline, the reported quantities, the predicted shares, and the IIA caveat in advance.
+\item An AI assistant can produce the fitting code quickly, but the \FSKey{baseline is an interpretive choice} and not a computational detail.
+\item The prompting skill is therefore to pin down the baseline and the reported quantities in advance, so that the output can be checked against the hand-computed table on the slide ``Rainy versus Dry: Reading Relative Risk Ratios''.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-prompt-1]{Prompt: Multinomial Fit (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account, after the five-clause contract quoted in the appendix; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-prompt-2]{Prompt: Multinomial Fit (Copy-Ready) (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-prompt-3]{Prompt: Multinomial Fit (Copy-Ready) (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=22,lastline=31]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-rcode-1]{R Code: Multinomial Fit}
+AI-generated code, checked by running. MTR is set as the baseline level before the model is fitted.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/multinomial.R}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-rcode-2]{R Code: Multinomial Fit (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/multinomial.R}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-rcode-3]{R Code: Multinomial Fit (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=18,lastline=25]{code/multinomial.R}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-pycode-1]{Python Code: Multinomial Fit}
+AI-generated code, checked by running. The baseline is set by the coding that assigns MTR the value $0$.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/multinomial.py}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-pycode-2]{Python Code: Multinomial Fit (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/multinomial.py}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-pycode-3]{Python Code: Multinomial Fit (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=32]{code/multinomial.py}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-rout-1]{R Output (Verbatim): Multinomial Fit}
+Verbatim output of the R code above; the R and nnet versions actually used are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/multinomial-R.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-pyout-1]{Python Output (Verbatim): Multinomial Fit}
+Verbatim output of the Python code above; the statsmodels and pandas versions actually used are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/multinomial-python.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-reading]{Reading the Multinomial Output: Defaults Decide}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages agree: rainy coefficients $0$, $-1.322$ and $0.182$ for bus, walk and taxi against MTR, giving relative risk ratios \FSNum{$1.000$, $0.267$ and $1.200$}, exactly the hand-computed saturated values.
+\item The baseline default differs in mechanism: \texttt{nnet::multinom} takes the \FSKey{first factor level} as baseline, which is why the code relelevels MTR to the front, whereas statsmodels \texttt{MNLogit} takes the \FSKey{smallest outcome code}, which is why MTR is coded $0$.
+\item The print order differs too: \texttt{multinom} prints the remaining categories alphabetically (bus, taxi, walk), whereas \texttt{MNLogit} prints them in code order (bus, walk, taxi), so matching rows by position across languages would swap walk and taxi.
+\item Two further defaults: \texttt{multinom} narrates its iterations unless \texttt{trace = FALSE}, and \texttt{MNLogit} adds \FSWarn{no intercept} for you, so \texttt{add\_constant} must be explicit.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-reading-2]{Reading the Multinomial Output: What Is Not Established}
+\begin{itemize}\fsitems[0.8em]
+\item The predicted rainy-day shares, $50\%$, $25\%$, $10\%$ and $15\%$, agree with the observed shares because the model is saturated; agreement here checks the coding, not the model's usefulness for new categories.
+\item Nothing in this output shows that individual walkers \FSWarn{switched} to the MTR, because the file does not track the same commuters across weather.
+\item If our relative risk ratios were instead the reciprocals of these values, then the baseline or the rainy coding would have flipped, and we should check the coding before we interpret anything.
+\item The honest sentence is: relative to MTR, walking's ratio falls to about a quarter on rainy days (RRR $0.267$), while the bus ratio to MTR is unchanged (RRR $1.000$) even as both shares rise.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-followups-1]{Follow-Up Prompts: Multinomial Fit (Copy-Ready)}
+Copy each follow-up into the same Copilot chat after the main prompt; all three are repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/multinomial_followups.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-followups-2]{Follow-Up Prompts: Multinomial Fit (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/multinomial_followups.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-multi-followout-1]{Follow-Up Output (Python): Multinomial Fit}
+Verbatim output of the follow-up code, checked by running; note how each answer changes.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/multinomial-followups-python.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-follow-reading]{What the Multinomial Follow-Ups Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 changed every coefficient and no fitted share: against walk as baseline the relative risk ratios become \FSNum{$3.750$} for MTR, \FSNum{$3.750$} for bus and \FSNum{$4.500$} for taxi, while the predicted rainy shares stay $10/50/25/15\%$ for walk, MTR, bus and taxi.
+\item Follow-up 2 changed a paradox into arithmetic: the bus share rises $20\%\to25\%$ and the MTR share rises $40\%\to50\%$ in the same proportion, so their ratio, and hence the relative risk ratio of $1.000$, is unchanged.
+\item Follow-up 3 changed a caveat into a data request: bus and a future minibus are the close substitutes to worry about, and forecasting a new mode needs substitution data or a nested model, not a refit.
+\item Each follow-up therefore asks for a \FSKey{new quantity} or a \FSKey{scope check}, never merely for the same answer in nicer words.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-cross-1]{C.R.O.S.S. Audit of an Invented AI Answer: Multinomial}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``On rainy days walking probability falls by $73.3\%$ (RRR $0.267$), with those walkers switching to the MTR.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C --- Count:} we confirm $1000$ commuters in each kind of weather and counts $400/200/300/100$ against $500/250/100/150$, and we remember that the survey is synthetic \FSSynthetic.
+\item \textbf{R --- Recompute:} the walking share falls from $30\%$ to $10\%$, which is a relative fall of \FSNum{$66.7\%$} rather than the quoted $73.3\%$; the $0.267$ is a ratio against MTR, not a share ratio. \FSHcode{H3}
+\item \textbf{O --- Other tools:} \texttt{multinom} and \texttt{MNLogit} agree on the coefficients $0$, $-1.322$ and $0.182$ once the baseline and print order are aligned, which verifies our coding.
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-multi-cross-2]{C.R.O.S.S. Audit of an Invented AI Answer: Multinomial (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{S --- Statistical principles:} the relative risk ratio of $0.267$ is \FSKey{relative to MTR}, as the slide ``Rainy versus Dry: Reading Relative Risk Ratios (continued)'' explained, and it must be paired with the predicted shares before it describes any mode's popularity. \FSHcode{H2}
+\item \textbf{S --- Sources and scope:} the words ``switching to the MTR'' invent individual transitions that these counts cannot show, because the same commuters were not tracked across weather. \FSHcode{H4}
+\item A defensible rewrite is: ``In these synthetic data, the rainy-day walking share is $10\%$ against $30\%$ on dry days, and relative to MTR the walking ratio falls to about a quarter (RRR $0.267$); who switched, if anyone, is not in this file.''
+\end{itemize}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-choosing]{Choosing the Model: Order, Baseline, or Collapse?}
+The following table summarises which model matches which kind of outcome, together with the headline number that each model reports.
+\par\relax{\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+outcome & model & headline number\\\midrule
+ordered (SD--SA, grades, pain) & proportional odds & common OR\\
+nominal (mode, programme) & multinomial logit & RRR vs baseline\\
+ordered but assumption fails & partial PO / per-cut & cut-specific ORs\\
+genuinely binary question & binary logit (E2.7) & OR, with cut stated\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.8em]
+\item The first question is always whether the outcome has a genuine \FSKey{order}, because that answer decides whether we model cumulative odds or ratios to a baseline.
+\end{itemize}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-hospital]{Choosing the Model: A Hospital Example}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a hospital records pain as none, mild, moderate or severe under two treatments, and then proportional odds is the appropriate model, with the cut-specific odds ratios checked, because the order of the pain levels is real.
+\item Suppose instead that the same hospital records the discharge destination as home, rehabilitation or transfer, and then multinomial logit with home as the baseline is appropriate, because no destination outranks another.
+\item Collapsing pain into ``severe or not'' is legitimate only if that cut was the clinical question \FSWarn{before the data were seen}, because collapsing the categories to chase significance discards information and invites bias.
+\end{itemize}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}[label=fse212-ex-predict]{Predict First: Exercises}
+\FSPredict{Before the exercises, which use new datasets: predict which headline number each exercise will ask for, a common odds ratio or a relative risk ratio against a baseline, and which misreading each exercise is designed to catch.}
+Attempt every exercise first: the worked answers are in the self-study build only, on the exercise frames themselves and on the separate method-transfer answer frames that follow them.
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-ex-pain]{Exercises: Proportional Odds with New Data}
+\begin{enumerate}\fsitems[0.5em]
+\item A pain trial \FSSynthetic{} records none, mild, moderate or severe pain for $200$ control patients with counts $30$, $60$, $70$ and $40$, and for $200$ treatment patients with counts $49$, $71$, $56$ and $24$. Compute the three cut-specific odds ratios for treatment against control, and judge whether one common odds ratio is a defensible summary.
+
+\item A colleague codes the four pain levels as $1,2,3,4$, compares mean scores, and reports ``pain down $0.33$ points''. Name the hidden assumption, and state the model you would fit instead together with the check it requires.
+
+\end{enumerate}
+\FSID{E2.12.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 1 (Self-Study)}
+The mean assumes equal spacing between adjacent pain levels, which the questionnaire never measured. Fit a proportional-odds model to the ordered levels instead, and check that the cut-specific odds ratios are roughly constant, as in Exercise 1.
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 1 (Self-Study)}
+Above none: $(151/49)/(170/30)=0.544$; above mild: $(80/120)/(110/90)=0.545$; above moderate: $(24/176)/(40/160)=0.545$. The three values nearly coincide, so proportional odds is very defensible here, and the fitted common odds ratio is $0.545$ ($\hat\beta=-0.607$): treatment multiplies the odds of pain above any given cut by about $0.55$.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=fse212-ex-grades]{Exercises (continued): Transfer to Grades}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \textbf{Transfer (grades).} Suppose that two cohorts receive the grades A, B, C, D and F, and suppose that a colleague runs an ANOVA on the grade points. Name the hidden assumption that this analysis makes, and state the model that you would fit instead together with the check that the model requires.
+
+\end{enumerate}
+\FSID{E2.12.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 2 (Self-Study)}
+The ANOVA assumes that the grade points are equally spaced, so that the step from A to B counts the same as the step from D to F. We would instead fit a proportional-odds model to the ordered grades, and we would check that the cut-specific odds ratios are roughly constant across the cuts.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=fse212-ex-venue]{Exercises: Multinomial Logit with New Data}
+\begin{enumerate}\fsitems[0.4em]\setcounter{enumi}{3}
+\item A study-venue survey \FSSynthetic{} records library, cafe, home or other for $1000$ students in cohort~1 with counts $300$, $150$, $350$ and $200$, and for $1000$ students in cohort~2 with counts $350$, $250$, $200$ and $200$. With library as baseline, compute the cohort-2 against cohort-1 relative risk ratios for cafe, home and other, and state the predicted cohort-2 shares.
+
+\item In a second survey the library share rises from $30\%$ to $36\%$ and the cafe share rises from $15\%$ to $18\%$, yet the cafe relative risk ratio against library is $1.000$. Explain this apparent contradiction in two sentences to a campus planner.
+
+\end{enumerate}
+\FSID{E2.12.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 2 (Self-Study)}
+Cafe use grew in exact proportion to library use, so the ratio of cafe to library is unchanged even though both shares rose. The relative risk ratio compares ratios to the baseline, whereas a share also reflects what happened to every other venue.
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 3 (Self-Study)}
+Cafe: $(250/350)/(150/300)=1.429$; home: $(200/350)/(350/300)=0.490$; other: $(200/350)/(200/300)=0.857$. Saturated, so predicted cohort-2 shares are the observed $35/25/20/20\%$; ``other'' keeps a $20\%$ share yet has RRR $0.857$, because the library share rose.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=fse212-ex-refuse]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} Consider the claim that adding a minibus option cannot affect the MTR-versus-walk odds because the model guarantees it, so that the forecast is safe, and write the honest version of this sentence.
+
+\end{enumerate}
+\FSID{E2.12.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 4 (Self-Study)}
+The honest sentence is that multinomial logit \emph{assumes} that the MTR-versus-walk odds are unaffected by new options, which is the IIA assumption, and if the minibus mainly draws bus riders then the forecasts will mislead, so a nested logit model should be considered instead.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=fse212-transfer-ex]{Method-Transfer Exercise: Sleep Quality}
+\begin{itemize}\fsitems[0.8em]
+\item A new file, \texttt{transfer\_sleep\_synthetic.csv} \FSSynthetic, records ordered sleep quality (poor, fair, good, excellent) for $150$ students in a hall with counts $40$, $55$, $35$ and $20$, and $150$ students at home with counts $19$, $42$, $47$ and $42$. Residence was observed, not assigned.
+\item Modify the copy-ready ordinal prompt of this topic for the new file, keeping the ordered labels, the comparison group, the sign-convention demand, the cut-specific check and the five-clause contract.
+\item Run the generated code in both R and Python, and report the coefficient, the common odds ratio with its Wald $95\%$ confidence interval, the three cut-specific odds ratios, and the predicted shares for hall and home.
+\item Explain one default or sign-convention difference between the two languages, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[label=fse212-transfer-chart]{Method-Transfer Data: Sleep Quality}
+The sleep-quality shares by residence are plotted here so that you can check your own run against the picture \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  ybar,bar width=16pt,
+  title={Home shifts sleep quality upward ($n=150$ each)},
+  ylabel={\% of students},ymin=0,ymax=42,enlarge x limits=0.16,
+  symbolic x coords={poor,fair,good,excellent},xtick=data,
+  legend pos=north east,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=-8pt]
+  table[x=quality,y=pctHall,col sep=comma]{data/fig_transfer_sleep.csv};
+\addlegendentry{hall}
+\addplot[fill=FSGreen!55,draw=FSNavy,bar shift=8pt]
+  table[x=quality,y=pctHome,col sep=comma]{data/fig_transfer_sleep.csv};
+\addlegendentry{home}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.12.1}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=fse212-transfer-answer]{Method-Transfer Answer}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages give $\hat\beta=\FSNum{0.924}$ with standard error $0.214$, so the common odds ratio for home against hall is \FSNum{$2.519$} with Wald $95\%$ confidence interval $1.656$ to $3.830$: living at home is associated with about two and a half times the odds of sleep quality above any given cut, in these synthetic data.
+\item The cut-specific odds ratios are $2.507$, $2.520$ and $2.528$, so proportional odds is very defensible, and the predicted shares are $0.267/0.366/0.233/0.134$ for hall and $0.126/0.280/0.314/0.280$ for home, close to the observed shares.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse212-transfer-answer-2]{Method-Transfer Answer (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item Default difference: \texttt{MASS::polr} writes the model as $\operatorname{logit} P(Y\le k)=\zeta_k-\eta$ and needs \texttt{Hess = TRUE} for standard errors, whereas statsmodels \texttt{OrderedModel} subtracts the linear predictor from its thresholds and stores later thresholds as log-increments; in both, a positive coefficient means \FSGood{higher sleep quality} for the home group once the convention is stated.
+\item C.R.O.S.S. audit: $150$ students per residence were counted once each, the fit was recomputed in R and Python with matching sign convention and cut-specific checks, the observational design was respected with no causal verb, and the conclusion stays within this synthetic file \FSSynthetic.
+\end{itemize}
+\FSID{E2.12.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fse212-transfer-rout]{Transfer Answer: R Output}
+Verbatim output of the transfer code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/transfer-R.txt}
+\FSID{E2.12.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fse212-transfer-pyout]{Transfer Answer: Python Output}
+Verbatim output of the transfer code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/transfer-python.txt}
+\FSID{E2.12.1}
+\end{frame}
+\fi
+
+\begin{frame}[fragile,label=fse212-card-1]{Prompt Card: Ordinal and Multinomial Outcomes}
+Copy the whole listing and fill in the bracketed parts; it is repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-card-2]{Prompt Card: Ordinal and Multinomial Outcomes (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-card-3]{Prompt Card: Ordinal and Multinomial Outcomes (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=30]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have studied the proportional-odds model for ordered outcomes and the multinomial logit model for nominal outcomes, together with the assumptions that each model makes.
+\item We have also practised the honest interpretation of a common odds ratio and of a relative risk ratio, and we have verified AI-assisted fits by recomputing their numbers ourselves.
+\item Copy-ready prompts, the follow-ups and the prompt card are collected in the appendix that follows.
+\end{itemize}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[label=fse212-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item No IMS2 or other textbook material is reproduced or adapted in this topic; there are no adapted examples or quoted figures to credit.
+\item All scenarios, exercises and datasets are original synthetic teaching constructions, shipped with this topic together with the code and verbatim outputs shown on the slides: satisfaction ($n=400$), commute ($n=2000$), pain and venue exercises, sleep-quality transfer ($n=300$), and the figure data files.
+\item Software outputs were produced by running the shipped R and Python code; versions are printed in each output.
+\end{itemize}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\section{Copy-ready prompts}
+
+\begin{frame}[fragile,label=fse212-app-contract-1]{Appendix: Prompt Contract (Topic 1.4)}
+Copy-ready: paste the contract verbatim before either task prompt below.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/contract.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-contract-2]{Appendix: Prompt Contract (Topic 1.4) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/contract.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-ordinal-prompt-1]{Appendix: Ordinal Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-ordinal-prompt-2]{Appendix: Ordinal Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-ordinal-prompt-3]{Appendix: Ordinal Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=23,lastline=33]{prompts/ordinal_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-ordinal-followups-1]{Appendix: Ordinal Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/ordinal_followups.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-ordinal-followups-2]{Appendix: Ordinal Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/ordinal_followups.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-multi-prompt-1]{Appendix: Multinomial Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-multi-prompt-2]{Appendix: Multinomial Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-multi-prompt-3]{Appendix: Multinomial Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=22,lastline=31]{prompts/multinomial_prompt.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-multi-followups-1]{Appendix: Multinomial Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/multinomial_followups.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-multi-followups-2]{Appendix: Multinomial Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{prompts/multinomial_followups.txt}
+\FSID{E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-transfer-prompt-1]{Appendix: Transfer Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/transfer_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-transfer-prompt-2]{Appendix: Transfer Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/transfer_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-transfer-prompt-3]{Appendix: Transfer Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=29]{prompts/transfer_prompt.txt}
+\FSID{E2.12.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-card-1]{Appendix: Copy-Ready Prompt Card}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-card-2]{Appendix: Copy-Ready Prompt Card (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse212-app-card-3]{Appendix: Copy-Ready Prompt Card (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=30]{prompts/prompt_card.txt}
+\FSID{E2.12.1, E2.12.2}
+\end{frame}

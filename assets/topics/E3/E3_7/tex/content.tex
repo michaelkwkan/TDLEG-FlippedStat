@@ -1,0 +1,1175 @@
+% Topic E3.7 Decision trees | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Preserved verified statistics: formerly the shared
+% verify_E3_7_E3_9.py (retired stub; see data/verify_E3_7_E3_9.py),
+% re-asserted by data/verify_E3_7_v14.py,
+% which also generates the figure CSVs. Cross-validation framing adapted
+% from IMS2 Ch.25 (CC BY-SA 3.0), credited on the Credits slide only.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+% Code checked by running: R 4.3.3 (rpart 4.1.23), Python 3.12.3
+% (scikit-learn not used in this topic; manual CART).
+
+\section{Splits}
+% FS-ID: E3.7.1 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-splits]{Predict First: Splits}
+\FSPredict{Of rain, peak hour and walk length, which single yes-or-no question do you predict best separates late journeys from on-time journeys --- and how pure would each side have to be before you trusted the split? Keep your answer; this section prices all three questions.}
+\FSLO{E3.LO3 --- Fit and compare kNN, regularised regression, trees and ensembles on held-out data.}
+\FSID{E3.7.1}
+\end{frame}
+
+\begin{frame}[label=fse37-question]{Will the Commute Run Late?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we study a Hong Kong commute file \FSSynthetic{} that
+contains $240$ journeys, and suppose that $88$ of these journeys run
+late, which is a late rate of $36.7\%$.
+\item For each journey we record three predictors, namely the
+\emph{rain} in millimetres, whose mean is $5.99$ mm, whether the
+journey falls in the \emph{peak hour}, which $50.4\%$ of the journeys
+do, and the \emph{walk} to the station in minutes, whose mean is
+$8.81$ minutes.
+\item Our goal is to predict whether a journey will run late, and we
+want a prediction rule that a commuter can inspect and challenge.
+\end{itemize}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-question-2]{Will the Commute Run Late? (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item A \emph{decision tree} asks a sequence of yes-or-no questions,
+such as ``is the rain above $6.95$ mm?'', and it then predicts the
+late rate of the group in which each journey lands.
+\item The appeal of a tree is its \FSKey{auditability}, because every
+prediction can be traced back through the questions that produced it,
+as we shall do in E3.7.4.
+\item The danger is that the questions are chosen to fit this
+particular file, and the file contains noise as well as signal, so a
+tree can learn the noise and mistake it for a pattern.
+\end{itemize}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-impurity]{Impurity: How Mixed Is a Node?}
+\begin{definition}
+A \emph{node} is a subset of the rows of the data file. For a binary
+outcome whose late rate in the node is $p$, the \FSConcept{Gini impurity}
+of the node is $G=2p(1-p)$, and this quantity equals $0$ for a pure
+node and reaches its maximum value of $0.5$ when $p=0.5$. A
+\emph{split} sends the rows to the left or to the right according to
+one predictor and one threshold, and the score of a split is the
+size-weighted average impurity of its two children. The tree chooses
+the split whose score is the lowest.
+\end{definition}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-root]{Impurity at the Root of the Tree}
+\begin{itemize}\fsitems[0.9em]
+\item At the root of the tree the late rate is $p=88/240=0.367$, and
+therefore the Gini impurity at the root is
+$G=2(0.367)(0.633)=0.464$.
+\item You can check this arithmetic in Excel, because the formula
+\texttt{=2*0.367*(1-0.367)} returns the value $0.464$.
+\item A split only earns its place in the tree by pulling its two
+children toward purity, so that one child is mostly late and the
+other child is mostly on time.
+\end{itemize}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-first-split]{The First Split, Priced Three Ways}
+The table below shows the best split for each predictor, where we
+require every child to contain at least $15$ rows.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+split & left $n$ (late \%) & right $n$ (late \%) & weighted $G$ & gain\\\midrule
+rain $\le 6.95$ mm & $167$ ($25.1\%$) & $73$ ($63.0\%$) & $0.404$ & $0.061$\\
+peak $=$ no & $119$ ($26.1\%$) & $121$ ($47.1\%$) & $0.442$ & $0.022$\\
+walk $\le 12.5$ min & $218$ ($33.5\%$) & $22$ ($68.2\%$) & $0.444$ & $0.020$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-first-split-2]{The First Split, Priced Three Ways (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The rain split wins the contest, because it reduces the
+weighted impurity from $0.464$ to $0.404$, which is a gain of
+$0.061$ and is nearly three times the gain of the peak-hour split.
+\item You should also notice that the walk split isolates only $22$
+rows in its right child, and impressive purity inside a tiny child is
+exactly what a \FSWarn{minimum-leaf rule} guards against.
+\end{itemize}
+\end{solution*}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-tree]{A Depth-3 Tree You Can Read Aloud}
+The diagram below shows the fitted tree, and each internal node
+reports its number of journeys together with its late rate.
+\begin{center}
+\begin{tikzpicture}[font=\small,scale=0.92,
+  nd/.style={draw=FSNavy,rounded corners=2pt,fill=FSBlue!8,align=center,inner sep=2.5pt},
+  lf/.style={draw=FSGreen,rounded corners=2pt,fill=FSGreen!10,align=center,inner sep=2.5pt},
+  lf2/.style={draw=FSError,rounded corners=2pt,fill=FSError!10,align=center,inner sep=2.5pt}]
+\node[nd] (r) at (0,3.3) {rain $\le 6.95$?\\$n=240$, $36.7\%$ late};
+\node[nd] (a) at (-3.15,2.15) {peak?\\$n=167$, $25.1\%$};
+\node[nd] (b) at (4.2,2.15) {rain $\le 12.95$?\\$n=73$, $63.0\%$};
+\node[nd] (a1) at (-5.25,1.0) {walk $\le 11$?\\$n=81$, $12.3\%$};
+\node[nd] (a2) at (-1.05,1.0) {walk $\le 6.75$?\\$n=86$, $37.2\%$};
+\node[nd] (b1) at (3.15,1.0) {walk $\le 10.55$?\\$n=52$, $53.8\%$};
+\node[lf] (l1) at (-6.3,-0.35) {$n=61$\\$6.6\%$};
+\node[lf] (l2) at (-4.2,-0.35) {$n=20$\\$30.0\%$};
+\node[lf] (l3) at (-2.1,-0.35) {$n=21$\\$9.5\%$};
+\node[lf2] (l4) at (0,-0.35) {$n=65$\\$46.2\%$};
+\node[lf2] (l5) at (2.1,-0.35) {$n=36$\\$61.1\%$};
+\node[lf2] (l6) at (4.2,-0.35) {$n=16$\\$37.5\%$};
+\node[lf2] (l7) at (6.3,1.0) {rain $>12.95$\\$n=21$, $85.7\%$};
+\draw[->,thick] (r) -- (a) node[midway,above left]{yes};
+\draw[->,thick] (r) -- (b) node[midway,above right]{no};
+\draw[->,thick] (a) -- (a1) node[pos=0.45,left=4pt]{no};
+\draw[->,thick] (a) -- (a2) node[pos=0.45,right=4pt]{yes};
+\draw[->,thick] (b) -- (b1) node[pos=0.45,left=4pt]{yes};
+\draw[->,thick] (b) -- (l7) node[pos=0.45,right=4pt]{no};
+\foreach \s/\t in {a1/l1,a1/l2,a2/l3,a2/l4,b1/l5,b1/l6}
+  \draw[->,thick] (\s) -- (\t);
+\end{tikzpicture}
+\end{center}
+\FSID{E3.7.1}
+\end{frame}
+
+% FS-ID: E3.7.1 | FS-STAGE: visual
+\begin{frame}[label=fse37-leaf-rates]{Leaf Late Rates, With Their Leaf Sizes}
+The bars below show the late rate in each of the seven leaves of the
+depth-3 tree, read left to right, and each bar is labelled with its
+rate; the leaf sizes are $61$, $20$, $21$, $65$, $36$, $16$ and $21$
+journeys, which sum to $240$. \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.2cm,height=4.6cm,ybar,bar shift=0pt,bar width=16pt,
+  xlabel={leaf (left to right in the tree diagram)},ylabel={late rate (\%)},
+  xtick={1,2,3,4,5,6,7},ymin=0,ymax=100,
+  nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=leaf,y=rate_pct,col sep=comma]{data/fig_leaves.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.7.1}
+\end{frame}
+
+\begin{frame}[label=fse37-reading-tree]{Reading the Depth-3 Tree}
+\begin{itemize}\fsitems[0.9em]
+\item The tree has seven \FSKey{leaves} in total, and you can see six
+of them along the bottom row of the diagram while the seventh leaf,
+which contains the heavy-rain journeys, sits at the right of the
+diagram.
+\item A journey with light rain that travels off-peak with a short
+walk lands in a leaf whose late rate is only $6.6\%$, whereas a
+journey with rain above $12.95$ mm lands in a leaf whose late rate
+is $85.7\%$.
+\item These rates come from $n=240$ journeys \FSSynthetic{} and
+a minimum leaf size of $15$, and the leaves are the nodes whose late
+rates the tree uses as its predictions.
+\end{itemize}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-greedy]{Greedy Splitting: Locally Best, Not Globally}
+\begin{proposition}
+Choosing the best split at each node, which is called \FSConcept{greedy
+search}, need not produce the best tree of a given depth, because an
+interaction whose first split alone gains nothing can be invisible to
+the greedy rule.
+\end{proposition}
+\begin{proofup}[Proof idea]
+Suppose that a journey is late exactly when \emph{exactly one} of
+heavy rain and a long walk holds, which is the XOR pattern, and
+suppose that the four combinations are equally common. The late rate
+at the root is then $50\%$, and splitting on either variable alone
+leaves both children at $50\%$, so the gain of either first split is
+exactly $0$. Nevertheless, the tree that makes both splits is pure,
+and greedy search may therefore stop or split somewhere else.
+\qed
+\end{proofup}
+\FSID{E3.7.1}
+\end{frame}
+\begin{frame}[label=fse37-greedy-2]{Greedy Splitting: Locally Best, Not Globally (continued)}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The statement ``the tree did not split on walk'' never proves
+that walk is irrelevant, because it only tells you that walk lost a
+greedy contest on this particular file.
+\item The ensembles that we study in E3.8 soften this brittleness,
+because they average the predictions of many trees instead of
+trusting the splits of a single tree.
+\end{itemize}
+\end{remark*}
+\FSID{E3.7.1}
+\end{frame}
+
+\section{Depth}
+% FS-ID: E3.7.2 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-depth]{Predict First: Depth}
+\FSPredict{As the maximum depth grows from $1$ to $10$, predict what happens to the training Brier score and to the cross-validated Brier score. Will both keep falling, or will one of them turn? Keep your answer; the depth scan checks it.}
+\FSID{E3.7.2}
+\end{frame}
+
+\begin{frame}[label=fse37-depth-def]{Depth Is a Complexity Dial}
+\begin{definition}
+The \FSKey{depth} of a tree is the length of the longest path from
+the root to a leaf, where we count the length in splits. The
+\emph{leaves} of the tree are its terminal nodes, and the late rate
+of a leaf is the prediction that the tree makes for every journey in
+that leaf. A tree of depth $0$ has no splits at all, and it
+therefore predicts a late rate of $36.7\%$ for everyone.
+\end{definition}
+\FSID{E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-depth-2]{Depth Is a Complexity Dial (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item A deeper tree always fits the training file better, and it does
+so by construction, because each split is chosen precisely in order
+to reduce the impurity on those rows.
+\item However, each leaf rate is then estimated from fewer rows, and
+therefore its sampling noise grows, which is the
+\FSConcept{bias--variance trade-off} of Topic~12.1 wearing a tree
+costume.
+\item The depth, the minimum leaf size and the pruning of E3.7.3 are
+three dials that all control the same quantity, namely the
+\FSKey{effective complexity} of the tree, so you should tune one dial
+and report all three.
+\end{itemize}
+\FSID{E3.7.2}
+\end{frame}
+
+% FS-ID: E3.7.2 | FS-STAGE: visual, example
+\begin{frame}[label=fse37-depth-fig]{Training Error Falls; Held-Out Error Turns}
+The plot below compares the training Brier score with the five-fold
+cross-validated Brier score (folds drawn with seed $7$), and this depth
+scan uses a minimum leaf size of $5$ whereas the tree diagram used a
+minimum leaf size of $15$. \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.2cm,height=4.6cm,
+  xlabel={maximum depth},ylabel={Brier score},
+  xtick={1,2,3,4,6,10},xmin=0.5,xmax=10.5,ymin=0.09,ymax=0.27,
+  legend style={at={(0.98,0.38)},anchor=east,fill=white,draw=FSGrey!40}]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.4pt]
+  table[x=depth,y=train_brier,col sep=comma]{data/fig_depth.csv};
+\addlegendentry{training}
+\addplot[FSError,line width=1.4pt,mark=square*,mark size=2.4pt]
+  table[x=depth,y=cv_brier,col sep=comma]{data/fig_depth.csv};
+\addlegendentry{5-fold CV}
+\addplot[FSNavy,dashed,line width=1pt]
+  table[x=depth,y=constant,col sep=comma]{data/fig_depth.csv};
+\addlegendentry{constant $36.7\%$ ($0.232$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.7.2}
+\end{frame}
+
+\begin{frame}[label=fse37-depth-fig-2]{Training Error Falls; Held-Out Error Turns (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The tree of depth $10$, which has $29$ leaves, looks like the
+best tree in training, where its Brier score is $0.115$, but it is
+the worst tree on held-out rows, where its Brier score is $0.244$.
+\item The deep tree is therefore worse than the constant model that
+predicts $36.7\%$ for everyone, because the constant model achieves
+a Brier score of $0.232$.
+\item The general lesson is that you must assess a model on rows
+that the fit never saw, because a \FSWarn{training score} rewards
+memorisation as well as signal.
+\end{itemize}
+\FSID{E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-depth-table]{Reading the Depth Table Honestly}
+The table below uses a minimum leaf size of $5$ throughout this
+scan, whereas the tree diagram and the pruning table use a minimum
+leaf size of $15$, and that is why a tree of depth $4$ has $12$ leaves
+here but only $10$ leaves in the pruning table.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+depth & leaves & train acc. & train Brier & CV Brier & CV acc.\\\midrule
+1 & 2 & $71.3\%$ & $0.202$ & $0.205$ & $71.3\%$\\
+2 & 4 & $73.3\%$ & $0.184$ & $0.201$ & $71.3\%$\\
+3 & 7 & $75.8\%$ & $0.166$ & $0.197$ & $71.7\%$\\
+4 & 12 & $76.3\%$ & $0.149$ & $0.213$ & $71.7\%$\\
+6 & 22 & $80.0\%$ & $0.127$ & $0.243$ & $70.0\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-depth-table-2]{Reading the Depth Table Honestly (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The accuracy barely moves as the depth changes, whereas the
+Brier score separates the depths clearly, because accuracy at a
+$0.5$ cut-off throws away the information about how
+\FSKey{confident} each leaf is, as Topic~12.3 explains.
+\item The cross-validated difference of $0.004$ between depth $2$ and
+depth $3$ is well within the fold-to-fold noise, and therefore you
+should report the whole curve instead of crowning a single winner.
+\end{itemize}
+\FSID{E3.7.2}
+\end{frame}
+
+\section{Pruning}
+% FS-ID: E3.7.3 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-pruning]{Predict First: Pruning}
+\FSPredict{Suppose each extra leaf must buy at least $\alpha$ units of impurity reduction to survive. Predict: as $\alpha$ rises from $0$ to $8$, does the winning tree get deeper or shallower, and which depth wins first? Keep your answer; the pruning table prices it.}
+\FSID{E3.7.3}
+\end{frame}
+
+\begin{frame}[label=fse37-pruning-def]{Cost-Complexity Pruning}
+\begin{definition}
+For a tree $T$ we write
+$R(T)=\sum_{\text{leaves}} n_{\text{leaf}}\,p(1-p)$ for its total
+leaf impurity, which is half of the Gini total in ``Impurity: How Mixed Is a Node?'' because
+$G=2p(1-p)$, and the parameter $\alpha$ inherits that scale. If the
+tree has $|\tilde T|$ leaves, then the \FSConcept{cost-complexity}
+criterion is $R_\alpha(T)=R(T)+\alpha|\tilde T|$. A larger value of
+$\alpha$ charges more for each leaf, and therefore the tree that
+minimises the criterion becomes smaller.
+\end{definition}
+\FSID{E3.7.3}
+\end{frame}
+\begin{frame}[label=fse37-pruning-2]{Cost-Complexity Pruning (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item In practice you first grow a large tree, and you then prune
+back the branch whose removal raises $R$ the least for each leaf
+that the removal saves.
+\item You repeat this pruning step again and again, and the process
+produces a nested sequence of trees that ranges from the large tree
+down to the root alone.
+\item Cross-validation then picks the value of $\alpha$, and this is
+exactly the same held-out discipline that we used when we chose the
+depth directly.
+\end{itemize}
+\FSID{E3.7.3}
+\end{frame}
+\begin{frame}[label=fse37-pruning-table]{What Each Leaf Must Earn}
+The table below shows separately grown depth-limited trees of depths
+$0$ to $4$ with a minimum leaf size of $15$, and it illustrates the
+criterion rather than the weakest-link pruning sequence, with $R$
+measured in impurity units.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & depth 0 & depth 1 & depth 2 & depth 3 & depth 4\\\midrule
+leaves & 1 & 2 & 4 & 7 & 10\\
+$R(T)$ & $55.7$ & $48.5$ & $44.4$ & $40.8$ & $39.8$\\
+$R_1(T)$ ($\alpha=1$) & $56.7$ & $50.5$ & $48.4$ & $\mathbf{47.8}$ & $49.8$\\
+$R_2(T)$ ($\alpha=2$) & $57.7$ & $52.5$ & $\mathbf{52.4}$ & $54.8$ & $59.8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.7.3}
+\end{frame}
+\begin{frame}[label=fse37-pruning-table-2]{What Each Leaf Must Earn (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item When $\alpha=1$, each leaf must buy at least one unit of
+impurity reduction, and the tree of depth $3$ wins with a criterion
+value of $47.8$.
+\item When $\alpha=2$, each leaf must buy twice as much, and the
+smaller tree of depth $2$ wins instead.
+\item The three extra leaves of the depth-$4$ tree buy only
+$40.8-39.8=1.0$ unit of impurity reduction in total, and therefore
+pruning removes those leaves first.
+\item You must choose $\alpha$ by cross-validation, and you must
+never choose it according to which tree tells the nicest story.
+\end{itemize}
+\end{solution*}
+\FSID{E3.7.3}
+\end{frame}
+
+% FS-ID: E3.7.3 | FS-STAGE: interpret
+\begin{frame}[label=fse37-software-dials]{Software Dials Are Not Interchangeable}
+\begin{itemize}\fsitems[0.9em]
+\item In the R package \texttt{rpart}, a split must improve the fit
+by at least \texttt{cp} relative to the impurity at the root, and
+the default value \texttt{cp = 0.01} silently prunes the tree.
+\item Less obviously, \texttt{cp} prices splits by
+\FSWarn{misclassification loss}, not by Gini impurity, so even
+\texttt{cp = 0} collapses splits that improve purity without
+reducing the training error count: on our file it leaves only $4$
+leaves where the Gini tree has $7$, as the code below shows.
+\item In scikit-learn, \texttt{ccp\_alpha} plays the role of
+$\alpha$ on that package's impurity scale; in the hand-written
+Python tree of this topic there is \FSKey{no default pruning at
+all}, so depth and minimum leaf size are the only controls unless
+you code the criterion yourself.
+\end{itemize}
+\FSID{E3.7.3}
+\end{frame}
+
+% FS-ID: E3.7.3 | FS-STAGE: interpret, ai
+\begin{frame}[label=fse37-software-dials-2]{Software Dials Are Not Interchangeable (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The prompting skill here is to ask the AI tool to print the
+pruning path and the cross-validated score at each value of
+$\alpha$, rather than asking it for ``the pruned tree'' alone,
+because a tree whose $\alpha$ nobody chose is a default and not a
+finding.
+\item The same caution transfers to Hong Kong applications, because
+a tree that predicts ``MTR disruption today'' and that was pruned on
+one typhoon season may keep splits that only that season supported,
+and therefore you should validate it on a later season, as
+Topic~12.2 explains.
+\end{itemize}
+\FSID{E3.7.3}
+\end{frame}
+
+
+\section{Tracing a Prediction}
+% FS-ID: E3.7.4 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-tracing]{Predict First: Tracing a Prediction}
+\FSPredict{A journey faces $20$ mm of rain, far beyond every threshold in the tree. Predict its late probability from the tree: will the tree extrapolate beyond the heaviest-rain leaf rate of $85.7\%$, match it, or refuse? Keep your answer; the tracing checks it.}
+\FSID{E3.7.4}
+\end{frame}
+
+\begin{frame}[label=fse37-tracing]{Tracing Three Journeys}
+We now trace three journeys through the depth-3 tree diagram,
+and we follow the questions of the tree one at a time.
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the rain is $2$ mm, that the journey is off-peak
+and that the walk is $6$ minutes, so that the rain is at most
+$6.95$ mm, the journey is off-peak and the walk is at most
+$11$ minutes, and the journey therefore lands in the leaf with
+$n=61$ journeys and a predicted late rate of $\hat p = 6.6\%$.
+\item Suppose instead that the rain is $12$ mm, that the journey is
+in the peak hour and that the walk is $10$ minutes, so that the
+rain exceeds $6.95$ mm but is at most $12.95$ mm and the walk is at
+most $10.55$ minutes, and the journey therefore lands in the leaf
+with $n=36$ journeys and a predicted late rate of
+$\hat p = 61.1\%$.
+\item This second journey is more likely to run late than not, but
+it is far from certain to run late, and the honest report says
+exactly that.
+\end{itemize}
+\FSID{E3.7.4}
+\end{frame}
+\begin{frame}[label=fse37-tracing-2]{Tracing Three Journeys (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose finally that the rain is $20$ mm, that the journey is
+in the peak hour and that the walk is $18$ minutes, so that the
+rain exceeds $12.95$ mm, and the journey therefore lands in the
+leaf with $n=21$ journeys and a predicted late rate of
+$\hat p = 85.7\%$.
+\item This third journey lies \FSWarn{outside} the range of the
+splits, and the tree gives it exactly the same prediction of
+$85.7\%$ that it would give to a journey with $13$ mm of rain.
+\item A tree cannot \FSWarn{extrapolate} beyond the thresholds that it
+has learned, and this behaviour is a virtue for audit but a
+limitation for extreme journeys.
+\end{itemize}
+\FSID{E3.7.4}
+\end{frame}
+\begin{frame}[label=fse37-leaf-se]{A Leaf Rate Is an Estimate, Not a Fact}
+\begin{itemize}\fsitems[0.9em]
+\item The leaf whose late rate is $85.7\%$ contains $18$ late
+journeys out of $21$ journeys in total, and its standard error is
+$\sqrt{0.857(0.143)/21}\approx 0.076$.
+\item This standard error corresponds to an uncertainty of roughly
+$\pm 15$ percentage points at $95\%$ confidence, and that figure
+still ignores the model-selection uncertainty that comes from
+choosing the splits themselves.
+\end{itemize}
+\FSID{E3.7.4}
+\end{frame}
+\begin{frame}[label=fse37-leaf-se-2]{A Leaf Rate Is an Estimate, Not a Fact (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item You should report the leaf size $n$ beside every leaf rate,
+because a leaf that is $100\%$ late on only $5$ rows, which our
+minimum-leaf rule forbade, is a warning sign and not a discovery.
+\item Two journeys in the same leaf receive identical predictions
+however different their rain may be, because the tree is a
+\FSConcept{step function} and steps are only approximations, as you can
+see by comparing the logistic regression of E2.7.
+\item The variable importance that you read from a single tree
+inherits the instability of greedy search, because the splits move
+when you refit the tree on a bootstrap sample, as E3.8 will show.
+\end{itemize}
+\FSID{E3.7.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Fitting the Tree with AI}
+% FS-ID: E3.7.1, E3.7.2, E3.7.3, E3.7.4 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse37-prompt-weak]{Prompt First: Pin Down the Controls}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``fit a decision tree and tell me how accurate it is'' or a prompt that names the depth, the minimum leaf size, the pruning dial and the held-out score?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``fit a decision tree to my commute
+data and tell me how accurate it is and what causes delays'' ---
+names no file, no controls and no held-out discipline, so the reply
+must invent all three and can still sound confident.
+\item An \FSGood{improved prompt} names the file and its variables,
+fixes the depth, the minimum leaf size and the impurity measure,
+demands node counts beside every rate, and forbids the two
+misreadings we already know are coming: training accuracy quoted as
+predictive accuracy, and causal language about rain.
+\end{itemize}
+\FSID{E3.7.1, E3.7.2, E3.7.3, E3.7.4}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: prompt
+\begin{frame}[label=fse37-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for word,
+then the improved prompt on the next three slides. Use your Copilot
+CUHK account, with synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that are
+not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse37-prompt-full-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse37-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse37-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints its versions, then the row count, missing cells and late rate \FSKey{before} any fitting, exactly as the prompt required.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The best first split for each predictor is priced by hand, so the contest behind the winning rain split stays visible.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=23,lastline=33]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The controls name \texttt{maxdepth}, \texttt{minsplit}, \texttt{minbucket}, \texttt{cp} and \texttt{xval} explicitly; \texttt{factor(late)} is what makes this a classification tree rather than a regression tree.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=34,lastline=44]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The printed tree reports node sizes and class probabilities, and the three traced journeys return $0.066$, $0.611$ and $0.857$.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=45,lastline=55]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The depth scan sets seed $7$ for the fold draw, because cross-validation folds are the one random ingredient here.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r6]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=56,lastline=66]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item Each depth is refitted inside every fold, so no held-out row ever influences the tree that predicts it.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-r7]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=67,lastline=77]{code/decision_trees.R}
+\begin{itemize}\fsitems[0.4em]
+\item The pruning ingredients $R(T)$ are computed from the leaf assignments, ready to be priced at any $\alpha$.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The header states plainly that scikit-learn is not used in this topic, so a small CART tree is implemented by hand and every control is ours.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come first, and the Gini and entropy measures are defined before either is used.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The split search tries midpoint thresholds and enforces the minimum child size, exactly as the worked example did.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=44]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The recursive builder stops at the maximum depth, at the minimum leaf size, or when no split gains purity.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=45,lastline=55]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item Prediction walks each row down the tree to a leaf, which is the tracing of E3.7.4 written as code.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=56,lastline=66]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The depth-3 tree is printed with node sizes and rates, and the three journeys are traced.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py7]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=67,lastline=77]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The depth scan uses seed $7$ for the fold draw, matching the verified depth table.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py8]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=78,lastline=88]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The pruning ingredients are printed for depths $0$ to $4$, ready to price at any $\alpha$.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: code
+\begin{frame}[fragile,label=fse37-code-py9]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=89,lastline=99]{code/decision_trees.py}
+\begin{itemize}\fsitems[0.4em]
+\item The entropy first split and the missing-value warning close the script, stated rather than hidden.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-r1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/decision_trees_r.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-r2]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/decision_trees_r.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-r3]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=33]{outputs/decision_trees_r.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-r4]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=34,lastline=39]{outputs/decision_trees_r.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-py1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/decision_trees_python.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-py2]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/decision_trees_python.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-py3]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=33]{outputs/decision_trees_python.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: output
+\begin{frame}[fragile,label=fse37-output-py4]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=34,lastline=35]{outputs/decision_trees_python.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: interpret
+\begin{frame}[label=fse37-reading-output]{Reading the Output: Splits, Depth, Pruning, Tracing}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages agree on the contest: the rain split at
+$6.95$ mm wins with weighted Gini $0.4038$, against $0.4423$ for
+peak and $0.4444$ for walk, and both grow the same seven-leaf
+depth-3 tree with the same traced probabilities $0.066$, $0.611$
+and $0.857$.
+\item Both depth scans tell the same story in shape: training
+Brier falls throughout, cross-validated Brier turns up after the
+shallow depths, and the deepest trees are worse than the constant
+$0.232$ on held-out rows.
+\item Both pruning tables agree exactly, leaf for leaf, so the
+$\alpha=1$ and $\alpha=2$ verdicts of the worked example are
+reproduced, not merely asserted.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: interpret
+\begin{frame}[label=fse37-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Pruning dial.} \texttt{rpart} defaults to
+\texttt{cp = 0.01}, \texttt{minsplit = 20}, \texttt{minbucket = 7},
+\texttt{maxdepth = 30} and \texttt{xval = 10}; left on, they grow
+an $11$-leaf tree here. The manual Python tree has no defaults to
+inherit, which is safer only because every control was named.
+\item \FSWarn{The cp trap.} Even \texttt{cp = 0} leaves only $4$
+leaves, because \texttt{cp} prices splits by misclassification
+loss; \texttt{cp = -1} is what stops the collapsing and recovers
+the seven-leaf Gini tree.
+\item \FSConcept{Impurity measure.} Gini and entropy agree on the
+first split here (rain at $6.95$ mm in both languages), but that
+agreement is a property of this file, not a theorem.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: interpret
+\begin{frame}[label=fse37-defaults-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Fold draws.} Both scans used ``seed $7$'', yet the
+cross-validated Brier scores differ (depth $3$: $0.209$ in R,
+$0.197$ in Python), because the two random-number generators draw
+different folds from the same seed number. The R curve even
+minimises at depth $1$ ($0.206$), which is the fold-to-fold noise
+of the depth table made visible: report the curve, not a crowned
+winner.
+\item \FSWarn{Missing values.} \texttt{rpart} routes rows with a
+missing predictor through \FSConcept{surrogate splits} by default
+(\texttt{usesurrogate = 2}), so missingness is handled silently;
+the manual Python tree has no such machinery and would route a
+missing rain value down one branch without complaint, which is why
+the prompt demands the missing-cell count first.
+\item Neither output supports a causal sentence about rain,
+because no design assigned the weather to these journeys.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse37-followups]{Follow-Up Prompts: Making the Tree More Checkable}
+Copy-ready follow-ups; each one forces a hidden dial into the open.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.7}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: verify
+\begin{frame}[label=fse37-followup-shown]{What the First Follow-Up Shows}
+\begin{itemize}\fsitems[0.9em]
+\item Follow-up 1 is already answered by the last lines of the R
+output: the same controls with \texttt{cp = 0} give $4$ leaves,
+with \texttt{cp = -1} give $7$ leaves, and with all
+\texttt{rpart} defaults left on give $11$ leaves.
+\item The traced probability for the light-rain, off-peak, short-walk
+journey moves with that choice, from the seven-leaf value of
+$6.6\%$ to the collapsed tree's left-child rate of $25.1\%$, so a
+default nobody named changes the prediction a commuter is quoted.
+\item That is the output change to demand from any follow-up: not a
+new story, but the same numbers recomputed with one dial moved.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.7.1, E3.7.2 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims the tree is ``$82.9\%$ accurate'' and that rain causes most delays. Predict which C.R.O.S.S. letter catches each half of that claim before you read the audit.}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+
+\begin{frame}[label=fse37-cross-1]{AI and Verification: ``82.9\% Accurate''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The decision tree predicts lateness with $82.9\%$ accuracy.
+Rain is the most important factor, causing most delays, so
+leaving earlier on rainy days will cut lateness by a third.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: the file contains $240$ synthetic journeys,
+and $88$ of those journeys run late.
+\item \textbf{R}ecompute: the figure of $82.9\%$ is the
+\emph{training} accuracy of the depth-10 tree with a minimum leaf
+size of $5$, whereas its cross-validated accuracy is $70.8\%$ and
+its cross-validated Brier score is $0.244$, which is worse than the
+constant model. \FSHcode{H3}
+\end{itemize}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-cross-2]{AI and Verification: ``82.9\% Accurate'' (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{O}ther tools: you should refit the tree in the second
+package at depth $3$, because agreement on the splits checks your
+coding, although it does not check whether the tree generalises.
+\item \textbf{S}tatistical principles: variable importance is not
+causation, and in this study the rain was never assigned to the
+journeys by anyone. \FSHcode{H4}
+\item \textbf{S}ources and scope: the claim that leaving earlier
+will cut lateness ``by a third'' appears nowhere in the fitted tree,
+and the AI tool has therefore invented that effect size.
+\FSHcode{H5}
+\end{itemize}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.7 | FS-STAGE: predict
+\begin{frame}[label=fse37-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 a classmate chooses depth $6$ for its $80.0\%$ training accuracy. Predict the two held-out numbers your correction will cite, and whether either of them favours depth $6$.}
+\FSID{E3.7}
+\end{frame}
+
+\begin{frame}[label=fse37-exercise-1]{Exercises: Impurity and Depth}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a node contains $40$ rows and that $10$ of those
+rows are late, so compute the Gini impurity of the node. Suppose
+further that a split produces the children with $25$ rows and $2$
+late rows and with $15$ rows and $8$ late rows, so compute the
+weighted impurity of the split and the gain that it achieves.
+\item A classmate chooses the tree of depth $6$ from the depth table
+because its training accuracy is $80.0\%$, so write the two-sentence
+correction that cites the held-out numbers.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-exercise-3]{Exercises (continued): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \textbf{Transfer (CUHK library seats).} Design a tree of depth
+$2$ that predicts ``no seat at peak revision week'' from the hour of
+the day, the week of term and the floor of the library, and state
+the minimum leaf size that you would require together with your
+reason for requiring it.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+\begin{frame}[label=fse37-exercise-4]{Exercises: Pruning and Tracing}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Using the pruning table, find the range of values of
+$\alpha$ over which the tree of depth $3$ beats the tree of depth
+$2$, and state how you should choose $\alpha$ in practice.
+\item Trace a journey with $9$ mm of rain that travels off-peak with
+a walk of $14$ minutes through the tree diagram, and state the
+predicted value of $\hat p$ together with the other quantity that
+you must report beside it.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.7.3, E3.7.4}
+\end{frame}
+\begin{frame}[label=fse37-exercise-6]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} Consider the claim that, because
+the tree never splits on walk length in the heavy-rain branch,
+walking distance does not matter when it rains, and write the
+honest version of this sentence.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.7.3, E3.7.4}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse37-method-transfer]{Method-Transfer Exercise: A New Scenario, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} A library file records $200$ visits
+\FSSynthetic{} with predictors hour of day ($8$ to $22$), week of
+term ($1$ to $14$) and floor ($1$ to $5$), and outcome
+\texttt{noseat} ($1$ if no seat was found); there are no missing
+values. Modify the improved prompt for this scenario, run the
+resulting code in both R and Python, fit a depth-2 tree with
+minimum leaf $20$, and compare depths $1$ to $3$ by five-fold
+cross-validation with seed $7$. Explain one default or assumption
+difference between the two languages, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.7}
+\end{frame}
+
+% FS-ID: E3.7 | FS-STAGE: stop gate
+\begin{frame}[label=fse37-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.7}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.7.1, E3.7.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse37-exercise-1-answer-1]{Answer: Exercises: Impurity and Depth}
+\FSAnswer{(1) The late rate is $p=0.25$, and therefore the Gini
+impurity is $G=2(0.25)(0.75)=0.375$. The two children have
+impurities $2(0.08)(0.92)=0.147$ and $2(0.533)(0.467)=0.498$, and
+therefore the weighted impurity is
+$(25(0.147)+15(0.498))/40=0.279$ and the gain is $0.096$.
+(2) Training accuracy rewards a tree for memorising the rows that it
+was fitted on, whereas the five-fold cross-validated Brier score at
+depth $6$ is $0.243$ against $0.197$ at depth $3$, and the
+cross-validated accuracy is also lower, at $70.0\%$ against
+$71.7\%$. You should therefore choose the complexity of the tree on
+held-out rows.}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.7.1, E3.7.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse37-exercise-3-answer-2]{Answer: Exercises (continued): Transfer}
+\FSAnswer{(3) Any defensible design is acceptable, and you should
+require a minimum leaf size of at least $15$ to $20$ rows so that
+the standard error of each leaf rate stays below about $0.11$.}
+\FSID{E3.7.1, E3.7.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.7.3, E3.7.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse37-exercise-4-answer-3]{Answer: Exercises: Pruning and Tracing}
+\FSAnswer{(4) The depth-3 tree wins exactly when
+$40.8+7\alpha<44.4+4\alpha$, which simplifies to $\alpha<1.2$, and
+in practice you should choose $\alpha$ by cross-validation on
+held-out rows. (5) The rain exceeds $6.95$ mm but is at most
+$12.95$ mm and the walk exceeds $10.55$ minutes, so the journey
+lands in the leaf with $n=16$ journeys and $\hat p=37.5\%$, and you
+must report the leaf size $n=16$, whose standard error is about
+$0.12$, beside the rate.}
+\FSID{E3.7.3, E3.7.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.7.3, E3.7.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse37-exercise-6-answer-4]{Answer: Exercises (continued): Refuse or Repair}
+\FSAnswer{(6) The honest sentence is that, within the heavy-rain
+branch, which contains $n=73$ journeys, no walk split beat the
+alternatives under greedy search at depth $3$, and that this is not
+evidence that walk is irrelevant, especially when the branch
+contains only $73$ rows.}
+\FSID{E3.7.3, E3.7.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.7 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse37-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $200$ visits, no missing values,
+$49$ with no seat, a rate of $24.5\%$. Both languages grow the same
+depth-2 tree: week at most $10.5$ ($n=140$, $16.4\%$ no seat),
+splitting again at week $3.5$ into leaves of $5.1\%$ ($n=39$) and
+$20.8\%$ ($n=101$); after week $10.5$ ($n=60$, $43.3\%$) the hour
+split at $13.5$ gives $30.4\%$ ($n=23$) and $51.4\%$ ($n=37$), and
+floor never splits, which under greedy search is not evidence that
+floor is irrelevant. Cross-validated Brier scores favour the
+shallowest tree in both languages (Python: $0.176$, $0.183$,
+$0.186$ for depths $1$ to $3$; R: $0.183$, $0.188$, $0.191$),
+against $0.185$ for the constant rate, so depth $2$ already
+overfits this file. The default difference to name is that
+\texttt{rpart} needed \texttt{cp = -1} to stop misclassification-loss
+collapsing, whereas the manual Python tree has no pruning default
+at all. C.R.O.S.S. audit: counts were printed first, both languages
+recomputed the same splits and leaf rates, the two tools
+cross-checked each other, held-out Brier scores rather than
+training accuracy chose the depth, and the synthetic visits support
+no claim about the real library.
+\FSID{E3.7}
+\end{frame}
+\fi
+
+% FS-ID: E3.7 | FS-STAGE: concept
+\begin{frame}[label=fse37-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item The scope of this topic covers \FSKey{Gini splits}, the
+\FSKey{depth} of a tree and \FSConcept{cost-complexity pruning}
+chosen on held-out rows, together with traced leaf predictions
+that always report their leaf size $n$.
+\item You can now also prompt for the fit, run it in two languages,
+and audit the reply --- controls, defaults, fold seed and
+training-versus-held-out scores included --- before believing a
+word of it.
+\item E3.8 will average many trees instead of trusting one, which
+softens the brittleness of greedy search that this topic exposed.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse37-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse37-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: credits
+\begin{frame}[label=fse37-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The cross-validation framing --- assess a model on rows the
+fit never saw --- is adapted from IMS2, \c{C}etinkaya-Rundel \&
+Hardin, \emph{Introduction to Modern Statistics}, OpenIntro,
+CC~BY-SA~3.0; wording, figures and all numbers are our own, and no
+tree example is taken from that source.
+\item The commute and library-seats files are synthetic teaching
+constructions shipped in the topic \texttt{data/} folder with the
+verification scripts and expected values; every statistical figure
+is plotted from a script-generated CSV in that folder, and the tree
+diagram is drawn from the verified splits and leaf counts.
+\item The Prompt--Code--Result code was checked by running it
+(R 4.3.3 with rpart 4.1.23 and Python 3.12.3, where scikit-learn is
+not used in this topic and a manual CART tree is used instead), and its
+verbatim outputs are shipped in \texttt{outputs/}; the illustrative
+AI claim in the verification section was invented for diagnosis
+and is labelled as such.
+\end{itemize}
+\FSID{E3.7}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.7}
+\end{frame}
+
+
+% FS-ID: E3.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse37-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.7}
+\end{frame}
+

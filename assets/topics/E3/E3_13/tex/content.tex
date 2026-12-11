@@ -1,0 +1,1051 @@
+% Topic E3.13 Model cards and intended use | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. Preserved verified numbers from the
+% shared topics/E3/data/verify_E3_13_E3_17.py (synthetic shuttle, seed
+% 20261210, split seed 42), re-asserted by data/verify_E3_13_v14.py,
+% which also generates the figure CSVs. The criteria-disagree exercise is
+% adapted from IMS2 (CC BY-SA 3.0), credited on the Credits slide only.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+% Code checked by running: R 4.3.3 and Python 3.12.3, base/standard
+% library only. No randomness in the card computations, so no seed.
+
+\section{Data, Metrics, Limits and Who Should Not Use the Model}
+% FS-ID: E3.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse313-predict]{Predict First: Data, Metrics, Limits and Who Should Not Use the Model}
+\FSPredict{A model is ``$73.4\%$ accurate'' on $301$ held-out departures. Predict which three questions you would ask before letting a transport office, another university, or anyone at 2 a.m.\ use it --- and which of those questions a single accuracy number cannot answer.}
+\FSLO{E3.LO5 --- Choose a decision threshold from stated costs and document a model for its intended use.}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: question
+\begin{frame}[label=fse313-question]{``73\% Accurate'' --- Accurate Where, for Whom, to Do What?}
+\begin{fsquestion}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that a model flags crowded campus-shuttle departures at
+CUHK \FSSynthetic{}.
+\item The model uses the peak hour, the rain, the headway, the teaching
+week and the campus events as its inputs.
+\item On a held-out test set with $n=301$ departures, the model is
+$73.4\%$ accurate.
+\item May the transport office use this model to add shuttles?
+\item May another university use this model for its own services?
+\item May anyone use this model at 2 a.m.?
+\end{itemize}
+\end{fsquestion}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse313-definition]{A Model Card States the Scope of a Model}
+\begin{definition}[Model card]
+A \FSConcept{model card} is a short and dated document that travels with a
+model. The card states the \FSKey{intended use} and the intended users of the
+model. The card also states the training data and the evaluation data
+that were used. The card reports the metrics with their denominators,
+both overall and by subgroup. The card gives the decision threshold
+and the costs behind that threshold. The card lists the known limits
+of the model. Finally, the card states \textbf{who should not use the
+model, and for what purpose they should not use it}.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item A model card is therefore a \FSKey{scope statement}.
+\item A model card is not a piece of marketing.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse313-anatomy-1]{Anatomy of a Model Card: The First Four Fields}
+\begin{itemize}\fsitems[0.7em]
+\item The table below shows the first four of the seven fields of the
+shuttle model card \FSSynthetic{}.
+\item Every number in the table comes from the shuttle data.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}p{30mm}p{92mm}@{}}\toprule
+Field & Shuttle example\\\midrule
+Intended use & The model flags departures that are likely to be crowded, so that staff can consider an extra shuttle.\\
+Data & The data contain $n=1200$ departures, and the train, validation and test sets contain $719$, $180$ and $301$ departures. The crowded share is $36.5\%$.\\
+Features & The model uses only features that are known \emph{before} departure, so it never uses the post-departure load.\\
+Metrics & The card reports accuracy, sensitivity, precision, AUC and the Brier score, and it reports each metric with its $n$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse313-anatomy-2]{Anatomy of a Model Card: The Remaining Fields}
+\begin{itemize}\fsitems[0.7em]
+\item The table below shows the remaining three fields of the shuttle
+model card.
+\item These fields govern how the model is used, and they also govern
+where its use must stop.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}p{30mm}p{92mm}@{}}\toprule
+Field & Shuttle example\\\midrule
+Threshold & The threshold is $0.35$, and we chose it on the validation set from the stated costs, as ``The Threshold Is a Cost Statement'' and the slides after it explain.\\
+Subgroups & The card reports the peak and off-peak performance and the rain and dry performance, as ``Overall Metrics Hide Subgroup Behaviour'' shows.\\
+Do not use & Nobody should use the model for other campuses, for overnight services, for individual passengers or for causal claims.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse313-empty-field]{An Empty Field Is Itself a Finding}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that one field of a model card cannot be filled in.
+\item That empty field is then a \FSWarn{finding} about the model itself.
+\item The empty field is not merely a formatting problem that a better
+template would solve.
+\item For example, a card that cannot name its non-users has not yet
+decided what the model is for.
+\item We should therefore treat every blank field as a question that the
+model owner must answer before anyone uses the model.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: example
+\begin{frame}[label=fse313-counts]{Metrics Need Denominators: The Test Confusion Counts}
+\begin{itemize}\fsitems[0.7em]
+\item We now examine the \FSConcept{logistic model} on the sealed test set.
+\item We use the threshold $0.50$ for this first calculation.
+\item The counts below come from the test set \FSSynthetic{}, and they
+sum to $n=301$ departures.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & TP & FP & FN & TN\\\midrule
+Counts & 63 & 33 & 47 & 158\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The next slide turns these four counts into the reported metrics.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: solution, interpret
+\begin{frame}[label=fse313-metrics]{Reading the Confusion Counts as Metrics}
+\begin{solution*}
+We compute each metric directly from the counts on ``Metrics Need
+Denominators''.
+\begin{align*}
+\text{accuracy}&=(63+158)/301=0.734, &
+\text{sensitivity}&=63/(63+47)=0.573,\\
+\text{precision}&=63/(63+33)=0.656, &
+\text{AUC}&=0.811,\quad \text{Brier}=0.170.
+\end{align*}
+\end{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{majority baseline}, which never flags a departure,
+already scores $0.635$ in accuracy.
+\item The model accuracy of $0.734$ is therefore only $9.9$ points above
+the accuracy of doing nothing.
+\item The sensitivity of $0.573$ tells us that the model still misses
+$43\%$ of the crowded departures at this threshold.
+\item A card quoting only ``$73.4\%$ accurate'' hides both facts.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse313-threshold-theory]{The Threshold Is a Cost Statement, Not a Default}
+\begin{proposition}
+Suppose that the predicted probabilities are calibrated. Suppose also
+that a false negative costs $C_{FN}$ and that a false positive costs
+$C_{FP}$. Then flagging a departure minimises the expected cost exactly
+when
+$\displaystyle p>\frac{C_{FP}}{C_{FP}+C_{FN}}$.
+\end{proposition}
+\begin{proofup}
+If we flag the departure, then we pay the cost $C_{FP}$ with
+probability $1-p$. If we do not flag the departure, then we pay the
+cost $C_{FN}$ with probability $p$. We should therefore flag the
+departure when $(1-p)C_{FP}<pC_{FN}$ holds. This inequality is
+equivalent to the inequality $p(C_{FP}+C_{FN})>C_{FP}$, and the result
+follows. \qed
+\end{proofup}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse313-cost-rule]{Applying the Cost Rule to the Shuttle Model}
+\begin{itemize}\fsitems[0.9em]
+\item In our shuttle example, a missed crowded departure is stated to
+cost twice as much as a needless extra shuttle.
+\item In symbols, the stated cost ratio is $C_{FN}:C_{FP}=2:1$.
+\item The theory on ``The Threshold Is a Cost Statement'' therefore
+suggests that we should flag a departure when $p>1/3\approx0.333$
+holds.
+\item This suggested threshold is not the software default of $0.50$.
+\item The costs themselves are a human and operational judgement.
+\item The model card must therefore state \FSKey{who set the costs}, so
+that a reader can question that judgement.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse313-validation-cost]{Choose the Threshold on Validation, Report It on Test}
+\begin{itemize}\fsitems[0.7em]
+\item We define the validation cost as $\mathrm{FP}+2\mathrm{FN}$, and a
+lower cost is better.
+\item The figure below plots this cost for the validation set
+\FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Validation cost is minimised at threshold 0.35 (cost 67)},
+  xlabel={Threshold},ylabel={Validation cost FP$+2$FN},ymin=55,ymax=90]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.6pt]
+  table[x=threshold,y=cost,col sep=comma]{data/fig_validation_cost.csv};
+\node[font=\small\bfseries,FSNavy] at (axis cs:0.35,77) {chosen: 0.35};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse313-chosen-threshold]{What the Chosen Threshold Buys on the Test Set}
+\begin{itemize}\fsitems[0.9em]
+\item At the threshold $0.35$, the test set gives a sensitivity of
+$0.773$ and a precision of $0.594$.
+\item At this threshold, the model flags $47.5\%$ of the departures.
+\item The test cost at this threshold is $108$, whereas the test cost at
+the threshold $0.50$ is $127$.
+\item We chose the threshold on the \FSKey{validation} set, and we only
+reported its performance on the test set.
+\item If we had tuned the threshold on the test set itself, then we
+would have spent the test set, as Topic E3.16 explains.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: visual
+\begin{frame}[label=fse313-subgroups]{Overall Metrics Hide Subgroup Behaviour}
+\begin{itemize}\fsitems[0.7em]
+\item The figure below shows the sensitivity at the threshold $0.50$ for
+four subgroups.
+\item All four values come from the test set \FSSynthetic{}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,ybar,bar shift=0pt,bar width=14pt,ymin=0,ymax=0.88,xmin=0.4,xmax=4.6,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},nodes near coords,
+  nodes near coords style={font=\footnotesize},
+  title={Off-peak sensitivity 0.18 vs peak 0.74: one threshold, two models},
+  ylabel={Sensitivity},xtick={1,2,3,4},
+  xticklabels={Peak,Off-peak,Rain,Dry}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=sensitivity,col sep=comma]{data/fig_subgroup_sensitivity.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse313-reading-subgroups]{Reading the Subgroup Sensitivities}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{prevalence} of crowding also differs between the
+subgroups.
+\item At peak times, $62.6\%$ of the departures are crowded, whereas
+off-peak only $18.5\%$ of the departures are crowded.
+\item The peak subgroup contains $n=123$ departures, and the off-peak
+subgroup contains $n=178$ departures.
+\item The rain subgroup contains $n=151$ departures, and the dry
+subgroup contains $n=150$ departures.
+\item The card must therefore say that the model is mainly a
+\FSKey{peak-hour tool}.
+\item Alternatively, we must reconsider the threshold separately for each
+regime, and we must do so with validation data rather than by eye.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fse313-calibration]{Calibration: Do the Probabilities Mean What They Say?}
+\begin{itemize}\fsitems[0.7em]
+\item We now compare the mean predicted probability with the observed
+crowded rate in each test bin.
+\item The five bins are $[0,0.2)$, $[0.2,0.4)$, $[0.4,0.6)$,
+$[0.6,0.8)$ and $[0.8,1]$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Roughly calibrated in the middle; top bin overstates (0.87 vs 0.72)},
+  xlabel={Mean predicted probability},ylabel={Observed rate},
+  xmin=0,xmax=1,ymin=0,ymax=1]
+\addplot[FSGrey,dashed,line width=1pt,domain=0:1] {x};
+\addplot[only marks,mark=*,mark size=3pt,FSBlue]
+  table[x=mean_predicted,y=observed,col sep=comma]{data/fig_calibration.csv};
+\node[font=\small] at (axis cs:0.30,0.88) {dashed: perfect calibration};
+\node[font=\small,fill=white,inner sep=1pt] at (axis cs:0.78,0.52) {top bin $n=18$ only};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse313-reading-calibration]{Reading the Calibration Plot}
+\begin{itemize}\fsitems[0.9em]
+\item The five bin counts are $115$, $56$, $68$, $44$ and $18$
+departures.
+\item The top bin is therefore small, because it contains only $18$
+departures.
+\item Its gap between the predicted probability and the observed rate is
+a warning that we should monitor.
+\item That gap is not a precise correction that we should apply to the
+probabilities.
+\item The threshold theory on ``The Threshold Is a Cost Statement''
+assumes \FSConcept{calibration}.
+\item The model card must therefore show the calibration check that
+supports that assumption.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse313-limits]{Limits and Non-Users}
+\begin{itemize}\fsitems[0.9em]
+\item Other campuses and other routes should not use this model, because
+their demand patterns are different.
+\item Nobody should use this model for overnight services, because those
+services lie outside the training hours.
+\item Nobody should use this model to score individual passengers,
+because the unit of the model is a \FSKey{departure} and not a person.
+\item The model cannot tell us that rain \emph{causes} crowding.
+\item The model also cannot tell us that adding a shuttle will cut
+crowding by a stated amount, because no intervention was studied.
+\FSHcode{H4}
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse313-expiry]{An Expiry Date and the Failure Modes to Watch}
+\begin{itemize}\fsitems[0.9em]
+\item The card expires when the timetable changes or when a new term
+pattern begins.
+\item The card also expires when roadworks begin or when a new route is
+introduced.
+\item The card must name a \FSKey{review trigger} and a review owner.
+\item At each review, we re-check the performance on fresh labelled
+departures.
+\item We should watch the off-peak misses that ``Overall Metrics Hide
+Subgroup Behaviour'' and ``Reading the Subgroup Sensitivities''
+revealed.
+\item We should also watch the over-confident top-bin probabilities that
+``Calibration'' and ``Reading the Calibration Plot'' revealed.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: example
+\begin{frame}[label=fse313-criteria]{Adapted Exercise: When Criteria Disagree, Who Decides?}
+\begin{itemize}\fsitems[0.7em]
+\item A standard textbook exercise asks what we should do when the AIC,
+the false positives and negatives, and the accuracy favour
+\emph{different} models.
+\item That question has no single correct answer, because each criterion
+rewards a different property.
+\item We now place the same question in a Hong Kong setting.
+\end{itemize}
+\begin{example}
+Suppose that we evaluate two models on the shuttle test set
+\FSSynthetic{}. Suppose that a tree has the best accuracy, which is
+$0.751$. Suppose also that the logistic model has the best AUC, which
+is $0.811$, and the best Brier score, which is $0.170$. Which model
+should go on the card?
+\end{example}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: solution, interpret
+\begin{frame}[label=fse313-criteria-answer]{Choosing by the Pre-Stated Purpose}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item We should choose the model that matches the \FSKey{pre-stated
+purpose} of the card.
+\item Our purpose is to rank departures for extra shuttles.
+\item That purpose needs calibrated probabilities and a cost at a chosen
+threshold.
+\item The Brier score and the cost criteria therefore outrank the raw
+accuracy for this purpose.
+\item The card records the criterion that we chose \emph{before} we
+opened the test set.
+\end{itemize}
+\end{solution*}
+\FSID{E3.13.1}
+\end{frame}
+
+\section{Prompt, Code, Result: Drafting and Checking the Card with AI}
+% FS-ID: E3.13.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse313-prompt-weak]{How AI Helps --- and the Prompt That Keeps It Honest}
+\FSPredict{Which prompt is more likely to produce a checkable card --- ``write a model card, it is 73 percent accurate, explain why it is ready to deploy'' or a prompt that attaches the metrics file and forbids every number that is not in it?}
+\begin{itemize}\fsitems[0.35em]
+\item An AI tool can draft the prose of the card from a metrics file.
+\item The AI tool must not \FSWarn{invent} the metrics that the prose
+reports, and the weak prompt above invites exactly that invention,
+because it supplies an accuracy figure and a deployment conclusion
+and no denominators at all.
+\item The prompting skill is to give the tool the computed table and to
+forbid it from introducing new numbers.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: prompt
+\begin{frame}[label=fse313-prompt-weak2]{How AI Helps --- and the Prompt That Keeps It Honest (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item We also demand that the tool complete the \FSKey{non-user field},
+because that field is the one that fluent drafts most often omit.
+\item The prompts that follow apply the five-clause contract from
+Topic 1.4 (revisited in Topic 1.9), first to drafting the card and then to computing its
+metrics in R and Python.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[label=fse313-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for word,
+then the improved prompt. Use your Copilot CUHK account, with
+synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that are
+not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-doc-prompt-1]{The Documentation Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-doc-prompt-2]{The Documentation Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-doc-prompt-3]{The Documentation Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_3.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-improved-prompt-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all three parts, in order, as one prompt. This prompt computes the card metrics; the documentation prompt above drafts the prose from the same file.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-improved-prompt-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-improved-prompt-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: code
+\begin{frame}[fragile,label=fse313-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/model_card_metrics.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints its version, then the row count, column count and missing count \FSKey{before} any metric, exactly as the prompt required.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: code
+\begin{frame}[fragile,label=fse313-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=23]{code/model_card_metrics.R}
+\begin{itemize}\fsitems[0.4em]
+\item Every row is recomputed from its counts and asserted against the file, so a transposed digit in the file would stop the script rather than reach the card.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: code
+\begin{frame}[fragile,label=fse313-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=13]{code/model_card_metrics.py}
+\begin{itemize}\fsitems[0.4em]
+\item The Python version uses only the standard library, and it prints the same counts first, so the two languages can be compared line by line.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: code
+\begin{frame}[fragile,label=fse313-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=14,lastline=25]{code/model_card_metrics.py}
+\begin{itemize}\fsitems[0.4em]
+\item The flag rate and the majority baseline close the script, because both belong on the card beside the headline accuracy.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: output
+\begin{frame}[fragile,label=fse313-output-r]{Actual R Output (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{outputs/model_card_metrics_r.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: output
+\begin{frame}[fragile,label=fse313-output-r2]{Actual R Output (Verbatim, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{outputs/model_card_metrics_r.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: output
+\begin{frame}[fragile,label=fse313-output-py]{Actual Python Output (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=7]{outputs/model_card_metrics_python.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: output
+\begin{frame}[fragile,label=fse313-output-py2]{Actual Python Output (Verbatim, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=8,lastline=14]{outputs/model_card_metrics_python.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: interpret
+\begin{frame}[label=fse313-reading-output]{Reading the Recomputed Output}
+\begin{itemize}\fsitems[0.8em]
+\item The sensitivity at threshold $0.35$ is $85/110=0.773$, because the
+model flags $85$ of the $110$ crowded departures.
+\item The precision is $85/143=0.594$, because $85$ of the $143$ flagged
+departures are truly crowded.
+\item The cost is $58+50=108$, because the $58$ false positives and the
+$25$ false negatives carry the stated weights.
+\item These are the test counts at the threshold $0.35$ that ``Choose
+the Threshold on Validation'' and ``What the Chosen Threshold Buys''
+reported, and the subgroup rows reproduce the peak sensitivity of
+$0.740$ against the off-peak sensitivity of $0.182$.
+\item If the AI draft says anything else, then the draft loses.
+\item We trust the \FSKey{counts} first, and we trust the prose only
+second.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: interpret
+\begin{frame}[label=fse313-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Reading the file.} R's \texttt{read.csv} converts text
+columns to factors only if you ask it to in current R
+(\texttt{stringsAsFactors = FALSE} is the default since R 4.0, and
+the code states it anyway), whereas Python's \texttt{csv} module
+returns every field as a string, so the counts must be converted with
+\texttt{int()} before any arithmetic.
+\item \FSWarn{Missing values.} R counts missing cells with
+\texttt{is.na} after parsing, so a blank numeric field becomes
+\texttt{NA}; Python counts empty strings before conversion, and a
+blank would make \texttt{int()} fail loudly instead. Both scripts
+report $0$ missing cells here, but they would fail differently on a
+dirty file.
+\item \FSConcept{Division.} Both languages divide as real numbers with
+\texttt{/}; the trap is Python's \texttt{//}, which would floor every
+sensitivity to $0$, and it is why the prompt demands the formula for
+every number.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: interpret
+\begin{frame}[label=fse313-defaults-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Rounding.} Both outputs print three decimals with
+\texttt{sprintf} and f-strings, which round half to even: the
+afternoon precision in the method-transfer exercise is exactly
+$18/32=0.5625$ and prints as $0.562$ in both languages, so the card
+should quote the counts beside any rounded rate.
+\item \FSWarn{What counts cannot give.} Neither language can recompute
+the AUC of $0.811$ or the Brier score of $0.170$ from confusion
+counts, because both need the predicted probabilities themselves; a
+reply that ``verifies'' them from this file has invented a step.
+\item \FSConcept{Threshold convention.} The file's counts are already
+thresholded, so neither script can tell whether flagging meant
+$p\geq0.35$ or $p>0.35$; the card must state the convention, and the
+prompt asks for it out loud.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse313-followups]{Follow-Up Prompts: Making the Card More Checkable}
+Copy-ready follow-ups; each one forces a hidden assumption into the open.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: verify
+\begin{frame}[label=fse313-followup-shown]{What the First Follow-Up Shows}
+\begin{itemize}\fsitems[0.9em]
+\item Follow-up 1 reprices the same counts with a missed crowded
+departure costing four needless shuttles, so the cost becomes
+$\mathrm{FP}+4\mathrm{FN}$.
+\item At the threshold $0.35$ the repriced cost is $58+4(25)=158$,
+whereas at the threshold $0.50$ it is $33+4(47)=221$.
+\item The favoured threshold does not change, but the gap widens from
+$19$ to $63$ cost units, because the lower threshold's extra false
+positives are cheap next to the misses it avoids.
+\item That is the output change to demand from any follow-up: not a
+new story, but the same counts recomputed with one stated assumption
+moved.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: verify
+\begin{frame}[label=fse313-verify-draft]{Verify the Draft Before You Publish It}
+\begin{itemize}\fsitems[0.9em]
+\item After the AI tool returns its draft, we verify every number on the
+draft against our own computation.
+\item The R and Python listings and outputs in this section are that
+computation, checked by running; in Excel the same checks are
+\texttt{=85/(85+25)}, \texttt{=85/(85+58)} and \texttt{=58+2*25}.
+\item A fluent card that contains one transposed digit is still a wrong
+card.
+\item Fluency is therefore not a substitute for \FSKey{verification}.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse313-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims the shuttle model is ``ready to deploy across all Hong Kong bus routes to reduce crowding''. Predict which C.R.O.S.S.\ letter catches the deployment scope, and which catches the crowding reduction, before you read the audit.}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse313-cross-claim]{AI Audit: ``Deploy It Everywhere''}
+\begin{itemize}\fsitems[0.7em]
+\item The quotation below is illustrative AI output, and we invented it
+for this audit.
+\end{itemize}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The model is $73\%$ accurate with AUC $0.81$, so it is ready to
+deploy across all Hong Kong bus routes to reduce crowding.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The next slide audits this claim step by step.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse313-cross-audit]{Auditing the Deployment Claim}
+\begin{itemize}\fsitems[0.7em]
+\item For the \textbf{C}ount step, we note that the evidence rests on
+$n=301$ test departures from one campus \FSSynthetic{}. \FSHcode{H1}
+\item For the \textbf{R}ecompute step, we recall that the accuracy is
+$0.734$ against a baseline of $0.635$, and that the sensitivity at the
+threshold $0.50$ is only $0.573$, as ``Metrics Need Denominators'' and
+``Reading the Confusion Counts as Metrics'' showed.
+\item For the \textbf{O}ther tools step, we note that a fresh chat may
+repeat the phrase ``ready to deploy'', but that agreement is not
+evidence.
+\item For the \textbf{S}tatistical principles step, we recall that the
+subgroup sensitivity ranges from $0.18$ to $0.74$, as ``Overall Metrics
+Hide Subgroup Behaviour'' showed, and that no intervention was
+studied. \FSHcode{H4}
+\item For the \textbf{S}ources and scope step, we recall that the data
+are synthetic teaching data, and that other routes lie outside the
+intended use on the card.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+\section{Transfer: The Same Seven Fields, New Stakes}
+% FS-ID: E3.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse313-predict-transfer]{Predict First: Transfer: The Same Seven Fields, New Stakes}
+\FSPredict{A school asks for a model card before cancelling outdoor activities on a model's say-so. Predict which field changes most when the cost of a miss is a child's health rather than a needless shuttle, and which field must refuse to become a health-risk estimate.}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: example
+\begin{frame}[label=fse313-transfer]{Transfer: An Air-Quality Alert Model}
+\begin{example}
+Suppose that a model flags the days on which the air quality in a Hong
+Kong district will be poor. Suppose that the model was trained on two
+synthetic years of monitor data. Suppose finally that a school requests
+a model card before it uses the model to cancel outdoor activities.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item The next slide writes the same seven fields for these new stakes.
+\end{itemize}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: solution, interpret
+\begin{frame}[label=fse313-transfer-answer]{The Same Seven Fields, With New Stakes}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{intended use} field states the school activity
+decisions, the threshold, and who set the cost of a missed poor-air day
+against a needless cancellation.
+\item The \FSKey{data} field states which monitors supplied the data,
+which years the data cover, and which days are missing.
+\item The \FSKey{subgroup} field reports the metrics separately by season.
+\item The \FSWarn{limits} field states that the model is not a health-risk
+estimate for an individual child.
+\item The limits field also states that the model is not valid after a
+monitor is relocated.
+\item The transferable skill is refusing to let one accuracy number
+travel without its \FSKey{scope}.
+\end{itemize}
+\end{solution*}
+\FSID{E3.13.1}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.13 | FS-STAGE: predict
+\begin{frame}[label=fse313-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 4 a colleague claims the shuttle model works well all day because peak sensitivity is $0.74$. Predict the two subgroup numbers your correction will cite, and whether either of them supports the words ``all day''.}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse313-exercise-1]{Exercise 1: Compute the Metrics}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a test set \FSSynthetic{} gives TP $=40$, FP $=10$,
+FN $=20$ and TN $=130$. Compute the sensitivity, the precision, the
+accuracy and the cost when the cost ratio is $C_{FN}:C_{FP}=2:1$. Then
+write the two model-card lines on which these numbers belong.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse313-exercise-2]{Exercise 2: Demand the Missing Fields}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{1}
+\item Suppose that a card states ``AUC $0.81$'' but gives no $n$, no
+threshold and no subgroups. List four fields that you would demand
+before use, and say what decision each field could change.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse313-exercise-3]{Exercise 3: When the Costs Change}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Suppose that the costs change, so that a missed crowded departure
+now costs four needless shuttles. What threshold does the theory on
+``The Threshold Is a Cost Statement'' suggest, and why must we still
+check that threshold on validation data?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse313-exercise-4]{Exercise 4: Refuse or Repair}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item \textbf{Refuse or repair.} A colleague claims that the shuttle
+model works well all day, because the sensitivity is $0.74$ at peak.
+Use the evidence on ``Overall Metrics Hide Subgroup Behaviour'' and
+``Reading the Subgroup Sensitivities'' to refuse or repair this claim.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13.1 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse313-exercise-5]{Exercise 5: Transfer the Non-User Field}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item \textbf{Transfer.} Suppose that a model predicts which library
+seats will be occupied, and suppose that it was trained on one synthetic
+term at one CUHK library. Draft the ``who should not use it'' field for
+this model.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse313-method-transfer]{Method-Transfer Exercise: A New Scenario, the Same Card}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A canteen file records $240$ test
+periods \FSSynthetic{} in which a model flags a long queue, with
+confusion counts overall at thresholds $0.40$ and $0.50$ and for the
+lunch ($n=140$) and afternoon ($n=100$) subgroups at threshold
+$0.40$; a missed long queue is stated to cost three needless extra
+counters, and there are no missing values and no AUC or Brier column.
+Modify the improved prompt for this scenario, run the resulting code
+in both R and Python, and report sensitivity, precision, accuracy and
+cost with denominators for every row. Explain one default or
+assumption difference between the two languages, state which card
+fields must read MISSING, and finish with a one-sentence C.R.O.S.S.\
+audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: stop gate
+\begin{frame}[label=fse313-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.13}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-exercise-1-answer-1]{Answer: Exercise 1: Compute the Metrics}
+\FSAnswer{The sensitivity is $40/60=0.667$, the precision is
+$40/50=0.800$, the accuracy is $170/200=0.850$, and the cost is
+$10+2(20)=50$. These numbers belong on the metrics field and on the
+threshold and cost field, and both fields must show their denominators.}
+\FSID{E3.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-exercise-2-answer-2]{Answer: Exercise 2: Demand the Missing Fields}
+\FSAnswer{We would demand the data field with its $n$ and prevalence,
+the threshold and costs field, the subgroup metrics field, and the
+intended and non-intended use field. We could also demand the
+calibration check and the review date.}
+\FSID{E3.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-exercise-3-answer-3]{Answer: Exercise 3: When the Costs Change}
+\FSAnswer{The theory suggests the threshold $1/(1+4)=0.20$. We must
+still check that threshold on validation data, because the theory
+assumes calibration and the stated costs, and because the empirical cost
+curve is noisy. The validation set chooses the threshold, and the test
+set only reports it.}
+\FSID{E3.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-exercise-4-answer-4]{Answer: Exercise 4: Refuse or Repair}
+\FSAnswer{The peak sensitivity of $0.740$ with $n=123$ coexists with an
+off-peak sensitivity of $0.182$ with $n=178$ at the same threshold. The
+phrase ``all day'' is therefore exactly what the subgroup field forbids.
+We can repair the claim by restricting the intended use to peak
+departures, or by re-choosing the threshold on the validation set.}
+\FSID{E3.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-exercise-5-answer-5]{Answer: Exercise 5: Transfer the Non-User Field}
+\FSAnswer{The field might say that other libraries and other terms
+should not use the model. The field might also say that nobody should
+use the model to penalise individual students. The field might finally
+say that nobody should use the model during examination weeks if the
+model was not trained on those weeks, because the unit is a seat-hour
+and not a person.}
+\FSID{E3.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse313-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $240$ test periods, no missing values,
+$84$ with a long queue, a prevalence of $0.350$. At threshold $0.40$
+the sensitivity is $66/84=0.786$, the precision is $66/104=0.635$,
+the accuracy is $184/240=0.767$ and the cost $\mathrm{FP}+3\mathrm{FN}$
+is $38+54=92$; at threshold $0.50$ the sensitivity falls to
+$52/84=0.619$, the precision rises to $52/72=0.722$, the accuracy
+rises slightly to $188/240=0.783$, and the cost rises to
+$20+96=116$, so the stated costs favour the lower threshold even
+though accuracy favours the higher one. \FSID{E3.13}
+\end{frame}
+\begin{frame}[label=fse313-method-transfer-answer2]{Answer: Method-Transfer Exercise (continued)}
+By subgroup at threshold
+$0.40$, lunch ($n=140$, prevalence $0.450$) has sensitivity
+$48/63=0.762$ and precision $48/72=0.667$, whereas afternoon
+($n=100$, prevalence $0.210$) has sensitivity $18/21=0.857$ and
+precision $18/32=0.5625$, printed as $0.562$ by both languages'
+round-half-to-even formatting --- the default difference to name,
+together with R parsing blanks as \texttt{NA} where Python's
+\texttt{int()} would fail. The AUC, Brier score and calibration
+fields must read MISSING, because counts cannot supply them.
+C.R.O.S.S.\ audit: counts were printed first, both languages
+recomputed the same metrics from the same counts, the two tools
+cross-checked each other, the stated costs rather than raw accuracy
+chose the threshold, and the synthetic periods support no claim
+about any real canteen.
+\FSID{E3.13}
+\end{frame}
+\fi
+
+% FS-ID: E3.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse313-scope]{Scope and the Next Topic}
+\begin{fsinterpret}
+In this topic, we learned to write and to audit a model card. The card
+states the data, the metrics with their denominators, the threshold from
+the stated costs, the subgroups, the limits and the non-users. You can
+now also prompt for the draft and for the computation, run it in two
+languages, and refuse any number the file cannot supply. In the next
+topic, E3.14, we shall work beyond the limits of a chat window.
+\end{fsinterpret}
+\FSID{E3.13.1}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse313-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt, after the five-clause contract (Topic 1.4; revisited in Topic 1.9).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse313-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: credits
+\begin{frame}[label=fse313-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The exercise asking what to do when accuracy, false positives
+and negatives, and other criteria favour different models is adapted
+from IMS2, \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to
+Modern Statistics}, OpenIntro, CC~BY-SA~3.0; wording, setting and all
+numbers are our own.
+\item The shuttle metrics file and the canteen transfer file are
+synthetic teaching constructions shipped in the topic \texttt{data/}
+folder with the verification script and expected values; every
+statistical figure is plotted from a script-generated CSV in that
+folder.
+\item The Prompt--Code--Result code was checked by running it
+(R 4.3.3 and Python 3.12.3, base and standard library only), and its
+verbatim outputs are shipped in \texttt{outputs/}; the illustrative
+AI claim in the verification section was invented for diagnosis and
+is labelled as such. No randomness is used, so no seed is needed.
+\end{itemize}
+\FSID{E3.13}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-doc-1]{Appendix: Documentation Prompt (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-doc-2]{Appendix: Documentation Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-doc-3]{Appendix: Documentation Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/doc_prompt_3.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.13}
+\end{frame}
+
+% FS-ID: E3.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse313-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.13}
+\end{frame}

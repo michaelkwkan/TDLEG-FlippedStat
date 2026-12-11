@@ -1,0 +1,1121 @@
+% Topic E1.15 Audit lab: four classrooms, not forty students | style v1.4
+% (Kan 2026-12-10): Part A + Part B Prompt--Code--Result. Repeated-measures
+% analogy adapted from IMS2 (CC BY-SA 3.0), credited on the final Credits
+% slide only; all data synthetic, shipped in data/ and asserted by
+% data/verify_E1_15_v14.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for the audit, not a real Copilot run.
+% Model memo is self-study only (after submission); rubric is proposed
+% course design, shown in advance and labelled proposed.
+\section{Pseudo-replication}
+% FS-ID: E1.15.1 | FS-STAGE: predict
+\begin{frame}[label=fse115-predict-pseudo]{Predict First: Pseudo-replication}
+\FSPredict{Two of four classes are randomised to a new teaching method and $10$ students in each class sit the test, giving $40$ scores. Predict: is the sample size $40$ or $4$ --- and what would go wrong if a report claimed $n=40$? Keep your answer; this audit lab prices it.}
+\FSLO{E1.LO1 --- Plan an experiment with appropriate randomisation, replication, blocking and unit of analysis.}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: question
+\begin{frame}[label=fse115-claim]{The Claim Under Audit}
+An AI assistant has produced the following claim about a new teaching
+method, and your task in this audit lab is to decide whether the design
+behind the claim can support it.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The new method raised scores by $8$ marks ($p<0.001$, based on $40$
+students), so it should be adopted in schools across Hong Kong.''
+\end{fsai}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: question
+\begin{frame}[label=fse115-task]{Your Audit Task}
+\begin{itemize}\fsitems[0.9em]
+\item You should identify the \FSKey{unit that was actually randomised},
+recompute the comparison at that unit, and state what conclusion the
+design can support, which is outcome E1.LO1 in action.
+\item All of the classroom data in this lab were invented for the lab, so
+no real school and no real students are described anywhere in this
+topic. \FSSynthetic
+\item Attempt the audit yourself before reading the debrief: the model
+memo is in the self-study build only, whereas the proposed rubric is
+shown in advance so that the marking criteria are never a surprise.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse115-design]{The Design: Four Classes Were Randomised, Not Forty Students}
+We stipulate a design in which two of four Hong Kong classes were
+randomised to a new teaching method and the other two classes were
+randomised to control, and we further stipulate that $10$ students in
+each class sat the test. \FSSynthetic
+\par\vspace{2mm}{\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Arm & Class means (marks) & Classes & Students\\\midrule
+New method & $72,\ 68$ & $2$ & $20$\\
+Control & $64,\ 60$ & $2$ & $20$\\\bottomrule
+\end{tabular}\par}
+\vspace{2mm}
+The student-level scores behind these class means are shipped in
+\texttt{data/students\_synthetic.csv} (scoped: \texttt{E1\_15/students\_synthetic.csv}) ($40$ rows), constructed so that
+each class mean matches the table and the pooled within-class standard
+deviation is exactly $5$ marks.
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: concept
+\begin{frame}[label=fse115-definitions]{Experimental Units, Replication and Pseudo-replication}
+\begin{definition}
+The \FSKey{experimental unit} is the smallest unit that is independently
+assigned to a treatment, and in this design the experimental unit is the
+\FSConcept{class}, whereas the students are only \FSKey{measurement
+units} within classes. The amount of \FSKey{replication} is the number
+of independent experimental units in each arm, which here is
+\FSNum{$2$ classes} rather than $20$ students. We call it
+\FSWarn{pseudo-replication} when correlated measurements taken within a
+unit are treated as if they were independent replicates.
+\end{definition}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse115-repeated]{The Same Trap in Repeated Measures}
+\begin{itemize}\fsitems[0.9em]
+\item The analogous repeated-measures case measures $50$ subjects on
+$10$ occasions each, so that we obtain $50\times10=500$ measurements
+but only \FSNum{$50$ independent units}, because occasions within a
+subject are correlated with each other.
+\item The design principle is the same one that applies here, because
+\FSKey{replication} means repeating the treatment on independent units,
+and the analysis must match the unit at which the treatment was
+assigned.
+\item Taking more measurements within a unit improves our precision
+about that unit, but it does not create any new replicates.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: concept
+\begin{frame}[label=fse115-mapping]{Mapping the Analogy Back to Classrooms}
+\begin{itemize}\fsitems[0.9em]
+\item The mapping back to our design is direct, because the occasions
+within a subject correspond to the \FSConcept{students within a class},
+and the subjects correspond to the \FSConcept{classes}.
+\item In both cases, the honest denominator for the analysis is the
+number of \FSKey{independent units}, and not the number of measurements
+that we happened to record.
+\item Classmates share a teacher, a timetable and a classroom, so their
+scores are \FSWarn{correlated} with one another even before any method
+is applied.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, verify
+\begin{frame}[label=fse115-naive]{The Naive Student-Level Analysis --- Wrong Unit}
+For this calculation we stipulate that the pooled within-class student
+standard deviation is $5$ marks and that there are $n=20$ students in
+each arm. The pooled-variance two-sample $t$-test at student level ---
+the arithmetic the AI assistant effectively performed --- is as follows.
+\begin{align*}
+\bar x_T-\bar x_C&=\frac{72+68}{2}-\frac{64+60}{2}=70-62=\FSNum{8}\text{ marks},\\
+SE_{\text{naive}}&=5\sqrt{\tfrac1{20}+\tfrac1{20}}\approx1.58,\\
+t&=\frac{8}{1.58}\approx5.06,\qquad df=38,\qquad
+p\approx1.1\times10^{-5}.
+\end{align*}
+The corresponding $95\%$ interval is $(4.80,\ 11.20)$ marks, and it
+looks decisive only because the unit is wrong.
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, verify
+\begin{frame}[label=fse115-why-wrong]{Why the Naive Analysis Uses the Wrong Unit}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{This analysis uses the wrong unit}, because it treats
+$40$ students as if they had been independently randomised, whereas in
+fact only $4$ classes were assigned to the two arms.
+\item The students were not independently randomised, because classmates
+share a teacher, a timetable and a classroom, so their scores are
+correlated with one another.
+\item The $8$-mark difference itself is not the error, because the
+error lies in the \FSKey{standard error} and in the
+\FSKey{degrees of freedom}: pseudo-replication manufactures a precision
+that the design never provided.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-cluster]{Worked Example: Analyse the Four Class Means}
+We now collapse each class to its mean, so that we have one observation
+for each randomised unit and we compare $2$ class means against $2$
+class means with a \FSKey{pooled-variance two-sample $t$-test}. Within
+each arm the class means differ by $4$ marks, so the pooled standard
+deviation of the class means is $\sqrt{8}\approx2.83$ marks.
+\begin{align*}
+SE_{\text{cluster}}&=\sqrt{8}\,\sqrt{\tfrac12+\tfrac12}\approx2.83,\\
+t&=\frac{8}{2.83}\approx2.83,\qquad df=2,\qquad p=0.106.
+\end{align*}
+The $95\%$ interval is $(-4.17,\ 20.17)$ marks: the same point estimate,
+with honest uncertainty.
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-reading-cluster]{Reading the Cluster-Level Result}
+\begin{itemize}\fsitems[0.9em]
+\item The difference is still the same $8$ marks, but the uncertainty
+is now honest, so the $p$-value moves from about $10^{-5}$ to
+\FSNum{$0.106$} and the evidence is suggestive at best rather than
+decisive.
+\item We should nevertheless treat this calculation with care, because
+a $t$-test that compares $2$ means against $2$ means leans heavily on
+the approximate \FSKey{normality} and the \FSKey{equal variance} of the
+class means.
+\item The randomisation check later in this topic reaches the same
+conclusion by a method that needs neither of those distributional
+assumptions.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-fig-means]{Four Class Means: Arm Gap Versus Class-to-Class Spread}
+Each class contains $10$ students, and the dashed lines mark the arm
+means of $70$ and $62$ marks. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ymin=0,ymax=85,
+  xmin=0.4,xmax=4.6,bar shift=0pt,ylabel={class mean (marks)},
+  xtick={1,2,3,4},xticklabels={Treated 1,Treated 2,Control 1,Control 2},
+]
+\addplot[ybar,bar width=26pt,bar shift=0pt,fill=FSBlue!55,draw=FSNavy,
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+  table[x=x,y=mean,col sep=comma]{data/fig_class_means.csv};
+\addplot[FSBlue,dashed,line width=1pt,forget plot]
+  table[x=x,y=mean,col sep=comma]{data/fig_arm_new.csv};
+\addplot[FSAmber,dashed,line width=1pt,forget plot]
+  table[x=x,y=mean,col sep=comma]{data/fig_arm_control.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-reading-means]{Reading the Four Class Means}
+\begin{itemize}\fsitems[0.9em]
+\item Because there are only two classes in each arm, the ordinary
+\FSKey{class-to-class variation} within an arm is large relative to the
+$8$-mark difference between the arms.
+\item We can see this directly in the figure, because the two treated
+classes differ from each other by $4$ marks and the two control classes
+also differ from each other by $4$ marks, even though the classes
+within an arm received the same treatment.
+\item A difference between arms that is only twice the ordinary
+difference between classes in the same arm cannot carry the certainty
+that the AI claim asserted.
+\end{itemize}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-fig-ci]{Same Difference, Honest Interval}
+Both intervals estimate the same $8$-mark difference; only the unit of
+analysis changes.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ymin=-8,ymax=24,
+  xmin=0.4,xmax=2.6,ylabel={difference in means (marks)},
+  xtick={1,2},xticklabels={Naive student-level (wrong unit),
+  Cluster-level (4 classes)},legend pos=north west]
+\addplot[only marks,mark=*,mark size=3pt,FSNavy,
+  error bars/.cd,y dir=both,y explicit]
+  table[x=x,y=diff,y error plus expr=\thisrow{hi}-\thisrow{diff},
+        y error minus expr=\thisrow{diff}-\thisrow{lo},col sep=comma]{data/fig_ci.csv};
+\addlegendentry{$95\%$ interval}
+\addplot[FSGrey,dashed,forget plot] table[x=x,y=y,col sep=comma]{data/fig_zero.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The naive interval $(4.80,\ 11.20)$ excludes zero; the cluster interval
+$(-4.17,\ 20.17)$ does not.
+\FSID{E1.15.1}
+\end{frame}
+
+\section{Cluster-Level Analysis}
+% FS-ID: E1.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse115-predict-cluster]{Predict First: Cluster-Level Analysis}
+\FSPredict{Suppose classmates' scores are only slightly correlated, with intraclass correlation $0.10$. Predict: do $40$ students in classes of $10$ carry the information of about $40$, about $21$, or about $4$ independent students?}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fse115-de-prop]{Proposition: The Design Effect of Clustering}
+\begin{proposition}
+Suppose that clusters of equal size $m$ are independent of one another,
+suppose that the observations have a common variance $\sigma^2$, and
+suppose that any two observations in the same cluster have correlation
+$\rho$, which we call the \FSKey{intraclass correlation} or ICC. Then
+the variance of a cluster mean is inflated, relative to the variance
+under independent observations, by the \FSConcept{design effect}
+$\mathrm{DE}=1+(m-1)\rho$.
+\end{proposition}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fse115-de-proof]{Proof of the Design Effect}
+\begin{proofup}
+For one cluster,
+\[
+\mathrm{Var}\Bigl(\sum Y_i\Bigr)=m\sigma^2+m(m-1)\rho\sigma^2,
+\]
+because the sum contains $m$ variance terms and $m(m-1)$ covariance
+terms, and each covariance term equals $\rho\sigma^2$. Dividing by
+$m^2$ gives
+\[
+\mathrm{Var}(\bar Y)=\frac{\sigma^2}{m}\bigl[1+(m-1)\rho\bigr],
+\]
+whereas the variance would be only $\sigma^2/m$ if the observations
+were independent. \qed
+\end{proofup}
+The hypotheses are equal cluster sizes, a common variance, an
+exchangeable within-cluster correlation $\rho$, and independent
+clusters.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-fig-icc]{Effective Sample Size Collapses as the ICC Grows}
+Each class contains $m=10$ students, so $N=40$ students are measured;
+the marked points are the hypothesised ICC values $0$, $0.10$, $0.25$
+and $0.50$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xmin=0,xmax=0.55,
+  ymin=0,ymax=47,xtick={0,0.1,0.2,0.3,0.4,0.5},
+  xlabel={hypothesised ICC $\rho$},ylabel={effective $n$},
+  legend pos=north east]
+\addplot[FSBlue,line width=1.2pt] table[x=rho,y=eff_n,col sep=comma]{data/fig_icc_curve.csv};
+\addlegendentry{effective $n=40/\mathrm{DE}$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy,forget plot,
+  nodes near coords,nodes near coords style={font=\small\bfseries,anchor=south west,
+  /pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=1}]
+  table[x=rho,y=eff_n,col sep=comma]{data/fig_icc_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse115-reading-icc]{Reading the Effective Sample Size}
+\begin{itemize}\fsitems[0.9em]
+\item Even a modest ICC of $0.10$ nearly halves the information in the
+data, because the design effect is $1.9$ and the effective sample size
+falls from $40.0$ to \FSNum{$21.1$} under that hypothesis; at ICC
+$0.25$ and $0.50$ it falls to $12.3$ and $7.3$.
+\item The ICC values in the figure are \FSKey{hypotheses} rather than
+estimates, because four classes cannot pin down the value of $\rho$.
+\item The \FSConcept{effective sample size} is a variance-equivalent
+summary of the information in the data, and it is not a count of
+independent students.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse115-rand]{Randomisation Inference: Six Assignments, No Smaller P}
+Under the sharp null hypothesis of no effect, the four class means
+$72$, $68$, $64$ and $60$ are fixed and only the treatment labels move.
+Because choosing $2$ of the $4$ classes for treatment gives
+$\binom{4}{2}=6$ equally likely assignments, the possible mean
+differences under the null hypothesis are
+\[
+-8,\quad -4,\quad 0,\quad 0,\quad 4,\quad 8\ \text{marks}.
+\]
+The observed difference of $+8$ marks is the most extreme value this
+design can produce.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse115-fig-rand]{The Randomisation Distribution of the Difference}
+Counts of the $6$ assignments by their mean difference under the sharp
+null hypothesis.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ymin=0,ymax=2.6,
+  bar shift=0pt,xtick=data,ytick={0,1,2},
+  xlabel={mean difference under the null (marks)},
+  ylabel={assignments}]
+\addplot[ybar,bar width=30pt,bar shift=0pt,fill=FSTeal!50,draw=FSNavy,
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+  table[x=diff,y=count,col sep=comma]{data/fig_rand.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse115-reading-rand]{Reading the Randomisation P-Value}
+\begin{itemize}\fsitems[0.8em]
+\item The two-sided randomisation $p$-value counts both tails of the
+distribution, so it is $p=2/6=\FSNum{0.333}$, which is the
+\FSKey{minimum achievable} $p$-value with four classes.
+\item No outcome of this design could reach conventional significance,
+and that is a limitation of the \FSConcept{design} rather than a
+failure of the analysis, because the remedy is to recruit more classes,
+which must be decided before the data are collected.
+\item This check needs the classes to have been randomised, as we
+stipulated in the design, because without random assignment the check
+would have no causal warrant.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: concept
+\begin{frame}[label=fse115-limits]{What Cluster-Level Analysis Can and Cannot Fix}
+\begin{itemize}\fsitems[0.9em]
+\item Analysing class means \FSGood{fixes the unit}: the standard
+error and degrees of freedom now reflect $2$ randomised classes per
+arm, and no distributional assumption is needed for the randomisation
+version.
+\item It cannot \FSWarn{create replication}: with four classes the
+interval must stay wide, the ICC cannot be estimated reliably, and a
+mixed model would be fitting variance components to almost no
+information.
+\item The honest output of this design is therefore a wide interval
+and a redesign, not a verdict about the method.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Auditing with AI}
+% FS-ID: E1.15.2 | FS-STAGE: predict, prompt
+\begin{frame}[fragile,label=fse115-prompt-weak]{Prompt First: The Weak Prompt Invites the Wrong Unit}
+\FSPredict{Which prompt is more likely to repeat the original error --- one that asks for a verdict and a $p$-value, or one that names the randomised unit and the method?}
+Copy-ready plain text, shown only so that its missing pieces are
+visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Analyse this data and tell me if the new teaching method works. Give me the p-value and say whether schools should adopt it.
+\end{lstlisting}
+It names no file, no unit of analysis, no method and no scope, so the
+reply can choose all four silently --- and the student-level $p<0.001$
+is exactly what such a prompt invites.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: ai, concept
+\begin{frame}[label=fse115-counting]{Prompting Skill: Make the AI Show Its Counting}
+AI help is welcome here for writing code, but it is not welcome for
+drawing our conclusions, and the prompting skill is to specify the
+audit before we ask for the answer.
+\begin{itemize}\fsitems[0.9em]
+\item We name the file and its columns, and we demand the row count,
+the missing cells and the \FSKey{number of classes} first, because
+design errors announce themselves as a wrong value of $n$.
+\item We fix the \FSConcept{estimand} in words as the difference in
+mean score, new minus control, in marks, analysed at the level of the
+randomised unit, so that neither the sign nor the unit can quietly
+flip.
+\item We require code for every number, we forbid adoption language,
+and we ask for three checks that we can run ourselves.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse115-contract]{The Five-Clause Prompt Contract}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9), quoted
+verbatim. Copy-ready plain text: paste it into Copilot (CUHK account)
+first, then paste the improved prompt on the next two slides; synthetic
+or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Use only the attached file. Before any analysis, report the rows and
+   columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute code,
+   say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment. Do
+   not introduce thresholds, sources or figures that are not in the file or
+   this prompt.
+5. End with three checks a human should perform before trusting this output.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse115-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into
+Copilot (CUHK account) after the five-clause contract; synthetic or
+approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing an AI claim about a synthetic teaching dataset. The file 'students_synthetic.csv' (scoped: E1_15/students_synthetic.csv) has 40 rows and 4 columns: 'student_id' (1 to 40), 'class_id' (T1, T2, C1 or C2), 'arm' (new or control) and 'score' (test score in marks, no missing-value codes). Whole classes were randomly assigned: 2 classes to the new method and 2 classes to control, with 10 students tested in each class. My question is: how large is the difference in mean score (new minus control), analysed at the level of the randomised unit?
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse115-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and number of classes first; (2) aggregates to the 4 class means and prints them; (3) compares the 2 treated class means with the 2 control class means using a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming which one each language uses by default; (4) enumerates all 6 assignments of 2 of the 4 classes and prints the two-sided randomisation p-value; (5) prints the design effect and effective sample size for hypothesised intraclass correlations 0, 0.10, 0.25 and 0.50 with class size 10.\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse115-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as
+one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Also show, clearly labelled as the wrong unit, the pooled t test on the 40 student rows. There is no randomness, so no seed is needed; say so. State the assumptions of each method and check what can be checked. Present computed results, interpretation and assumptions in separate sections. The data are synthetic and only 4 classes were randomised, so make no adoption recommendation and no claim about real schools. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/classes_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count, missing cells and \FSKey{number of classes} before any test, and aggregates to class means.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/classes_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The student-level test is printed only as a labelled \FSWarn{wrong-unit} audit line.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=29]{code/classes_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The cluster test requests the pooled version explicitly; R's own default is \FSGood{Welch} (\texttt{var.equal = FALSE}).
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=30,lastline=38]{code/classes_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Randomisation differences are built from sums, so tied class means cannot break the enumeration; the final line prints the R version.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/classes_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, then class means from \texttt{groupby}, selected by column and never by row position.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=21]{code/classes_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The wrong-unit student-level line is labelled in the output itself, so it cannot be quoted as evidence by accident.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=22,lastline=31]{code/classes_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item scipy defaults to the \FSWarn{pooled} test (\texttt{equal\_var=True}), opposite to R, so Welch is set explicitly.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse115-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=32,lastline=41]{code/classes_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The enumeration uses \texttt{itertools.combinations}; there is no randomness, so no seed is needed, and the final line prints the Python version.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse115-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/classes_r.txt}
+This is the verbatim console output of running
+\texttt{code/classes\_analysis.R} with Rscript (R version 4.3.3); it is
+shipped as \texttt{outputs/classes\_r.txt} and was not typed by hand.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse115-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/classes_python.txt}
+This is the verbatim console output of running
+\texttt{code/classes\_analysis.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/classes\_python.txt} and was not typed by hand.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: output
+\begin{frame}[label=fse115-reading-output]{Reading the Output: Counts, Class Means, Tests}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $40$ rows, no missing cells,
+and only $4$ classes, so every honest standard error must be built
+from those $4$ units.
+\item Both languages reproduce the class means $72$, $68$, $64$, $60$,
+the cluster result $t=2.83$, $df=2$, $p=0.106$, the interval
+$(-4.17,\ 20.17)$, the randomisation $p=0.333$, and the design-effect
+table, to every printed digit.
+\item The labelled wrong-unit line gives $t=4.79$ on the $40$ student
+rows, slightly smaller than our stipulated hand value $5.06$ because
+the student-level standard deviation also absorbs the class-to-class
+spread; \FSWarn{both are pseudo-replication} and neither may be
+reported as evidence.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: output
+\begin{frame}[label=fse115-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Opposite $t$-test defaults.} R \texttt{t.test} defaults
+to Welch (\texttt{var.equal = FALSE}); scipy \texttt{ttest\_ind}
+defaults to pooled (\texttt{equal\_var=True}). The same prompt can
+therefore return two methods unless it names one, as ours does.
+\item \FSWarn{Why the answers coincide here.} The two arms have equal
+sizes and equal class-mean variances (both $8$), so Welch and pooled
+give the identical $t=2.83$, $df=2$ and $p=0.106$; with unequal sizes
+or variances the gap can be large.
+\item \FSWarn{Standard-deviation divisor.} R \texttt{sd} and pandas
+\texttt{.std()} divide by $n-1$, giving $2.83$ marks for the treated
+class means; numpy \texttt{.std()} divides by $n$ unless
+\texttt{ddof=1} is set, giving $2.00$ marks instead.
+\item \FSWarn{Sign and group order.} Both programs compute new minus
+control because the code says so; alphabetical order would flip the
+difference to $-8$ marks without any error message.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt
+\begin{frame}[label=fse115-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what changed
+--- and check whether my arm labels or the subtraction order flipped
+the sign of the difference.'' The output changes from a guess to an
+explained fix that you can re-run.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default argument does --- especially R
+\texttt{var.equal}, scipy \texttt{equal\_var}, and the standard
+deviation divisor \texttt{ddof}.'' This is how the defaults above
+would surface.
+\item \FSKey{Check assumptions:} ``There are only $2$ class means in
+each arm. What must be true for the pooled $t$-test on class means to
+be trustworthy, and what does the randomisation test assume instead?''
+A good answer separates normality and equal variance from the
+randomisation warrant.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt
+\begin{frame}[label=fse115-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Produce a bar chart of the $4$ class means
+with the arm means marked, and a plot of effective sample size against
+hypothesised intraclass correlation, in both R and Python so I can
+cross-check.'' The figures earlier in this topic are those figures,
+redrawn from the same numbers.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+one sentence that a sceptical reader would accept, stating how many
+classes were randomised, the difference in marks, and the uncertainty
+rather than only the point estimate.'' The output changes from a
+verdict to a claim the design can actually support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up above forces the tool to expose something
+the first answer hid.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S. and Debrief}
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse115-predict-cross]{Predict First: Verification with C.R.O.S.S. and Debrief}
+\FSPredict{A second AI tool, given the same $40$ student rows, also reports $p<0.001$. Predict: has the claim now been verified twice, or has the same wrong unit simply been counted twice?}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: verify
+\begin{frame}[label=fse115-cross-1]{C.R.O.S.S. on the Four-Classrooms Claim}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} We count $4$ randomised classes with $10$
+students in each class, whereas the claim's $n=40$ counts
+\FSWarn{measurements rather than independent units}.
+\item \textbf{Recompute.} We recompute a difference of $8$ marks, a
+naive statistic of $t\approx5.06$ on $df=38$ (or $4.79$ on the student
+rows), a cluster statistic of $t=2.83$ on $df=2$ with $p=0.106$, and a
+randomisation $p$-value of $0.333$.
+\item \textbf{Other tools.} R and Python agree with each other on every
+printed digit, and a second AI tool or a fresh chat agreeing would add
+little, because \FSKey{agreement between tools is not proof},
+especially if both tools are fed the wrong unit.
+\end{itemize}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: verify
+\begin{frame}[label=fse115-cross-2]{C.R.O.S.S. on the Four-Classrooms Claim (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Statistical principles.} The student-level analysis is
+pseudo-replication \FSHcode{H2}, and the recommendation to adopt the
+method across Hong Kong over-reaches four invented classes
+\FSHcode{H4}.
+\item \textbf{Sources and scope.} Every number in this lab rests on
+stipulations, including the within-class standard deviation of $5$
+marks, so no real school is described and no real effect is estimated.
+\FSSynthetic
+\end{itemize}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: interpret
+\begin{frame}[label=fse115-rubric]{Proposed Rubric (10 Marks), Shown in Advance}
+The following marking scheme is \FSKey{proposed} course design for this
+lab, shown in advance so that the criteria are public; it is not an
+approved course requirement.
+\begin{center}\small
+\begin{tabular}{@{}p{98mm}c@{}}\toprule
+Criterion & Marks\\\midrule
+Unit of analysis identified; pseudo-replication named & 2\\
+Cluster-level recomputation: class-mean $t$ and randomisation $p$ & 3\\
+Design effect / effective $n$ interpreted under stated ICC hypotheses & 2\\
+Scoped conclusion: no adoption or real-world over-claim & 2\\
+Five-line memo clear, with AI output independently checked & 1\\\midrule
+\textbf{Total} & \textbf{10}\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: interpret
+\begin{frame}[label=fse115-rubric-cap]{Rubric: The Cap and Its Reason}
+\begin{itemize}\fsitems[0.9em]
+\item Under the \FSKey{proposed} cap, a submission that endorses the
+student-level $p<0.001$ as valid evidence is capped at $4/10$, however
+polished its presentation may be.
+\item The reason for the cap is that identifying the
+\FSConcept{unit of analysis} is the central learning outcome of this
+lab, so a memo that misses it cannot earn most of the marks through
+presentation alone.
+\item The model memo itself is withheld until after submission: it
+appears in the self-study build only, so that your first attempt is
+genuinely yours.
+\end{itemize}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-memo-1]{Debrief (After Submission): Model Five-Line Memo}
+\begin{enumerate}\fsitems[0.8em]
+\item \textbf{Claim audited.} The claim under audit is that the new
+method raised scores by $8$ marks with $p<0.001$ from $40$ students and
+should therefore be adopted across Hong Kong.
+\item \textbf{Count and recompute.} We count $4$ randomised classes
+with $2$ classes in each arm, and we recompute the comparison from the
+class means $72$ and $68$ versus $64$ and $60$, which differ by $8$
+marks.
+\item \textbf{Principles.} Because students within a class are
+correlated, the student-level test is pseudo-replication, the
+replication is $2$ classes per arm, and the minimum randomisation
+$p$-value is $0.333$.
+\end{enumerate}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-memo-2]{Debrief: Model Five-Line Memo (continued)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item \textbf{Supported conclusion.} The cluster-level analysis gives
+$t=2.83$ on $df=2$ with $p=0.106$ and a $95\%$ interval of
+$(-4.17,\ 20.17)$ marks in these invented data, so the evidence is
+suggestive rather than decisive. \FSSynthetic
+\item \textbf{Scope and refusal.} We make no adoption recommendation
+and no claim about real Hong Kong schools, because a credible trial
+would need many more classes than this design contains.
+\end{enumerate}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+\fi
+
+% FS-ID: E1.15.2 | FS-STAGE: interpret
+\begin{frame}[label=fse115-redesign-1]{What a Credible Redesign Looks Like}
+\begin{itemize}\fsitems[0.9em]
+\item We should \FSKey{replicate at the assigned unit} by recruiting
+many more classes, because adding students to each class cannot
+compensate for a positive ICC, so the budget question is about classes
+first and class size second.
+\item We should \FSKey{block before randomising} by pairing or
+stratifying the classes according to prior attainment or school, and
+we should then randomise within those blocks, so that the arms start
+out comparable on the strongest predictors.
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: interpret
+\begin{frame}[label=fse115-redesign-2]{What a Credible Redesign Looks Like (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item We should \FSKey{pre-specify the analysis at the class level},
+whether that analysis is a class-mean summary, randomisation
+inference, or a mixed model fitted with enough clusters, and we should
+plan the sample size by using a hypothesised ICC together with the
+design effect.
+\item The scoped conclusion for this lab is that the invented data show
+an $8$-mark difference whose uncertainty is so large, with $p=0.106$
+for the cluster test and $p=0.333$ for the randomisation test, that
+neither adoption nor dismissal of the method is justified.
+\FSSynthetic
+\end{itemize}
+\FSID{E1.15.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: predict
+\begin{frame}[label=fse115-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1, clinics of $25$ patients have a hypothesised ICC of only $0.08$. Predict: is the design effect closer to $1$, to $3$, or to $25$ --- and why does such a small correlation matter so much?}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse115-ex1]{Exercises (1 of 5): Design Effect}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a study randomises clinics with $m=25$ patients in
+each clinic, and suppose that we hypothesise an ICC of $0.08$, so
+compute the design effect and the effective sample size when $N=100$
+patients are measured.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: practice
+\begin{frame}[label=fse115-ex2]{Exercises (2 of 5): Where to Spend the Budget}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{2}
+\item Explain why doubling the number of patients in each clinic would
+help less than doubling the number of clinics, when the ICC is
+positive.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: practice
+\begin{frame}[label=fse115-ex3]{Exercises (3 of 5): Transfer the Unit}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer.} Suppose that a report randomises housing
+estates to a new recycling scheme, MTR stations to a new announcement
+system, and clinics to a new triage protocol, and suppose that the
+report then analyses the residents, the passengers and the patients as
+if they were independent, so name the experimental unit in each case
+and state the replication count that matters.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.1 | FS-STAGE: practice
+\begin{frame}[label=fse115-ex4]{Exercises (4 of 5): Refuse the Claim}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item A colleague asks you to sign off the statement that $p<0.001$
+from $40$ students proves that the method works, so refuse or qualify
+that statement in two sentences.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.15.1}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse115-method-transfer]{Exercises (5 of 5): Method Transfer, a New Dataset}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{5}
+\item \textbf{Method transfer.} A reading programme randomly assigns
+$6$ centres, $3$ to the new programme and $3$ to control, with $12$
+students in each centre; the response is each centre's mean reading
+gain in points. \FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_centres\_synthetic.csv} (no missing values).
+Modify the improved prompt for this dataset, run the resulting code in
+both R and Python, and report the centre means by arm, the
+pooled-variance $t$-test on centre means, the Welch version, and the
+two-sided randomisation $p$-value over all $20$ assignments. Explain
+one default or assumption difference between the two languages, and
+finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E1.15.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.15.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $6$ centres, $3$ new and $3$ control,
+no missing values. The centre mean gains are $58$, $54$, $50$ points
+(new) and $52$, $48$, $44$ points (control), so the arm means are $54$
+and $48$ and the difference is $6$ points. The pooled-variance
+$t$-test on centre means gives $t=1.84$, $df=4$, $p=0.140$; the Welch
+version is identical here because the arm sizes and variances are
+equal. The randomisation $p$-value over the $20$ assignments is
+$0.20$, and the smallest two-sided $p$-value this design could
+produce is $0.10$. The default difference to name is that R
+\texttt{t.test} defaults to Welch whereas scipy \texttt{ttest\_ind}
+defaults to pooled unless \texttt{equal\_var=False} is set (and
+numpy's SD needs \texttt{ddof=1} to match R). C.R.O.S.S. audit: counts
+and centres per arm were printed first, the difference and both
+$p$-values were recomputed in both languages, the two tools
+cross-checked each other, randomisation of centres licenses a causal
+reading for centres like these only, and the invented data support no
+claim about real centres.
+\FSID{E1.15.2}
+\end{frame}
+\fi
+
+
+% FS-ID: E1.15 | FS-STAGE: stop gate
+\begin{frame}[label=fse115-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.15}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.15 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-ex1-answer-1]{Answer: Exercises (1 of 5): Design Effect}
+\textbf{Answer.} The design effect is
+$\mathrm{DE}=1+(25-1)(0.08)=1+1.92=2.92$, so the effective sample size
+is $n=100/2.92\approx34.2$. The $100$ correlated measurements therefore
+carry about as much information as $34$ independent measurements would
+carry, under the stated ICC hypothesis.
+\FSID{E1.15}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.15 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-ex2-answer-2]{Answer: Exercises (2 of 5): Where to Spend the Budget}
+\textbf{Answer.} Extra patients in the same clinic are correlated with the
+patients who have already been measured, so each extra patient adds
+less than one independent observation, because the design effect grows
+with $m$. Extra clinics, by contrast, add independent replicates at
+the unit of assignment, which is where the replication is needed.
+\FSID{E1.15}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.15 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-ex3-answer-3]{Answer: Exercises (3 of 5): Transfer the Unit}
+\textbf{Answer.} The experimental units are the estates, the stations and the
+clinics respectively, because those are the units that were
+randomised. The replication that matters is therefore the number of
+estates, stations or clinics in each arm, and not the number of
+residents, passengers or patients who were measured within them.
+\FSID{E1.15}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.15 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse115-ex4-answer-4]{Answer: Exercises (4 of 5): Refuse the Claim}
+\textbf{Answer.} Only $4$ classes were randomised, so the student-level test
+is pseudo-replication, whereas at class level we obtain $p=0.106$ and
+the minimum randomisation $p$-value is $0.333$. The data are also
+invented for teaching, so nothing about real schools follows from
+them.
+\FSID{E1.15}
+\end{frame}
+\fi
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: scope
+\begin{frame}[label=fse115-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have audited the \FSKey{unit of analysis} in
+supplied invented counts, and we have seen how pseudo-replication
+manufactures precision that a design never provided.
+\item This lab does not estimate any real teaching effect, and it does
+not replace design advice for an actual trial, which would need many
+more randomised classes than the four classes stipulated here.
+\item You can now also prompt for the cluster-level analysis, run it
+in two languages, and audit the reply before believing a word of it.
+\end{itemize}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse115-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy
+from the PDF. Copy both parts, in order, as one prompt, after the
+five-clause contract.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a synthetic teaching dataset from a cluster-randomised study of [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]', '[cluster_id]' ([cluster labels]), '[arm]' ([treatment] or [control]) and '[response]' ([definition and units]); missing codes are [codes/none]. Whole clusters were randomly assigned: [k] clusters to [treatment] and [k] clusters to [control], with [m] individuals measured in each cluster. My question is: how large is the difference in mean [response] ([treatment] minus [control]), analysed at the level of the randomised unit?
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse115-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and number of clusters first; (2) aggregates to the cluster means and prints them; (3) compares the cluster means with a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming which one each language uses by default; (4) enumerates all assignments of clusters to arms and prints the two-sided randomisation p-value and the smallest p-value this design could produce. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, and do not generalise beyond the clusters randomised. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.1, E1.15.2 | FS-STAGE: credits
+\begin{frame}[label=fse115-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The repeated-measures analogy ($50$ subjects measured on $10$
+occasions) and the design principles behind it are adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0; wording, figures and all numbers
+are our own.
+\item The classroom, student-level and reading-centre datasets are
+invented teaching data, shipped in the topic \texttt{data/} folder
+with the verification script and expected values; every statistical
+figure is plotted from a script-generated CSV in that folder.
+\FSSynthetic
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim at the start was invented
+for the audit and is labelled as such, and the rubric and cap are
+proposed course design.
+\end{itemize}
+\FSID{E1.15.1, E1.15.2}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this
+into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Analyse this data and tell me if the new teaching method works. Give me the p-value and say whether schools should adopt it.
+\end{lstlisting}
+It names no file, no unit of analysis, no method and no scope, and it
+asks for a verdict instead of checkable work.
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-contract]{Appendix: Five-Clause Contract (Copy-Ready)}
+The five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9), quoted verbatim; paste
+it first, then the improved prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Use only the attached file. Before any analysis, report the rows and
+   columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute code,
+   say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment. Do
+   not introduce thresholds, sources or figures that are not in the file or
+   this prompt.
+5. End with three checks a human should perform before trusting this output.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract;
+synthetic or approved open data only. Copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing an AI claim about a synthetic teaching dataset. The file 'students_synthetic.csv' (scoped: E1_15/students_synthetic.csv) has 40 rows and 4 columns: 'student_id' (1 to 40), 'class_id' (T1, T2, C1 or C2), 'arm' (new or control) and 'score' (test score in marks, no missing-value codes). Whole classes were randomly assigned: 2 classes to the new method and 2 classes to control, with 10 students tested in each class. My question is: how large is the difference in mean score (new minus control), analysed at the level of the randomised unit?
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and number of classes first; (2) aggregates to the 4 class means and prints them; (3) compares the 2 treated class means with the 2 control class means using a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming which one each language uses by default; (4) enumerates all 6 assignments of 2 of the 4 classes and prints the two-sided randomisation p-value; (5) prints the design effect and effective sample size for hypothesised intraclass correlations 0, 0.10, 0.25 and 0.50 with class size 10.\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse115-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as
+one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Also show, clearly labelled as the wrong unit, the pooled t test on the 40 student rows. There is no randomness, so no seed is needed; say so. State the assumptions of each method and check what can be checked. Present computed results, interpretation and assumptions in separate sections. The data are synthetic and only 4 classes were randomised, so make no adoption recommendation and no claim about real schools. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-followups-1]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed - and check whether my arm labels or the subtraction order flipped the sign of the difference.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially R var.equal, scipy equal_var, and the standard deviation divisor ddof.'
+3. 'Check the assumptions: there are only 2 class means in each arm. What must be true for the pooled t test on class means to be trustworthy, and what does the randomisation test assume instead?'
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Produce a bar chart of the 4 class means with the arm means marked, and a plot of effective sample size against hypothesised intraclass correlation, in both R and Python so I can cross-check.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating how many classes were randomised, the difference in marks, and the uncertainty rather than only the point estimate.'
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the reading-centre exercise; paste after the five-clause contract.
+Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a synthetic teaching dataset from a randomised trial of a reading programme. The file 'transfer_centres_synthetic.csv' has 6 rows and 4 columns: 'centre_id' (R1 to R6), 'arm' (new or control), 'n_students' (12 in every centre) and 'mean_gain' (mean reading gain in points). Whole centres were randomly assigned: 3 centres to the new programme and 3 centres to control. My question is: how large is the difference in mean gain (new minus control), analysed at the level of the randomised unit?
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and centres per arm first; (2) prints the centre means by arm; (3) compares the 3 treated centre means with the 3 control centre means using a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming one default that differs between the two languages; (4) enumerates all 20 assignments of 3 of the 6 centres and prints the two-sided randomisation p-value and the smallest p-value this design could produce. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and make no claim about real centres because the data are synthetic. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt,
+after the five-clause contract.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a synthetic teaching dataset from a cluster-randomised study of [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]', '[cluster_id]' ([cluster labels]), '[arm]' ([treatment] or [control]) and '[response]' ([definition and units]); missing codes are [codes/none]. Whole clusters were randomly assigned: [k] clusters to [treatment] and [k] clusters to [control], with [m] individuals measured in each cluster. My question is: how large is the difference in mean [response] ([treatment] minus [control]), analysed at the level of the randomised unit?
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}
+
+% FS-ID: E1.15.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse115-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells and number of clusters first; (2) aggregates to the cluster means and prints them; (3) compares the cluster means with a pooled-variance two-sample t test and 95 percent confidence interval, and also prints the Welch version, naming which one each language uses by default; (4) enumerates all assignments of clusters to arms and prints the two-sided randomisation p-value and the smallest p-value this design could produce. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, and do not generalise beyond the clusters randomised. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.15.2}
+\end{frame}

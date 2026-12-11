@@ -1,0 +1,1424 @@
+% Topic E3.9 Support vector machines and neural networks | style v1.4
+% (Kan 2026-12-10): Part A + Part B Prompt-Code-Result. Preserved
+% verified statistics from the former shared verify_E3_7_E3_9.py
+% (retired stub), re-asserted by data/verify_E3_9_v14.py (one correction: CV accuracy at C=0.01
+% is 60.6%, not 63.1%; the shared dual fit fell back to intercept 0
+% in one fold). Sigmoid-output framing adapted from IMS2 Ch.9
+% (CC BY-SA 3.0), credited on the Credits slide only. Illustrative
+% AI output is invented for diagnosis, not a real Copilot run.
+% Code checked by running: R 4.3.3 (nnet 7.3.19; e1071/kernlab not
+% installed, manual hinge SVM), Python 3.12.3 (scikit-learn not
+% used in this topic, manual hinge SVM and tanh MLP).
+
+\section{Geometric Idea}
+% FS-ID: E3.9.1 | FS-STAGE: predict
+\begin{frame}[label=fse39-predict-geometry]{Predict First: Geometric Idea}
+\FSPredict{Two classifiers both separate the training journeys.
+One boundary passes very close to a few journeys; the other keeps
+as much clear space around itself as possible. Predict which one
+you would trust on a new journey, and what you would need to know
+about the units of the predictors before trusting either.}
+\FSLO{E3.LO3 --- Fit and compare kNN, regularised regression, trees
+and ensembles on held-out data.}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: question
+\begin{frame}[label=fse39-two-ways]{Two More Ways to Draw a Boundary}
+\begin{itemize}\fsitems[0.9em]
+\item In Topics E3.7 and E3.8, the trees partitioned the predictor
+space by asking a sequence of axis-aligned questions.
+\item Two other families of methods draw their classification
+boundaries in quite different ways.
+\item A \FSConcept{support vector machine} chooses its boundary so
+as to maximise a quantity called the \FSKey{margin}.
+\item A \FSConcept{neural network}, by contrast, composes simple
+fitted functions into a more flexible fitted function.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: question
+\begin{frame}[label=fse39-same-file]{The Same Commute File, So the Numbers Compare}
+\begin{itemize}\fsitems[0.9em]
+\item We shall use the same commute file \FSSynthetic{} throughout
+this topic.
+\item We shall also use the same holdout split, with \FSNum{160}
+training journeys and \FSNum{80} held-out journeys.
+\item Because the split is unchanged, our numbers compare directly
+with the forest's held-out Brier score of \FSNum{0.196}.
+\item They also compare directly with the majority-baseline
+accuracy of \FSNum{68.8\%}.
+\item Both new families are sensitive to \FSWarn{scaling} and to
+\FSWarn{tuning} in ways that trees are not.
+\item That sensitivity, rather than the algebra, is the practical
+lesson of this topic.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept
+\begin{frame}[label=fse39-margin-def]{The Margin: Widest Street Between Classes}
+\begin{definition}
+A \emph{linear classifier} predicts the class of a point $x$ from
+the sign of $w\cdot x+b$. The \FSKey{margin} of such a classifier
+is the distance from its boundary $w\cdot x+b=0$ to the nearest
+training point. When the points are scaled so that the nearest
+points satisfy $y_i(w\cdot x_i+b)=1$, this margin equals
+$1/\lVert w\rVert$. A \FSConcept{support vector machine} (SVM) is
+the linear classifier whose boundary has the maximum margin, and
+the nearest points are called its \FSKey{support vectors}.
+\end{definition}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept
+\begin{frame}[label=fse39-only-sv]{Only the Support Vectors Determine the Boundary}
+\begin{itemize}\fsitems[0.9em]
+\item Only the \FSKey{support vectors} determine where the
+maximum-margin boundary lies.
+\item If we move a journey that lies far from the boundary, then
+the fitted boundary does not change at all.
+\item This behaviour is the opposite of what we saw in logistic
+regression in Topic E2.7.
+\item In logistic regression, every row of the data pulls on the
+fitted model, including the rows that are already classified with
+confidence.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse39-margin-fig]{Margin Geometry, Exactly}
+Suppose that the support vectors are the points $(1,1)$ and
+$(1,-1)$, which are late journeys, together with the point
+$(-1,0)$, which is an on-time journey, all in standardised
+coordinates.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  title={Boundary $x_1=0$, margin $1$ each side, street width $2$},
+  xlabel={$x_1$ (standardised rain)},ylabel={$x_2$ (standardised walk)},
+  xmin=-2.2,xmax=2.2,ymin=-1.8,ymax=1.8,legend pos=north west,
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSNavy,line width=1.6pt] table[x=x,y=y,col sep=comma]{data/fig_boundary.csv};
+\addlegendentry{boundary $w\cdot x+b=0$}
+\addplot[FSError,dashed,line width=1pt,forget plot,unbounded coords=jump]
+  table[x=x,y=y,col sep=comma]{data/fig_street.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSError]
+  table[x=x,y=y,col sep=comma]{data/fig_sv_late.csv};
+\addlegendentry{late (support vectors)}
+\addplot[only marks,mark=square*,mark size=3.2pt,FSGreen]
+  table[x=x,y=y,col sep=comma]{data/fig_sv_ontime.csv};
+\addlegendentry{on time (support vector)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse39-margin-reading]{Reading the Margin Geometry}
+\begin{itemize}\fsitems[0.9em]
+\item In the figure on the previous slide, the weight vector is
+$w=(1,0)$ and the intercept is $b=0$.
+\item With these values, the quantity $y_i(w\cdot x_i+b)$ equals
+$1$ for all three support vectors.
+\item The width of the street between the two dashed lines is
+therefore $2/\lVert w\rVert$, which equals \FSNum{2}.
+\item If we tilted the boundary in either direction, then the
+street would become narrower.
+\item The vertical boundary is therefore the
+\FSGood{maximum-margin boundary} for these three points.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse39-soft-margin]{Soft Margin: Paying for Violations}
+\begin{itemize}\fsitems[0.7em]
+\item In real data, the two classes usually overlap, so no boundary
+can place every point on its correct side of the street.
+\item The support vector machine therefore allows each point a
+\FSKey{violation} $\xi_i$, where every $\xi_i$ is at least $0$.
+\item The fitting problem then chooses $w$, $b$ and the violations
+$\xi_i$ so as to minimise the objective below.
+\end{itemize}
+\[
+\min_{w,b,\xi}\ \tfrac12\lVert w\rVert^2 + C\sum_i \xi_i
+\quad\text{s.t.}\quad y_i(w\cdot x_i+b)\ge 1-\xi_i .
+\]
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept
+\begin{frame}[label=fse39-objective-reading]{Reading the Soft-Margin Objective}
+\begin{itemize}\fsitems[0.9em]
+\item The constant $C$ sets the \FSKey{price of a violation}
+relative to the width of the margin.
+\item A large value of $C$ therefore makes violations expensive,
+so the fit accepts a narrower street.
+\item A small value of $C$ makes violations cheap, so the fit
+prefers a wider street.
+\item The objective on the previous slide contains no $1/n$
+scaling, so the meaning of any particular value of $C$ depends
+on that convention.
+\item The implementations in scikit-learn and in e1071 both use
+this same form of the objective, a point we return to when we
+compare package defaults.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-c-table]{Three Values of $C$ on the Commute Data}
+\begin{itemize}\fsitems[0.7em]
+\item We now fit the support vector machine to the standardised
+commute predictors.
+\item The fit uses the $160$ training journeys, and we choose
+between values of $C$ by $5$-fold cross-validation inside the
+training set.
+\item The table below reports what happens at each of the three
+values of $C$ that we tried.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+$C$ & one-sided margin $1/\lVert w\rVert$ & rows $\xi_i>0.01$ & train acc. & CV acc.\\\midrule
+$0.01$ & $3.69$ & $125$ & $61.9\%$ & $60.6\%$\\
+$0.1$ & $1.59$ & $113$ & $69.4\%$ & $68.8\%$\\
+$1$ & $1.36$ & $108$ & $70.0\%$ & $65.6\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse39-c-fig]{Training and Cross-Validated Accuracy by $C$}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,
+  title={Accuracy against $\log_{10} C$ (redrawn from R/Python output)},
+  xlabel={$\log_{10} C$},ylabel={Accuracy},
+  xmin=-2.2,xmax=0.2,ymin=0.55,ymax=0.75,legend pos=north west,
+  xtick={-2,-1,0},xticklabels={$-2$ ($C=0.01$),$-1$ ($C=0.1$),$0$ ($C=1$)},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSBlue,mark=*] table[x=logC,y=train,col sep=comma]{data/fig_c.csv};
+\addlegendentry{training accuracy}
+\addplot[FSError,mark=square*] table[x=logC,y=cv,col sep=comma]{data/fig_c.csv};
+\addlegendentry{5-fold CV accuracy (inside training)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Cross-validation peaks at $C=0.1$; the training curve keeps
+rising, which is exactly why we do not choose $C$ from it.
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-c-reading]{Reading the Table of $C$ Values}
+\begin{itemize}\fsitems[0.8em]
+\item Most of the training rows violate the margin at every value
+of $C$ that we tried.
+\item A row violates the margin whenever its violation satisfies
+$\xi_i>0$, and the threshold $0.01$ in the table is only a
+counting convention.
+\item The large number of violations tells us that the two classes
+genuinely overlap in this file.
+\item As $C$ grows, the one-sided margin shrinks from \FSNum{3.69}
+to \FSNum{1.36}, exactly as the price interpretation predicts.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-choosing-c]{Choosing $C$, and Scoring the Holdout Once}
+\begin{itemize}\fsitems[0.8em]
+\item Cross-validation chooses the value $C=0.1$, because that
+value has the highest cross-validated accuracy in the table.
+\item When we score that chosen model once on the holdout, it
+achieves an accuracy of \FSNum{73.8\%}.
+\item For comparison, the majority baseline achieves an accuracy
+of \FSNum{68.8\%} on the same holdout.
+\item We conclude that the phrase ``the SVM'' is \FSWarn{unspecified}
+until somebody states the value of $C$.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-scaling]{Scaling Is Not Optional}
+\begin{itemize}\fsitems[0.7em]
+\item A margin is a \FSKey{distance}, and every distance depends
+on the units in which we measure the predictors.
+\item Suppose that two journeys differ by $10$ mm of rain and by
+$2$ minutes of walking time.
+\item The training standard deviations are $5.07$ mm for rain and
+$3.17$ minutes for walking time.
+\item The two distances between these journeys are then as follows.
+\end{itemize}
+\begin{align*}
+\text{raw distance} &= \sqrt{10^2+2^2}=10.20,\\
+\text{standardised} &= \sqrt{(10/5.07)^2+(2/3.17)^2}=2.07,
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item On the raw units, the rain difference dominates the geometry
+merely because millimetres are small numbers.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse39-distance-fig]{The Same Two Journeys, Two Distances}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=28pt,ymin=0,ymax=12,enlarge x limits=0.18,
+  title={Distance between journeys differing by 10 mm rain, 2 min walk},
+  ylabel={Euclidean distance},xtick={1,2},
+  xticklabels={raw units,standardised units},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=idx,y=value,col sep=comma]{data/fig_distance.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Nothing about the journeys changed; only the ruler did. A margin
+computed with the wrong ruler is a different model.
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-no-leak]{How to Standardise Without Leaking}
+\begin{itemize}\fsitems[0.9em]
+\item We should standardise the predictors by using the
+\FSKey{training} means and the \FSKey{training} standard
+deviations only.
+\item We should then apply those same training quantities to the
+held-out rows.
+\item If we used the held-out rows to compute the means and
+standard deviations, then information would leak from the test
+set into the fit, as we discussed in Topic 12.2.
+\item The same rule applies inside cross-validation: the scaler
+is refitted on each training fold, never on the fold being scored.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: example
+\begin{frame}[label=fse39-raw-cost]{What the Raw Units Cost Us}
+\begin{itemize}\fsitems[0.9em]
+\item As an illustration only, and not as a selection procedure,
+we also fitted a support vector machine on the raw units.
+\item That raw-unit model achieved a held-out accuracy between
+\FSNum{70.0\%} and \FSNum{72.5\%}, depending on the value of $C$.
+\item Every one of those values lies below the \FSNum{73.8\%}
+that the cross-validation-chosen standardised model achieved.
+\item The data are the same in both cases, but the geometry is
+different, and so the answer is different as well.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse39-kernel-prop]{Kernels: Bend the Space, Not the Rule}
+\begin{proposition}
+Suppose that the points $(1,1)$ and $(-1,-1)$ are late journeys,
+and suppose that the points $(1,-1)$ and $(-1,1)$ are on-time
+journeys. Then no linear boundary separates the late points from
+the on-time points. However, the single feature $x_1x_2$ does
+separate them, because this feature equals $+1$ for the late
+points and $-1$ for the on-time points.
+\end{proposition}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse39-kernel-proof]{Why No Line Can Separate the Four Points}
+\begin{proofup}
+Suppose, for a contradiction, that a line did separate the two
+pairs of points. The line would then have to place the quantities
+$w_1+w_2$ and $-w_1-w_2$ on one side of the boundary. It would
+also have to place the quantities $w_1-w_2$ and $-w_1+w_2$ on the
+other side of the boundary. This is impossible, because the first
+pair of quantities sums to the same total as the second pair. In
+the enlarged space with coordinates $(x_1,x_2,x_1x_2)$, however,
+the two classes split cleanly at the value $x_1x_2=0$.
+\end{proofup}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fse39-xor-fig]{The Four Points No Line Can Separate}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,
+  title={Late points have $x_1x_2=+1$; on-time points have $x_1x_2=-1$},
+  xlabel={$x_1$},ylabel={$x_2$},xmin=-1.6,xmax=1.6,ymin=-1.6,ymax=1.6,
+  legend style={at={(0.5,0.5)},anchor=center,font=\footnotesize,
+  draw=none,fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSError]
+  table[x=x,y=y,col sep=comma]{data/fig_xor_late.csv};
+\addlegendentry{late}
+\addplot[only marks,mark=square*,mark size=3.5pt,FSGreen]
+  table[x=x,y=y,col sep=comma]{data/fig_xor_ontime.csv};
+\addlegendentry{on time}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The legend sits in the empty centre; no line separates the two
+diagonals, but the product feature does.
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: concept
+\begin{frame}[label=fse39-kernel-computes]{What a Kernel Computes}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{kernel} computes inner products in an enlarged
+feature space of this kind.
+\item The kernel performs this computation without ever listing
+the coordinates of the enlarged space.
+\item The radial basis kernel, for example, is defined by the
+formula $K(x,z)=e^{-\gamma\lVert x-z\rVert^2}$.
+\item When we use such a kernel, we must tune the parameter
+$\gamma$ and the constant $C$ together.
+\item We must carry out that tuning on held-out data, because both
+dials are capable of memorising the training set.
+\end{itemize}
+\FSID{E3.9.1}
+\end{frame}
+
+\section{Neural Networks as Fitted Functions}
+% FS-ID: E3.9.2 | FS-STAGE: predict
+\begin{frame}[label=fse39-predict-nn]{Predict First: Neural Networks as Fitted Functions}
+\FSPredict{A network with $161$ parameters is fitted to $160$
+training journeys, with no regularisation. Predict its training
+accuracy and its held-out accuracy relative to the $68.8\%$
+majority baseline, and say what single dial you would turn first
+if the held-out number disappoints.}
+\FSLO{E3.LO3 --- Fit and compare kNN, regularised regression, trees
+and ensembles on held-out data.}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-composed]{A Network Is a Composed Regression}
+\begin{definition}
+A \FSConcept{one-hidden-layer network} first computes hidden
+units of the form $h_j=g(a_j\cdot x+c_j)$, where $g$ is an
+\FSKey{activation function}. Two common choices for $g$ are the
+ReLU function $g(t)=\max(0,t)$ and the tanh function. The network
+then forms the output $\eta=\beta_0+\sum_j\beta_j h_j$, and it
+converts that output into the probability $p=1/(1+e^{-\eta})$.
+This last step is the sigmoid function we met in logistic
+regression in Topic E2.7. The difference is that the sigmoid is
+now fed by the \FSKey{learned features} $h_j$ instead of by the
+raw predictors.
+\end{definition}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-counting]{Counting the Parameters of a Network}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a network has $3$ inputs and $H$ hidden units.
+\item The number of parameters in such a network is then
+$(3+1)H+(H+1)$.
+\item When $H$ equals $2$, this count gives \FSNum{11} parameters.
+\item When $H$ equals $8$, this count gives \FSNum{41} parameters.
+\item When $H$ equals $32$, this count gives \FSNum{161} parameters.
+\item We should compare these counts with the $160$ training
+journeys that we actually have.
+\item The parameter count alone already warns us where the
+\FSWarn{overfitting} will come from.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: example
+\begin{frame}[label=fse39-forward]{One Forward Pass, By Hand}
+\begin{itemize}\fsitems[0.6em]
+\item We now work through one forward pass by hand, using two
+inputs only.
+\item The standardised rain value is $0.8$, the peak indicator
+equals $1$ and is not standardised, and the weight on walking
+time is $0$.
+\item The network has two ReLU hidden units, and the arithmetic
+is as follows.
+\end{itemize}
+\begin{align*}
+h_1 &= \max(0,\ 1.2(0.8)+0.9(1)-0.5)=\max(0,1.36)=1.36,\\
+h_2 &= \max(0,\ -0.6(0.8)+1.4(1)-1.0)=\max(0,-0.08)=0,\\
+\eta &= -1.1+0.8h_1+0.5h_2=-1.1+1.088=-0.012,\\
+\hat p &= 1/(1+e^{0.012})\approx 0.497.
+\end{align*}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: example
+\begin{frame}[label=fse39-forward-reading]{Interpreting the Forward Pass}
+\begin{itemize}\fsitems[0.8em]
+\item The fitted probability is essentially a coin flip, and that
+answer is correct for a moderately wet peak journey.
+\item We should also notice that the second hidden unit $h_2$ is
+\FSWarn{switched off} in this calculation.
+\item ReLU units therefore act as learned ``if''-statements.
+\item This switching behaviour is how networks approximate
+tree-like partitions by using smooth pieces instead of sharp splits.
+\item The fitted networks that follow instead standardise all
+three inputs, and they use the tanh activation.
+\item The arithmetic is the same in those networks, but the
+switches are different.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: visual
+\begin{frame}[label=fse39-diagram]{The Fitted Function, Drawn}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  inp/.style={draw=FSNavy,circle,fill=FSBlue!10,minimum size=11mm,align=center},
+  hid/.style={draw=FSTeal,circle,fill=FSTeal!10,minimum size=11mm,align=center},
+  outp/.style={draw=FSError,circle,fill=FSError!10,minimum size=13mm,align=center}]
+\node[inp] (r) at (0,1.6) {rain};
+\node[inp] (p) at (0,0) {peak};
+\node[inp] (w) at (0,-1.6) {walk};
+\node[hid] (h1) at (4.2,1.0) {$h_1$};
+\node[hid] (h2) at (4.2,-1.0) {$h_2$};
+\node[outp] (o) at (8.4,0) {$\hat p$};
+\foreach \a in {r,p,w} {\draw[->,thick] (\a) -- (h1); \draw[->,thick] (\a) -- (h2);}
+\draw[->,thick] (h1) -- (o) node[midway,above]{$\beta_1$};
+\draw[->,thick] (h2) -- (o) node[midway,below]{$\beta_2$};
+\node[align=center] at (4.2,2.3) {hidden units:\\learned features};
+\node[align=center] at (8.4,1.6) {sigmoid\\output};
+\end{tikzpicture}
+\end{center}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: visual
+\begin{frame}[label=fse39-diagram-reading]{Reading the Network Diagram}
+\begin{itemize}\fsitems[0.9em]
+\item In the diagram on the previous slide, every arrow represents
+a fitted weight.
+\item Because the number of hidden units is $H=2$, the network has
+\FSNum{11} parameters in total.
+\item No single arrow in the diagram has a standalone interpretation.
+\item In particular, no arrow can be read in the way that we read
+a regression coefficient.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: example
+\begin{frame}[label=fse39-size-table]{Size and Weight Decay on the Holdout}
+\begin{itemize}\fsitems[0.45em]
+\item We now fit tanh multilayer perceptrons to the standardised
+inputs, using the $160$ training journeys.
+\item The table below illustrates the shape of the trade-off
+between network size and weight decay.
+\item In practice, we would choose the pair $(H,\text{decay})$ by
+cross-validation inside the training set.
+\item We would not choose that pair by reading the held-out column
+of this table.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+hidden $H$ & params & weight decay & train acc. & held-out acc. / Brier\\\midrule
+2 & 11 & $0.001$ & $70.0\%$ & $70.0\%$ / $0.189$\\
+8 & 41 & $0$ & $73.8\%$ & $65.0\%$ / $0.211$\\
+8 & 41 & $0.01$ & $69.4\%$ & $71.3\%$ / $0.188$\\
+32 & 161 & $0$ & $75.6\%$ & $65.0\%$ / $0.233$\\
+32 & 161 & $0.01$ & $68.8\%$ & $71.3\%$ / $0.187$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: visual, example
+\begin{frame}[label=fse39-mlp-fig]{Held-Out Accuracy by Size and Decay}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=26pt,ymin=0,ymax=0.85,enlarge x limits=0.09,
+  title={Held-out accuracy (redrawn from Python output)},
+  ylabel={Held-out accuracy},xtick={1,2,3,4,5},
+  xticklabels={{$H=2$\\decay $0.001$},{$H=8$\\decay $0$},{$H=8$\\decay $0.01$},{$H=32$\\decay $0$},{$H=32$\\decay $0.01$}},
+  xticklabel style={font=\footnotesize,align=center},
+  nodes near coords,nodes near coords style={font=\small,
+  /pgf/number format/.cd,fixed,precision=3}]
+\addplot[fill=FSTeal!45,draw=FSTeal] table[x=idx,y=test,col sep=comma]{data/fig_mlp.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The unregularised networks fall to $0.650$, below the $0.688$
+majority baseline; weight decay restores them to $0.713$.
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: example
+\begin{frame}[label=fse39-size-reading]{Reading the Size and Decay Table}
+\begin{itemize}\fsitems[0.8em]
+\item When we increase the size of the network without
+regularisation, the network \FSWarn{memorises} the training data.
+\item The largest unregularised network reaches a training
+accuracy of \FSNum{75.6\%}, but its held-out accuracy is only
+\FSNum{65.0\%}.
+\item That held-out accuracy lies below the $68.8\%$ accuracy of
+the majority baseline.
+\item \FSConcept{Weight decay} penalises the sum $\sum w^2$ of the
+squared weights, so it applies the same idea as ridge regression
+in Topic E3.6.
+\item When we add weight decay, the held-out performance of the
+network is restored.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: example
+\begin{frame}[label=fse39-smallest-brier]{Why the Smallest Brier Score Proves Nothing}
+\begin{itemize}\fsitems[0.9em]
+\item The smallest Brier score in the size-and-decay table is
+\FSNum{0.187}.
+\item That value is smaller than the forest's Brier score of
+$0.196$.
+\item However, we selected that row of the table by looking at the
+test set itself.
+\item A test-set-selected row is therefore \FSWarn{not evidence}
+that the multilayer perceptron beats the forest.
+\item An honest comparison would have to choose the row before
+the test set was ever scored.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-training]{Training: Gradients and a Non-Convex Objective}
+\begin{itemize}\fsitems[0.9em]
+\item We fit the weights of a network by applying gradient descent
+to the log-loss.
+\item The algorithm that computes those gradients is called
+\FSConcept{backpropagation}.
+\item Backpropagation is simply the chain rule, organised layer
+by layer.
+\item The objective function is \FSWarn{non-convex}, so the
+optimisation problem can have many different solutions.
+\item Different starting weights can therefore lead the training
+to different fitted networks.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-seeds]{Seeds: Report the Whole Range}
+\begin{itemize}\fsitems[0.8em]
+\item We refitted the same network with $H=8$ hidden units and
+weight decay $0.01$, which is the setting that appears in the
+size-and-decay table.
+\item We used the seeds $0$, $1$, $2$, $3$ and $4$ for these five
+refits.
+\item The held-out accuracies were \FSNum{71.3\%}, \FSNum{72.5\%},
+\FSNum{71.3\%}, \FSNum{72.5\%} and \FSNum{71.3\%} respectively.
+\item Even when the range across seeds is narrow, we must report
+the \FSKey{whole range}.
+\item If we reported only the best seed, then we would be
+selecting on the test set.
+\item Selecting on the test set in this way is a quiet form of
+\FSWarn{leakage}.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: visual, concept
+\begin{frame}[label=fse39-seed-fig]{Five Seeds, One Network, a Range of Answers}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar shift=0pt,
+  bar width=26pt,ymin=0.55,ymax=0.82,enlarge x limits=0.13,
+  title={Held-out accuracy by seed, $H=8$, decay $0.01$ (redrawn from Python output)},
+  xlabel={Seed},ylabel={Held-out accuracy},xtick={0,1,2,3,4},
+  legend pos=north west,
+  nodes near coords,nodes near coords style={font=\small,
+  /pgf/number format/.cd,fixed,precision=3}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=seed,y=acc,col sep=comma]{data/fig_seeds.csv};
+\addlegendentry{network, seed by seed}
+\addplot[FSError,line width=1.4pt,forget plot,sharp plot,
+  nodes near coords={}]
+  table[x=x,y=y,col sep=comma]{data/fig_baseline.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The red line is the $0.688$ majority baseline. Every seed clears
+it here, and we report all five, not only the two at $0.725$.
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-transfer-hk]{Transfer to Hong Kong, and a Spreadsheet Check}
+\begin{itemize}\fsitems[0.9em]
+\item Consider a network that flags ``students at risk'' by using
+their clicks in a learning management system.
+\item Such a network inherits every audit duty that we discussed
+in Topic 12.5.
+\item Those duties include checking the error rates within groups,
+checking the calibration of the probabilities, and keeping a
+human decision path.
+\item The network owes those duties however accurate its holdout
+score may be.
+\item We can also check the forward pass in a spreadsheet, because
+the formula \texttt{=1/(1+EXP(0.012))} returns the value $0.497$.
+\item We should hand-check one forward pass in this way before we
+trust any framework.
+\end{itemize}
+\FSID{E3.9.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Fitting Both Families with AI}
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse39-prompt-weak]{Prompt First: Name the Preprocessing, Tuning and Reporting}
+\FSPredict{Which prompt is more likely to produce checkable work ---
+``fit an SVM and a neural network and tell me which is best'' or a
+prompt that names the standardisation, the cross-validation that
+chooses $C$, and the reporting of every seed?}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: prompt
+\begin{frame}[label=fse39-weak-improved]{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``fit an SVM and a neural network
+to my commute data and tell me which one is best and what causes
+delays'' --- names no file, no scaling, no tuning discipline and
+no seed reporting, so the reply must invent all four and can still
+sound confident.
+\item An \FSGood{improved prompt} names the file and its variables,
+forces standardisation from the training rows only, tunes $C$
+inside the training set, demands every seed rather than the best,
+and forbids the two misreadings we already know are coming:
+training accuracy quoted as predictive accuracy, and causal
+language about rain.
+\item These are exactly the steps that AI-generated code tends to
+omit when nobody prompts for them, so the prompting skill in this
+topic is to name the preprocessing, the tuning and the reporting
+before the code is written.
+\end{itemize}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[label=fse39-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for
+word, then the improved prompt on the next four slides. Use your
+Copilot CUHK account, with synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that
+are not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-full-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 4)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-full-4]{The Improved Prompt, in Full (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=13]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item The header states plainly that \texttt{e1071} and \texttt{kernlab} are not installed, so the SVM is fitted by hand and every control is ours; \texttt{nnet} is available.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-2]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=26]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come before fitting: $240$ rows, no missing cells, $160$ training and $80$ test rows, and the $0.6875$ majority baseline.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-3]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=27,lastline=39]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item The scaler uses \FSKey{training} means and standard deviations only, and the shipped fold column makes the R folds identical to the Python folds.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-4]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=40,lastline=52]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item The hinge objective is exactly the soft-margin objective from the concept section, with an analytic gradient for \texttt{optim}.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-5]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=53,lastline=65]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item Three starting points guard against a poor local stop at the hinge kink; the best objective wins.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-6]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=66,lastline=78]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item Cross-validation refits the scaler inside each fold, so no scored row influences its own standardisation.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-r-7]{Generated R Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=79,lastline=88]{code/svm_nn.R}
+\begin{itemize}\fsitems[0.4em]
+\item The chosen $C=0.1$ model is scored on the test rows once; the raw-unit fits are labelled illustration only.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=13]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The header states plainly that scikit-learn is not used in this topic, so the SVM and the network are implemented by hand and every control is ours.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-2]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=14,lastline=26]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come before fitting, exactly as the prompt required, and the shipped folds are read rather than redrawn.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-3]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=27,lastline=39]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item Standardisation uses training rows only, with \texttt{ddof=1} to match the R \texttt{sd} denominator.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-4]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=40,lastline=52]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The hinge objective and its gradient mirror the R code line for line, which is why the two languages agree below.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-5]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=53,lastline=65]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item Three starting points and a tight tolerance keep the kink in the hinge from stopping the optimiser early.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-6]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=66,lastline=78]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The $C$ grid reports margin, violation count, training accuracy and cross-validated accuracy for every value tried.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-7]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=79,lastline=91]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item Cross-validation refits the scaler inside each fold; the test rows are scored once, at the chosen $C=0.1$.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: code
+\begin{frame}[fragile,label=fse39-code-py-8]{Generated Python Code (AI-Generated Code, Checked by Running) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=92,lastline=104]{code/svm_nn.py}
+\begin{itemize}\fsitems[0.4em]
+\item The raw-unit fits are an illustration of the scaling lesson, not a second selection procedure.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[fragile,label=fse39-output-r-1]{Actual R Output (Verbatim, R 4.3.3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/svm_nn_r.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[fragile,label=fse39-output-r-2]{Actual R Output (Verbatim, R 4.3.3) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=16]{outputs/svm_nn_r.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[fragile,label=fse39-output-py-1]{Actual Python Output (Verbatim, Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/svm_nn_python.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[fragile,label=fse39-output-py-2]{Actual Python Output (Verbatim, Python 3.12.3) (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=21]{outputs/svm_nn_python.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[label=fse39-reading-output]{Reading the Output: Where the Languages Agree}
+\begin{itemize}\fsitems[0.8em]
+\item The R and Python support vector machines agree to every
+printed digit: margins $3.69$, $1.59$ and $1.36$, violation
+counts $125$, $113$ and $108$, and cross-validated accuracies
+$0.6062$, $0.6875$ and $0.6562$.
+\item That agreement is expected, because both programs minimise
+the same hinge objective on the same shipped folds; it checks
+the arithmetic, not the modelling choices.
+\item Cross-validation chooses $C=0.1$ in both languages, and the
+chosen model scores \FSNum{0.7375} on the test rows, scored once.
+\item The raw-unit illustration scores $0.7000$, $0.7125$ and
+$0.7250$, all below the standardised $0.7375$.
+\item The networks disagree, and the next two slides explain why
+that disagreement is informative rather than alarming.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[label=fse39-defaults-svm]{Comparing Defaults: SVM Packages}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Scaling.} e1071's \texttt{svm} scales predictors by
+default (\texttt{scale=TRUE}, training means and standard
+deviations); kernlab's \texttt{ksvm} also scales by default
+(\texttt{scaled=TRUE}). scikit-learn's \texttt{SVC} does
+\FSWarn{not} scale at all: without a pipeline, it fits on raw
+units and quietly changes the geometry.
+\item \FSKey{Cost.} All three default to $C=1$ (e1071
+\texttt{cost=1}, kernlab \texttt{C=1}, \texttt{SVC(C=1.0)}),
+which our cross-validation did not choose; ``the SVM'' with
+defaults left on is the $C=1$ row of our table.
+\item \FSKey{Kernel and gamma.} e1071 and \texttt{SVC} default to
+a radial basis kernel, kernlab to a radial basis kernel too, so
+the default fit is not the linear machine of this topic at all.
+The default $\gamma$ is $1/p$ in e1071, estimated from the data
+by kernlab's \texttt{sigest}, and \texttt{gamma='scale'} in
+scikit-learn, that is $1/(p\,\mathrm{Var}(X))$ over all entries.
+\item \FSKey{Probabilities.} None of the three returns calibrated
+probabilities by default; e1071 and \texttt{SVC} need an extra
+flag and an internal cross-validation to produce them.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[label=fse39-defaults-nn]{Comparing Defaults: Network Packages}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Scaling.} Neither \texttt{nnet} nor
+\texttt{MLPClassifier} standardises for you; both expect the
+pipeline to do it, which is why our code scales before calling
+\texttt{nnet}.
+\item \FSKey{Size and decay.} \texttt{nnet} defaults to
+\texttt{size} hidden units chosen by you and \texttt{decay=0},
+no weight decay at all. \texttt{MLPClassifier} defaults to one
+hidden layer of $100$ units and \texttt{alpha=0.0001}, and its
+\texttt{alpha} is not parameterised in the same way as our
+weight decay or as \texttt{nnet}'s \texttt{decay}, so the three
+numbers are not interchangeable.
+\item \FSKey{Activation and solver.} \texttt{nnet} uses a logistic
+hidden activation and a quasi-Newton optimiser with
+\texttt{maxit=100} by default; \texttt{MLPClassifier} defaults to
+ReLU activations, the Adam solver and \texttt{max\_iter=200}.
+Our hand-written network uses tanh units and $1500$ full-batch
+gradient steps, a third combination again.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[label=fse39-defaults-nn-2]{Comparing Defaults: Network Packages (continued)}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Seeds and early stopping.} \texttt{nnet} draws
+starting weights from R's random stream, so \texttt{set.seed}
+controls them, and it has no early stopping.
+\texttt{MLPClassifier} takes \texttt{random\_state} and offers
+\texttt{early\_stopping} (off by default), which holds out a
+validation fraction and changes what ``training accuracy'' means.
+\item That is why the \texttt{nnet} seed range, $0.5750$ to
+$0.6500$, sits below our hand-written range, $0.7125$ to $0.7250$:
+different activation, different decay meaning, different
+optimiser, different starts. \FSWarn{Same dial labels, different
+machines.}
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-followups-1]{Follow-Up Prompts: Making the Fit More Checkable (Part 1 of 2)}
+Copy-ready plain text, to paste into Copilot (CUHK account) after
+the improved prompt; synthetic or approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-followups-2]{Follow-Up Prompts (Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: result
+\begin{frame}[label=fse39-followup-shown]{What the Follow-Ups Show}
+\begin{itemize}\fsitems[0.8em]
+\item The second follow-up is already priced in our output: at
+$C=0.1$ the raw-unit model scores $0.7125$ on the holdout while
+the standardised model scores $0.7375$, and the margin is
+measured with a different ruler in the two fits.
+\item The third follow-up is priced too: the hand-written Python
+network ranges over $0.7125$--$0.7250$ across seeds $0$--$4$,
+while \texttt{nnet} ranges over $0.5750$--$0.6500$ on the same
+seeds and the same standardised inputs.
+\item Reporting only the best \texttt{nnet} seed, $0.6500$, would
+still hide that one seed scored $0.5750$, below the majority
+baseline; the range is the result.
+\item The first follow-up, on mismatched cross-validated
+accuracies, is the debugging habit this topic is really teaching:
+check the folds, the scaler and the intercept convention before
+blaming the method.
+\end{itemize}
+\FSID{E3.9}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: predict
+\begin{frame}[label=fse39-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims a $32$-unit network is ``$75.6\%$
+accurate, so deep learning wins'', and that ``the SVM needs no
+scaling as margins are unit-free''. Predict which C.R.O.S.S.
+letter catches each half of that claim before you read the audit.}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse39-cross-claim]{AI and Verification: ``Deep Learning Wins''}
+\begin{itemize}\fsitems[0.55em]
+\item The box below shows an illustrative piece of AI output, and
+we shall verify its claims one by one on the next slide.
+\end{itemize}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``A 32-unit neural network achieves $75.6\%$ accuracy, beating
+the random forest, so deep learning is the best model for
+predicting lateness. The SVM needs no scaling as margins are
+unit-free.''
+\end{fsai}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse39-cross-audit]{Verifying the Claim, Clause by Clause}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{C}ount: the file contains $160$ training journeys
+and $80$ held-out journeys, and the data are synthetic.
+\item \textbf{R}ecompute: the figure $75.6\%$ is the
+\FSWarn{training} accuracy, whereas the held-out accuracy is
+$65.0\%$ and the Brier score is $0.233$, compared with $0.196$
+for the forest. \FSHcode{H3}
+\item \textbf{O}ther tools: we should refit the network with
+other seeds, because the accuracies ranged from $71.3\%$ to
+$72.5\%$ at weight decay $0.01$, and a single seed is not a result.
+\item \textbf{S}tatistical principles: a margin is a distance,
+and the scaling changed the held-out accuracy from $0.7125$ on
+raw units to $0.7375$ standardised at $C=0.1$. \FSHcode{H2}
+\item \textbf{S}ources and scope: the claim that one model is the
+``best model'' over-reaches when it rests on a single holdout of
+$80$ rows. \FSHcode{H4}
+\end{itemize}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: predict
+\begin{frame}[label=fse39-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 6 a colleague reports the best of $20$ test
+accuracies as ``the model's accuracy''. Predict the two phrases
+your honest rewrite will need, and whether the best-of-$20$ number
+can appear in it at all.}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: practice
+\begin{frame}[label=fse39-exercise-1]{Exercises: Margin and Scaling}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the support vectors are the point $(2,0)$,
+which is late, and the point $(-2,0)$, which is on time. Find the
+maximum-margin boundary, the weight vector $w$, and the width of
+the street.
+\item Suppose that a support vector machine is fitted on raw
+units, where income is measured in Hong Kong dollars on a $10^4$
+scale and age is measured in years. Explain, by using the
+distance formula, what goes wrong in this fit, and state how we
+should fix it.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.1 | FS-STAGE: practice
+\begin{frame}[label=fse39-exercise-3]{Exercises (continued): Tuning Design}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \textbf{Transfer (MTR crowding).} Suppose that you must
+choose the constant $C$ and the kernel parameter $\gamma$ for a
+crowding classifier. Describe a tuning design that never touches
+the test set.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.9.1}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: practice
+\begin{frame}[label=fse39-exercise-4]{Exercises: Networks}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Count the parameters of a network that has $5$ inputs,
+$H=16$ hidden units and one output. Compare your count with a
+training set of $200$ rows, and comment on what the comparison
+means.
+\item Recompute the forward pass from the worked example with the
+peak indicator set to $0$, and find the values of $h_1$, $h_2$
+and $\hat p$.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.2 | FS-STAGE: practice
+\begin{frame}[label=fse39-exercise-6]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} A colleague writes: ``We ran the
+network $20$ times and report the best test accuracy, $74\%$, as
+the model's accuracy.'' Write the honest version of that sentence.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: practice
+\begin{frame}[label=fse39-method-transfer]{Method-Transfer Exercise: A New File, the Same Audit}
+\begin{itemize}\fsitems[0.65em]
+\item A new crowding file \FSSynthetic{} has $200$ journeys:
+rain in millimetres, a peak indicator, queue at the gate in
+minutes, a crowded indicator, a split column ($140$ training,
+$60$ test) and a fold column for the training rows.
+\item Modify the improved prompt for this file, keeping the
+five-clause contract, the training-only standardisation, the
+$C$ grid chosen by cross-validation inside training, and the
+reporting of every seed.
+\item Run the modified prompt's code in both R and Python, score
+the chosen support vector machine on the test rows once, and
+report the $8$-unit network's test accuracy for seeds $0$--$4$
+in both languages.
+\item Explain one default or assumption difference between the
+two languages that could move the network numbers, and finish
+with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: stop gate
+\begin{frame}[label=fse39-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.9}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.9.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse39-exercise-1-answer-1]{Answer: Exercises: Margin and Scaling}
+\FSAnswer{(1) The maximum-margin boundary is the line $x_1=0$.
+Because we scale the points so that $y(w\cdot x)=1$ at
+$x_1=\pm2$, the weight vector is $w=(0.5,0)$. The margin is
+therefore $1/\lVert w\rVert=2$, and the width of the street is
+$4$. (2) Income differences of size $10^4$ swamp age differences
+of size $10$ in every distance that the method computes. We
+should therefore standardise the predictors by using the training
+means and standard deviations, and we should do so inside a
+pipeline.}
+\FSID{E3.9.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.9.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse39-exercise-3-answer-2]{Answer: Exercises (continued): Tuning Design}
+\FSAnswer{(3) We should search over a grid of $(C,\gamma)$ pairs
+by cross-validation inside the training set. We should then refit
+the chosen model on all of the training rows, and we should score
+the test set only once.}
+\FSID{E3.9.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.9.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse39-exercise-4-answer-3]{Answer: Exercises: Networks}
+\FSAnswer{(4) The network has $(5+1)(16)+(16+1)=113$ parameters,
+and the training set has only $200$ rows. Such a network is
+therefore feasible only with regularisation and with held-out
+checks. (5) The first hidden unit is $h_1=\max(0,0.96-0.5)=0.46$,
+and the second hidden unit is $h_2=\max(0,-0.48-1.0)=0$. The
+output is therefore $\eta=-1.1+0.8(0.46)=-0.732$, and the fitted
+probability is $\hat p=1/(1+e^{0.732})\approx0.325$.}
+\FSID{E3.9.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.9.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse39-exercise-6-answer-4]{Answer: Exercises (continued): Refuse or Repair}
+\FSAnswer{(6) The honest sentence is: ``Across $20$ seeds, the
+held-out accuracy ranged over [report range]; the maximum over
+seeds is a selected statistic, and it is not an estimate of future
+accuracy.''}
+\FSID{E3.9.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse39-transfer-answer-r]{Answer: Method-Transfer Exercise (R Output, Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_crowding_r.txt}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse39-transfer-answer-py]{Answer: Method-Transfer Exercise (Python Output, Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_crowding_python.txt}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: practice, answer
+\begin{frame}[label=fse39-transfer-answer]{Answer: Method-Transfer Exercise (Reading)}
+\begin{itemize}\fsitems[0.65em]
+\item The $60$ ``missing cells'' are the blank fold entries for
+test rows, blank by design; no predictor is missing.
+\item Cross-validation inside training chooses $C=1$ in both
+languages (CV accuracies $0.6071$, $0.6500$, $0.6643$), the
+one-sided margin is $1.12$, and the chosen machine scores
+$0.7833$ on the $60$ test rows, against a $0.6333$ majority
+baseline.
+\item The hand-written Python network ranges over
+$0.7667$--$0.7833$ across seeds $0$--$4$, while \texttt{nnet}
+ranges over $0.6333$--$0.7167$; the gap is a defaults difference
+(logistic versus tanh activation, decay meaning, optimiser and
+starting weights), not a data difference, because the support
+vector machines agree exactly.
+\item One-sentence C.R.O.S.S. audit: counts check ($140$/$60$,
+fold blanks explained), the headline numbers recompute in both
+languages for the SVM, the other tool disagrees on the network
+for stated default reasons, no causal or best-model claim is
+made, and the scope is one synthetic holdout of $60$ rows.
+\end{itemize}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+\fi
+
+% FS-ID: E3.9.1, E3.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse39-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item The scope of this topic covers the margin geometry, the
+soft-margin constant $C$ and scaling, and kernels.
+\item The scope also covers networks as composed fitted
+functions, together with discipline about seeds and about network
+size.
+\item Topic E3.10 will take up the tuning and comparison of models.
+\end{itemize}
+\FSID{E3.9.1, E3.9.2}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse39-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-contract]{Appendix: Five-Clause Contract (Topic 1.4, Verbatim; revisited in Topic 1.9)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/contract.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 4)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-improved-4]{Appendix: Improved Prompt (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.9}
+\end{frame}
+
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-followups-1]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse39-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.9}
+\end{frame}
+
+% FS-ID: E3.9 | FS-STAGE: credits
+\begin{frame}[label=fse39-credits]{Credits and Data Sources}
+{\small\begin{itemize}\fsitems[0.3em]
+\item The sigmoid-output framing for the network (a logistic
+output fed by learned features) is adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \textit{Introduction to Modern
+Statistics}, OpenIntro, Ch.~9, CC~BY-SA~3.0. No IMS counts,
+tables or figures are reproduced; wording and figures are our own.
+\item All other examples, exercises, the illustrative AI claim and
+the datasets (\texttt{commute\_synthetic.csv} (scoped: \texttt{E3\_9/commute\_synthetic.csv}),
+\texttt{commute\_folds.csv} and
+\texttt{transfer\_crowding\_synthetic.csv}) are original
+synthetic teaching constructions shipped in this topic's
+\texttt{data/} folder with their verify script and expected values.
+\item The five-clause contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9), quoted verbatim. Code was checked by running it
+(R 4.3.3 with nnet 7.3.19 and Python 3.12.3, where e1071 and
+kernlab are not installed and scikit-learn is not used in this
+topic, so the SVM and network are implemented by hand), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification
+section was invented for diagnosis and is labelled as such.
+\end{itemize}}
+\FSID{E3.9}
+\end{frame}

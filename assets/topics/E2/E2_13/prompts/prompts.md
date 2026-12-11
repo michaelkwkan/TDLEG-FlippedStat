@@ -49,7 +49,7 @@ probability ratio. The reminder was not randomly
 assigned, so use no causal language about reminders.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -95,7 +95,7 @@ because the reminder was not randomly assigned.
 I am a CUHK student transferring a logistic-regression
 lab to a new dataset. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file
-is transfer_workshop_synthetic.csv with 200 rows, one
+is transfer_workshop_synthetic.csv (scoped: E2_13/transfer_workshop_synthetic.csv) with 200 rows, one
 row per student. Columns: student_id (integer
 identifier), baseline (baseline score in points,
 numeric), practice (practice hours per week, numeric),

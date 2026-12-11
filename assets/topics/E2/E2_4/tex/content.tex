@@ -1,0 +1,1081 @@
+% Topic E2.4 Study designs and what they estimate | Style v1.4
+% All datasets synthetic teaching constructions, shipped in data/;
+% numbers asserted by verify_E2_4.py; code checked by running.
+% Illustrative AI output invented for diagnosis, labelled as such.
+\begin{frame}{Topic E2.4: What You Will Be Able to Do}
+\FSLO{E2.LO1 --- compute and distinguish risk difference, risk ratio,
+odds ratio and number needed to treat, and match each to the study
+design that can estimate it.}
+\begin{itemize}\fsitems[0.9em]
+\item You will match \FSConcept{cohort}, \FSConcept{case-control} and
+\FSConcept{cross-sectional} designs to the measures they licence.
+\item You will prove why the \FSKey{odds ratio} survives outcome-based
+sampling while risks do not.
+\item You will distinguish \FSConcept{prevalence} (a stock) from
+\FSConcept{incidence} (a flow), including person-time rates.
+\item You will prompt AI with the design pinned down, run R and Python,
+and audit the output with C.R.O.S.S.
+\end{itemize}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+\section{Cohort, Case-Control and Cross-Sectional Designs}
+\begin{frame}{Predict First: Same Table, Two Samplings}
+\FSPredict{A table shows risks of $8\%$ and $4\%$. Predict: if the same
+cells had been obtained by sampling all cases but only a quarter of
+non-cases, which of the risk difference, risk ratio and odds ratio
+would still estimate the same population quantity? Commit to an answer
+before the proof.}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: question
+\begin{frame}{Same Table, Different Designs, Different Estimands}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a Hong Kong cohort \FSSynthetic{} follows $2{,}000$
+adults for five years, of whom $800$ drink sugary drinks daily and
+$1{,}200$ do not drink sugary drinks daily.
+\item During those five years, new type-2 diabetes is diagnosed in $64$
+of the exposed adults and in $48$ of the unexposed adults.
+\item The observed \FSConcept{risk} of a new diagnosis is therefore
+$64/800=8\%$ among the exposed adults, whereas the observed risk is
+$48/1200=4\%$ among the unexposed adults.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Same Table, Different Designs (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item We might describe this table by saying that the exposed group has
+``double the risk'', or by saying that there are ``$4$ extra cases per
+$100$'', or by reporting an \FSConcept{odds ratio} of about $2.09$.
+\item All three descriptions summarise this same table correctly, but
+only some study designs can estimate each of these quantities.
+\item In this topic we therefore match each measure to the design that
+licences it, because cohort, case-control and cross-sectional studies
+sample on different \FSKey{margins} of the same $2\times2$ table.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: concept
+\begin{frame}{Three Designs, Three Sampling Directions}
+\begin{definition}
+A \FSConcept{cohort} study samples people according to their exposure
+and then follows them forward in time to observe the outcome. A
+\FSConcept{case-control} study samples people according to their
+outcome, so that it recruits cases and controls and then looks back at
+their exposure. A \FSConcept{cross-sectional} study samples a
+population at one point in time and records each person's exposure and
+existing outcome together.
+\end{definition}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Three Designs, Three Sampling Directions (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item We distinguish \FSConcept{prospective} studies, which collect
+information as events unfold, from \FSConcept{retrospective} studies,
+which collect information after the events have happened, for example
+from existing records.
+\item A classic prospective example is a long-running nurses' cohort
+followed with questionnaires over decades.
+\item Cohort studies are usually prospective, whereas case-control
+studies look back by construction, although a \FSConcept{nested
+case-control} study samples its cases and controls from within an
+existing cohort, as the worked example below shows.
+\item Cross-sectional studies are snapshots, because they observe
+exposure and outcome at a single moment rather than following anyone
+forward or looking back.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: visual
+\begin{frame}{Sampling Direction Decides What Is Estimable}
+Each design fixes one margin of the table through its sampling scheme,
+and the other margin is then determined by the data rather than by the
+design.
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=34mm] (co) {Cohort\\sample on exposure\\follow forward};
+\node[fsbox,text width=34mm,right=of co] (cc) {Case-control\\sample on outcome\\look back};
+\node[fsbox,text width=34mm,right=of cc] (xs) {Cross-sectional\\sample population\\one snapshot};
+\node[fsok,text width=34mm,below=of co] {risks, RD, RR, OR\\all estimable};
+\node[fswarn,text width=34mm,below=of cc] {OR estimable\\risks are artefacts};
+\node[fsver,text width=34mm,below=of xs] {prevalence contrasts:\\difference, ratio, OR};
+\draw[fsarrow] (co) -- (co |- 0,-1.55);
+\draw[fsarrow] (cc) -- (cc |- 0,-1.55);
+\draw[fsarrow] (xs) -- (xs |- 0,-1.55);
+\end{tikzpicture}
+\end{center}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Reading the Sampling Diagram}
+\begin{itemize}\fsitems[0.9em]
+\item A cohort study can estimate the risks themselves, and therefore
+it can also estimate the \FSConcept{risk difference}, the
+\FSConcept{risk ratio} and the odds ratio.
+\item A case-control study can estimate the odds ratio, but the risks
+that we might naively compute from its table are \FSWarn{artefacts} of
+the sampling scheme rather than properties of the population.
+\item A cross-sectional study supports contrasts of
+\FSConcept{prevalence}, namely a prevalence difference, a prevalence
+ratio and an odds ratio.
+\item Before we compute anything, we should therefore ask which margin
+of the table the investigator fixed, because that one fact determines
+which measures the study can honestly report.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: example
+\begin{frame}{Worked Example: The Cohort Table in Full}
+Suppose that we write out the cohort \FSSynthetic{} from the opening
+slide as a $2\times2$ table, with the exposure groups as rows and the
+five-year outcome as columns.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+5 years & diabetes & no diabetes & risk\\\midrule
+daily sugary drinks & $64$ & $736$ & $64/800=0.08$\\
+not daily & $48$ & $1152$ & $48/1200=0.04$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Because the cohort sampled on exposure and followed everyone
+forward, each row total is a genuine \FSKey{denominator}, and each row
+therefore gives us an honest estimate of a risk.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Worked Example: The Cohort Table (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{risk difference} is $0.08-0.04=\FSNum{0.04}$,
+which means that there are $4$ extra cases per $100$ exposed adults
+over the five years of follow-up.
+\item The \FSConcept{risk ratio} is $0.08/0.04=\FSNum{2.0}$, which
+means that the observed risk in the exposed group is twice the
+observed risk in the unexposed group.
+\item The \FSConcept{odds ratio} is
+$(64\times1152)/(736\times48)=\FSNum{2.087}$, which lies slightly
+further from $1$ than the risk ratio does, because a risk of $8\%$ is
+not rare enough for odds and risks to coincide.
+\item The \FSConcept{number needed to harm} is $1/0.04=\FSNum{25}$,
+which would mean one extra case for every $25$ daily drinkers over
+five years \emph{if} the association were causal, although this design
+alone does not establish that it is causal.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Worked Example: Intervals, With Methods Named}
+\begin{itemize}\fsitems[0.8em]
+\item Risk difference \FSNum{$0.040$}, $95\%$ CI $0.018$ to $0.062$ by
+the \FSKey{unpooled Wald} method (separate binomial variances, no
+continuity correction); the number needed to harm is $25$ with
+reciprocal Wald CI $16.2$ to $55.0$.
+\item Risk ratio \FSNum{$2.00$}, $95\%$ CI $1.39$ to $2.88$ by the
+\FSKey{log-scale Wald} method; odds ratio \FSNum{$2.087$}, $95\%$ CI
+$1.42$ to $3.07$ by the log-scale Wald method.
+\item Pearson's chi-square test \FSKey{without Yates' correction}
+gives $X^2=14.53$, $p\approx0.0001$; \FSKey{with Yates' correction}
+(the R and scipy $2\times2$ default) $X^2=13.78$, $p\approx0.0002$;
+Fisher's exact test (two-sided, probability ordering) gives
+$p\approx0.0002$.
+\item The methods agree here because counts are large; naming them
+still matters, because the defaults differ and the next sections show
+where they part company.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: concept, proof
+\begin{frame}{Why the Odds Ratio Survives Case-Control Sampling}
+\begin{proposition}
+If we multiply a \emph{column} of a $2\times2$ table by a positive
+constant, where the columns record case or non-case status and hence
+form the sampling margin of a case-control study, then the odds ratio
+is unchanged, although the naive risks computed from the table do
+change. If we instead multiply a \emph{row} of the table, where the
+rows record the exposure groups, then the odds ratio is again
+unchanged and the risk in that row is also unchanged, so that scaling
+a row changes the precision of the estimate rather than the risk
+itself.
+\end{proposition}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Why the Odds Ratio Survives (continued)}
+\begin{proofup}
+Suppose that the four cells of the table are $a$, $b$, $c$ and $d$, so
+that the odds ratio is $ad/(bc)$. If we scale the non-case column by a
+factor of $k$, then the odds ratio becomes $a(kd)/((kb)c)=ad/(bc)$ and
+is therefore unchanged, whereas the exposed ``risk'' becomes
+$a/(a+kb)$, which depends on $k$ and is thus a consequence of our
+sampling choice rather than of the biology. If we instead scale the
+exposed row by a factor of $k$, then the risk in that row becomes
+$ka/(ka+kb)=a/(a+b)$ and is therefore unchanged. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item This \FSKey{invariance} is the whole reason that case-control
+studies exist, because we can sample all of the rare cases and only a
+fraction of the non-cases as controls, and the odds ratio from that
+sample still estimates the odds ratio in the underlying cohort.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: example
+\begin{frame}{Case-Control From the Same Cohort: OR Yes, Risks No}
+Suppose that we now take all $112$ cases from the cohort table,
+together with one quarter of the non-cases, which gives us $184$
+exposed controls and $288$ unexposed controls \FSSynthetic{}.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+case-control & case & control & naive ``risk''\\\midrule
+daily sugary drinks & $64$ & $184$ & $64/248=25.8\%$\\
+not daily & $48$ & $288$ & $48/336=14.3\%$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item The row totals in this table no longer count everyone whom we
+followed, because we deliberately sampled only a fraction of the
+non-cases, and this is why the last column is labelled as a naive
+``risk'' rather than as a risk.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Case-Control From the Same Cohort (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The odds ratio from this case-control sample is
+$(64\times288)/(184\times48)=\FSNum{2.087}$, which is identical to the
+odds ratio that we computed from the full cohort.
+\item The figures of $25.8\%$ and $14.3\%$ are nevertheless sampling
+\FSWarn{artefacts}, because if we had chosen half of the non-cases
+instead of one quarter of them, then both of these ``risks'' would
+have changed (to $14.8\%$ and $7.7\%$) even though nothing about
+diabetes itself had changed.
+\item We should therefore report the odds ratio from this design, and
+we should refuse to report the risk difference, the risk ratio and the
+number needed to harm unless external incidence data are supplied.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: visual
+\begin{frame}{Cohort Risks Versus Case-Control Artefacts, Pictured}
+The blue bars are the cohort risks \FSSynthetic{}; the amber bars are
+the naive ``risks'' after sampling one quarter of non-cases. Only the
+odds ratio is the same in both designs.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=5cm,ybar,bar width=16pt,
+  ylabel={``risk'' (\%)},ymin=0,ymax=30,ytick={0,10,20,30},
+  xmin=0.3,xmax=2.7,xtick={1,2},
+  xticklabels={daily sugary drinks,not daily},
+  nodes near coords,nodes near coords style={font=\small},
+  legend pos=north west]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=0pt]
+  table[x=x,y=pct,meta=label,col sep=comma] {data/fig_risks_cohort.csv};
+\addlegendentry{cohort risk}
+\addplot[fill=FSAmber!60,draw=FSAmber,bar shift=0pt]
+  table[x=x,y=pct,meta=label,col sep=comma] {data/fig_risks_casecontrol.csv};
+\addlegendentry{case-control naive ``risk''}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Reading the Risk Bars}
+\begin{itemize}\fsitems[0.9em]
+\item The amber bars tower over the blue bars, not because diabetes
+became commoner, but because we \FSKey{discarded} three quarters of
+the non-cases from the denominators.
+\item The ratio of the amber bars is $25.8/14.3\approx1.81$, which is
+not the cohort risk ratio of $2.0$; the cross-product ratio, by
+contrast, is $\FSNum{2.087}$ in both designs.
+\item Whenever a reported ``risk'' looks implausibly large, ask which
+margin the design fixed before believing the denominator.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: example, interpret
+\begin{frame}{Warning: Design Does Not Remove Confounding}
+\begin{itemize}\fsitems[0.8em]
+\item Consider a hypothetical observational study which finds that
+people who use sunscreen develop more skin cancer than people who do
+not use sunscreen.
+\item In that example, exposure to the sun drives both the use of
+sunscreen and the development of cancer, and so the observed
+association can reverse the truth about the effect of sunscreen.
+\item The same warning applies to our Hong Kong example, because daily
+consumers of sugary drinks may differ from other adults in their
+income, their sleep, their shift work and their overall diet.
+\item Each of those differences is a candidate \FSConcept{confounder}
+of the association that we computed from the cohort table.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Design Does Not Remove Confounding (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Cohort, case-control and cross-sectional designs are all
+\FSConcept{observational} designs, because none of them assigns the
+exposure, and therefore none of them alone licences us to say that the
+exposure causes the outcome.
+\item Stratification, which we study in Topic~E2.6, and regression
+adjustment, which we study in Block~D, can handle confounders that we
+have \emph{measured}.
+\item Confounders that we have not measured remain part of the scope
+statement of the analysis, and we should state that limitation openly
+rather than omitting it as a footnote.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: prompt
+\begin{frame}{Prompting AI on Design: Pin the Estimand First}
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant will happily compute any measure from any table,
+including risks from a case-control study, where those risks are
+\FSWarn{meaningless}.
+\item The prompting skill in this setting is to state the design and to
+forbid the unlicensed measures before we ask for any numbers.
+\item We therefore paste the five-clause contract from Topic~1.4 in
+full (quoted verbatim in the copy-ready appendix), and then we add the
+task prompt on the next two slides.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Cohort and Case-Control Estimands}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File drinks_cohort_synthetic.csv: 2000 rows, cohort design, 5-year follow-up; daily_sugary_drinks (binary 0/1, 1 = daily) and new_diabetes (binary 0/1, 1 = new diagnosis); no missing-value codes. File drinks_casecontrol_synthetic.csv: 584 rows sampled on outcome from the same cohort (all cases, one quarter of non-cases); daily_sugary_drinks (0/1) and case (0/1); no missing codes. Question: which effect measures does each design estimate?
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Cohort and Case-Control Estimands (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells for each file, then for the cohort give risks, risk difference with unpooled Wald 95 percent CI, risk ratio and odds ratio with log-scale Wald 95 percent CIs, number needed to harm from the risk difference, Pearson chi-square with Yates correction off and on, and Fisher exact test; for the case-control file give only the odds ratio and show the naive risks labelled as sampling artefacts. Name every method and default. Give results, interpretation and assumptions separately, with no causal language, because exposure was not assigned. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+{\small Naming the design in the prompt is what makes the scope statement in the answer checkable, rather than merely decorative.}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Designs}
+AI-generated code, checked by running (\texttt{code/designs.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/designs.R}
+\begin{itemize}\fsitems[0.6em]\item Rows and missing cells print first, for both files, exactly as prompted.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/designs.R}
+\begin{itemize}\fsitems[0.6em]\item \texttt{se\_rd} is the \FSKey{unpooled} Wald standard error: separate variances, no continuity correction.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=23,lastline=33]{code/designs.R}
+\begin{itemize}\fsitems[0.6em]\item Ratio intervals are built on the \FSConcept{log scale} and exponentiated back, so they cannot cross zero.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=34,lastline=42]{code/designs.R}
+\begin{itemize}\fsitems[0.6em]\item \texttt{chisq.test} applies \FSConcept{Yates' correction} by default in a $2\times2$ table; \texttt{correct = FALSE} turns it off.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Designs}
+AI-generated code, checked by running (\texttt{code/designs.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/designs.py}
+\begin{itemize}\fsitems[0.6em]\item \texttt{crosstab} sorts labels, so cells are read by \FSKey{label} (\texttt{t.loc[1,1]}), never by position.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/designs.py}
+\begin{itemize}\fsitems[0.6em]\item The same unpooled Wald and log-scale Wald formulas as in R, so the two languages must agree digit for digit.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/designs.py}
+\begin{itemize}\fsitems[0.6em]\item scipy's \texttt{chi2\_contingency} also defaults to \FSConcept{Yates' correction} in a $2\times2$ table.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=44]{code/designs.py}
+\begin{itemize}\fsitems[0.6em]\item scipy's \texttt{fisher\_exact} returns the \FSKey{sample} odds ratio and no interval; R returns an exact conditional estimate and interval.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=45,lastline=50]{code/designs.py}
+\begin{itemize}\fsitems[0.6em]\item Versions actually used print at the end, so the output is self-documenting.\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Designs}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{outputs/designs-R.txt}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Designs (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=25]{outputs/designs-R.txt}
+{\small Verbatim console output of \texttt{code/designs.R}, shipped as \texttt{outputs/designs-R.txt}; the R version actually used is printed in the output itself.}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Designs}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=12]{outputs/designs-python.txt}
+{\small Verbatim console output of \texttt{code/designs.py}, shipped as \texttt{outputs/designs-python.txt}; versions actually used are printed in the output itself.}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Reading the Designs Output: R Versus Python}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages agree: risks \FSNum{$0.080$} and \FSNum{$0.040$},
+risk difference $0.040$ (unpooled Wald CI $0.018$ to $0.062$), risk
+ratio $2.000$ (log-scale Wald CI $1.391$ to $2.876$), odds ratio
+$2.087$ (log-scale Wald CI $1.419$ to $3.069$).
+\item Defaults compared: Yates' correction is \FSKey{on by default} in
+both R \texttt{chisq.test} and scipy \texttt{chi2\_contingency} for a
+$2\times2$ table, shrinking $X^2$ from $14.528$ to $13.781$; turn it
+off in both to match the hand calculation, and say so.
+\item Fisher's exact $p\approx0.0002$ agrees in both languages, but
+the odds ratio beside it differs in kind: R reports the
+\FSConcept{exact conditional} estimate with an exact interval, scipy
+the sample odds ratio $2.087$ with no interval. Label which you quote.
+\item The case-control file returns naive risks $0.258$ and $0.143$
+labelled as artefacts, with the odds ratio unchanged at
+\FSNum{$2.087$}: the design, not the software, decides what is real.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups: Designs}
+\begin{itemize}\fsitems[0.3em]
+\item \FSWarn{Weak:} ``Analyse drinks\_casecontrol\_synthetic.csv and
+tell me the risk in each group.'' It never states the design, so the
+assistant will report $25.8\%$ versus $14.3\%$ as if they were risks.
+\item \FSGood{Improved:} the prompt above, which names both designs,
+the sampling fraction, the licensed measures and every interval
+method before asking for numbers.
+\item Follow-up 1 (assumptions): ``Which margin did each design fix,
+and which measures does that licence?'' Shown change: risks, risk
+difference and number needed to harm are withdrawn for the
+case-control file; only the odds ratio stays.
+\item Follow-up 2 (cross-check): ``Rewrite in the other language with
+Yates off in both.'' Shown change: $X^2$ moves $13.781\to14.528$ in
+both languages, matching the hand calculation.
+\item Follow-up 3 (explain): ``Explain why the odds ratio is identical
+in the two files.'' Shown change: the answer must cite column scaling.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{AI and Verification: Right Arithmetic, Wrong Design}
+Suppose that an AI assistant returns the following illustrative
+output, invented for this slide \FSSynthetic{}.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``In the case-control sample the risk was $25.8\%$ in drinkers vs
+$14.3\%$ in non-drinkers, so sugary drinks cause an $11.5$-point
+increase; number needed to harm $\approx9$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount. The fractions $64/248$ and $48/336$ have
+denominators fixed by our sampling of controls, not by follow-up of a
+cohort. \FSHcode{H1}
+\item \textbf{R}ecompute. The odds ratio of $2.087$ is correct and
+design-proof, whereas the ``risks'', risk difference and number
+needed to harm are artefacts of the one-quarter control fraction: the
+output chose the wrong \FSConcept{estimand} for the design.
+\FSHcode{H2}
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{C.R.O.S.S. Audit: Designs (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{O}ther tools. A fresh chat that agrees proves nothing,
+because both tools read the same table without knowing the design
+that produced it.
+\item \textbf{S}tatistical principles. Case-control sampling licences
+the odds ratio only, as the invariance proof showed, and an
+observational design licences no causal verb at all. \FSHcode{H4}
+\item \textbf{S}ources and scope. These data are synthetic, so no
+claim about the Hong Kong population follows from them.
+\item Verdict: report the odds ratio $2.087$ with its named interval,
+and refuse the risks, risk difference and number needed to harm from
+this design.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\section{Prevalence and Incidence}
+\begin{frame}{Predict First: A Rising Prevalence}
+\FSPredict{A survey finds that prevalence has doubled in ten years.
+Predict two different stories that could explain this, only one of
+which means more people are newly falling ill. Which quantity would
+you demand before writing the headline?}
+\FSID{E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: concept
+\begin{frame}{Prevalence Is a Stock, Incidence Is a Flow}
+\begin{definition}
+The \FSConcept{prevalence} of a condition is the proportion of a
+population who have the condition at a particular moment, so that we
+compute it by dividing the number of existing cases by the size of the
+population. The \FSConcept{incidence} of a condition counts
+\emph{new} cases, and we can express it either as a risk over a stated
+period or as a rate per unit of person-time at risk.
+\end{definition}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Prevalence Is a Stock, Incidence Is a Flow (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a cross-sectional survey of $1{,}000$ Hong Kong
+adults \FSSynthetic{} finds $46$ existing cases of diabetes, so that
+the survey estimates a prevalence of \FSNum{$4.6\%$} ($95\%$ CI $3.5\%$
+to $6.1\%$ by the \FSKey{Wilson score} method).
+\item This survey tells us nothing directly about how fast new cases
+are arising, because cases that last a long time accumulate in the
+stock of existing cases.
+\item Confusing prevalence with incidence is the commonest design
+error in health headlines, and the units usually give the error away.
+\item Prevalence is \FSKey{dimensionless}, whereas an incidence rate
+carries units of ``per person-year''.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: example
+\begin{frame}{Person-Time: Incidence Rates From the Cohort}
+\begin{itemize}\fsitems[0.8em]
+\item In practice, follow-up is rarely equal for everyone, because
+people move away, die, or receive their diagnosis early.
+\item Suppose that we stipulate person-years \FSSynthetic{} of
+$3{,}800$ for the exposed group and $5{,}900$ for the unexposed group
+in the cohort table.
+\end{itemize}
+\begin{align*}
+\text{rate}_{\text{exposed}} &= 64/3800 = 16.8 \text{ per } 1{,}000
+\text{ person-years},\\
+\text{rate}_{\text{unexposed}} &= 48/5900 = 8.1 \text{ per } 1{,}000
+\text{ person-years},\\
+\text{rate ratio} &= 16.8/8.1 \approx 2.07.
+\end{align*}
+The rate ratio is \FSNum{$2.070$} with $95\%$ CI $1.42$ to $3.01$ by
+the \FSKey{log-scale Wald} method based on the case counts
+($\text{SE}=\sqrt{1/64+1/48}$ on the log scale).
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Person-Time: Incidence Rates (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{rate ratio} of $2.07$ lies close to the risk
+ratio of $2.0$ in this example, because the amount of follow-up is
+similar in the two groups.
+\item When follow-up is very unequal between the groups, the rate
+ratio and the risk ratio can differ materially from each other.
+\item In that situation, the rate is usually the honest summary,
+because it credits each group only with the \FSKey{person-time} during
+which its members were actually at risk.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: visual
+\begin{frame}{Incidence Rates, Pictured}
+New cases per $1{,}000$ person-years \FSSynthetic{}, from the shipped
+person-time file; the bars are redrawn from the R/Python output.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=5cm,ybar,bar width=26pt,
+  ylabel={new cases per 1,000 person-years},ymin=0,ymax=20,
+  ytick={0,5,10,15,20},xmin=0.3,xmax=2.7,xtick={1,2},
+  xticklabels={daily sugary drinks,not daily},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSTeal!50,draw=FSTeal,bar shift=0pt]
+  table[x=x,y=rate,meta=label,col sep=comma] {data/fig_rates.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: concept, proof
+\begin{frame}{Prevalence $\approx$ Incidence $\times$ Duration}
+\begin{proposition}
+In a steady state, the \FSConcept{prevalence odds} equal the incidence
+rate multiplied by the mean duration of the condition, so that
+$P/(1-P)=I\times D$. When the condition is rare, this relation gives
+the approximation $P\approx I D$.
+\end{proposition}
+\begin{proofup}[Proof idea]
+New cases enter the prevalent pool at a rate of $I$ per susceptible
+person, and each case then stays in the pool for about $D$ years. In a
+steady state the inflow to the pool balances the outflow from the
+pool, which gives us the equation $I(1-P)=P/D$, and this equation
+rearranges to the claimed relation. \qed
+\end{proofup}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Prevalence and Duration: A Numerical Check}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the incidence rate is $I=10$ per $1{,}000$ people
+per year, and suppose that the mean duration is $D=5$ years.
+\item The prevalence odds are then equal to $0.05$, and therefore the
+prevalence itself is $P=0.05/1.05=\FSNum{4.76\%}$.
+\item The approximation $ID=5\%$ is close to this exact value, because
+the prevalence $P$ is small enough that the odds and the proportion
+are nearly the same.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: visual
+\begin{frame}{A Bigger Stock Need Not Mean Faster Inflow}
+Suppose that the baseline pool \FSSynthetic{} has an incidence of
+$I=5$ per $1{,}000$ per year and a mean duration of $D=5$ years, so
+that the prevalence is $2.44\%$. If we double the incidence, or if we
+instead double the duration, then in either case the prevalence
+becomes $4.76\%$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=5cm,ybar,bar width=22pt,
+  ylabel={prevalence (\%)},ymin=0,ymax=5.6,ytick={0,1,2,3,4,5},
+  xmin=0.4,xmax=3.6,xtick={1,2,3},
+  xticklabels={baseline,double incidence,double duration},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=0pt]
+  table[x=x,y=pct,meta=label,col sep=comma] {data/fig_prevalence.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Reading the Prevalence Bars}
+\begin{itemize}\fsitems[0.9em]
+\item The second and third bars reach exactly the same height, even
+though they tell completely different stories about what is happening
+to the disease.
+\item When a treatment improves survival, the duration $D$ becomes
+longer and the prevalence rises, and this rise is \FSGood{good news}
+that is easily misread as an epidemic.
+\item Whenever we see prevalence change, we should therefore ask which
+of the incidence $I$ or the duration $D$ has moved.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Prevalence, Incidence and Person-Time}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File person_time_synthetic.csv: 2 rows (daily, not_daily); group (category), new_cases (count) and person_years (person-years at risk); no missing-value codes. File prevalence_survey_synthetic.csv: 1 row; existing_cases (count, 46) and population (count, 1000); no missing codes. File prevalence_scenarios_synthetic.csv: 3 rows; scenario (category), incidence_per_1000_year (rate per 1000 person-years) and mean_duration_years (years); no missing codes. Question: how do incidence rates, prevalence and duration relate?
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Prompt: Prevalence, Incidence and Person-Time (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then give incidence rates per 1000 person-years, the rate ratio with log-scale Wald 95 percent CI based on the case counts, prevalence with Wilson score 95 percent CI, and for each scenario the exact prevalence from prevalence odds equals incidence times duration, beside the rare-disease approximation. Name every method and default, and keep prevalence (a proportion) separate from incidence (new cases per person-time). Give results, interpretation and assumptions separately, with no causal language. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Prevalence and Incidence}
+AI-generated code, checked by running (\texttt{code/prevalence.R}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/prevalence.R}
+\begin{itemize}\fsitems[0.6em]\item Rows and missing cells print first; rates divide new cases by \FSKey{person-years}, never by headcount alone.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Prevalence and Incidence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/prevalence.R}
+\begin{itemize}\fsitems[0.6em]\item The Wilson score interval is written out in full, so no package default can silently replace it with a Wald interval.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated R Code: Prevalence and Incidence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=23,lastline=28]{code/prevalence.R}
+\begin{itemize}\fsitems[0.6em]\item Exact prevalence $ID/(1+ID)$ is printed beside the approximation $ID$, so the gap is visible.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Prevalence and Incidence}
+AI-generated code, checked by running (\texttt{code/prevalence.py}):
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/prevalence.py}
+\begin{itemize}\fsitems[0.6em]\item Same formulas as R: log-scale Wald for the rate ratio, Wilson score for prevalence.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Prevalence and Incidence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/prevalence.py}
+\begin{itemize}\fsitems[0.6em]\item pandas reads the three small files; row counts print before any rate is computed.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Prevalence and Incidence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/prevalence.py}
+\begin{itemize}\fsitems[0.6em]\item Scenario loop prints exact and approximate prevalence side by side.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Generated Python Code: Prevalence and Incidence (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=34]{code/prevalence.py}
+\begin{itemize}\fsitems[0.6em]\item Versions actually used print at the end.\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Actual R Output (Verbatim): Prevalence}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/prevalence-R.txt}
+{\small Verbatim console output of \texttt{code/prevalence.R}, shipped as \texttt{outputs/prevalence-R.txt}; the R version actually used is printed in the output itself.}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Actual Python Output (Verbatim): Prevalence}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/prevalence-python.txt}
+{\small Verbatim console output of \texttt{code/prevalence.py}, shipped as \texttt{outputs/prevalence-python.txt}; versions actually used are printed in the output itself.}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Reading the Prevalence Output: R Versus Python}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages agree: rates \FSNum{$16.8$} and \FSNum{$8.1$} per
+$1{,}000$ person-years, rate ratio $2.070$ (log-scale Wald CI $1.424$
+to $3.010$), prevalence $0.046$ (Wilson score CI $0.035$ to $0.061$).
+\item Defaults compared: neither language offers a one-line Wilson
+interval in base tools, so both scripts write it out; a Wald interval
+for prevalence would give $0.033$ to $0.059$ and can misbehave near
+$0$ or $1$, which is why the method must be \FSKey{named}.
+\item The scenario lines show exact prevalence $2.44\%\to4.76\%$ under
+both doubling stories, while the approximation $ID$ overstates each
+value ($2.50\%$ and $5.00\%$).
+\item Units are the audit trail: prevalence is a proportion, incidence
+is new cases per person-time, and the output keeps them in separate
+lines.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Weak Prompt, Improved Prompt, Follow-Ups: Prevalence}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Weak:} ``Diabetes is up to $4.76\%$; how many new cases
+is that?'' It confuses the stock with the flow and invites the
+assistant to invent an incidence.
+\item \FSGood{Improved:} the prompt above, which separates
+person-time, existing cases and duration scenarios into three named
+files with units.
+\item Follow-up 1 (assumptions): ``What steady-state assumption does
+prevalence odds $=ID$ need?'' Shown change: the answer must state
+constant incidence and duration, or withdraw the identity.
+\item Follow-up 2 (plot): ``Plot the three scenario prevalences.''
+Shown change: the redrawn bar chart in this section, with the two
+doubling bars at identical height $4.76\%$.
+\item Follow-up 3 (cross-check): ``Rewrite in the other language.''
+Shown change: none in the numbers, which is exactly the agreement we
+want; any gap would expose a Wald-versus-Wilson default.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{AI and Verification: Prevalence Is Not Incidence}
+Suppose that an AI assistant returns the following illustrative
+output, invented for this slide \FSSynthetic{}.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Prevalence rose from $2.44\%$ to $4.76\%$, so new cases have doubled
+and prevention has failed.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount. The survey counted \emph{existing} cases
+($46$ of $1{,}000$); no new-case count or person-time appears anywhere
+in the claim. \FSHcode{H1}
+\item \textbf{R}ecompute. Doubling duration alone moves prevalence
+$2.44\%\to4.76\%$ with incidence fixed at $5$ per $1{,}000$ per year,
+so the arithmetic cannot distinguish the two stories. \FSHcode{H2}
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{C.R.O.S.S. Audit: Prevalence (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{O}ther tools. Recomputing $ID/(1+ID)$ in R and Python
+agrees, but agreement on the formula does not supply the missing
+incidence data.
+\item \textbf{S}tatistical principles. Prevalence $\approx ID$ mixes a
+flow with a duration; a stock alone cannot identify either factor.
+\FSHcode{H4}
+\item \textbf{S}ources and scope. The scenarios are synthetic steady
+states, so no claim about real diabetes trends follows.
+\item Verdict: refuse the headline; report incidence $I$ and duration
+$D$ separately, or state plainly that only prevalence was measured.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: Before the Exercises}
+\FSPredict{For each exercise, first predict which margin the design
+fixed and which measures are therefore licensed. If your prediction
+and your calculation disagree, the design wins.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+% FS-ID: E2.4.1 | FS-STAGE: practice
+\begin{frame}{Exercises: Naming the Design}
+\begin{enumerate}\fsitems[0.9em]
+\item A hospital recruits $200$ patients who have a rare liver
+condition and $200$ matched patients who do not have the condition,
+and it then asks all of these patients about their use of herbal tea.
+Name the design of this study, and name the one effect measure that
+the design estimates directly.
+\item From the case-control table, an AI assistant reports a risk ratio
+of $25.8/14.3\approx1.80$. Explain in two sentences why this number is
+not the cohort risk ratio of $2.0$, and state what change to the
+sampling would move the number again.
+\end{enumerate}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Exercises (continued): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \FSConcept{Transfer (transport).} Suppose that the MTR wants to
+estimate the effect of a new signalling system on train delays. Sketch
+a cohort-style sampling of train-days and a case-control-style sampling
+of train-days, and say what each of these designs estimates.
+\end{enumerate}
+\FSID{E2.4.1}
+\end{frame}
+
+% FS-ID: E2.4.2 | FS-STAGE: practice
+\begin{frame}{Exercises: Prevalence and Incidence}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that the incidence is $I=2$ per $1{,}000$ people per
+year, and suppose that the mean duration is $D=10$ years. Estimate the
+prevalence, both exactly and by using the approximation $ID$.
+\item Suppose that the risks in two groups are $0.2\%$ and $0.1\%$
+respectively. Compute the risk ratio and the odds ratio, and state the
+lesson that this example teaches us about rare outcomes in
+case-control studies.
+\end{enumerate}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \FSWarn{Refuse or repair.} Consider the claim that, because the
+prevalence of diabetes in our survey rose from $2.44\%$ to $4.76\%$,
+the number of new cases must have doubled, and write the honest
+version of this sentence.
+\end{enumerate}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Method-Transfer Exercise: A New Dataset}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{6}
+\item \FSConcept{Method transfer.} The file
+\texttt{transfer\_shift\_synthetic.csv} \FSSynthetic{} has $600$ rows
+from a cohort design: \texttt{night\_shift} (binary 0/1, 1 = night
+shift) and \texttt{new\_hypertension} (binary 0/1, new diagnosis over
+the follow-up period), with no missing codes. Modify one prompt from
+this topic for this file, run it in both R and Python, and report the
+risks, risk difference with unpooled Wald $95\%$ CI, risk ratio, odds
+ratio with log-scale Wald $95\%$ CI, and Pearson's chi-square test
+with Yates' correction off and on. Explain one default or assumption
+difference between the languages, state which measures would survive
+if the same table came from a case-control sample, and finish with a
+one-sentence C.R.O.S.S. audit.
+\end{enumerate}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+
+% FS-STAGE: gate
+\begin{frame}{Stop: Attempt the Exercises Before Reading the Answers}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here.} You have now seen every exercise in this
+topic, and no answer to any of them has appeared on the question slides.
+\item Attempt all of the exercises first, and write your answers down in
+full before you advance past this slide.
+\item The answers follow on separate frames in the self-study build, so
+that you can check a complete attempt rather than peek at an answer
+halfway through a question.
+\end{itemize}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Exercises 1--2 Answer (Self-Study): Naming the Design}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (1) This is a case-control study, and it estimates the odds
+ratio directly, with a matched analysis such as a conditional or
+Mantel--Haenszel analysis, as Topic~E2.6 will explain. (2) The
+denominators mix all of the cases with a one-quarter sample of the
+non-cases, so both ``risks'' depend on the sampling fraction. Sampling
+one half of the non-cases instead would move the ratio to
+approximately $1.93$, whereas the odds ratio would stay at $2.087$.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Exercise 3 Answer (Self-Study): Transfer}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (3) In the cohort-style design, we follow train-days with
+the new system and train-days without it, and we compare the risks of
+delay between the two groups, so that we can estimate a risk
+difference and a risk ratio. In the case-control-style design, we
+sample delayed days and non-delayed days and then look back at the
+status of the signalling system on those days, so that we can estimate
+the odds ratio only.
+\end{itemize}
+\FSID{E2.4.1}
+\end{frame}
+
+\begin{frame}{Exercises 4--5 Answer (Self-Study): Prevalence and Incidence}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (4) The prevalence odds are $0.02$, so the prevalence itself
+is $P=0.02/1.02\approx1.96\%$, whereas the approximation gives
+$ID=2\%$, which is close because $P$ is small. (5) The risk ratio is
+$2.0$, and the odds ratio is
+$(0.002/0.998)/(0.001/0.999)\approx2.002$, so the odds ratio is
+approximately equal to the risk ratio when the outcome is rare. This
+is why odds ratios from case-control studies are read as approximate
+risk ratios in that setting, and only in that setting.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\begin{frame}{Exercise 6 Answer (Self-Study): Refuse or Repair}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Answer.} (6) We should refuse the claim as it is stated, because the
+prevalence bars show that doubling the duration produces exactly the
+same prevalence while the incidence stays unchanged. The honest report
+therefore states the incidence $I$ and the duration $D$ separately,
+rather than inferring either one from the prevalence alone.
+\end{itemize}
+\FSID{E2.4.2}
+\end{frame}
+
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Method-Transfer Answer (Self-Study)}
+The table is $36/204$ for night shift ($n=240$) and $27/333$ for day
+shift ($n=360$), so the risks are \FSNum{$0.150$} and \FSNum{$0.075$}.
+The risk difference is $0.075$ with unpooled Wald $95\%$ CI $0.022$ to
+$0.128$; the risk ratio is $2.000$; the odds ratio is $2.176$ with
+log-scale Wald $95\%$ CI $1.283$ to $3.692$. Pearson's chi-square test
+without Yates' correction gives $p\approx0.0033$, and with the Yates
+default in both R and scipy $p\approx0.0051$: the default difference
+to explain is that both languages apply Yates automatically in a
+$2\times2$ table, so it must be switched off explicitly in both to
+match a hand calculation. If the table had come from a case-control
+sample, only the odds ratio $2.176$ would survive; the risks, risk
+difference and risk ratio would be sampling artefacts. C.R.O.S.S.
+audit: counts sum to $600$ with no missing cells, every measure
+recomputes from the table in both languages, the cohort design
+licences risks while no causal verb is used, and the synthetic scope
+supports no claim about real shift workers. Checked code is shipped
+as \texttt{code/transfer.R} and \texttt{code/transfer.py} with
+verbatim outputs in the topic files.
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+\fi
+\begin{frame}[fragile]{Prompt Card: Study Designs and Estimands}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [exposure] is [type/unit], [outcome] is [type/unit], missing codes are [codes/none], and my design is [cohort sampled on exposure / case-control sampled on outcome / cross-sectional snapshot], with follow-up [period/person-time/none].
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Prompt Card: Study Designs and Estimands (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+My question is [question]. Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then report only the measures my design estimates: [risks, risk difference, risk ratio, odds ratio, number needed to harm / odds ratio only / prevalence contrasts / incidence rates], each with a named 95 percent CI method, and any test with Yates correction and exact-test definition stated. Give results, interpretation and assumptions separately, with no causal language unless exposure was assigned. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have matched study designs to the estimands
+that they licence, namely the risk difference, the risk ratio, the
+odds ratio and the number needed to harm, and we have distinguished
+prevalence from incidence and from person-time rates.
+\item The control of confounding is the subject of Topics~E2.6 and
+11.3, and logistic modelling is the subject of Topics~E2.7--E2.9.
+\end{itemize}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+
+\begin{frame}[label=fse24-case-g93]{What Good Looks Like (G93): The Design Limits the Estimand}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{Positive exemplar} --- material produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because it models good practice rather than an error.
+\item In this topic, sampling all cases but only a quarter of non-cases leaves the odds ratio unchanged while the naive ``risks'' become artefacts of the sampling fractions: \FSKey{case-control data give the odds ratio, not the risk}.
+\item \FSGood{Ask what the design can estimate before asking what the estimate is} --- no analysis, however fluent, can recover a quantity the sampling scheme never identified.
+\end{itemize}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The prospective/retrospective framing, the long-running nurses'
+cohort example and the hypothetical sunscreen-and-skin-cancer
+confounding example are adapted from \emph{Introduction to Modern
+Statistics} (IMS2), Cetinkaya-Rundel \& Hardin, OpenIntro,
+CC BY-SA 3.0.
+\item All other examples, exercises and datasets in this topic are
+original synthetic teaching constructions, shipped with the topic
+files together with the code and verbatim outputs shown on the slides.
+\end{itemize}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+
+\section{Copy-ready prompts}
+\begin{frame}[fragile]{Copy-Ready Prompt Contract (Topic 1.4)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Five-clause prompt contract (Topic 1.4), paste verbatim before the task prompt:
+1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+5. End with three checks a human should perform before trusting this output.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Designs (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File drinks_cohort_synthetic.csv: 2000 rows, cohort design, 5-year follow-up; daily_sugary_drinks (binary 0/1, 1 = daily) and new_diabetes (binary 0/1, 1 = new diagnosis); no missing-value codes. File drinks_casecontrol_synthetic.csv: 584 rows sampled on outcome from the same cohort (all cases, one quarter of non-cases); daily_sugary_drinks (0/1) and case (0/1); no missing codes. Question: which effect measures does each design estimate?
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Designs (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells for each file, then for the cohort give risks, risk difference with unpooled Wald 95 percent CI, risk ratio and odds ratio with log-scale Wald 95 percent CIs, number needed to harm from the risk difference, Pearson chi-square with Yates correction off and on, and Fisher exact test; for the case-control file give only the odds ratio and show the naive risks labelled as sampling artefacts. Name every method and default. Give results, interpretation and assumptions separately, with no causal language, because exposure was not assigned. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Prevalence (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing synthetic data with Copilot (CUHK account). File person_time_synthetic.csv: 2 rows (daily, not_daily); group (category), new_cases (count) and person_years (person-years at risk); no missing-value codes. File prevalence_survey_synthetic.csv: 1 row; existing_cases (count, 46) and population (count, 1000); no missing codes. File prevalence_scenarios_synthetic.csv: 3 rows; scenario (category), incidence_per_1000_year (rate per 1000 person-years) and mean_duration_years (years); no missing codes. Question: how do incidence rates, prevalence and duration relate?
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt: Prevalence (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then give incidence rates per 1000 person-years, the rate ratio with log-scale Wald 95 percent CI based on the case counts, prevalence with Wilson score 95 percent CI, and for each scenario the exact prevalence from prevalence odds equals incidence times duration, beside the rare-disease approximation. Name every method and default, and keep prevalence (a proportion) separate from incidence (new cases per person-time). Give results, interpretation and assumptions separately, with no causal language. There is no randomness, so no seed is needed. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Study Designs (1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+I am a non-statistics major analysing [synthetic/open] data in [file], with [n] rows; [exposure] is [type/unit], [outcome] is [type/unit], missing codes are [codes/none], and my design is [cohort sampled on exposure / case-control sampled on outcome / cross-sectional snapshot], with follow-up [period/person-time/none].
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}
+\begin{frame}[fragile]{Copy-Ready Prompt Card: Study Designs (2 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm]
+My question is [question]. Please write R code (base R) and Python code (pandas, scipy) that first print rows and missing cells, then report only the measures my design estimates: [risks, risk difference, risk ratio, odds ratio, number needed to harm / odds ratio only / prevalence contrasts / incidence rates], each with a named 95 percent CI method, and any test with Yates correction and exact-test definition stated. Give results, interpretation and assumptions separately, with no causal language unless exposure was assigned. Name every default. There is no randomness, so no seed is needed [or: set seed ...]. The five-clause prompt contract (Topic 1.4) applies.
+\end{lstlisting}
+{\small Copy-ready plain text: select the text in the box and paste it into Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E2.4.1, E2.4.2}
+\end{frame}

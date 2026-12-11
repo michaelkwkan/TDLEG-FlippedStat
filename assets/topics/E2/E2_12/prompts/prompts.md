@@ -3,7 +3,7 @@
 ## contract
 
 ```text
-Five-clause prompt contract (Topic 1.9), paste verbatim
+Five-clause prompt contract (Topic 1.4), paste verbatim
 before the task prompt:
 1. Use only the attached file. Before any analysis,
 report the rows and columns you read and the missing
@@ -25,7 +25,7 @@ before trusting this output.
 ```text
 I am a non-statistics major using Copilot on my CUHK
 account. The synthetic file
-data/satisfaction_synthetic.csv has 400 rows, one row
+data/satisfaction_synthetic.csv (scoped: E2_12/satisfaction_synthetic.csv) has 400 rows, one row
 per respondent. Variables: y (ordered reply, text
 labels SD, D, A, SA in that order from strongly
 disagree to strongly agree) and group (text, A is the
@@ -52,7 +52,7 @@ above D and above A, and compare them with the common
 odds ratio as a proportional-odds check. Keep results,
 interpretation and assumptions separate. Use no causal
 language, because assignment is not in the file. The
-five-clause prompt contract (Topic 1.9) applies, and
+five-clause prompt contract (Topic 1.4) applies, and
 it is quoted in full in the appendix of this deck.
 There is no randomness, so no seed is
 needed. Use synthetic or approved open data only.
@@ -83,7 +83,7 @@ being satisfied.
 ```text
 I am a non-statistics major using Copilot on my CUHK
 account. The synthetic file
-data/commute_synthetic.csv has 2000 rows, one row per
+data/commute_synthetic.csv (scoped: E2_12/commute_synthetic.csv) has 2000 rows, one row per
 commuter. Variables: mode (nominal text label, MTR,
 bus, walk or taxi, with no order among them) and
 rainy (binary number, 1 means a rainy day, 0 means a
@@ -108,7 +108,7 @@ results, interpretation and assumptions separate.
 Use no causal language about individual commuters
 switching modes, because the file does not track the
 same people across weather. The five-clause prompt
-contract (Topic 1.9) applies, and it is quoted in
+contract (Topic 1.4) applies, and it is quoted in
 full in the appendix of this deck. There is no
 randomness, so no seed is needed. Use synthetic or
 approved open data only.
@@ -163,7 +163,7 @@ convention difference between the two languages.
 Keep results, interpretation and assumptions
 separate, and use no causal language, because
 residence was not assigned. The five-clause prompt
-contract (Topic 1.9) applies. There is no randomness,
+contract (Topic 1.4) applies. There is no randomness,
 so no seed is needed. Use synthetic or approved open
 data only.
 ```
@@ -198,7 +198,7 @@ default: factor order, baseline choice, threshold
 parameterisation and print order. Separate results,
 interpretation and assumptions. No causal language
 unless the design assigned the predictor. The
-five-clause contract (Topic 1.9) applies. Seed only
+five-clause contract (Topic 1.4) applies. Seed only
 if randomness is used; otherwise say no seed is
 needed.
 ```

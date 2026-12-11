@@ -1,0 +1,1106 @@
+% Topic E3.12 Multiple testing and FDR | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Preserved verified statistics: shared verify_E3_10_E3_12.py, re-asserted
+% by data/verify_E3_12_v14.py, which also generates the figure CSVs.
+% P-value list is a stipulated worked example shipped as
+% data/screen_synthetic.csv; instability simulation is synthetic
+% (seed 312, bootstrap seed 99, known truth in verify script).
+% No IMS2 material retained: decision-error framing rewritten in our
+% own words, so no Credits slide (see docs/SOURCES.md).
+% Illustrative AI output is invented for diagnosis, not a real run.
+% Code checked by running: R 4.3.3 (base R), Python 3.12.3
+% (pandas 2.1.4, statsmodels 0.15.0).
+% BH guarantee wording: unconditional expectation over repetitions of
+% the procedure, NOT a statement among the realised six rejections.
+
+\section{Family-Wise Error}
+% FS-ID: E3.12.1 | FS-STAGE: predict
+\begin{frame}[label=fse312-predict-fwer]{Predict First: Family-Wise Error}
+\FSPredict{Suppose you screen $20$ features that are all pure noise, testing each at the $0.05$ level. Predict the chance that at least one feature looks ``significant'' --- closer to $5\%$, $36\%$ or $64\%$? Keep your answer; this section prices it exactly.}
+\FSLO{E3.LO4 --- Interpret models without causal language and control false discoveries when testing many features.}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: question
+\begin{frame}[label=fse312-twenty]{Twenty Features Walk Into a Screening Test}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a team screens $20$ candidate features for association
+with needing support.
+\item Suppose also that the team tests each feature at the level
+$\alpha=0.05$.
+\item The sorted $p$-values in this \emph{stipulated worked example} begin
+with $0.0004$, $0.0018$, $0.004$, $0.009$, $0.016$, $0.028$ and $0.041$.
+\item Seven of the $20$ tests are ``significant'' at the $0.05$ level.
+\item How many of these seven results should the team believe?
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: question
+\begin{frame}[label=fse312-manufactures]{Why Screening Manufactures ``Discoveries''}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that all $20$ null hypotheses were true.
+\item The expected number of false positives would then be
+$20\times0.05=1$.
+\item If the tests were independent, the probability of at least one false
+positive would be $1-0.95^{20}\approx64\%$.
+\item Screening therefore manufactures ``discoveries'' by \emph{volume},
+even when no real association exists.
+\item Topic 8.8 introduced corrections for comparisons, and this topic
+applies those corrections to feature screening.
+\item In feature screening, the \emph{family} of tests is large, the
+features are correlated, and the prize is a top-feature list that may
+itself be unstable.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: concept
+\begin{frame}[label=fse312-fwer-def]{The Family-Wise Error Rate}
+\begin{definition}
+The \FSConcept{family-wise error rate}, abbreviated as FWER, is the probability
+$P(\text{at least one false rejection in the family})$. We control the
+FWER at level $\alpha$ when the whole list of rejections is clean with
+probability at least $1-\alpha$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The word \emph{family} refers to the whole collection of tests that
+we declared before we looked at the results.
+\item A single false rejection anywhere in that family counts as a
+family-wise error.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse312-bonferroni-bound]{The Bonferroni Bound}
+\begin{proposition}[Bonferroni]
+Suppose that we test each of $m$ hypotheses at level $\alpha/m$. Then the
+procedure controls the family-wise error rate at level $\alpha$, and it
+does so under any dependence among the tests.
+\end{proposition}
+\begin{proofup}
+We apply the union bound to the events of false rejection. The bound gives
+\[
+P\Big(\bigcup_i\{\text{false rejection }i\}\Big)
+\le\sum_i P(\text{false rejection }i)
+\le m\cdot(\alpha/m)=\alpha,
+\]
+and this inequality is exactly the claim. \qed
+\end{proofup}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: concept
+\begin{frame}[label=fse312-reading-bound]{Reading the Bonferroni Bound}
+\begin{itemize}\fsitems[0.9em]
+\item One test at level $\alpha$ prices the cost of one Type I error for
+that single test.
+\item A family of tests multiplies the opportunities for such an error, so
+the per-test price must fall.
+\item The \FSConcept{Bonferroni} procedure pays for the worst-case dependence
+among the tests.
+\item The \FSConcept{Holm} procedure, which we apply in ``Holm on Our
+Twenty $p$-Values'', recovers some of that lost power for free.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse312-fwer-curve]{How Fast the Family Error Grows}
+\begin{itemize}\fsitems[0.3em]
+\item The figure assumes that every null hypothesis is true and that the
+tests are independent.
+\item The curve shows how quickly the family-wise error rate grows as we
+add more tests at the $0.05$ level.
+\end{itemize}
+\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.6cm,height=4.6cm,
+  title={20 null tests at 0.05: 64\% chance of a false ``discovery''},
+  xlabel={number of tests $m$ (all nulls true, independent)},
+  ylabel={FWER $=1-0.95^m$},
+  xmin=0,xmax=52,ymin=0,ymax=1,
+  legend pos=south east,legend style={font=\footnotesize},
+  unbounded coords=jump]
+\addplot[FSBlue,line width=1.4pt] table[x=m,y=fwer,col sep=comma]{data/fig_fwer.csv};
+\addlegendentry{FWER $=1-0.95^m$}
+\addplot[only marks,mark=*,mark size=2.6pt,FSError] table[x=m,y=marked,col sep=comma]{data/fig_fwer.csv};
+\addlegendentry{$m=1,5,10,20,50$}
+\node[font=\small,anchor=west] at (axis cs:22,0.60)
+  {our screen: $m=20$};
+\end{axis}
+\end{tikzpicture}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse312-reading-curve]{Reading the Family-Error Curve}
+\begin{itemize}\fsitems[0.9em]
+\item The expected number of false positives grows \emph{linearly} with
+the number of tests, because it equals $0.05m$.
+\item This expected number is $1$ when $m=20$, and it is $2.5$ when
+$m=50$.
+\item The family-wise error rate itself \emph{saturates} toward certainty
+as $m$ grows.
+\item Dependence among the tests changes the exact curve, but it does not
+change the lesson.
+\item Uncorrected screening at the $0.05$ level is a false-discovery
+machine.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: example
+\begin{frame}[label=fse312-bonferroni-example]{Bonferroni on Our Twenty $p$-Values}
+\begin{itemize}\fsitems[0.9em]
+\item We return to the stipulated worked example, in which the family
+contains $m=20$ tests.
+\item The Bonferroni level for this family is $0.05/20=0.0025$.
+\item Only the $p$-values $0.0004$ and $0.0018$ fall at or below this
+level.
+\item The Bonferroni procedure therefore makes \textbf{2 rejections}.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: example
+\begin{frame}[label=fse312-holm-example]{Holm on Our Twenty $p$-Values}
+\begin{proofup}[Solution]
+Holm's step-down procedure compares each sorted $p$-value $p_{(i)}$ with
+the threshold $\alpha/(m-i+1)$, and it stops at the first failure. In our
+example, the first comparison is $0.0004\le0.00250$, so we reject the
+first hypothesis. The second comparison is $0.0018\le0.00263$, so we
+reject the second hypothesis as well. The third comparison is
+$0.004>0.00278$, so the procedure stops at this point. Holm therefore
+also makes \textbf{2 rejections} in this example.
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item Holm never rejects fewer hypotheses than Bonferroni rejects.
+\item In this example, the third $p$-value is simply not small enough for
+family-wise error control at the $0.05$ level.
+\end{itemize}
+\FSID{E3.12.1}
+\end{frame}
+
+% FS-ID: E3.12.1 | FS-STAGE: example, remark
+\begin{frame}[label=fse312-strict]{How Strict Is Family-Wise Control?}
+\begin{proofup}[Remark]
+Family-wise error control is strict, because it promises that the entire
+list contains no false claim with $95\%$ probability. For exploratory
+screening, that promise may cost too much power. The false discovery
+rate, which we define next, makes exactly this trade explicit.
+\end{proofup}
+\FSID{E3.12.1}
+\end{frame}
+
+\section{Benjamini--Hochberg}
+% FS-ID: E3.12.2 | FS-STAGE: predict
+\begin{frame}[label=fse312-predict-bh]{Predict First: Benjamini--Hochberg}
+\FSPredict{Bonferroni and Holm each rejected only $2$ of our $20$ features. Predict how many the Benjamini--Hochberg procedure at $q=0.10$ will reject, and what you think the $10\%$ will promise about that list. Keep both answers; the table and the honest-labelling slides check them.}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: concept
+\begin{frame}[label=fse312-fdr-def]{False Discovery Rate: Tolerate a Fraction}
+\begin{definition}
+Suppose that we reject $R$ hypotheses, and suppose that $V$ of those
+rejections are false. The \FSConcept{false discovery proportion} is then
+$V/\max(R,1)$, and the \FSConcept{false discovery rate}, abbreviated as FDR,
+is the expectation of that proportion. We control the FDR at level $q$
+when we allow some false claims, but only in bounded proportion.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The denominator $\max(R,1)$ protects the definition when we reject
+nothing at all.
+\item The FDR is an \emph{expectation} over repetitions of the procedure,
+and ``Six Rejections, Honestly Labelled'' will spell out why that wording matters.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: concept
+\begin{frame}[label=fse312-bh-procedure]{The Benjamini--Hochberg Procedure}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{Benjamini--Hochberg} procedure, abbreviated as BH, begins
+by sorting the $p$-values as $p_{(1)}\le\cdots\le p_{(m)}$.
+\item We then find the largest rank $k$ that satisfies
+$p_{(k)}\le\frac{k}{m}q$.
+\item Finally, we reject the hypotheses that correspond to the $k$
+smallest $p$-values.
+\item Notice the step-\emph{up} logic of this procedure.
+\item A later $p$-value that passes its own larger threshold can rescue
+earlier $p$-values that would otherwise fail.
+\item An \emph{adjusted $q$-value} reports the smallest value of $q$ at
+which that hypothesis would be rejected.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: example
+\begin{frame}[label=fse312-bh-table]{BH at $q=0.10$: The Table}
+\begin{itemize}\fsitems[0.7em]
+\item We apply the Benjamini--Hochberg procedure at level $q=0.10$ to the
+stipulated worked example.
+\item The table lists the first eight sorted $p$-values, the corresponding
+BH thresholds, and the adjusted $q$-values.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+rank $i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+$p_{(i)}$ & .0004 & .0018 & .004 & .009 & .016 & .028 & .041 & .067\\
+BH line $\frac{i}{20}(0.10)$ & .005 & .010 & .015 & .020 & .025 & .030 & .035 & .040\\
+adjusted $q$ & .008 & .018 & .027 & .045 & .064 & .093 & .117 & .168\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The largest rank that passes its threshold is $k=6$, because
+$0.028\le0.030$ at that rank.
+\item Rank $7$ fails its threshold, because $0.041>0.035$, and no later
+rank passes either.
+\item The Benjamini--Hochberg procedure therefore rejects \textbf{6}
+hypotheses.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse312-six-honest]{Six Rejections, Honestly Labelled}
+\begin{itemize}\fsitems[0.8em]
+\item We must read this result correctly, at the level of the
+\emph{procedure}.
+\item Suppose that we run the Benjamini--Hochberg procedure in this way
+repeatedly, under the assumptions that ``When Does BH Keep Its Promise?'' will state.
+\item The guarantee is that the false discovery proportion
+\emph{averages} at most $10\%$ over those repetitions.
+\item In other words, the guarantee is an \FSKey{unconditional expectation}
+over repetitions of the procedure.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse312-guarantee-not]{What the Guarantee Does Not Say}
+\begin{itemize}\fsitems[0.9em]
+\item The guarantee does \emph{not} say that, among these six rejections,
+the expected false proportion is at most $10\%$.
+\item It also does not say that each of the six has a $90\%$ chance of
+being real.
+\item Nor does it say that at most $0.6$ of the six are false in this
+realised list.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fse312-bh-promise]{When Does BH Keep Its Promise?}
+\begin{proposition}
+Suppose that the $p$-values of the true null hypotheses are independent.
+More generally, suppose that they satisfy positive regression dependence,
+which is abbreviated as PRDS and whose definition lies beyond the scope
+of this topic. Then the Benjamini--Hochberg procedure at level $q$
+controls the false discovery rate at $\frac{m_0}{m}q\le q$, where $m_0$
+denotes the number of true null hypotheses.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The factor $\frac{m_0}{m}$ appears because only the true null
+hypotheses can produce false discoveries.
+\item The bound $\frac{m_0}{m}q\le q$ then follows because $m_0$ cannot
+exceed $m$.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fse312-bh-proof]{Why BH Works: A Proof Idea}
+\begin{proofup}[Proof idea]
+Consider one true null hypothesis, which we label by $i$. When the
+procedure rejects this hypothesis, its contribution to the false
+discovery proportion is $1/R$, where $R$ is the total number of
+rejections. We now sum these contributions over all true null
+hypotheses. To evaluate each term, we condition on the other $p$-values
+and we use a \emph{leave-one-out} rejection count, in which $R$ is
+recomputed without hypothesis $i$. This conditioning shows that each
+term contributes at most $q/m$. The total contribution is therefore at
+most $m_0q/m$, which proves the claim. \qed
+\end{proofup}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: concept, caution
+\begin{frame}[label=fse312-correlated]{Correlated Features and the BH Guarantee}
+\begin{itemize}\fsitems[0.9em]
+\item Feature screens usually contain correlated tests, such as an
+attendance variable and its near-copy.
+\item The Benjamini--Hochberg procedure is often well behaved under
+positive dependence of this kind.
+\item Nevertheless, the guarantee is not automatic, because the
+assumption in ``When Does BH Keep Its Promise?'' might fail.
+\item We should therefore state the dependence assumption explicitly
+whenever we report a BH result.
+\item If the dependence might be adverse, we should use the
+Benjamini--Yekutieli procedure or a permutation-based control instead.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: interpret
+\begin{frame}[label=fse312-fwer-or-fdr]{FWER or FDR? Price the Error, Again}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that our claims are \emph{confirmatory}, so that a feature
+will drive policy or a public announcement.
+\item In that case, we should control the family-wise error rate, because
+one false claim contaminates the whole list.
+\item Suppose instead that our screening is \emph{exploratory}, so that
+the surviving features are merely candidates for follow-up study.
+\item In that case, we should control the false discovery rate, because
+missing real signals costs more than chasing a bounded fraction of false
+leads.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2 | FS-STAGE: interpret, caution
+\begin{frame}[label=fse312-declare-family]{Declare the Family Before Looking}
+\begin{itemize}\fsitems[0.9em]
+\item Whichever error rate we choose, we must declare the \emph{family}
+before we look at the results.
+\item That declaration states which tests belong to the family, which
+value of $q$ or $\alpha$ we shall use, and which procedure we shall
+apply.
+\item Adding tests after seeing the $p$-values voids both guarantees.
+\item Reporting only the winning tests voids both guarantees as well.
+\item Corrections also cannot fix biased $p$-values.
+\item Leakage, selective reporting and post-selection inference break the
+\emph{inputs} to the correction, rather than its arithmetic, and the next
+section examines post-selection inference directly.
+\end{itemize}
+\FSID{E3.12.2}
+\end{frame}
+
+\section{Unstable Top-Feature Lists}
+% FS-ID: E3.12.3 | FS-STAGE: predict
+\begin{frame}[label=fse312-predict-unstable]{Predict First: Unstable Top-Feature Lists}
+\FSPredict{Only $3$ of $12$ features truly drive the outcome, yet we publish a top-5 list. Predict how many of the five places will be taken by noise or near-copies, and how often the exact same list will recur under bootstrap resampling. Keep your answer; the simulation checks it.}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: question, example
+\begin{frame}[label=fse312-top5]{The Top-5 List That Would Not Sit Still}
+\begin{itemize}\fsitems[0.85em]
+\item We now study a simulation \FSSynthetic{} in which we know the
+truth.
+\item The simulation has sample size $n=200$ and $12$ candidate features.
+\item Only $3$ of those features truly drive the outcome, and those three
+features are prior, attendance and sleep.
+\item The remaining features include near-copies of prior and attendance,
+each with correlation $0.9$ with its original.
+\item The final $7$ features are pure noise, because they have no
+association with the outcome at all.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: question, example
+\begin{frame}[label=fse312-noise-headline]{Two Noise Features Reach the Headline List}
+\begin{itemize}\fsitems[0.85em]
+\item We rank the features by the absolute value $|t|$ of their $t$
+statistics in the full sample.
+\item The resulting top-5 list contains, in rank order, sleep, prior,
+attendance, \emph{noise6} and \emph{noise3}.
+\item Two pure noise features have therefore already reached the headline
+list.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: question, example
+\begin{frame}[label=fse312-copies]{Copies Split Credit, Noise Wins by Luck}
+\begin{itemize}\fsitems[0.85em]
+\item The two copies receive small $t$ values of $0.12$ and $-0.22$ in
+this joint model.
+\item Collinear partners split the credit between themselves, so neither
+partner looks decisive on its own.
+\item Noise features win their places by luck, and this phenomenon is
+called the \FSWarn{winner's curse}.
+\item Because we selected those features precisely for their large
+estimates, their reported effects are biased upward.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: visual, example
+\begin{frame}[label=fse312-bootstrap-fig]{Bootstrap Inclusion: Report Frequencies, Not Lists}
+\begin{itemize}\fsitems[0.7em]
+\item We resampled the data \FSSynthetic{} $200$ times, and we recorded the
+top-5 list from each bootstrap resample.
+\item The figure shows how often each feature appeared in those lists.
+\end{itemize}
+\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.6cm,height=4.6cm,
+  title={True features recur; noise rotates through the top 5},
+  xlabel={fraction of 200 bootstrap top-5 lists containing the feature},
+  xmin=0,xmax=1.05,ymin=0.4,ymax=7.6,
+  ytick={1,2,3,4,5,6,7},
+  yticklabels={attend copy,prior copy,noise6,noise3,attendance,prior,sleep},
+  tick label style={font=\footnotesize}]
+\addplot[xbar,bar shift=0pt,fill=FSBlue!55,draw=FSBlue,bar width=8pt]
+  table[x=freq,y=rank,col sep=comma]{data/fig_bootstrap.csv};
+\end{axis}
+\end{tikzpicture}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: visual, example
+\begin{frame}[label=fse312-bootstrap-reading]{Reading the Bootstrap Inclusion Frequencies}
+\begin{itemize}\fsitems[0.85em]
+\item Sleep appears in $100\%$ of the bootstrap top-5 lists.
+\item Prior appears in $96\%$ of those lists, and attendance appears in
+$81\%$ of them.
+\item The noise features reach at most $38\%$, and each copy reaches only
+$16\%$.
+\item The mean Jaccard overlap with the full-sample top-5 list is only
+$0.55$.
+\item The exact same list recurs in only $4.5\%$ of the resamples.
+\item A single top-5 list therefore overstates what the data actually
+know.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse312-report-stability]{Living With Instability: Report Stability}
+\begin{itemize}\fsitems[0.85em]
+\item We should report \emph{stability} whenever we report a top-feature
+list.
+\item Bootstrap inclusion frequencies provide one such report, and
+importance measures with repeat standard deviations provide another, as
+Topic E3.11 explained.
+\item We should not report a bare list with no stability information at
+all.
+\item Stability selection proper is a different procedure, because it
+combines subsampling with a base selector and carries its own error
+control.
+\item Features near the cut are interchangeable with one another, and our
+report should say so explicitly.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse312-group]{Living With Instability: Group Correlated Features}
+\begin{itemize}\fsitems[0.9em]
+\item We should also group correlated features before we rank them.
+\item Without such grouping, the copies will alternately steal and
+surrender each other's places in the list.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse312-no-test-after]{Living With Instability: Do Not Test After Selecting}
+\begin{itemize}\fsitems[0.85em]
+\item We must not test features after selecting them on the same data.
+\item The $p$-values of winning features are not uniform under the null
+hypothesis, because selection has already favoured small values.
+\item Applying BH or Holm after selection therefore controls nothing at
+all.
+\item We can split the data, so that selection and testing use separate
+parts.
+\item Alternatively, we can use selective-inference methods that account
+for the selection step.
+\item If neither option is available, we must label the results as
+\FSWarn{exploratory}.
+\item We should also pre-register both the family and the list length
+$k$.
+\item Choosing $k$ where the story looks cleanest is itself another
+silent test.
+\end{itemize}
+\FSID{E3.12.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Corrections with AI}
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse312-prompt-weak]{Prompt First: Declare the Family}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``correct my p-values and tell me which features are real'' or a prompt that hands over the whole family of $20$ tests, names each procedure and forbids the words ``confirmed real''?}
+\begin{itemize}\fsitems[0.7em]
+\item An AI tool already knows that the function \texttt{p.adjust} exists.
+\item The tool does not know your \FSKey{family} of tests, and it does not
+know your chosen value of $q$.
+\item The tool also does not know that selection may already have
+happened before you asked the question.
+\end{itemize}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: prompt
+\begin{frame}[label=fse312-prompt-weak-2]{Prompt First: Declare the Family (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``correct my p-values for multiple
+testing and tell me which features are real'' --- names no file, no
+family and no procedure, so the reply must invent all three and can
+still sound confident.
+\item An \FSGood{improved prompt} hands over the \emph{whole} family of
+tests, names Bonferroni, Holm and Benjamini--Hochberg with their
+levels, and asks for the assumption statement as part of the output,
+so that the dependence assumption is never left implicit.
+\item An AI tool that receives only the winners will happily
+``correct'' within that selected set, which is exactly the void
+guarantee of ``Living With Instability: Do Not Test After Selecting''.
+\end{itemize}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt
+\begin{frame}[label=fse312-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for word,
+then the improved prompt on the next three slides. Use your Copilot
+CUHK account, with synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that are
+not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse312-prompt-full-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse312-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse312-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/multiple_testing.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints its version, then the row count, missing cells and count below $0.05$ \FSKey{before} any correction, exactly as the prompt required.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=22]{code/multiple_testing.R}
+\begin{itemize}\fsitems[0.4em]
+\item Every method is named explicitly --- \texttt{bonferroni}, \texttt{holm}, \texttt{BH} --- because the unnamed default is Holm, as the next lines expose.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=23,lastline=31]{code/multiple_testing.R}
+\begin{itemize}\fsitems[0.4em]
+\item The winners-only line is labelled invalid in the code itself, so nobody can quote its count without its warning.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/multiple_testing.py}
+\begin{itemize}\fsitems[0.4em]
+\item The header prints the Python, pandas and statsmodels versions, so the output can be tied to the library that produced it.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/multiple_testing.py}
+\begin{itemize}\fsitems[0.4em]
+\item The statsmodels method names differ from R --- \texttt{fdr\_bh} here against \texttt{BH} there --- so the prompt names the procedure in words and lets each language spell it.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/multiple_testing.py}
+\begin{itemize}\fsitems[0.4em]
+\item The unnamed default here is Holm--Sidak, not Holm and not Benjamini--Hochberg, which the defaults comparison takes up.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: code
+\begin{frame}[fragile,label=fse312-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=38]{code/multiple_testing.py}
+\begin{itemize}\fsitems[0.4em]
+\item The assumption and guarantee sentences are printed by the code, so they travel with the numbers wherever the output is pasted.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: output
+\begin{frame}[fragile,label=fse312-output-r1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{outputs/multiple_testing_r.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: output
+\begin{frame}[fragile,label=fse312-output-r2]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{outputs/multiple_testing_r.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: output
+\begin{frame}[fragile,label=fse312-output-py1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{outputs/multiple_testing_python.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: output
+\begin{frame}[fragile,label=fse312-output-py2]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{outputs/multiple_testing_python.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: interpret
+\begin{frame}[label=fse312-reading-output]{Reading the Output: Three Procedures, One Family}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages reproduce the worked example exactly: the
+\FSConcept{Bonferroni} procedure at $\alpha=0.05$ rejects $2$, the
+\FSConcept{Holm} procedure at $\alpha=0.05$ rejects $2$, and the
+\FSConcept{Benjamini--Hochberg} procedure at $q=0.10$ rejects $6$,
+with adjusted $q$-values $0.008$, $0.018$, $0.027$, $0.045$,
+$0.064$, $0.093$, $0.117$ and $0.168$ for the first eight ranks.
+\item You should hand-check one line before you trust either program:
+the BH threshold at rank $6$ is $\frac6{20}(0.10)=0.030$, which is at
+least the $p$-value $0.028$, while the threshold at rank $7$ is
+$0.035$, which is below the $p$-value $0.041$.
+\item In Excel, the function \texttt{=RANK} together with a sorted
+column audits this $20$-row family by the same arithmetic.
+\item Neither output calls any feature confirmed real, because the
+BH guarantee is an \FSKey{unconditional expectation} over repetitions
+of the procedure, not a statement among these six rejections.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: interpret
+\begin{frame}[label=fse312-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{The unnamed default.} In R, \texttt{p.adjust(p)} with no
+method named runs the \FSConcept{Holm} procedure, because
+\texttt{holm} is the first entry of \texttt{p.adjust.methods}; it
+rejects $2$ at $0.05$, not the $6$ that Benjamini--Hochberg at
+$q=0.10$ rejects.
+\item In Python, \texttt{multipletests(p)} with no method named runs
+the \FSConcept{Holm--Sidak} procedure (\texttt{method='hs'}) at
+$\alpha=0.05$ by default; it also rejects $2$ here, but its adjusted
+values already differ from Holm at rank $3$, where $0.070$ replaces
+$0.072$.
+\item \FSWarn{Same count, different procedure.} Agreement on the
+count $2$ therefore proves nothing about which error rate was
+controlled; only the named method in the code does that.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: interpret
+\begin{frame}[label=fse312-defaults-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Method spelling.} R spells the procedures
+\texttt{bonferroni}, \texttt{holm}, \texttt{BH} and \texttt{BY},
+whereas statsmodels spells them \texttt{bonferroni}, \texttt{holm},
+\texttt{fdr\_bh} and \texttt{fdr\_by}; copying a method name across
+languages without checking is a silent-error machine.
+\item \FSConcept{Dependence sensitivity.} The
+Benjamini--Yekutieli procedure at $q=0.10$, which needs no dependence
+assumption, rejects only $3$ in both languages, so adverse
+dependence would cost half of the BH list.
+\item \FSWarn{The winners-only trap.} Benjamini--Hochberg at
+$q=0.10$ applied to only the $7$ $p$-values below $0.05$ rejects all
+$7$ of them, because the family was selected after looking and the
+guarantee is void.
+\item There is no randomness in any of these corrections, so no seed
+is needed; the only seeds in this topic belong to the instability
+simulation, where resampling is the point.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse312-followups]{Follow-Up Prompts: Making the Correction More Checkable}
+Copy-ready follow-ups; each one forces a hidden choice into the open.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: verify
+\begin{frame}[label=fse312-followup-shown]{What the Follow-Ups Show}
+\begin{itemize}\fsitems[0.9em]
+\item Follow-up 1 is already answered by the output: naming
+\texttt{method = "BH"} in R moves the rejection count from the
+default Holm count of $2$ to the Benjamini--Hochberg count of $6$,
+so one unnamed argument changes the headline list.
+\item Follow-up 2 moves the count the other way: the
+Benjamini--Yekutieli procedure at $q=0.10$ rejects $3$, which prices
+the dependence assumption that BH was making.
+\item Follow-up 3 shows the void guarantee in numbers: correcting
+within the $7$ winners rejects $7$ of $7$, while correcting within
+the declared family of $20$ rejects $6$, and only the second number
+carries any guarantee at all.
+\item That is the output change to demand from any follow-up: not a
+new story, but the same family recomputed with one choice moved.
+\end{itemize}
+\FSID{E3.12}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: predict
+\begin{frame}[label=fse312-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims that six features are ``confirmed real with $90\%$ confidence each''. Predict which C.R.O.S.S. letter catches that sentence, and which earlier slide already refuted it, before you read the audit.}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse312-cross-claim]{AI and Verification: ``Six Real Features Found''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``After FDR correction, six features are confirmed real with $90\%$
+confidence each. The top-5 list is sleep, prior, attendance,
+noise6 and noise3, so the university should act on all five.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We now audit this claim with the \emph{C.R.O.S.S.} checklist.
+\item The next two pages work through the five checks in order.
+\end{itemize}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse312-cross-1]{Auditing the Claim: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.85em]
+\item For the \emph{count} check, we confirm that the family was declared
+with $m=20$ tests.
+\item The Benjamini--Hochberg procedure rejects $6$ hypotheses at
+$q=0.10$, and the Holm procedure rejects $2$ hypotheses at $\alpha=0.05$.
+\item For the \emph{recompute} check, we verify that the adjusted
+$q$-value at rank $6$ is $0.093$.
+\item The phrase ``$90\%$ confidence each'' misreads the false discovery
+rate, for the reasons that ``What the Guarantee Does Not Say'' explained. \FSHcode{H3}
+\item For the \emph{other tools} check, we note that \texttt{p.adjust}
+and \texttt{multipletests} agree with each other.
+\item That agreement checks the arithmetic, but it does not check the
+meaning of the result.
+\end{itemize}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse312-cross-2]{Auditing the Claim: Principles, Sources and Scope}
+\begin{itemize}\fsitems[0.85em]
+\item For the \emph{statistical principles} check, we recall that two
+names in the top-5 list are pure noise in the simulation.
+\item Their bootstrap inclusion frequencies are at most $38\%$, as ``Reading the Bootstrap Inclusion Frequencies''
+reported. \FSHcode{H4}
+\item For the \emph{sources and scope} check, we recall that this screen
+is exploratory, and its data are a teaching construction. \FSSynthetic{}
+\item The advice to ``act on all five'' therefore skips the confirmation
+step entirely.
+\item The AI output is wrong in its interpretation, even though its
+arithmetic was correct.
+\end{itemize}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.12 | FS-STAGE: predict
+\begin{frame}[label=fse312-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 the fourth $p$-value lands exactly on its Benjamini--Hochberg threshold. Predict whether the step-up logic rejects it, and whether Holm is equally generous, before you compute either answer.}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse312-exercise-1]{Exercises (1 of 2)}
+\begin{enumerate}\fsitems[0.85em]
+\item Suppose that a screen runs $50$ independent null tests, and suppose
+that each test uses the level $\alpha=0.05$. Compute the expected number
+of false positives, and compute the family-wise error rate as well.
+\item Suppose that the sorted $p$-values for a family of $m=10$ tests
+begin with $0.001$, $0.008$, $0.02$ and $0.04$. Apply the Holm procedure
+at $\alpha=0.05$ to these four values, and apply the
+Benjamini--Hochberg procedure at $q=0.10$ to them as well. How many
+rejections does each procedure guarantee so far?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse312-exercise-3]{Exercises (1 of 2), Continued}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{2}
+\item \textbf{Transfer (Hong Kong air-quality sensors).} Suppose that a
+team tests $30$ sensor locations for ``unusual'' readings every night.
+Argue whether the team should control the family-wise error rate or the
+false discovery rate, and name the family of tests in your argument.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: practice
+\begin{frame}[label=fse312-exercise-4]{Exercises (2 of 2): Stability}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{3}
+\item Suppose that the bootstrap top-5 inclusion frequencies are $100\%$
+for sleep, $96\%$ for prior, $81\%$ for attendance, $38\%$ for noise3,
+and $16\%$ for each copy. Write the two-sentence report that should
+replace a bare top-5 list.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: practice
+\begin{frame}[label=fse312-exercise-5]{Exercises (2 of 2): Selection Before Testing}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{4}
+\item Suppose that a colleague selects the top $5$ features first, and
+suppose that the colleague then applies the Benjamini--Hochberg procedure
+to their $5$ $p$-values ``to be safe''. Explain why the guarantee is
+void, and give one honest alternative.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: practice
+\begin{frame}[label=fse312-exercise-6]{Exercises (2 of 2): Refuse or Repair}
+\begin{enumerate}\fsitems[0.85em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} A report claims that BH at $q=0.10$
+rejected six features, so at most one of the six is false. Write the
+honest sentence that should replace this claim.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse312-method-transfer]{Method-Transfer Exercise: A New Scenario, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} A Hong Kong air-quality file records
+$30$ sensor locations for one declared night \FSSynthetic{} with
+columns \texttt{sensor} and \texttt{p\_value} (a two-sided $p$-value
+for unusual readings); there are no missing values, and the $30$ rows
+are the full family for that night. Modify the improved prompt for
+this scenario, run the resulting code in both R and Python, apply
+Bonferroni and Holm at $\alpha=0.05$ and Benjamini--Hochberg at
+$q=0.10$, and print what each language does by default when no method
+is named. Explain one default or assumption difference between the
+two languages, state the BH guarantee correctly, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: stop gate
+\begin{frame}[label=fse312-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.12}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-exercise-1-answer-1]{Answer: Exercises (1 of 2)}
+\FSAnswer{For the first exercise, the expected number of false positives is $2.5$, and the family-wise error rate is $1-0.95^{50}\approx0.923$. For the second exercise, the Holm thresholds begin with $0.005$ and $0.0056$, so Holm rejects the first hypothesis only, because $0.008>0.0056$ and the procedure then stops. The BH thresholds are $0.01$, $0.02$, $0.03$ and $0.04$, and the fourth $p$-value satisfies $p_{(4)}=0.04\le0.04$, so BH rejects at least these $4$ hypotheses outright. The step-up logic means that a later rank passing its threshold can only add further rejections.}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.12.1, E3.12.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-exercise-3-answer-2]{Answer: Exercises (1 of 2), Continued}
+\FSAnswer{The team should control the false discovery rate if the alerts merely trigger an inspection, because a bounded proportion of false alarms is acceptable in that workflow. The family must follow the decision rhythm of the team. If the alerts are nightly, then the family contains the $30$ locations for that night, although family-wise control would be appropriate if a public alert must be completely clean. If the claim covers a whole reporting window, then the family contains $30$ locations multiplied by the number of nights in that window. The team must declare this family explicitly, and it must not reset the family nightly in silence.}
+\FSID{E3.12.1, E3.12.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.12.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-exercise-4-answer-3]{Answer: Exercises (2 of 2): Stability}
+\FSAnswer{An honest report reads as follows. ``Sleep, prior and attendance are stable top features, because their inclusion frequencies lie between $81\%$ and $100\%$. The remaining places rotate among noise features and correlated copies, whose inclusion frequencies are at most $38\%$, so the data support no fixed fourth or fifth feature.''}
+\FSID{E3.12.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.12.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-exercise-5-answer-4]{Answer: Exercises (2 of 2): Selection Before Testing}
+\FSAnswer{Selection conditions on small $p$-values, and that conditioning destroys the null distribution of the selected $p$-values. The correction must therefore be applied within the full pre-declared family instead. Alternatively, the colleague can split the data, so that selection and testing use separate parts. If neither option is possible, then the colleague must label the results as exploratory.}
+\FSID{E3.12.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.12.2, E3.12.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-exercise-6-answer-5]{Answer: Exercises (2 of 2): Refuse or Repair}
+\FSAnswer{The honest sentence reads as follows. ``The Benjamini--Hochberg procedure controls the expected false proportion among rejections at $10\%$ under the stated dependence assumptions, and this realised list could contain more false claims than that proportion suggests, or fewer.''}
+\FSID{E3.12.2, E3.12.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse312-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $30$ sensors, no missing values, $8$
+$p$-values below $0.05$. Both languages agree that the Bonferroni
+procedure at $\alpha=0.05$ rejects $2$, the Holm procedure at
+$\alpha=0.05$ rejects $2$, and the Benjamini--Hochberg procedure at
+$q=0.10$ rejects $6$, with first-eight adjusted $q$-values $0.006$,
+$0.017$, $0.030$, $0.052$, $0.072$, $0.095$, $0.141$ and $0.176$
+(Python prints $0.053$ at rank $4$, a rounding difference in the
+last digit, not a different procedure). The default difference to
+name is that unnamed \texttt{p.adjust(p)} in R runs Holm while
+unnamed \texttt{multipletests(p)} in Python runs Holm--Sidak, and
+both happen to reject $2$ here without either being
+Benjamini--Hochberg. The BH guarantee is that the false discovery
+proportion averages at most $10\%$ over repetitions of the
+procedure under independence or PRDS; it is an unconditional
+expectation, not a statement among these six sensors. C.R.O.S.S.
+audit: counts were printed first, both languages recomputed the
+same rejection counts, the two tools cross-checked each other, the
+named procedures rather than the defaults chose the lists, and the
+synthetic sensors support no claim about real air quality.
+\FSID{E3.12}
+\end{frame}
+\fi
+
+% FS-ID: E3.12.1, E3.12.2, E3.12.3 | FS-STAGE: concept
+\begin{frame}[label=fse312-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.85em]
+\item You can now control the family-wise error rate with the Bonferroni
+and Holm procedures.
+\item You can also control the false discovery rate with the
+Benjamini--Hochberg procedure, and you can state the assumptions that its
+guarantee needs.
+\item You can report the stability of a top-feature list instead of
+reporting the bare list alone.
+\item You can verify an AI-assisted correction before you trust its
+interpretation.
+\item You can now also prompt for the correction with the whole
+family declared, run it in two languages, and audit the reply ---
+named methods, unnamed defaults and the unconditional-expectation
+guarantee included --- before believing a word of it.
+\item In Topic E3.13, we shall document the model for its intended use.
+\end{itemize}
+\FSID{E3.12.1, E3.12.2, E3.12.3}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse312-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse312-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.12}
+\end{frame}
+
+
+% FS-ID: E3.12 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse312-case-g97]{What Good Looks Like (G97): Predict --- Two Promises, One List}
+A positive exemplar, kept after independent review of this course
+(v1.4, Dec 2026); not an error case. Predict first: on the same $20$
+$p$-values in this topic, the family-wise procedures (Bonferroni and
+Holm, at $\alpha=0.05$) rejected $2$ hypotheses. How many will
+Benjamini--Hochberg at $q=0.10$ reject --- and will its $10\%$ promise
+the same thing as the $5\%$ did?
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse312-case-g97-reveal]{What Good Looks Like (G97): Reveal --- Name the Error Rate}
+Benjamini--Hochberg at $q=0.10$ rejects $6$ of the $20$, against $2$
+for Bonferroni and Holm. Neither number is ``the'' answer, because
+the promises differ: family-wise control bounds the probability of
+even one false rejection, while FDR control bounds the expected
+proportion of false rejections among those made, under its
+assumptions --- it does not guarantee that this realised list of six
+is at most $10\%$ false. Name the error rate you control, and what
+it promises, every time you report a discovery count.
+\FSID{E3.12}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.12}
+\end{frame}
+
+% FS-ID: E3.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse312-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.12}
+\end{frame}

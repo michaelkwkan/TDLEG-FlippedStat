@@ -1,0 +1,1136 @@
+% Topic E3.11 Interpretation | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Preserved verified statistics: same synthetic early-alert ensemble as
+% Topic E3.10, re-derived and re-asserted by data/verify_E3_11_v14.py,
+% which also generates the shipped data and figure CSVs. One rounding
+% corrected in v1.4: part-time dAUC is 0.002 (exact value below 0.0025),
+% not 0.003 as previously tabled. Shuffling-logic framing adapted from
+% IMS2 Ch.11 (CC BY-SA 3.0), credited on the Credits slide only.
+% Illustrative AI output is invented for diagnosis, not a real run.
+% Code checked by running: R 4.3.3 (base R), Python 3.12.3
+% (pandas/numpy; scikit-learn not used in this topic and pROC not
+% installed, manual methods).
+
+\section{Permutation Importance}
+% FS-ID: E3.11.1 | FS-STAGE: predict
+\begin{frame}[label=fse311-predict-importance]{Predict First: Permutation Importance}
+\FSPredict{The ensemble ranks held-out students with AUC $0.785$ using eight features, one of which is pure noise and two of which are near-copies of each other. Predict: which feature will look most important, what importance will the noise feature show, and will the two copies each look as important as the pair? Keep your answers; this section prices all three.}
+\FSLO{E3.LO4 --- Interpret models without causal language and control false discoveries when testing many features.}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-question]{Which Features Does the Model Actually Use?}
+\begin{itemize}\fsitems[0.9em]
+\item The ensemble from Topic E3.10 ranks held-out students with an
+\emph{area under the curve} of $0.785$, and it uses eight features to do so.
+\item The eight features are attendance, prior score, LMS logins, commute
+minutes, sleep hours, part-time hours, tutorial attendance, and society count.
+\item The support team now asks a natural question, namely which of these
+features the model is actually relying on.
+\item A tree ensemble has no coefficients that we can read off, so we cannot
+answer the question by inspecting the fitted model directly.
+\item We therefore need a \FSKey{model-agnostic audit}, in which we break one
+feature at a time and measure how much the performance falls.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-warnings]{Two Warnings Before Any Numbers}
+\begin{itemize}\fsitems[0.9em]
+\item The first warning is that importance describes \emph{this model's
+reliance} on a feature, and it does not describe nature's causal structure.
+\item The second warning is that correlated features share credit with one
+another, and a naive ranking can hide this sharing completely.
+\item Both warnings will bite in our own results in this topic, so we should
+keep them in mind from the start.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-definition]{Permutation Importance: Shuffle and Watch It Fall}
+\begin{definition}
+The \FSConcept{permutation importance} of feature $j$ on held-out data is the drop
+in a chosen score when column $j$ is randomly shuffled, averaged over repeats.
+We write this importance as
+$I_j=\text{score}(X,y)-\overline{\text{score}(X^{(j)},y)}$, where $X^{(j)}$
+is the dataset in which column $j$ has been permuted.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Shuffling keeps the feature's \emph{marginal distribution} exactly as it
+was, because we only reorder the values that are already present.
+\item At the same time, shuffling breaks the feature's link with the outcome,
+and it also breaks its link with the other features.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-shuffle-logic]{The Same Shuffle Logic as a Randomisation Test}
+\begin{itemize}\fsitems[0.9em]
+\item Randomisation tests use the same shuffle logic, and it is worth seeing
+how the two uses differ.
+\item In a randomisation test, we shuffle the labels in order to simulate the
+world in which there is ``no association''.
+\item In permutation importance, we shuffle a column in order to simulate the
+world in which the ``model cannot use this feature''.
+\item The mechanism is therefore the same in both cases, but the question is
+different, because we are measuring \FSKey{reliance} rather than significance.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-noise-proposition]{What Importance Should a Noise Feature Have?}
+\begin{proposition}
+Suppose that the model is fixed in advance, because it was trained elsewhere.
+Suppose further that feature $j$ is independent of $(y,X_{-j})$ in the
+population. Then the expected permutation importance on held-out data, where
+the expectation is taken over both the data and the shuffling, is $0$.
+Individual repeats can nevertheless be negative.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item In other words, a pure \emph{noise feature} should show no importance
+on average, even though any single shuffle may show a small positive or
+negative value.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-noise-proof]{Why the Expected Importance Is Zero}
+\begin{proofup}[Proof idea]
+Under independence, the pair $(X^{(j)},y)$ has the same joint distribution as
+the pair $(X,y)$. Shuffling an independent column therefore changes nothing
+in distribution, so the expected scores agree with one another. A single
+shuffle is only one draw, however, so the realised drop fluctuates around
+$0$. \qed
+\end{proofup}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-practical]{Practical Consequences of the Noise Result}
+\begin{itemize}\fsitems[0.9em]
+\item We should always average over repeats, and we should report the
+\emph{spread} of the repeats alongside the mean.
+\item We should treat small negative values as meaning ``no detectable
+reliance'', and we should not read them as the feature helping by being
+scrambled.
+\item We should compute importance on \FSKey{held-out data}, because on
+training data an overfit model shows inflated reliance on whatever it
+memorised.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-table]{Importance Results: Prior Score Dominates}
+The table below reports the permutation importance of each feature on the
+validation data \FSSynthetic{} with $n=400$ rows, averaged over $20$ repeats.
+\relax{\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Validation, 20 repeats & $\Delta$AUC & repeat SD & $\Delta$Brier\\\midrule
+prior score & 0.158 & 0.026 & 0.038\\
+attendance & 0.057 & 0.012 & 0.016\\
+sleep hours & 0.030 & 0.006 & 0.006\\
+tutorial attendance & 0.013 & 0.005 & 0.005\\
+LMS logins & 0.008 & 0.002 & 0.001\\
+commute minutes & 0.003 & 0.002 & 0.0004\\
+part-time hours & 0.002 & 0.002 & 0.0002\\
+society count (noise) & $-0.001$ & 0.001 & $-0.0001$\\\bottomrule
+\end{tabular}\par}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-reading-table]{Reading the Importance Table Against the Known Truth}
+\begin{itemize}\fsitems[0.9em]
+\item In the table, $\Delta$AUC is the drop in AUC, so a positive value means
+that the model relied on the feature.
+\item Similarly, $\Delta$Brier is the increase in the Brier score, so a
+positive value means that the shuffled predictions became worse.
+\item Because the data are synthetic, we know the truth that generated them,
+and we can check the ranking against that truth.
+\item Prior score, attendance, and sleep are the strong features, whereas LMS
+logins, commute minutes, and part-time hours are weak but real.
+\item Tutorial attendance is a copy of attendance, and society count is the
+only pure noise feature.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-noise-behaves]{The Noise Feature Behaves as Predicted}
+\begin{itemize}\fsitems[0.9em]
+\item Society count accordingly shows an importance of $-0.001\pm0.001$, and
+this is exactly the noise behaviour that the noise-feature proposition
+predicted.
+\item A small importance does not mean that a feature has no effect, because
+the sample size here is only $n=400$.
+\item Tutorial attendance looks minor in the table, even though it is a
+near-copy of attendance, and the correlated-features slides will ask whether
+it really is minor.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-chart]{Importance Chart, With Its Uncertainty}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+  title={Prior score carries the model; noise at zero ($n=400$)},
+  xlabel={mean drop in AUC when shuffled (20 repeats)},
+  xmin=-0.02,xmax=0.19,ymin=0.4,ymax=8.6,xtick={0,0.05,0.10,0.15},
+  xticklabels={0,0.05,0.10,0.15},scaled x ticks=false,
+  ytick={1,2,3,4,5,6,7,8},
+  yticklabels={societies,part-time,commute,LMS,tutorial,sleep,attendance,prior},
+  tick label style={font=\footnotesize}]
+\addplot[xbar,fill=FSBlue!55,draw=FSBlue,bar width=7pt,bar shift=0pt]
+  table[x=mean,y=y,col sep=comma]{data/fig_importance.csv};
+\addplot[only marks,mark=|,mark size=4pt,black,error bars/.cd,
+  x dir=both,x explicit]
+  table[x=mean,y=y,x error=sd,col sep=comma]{data/fig_importance.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0,0.4) -- (axis cs:0,8.6);
+\node[font=\footnotesize,anchor=west] at (axis cs:0.006,1)
+  {societies $-0.001$};
+\end{axis}
+\end{tikzpicture}\par}
+Validation data \FSSynthetic{} plotted from the script-generated figure file.
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-reading-chart]{Reading the Importance Chart}
+\begin{itemize}\fsitems[0.9em]
+\item The error bars in the chart show $\pm1$ repeat standard deviation, so
+they tell us how much the importance estimate moves from shuffle to shuffle.
+\item Some neighbouring gaps lie inside this repeat noise, and commute
+minutes and part-time hours are the clearest example, because their
+importances are $0.003$ and $0.002$ with repeat standard deviations of
+$0.002$ each.
+\item We should therefore not present the results as a strict
+\emph{league table} in which every feature has a definite rank.
+\item Instead, we should report the repeat standard deviations, and we should
+group together the features whose importances overlap.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-correlated]{Correlated Features Share and Hide Credit}
+\begin{itemize}\fsitems[0.9em]
+\item When we shuffle attendance alone, the AUC drops by $0.057$.
+\item When we shuffle tutorial attendance alone, the AUC drops by only
+$0.013$.
+\item When we shuffle \FSKey{both features together}, however, the AUC drops
+by $0.089$.
+\item This joint drop of $0.089$ is more than the sum of the two single
+drops, because that sum is only $0.070$.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-joint-why]{Why the Joint Drop Exceeds the Sum}
+\begin{itemize}\fsitems[0.9em]
+\item Each copy covers for the other when only one of them is scrambled,
+because the model can still read the attendance information from the copy
+that remains intact.
+\item Single-column importance therefore understates the importance of the
+pair taken together.
+\item Joint shuffling also preserves the correlation between attendance and
+tutorial attendance, whereas single shuffles create off-manifold rows that
+never occur in real students.
+\item Both mechanisms contribute to the inequality $0.089>0.070$ that we
+observed for the joint shuffle.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\begin{frame}[label=fse311-three-schemes]{Three Schemes, Three Different Questions}
+\begin{itemize}\fsitems[0.8em]
+\item In \FSConcept{grouped permutation}, we shuffle correlated blocks together,
+and this scheme answers the question of whether attendance information
+matters at all.
+\item In \FSConcept{conditional permutation}, we shuffle within strata of the
+partner feature, and this scheme answers the question of what this column
+adds beyond its copy.
+\item Conditional permutation is harder to do honestly than the other
+schemes, so we should always state the scheme that we used.
+\item Dropping a feature and refitting the model answers yet another
+question, namely whether the model can replace the feature.
+\item We should therefore name which question we asked, because the three
+schemes need not agree with one another.
+\end{itemize}
+\FSID{E3.11.1}
+\end{frame}
+
+\section{Partial Dependence}
+% FS-ID: E3.11.2 | FS-STAGE: predict
+\begin{frame}[label=fse311-predict-pdp]{Predict First: Partial Dependence}
+\FSPredict{Attendance has importance $0.057$, but that number says nothing about shape. Predict the model's mean score as attendance is set to $30\%$, $60\%$ and $90\%$ in turn: will it fall steadily, fall then flatten, or stay flat then fall? Keep your sketch; the partial dependence curve checks it.}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-shape]{Partial Dependence: Shape, Not Just Rank}
+\begin{itemize}\fsitems[0.9em]
+\item Importance tells us \emph{how much} the model relies on a feature, but
+it does not tell us how the reliance works.
+\item \FSConcept{Partial dependence} fills this gap, because it shows \emph{how}
+the model's score moves as a feature changes.
+\item We therefore move from a ranking of features to a picture of the shape
+of the model's response.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-definition]{The Partial Dependence Function, Defined}
+\begin{definition}
+The \FSConcept{partial dependence} of the model $f$ on feature $j$ at value $v$
+averages the predictions over the held-out rows with column $j$ set to $v$.
+We write this average as $\bar f_j(v)=\frac1n\sum_i f(v,X_{i,-j})$.
+\emph{Individual conditional expectation} curves, or ICE curves, keep one row
+each, and the partial dependence plot is their average.
+\end{definition}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-not-intervention]{Partial Dependence Is Not an Intervention Effect}
+\begin{itemize}\fsitems[0.9em]
+\item A partial dependence curve is a property of the fitted function on this
+particular data cloud.
+\item It is not the effect of intervening on attendance, because students who
+attend more differ from other students in other ways as well.
+\item The curve also averages over combinations of features that may never
+occur in practice, and the impossible-students slide will examine this trap
+in detail.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-attendance-fig]{PDP for Attendance: Flat, Then Falling}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+  title={Score $0.41$ at $30\%$ attendance, $0.25$ at $90\%$ ($n=400$)},
+  xlabel={attendance set to (\%)},ylabel={mean predicted score},
+  xmin=25,xmax=95,ymin=0.15,ymax=0.55]
+\addplot[FSGrey,line width=0.8pt]
+  table[x=attendance,y=ice1,col sep=comma]{data/fig_pdp_attendance.csv};
+\addplot[FSGrey,line width=0.8pt,forget plot]
+  table[x=attendance,y=ice2,col sep=comma]{data/fig_pdp_attendance.csv};
+\addplot[FSGrey,line width=0.8pt,forget plot]
+  table[x=attendance,y=ice6,col sep=comma]{data/fig_pdp_attendance.csv};
+\addplot[FSBlue,line width=1.6pt,mark=*,mark size=2.6pt]
+  table[x=attendance,y=pdp,col sep=comma]{data/fig_pdp_attendance.csv};
+\node[font=\footnotesize,text=FSBlue] at (axis cs:47,0.445)
+  {PDP (average)};
+\node[font=\footnotesize,text=FSGrey] at (axis cs:47,0.295)
+  {grey: ICE, students 1, 2, 6};
+\end{axis}
+\end{tikzpicture}\par}
+Validation data \FSSynthetic{} plotted from the script-generated figure file.
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-reading-pdp]{Reading the Attendance PDP}
+\begin{itemize}\fsitems[0.9em]
+\item The model barely distinguishes $30\%$ attendance from $45\%$
+attendance, because the mean predicted score is $0.408$ at the first value
+and $0.402$ at the second.
+\item After $60\%$ attendance, however, the model's score moves steadily
+downwards as attendance increases.
+\item The shape is therefore flat at low attendance and sloping at high
+attendance, and a single importance number could never have shown us this.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-ice-sleep]{ICE Curves and the Sleep PDP}
+\begin{itemize}\fsitems[0.9em]
+\item The ICE curves in the figure belong to validation students $1$, $2$ and
+$6$, and we chose them from the first six rows in order to span the heights.
+\item These curves show the same shape as one another at different heights, so
+there is no strong interaction signal here.
+\item The script also computes the partial dependence curve for sleep, and
+that curve falls from $0.361$ at $5$ hours to $0.255$ at $9$ hours.
+\item The sleep curve flattens out after $8$ hours, so the model stops
+distinguishing students who sleep longer than that.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-sleep-fig]{PDP for Sleep: Falling, Then Flattening}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+  title={Score $0.361$ at $5$ hours of sleep, $0.255$ at $9$ hours ($n=400$)},
+  xlabel={sleep set to (hours)},ylabel={mean predicted score},
+  xmin=4.7,xmax=9.3,ymin=0.2,ymax=0.4]
+\addplot[FSBlue,line width=1.6pt,mark=*,mark size=2.6pt]
+  table[x=sleep,y=pdp,col sep=comma]{data/fig_pdp_sleep.csv};
+\end{axis}
+\end{tikzpicture}\par}
+Validation data \FSSynthetic{} plotted from the script-generated figure file.
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-traps-impossible]{PDP Traps: Impossible Students}
+\begin{itemize}\fsitems[0.9em]
+\item When we set attendance to $30\%$ while keeping tutorial attendance at
+$95\%$, we create students who do not exist.
+\item The model extrapolates silently in this region, because it has never
+seen such a combination during training.
+\item With correlated features, partial dependence plots therefore evaluate
+the model \FSWarn{off the data manifold}.
+\item \emph{Accumulated local effects}, or ALE, are one remedy for this
+problem.
+\item At a minimum, we should show the data density of the feature alongside
+the curve, so that readers can see where the data actually lie.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-pdp-traps-averaging]{PDP Traps: Hidden Averaging and Miscalibration}
+\begin{itemize}\fsitems[0.8em]
+\item Averaging can hide opposing ICE shapes, because a flat partial
+dependence curve may mean ``no effect'' or it may mean ``positive for some
+students and negative for others''.
+\item We should therefore always inspect the spread of the ICE curves before
+we summarise them with their average.
+\item The levels of a partial dependence curve inherit any miscalibration of
+the model, as Topic E3.10 showed.
+\item We should consequently read shapes and differences from the curve, and
+we should not read absolute probabilities from it until the model has been
+recalibrated.
+\item We should centre the curves when we compare features with different
+baselines, and we should state the averaging set, including which rows and
+which cohort we used.
+\end{itemize}
+\FSID{E3.11.2}
+\end{frame}
+
+\section{Limits of Explanation}
+% FS-ID: E3.11.3 | FS-STAGE: predict
+\begin{frame}[label=fse311-predict-limits]{Predict First: Limits of Explanation}
+\FSPredict{Prior score dominates the ranking and the sleep curve falls steadily. Predict which of these claims the audit licenses: ``drilling the prior test will reduce need for support'', ``the model relies most on prior score'', or ``the model is fair because society count is unimportant''. Keep your choices; this section refuses two of them.}
+\FSID{E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-limits-causation]{What Explanations Cannot Do: Causation and Uniqueness}
+\begin{itemize}\fsitems[0.8em]
+\item An explanation is \FSWarn{not causal}, even when it looks very convincing.
+\item Prior score dominates the importance ranking, but this does not mean
+that raising prior scores by fiat, or drilling the prior test, would reduce
+students' need for support.
+\item Importance and partial dependence describe the model, and the model
+describes associations in one cohort, as Topic 11.3 explained.
+\item An explanation is also \emph{not unique}, because a different model
+with a similar AUC can rely on different features.
+\item This non-uniqueness is called the \FSConcept{Rashomon effect}, so we should
+explain the deployed model and check stability across seeds and refits, as
+Topic E3.12 will do.
+\end{itemize}
+\FSID{E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-limits-fairness]{What Explanations Cannot Do: Fairness and Leakage}
+\begin{itemize}\fsitems[0.8em]
+\item An explanation is \FSWarn{not a fairness audit}, and it cannot substitute
+for one.
+\item A feature can be unimportant on average while the model still errs
+unevenly across groups, as Topic 12.5 will show.
+\item A proxy feature can also carry group information even when its
+importance is low.
+\item Finally, \emph{leakage looks like insight}, because a post-outcome
+column that sneaks into the data will top the importance chart.
+\item We should therefore treat a suspiciously dominant feature as a data bug
+until it is proven otherwise, as Topic 12.2 explained.
+\end{itemize}
+\FSID{E3.11.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Auditing the Model with AI}
+% FS-ID: E3.11.1, E3.11.2, E3.11.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse311-prompt-weak]{Prompt First: Ban the Causal Verb}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``tell me which features are most important and what causes students to need support'' or a prompt that fixes the fitted model, the repeats, the seed and the allowed verbs?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``tell me which features are most important
+in my student model and what causes students to need support'' --- names no
+file, no held-out rows and no repeats, and it invites a causal story, so the
+reply must invent the audit and can still sound confident.
+\item An \FSGood{improved prompt} names both files and every variable, forbids
+refitting, fixes $20$ repeats with seed $7$ and the joint shuffle, demands
+the partial dependence grids, and bans the causal verb before the tool
+begins.
+\end{itemize}
+\FSID{E3.11.1, E3.11.2, E3.11.3}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[label=fse311-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for word,
+then the improved prompt on the next four slides. Use your Copilot
+CUHK account, with synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that are
+not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse311-prompt-full-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 4)}
+{\small Copy-ready plain text: copy from the PDF into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts as one prompt.}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse311-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse311-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse311-prompt-full-4]{The Improved Prompt, in Full (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-prompting-skill]{The Prompting Skill Behind the Prompt}
+\begin{itemize}\fsitems[0.9em]
+\item We forbid refitting in the prompt, because the importance of a
+different model is a different answer to a different question.
+\item We demand repeats together with their spread, because a single shuffle
+would leave us unable to judge the noise.
+\item We pre-empt the causal narration inside the prompt itself, because it
+is far easier to prevent the causal verb than to edit it out afterwards.
+\end{itemize}
+\FSID{E3.11.1, E3.11.2}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=13]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item The header states plainly that pROC is not installed, so AUC will be computed from ranks; counts come before any shuffling.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=26]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item The fitted trees are loaded, not refitted, and each feature name becomes a column index, with leaves marked as missing.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=27,lastline=39]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item Prediction walks every row down each tree for at most three splits, using the threshold rule that was fitted.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=40,lastline=52]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item The rank form of AUC averages ties, and the base AUC and Brier score are printed before any column is shuffled.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=53,lastline=65]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item Seed $7$ is fixed because shuffling is random, and each feature is shuffled $20$ times in the fixed column order.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r6]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=66,lastline=78]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item Results are printed ranked by the AUC drop, with the repeat standard deviation using denominator $20$, as in the table.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r7]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=79,lastline=91]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item The joint shuffle uses the same row order for both attendance columns, preserving their correlation.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r8]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=92,lastline=104]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item The follow-up checks print the denominator-$19$ standard deviation, the first-$5$-repeats values, and the independent pair shuffle.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-r9]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=105,lastline=114]{code/interpretation.R}
+\begin{itemize}\fsitems[0.4em]
+\item Partial dependence averages over all $400$ rows at each grid value, and the ICE curves keep students $1$, $2$ and $6$ separate.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=13]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The header states plainly that scikit-learn is not used in this topic, so the fitted trees will be traversed by hand; counts come first.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=14,lastline=26]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The fitted trees are loaded, not refitted, and each feature name becomes a column index, with leaves marked $-1$.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=27,lastline=39]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item Prediction walks every row down each tree for at most three splits, using the threshold rule that was fitted.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=40,lastline=52]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The rank form of AUC averages ties through the pandas rank, exactly as the prompt required.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=53,lastline=65]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The base AUC and Brier score are printed before any column is shuffled, so every drop has a stated reference.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=66,lastline=78]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item Seed $7$ is fixed because shuffling is random, and each feature is shuffled $20$ times in the fixed column order.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py7]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=79,lastline=91]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item Results are printed ranked by the AUC drop, with the repeat standard deviation using denominator $20$, as in the table.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py8]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=92,lastline=104]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The joint shuffle uses the same row order for both attendance columns, and the follow-up checks follow it.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: code
+\begin{frame}[fragile,label=fse311-code-py9]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=105,lastline=115]{code/interpretation.py}
+\begin{itemize}\fsitems[0.4em]
+\item Partial dependence averages over all $400$ rows; students $1$, $2$ and $6$ are rows $0$, $1$ and $5$ in Python counting.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: output
+\begin{frame}[fragile,label=fse311-output-r1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/interpretation_r.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: output
+\begin{frame}[fragile,label=fse311-output-r2]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/interpretation_r.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: output
+\begin{frame}[fragile,label=fse311-output-py1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/interpretation_python.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: output
+\begin{frame}[fragile,label=fse311-output-py2]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/interpretation_python.txt}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-reading-output]{Reading the Output: Reliance, Joint Shuffle, Shape}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages reproduce the worked example: the base AUC is $0.785$
+and the base Brier score is $0.168$, prior score is the feature the model
+relies on most, and society count sits at zero within its repeat noise.
+\item The joint attendance shuffle drops AUC by $0.089$ in both languages,
+against sums of single drops of $0.070$ in Python and $0.069$ in R, so the
+copy covering for its partner is not a one-language artefact.
+\item The partial dependence values agree exactly, because averaging over
+the $400$ rows at a fixed grid involves no randomness: attendance falls
+from $0.408$ to $0.250$ and sleep from $0.361$ to $0.255$.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Same seed, different shuffles.} Both runs used ``seed $7$'', yet
+prior score shows $0.158$ in Python and $0.148$ in R, because the two
+random-number generators draw different shuffles from the same seed number.
+The ranking survives; the third decimal does not, which is why repeats and
+their spread are reported rather than a single shuffle.
+\item \FSWarn{Standard deviation denominator.} The slide table uses
+denominator $20$, which is the numpy default (\texttt{ddof=0}); R's
+\texttt{sd()} uses denominator $19$ by default, and pandas also defaults to
+denominator $19$. Left unnamed, the same $20$ drops would print different
+spreads in the two languages.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-defaults-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Row counting.} Students $1$, $2$ and $6$ are rows $1$, $2$ and
+$6$ in R but rows $0$, $1$ and $5$ in Python, so an unnamed indexing default
+would draw ICE curves for the wrong students while looking identical in
+shape.
+\item \FSConcept{Ties and ranking.} Both AUC calculations average tied
+ranks, and both print the importances ranked, not in column order; the
+prompt named both choices, because a column-order printout with attendance
+first is easily misread as a ranking.
+\item Neither output supports a causal sentence about sleep or attendance,
+because no design assigned either feature to these students.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse311-followups]{Follow-Up Prompts: Making the Audit More Checkable}
+Copy-ready follow-ups; the first two move one dial each, and the third repairs the causal narration.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-followup-shown]{What the Follow-Ups Show}
+\begin{itemize}\fsitems[0.8em]
+\item With only $5$ repeats, prior score moves from $0.158$ to $0.174$ in
+Python and from $0.148$ to $0.140$ in R, while society count stays at zero:
+fewer repeats means a noisier mean, exactly as the noise proposition warned.
+\item Shuffling the attendance pair independently drops AUC by $0.089$ in
+Python and $0.084$ in R, close to the joint $0.089$, so destroying the
+pair's correlation changes little here; the joint-versus-singles gap is
+mainly each copy substituting for the other.
+\item The honest rewrite of the draft sentence is: ``the model relies on
+sleep hours for about $0.03$ AUC and on the attendance pair jointly for
+about $0.09$ AUC on held-out data, and neither number says what changing
+sleep or tutorials would do.''
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.11.1, E3.11.3 | FS-STAGE: predict
+\begin{frame}[label=fse311-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI narration claims that sleep causes need for support, that tutorials can be cut, and that joining societies protects students. Predict which C.R.O.S.S. letter catches each of the three claims before you read the audit.}
+\FSID{E3.11.1, E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-cross-ai]{AI and Verification: ``Sleep Causes Failure''}
+\begin{itemize}\fsitems[0.7em]
+\item We now examine an illustrative AI narration of our results, and we
+audit it with the \emph{C.R.O.S.S.} checklist.
+\end{itemize}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Sleep is the third most important factor, so students who sleep
+less cause their own need for support. Tutorial attendance barely
+matters (importance $0.013$), so tutorials can be cut. Society
+count has negative importance, meaning joining societies protects
+students.''
+\end{fsai}
+\FSID{E3.11.1, E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-cross-1]{Auditing the Narration: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} The audit rests on $400$ held-out rows and $20$
+repeats, and the society count value of $-0.001\pm0.001$ is the
+noise-feature signature from the noise-feature proposition. \FSHcode{H3}
+\item \textbf{Recompute.} When we shuffle attendance and tutorial attendance
+jointly, the AUC drops by $0.089$ and not by $0.013$, because the copy was
+covering for its partner.
+\item \textbf{Other tools.} We should recompute the importances in the second
+package, and we must use the same fitted model when we do so; here R and
+Python agree on the ranking and on the joint drop of $0.089$.
+\end{itemize}
+\FSID{E3.11.1, E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-cross-2]{Auditing the Narration: Principles and Scope}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Statistical principles.} Reliance is not causation, and cutting
+tutorials is an intervention claim that this audit cannot support.
+\FSHcode{H4}
+\item \textbf{Sources and scope.} The results come from one synthetic cohort,
+so no policy conclusion travels from them to real students.
+\item The narration is therefore wrong in three distinct ways, and each of
+its sentences mistakes a description of the model for a claim about the
+world.
+\end{itemize}
+\FSID{E3.11.1, E3.11.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.11 | FS-STAGE: predict
+\begin{frame}[label=fse311-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 the two single importances sum to $0.050$. Predict whether the joint importance will be below, equal to, or above that sum, and which feature in Exercise 3 will top the chart. Keep your answers; the exercises check them.}
+\FSID{E3.11}
+\end{frame}
+
+\begin{frame}[label=fse311-exercise-1]{Exercises (1 of 2)}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a different model's base AUC is $0.812$. Suppose that
+shuffling sleep gives a mean AUC of $0.779$ over $20$ repeats. State the
+permutation importance of sleep, and give one sentence that interprets it
+without causal language.
+\item Suppose that attendance has importance $0.041$, that tutorial
+attendance has importance $0.009$, and that their joint importance is
+$0.068$. Explain in two sentences why the joint value exceeds the sum, and
+state which question each number answers.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.11.1, E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-exercise-3]{Exercises (1 of 2), Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item \textbf{Transfer (MTR delay model).} Suppose that a model predicts
+``severe delay'' from the weather, from the passenger load, and from a column
+recording the delay minutes that have already accumulated. Predict the
+importance chart that this model will produce, and name the trap that the
+chart reveals.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.11.1, E3.11.2}
+\end{frame}
+
+\begin{frame}[label=fse311-exercise-4]{Exercises (2 of 2): Reading a PDP Honestly}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item Suppose that an attendance PDP takes the values
+$0.452$, $0.447$, $0.398$, $0.322$ and $0.281$ at attendance levels from
+$30\%$ to $90\%$. Where does the model start distinguishing students from one
+another? Why is the claim that ``raising attendance from $45\%$ to $75\%$
+cuts risk by $12.5$ points'' not licensed by this curve?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.11.2, E3.11.3}
+\end{frame}
+
+\begin{frame}[label=fse311-exercise-5]{Exercises (2 of 2): PDP and Refusals}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{4}
+\item Suppose that a PDP is flat, but suppose that its ICE curves slope
+steeply in both directions. Give the correct summary sentence for this
+situation.
+\item \textbf{Refuse or repair.} A report claims that ``prior score is the
+top feature, so admission should weight it more heavily.'' Write the honest
+sentence that should replace this claim.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.11.2, E3.11.3}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse311-method-transfer]{Method-Transfer Exercise: A New Scenario, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} An MTR file records $360$ journeys
+\FSSynthetic{} with predictors rain in millimetres, a wet-platform index
+strongly related to rainfall, passenger load, headway in minutes, signal
+faults and platform advertisement count, and outcome \texttt{severe\_delay};
+the first $240$ rows are train rows and the last $120$ are validation rows,
+and there are no missing values. Modify the improved prompt for this
+scenario, run the resulting code in both R and Python, fit a logistic model
+on the train rows only, and audit it on the validation rows with $20$
+repeats and seed $7$, including the joint rain and wet-platform shuffle and
+the rainfall partial dependence at $0$, $5$, $10$, $15$ and $20$ millimetres.
+Explain one default or assumption difference between the two languages, and
+finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: stop gate
+\begin{frame}[label=fse311-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.11}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.11.1, E3.11.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-exercise-1-answer-1]{Answer: Exercises (1 of 2)}
+\FSAnswer{(1) The importance of sleep is $0.812-0.779=0.033$, and an honest
+sentence is that ``the model relies on sleep hours for about $0.03$ AUC on
+held-out data.'' (2) Each copy substitutes for the other when it is shuffled
+alone, and this substitution hides the information that the two features
+share, since $0.041+0.009=0.050<0.068$. The single values answer the question
+of added value beyond the copy, whereas the joint value answers the question
+of the value of attendance information overall.}
+\FSID{E3.11.1, E3.11.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.11.1, E3.11.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-exercise-3-answer-2]{Answer: Exercises (1 of 2), Continued}
+\FSAnswer{(3) The accumulated delay column will dominate the importance
+chart, and the trap is leakage, because that column is recorded after the
+outcome has already begun. We must remove the column and refit the model
+before we interpret anything at all.}
+\FSID{E3.11.1, E3.11.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.11.2, E3.11.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-exercise-4-answer-3]{Answer: Exercises (2 of 2): Reading a PDP Honestly}
+\FSAnswer{(4) The model starts distinguishing students mainly above $60\%$
+attendance, since the curve is nearly flat from $0.452$ to $0.447$ before
+falling. The curve overwrites attendance on existing rows, so it is
+associational and possibly off-manifold, and it is not an intervention effect,
+even though $0.447-0.322=0.125$. The scores may also be miscalibrated, so
+their levels cannot be read as risks.}
+\FSID{E3.11.2, E3.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.11.2, E3.11.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-exercise-5-answer-4]{Answer: Exercises (2 of 2): PDP and Refusals}
+\FSAnswer{(5) The correct summary is that ``the average is flat, but
+subgroups move oppositely, so we must report the ICE spread.'' (6) The honest
+sentence is that ``the model relies most on prior score, and admissions policy
+needs causal and fairness evidence that this audit cannot supply.''}
+\FSID{E3.11.2, E3.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $360$ journeys, no missing values, $240$
+train rows, $120$ validation rows, and $35$ severe delays in validation.
+Both languages fit the same logistic coefficients on the train rows and
+reach validation AUC $0.772$. The model relies most on signal faults
+($0.127$ in Python, $0.129$ in R), then rain ($0.071$, $0.068$), passenger
+load ($0.059$, $0.053$) and headway ($0.022$, $0.023$); advertisement count
+is the noise feature ($0.000$, $0.001$) and the wet-platform index alone is
+slightly negative ($-0.008$ in both), because rain already carries its
+information.
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse311-method-transfer-answer-2]{Answer: Method-Transfer Exercise (continued)}
+Jointly shuffling rain and wet platform drops AUC by $0.096$ in Python and
+$0.085$ in R, above the sums of the singles, $0.063$ and $0.060$, so the
+pair matters more than either single number suggests. The rainfall partial
+dependence rises from $0.118$ at $0$ millimetres to $0.724$ at $20$
+millimetres in both languages, because it involves no shuffling. The
+default difference to name is that R's \texttt{sd()} uses denominator $19$
+while numpy's default standard deviation uses denominator $20$, so the
+repeat spreads must state their denominator, and the same seed $7$ still
+draws different shuffles in the two languages. C.R.O.S.S. audit: counts were
+printed first, both languages recomputed the same coefficients, AUC and
+partial dependence, the two tools cross-checked each other, held-out rows
+and repeat spreads disciplined the ranking, and the synthetic journeys
+support no causal claim about rain or any claim about the real railway.
+\FSID{E3.11}
+\end{frame}
+\fi
+
+\begin{frame}[label=fse311-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item You can now measure single and joint permutation importance, and you
+can read a partial dependence curve together with its ICE curves.
+\item You also know the limits of these explanations, and you can refuse the
+causal and policy claims that they do not support.
+\item In Topic E3.12, we shall see that many features bring many chances to
+fool yourself.
+\end{itemize}
+\FSID{E3.11.2, E3.11.3}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse311-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse311-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse311-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_3.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: credits
+\begin{frame}[label=fse311-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The shuffling-logic framing --- break a link by permuting and watch
+what changes --- is adapted from IMS2, \c{C}etinkaya-Rundel \&
+Hardin, \emph{Introduction to Modern Statistics}, OpenIntro,
+CC~BY-SA~3.0; wording, figures and all numbers are our own, and no
+example is taken from that source.
+\item The early-alert validation file, the fitted ensemble shipped as a
+tree table, and the MTR transfer file are synthetic teaching constructions
+shipped in the topic \texttt{data/} folder with the verification script and
+expected values; every statistical figure is plotted from a
+script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it
+(R 4.3.3 base R and Python 3.12.3 with pandas and numpy, where
+scikit-learn is not used in this topic and pROC is not installed,
+so manual methods are used instead), and its verbatim outputs are shipped in \texttt{outputs/}; the
+illustrative AI narration in the verification section was invented for
+diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E3.11}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+It names no file, no held-out rows, no repeats and no seed, and it asks for a cause instead of checkable work.
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 4)}
+{\small Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts, in order, as one prompt.}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-improved-4]{Appendix: Improved Prompt (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+Copy one at a time, after the improved prompt's code has run.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the MTR method-transfer exercise; paste after the five-clause contract (Topic 1.4; revisited in Topic 1.9). Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_3.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.11}
+\end{frame}
+
+% FS-ID: E3.11 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse311-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_3.txt}
+\FSID{E3.11}
+\end{frame}

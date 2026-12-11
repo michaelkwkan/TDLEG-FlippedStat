@@ -1,6 +1,6 @@
 # Topic E2.7 prompts (source only; students copy from the PDF appendix)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the improved
+Paste the five-clause prompt contract (Topic 1.4) first, then the improved
 prompt. Synthetic or approved open data only; Copilot CUHK account.
 
 ## Weak prompt (do not use)

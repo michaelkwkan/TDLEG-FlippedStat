@@ -9,7 +9,7 @@ whether the probabilities are accurate.
 
 I am a student analysing a synthetic early-alert validation file.
 Use Copilot with my CUHK account and only the attached synthetic
-teaching file. The file is early_alert_validation_synthetic.csv
+teaching file. The file is early_alert_validation_synthetic.csv (scoped: E3_10/early_alert_validation_synthetic.csv)
 with 400 rows, one row per held-out student. Columns: student_id
 (text ID), score (numeric ensemble score between 0 and 1, no
 unit), need_support (0 or 1; 1 means the student later needed

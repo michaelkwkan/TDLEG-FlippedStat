@@ -1,0 +1,1216 @@
+% Topic E2.13 Copilot lab: a completion model, v1.4.
+% LAB INTEGRITY: the lab task, data dictionary and submission gate come
+% first. The fitted model, prompt, code, outputs, discrepancy log, rubric
+% debrief and model memo sit only after the gate; the model memo and the
+% method-transfer answer are in the self-study build only. The honours
+% warm-up coefficients are as reported in IMS2 Ch. 9, credited only on the
+% Credits and Data Sources slide and in docs/SOURCES.md. The completion
+% file is an original synthetic construction (seed 213) regenerated and
+% asserted by data/verify_E2_13_v14.py; the illustrative AI summary is
+% invented for fault-hunting and labelled as such on its slide.
+\section{The Lab Task First}
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: question
+\begin{frame}[label=fse213-opening]{Topic E2.13: Outcomes and a Prediction}
+\FSLO{E2.LO3 --- fit and interpret logistic regression in odds ratios
+and predicted probabilities, and check the model.}
+\FSPredict{Before you see any fit, predict which will mislead you most
+in this lab: the \FSKey{missing rows}, the \FSConcept{odds ratio}
+read as a probability ratio, or the \FSWarn{causal verbs} attached to
+a reminder that nobody assigned.}
+\begin{itemize}\fsitems[0.6em]
+\item This is a \FSKey{Copilot lab}: Copilot drafts the fit, and you
+reproduce and audit every number yourself.
+\item The task and the data dictionary come first, and every solution
+sits after the \FSConcept{submission gate}.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: question
+\begin{frame}[label=fse213-file]{The Lab: Does a Reminder Help Students Finish?}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we have a CUHK-style teaching file
+\FSSynthetic{} containing \FSNum{240 students} in a self-paced
+module, one row per student.
+\item The outcome \texttt{complete} is coded $1$ for completed and
+$0$ for not completed.
+\item The predictors are \texttt{prior} (prior score, in points),
+\texttt{hours} (study hours per week) and \texttt{reminder} ($1$ if a
+reminder message was sent, $0$ if none, with $0$ as the
+\FSKey{reference} value).
+\item Blank cells mean \FSWarn{missing}; a blank is never a zero.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: question
+\begin{frame}[label=fse213-missing]{The Lab File Is Not Clean}
+\begin{itemize}\fsitems[0.8em]
+\item The file is not clean, because the prior score is missing for
+\FSNum{9 students} and the study hours are missing for \FSNum{6 other
+students}, with no overlap between the two sets.
+\item A \FSConcept{complete-case} fit therefore uses
+$240-9-6=\FSNum{225}$ rows, and any output claiming $240$ analysed
+rows is already wrong.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=30mm] (a) {File as shipped\\240 rows};
+\node[fswarn,text width=34mm,right=of a] (b) {15 incomplete rows\\9 prior, 6 hours missing};
+\node[fsok,text width=30mm,right=of b] (c) {Analysed rows\\225 complete cases};
+\draw[fsarrow,line width=1pt] (a) -- (b);
+\draw[fsarrow,line width=1pt] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: question
+\begin{frame}[label=fse213-crude]{Completion Before Any Model}
+\begin{itemize}\fsitems[0.8em]
+\item Completion among the \FSNum{225 analysed rows} is
+\FSNum{40.4\%}.
+\item Crudely, completion is \FSNum{35.8\%} among the $120$ analysed
+students without a reminder, whereas completion is \FSNum{45.7\%}
+among the $105$ analysed students with one.
+\item That crude gap of about $10$ percentage points mixes the
+reminder with prior score and study hours, so the lab asks what a
+\FSConcept{logistic model} says once those predictors are held fixed.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: question
+\begin{frame}[label=fse213-task]{The Lab Task and Its Design Caution}
+\begin{itemize}\fsitems[0.75em]
+\item Your lab task is to let Copilot fit and interpret the model
+\texttt{complete} on \texttt{prior}, \texttt{hours} and
+\texttt{reminder}, and then to reproduce every number yourself in a
+second tool.
+\item Report the rows and missing values \FSKey{before} the fit, the
+coefficients with \FSConcept{odds ratios} and named confidence
+intervals, and predicted probabilities on a grid rather than for one
+cherry-picked student.
+\item Finish with a \FSKey{discrepancy log} and a five-line memo:
+measured, missing, comparison, supported, not supported.
+\item The reminder was \FSWarn{not randomly assigned} in this file,
+so causal verbs are already on probation before any model is fitted.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: example
+\begin{frame}[label=fse213-warmup]{Warm-Up: One Predictor, Read Carefully}
+A one-predictor logistic fit for whether an employer calls an
+applicant back, on whether honours are listed on a r\'esum\'e, is
+reported with the fitted model
+\[
+\operatorname{logit}(\hat p)=-2.4998+0.8668\times\text{honours}.
+\]
+\begin{itemize}\fsitems[0.8em]
+\item Here \texttt{honours} is $1$ when honours are listed and $0$
+when they are not, so the intercept is the \FSKey{log-odds} for the
+reference group.
+\item Before the next slide, predict the two fitted probabilities:
+is the honours group twice as likely, in probability, to be called
+back?
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: example
+\begin{frame}[label=fse213-warmup-three]{Warm-Up: The Three Comparisons}
+\begin{solution*}
+\begin{itemize}\fsitems[0.75em]
+\item If honours are not listed, then the fitted probability is
+$\hat p=1/(1+e^{2.4998})=\FSNum{0.076}$.
+\item If honours are listed, then the fitted probability is
+$\hat p=1/(1+e^{1.6330})=\FSNum{0.163}$.
+\item The \FSConcept{odds ratio} is $e^{0.8668}=2.38$, but the
+\FSConcept{risk ratio} is $0.163/0.076=2.15$, and the
+\FSConcept{risk difference} is $8.7$ percentage points.
+\end{itemize}
+\end{solution*}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse213-warmup-fig]{Warm-Up Drawn: Probabilities, Not Odds}
+The bars are the two \FSKey{fitted probabilities}; the odds ratio of
+$2.38$ lives on a different scale and is never plotted here.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=4.6cm,ybar,bar shift=0pt,bar width=30pt,
+  ymin=0,ymax=0.19,ytick={0,0.05,0.10,0.15},xtick={0,1},
+  xticklabels={No honours listed,Honours listed},
+  xticklabel style={font=\footnotesize},ylabel={fitted probability},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Callback probability: 0.076 versus 0.163},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=group,y=p,col sep=comma]
+  {data/fig_ims_honours.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: example
+\begin{frame}[label=fse213-adapt]{Adapting the Warm-Up to Hong Kong}
+\begin{itemize}\fsitems[0.85em]
+\item We adapt the example to Hong Kong by replacing ``callback'' with
+``module completion'' and by replacing ``honours'' with ``reminder
+sent'', and the reading discipline that the example teaches is
+identical in the new setting.
+\item An \FSConcept{odds ratio} is never read aloud as ``times more
+likely'' without a \FSKey{baseline risk}, as Topic E2.14 will audit
+in detail.
+\item Keep the three comparisons separate every time: odds ratio,
+risk ratio, and risk difference in percentage points.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: assessment
+\begin{frame}[label=fse213-gate]{Submission Gate: Stop Here Until You Have Submitted}
+\begin{itemize}\fsitems[0.85em]
+\item Everything after this slide is \FSConcept{debrief} material:
+the prompt, the code, the fitted model, the discrepancy log and the
+model memo.
+\item Submit your own fit, discrepancy log and five-line memo before
+you read on, so that the lab measures \FSKey{your} audit rather than
+your copying.
+\item If you are working through this deck for self-study, attempt
+the lab now and only then continue.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+\section{Debrief: Prompt, Code, Result}
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, debrief, question
+\begin{frame}[label=fse213-partb-predict]{Will the Tools Agree With Each Other?}
+\FSPredict{We are about to fit the completion model in R and Python.
+Predict: will every \FSKey{default} match --- missing rows, reference
+level, interval method, prediction scale --- or will one default
+quietly change a number or its meaning?}
+\begin{itemize}\fsitems[0.75em]
+\item This whole section is \FSConcept{post-submission debrief}
+material.
+\item The worked example is the completion file \FSSynthetic{}:
+\texttt{data/completion\_synthetic.csv}, $240$ rows, $225$ analysed.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.55em]
+\item It asks whether reminders \FSWarn{work} --- inviting a causal
+verdict, in unknown units, from a reminder nobody assigned.
+\item It names no file structure, no missing-value code, no
+\FSKey{reference level}, no method and no prediction grid, so any
+answer could be an odds ratio dressed as likelihood.
+\item \FSGood{Improved:} the prompt on the next three slides states
+the role, the file, the dictionary, the named methods, the packages,
+and the counts to print first.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-prompt1]{The Improved Prompt, in Full (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste all three parts together into
+Copilot (CUHK account), with the synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-prompt2]{The Improved Prompt, in Full (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued from the previous slide):
+paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-prompt3]{The Improved Prompt, in Full (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued from the previous slide):
+paste immediately after part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=26,lastline=37]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+Clause 2 is why the next slides show \FSKey{code and verbatim
+output}; clause 4 is why no causal verb survives here.
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[label=fse213-why-prompt]{Why the Prompt Is Written This Way}
+\begin{itemize}\fsitems[0.8em]
+\item The prompting skill is to demand the row count \FSKey{before}
+the fit, because a fit reported for the wrong rows cannot be rescued
+by a correct interpretation afterwards.
+\item We also demand a \FSConcept{prediction grid} rather than one
+cherry-picked student, because the translation from odds to
+probabilities depends on where on the grid we evaluate it.
+\item Finally, we forbid the known misreading in advance, because it
+is easier to prevent the assistant from calling an odds ratio a
+probability ratio than to repair the sentence afterwards.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-r1]{Generated R Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running (R 4.3.3, base R), lines 1--7.
+Fitting has no randomness, so no seed is needed.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/fit_completion.R}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-r2]{Generated R Code, Checked by Running (2 of 3, Continued)}
+Lines 8--14 (continued). Note \texttt{family = binomial}, whose
+default link is the \FSKey{logit}.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/fit_completion.R}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-r3]{Generated R Code, Checked by Running (3 of 3, Continued)}
+Lines 15--21 (continued). \texttt{type = "response"} asks for
+\FSKey{probabilities}, not log-odds.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=21]{code/fit_completion.R}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-py1]{Generated Python Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4,
+numpy 1.26.4, statsmodels 0.15.0), lines 1--10.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/fit_completion.py}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-py2]{Generated Python Code, Checked by Running (2 of 3, Continued)}
+Lines 11--20 (continued). \texttt{add\_constant} supplies the
+\FSKey{intercept} that statsmodels does not add for you.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/fit_completion.py}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, code, debrief
+\begin{frame}[fragile,label=fse213-code-py3]{Generated Python Code, Checked by Running (3 of 3, Continued)}
+Lines 21--29 (continued).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=29]{code/fit_completion.py}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, output, debrief
+\begin{frame}[fragile,label=fse213-out-r1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim console output from running the R code above (R 4.3.3),
+lines 1--11:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/fit_completion_r.txt}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, output, debrief
+\begin{frame}[fragile,label=fse213-out-r2]{Actual R Output, Verbatim (2 of 2, Continued)}
+Lines 12--21 (continued): odds ratios with \FSKey{Wald} 95\%
+confidence intervals, then the prediction grid.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{outputs/fit_completion_r.txt}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, output, debrief
+\begin{frame}[fragile,label=fse213-out-py1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim console output from running the Python code above (Python
+3.12.3, statsmodels 0.15.0), lines 1--11:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/fit_completion_python.txt}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, output, debrief
+\begin{frame}[fragile,label=fse213-out-py2]{Actual Python Output, Verbatim (2 of 2, Continued)}
+Lines 12--21 (continued). Every shared number agrees with R to the
+digits shown; agreement checks coding, never interpretation.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{outputs/fit_completion_python.txt}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, verify, debrief
+\begin{frame}[label=fse213-defaults]{Reading the Output: Defaults That Change Numbers}
+\begin{itemize}\fsitems[0.65em]
+\item \FSKey{Missing rows:} R \texttt{na.omit} and pandas
+\texttt{dropna} both keep the $225$ complete cases here, and R
+\texttt{glm} would drop incomplete rows by default anyway; Python
+\texttt{Logit} does not drop blanks for you, so the explicit
+\texttt{dropna} is load-bearing.
+\item \FSKey{Reference and intercept:} \texttt{reminder} stays numeric
+$0/1$ in both tools, so $0$ is the reference; R adds an intercept from
+the formula, while statsmodels needs \texttt{add\_constant}. The
+intercept is the log-odds at prior $0$, hours $0$, no reminder --- an
+extrapolation, not a typical student.
+\item \FSKey{Interval method:} R \texttt{confint.default} and
+statsmodels \texttt{conf\_int} both give \FSConcept{Wald} intervals,
+exponentiated for odds ratios; R \texttt{confint} without
+\texttt{.default} would give profile-likelihood intervals instead, so
+the method must be named.
+\item \FSKey{Prediction scale:} R \texttt{predict} defaults to
+log-odds and needs \texttt{type = "response"} for probabilities,
+whereas statsmodels \texttt{predict} returns probabilities directly.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: example, debrief
+\begin{frame}[label=fse213-fit-table]{The Fitted Model on 225 Analysed Rows}
+When we fit the model to the \FSNum{225 analysed rows}, the software
+reports the following coefficients, standard errors, odds ratios and
+Wald $z$ statistics.
+\begin{center}
+{\small
+\begin{tabular}{lrrrr}
+\toprule
+Term & $b$ & SE & OR $=e^b$ & $z$\\
+\midrule
+Intercept & $-4.920$ & $1.057$ & --- & $-4.65$\\
+Prior score (per point) & $0.043$ & $0.014$ & $1.044$ & $2.99$\\
+Study hours (per hour) & $0.300$ & $0.071$ & $1.350$ & $4.25$\\
+Reminder (vs none) & $0.418$ & $0.294$ & $1.519$ & $1.42$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: example, debrief
+\begin{frame}[label=fse213-equation]{The Fitted Equation and the Reminder Interval}
+The fitted equation is
+\[
+\operatorname{logit}(\hat p)=-4.920+0.043\,\text{prior}
++0.300\,\text{hours}+0.418\,\text{reminder},
+\]
+and it was fitted by \FSConcept{maximum likelihood}, because the
+logistic model has no closed-form solution, as Topic E2.7 explained.
+\begin{itemize}\fsitems[0.75em]
+\item The \FSKey{Wald} $95\%$ confidence interval for the reminder
+odds ratio is $e^{0.418\pm1.96(0.294)}=(0.85,\,2.70)$.
+\item Because this interval includes $1$, this synthetic file does
+not settle whether a reminder is associated with higher odds at all.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: visual, interpret, debrief
+\begin{frame}[label=fse213-curves]{Predicted Probabilities: Where the Odds Ratio Lands}
+At prior score $65$, completion rises with study hours and the
+reminder curve sits above the no-reminder curve by about $10$ points
+in the mid-range. Redrawn from the R/Python output.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Prior 65, 225 analysed rows: gap peaks near 10 points},
+  xlabel={study hours per week},ylabel={predicted $P(\text{complete})$},
+  xmin=0,xmax=10,ymin=0,ymax=0.9,legend pos=north west,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSBlue,line width=1.4pt] table[x=hours,y=p_no,col sep=comma]
+  {data/fig_curves.csv};
+\addlegendentry{no reminder}
+\addplot[FSTeal,line width=1.4pt] table[x=hours,y=p_rem,col sep=comma]
+  {data/fig_curves.csv};
+\addlegendentry{reminder}
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy]
+  table[x=hours,y=p_no,col sep=comma] {data/fig_curve_points.csv};
+\addplot[only marks,mark=square*,mark size=2.4pt,FSTeal]
+  table[x=hours,y=p_rem,col sep=comma] {data/fig_curve_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-gap]{Reading the Gap Between the Curves}
+\begin{itemize}\fsitems[0.8em]
+\item At $5$ study hours per week and prior score $65$, the predicted
+probability rises from \FSNum{0.347} without a reminder to
+\FSNum{0.447} with a reminder.
+\item This rise is an increase of $10.0$ percentage points, and the
+corresponding \FSConcept{risk ratio} is $1.29$.
+\item At $2$ hours the gap is $0.178$ to $0.247$ ($6.9$ points, risk
+ratio $1.39$), and at $8$ hours it is $0.567$ to $0.665$ ($9.8$
+points, risk ratio $1.17$): one odds ratio, three risk statements.
+\item This translation is the honest way to report the reminder odds
+ratio of $1.52$ at each point on the prediction grid.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: visual, interpret, debrief
+\begin{frame}[label=fse213-crude-pred]{Crude Gap Versus Model Gap}
+The crude gap ($35.8\%$ versus $45.7\%$) and the model gap at prior
+$65$, $5$ hours ($34.7\%$ versus $44.7\%$) tell a similar story here;
+that agreement is a finding, not a guarantee.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.6cm,ybar,bar shift=0pt,bar width=26pt,
+  ymin=0,ymax=55,ytick={0,10,20,30,40,50},xtick={0,1,2,3},
+  xticklabels={{Crude, no},{Crude, yes},{Predicted, no},{Predicted, yes}},
+  xticklabel style={font=\footnotesize},ylabel={completion (\%)},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Crude rates and predicted probabilities at prior 65, 5 hours},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=bar,y=pct,col sep=comma]
+  {data/fig_crude_predicted.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-hours]{Reading the Study-Hours Coefficient}
+\begin{itemize}\fsitems[0.85em]
+\item The odds ratio for study hours is $1.35$ per hour, so each extra
+hour is associated with $35\%$ higher \FSConcept{odds} of completion
+when the prior score and the reminder status are held fixed.
+\item For three extra hours, the odds ratio is $e^{3(0.300)}=2.46$,
+and this number still compares odds rather than probabilities.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-prior]{Reading the Prior-Score Coefficient}
+\begin{itemize}\fsitems[0.85em]
+\item The odds ratio for prior score is $1.044$ per point, and this
+per-point multiplier compounds to $e^{20(0.043)}=2.36$ over a gap of
+$20$ points.
+\item A small per-unit odds ratio is therefore a statement about the
+\FSKey{units} in which the predictor is measured, and it is not by
+itself a verdict about the importance of the predictor.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-reminder]{Reading the Reminder Coefficient}
+\begin{itemize}\fsitems[0.85em]
+\item The reminder odds ratio is $1.52$, and its \FSKey{Wald} $95\%$
+confidence interval runs from $0.85$ to $2.70$.
+\item We should report the interval and the design together, by
+saying that a reminder is ``associated with higher odds, compatible
+with anything from slightly lower to much higher; not assigned, so
+no causal claim''.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, debrief
+\begin{frame}[label=fse213-ai-flawed]{Illustrative AI Output: Right Fit, Wrong Story}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Fitted on all 240 students. Reminders make students 52\% more
+likely to complete (OR $=1.52$), proving reminders work. Each extra
+study hour raises the completion probability by 35\%. Prior score
+barely matters (OR $=1.04$).''
+\end{fsai}
+\begin{itemize}\fsitems[0.75em]
+\item The quoted summary sounds fluent, but we should not accept any
+of its sentences until we have checked the numbers and the verbs
+ourselves.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, debrief
+\begin{frame}[label=fse213-faults]{Three Faults to Hunt in the AI Summary}
+\begin{itemize}\fsitems[0.75em]
+\item The first fault concerns the analysed sample size, because the
+summary claims that the model was fitted on all $240$ students.
+\FSHcode{H1}
+\item The second fault is that odds are read as probabilities twice,
+once for the reminder and once for each extra study hour.
+\FSHcode{H3}
+\item The third fault is the word ``proving'', because a reminder
+that was not assigned to students cannot prove that reminders work.
+\FSHcode{H4}
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, debrief
+\begin{frame}[label=fse213-units]{One Subtlety: Units Decide Importance}
+\begin{itemize}\fsitems[0.85em]
+\item One subtlety deserves separate attention, because an odds ratio
+of $1.04$ per prior-score \FSKey{point} is not ``barely'' anything
+over a gap of $20$ points, and it is the units of the predictor that
+decide how important a per-unit odds ratio really is.
+\item Your job in this lab is to catch every row of the
+\FSConcept{discrepancy log} later in this debrief, and to catch each
+row with numbers rather than with impressions.
+\end{itemize}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-protocol-rows]{Reproduction Protocol: Rows Before Coefficients}
+\begin{enumerate}\fsitems[0.8em]
+\item We first \FSKey{count} the rows, and we confirm that the file
+contains $240$ rows, that $9$ values of prior score are missing, that
+$6$ values of study hours are missing with no overlap between the two
+sets, and that the analysed sample size is therefore $n=225$.
+\item If your software prints $240$ as the analysed sample size, then
+it has imputed the missing values or you have loaded the wrong file.
+\end{enumerate}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-protocol-refit]{Reproduction Protocol: Refit, Recompute, Log}
+\begin{enumerate}\fsitems[0.75em]\setcounter{enumi}{2}
+\item We next \FSKey{refit} the model in a second tool, using R if the
+assistant used Python, or using Excel for one prediction, and the
+coefficients must match to rounding at $-4.920$, $0.043$, $0.300$ and
+$0.418$.
+\item We then \FSKey{recompute} one odds ratio and one prediction by
+hand, as the hand-check slides show.
+\item Finally, we \FSKey{log} every discrepancy with its H-code before
+we write any interpretation, as the discrepancy-log slide shows.
+\end{enumerate}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: ai, verify, debrief
+\begin{frame}[label=fse213-excel]{Checking One Prediction in Excel}
+\begin{itemize}\fsitems[0.75em]
+\item As an independent check in Excel, we use extra digits in the
+coefficients so that we do not manufacture a discrepancy that comes
+only from rounding.
+\item Suppose that the prior score is $65$, that the student studies
+for $5$ hours per week, and that a reminder was sent, so the Excel
+formula
+\texttt{=1/(1+EXP(-(-4.9203+0.0429*65+0.3003*5+0.4179)))}
+evaluates to approximately $0.447$.
+\item If a program disagrees with this value by more than $\pm0.001$,
+then we should suspect the dropped rows or the coding of the
+variables before we suspect the mathematics.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-hand-no]{Hand Check: One Student Without a Reminder}
+Suppose that a student has a prior score of $65$ and studies for $5$
+hours per week, and suppose first that no reminder was sent. The
+linear predictor and the predicted probability for this student are
+\begin{align*}
+\hat\eta&=-4.9203+0.0429(65)+0.3003(5)=-0.631,\\
+\hat p&=\frac{1}{1+e^{0.631}}=0.347.
+\end{align*}
+The \FSKey{log-odds} $\hat\eta$ and the \FSKey{probability} $\hat p$
+are different scales; confusing them is the prediction-default fault.
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-hand-rem]{Hand Check: The Same Student With a Reminder}
+\begin{itemize}\fsitems[0.75em]
+\item If a reminder was sent to the same student, then the linear
+predictor $\hat\eta$ rises by $0.418$ to $-0.213$, so the predicted
+probability becomes $\hat p=1/(1+e^{0.213})=0.447$.
+\item The odds multiply by $e^{0.418}=1.52$ exactly, whereas the
+probability rises by $10.0$ percentage points, which is a risk ratio
+of $0.447/0.347=1.29$.
+\item We can cross-check this result by using the conversion from
+Topic E2.14, because a baseline probability of $0.347$ combined with
+an odds ratio of $1.52$ also gives $0.447$, so two routes lead to one
+answer.
+\item This recomputation is the calculation that your memo must show.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-log]{Discrepancy Log: The Lab's Real Deliverable}
+\begin{center}
+{\small
+\begin{tabular}{lll}
+\toprule
+AI claim & Your check & Code\\
+\midrule
+``all 240 students'' & $225$ analysed; $15$ incomplete & \FSHcode{H1}\\
+``52\% more likely'' & OR $1.52$; at $0.347$, RR $1.29$ & \FSHcode{H3}\\
+``35\% per hour'' & $35\%$ higher odds, not probability & \FSHcode{H3}\\
+``proving reminders work'' & not assigned; Wald CI includes $1$ & \FSHcode{H4}\\
+``prior barely matters'' & OR $2.36$ over 20 points & \FSHcode{H1}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: verify, debrief
+\begin{frame}[label=fse213-log-means]{What the Discrepancy Log Means}
+\begin{itemize}\fsitems[0.85em]
+\item A log of this kind records each claim, the value that you
+recomputed, and the code that classifies the discrepancy.
+\item Keeping such a log is what ``AI-assisted, human-verified''
+means in practice, because we let the tool draft the analysis while
+we keep the audit trail human.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-follow1]{Follow-Up Prompts That Improve the Analysis (1 of 2)}
+Copy-ready follow-ups, part 1 of 2: use one at a time after the first
+output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/followup_prompts.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt, debrief
+\begin{frame}[fragile,label=fse213-follow2]{Follow-Up Prompts That Improve the Analysis (2 of 2, Continued)}
+Copy-ready follow-ups, part 2 of 2 (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/followup_prompts.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, debrief
+\begin{frame}[label=fse213-follow-change]{What the Follow-Ups Change in the Output}
+\begin{itemize}\fsitems[0.75em]
+\item The debugging follow-up changes the headline from ``$240$
+students'' to \FSNum{225 analysed rows}, and every coefficient after
+it is then a complete-case coefficient.
+\item The defaults follow-up changes labels, not numbers: the interval
+becomes a named \FSKey{Wald} interval, and a prediction of $-0.213$
+is exposed as log-odds where $0.447$ is the probability.
+\item The plotting follow-up replaces a single odds ratio with the
+two curves, so the $10.0$-point gap at $5$ hours and the smaller
+$6.9$-point gap at $2$ hours are both visible.
+\item The rewrite follow-up deletes ``proving'' and ``52\% more
+likely'', leaving an association with a Wald interval that includes
+$1$.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, verify, debrief
+\begin{frame}[label=fse213-cross1]{AI and Verification: C.R.O.S.S. on This Lab}
+We audit the illustrative AI summary with \FSConcept{C.R.O.S.S.}
+\begin{itemize}\fsitems[0.75em]
+\item \FSKey{Count:} we count $240$ rows in the file and $225$ rows in
+the analysis, we confirm that $40.4\%$ of the analysed students
+complete, and we remember that these are synthetic rows.
+\item \FSKey{Recompute:} we recompute $e^{0.418}=1.52$, and we
+recompute the prediction that rises from $0.347$ to $0.447$ at a
+prior score of $65$ and $5$ study hours, as the hand check shows.
+\item \FSKey{Other tools:} we confirm that R and Python agree on the
+coefficients, and we remember that this agreement checks our coding
+but never checks our interpretation.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, verify, debrief
+\begin{frame}[label=fse213-cross2]{AI and Verification: C.R.O.S.S. (Continued)}
+\begin{itemize}\fsitems[0.85em]
+\item \FSKey{Statistical principles:} we remember that an odds ratio
+is not a risk ratio, that the Wald confidence interval from $0.85$ to
+$2.70$ includes $1$, and that a per-unit odds ratio cannot be judged
+without its units.
+\item \FSKey{Sources and scope:} because the reminder was not
+assigned, the analysis supports an association only, and because the
+data are synthetic, no claim about CUHK policy is made or needed.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: assessment, debrief
+\begin{frame}[label=fse213-rubric]{Debrief: Proposed Rubric}
+\begin{itemize}\fsitems[0.75em]
+\item The debrief material on this slide is withheld until after
+submission, and the rubric below is \FSKey{PROPOSED} course design,
+not an approved course requirement.
+\item The proposed rubric awards $10$ marks in total, with $2$ marks
+for the rows and missingness, $3$ marks for the reproduced refit, $2$
+marks for the translation from odds ratio to risk, $2$ marks for the
+interval and the scope of the design, and $1$ mark for the clarity of
+the memo.
+\item Under this proposed rubric, a script that repeats the claim ``$52\%$ more likely'' is capped
+at $5$ marks out of $10$, however fluent the rest of the script may
+be.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E2.13.2 | FS-STAGE: assessment, debrief, answer
+\begin{frame}[label=fse213-memo]{Debrief: Model Memo (Self-Study)}
+The model memo uses the five required headings exactly as they are
+shown here.
+\begin{fsverify}[Model five-line memo --- debrief]
+Measured: completion, synthetic file; claim ``$52\%$ more likely''.\\
+Missing: $15$ of $240$ rows incomplete; $225$ analysed.\\
+Comparison: OR $1.52$ (Wald CI $0.85$--$2.70$); $0.347\to0.447$ at prior $65$, hours $5$.\\
+Supported: association with higher odds in this file.\\
+Not supported: causal effect or $52\%$ higher risk; effect unsettled.
+\end{fsverify}
+\FSID{E2.13.2}
+\end{frame}
+\fi
+
+% FS-ID: E2.13.2 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-mtr]{Transfer: MTR Crowding, Same Discipline}
+Suppose that a model for the event that a passenger is unable to
+board at Admiralty in the peak gives an odds ratio of $1.80$ for a
+service-disruption indicator \FSSynthetic{}. Suppose also that the
+baseline risk of being unable to board is $0.20$ on a normal morning,
+and consider what probability the odds ratio implies when a
+disruption occurs.
+\FSID{E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.2 | FS-STAGE: interpret, debrief
+\begin{frame}[label=fse213-mtr-honest]{Transfer: The Honest Sentence}
+\begin{solution*}
+The converted probability is
+$p_1=\dfrac{1.80(0.20)}{0.80+1.80(0.20)}=\dfrac{0.36}{1.16}=0.310$,
+so the honest sentence is that ``disruption is associated with $80\%$
+higher \FSConcept{odds} of being unable to board; at a $20\%$
+baseline that is about $31\%$, a risk ratio of $1.55$ --- not `80\%
+more likely'.''
+\end{solution*}
+\begin{itemize}\fsitems[0.75em]
+\item This is the same conversion that we applied to the reminder,
+moved to a new discipline, and the lesson is that the
+\FSKey{baseline probability} is part of the answer every time.
+\end{itemize}
+\FSID{E2.13.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, question
+\begin{frame}[label=fse213-ex-predict]{Opening Question: Exercises}
+\FSPredict{The exercises use new numbers and new settings, not the
+lab answers. Predict which habit each exercise is testing before you
+compute anything: \FSKey{units}, \FSConcept{odds language},
+\FSWarn{scope}, or \FSGood{transfer}.}
+\begin{itemize}\fsitems[0.75em]
+\item Answers are in the self-study build only.
+\item The final exercise is a method transfer: you will modify the
+prompt for a new dataset and run it in both languages.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex1]{Exercise 1: Four Extra Study Hours}
+\begin{enumerate}\fsitems[0.8em]
+\item Compute the odds ratio for four extra study hours from the
+coefficient $b=0.300$, and state in one complete sentence what this
+odds ratio does \emph{not} mean.
+
+\end{enumerate}
+\FSID{E2.13.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 1 (Self-Study)}
+The odds ratio is $e^{4(0.300)}=e^{1.201}=3.32$, so the
+odds of completion are $3.32$ times as high at the same prior score
+and reminder status, but the probability of completion is not $3.32$
+times as high.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex2]{Exercise 2: A Higher Prior Score}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{1}
+\item Using the fitted model from the debrief, predict the probability
+of completion for a student whose prior score is $75$, who studies
+for $5$ hours per week, and who receives no reminder, and show the
+value of $\hat\eta$ before you transform it. Compare your prediction
+with the prediction at a prior score of $65$.
+
+\end{enumerate}
+\FSID{E2.13.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 2 (Self-Study)}
+The linear predictor is
+$\hat\eta=-4.9203+0.0429(75)+0.3003(5)=-0.202$, so the predicted
+probability is $\hat p=0.450$, whereas the predicted probability at a
+prior score of $65$ is $0.347$, which means that $10$ prior-score
+points move the probability about as much as the reminder does here.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex3]{Exercise 3: Prompt Repair}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item \textbf{Prompt repair.} Rewrite the instruction ``Analyse
+completion.csv and tell me if reminders work'' (illustrative file name; no such file ships with this topic) as a contract-style
+prompt that names the rows, the reference level, the output grid and
+the forbidden verbs.
+
+\end{enumerate}
+\FSID{E2.13.1}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 3 (Self-Study)}
+A satisfactory prompt must name the file and must demand a
+report of the rows and missing values first, it must state that the
+reference level for the reminder is $0$, it must ask for odds ratios
+with named Wald confidence intervals together with predictions on a
+grid, it must forbid causal verbs because the reminder was not
+assigned, and it must require the code to be shown for every number.
+Compare your version with the copy-ready prompt in the appendix.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.2 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex4]{Exercise 4: Refuse or Repair}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item \textbf{Refuse or repair.} Consider the claim that, because the
+odds ratio is $1.52$, sending reminders to everyone will lift
+completion from $40\%$ to $61\%$, and write the honest version of
+this sentence by using the confidence interval.
+
+\end{enumerate}
+\FSID{E2.13.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 4 (Self-Study)}
+The honest sentence is that a reminder is associated with
+$1.52$ times the odds of completion, with a Wald $95\%$ confidence
+interval from $0.85$ to $2.70$, in synthetic data in which the
+reminder was not assigned, so the effect is unsettled and no lift can
+be promised. The calculation $40\%\times1.52$ is exactly the error of
+reading odds as risk.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.2 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex5]{Exercise 5: Diagnosing a Wrong Sample Size}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{4}
+\item Suppose that your Python refit prints $n=240$ together with
+slightly different coefficients, and diagnose what has happened before
+you reinterpret anything. Which step of the C.R.O.S.S. checklist
+catches this problem?
+
+\end{enumerate}
+\FSID{E2.13.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 5 (Self-Study)}
+The missing rows were imputed or retained in the fit, and
+the \textbf{Count} step of the checklist catches this problem,
+because the analysed sample size must be $225$.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.2 | FS-STAGE: practice
+\begin{frame}[label=fse213-ex6]{Exercise 6: Transfer to a Clinic}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{5}
+\item \textbf{Transfer (clinic).} Suppose that a model for clinic
+no-shows gives an odds ratio of $0.60$ for SMS reminders at a baseline
+risk of $0.30$, and compute both the converted probability $p_1$ and
+the risk difference.
+
+\end{enumerate}
+\FSID{E2.13.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 6 (Self-Study)}
+The converted probability is $p_1=0.18/0.88=0.205$, so the
+risk difference is $-9.5$ percentage points and the risk ratio is
+$0.68$, which must not be reported as ``$40\%$ fewer no-shows''.
+\end{frame}
+\fi
+
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, ai
+\begin{frame}[label=fse213-ex7]{Exercise 7: Method Transfer with AI}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item A new file, \texttt{data/transfer\_workshop\_synthetic.csv} (scoped: \texttt{E2\_13/transfer\_workshop\_synthetic.csv})
+\FSSynthetic{}, has $200$ students, one row each: \texttt{baseline}
+score in points, \texttt{practice} hours per week, \texttt{sms}
+($1$ sent, $0$ none, reference $0$; not randomly assigned) and
+\texttt{attend} ($1$ attended a library workshop, $0$ not), with
+blank cells for missing values. Modify the improved prompt for this
+file (the copy-ready version is in the appendix), run the analysis in
+both R and Python, and report the missing counts, the analysed $n$,
+the coefficients, odds ratios with named Wald intervals, and
+predicted probabilities at baseline $60$ and practice $2$ and $5$
+hours for both SMS values.
+\item[(b)] Explain one default or assumption difference between the two
+tools that you had to name, and finish with a one-sentence
+\FSConcept{C.R.O.S.S.} audit of any claim that the SMS caused
+attendance.
+
+\end{enumerate}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 7 (Self-Study)}
+See the self-study build for the verbatim R and Python
+outputs and the reading of them.
+\end{frame}
+\fi
+
+
+\ifFSselfstudy
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse213-ex7-ans-r1]{Exercise 7 Answer: R Output (Self-Study, 1 of 2)}
+Verbatim output from running the transfer R code (R 4.3.3), lines
+1--10:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/transfer_workshop_r.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse213-ex7-ans-r2]{Exercise 7 Answer: R Output (Self-Study, 2 of 2, Continued)}
+Lines 11--19 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/transfer_workshop_r.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse213-ex7-ans-py1]{Exercise 7 Answer: Python Output (Self-Study, 1 of 2)}
+Verbatim output from running the transfer Python code (Python 3.12.3,
+statsmodels 0.15.0), lines 1--10:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{outputs/transfer_workshop_python.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse213-ex7-ans-py2]{Exercise 7 Answer: Python Output (Self-Study, 2 of 2, Continued)}
+Lines 11--19 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{outputs/transfer_workshop_python.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: practice, answer
+\begin{frame}[label=fse213-ex7-ans-read]{Exercise 7 Answer: Reading It (Self-Study)}
+\begin{itemize}\fsitems[0.5em]
+\item The file has $200$ rows with $7$ missing baseline scores and $5$
+missing practice values, so $188$ rows are analysed; attendance is
+$38.8\%$ overall, crudely $35.4\%$ without an SMS ($96$ students)
+versus $42.4\%$ with one ($92$ students).
+\item The SMS odds ratio is $1.38$ with Wald $95\%$ confidence
+interval $(0.74,\,2.56)$; at baseline $60$ and $5$ practice hours the
+predicted probability rises from $0.360$ to $0.437$, a difference of
+$7.7$ percentage points --- not ``$38\%$ more likely''.
+\item One default to name is the prediction scale: R needs
+\texttt{type = "response"} for probabilities while statsmodels
+\texttt{predict} returns probabilities directly; the missing-row and
+Wald-interval defaults must also be named.
+\item One-sentence \FSConcept{C.R.O.S.S.} audit: the counts, the
+recomputation and the cross-tool agreement all check out, but the SMS
+was not assigned and the Wald interval includes $1$, so the supported
+claim is an unsettled association in this synthetic file, never that
+the SMS caused attendance.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+\fi
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: scope
+\begin{frame}[label=fse213-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.85em]
+\item In this topic we have studied an AI-drafted logistic fit, the
+human reproduction of that fit, and the translation of an odds ratio
+into a statement about risk.
+\item In Topic E2.14 we will audit the conversion from odds to risk
+itself, because that conversion is where the most fluent AI summaries
+most often mislead their readers.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+\section{Prompt Card and Copy-Ready Appendix}
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, question
+\begin{frame}[label=fse213-card-intro]{What to Paste Into Every Logistic-Model Check}
+\FSPredict{Which three checks will you paste into every future prompt
+about a logistic model, so that the \FSKey{analysed rows}, the
+\FSConcept{named methods} and the \FSWarn{odds vocabulary} can never
+be forgotten?}
+\begin{itemize}\fsitems[0.8em]
+\item The prompt card on the next three slides compresses this whole
+topic into one reusable block.
+\item The appendix after it repeats every prompt in this topic in
+copy-ready form, so that you can copy each block straight from the
+slides.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-card1]{Prompt Card, Part 1 of 3}
+Copy-ready prompt card: fill in every bracket, then append the
+five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-card2]{Prompt Card, Part 2 of 3 (Continued)}
+Copy-ready prompt card, part 2 of 3 (continued from the previous
+slide): paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-card3]{Prompt Card, Part 3 of 3 (Continued)}
+Copy-ready prompt card, part 3 of 3 (continued from the previous
+slide): paste immediately after part 2, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=22,lastline=31]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-weak]{Copy-Ready Appendix: Weak Prompt}
+Appendix: the weak prompt, for recognition only --- do not paste this
+one.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-imp1]{Copy-Ready Appendix: Improved Prompt (1 of 3)}
+Appendix: part 1 of 3 of the improved prompt, to paste with the
+synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-imp2]{Copy-Ready Appendix: Improved Prompt (2 of 3, Continued)}
+Appendix: part 2 of 3 of the improved prompt (continued from the
+previous slide); paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-imp3]{Copy-Ready Appendix: Improved Prompt (3 of 3, Continued)}
+Appendix: part 3 of 3 of the improved prompt (continued from the
+previous slide); paste immediately after part 2, then append the
+contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=26,lastline=37]{prompts/improved_prompt.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-contract]{Copy-Ready Appendix: Five-Clause Contract}
+Appendix: append this contract word for word after any prompt above.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E2.13.1}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-follow1]{Copy-Ready Appendix: Follow-Up Prompts (1 of 2)}
+Appendix: part 1 of 2 of the follow-ups; use one at a time after the
+first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/followup_prompts.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-follow2]{Copy-Ready Appendix: Follow-Up Prompts (2 of 2, Continued)}
+Appendix: part 2 of 2 of the follow-ups (continued from the previous
+slide).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/followup_prompts.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-transfer1]{Copy-Ready Appendix: Transfer Prompt (1 of 3)}
+Appendix: part 1 of 3 of the transfer prompt, to paste with that
+synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/transfer_prompt.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-transfer2]{Copy-Ready Appendix: Transfer Prompt (2 of 3, Continued)}
+Appendix: part 2 of 3 of the transfer prompt (continued from the
+previous slide); paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/transfer_prompt.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-transfer3]{Copy-Ready Appendix: Transfer Prompt (3 of 3, Continued)}
+Appendix: part 3 of 3 of the transfer prompt (continued from the
+previous slide); paste immediately after part 2, then append the
+contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=35]{prompts/transfer_prompt.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-card1]{Copy-Ready Appendix: Prompt Card (1 of 3)}
+Appendix: part 1 of 3 of the prompt card; fill in every bracket.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-card2]{Copy-Ready Appendix: Prompt Card (2 of 3, Continued)}
+Appendix: part 2 of 3 of the prompt card (continued from the previous
+slide); paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=21]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse213-app-card3]{Copy-Ready Appendix: Prompt Card (3 of 3, Continued)}
+Appendix: part 3 of 3 of the prompt card (continued from the previous
+slide); paste immediately after part 2, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=22,lastline=31]{prompts/prompt_card.txt}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}
+
+% FS-ID: E2.13.1, E2.13.2 | FS-STAGE: credits
+\begin{frame}[label=fse213-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The honours warm-up fitted model,
+$\operatorname{logit}(\hat p)=-2.4998+0.8668\times\text{honours}$
+with fitted probabilities $0.076$ and $0.163$, is as reported in
+Chapter 9 of \emph{Introduction to Modern Statistics} (IMS2),
+\c{C}etinkaya-Rundel and Hardin, OpenIntro, CC BY-SA 3.0; the wording
+and figure here are original.
+\item Every other scenario and dataset in this topic is an original
+synthetic teaching construction shipped with the topic: the
+completion file (seed $213$), the workshop transfer file (seed
+$7213$), and the figure data derived from them by the topic verify
+script.
+\item The illustrative AI summary is invented for fault-hunting and
+labelled as such; the rubric is \FSKey{PROPOSED} course design, not
+an approved course requirement.
+\end{itemize}
+\FSID{E2.13.1, E2.13.2}
+\end{frame}

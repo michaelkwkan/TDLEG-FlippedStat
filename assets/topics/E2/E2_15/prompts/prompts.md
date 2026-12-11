@@ -42,10 +42,10 @@ confounding. Report computed results, interpretation and assumptions
 in separate sections. Do not use causal verbs such as "makes",
 "raises" or "works": reminder was not assigned, so report association
 only and do not recommend a rollout. Append the five-clause contract
-from Topic 1.9 after this prompt and follow it.
+from Topic 1.4 after this prompt and follow it.
 ```
 
-## Five-clause contract (verbatim, Topic 1.9)
+## Five-clause contract (verbatim, Topic 1.4)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -89,7 +89,7 @@ Measured, Missing, Comparison, Supported and Not supported using only
 these numbers. Flag any line you cannot support from them. Use no
 causal verb the design cannot pay for, invent no citation, and show
 the formula behind every converted number. Append the five-clause
-contract from Topic 1.9 after this prompt and follow it.
+contract from Topic 1.4 after this prompt and follow it.
 ```
 
 ## Transfer prompt
@@ -98,7 +98,7 @@ contract from Topic 1.9 after this prompt and follow it.
 I am a student transferring the Elective E2 memo method to a new
 synthetic teaching file after submitting the post-check. Use Copilot
 with my CUHK account and only the attached file. The file is
-transfer_workshop_synthetic.csv with 180 rows, one row per synthetic
+transfer_workshop_synthetic.csv (scoped: E2_15/transfer_workshop_synthetic.csv) with 180 rows, one row per synthetic
 student. Columns: student_id (integer id), prior (numeric prior mark,
 blank if missing), attended (1 if the student attended a workshop, 0
 if not; attendance was not assigned) and submitted (1 if the student
@@ -117,7 +117,7 @@ in the analysed rows, stating each tool default. There is no
 randomness, so no seed is needed. State the assumptions you can and
 cannot check. Report results, interpretation and assumptions
 separately. Do not use causal verbs: attendance was not assigned.
-Append the five-clause contract from Topic 1.9 and follow it.
+Append the five-clause contract from Topic 1.4 and follow it.
 ```
 
 ## Prompt card
@@ -140,7 +140,7 @@ and quantile method for any summary. No randomness, so no seed is
 needed [or: seed is ...]. Check the assumptions you can check and
 state those you cannot. Separate results, interpretation and
 assumptions. No causal verb unless the design assigned the treatment.
-Append the five-clause contract from Topic 1.9 and follow it. End by
+Append the five-clause contract from Topic 1.4 and follow it. End by
 drafting Measured, Missing, Comparison, Supported, Not supported
 from the computed numbers only.
 ```

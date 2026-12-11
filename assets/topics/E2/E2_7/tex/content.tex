@@ -1,0 +1,771 @@
+% Topic E2.7 Logistic regression | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Main cohort preserved exactly: n=240, seed 17, truth -2.3+0.30h+0.90tut,
+% asserted row-by-row by data/verify_E2_7_v14.py against shipped CSV.
+% Resume-callback example adapted from IMS2 (CC BY-SA 3.0), credited on the
+% final Credits slide only; figures plotted from script CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Logit Link}
+% FS-ID: E2.7.1 | FS-STAGE: predict
+\begin{frame}[label=fse27-predict-logit]{Predict First: Logit Link}
+\FSPredict{A student studies two extra hours a week and the model adds a fixed amount to the log-odds of passing. Predict: does the pass probability rise by the same number of percentage points for a struggling student and for a student already almost certain to pass? Keep your answer; this section prices it.}
+\FSLO{E2.LO3 --- Fit and interpret logistic regression in odds ratios and predicted probabilities, and check the model.}
+\FSID{E2.7.1}
+\end{frame}
+
+% FS-ID: E2.7.1 | FS-STAGE: question
+\begin{frame}[label=fse27-who-passes]{Who Passes the Module?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we study a cohort of \FSNum{$240$} students in a CUHK-style module, and suppose that $118$ of these students pass, which is a pass rate of $49.2\%$. \FSSynthetic
+\item For each student we record two predictors, namely the number of \FSKey{study hours} per week, whose mean is $6.29$ hours with a standard deviation of $2.78$ hours, and whether the student attends \FSKey{tutorials}, which $128$ of the students do.
+\item The observed pass rate is $41.1\%$ among the $112$ students who do not attend tutorials, whereas the observed pass rate is $56.3\%$ among the $128$ students who do attend tutorials.
+\end{itemize}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-who-passes-2]{Who Passes the Module? (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Our goal is to model the \FSKey{probability} of passing as a function of study hours and tutorial attendance, and this probability must remain between $0$ and $1$ for every possible student.
+\item A straight line in study hours cannot guarantee this requirement, because a line extended far enough eventually predicts probabilities below $0$ or above $1$, so we need a model that respects these bounds.
+\item The data file for this cohort is shipped with the topic as \texttt{data/pass\_synthetic.csv}, with columns \texttt{hours}, \texttt{tutorial} and \texttt{pass} and no missing values. \FSSynthetic
+\end{itemize}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-odds-def]{Odds, Log-Odds and the Logit}
+\begin{definition}
+For an event whose probability is $p$, the \FSKey{odds} of the event are $p/(1-p)$, and the \FSConcept{logit} of $p$, which is also called the \FSConcept{log-odds}, is $\operatorname{logit}(p)=\log\!\bigl(p/(1-p)\bigr)$, where the logarithm is the natural logarithm. The \FSKey{logistic model} states that the logit is a linear function of the predictors, so that
+\[
+\operatorname{logit}(p_i)=\beta_0+\beta_1 x_{1i}+\cdots+\beta_k x_{ki}.
+\]
+\end{definition}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-odds-def-2]{Odds, Log-Odds and the Logit (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item For example, odds of $3$ correspond to a probability of $3/4$, whereas odds of $1/3$ correspond to a probability of $1/4$.
+\item The logit transformation maps the interval $(0,1)$ onto the whole real line, and therefore a linear right-hand side can never produce an impossible probability.
+\item We model a transformation of $p_i$ that is chosen so that both sides of the equation have the same range, and this range-matching is the whole point of the \FSConcept{link function}.
+\end{itemize}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-sigmoid]{The Sigmoid: Log-Odds Back to Probabilities}
+If we invert the logit transformation, then we obtain the \FSKey{sigmoid} function $p=e^{\eta}/(1+e^{\eta})=1/(1+e^{-\eta})$, where $\eta$ denotes the \FSConcept{linear predictor}.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.2cm,
+  title={Sigmoid: eta = 0 gives p = 0.5; tails flatten, never cross 0 or 1},
+  xlabel={linear predictor $\eta$ (log-odds)},ylabel={$p$},
+  xmin=-5,xmax=5,ymin=-0.05,ymax=1.05,ytick={0,0.25,0.5,0.75,1},
+  legend pos=south east,legend style={fill=white}]
+\addplot[FSBlue,line width=1.4pt] table[x=eta,y=p]{data/fig_sigmoid.csv};
+\addlegendentry{$p=1/(1+e^{-\eta})$}
+\addplot[FSError,dashed,line width=1pt] table[x=eta,y=line]{data/fig_sigmoid.csv};
+\addlegendentry{straight line escapes $[0,1]$}
+\addplot[only marks,mark=*,mark size=2.4pt,FSNavy] table[x=eta,y=p]{data/fig_resume_points.csv};
+\node[font=\footnotesize,align=center,inner sep=1pt] at (axis cs:-4.05,0.45) {no honours\\$(-2.50,0.076)$};
+\node[font=\footnotesize,align=center,inner sep=1pt] at (axis cs:-1.85,0.40) {honours\\$(-1.63,0.163)$};
+\node[font=\footnotesize,anchor=west] at (axis cs:0.12,0.53) {$(0,0.5)$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-reading-sigmoid]{Reading the Sigmoid Curve}
+\begin{itemize}\fsitems[0.9em]
+\item Equal steps in $\eta$ multiply the \FSKey{odds} by equal factors, but they do not add equal amounts to the probability $p$, and the change in $p$ is steepest near $p=0.5$, as Topic~E2.8 will explain.
+\item The curve approaches $0$ as $\eta$ decreases and approaches $1$ as $\eta$ increases, but it never reaches either bound, and this is exactly the behaviour that a model for a probability requires.
+\item The two marked points on the lower tail come from the r\'esum\'e example that we study on the next slide.
+\end{itemize}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-resume]{Example: Honours on a R\'esum\'e}
+A textbook model of the Bertrand--Mullainathan r\'esum\'e experiment asks whether an employer calls an applicant back, and the single predictor in this first model records whether the r\'esum\'e lists honours. The fitted model is
+\[
+\operatorname{logit}(\hat p)=-2.4998+0.8668\times\text{honours}.
+\]
+The honours variable is coded $1$ when honours are listed and $0$ otherwise, so $0$ is the \FSKey{reference level} and the intercept is the log-odds for the reference group.
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-resume-2]{Example: Honours on a R\'esum\'e (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item If the r\'esum\'e does not list honours, then the linear predictor is $\eta=-2.4998$, and therefore the fitted callback probability is $\hat p=e^{-2.4998}/(1+e^{-2.4998})=\FSNum{0.076}$.
+\item If the r\'esum\'e does list honours, then the linear predictor is $\eta=-1.6330$, and therefore the fitted callback probability is $\hat p=\FSNum{0.163}$.
+\item Listing honours is thus associated with roughly double the callback \FSKey{probability} in this one-predictor model, although the corresponding \FSConcept{odds ratio} is $2.38$, which is a different statement that we examine carefully in the Odds Ratios section.
+\end{itemize}
+\FSID{E2.7.1}
+\end{frame}
+
+\begin{frame}[label=fse27-reading-curve]{Reading a Fitted Probability from the Curve}
+Before you compute anything, you should locate $\hat p$ on the sigmoid curve, because $\eta=-2.5$ lies on the flat lower tail and therefore $\hat p$ must be small, and this simple sanity check catches most sign and coding errors before any software does. A fitted probability outside $[0,1]$, or a large probability attached to a very negative $\eta$, is \FSWarn{always an error} in our arithmetic or our coding, never a finding.
+\FSID{E2.7.1}
+\end{frame}
+
+\section{Coefficients}
+\begin{frame}[label=fse27-predict-coef]{Predict First: Coefficients}
+\FSPredict{The fitted tutorial coefficient will turn out to be about $0.89$. Predict: is that $0.89$ a change in probability, a percentage, a change in log-odds, or an odds ratio --- and which of those would $e^{0.89}$ be?}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-coef-meaning]{What a Coefficient Means}
+Our model is $\operatorname{logit}(p_i)=\beta_0+\beta_1\text{hours}_i+\beta_2\text{tutorial}_i$, where the tutorial variable is coded as $0$ for a student who does not attend and as $1$ for a student who does attend. \FSSynthetic
+\begin{itemize}\fsitems[0.8em]
+\item The coefficient $\beta_1$ is the change in the \FSKey{log-odds} of passing that is associated with one extra study hour per week when tutorial attendance is held fixed, and it is neither a change in probability nor a percentage.
+\item The coefficient $\beta_2$ is the difference in log-odds between two otherwise identical students, one of whom attends tutorials and one of whom does not.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-coef-meaning-2]{What a Coefficient Means (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The intercept $\beta_0$ is the log-odds for a student who studies for zero hours and does not attend tutorials, and because such a student may be unusual, we should read the intercept with the same care that we give to the intercept of a linear model.
+\item The phrase ``holding fixed'' describes the algebra of the model rather than an experiment, and because tutorial attendance was not assigned to these students, the coefficient $\beta_2$ measures an \FSConcept{adjusted association} rather than a proven effect, as Topic~11.3 explains.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-mle]{Fitting: Maximum Likelihood, No Closed Form}
+\begin{proposition}
+If we write $p_i=1/(1+e^{-\eta_i})$ for the modelled probability of student $i$, then the \FSKey{log-likelihood} of the coefficients is $\ell(\beta)=\sum_i\bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr]$, and the \FSConcept{score equations} that the maximising coefficients must satisfy are $\sum_i x_{ij}(y_i-p_i)=0$ for every predictor $j$.
+\end{proposition}
+\begin{proofup}[Proof idea]
+We differentiate $\ell$ with respect to $\beta_j$ by using the facts that $dp_i/d\eta_i=p_i(1-p_i)$ and that $d\eta_i/d\beta_j=x_{ij}$, and when we carry out this differentiation the factors $p_i(1-p_i)$ cancel, so that we are left with $\partial\ell/\partial\beta_j=\sum_i x_{ij}(y_i-p_i)$, which we set equal to zero at the maximum. \qed
+\end{proofup}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-iteration]{Fitting by Iteration, and Its Consequences}
+\begin{itemize}\fsitems[0.8em]
+\item There is no closed-form formula for the coefficients that is comparable to $(X^\top X)^{-1}X^\top y$ in linear regression, so the software instead iterates, by a Newton or IRLS algorithm, until the residuals $y_i-p_i$ are orthogonal to every predictor column.
+\item The \FSKey{standard errors} of the coefficients come from the curvature of the log-likelihood at its maximum, because a sharply curved log-likelihood identifies the coefficients precisely, whereas a flat log-likelihood leaves them uncertain.
+\item If the data can be \FSWarn{separated} perfectly by a predictor, then the likelihood keeps increasing as a coefficient grows without bound, so the maximum runs off to infinity and the reported estimate becomes meaningless, as Topic~E2.9.3 will show.
+\item Because the fitting is iterative, we should always confirm that the software reports convergence, and we should treat a very large coefficient or a very large standard error as a warning sign rather than as a discovery.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-fitted]{The Fitted Model}
+When we fit the model to the cohort, the software reports the following estimates, standard errors, $z$ statistics and $p$-values. \FSSynthetic
+\par\relax{\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+$n=240$ & estimate & SE & $z$ & $p$\\\midrule
+intercept & $-2.417$ & $0.457$ & $-5.29$ & $<0.001$\\
+hours (per hour/week) & $0.302$ & $0.059$ & $5.15$ & $<0.001$\\
+tutorial (yes vs no) & $0.893$ & $0.289$ & $3.09$ & $0.002$\\\bottomrule
+\end{tabular}\par}
+The fitted equation and the value of the \FSConcept{Akaike information criterion} for this model are
+\[
+\operatorname{logit}(\hat p)=-2.417+0.302\,\text{hours}+0.893\,\text{tutorial},\qquad \text{AIC}=\FSNum{300.39}.
+\]
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-fitted-curves]{The Fitted Curves, Drawn}
+The two curves are the fitted probabilities as study hours vary, redrawn from the R/Python output of the Prompt--Code--Result section. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.0cm,
+  xlabel={study hours per week},ylabel={fitted $\hat p$ (pass)},
+  xmin=0,xmax=14,ymin=0,ymax=1,ytick={0,0.25,0.5,0.75,1},
+  legend pos=south east,legend style={fill=white}]
+\addplot[FSError,line width=1.4pt] table[x=hours,y=p_no]{data/fig_fitted.csv};
+\addlegendentry{no tutorial}
+\addplot[FSBlue,line width=1.4pt] table[x=hours,y=p_tut]{data/fig_fitted.csv};
+\addlegendentry{tutorial}
+\end{axis}
+\end{tikzpicture}\par}
+The probability gap narrows at both ends, although the log-odds gap is the constant $0.893$ everywhere.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-reading-fit]{Reading the Fitted Model}
+\begin{itemize}\fsitems[0.9em]
+\item We simulated these data from the true coefficients $\beta=(-2.3,\,0.30,\,0.90)$, so the fact that the estimates $(-2.417,\,0.302,\,0.893)$ recover values close to the truth is our first verification that the fitting procedure is behaving correctly. \FSSynthetic
+\item In real work we cannot perform this check, because the true coefficients are unknown, and this is precisely why the diagnostic checks in Topic~E2.9 and our habit of recomputing numbers ourselves matter so much.
+\item The table reports a $z$ statistic rather than a $t$ statistic, because inference for logistic regression uses a large-sample normal approximation on the \FSKey{log-odds} scale.
+\item Each coefficient is several standard errors away from zero, so the data provide strong evidence against the hypothesis that either predictor is unrelated to the log-odds of passing, although this evidence still does not by itself establish causation.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\section{Odds Ratios}
+\begin{frame}[label=fse27-predict-or]{Predict First: Odds Ratios}
+\FSPredict{Suppose tutorial attendance multiplies the odds of passing by $2.44$ at every number of study hours. Predict: does it also multiply the probability of passing by $2.44$ at every number of hours --- and if not, where is the probability ratio largest?}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-or-prop]{Odds Ratios: Exponentiate the Coefficient}
+\begin{proposition}
+If we increase a predictor $x_j$ by one unit while we hold every other predictor fixed, then the \FSKey{odds} of the outcome are multiplied by $e^{\beta_j}$, and this multiplier is called the \FSConcept{odds ratio} for that one-unit increase.
+\end{proposition}
+\begin{proofup}[Proof]
+The odds of the outcome are equal to $e^{\eta}$, and increasing $x_j$ by one unit adds $\beta_j$ to $\eta$, so the odds are multiplied by $e^{\beta_j}$ whatever the starting value of $\eta$ may be. \qed
+\end{proofup}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-or-model]{Odds Ratios in Our Model}
+\begin{itemize}\fsitems[0.8em]
+\item In our model the odds ratio for one extra study hour is $e^{0.302}=\FSNum{1.35}$, so each additional hour is associated with odds of passing that are $35\%$ higher when tutorial attendance is held fixed.
+\item The odds ratio for five extra study hours is $e^{5(0.302)}=\FSNum{4.54}$, because the multipliers for the five hours compound with one another.
+\item The odds ratio for tutorial attendance is $e^{0.893}=\FSNum{2.44}$, and we must say the word ``odds'' every time we report this number, because the next slide shows what goes wrong when the word is dropped.
+\end{itemize}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-or-not-rr]{Odds Ratio Is Not a Risk Ratio}
+The tutorial odds ratio is $2.44$ at every value of study hours, but the ratio of the two \FSKey{probabilities}, which is called the \FSConcept{risk ratio}, changes with the number of hours. \FSSynthetic
+\par\relax{\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+hours & $\hat p$ no tutorial & $\hat p$ tutorial & risk ratio & OR\\\midrule
+2 & $0.140$ & $0.285$ & $2.03$ & $2.44$\\
+6 & $0.354$ & $0.572$ & $1.62$ & $2.44$\\
+10 & $0.647$ & $0.818$ & $1.26$ & $2.44$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The sentence ``tutorial students are $2.44$ times as likely to pass'' is \FSWarn{false} in every row of this table, because $2.44$ compares odds rather than probabilities.
+\item The honours example makes the same point, because its odds ratio is $2.38$ whereas its risk ratio is $0.163/0.076=2.15$.
+\item When the outcome is rare, the odds ratio and the risk ratio are close to each other, but passing is not rare in this cohort because $49\%$ of the students pass, so we should report predicted probabilities alongside any odds ratio, as Topic~E2.8 will develop.
+\end{itemize}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-resume-names]{Names, Callbacks, and What an OR Cannot Say}
+In the fuller r\'esum\'e model, the coefficient for a White-implying first name is $0.4429$, so the adjusted odds ratio is $e^{0.4429}=\FSNum{1.56}$ when the other r\'esum\'e attributes are held fixed. For the worked profile in that model, the fitted callback probability is $\hat p=0.0835$ with a White-implying name and $\hat p=0.0553$ with a Black-implying name, which corresponds to about $12$ applications per callback in the first case and about $18$ applications per callback in the second case.
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-name-scope]{What the Name Coefficient Can and Cannot Say}
+\begin{itemize}\fsitems[0.8em]
+\item Because the names were randomly assigned to the r\'esum\'es, the design licenses a \FSGood{causal reading} of the name effect, which is unlike our tutorial coefficient, where attendance was chosen by the students themselves.
+\item The model still cannot tell us which individual employers discriminated, because it estimates an average contrast across employers rather than the intent of any one employer.
+\item We should therefore report both scales together, namely the odds ratio of $1.56$ for the adjusted contrast and the probabilities of $8.4\%$ versus $5.5\%$ for what an applicant actually experiences.
+\end{itemize}
+\FSID{E2.7.3}
+\end{frame}
+
+\section{Confidence Intervals}
+\begin{frame}[label=fse27-predict-ci]{Predict First: Confidence Intervals}
+\FSPredict{The tutorial odds ratio is $2.44$. Predict: will a $95\%$ confidence interval for it be symmetric around $2.44$, and could a careless construction push its lower end below zero?}
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-wald]{Intervals: Build on the Log Scale, Then Transform}
+\begin{definition}
+A \FSKey{Wald} $95\%$ confidence interval for a coefficient $\beta_j$ is $b_j\pm1.96\,\mathrm{SE}(b_j)$, where the normal approximation is applied on the log-odds scale, and we obtain the Wald interval for the odds ratio by exponentiating both endpoints of this interval.
+\end{definition}
+\begin{align*}
+\text{hours: }&0.302\pm1.96(0.059)=(0.187,\,0.418)
+&&\Rightarrow\ \text{Wald OR }(1.21,\,1.52),\\
+\text{tutorial: }&0.893\pm1.96(0.289)=(0.326,\,1.460)
+&&\Rightarrow\ \text{Wald OR }(1.39,\,4.31).
+\end{align*}
+Every interval in this topic is named by its method, because \FSConcept{Wald} and \FSConcept{profile-likelihood} intervals are different constructions that need not agree exactly.
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-why-log]{Why the Interval Is Built on the Log Scale}
+\begin{itemize}\fsitems[0.8em]
+\item The Wald interval for the tutorial odds ratio is asymmetric around $2.44$, and this asymmetry is correct, because exponentiation stretches the upper half of the interval more than it stretches the lower half.
+\item If we instead built the interval as $2.44\pm1.96\,\mathrm{SE}$ directly on the odds-ratio scale, then the interval could extend below zero, and we should refuse this construction whenever an AI summary or a software table appears to use it.
+\item \FSConcept{Profile-likelihood} intervals, which R computes with the \texttt{confint} function from the MASS package, are a refinement of the Wald interval: here they are $(1.21,\,1.53)$ for hours and $(1.40,\,4.35)$ for tutorial, close to the Wald intervals, so a large discrepancy between the two methods is itself a diagnostic warning, as Topic~E2.9 explains.
+\end{itemize}
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-or-fig]{Odds-Ratio Intervals, Both Methods Drawn}
+Both methods exclude an odds ratio of $1$ for both predictors, and the profile-likelihood intervals sit slightly higher than the Wald intervals. \FSSynthetic
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.2cm,
+  xlabel={odds ratio (log scale)},xmode=log,log basis x=10,xmin=0.9,xmax=5.5,xtick={1,1.5,2,3,4,5},xticklabels={1,1.5,2,3,4,5},
+  ymin=0.4,ymax=4.6,ytick={1,2,3,4},
+  yticklabels={{hours, profile},{hours, Wald},{tutorial, profile},{tutorial, Wald}},
+  legend pos=south east,legend style={fill=white}]
+\addplot[FSBlue,only marks,mark=*,mark size=2.6pt,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=or,y=y,x error plus=errplus,x error minus=errminus]{data/fig_or_wald.csv};
+\addlegendentry{Wald 95\% CI}
+\addplot[FSError,only marks,mark=square*,mark size=2.4pt,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=or,y=y,x error plus=errplus,x error minus=errminus]{data/fig_or_profile.csv};
+\addlegendentry{profile-likelihood 95\% CI}
+\draw[dashed,FSGrey] (axis cs:1,0.4) -- (axis cs:1,4.6);
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-pred-ci]{Interval for a Predicted Probability}
+Suppose that a student studies for six hours per week, so that the fitted linear predictor is $\hat\eta=-0.602$ without tutorials and $\hat\eta=0.291$ with tutorials. The standard errors of these linear predictors, which the software obtains from the covariance matrix of the coefficients, are $0.213$ and $0.191$ respectively. We first build each \FSKey{Wald} interval on the $\eta$ scale, and then we apply the sigmoid function to both endpoints.
+\begin{align*}
+\text{no tutorial: }&\eta\in(-1.021,-0.184)
+&&\Rightarrow\ p\in(0.265,\,0.454),\\
+\text{tutorial: }&\eta\in(-0.084,\,0.665)
+&&\Rightarrow\ p\in(0.479,\,0.660).
+\end{align*}
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-reading-pred-ci]{Reading the Predicted-Probability Interval}
+\begin{itemize}\fsitems[0.8em]
+\item This Wald-on-$\eta$ interval expresses our uncertainty about the \FSKey{average} pass probability for students of this kind, and it is not a prediction interval for one individual student, whose outcome is still simply pass or fail.
+\item When we prompt an AI assistant, we should ask explicitly for the interval on the $\eta$ scale, because asking only for ``a confidence interval for the probability'' invites the error of building a symmetric interval directly on the probability scale.
+\end{itemize}
+\FSID{E2.7.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Fitting the Model with AI}
+\begin{frame}[label=fse27-prompt-weak]{Prompt First: Ask for Code, Not Just a Verdict}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Does attending tutorials help students pass? Analyse this data and tell me how much more likely they are to pass'' or a prompt that names the file, the reference level, the interval methods and the forbidden misreading?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Does attending tutorials help students pass? Analyse this data and tell me how much more likely they are to pass'' --- names no file, no coding, no method and no scope, and its phrase ``more likely'' invites exactly the odds-versus-probability error of this topic.
+\item An \FSGood{improved prompt} states the role, describes the data and the design, fixes the model and the interval methods by name, and asks for runnable code in both R and Python whose output we can audit line by line.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-prompt-skill]{Prompting Skill: Pin Down the Interpretive Choices}
+AI help is welcome here for writing code, but it is not welcome for drawing our conclusions, and the prompting skill is to specify the audit before we ask for the answer.
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant is good at producing the boilerplate of a logistic fit, such as the \texttt{glm} call, the factor coding and the extraction of confidence intervals.
+\item The same assistant is unreliable at exactly the interpretive steps, because it may choose the wrong \FSKey{reference level}, confuse odds with probabilities, report an interval without naming its \FSConcept{method}, or use causal verbs that the design does not support.
+\item Our prompt must therefore pin down these interpretive choices in advance: name the reference level, demand predictions on a grid of values rather than for one cherry-picked student, name Wald and profile-likelihood intervals separately, and forbid the known misreading before the assistant has a chance to make it.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract from Topic~1.4 (revisited in Topic~1.9) applied to a logistic regression, and we state its clauses as complete instructions. Paste the contract first, then the improved prompt on the next two slides.
+\begin{itemize}\fsitems[0.9em]
+\item We attach the file and ask for the row counts first.
+\item We require code or a formula for every number that the reply reports.
+\item We require the reply to separate the results, the interpretation and the assumptions from one another.
+\item We forbid causal language beyond what the design supports, and we forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset about passing a university module. The file 'pass_synthetic.csv' has 240 rows and 3 columns: 'hours' (study hours per week, numeric), 'tutorial' (1 if the student attends tutorials, 0 if not, so 0 is the reference level) and 'pass' (1 if the student passes, 0 if not); there are no missing-value codes.
+\end{lstlisting}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Tutorial attendance was chosen by the students, not assigned, so this is observational. My question is: how is the probability of passing associated with study hours and tutorial attendance? Please write R code (base R, MASS for profile intervals) and Python code (pandas, statsmodels) that fits a logistic regression of pass on hours and tutorial and: (1) prints the number of rows, missing cells and the tutorial-by-pass counts first; (2) prints coefficients, standard errors, z statistics, p-values and AIC;
+\end{lstlisting}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints odds ratios with 95 percent confidence intervals, naming the method each time - Wald intervals in both languages and profile-likelihood intervals in R; (4) prints predicted probabilities at hours 2, 6 and 10 for both tutorial values, and a 95 percent interval for the predicted probability at hours 6 built on the log-odds scale and then transformed. State the reference level, state whether the intercept is added automatically or explicitly, and state what type of prediction each function returns. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Never convert an odds ratio into a probability or 'likelihood' statement, and use no causal language, because attendance was not assigned. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/pass_logistic.R}
+Counts come \FSKey{before} any model, exactly as the prompt required.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/pass_logistic.R}
+In R, \texttt{glm} adds the \FSGood{intercept automatically}; \texttt{confint.default} is Wald, MASS \texttt{confint} is profile-likelihood.
+\FSID{E2.7.2, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=24]{code/pass_logistic.R}
+\texttt{type = "response"} returns probabilities; \texttt{type = "link"} returns $\eta$ with its standard error for the Wald-on-$\eta$ interval.
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/pass_logistic.py}
+Counts first, then the fit on the same $240$ rows selected by column name.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/pass_logistic.py}
+statsmodels \texttt{Logit} adds \FSWarn{no intercept} unless \texttt{sm.add\_constant} supplies one explicitly.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/pass_logistic.py}
+\texttt{conf\_int} returns \FSKey{Wald} intervals only; \texttt{fit.predict} returns probabilities directly.
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=27,lastline=34]{code/pass_logistic.py}
+The $\eta$-scale interval is built from the covariance matrix, then transformed by the sigmoid.
+\FSID{E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-r1]{Actual R Output (Verbatim, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/pass_logistic_r.txt}
+Verbatim output of \texttt{code/pass\_logistic.R} under Rscript (R 4.3.3); shipped in \texttt{outputs/}, not typed by hand.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-r2]{Actual R Output (Verbatim, Part 2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{outputs/pass_logistic_r.txt}
+Wald and profile-likelihood intervals, named by method in the output itself.
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-r3]{Actual R Output (Verbatim, Part 3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=29]{outputs/pass_logistic_r.txt}
+Predicted probabilities match the odds-ratio table row by row.
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-py1]{Actual Python Output (Verbatim, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/pass_logistic_python.txt}
+Verbatim output of \texttt{code/pass\_logistic.py} (Python 3.12.3, statsmodels 0.15.0); shipped in \texttt{outputs/}.
+\FSID{E2.7.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-py2]{Actual Python Output (Verbatim, Part 2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{outputs/pass_logistic_python.txt}
+Wald intervals only from statsmodels, matching the R Wald intervals.
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-output-py3]{Actual Python Output (Verbatim, Part 3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=18,lastline=24]{outputs/pass_logistic_python.txt}
+Both programs print $-2.417$, $0.302$, $0.893$ and AIC $300.39$, verifying the coding in two implementations.
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-reading-output]{Reading the Output: Counts, Fit, Intervals, Predictions}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $240$ rows were read, no cell was missing, and the counts $66$/$46$ and $56$/$72$ reproduce the pass rates of $41.1\%$ and $56.3\%$ from the opening slide.
+\item The fit reproduces our table exactly in both languages: coefficients $-2.417$, $0.302$ and $0.893$, standard errors $0.457$, $0.059$ and $0.289$, and AIC $300.39$.
+\item The \FSConcept{Wald} odds-ratio intervals are $(1.21,\,1.52)$ for hours and $(1.39,\,4.31)$ for tutorial in both languages, and the R \FSConcept{profile-likelihood} intervals $(1.21,\,1.53)$ and $(1.40,\,4.35)$ sit close beside them, as the worked example promised.
+\item The predicted probabilities and the Wald-on-$\eta$ intervals at six hours match the hand calculations, and in Excel the formula \texttt{=1/(1+EXP(-(-2.417+0.302*6+0.893)))} evaluates to $0.572$ as a third check.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.25em]
+\item \FSWarn{Intercept.} R \texttt{glm} includes an intercept by default; statsmodels \texttt{Logit} does not, so \texttt{sm.add\_constant} must be written explicitly or every coefficient changes without any error message.
+\item \FSWarn{Interval method.} In R, \texttt{confint.default} gives Wald intervals whereas \texttt{confint} on a \texttt{glm} fit gives profile-likelihood intervals through MASS, so one word changes the method; statsmodels \texttt{conf\_int} gives Wald intervals only.
+\item \FSWarn{Prediction type.} R \texttt{predict} defaults to \texttt{type = "link"}, returning $\eta$ on the log-odds scale, and probabilities require \texttt{type = "response"}; statsmodels \texttt{fit.predict} returns probabilities directly, so the same verb returns different scales in the two languages.
+\item \FSWarn{Reference levels.} Our $0$/$1$ coding fixes the tutorial reference level at $0$ in both languages; a text column could make either language drop the other level, flipping the coefficient to $-0.893$ and the odds ratio to $0.41$.
+\end{itemize}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed --- and check whether the intercept was included and whether the tutorial reference level is $0$.'' The output changes from a guess to an explained fix that you can re-run.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and tell me what every default argument does --- especially R \texttt{confint} versus \texttt{confint.default}, the statsmodels intercept, and \texttt{predict} type link versus response.'' This is how the defaults above would surface.
+\item \FSKey{Check assumptions:} ``Is there any sign of separation, are the Wald and profile-likelihood intervals close, and what would a large gap between them warn about?'' A good answer discusses separation and the curvature of the likelihood, and any resampling check it proposes must state a seed, because that check uses randomness.
+\end{itemize}
+\FSID{E2.7.2, E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Plot the fitted probability against hours for both tutorial values, in both R and Python so I can cross-check, and mark the predicted probabilities at hours $2$, $6$ and $10$.'' The fitted-curves figure earlier in this topic is that figure, redrawn in TikZ from the same numbers.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in one sentence that a sceptical reader would accept, reporting odds ratios as odds, giving predicted probabilities, and using no causal verb.'' The output changes from a verdict to a claim the design can actually support.
+\item The lesson is that \FSGood{better prompts produce more checkable analyses}: every follow-up above forces the tool to expose something the first answer hid.
+\end{itemize}
+\FSID{E2.7.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+\begin{frame}[label=fse27-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this fit in one confident sentence. Predict which phrase in that sentence will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E2.7.2, E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-cross-claim]{AI and Verification: ``2.44 Times More Likely''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Attending tutorials makes students $2.44$ times more likely to pass (95\% CI $1.39$--$4.31$), proving tutorials work. Each extra hour raises the pass probability by $35\%$.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The quoted summary contains two errors of interpretation, one interval whose \FSWarn{method is not named}, and one claim about causation that the design cannot support, and we now audit it by following the \FSConcept{C.R.O.S.S.} checklist step by step.
+\end{itemize}
+\FSID{E2.7.2, E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-cross-1]{Auditing the AI Summary with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Count.} We first \FSKey{count}, so we verify in the file that there are $240$ rows with $118$ passes and no missing values, and we remember throughout that this is a teaching cohort. \FSSynthetic
+\item \textbf{Recompute.} We \FSKey{recompute} $e^{0.893}=2.44$ and recognise that this number is an odds ratio whose quoted interval $1.39$--$4.31$ is the \FSConcept{Wald} interval, whereas at six study hours the two probabilities are $0.354$ and $0.572$, so the risk ratio is $1.62$.
+\FSHcode{H3}
+\item \textbf{Other tools.} We refit the model in a second software package, and agreement on the coefficient $0.893$ verifies our coding of the variables, although it does not verify our interpretation.
+\end{itemize}
+\FSID{E2.7.2, E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-cross-2]{Auditing the AI Summary with C.R.O.S.S. (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Statistical principles.} The figure of $35\%$ describes higher \FSKey{odds} per extra hour, and the corresponding gain in probability depends on the baseline probability, as Topic~E2.8 shows.
+\item \textbf{Sources and scope.} Because tutorial attendance was not assigned to the students, the claim that the analysis is ``proving tutorials work'' over-reaches what this design can support, and the honest sentence reports an adjusted association with its Wald interval and predicted probabilities.
+\FSHcode{H4}
+\end{itemize}
+\FSID{E2.7.2, E2.7.3}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fse27-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 a classmate reads a coefficient of $0.25$ as $25$ extra percentage points of probability per hour. Predict at which starting hours that reading fails most obviously --- and what two computed probabilities would refute it.}
+\FSID{E2.7.1, E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-exercises-1]{Exercises: Computing with a New Model}
+\begin{enumerate}\fsitems[0.9em]
+\item A different module has the fitted equation $\operatorname{logit}(\hat p)=-1.90+0.25\,\text{hours}+0.70\,\text{tutorial}$, so compute the fitted probability $\hat p$ for a tutorial student who studies for four hours per week, and show the value of $\hat\eta$ before you transform it.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item A classmate reads the coefficient $b_{\text{hours}}=0.25$ in that model as meaning that each extra hour adds $25$ percentage points to the pass probability, so refute this reading by computing two predicted probabilities at different starting points.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E2.7.1, E2.7.2}
+\end{frame}
+
+\begin{frame}[label=fse27-exercises-2]{Exercises (continued): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer (MTR crowding).} Suppose that a model for the event that a train is too full to board at a station has a coefficient of $0.45$ for each additional thousand passengers per hour, so state the odds ratio and write one sentence that reports it honestly.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-exercises-3]{Exercises: Intervals and Checking Claims}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item In another fitted model a predictor has estimate $b=0.40$ with standard error $0.10$, so compute the odds ratio that corresponds to three extra units of that predictor, and compute its Wald $95\%$ confidence interval.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\item An AI summary reports that an odds ratio is $0.81$ with a $95\%$ confidence interval from $0.70$ to $0.94$, and it concludes that the treatment cuts the risk by $19\%$, so name three things that you should check before you repeat this sentence.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[label=fse27-exercises-4]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{6}
+\item \textbf{Refuse or repair.} Consider the claim that, because a workshop odds ratio is $1.80$ with a Wald $95\%$ confidence interval from $1.10$ to $2.95$ that excludes $1$, requiring the workshop will raise the pass rate from $40\%$ to above $70\%$, and write the honest version of this sentence.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\end{enumerate}
+\FSID{E2.7.3}
+\end{frame}
+
+\begin{frame}[label=fse27-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{7}
+\item \textbf{Method transfer.} A new dataset records $200$ students, their planning hours per week, whether they use deadline reminders (chosen by the students, not assigned), and whether their coursework is submitted on time. \FSSynthetic{} The data are shipped in \texttt{data/transfer\_ontime\_synthetic.csv} (no missing values). Modify the improved prompt for this dataset, run the resulting code in both R and Python, and report the counts first, the coefficients with standard errors, the odds ratios with Wald intervals in both languages and profile-likelihood intervals in R, and the predicted probabilities at planning $1$, $3$ and $5$ for both reminder values. Explain one default or assumption difference between the two languages, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+
+% FS-ID: E2.7 | FS-STAGE: stop gate
+\begin{frame}[label=fse27-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order and with the same exercise numbers, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E2.7}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E2.7.1, E2.7.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse27-answer-1]{Answer: Exercises 1 and 2}
+\FSAnswer{The linear predictor is $\hat\eta=-1.90+1.00+0.70=-0.20$, and therefore the fitted probability is $\hat p=1/(1+e^{0.20})=0.450$.}
+
+\FSAnswer{Without tutorials, increasing study time from two hours to three hours moves the fitted probability from $0.198$ to $0.240$, which is a gain of $4.3$ percentage points, whereas increasing it from nine hours to ten hours moves the fitted probability from $0.587$ to $0.646$, which is a gain of $5.9$ percentage points, so neither gain equals $25$ percentage points and the size of the gain depends on the starting point.}
+\FSID{E2.7.1, E2.7.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.7.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse27-answer-2]{Answer: Exercise 3}
+\FSAnswer{The odds ratio is $e^{0.45}=1.57$, so each extra thousand passengers per hour is associated with $57\%$ higher \emph{odds} of being unable to board when the other variables in the model are held fixed, and any statement about probabilities would additionally require a baseline probability.}
+\FSID{E2.7.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.7.3, E2.7.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse27-answer-3]{Answer: Exercises 4 and 5}
+\FSAnswer{The odds ratio is $e^{3(0.40)}=e^{1.20}=3.32$, and the Wald interval on the log scale is $1.20\pm1.96(3\times0.10)=(0.612,1.788)$, so the Wald interval for the odds ratio itself runs from $1.84$ to $5.98$.}
+
+\FSAnswer{You should check whether the reported number is an odds ratio or a risk ratio, which requires the baseline risk; you should check which method built the interval, Wald or profile-likelihood; and you should check the design of the study, including whether the treatment was assigned and which variables were adjusted for.}
+\FSID{E2.7.3, E2.7.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.7.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse27-answer-4]{Answer: Exercise 6}
+\FSAnswer{The honest sentence is that workshop attendance is associated with $1.80$ times the odds of passing after adjustment for the other variables in the model, with a Wald $95\%$ confidence interval from $1.10$ to $2.95$, in observational data; predicted probabilities would be needed to talk about pass rates, and a causal conclusion would require attendance to be assigned.}
+\FSID{E2.7.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=fse27-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\small\textbf{Answer.} Counts first: $200$ rows, no missing values, $93$ on-time submissions, and reminder-by-ontime counts $57$/$42$ without reminders and $50$/$51$ with reminders. The fitted coefficients are $-1.493$ (SE $0.412$) for the intercept, $0.400$ (SE $0.118$) for planning and $0.329$ (SE $0.294$) for reminder, with AIC $268.41$. The planning odds ratio is $1.49$, with Wald $95\%$ interval $(1.18,\,1.88)$ in both languages and profile-likelihood interval $(1.19,\,1.90)$ in R; the reminder odds ratio is $1.39$, with Wald interval $(0.78,\,2.47)$ and profile-likelihood interval $(0.78,\,2.48)$, so the reminder association is compatible with no association. Predicted on-time probabilities at planning $1$, $3$ and $5$ are $0.251$, $0.427$ and $0.624$ without reminders and $0.318$, $0.509$ and $0.698$ with reminders. Default difference: R \texttt{glm} adds the intercept and \texttt{confint} is profile-likelihood, whereas statsmodels needs \texttt{sm.add\_constant} and \texttt{conf\_int} is Wald only. C.R.O.S.S. audit: counts were printed first, coefficients and intervals were recomputed in both languages with methods named, the two tools cross-checked each other, odds were reported as odds alongside predicted probabilities, and the synthetic observational data support no causal claim about reminders.
+\FSID{E2.7}
+\end{frame}
+\fi
+
+\begin{frame}[label=fse27-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.6em]
+\item In this topic we have studied the logit model, the interpretation of its coefficients as changes in log-odds, and odds ratios with their Wald and profile-likelihood confidence intervals, and we have verified an AI-assisted fit by recomputing its numbers ourselves.
+\item In Topic~E2.8 we will study predicted probabilities in their own right, because probabilities are usually the scale on which decisions are made.
+\item You can now also prompt for the fit, run it in two languages while naming every default that differs, and audit the reply before believing a word of it.
+\end{itemize}
+\FSID{E2.7.1, E2.7.2, E2.7.3, E2.7.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset about [outcome context]. The file '[file]' has [rows] rows and [columns] columns: '[continuous]' ([definition and units], numeric), '[binary]' (1 if [condition], 0 if not, so 0 is the reference level) and '[outcome]' (1 if [event], 0 if not); missing codes are [codes/none].
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+[State whether the binary variable was assigned or chosen, so the design is experimental or observational.] My question is: how is the probability of [event] associated with [continuous] and [binary]? Please write R code (base R, MASS for profile intervals) and Python code (pandas, statsmodels) that fits a logistic regression of [outcome] on [continuous] and [binary] and: (1) prints the number of rows, missing cells and the [binary]-by-[outcome] counts first; (2) prints coefficients, standard errors, z statistics, p-values and AIC;
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints odds ratios with 95 percent confidence intervals, naming the method each time - Wald intervals in both languages and profile-likelihood intervals in R; (4) prints predicted probabilities at [grid values] for both [binary] values, and a 95 percent interval for one predicted probability built on the log-odds scale and then transformed. State the reference level, state whether the intercept is added automatically or explicitly, and state what type of prediction each function returns. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections. Never convert an odds ratio into a probability or 'likelihood' statement, and use causal language only if the design assigned the treatment. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[label=fse27-credits]{Credits and Data Sources}
+\small
+\begin{itemize}\fsitems[0.4em]
+\item The r\'esum\'e-callback example, including the honours model, the name coefficient and the worked profile, is adapted from IMS2, \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics}, OpenIntro, CC~BY-SA~3.0 (Ch.~9), reporting the Bertrand--Mullainathan experiment; wording and transforms are our own.
+\item The pass cohort ($240$ students, seed $17$, true coefficients $-2.3$, $0.30$ and $0.90$) and the on-time transfer cohort ($200$ students, seed $42$) are synthetic teaching data invented for FlippedStat, shipped in \texttt{data/} with the verification script, expected values and figure CSVs.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3 and Python 3.12.3 with statsmodels 0.15.0), and its verbatim outputs are shipped in \texttt{outputs/}; the illustrative AI claim in the verification section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E2.7}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+\begin{frame}[fragile,label=fse27-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Does attending tutorials help students pass? Analyse this data and tell me how much more likely they are to pass.
+\end{lstlisting}
+It names no file, no coding, no interval method and no scope, and it asks for a verdict in the language of likelihood instead of checkable work.
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-improved]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset about passing a university module. The file 'pass_synthetic.csv' has 240 rows and 3 columns: 'hours' (study hours per week, numeric), 'tutorial' (1 if the student attends tutorials, 0 if not, so 0 is the reference level) and 'pass' (1 if the student passes, 0 if not); there are no missing-value codes.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Tutorial attendance was chosen by the students, not assigned, so this is observational. My question is: how is the probability of passing associated with study hours and tutorial attendance? Please write R code (base R, MASS for profile intervals) and Python code (pandas, statsmodels) that fits a logistic regression of pass on hours and tutorial and: (1) prints the number of rows, missing cells and the tutorial-by-pass counts first; (2) prints coefficients, standard errors, z statistics, p-values and AIC;
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints odds ratios with 95 percent confidence intervals, naming the method each time - Wald intervals in both languages and profile-likelihood intervals in R; (4) prints predicted probabilities at hours 2, 6 and 10 for both tutorial values, and a 95 percent interval for the predicted probability at hours 6 built on the log-odds scale and then transformed. State the reference level, state whether the intercept is added automatically or explicitly, and state what type of prediction each function returns. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Never convert an odds ratio into a probability or 'likelihood' statement, and use no causal language, because attendance was not assigned. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed - and check whether the intercept was included and whether the tutorial reference level is 0.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially R confint versus confint.default, the statsmodels intercept, and predict type link versus response.'
+3. 'Check the assumptions: is there any sign of separation, are the Wald and profile-likelihood intervals close, and what would a large gap between them warn about? Set and state a seed if any check uses randomness.'
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy all 2 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Plot the fitted probability against hours for both tutorial values, in both R and Python so I can cross-check, and mark the predicted probabilities at hours 2, 6 and 10.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, reporting odds ratios as odds, giving predicted probabilities, and using no causal verb.'
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-transfer]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the on-time exercise; paste after the five-clause contract (Topic 1.4).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset about submitting coursework on time. The file 'transfer_ontime_synthetic.csv' has 200 rows and 3 columns: 'planning' (planning hours per week, numeric), 'reminder' (1 if the student uses deadline reminders, 0 if not, so 0 is the reference level) and 'ontime' (1 if the coursework is submitted on time, 0 if not); there are no missing-value codes.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Reminder use was chosen by the students, not assigned, so this is observational. My question is: how is the probability of submitting on time associated with planning hours and reminder use? Please write R code (base R, MASS for profile intervals) and Python code (pandas, statsmodels) that fits a logistic regression of ontime on planning and reminder and: (1) prints the number of rows, missing cells and the reminder-by-ontime counts first; (2) prints coefficients, standard errors, z statistics, p-values and AIC;
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints odds ratios with 95 percent confidence intervals, naming the method each time - Wald intervals in both languages and profile-likelihood intervals in R - and names one default that differs between R and Python; (4) prints predicted probabilities at planning 1, 3 and 5 for both reminder values. State the reference level and whether the intercept is added automatically or explicitly. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, never convert an odds ratio into a probability statement, and use no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-card]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset about [outcome context]. The file '[file]' has [rows] rows and [columns] columns: '[continuous]' ([definition and units], numeric), '[binary]' (1 if [condition], 0 if not, so 0 is the reference level) and '[outcome]' (1 if [event], 0 if not); missing codes are [codes/none].
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+[State whether the binary variable was assigned or chosen, so the design is experimental or observational.] My question is: how is the probability of [event] associated with [continuous] and [binary]? Please write R code (base R, MASS for profile intervals) and Python code (pandas, statsmodels) that fits a logistic regression of [outcome] on [continuous] and [binary] and: (1) prints the number of rows, missing cells and the [binary]-by-[outcome] counts first; (2) prints coefficients, standard errors, z statistics, p-values and AIC;
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}
+
+\begin{frame}[fragile,label=fse27-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all 3 parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(3) prints odds ratios with 95 percent confidence intervals, naming the method each time - Wald intervals in both languages and profile-likelihood intervals in R; (4) prints predicted probabilities at [grid values] for both [binary] values, and a 95 percent interval for one predicted probability built on the log-odds scale and then transformed. State the reference level, state whether the intercept is added automatically or explicitly, and state what type of prediction each function returns. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections. Never convert an odds ratio into a probability or 'likelihood' statement, and use causal language only if the design assigned the treatment. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E2.7}
+\end{frame}

@@ -39,10 +39,10 @@ is no randomness in this task, so no seed is needed. Separate
 computed results, interpretation and assumptions. Do not use
 causal language and do not claim the model works beyond the
 departures in these files. Paste the five-clause contract
-from Topic 1.9 before this prompt, word for word.
+from Topic 1.4 (revisited in Topic 1.9) before this prompt, word for word.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -92,7 +92,7 @@ whether the two languages now agree to four decimal places.
 ```text
 You are a statistics tutor. Use Copilot on my CUHK account
 with the attached synthetic files only:
-transfer_library_synthetic.csv (1 row: scenario, tp, fp, fn,
+transfer_library_synthetic.csv (scoped: E3_17/transfer_library_synthetic.csv) (1 row: scenario, tp, fp, fn,
 tn; library_evening tp 42, fp 18, fn 8, tn 132) and
 transfer_seed_accuracies_synthetic.csv (5 rows: seed,
 accuracy). There are no missing values and no missing-value
@@ -107,7 +107,7 @@ is no randomness in this task, so no seed is needed.
 Separate computed results, interpretation and assumptions,
 and do not claim the library model works at other times or
 in other libraries. Paste the five-clause contract from
-Topic 1.9 before this prompt, word for word.
+Topic 1.4 (revisited in Topic 1.9) before this prompt, word for word.
 ```
 
 ## Prompt card
@@ -116,7 +116,7 @@ Topic 1.9 before this prompt, word for word.
 Prompt card: rechecking a post-check after submission.
 1. Submit your own answers first; AI help starts after the
    gate, never during the items.
-2. Paste the five-clause contract from Topic 1.9 word for
+2. Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) word for
    word, then attach the synthetic counts, inputs and seed
    files and state rows, columns, blanks and units.
 3. Ask for rows, columns and missing counts first, then base

@@ -45,7 +45,7 @@ Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, because
 tutorial attendance was not assigned. Do not describe the
 odds ratio as a percentage increase in probability.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
@@ -95,11 +95,11 @@ in this task, so no seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, because
 attendance was not assigned.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -150,7 +150,7 @@ number needed to treat would need a causal design.
 You are a statistics tutor helping me compute predicted
 probabilities from a logistic regression. Use Copilot with
 my CUHK account and only the attached synthetic file
-transfer_workshop_synthetic.csv. Do not use any real data.
+transfer_workshop_synthetic.csv (scoped: E2_8/transfer_workshop_synthetic.csv). Do not use any real data.
 The file has 320 rows, one per synthetic workshop student,
 and three columns: practice_hours (practice hours per
 week, numeric), mentor (1 = has a mentor, 0 = does not;
@@ -178,7 +178,7 @@ prediction scale and reference level in each language.
 There is no randomness in this task, so no seed is
 needed. Keep results, interpretation and assumptions
 separate, and do not use causal language.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 ```
 
@@ -220,5 +220,5 @@ no seed is needed [or: set seed ...]."
 8. Scope: "Separate results, interpretation and
 assumptions. No causal language unless treatment was
 assigned. End with a one-sentence C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.
 ```

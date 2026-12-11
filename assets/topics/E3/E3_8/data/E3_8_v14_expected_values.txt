@@ -1,0 +1,37 @@
+commute file: 240 rows, 0 missing, 88 late; 160 train / 80 test, 25 test late (31.2%), seed-11 split read-back matches
+always on time: test_acc=0.688 (55/80) test_Brier=0.312
+single depth-4 minleaf-5 tree: test_acc=0.625 test_Brier=0.281
+bagging B=200 seed123: test_acc=0.700 test_Brier=0.214 OOB_acc=0.656 OOB_Brier=0.213 mean OOB trees/row=73.3
+forest mtry=1 B=200 seed123: test_acc=0.713 test_Brier=0.196 OOB_acc=0.681 OOB_Brier=0.204 mean OOB trees/row=73.2
+forest mtry=2 B=200 seed123: test_acc=0.700 test_Brier=0.206 OOB_acc=0.656 OOB_Brier=0.211 mean OOB trees/row=73.2
+slide arithmetic: +7.5 pp bagging lift; 57/80 = 71.3%; one held-out row = 1.25 pp
+perm importance rain: Brier 0.196 -> 0.227 (+0.031)
+perm importance peak: Brier 0.196 -> 0.219 (+0.022)
+perm importance walk: Brier 0.196 -> 0.206 (+0.010)
+P(out of bag) = (1-1/160)^160 = 0.367, limit e^-1 = 0.368; 36.7% left out per bootstrap
+variance factor rho=0.6: B=10 0.640, B=200 0.602; exercise rho=0.45: B=5 0.560, B=500 0.451, floor 0.45
+alpha(eps=0.1) = 1.099
+alpha(eps=0.3) = 0.424
+alpha(eps=0.45) = 0.100
+alpha(eps=0.2) = 0.693
+exercise alpha(eps=0.2): e^alpha = 2, e^-alpha = 0.5, fourfold relative upweighting
+stump 1: rain>7.05 werr=0.2875 alpha=0.454
+stump 2: peak>0.50 werr=0.3713 alpha=0.263
+stump 3: walk>12.50 werr=0.3902 alpha=0.223
+stump 1 werr is exactly 0.2875: Python prints 0.287, R prints 0.288 (rounding of the same number)
+AdaBoost m=1: CV_acc=0.700 train_acc=0.713 test_acc=0.713
+AdaBoost m=2: CV_acc=0.700 train_acc=0.713 test_acc=0.713
+AdaBoost m=3: CV_acc=0.656 train_acc=0.688 test_acc=0.775
+AdaBoost m=5: CV_acc=0.662 train_acc=0.706 test_acc=0.750
+AdaBoost m=10: CV_acc=0.656 train_acc=0.731 test_acc=0.725
+AdaBoost m=20: CV_acc=0.669 train_acc=0.731 test_acc=0.700
+AdaBoost m=50: CV_acc=0.688 train_acc=0.787 test_acc=0.688
+AdaBoost m=100: CV_acc=0.694 train_acc=0.787 test_acc=0.688
+CV-inside-training best at m=1-2 (0.700); held-out peak m=3 (0.775) must not be the selector; train_acc m=100 is 0.787 (78.8%)
+FIGURE fig_variance.csv: 96 rho points 0-0.95; at rho=0.6 B=10 0.640, B=200 0.602 (annotated points); B=10 curve above B=200
+FIGURE fig_adaboost.csv: 8 rounds points match asserted CV/train/test accuracies; CV max 0.700 at m=1-2, test max 0.775 at m=3
+FIGURE fig_importance.csv: 3 bars (rain/peak/walk), one per predictor, heights 0.031/0.022/0.010 match permutation importance
+outputs match: Python table = slide table; R same seed 123 gives forest mtry=1 test 0.700/0.199, OOB Brier 0.202 vs mtry=2 0.209 (still selects mtry=1); R importance ordering flips (peak +0.024 > rain +0.005); R CV best still m=1-2 (0.669)
+transfer court file: 240 rows, 69 no-shows (28.8%), 160/80 split; OOB Brier selects mtry=1 in both languages (0.185 Python, 0.186 R); group importance -0.002 (Python) vs +0.024 (R); AdaBoost CV smallest-best m=1 (Python 0.744) vs m=20 (R 0.750)
+content checks: no Read:/Source:/SYNTHETIC caps/P.xx/jamovi/BRU/planned-hours; bar shift=0pt present; statistical figures use addplot table from script CSVs
+ALL E3.8 v1.4 CHECKS PASS

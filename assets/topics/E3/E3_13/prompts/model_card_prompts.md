@@ -1,6 +1,6 @@
 # Topic E3.13 prompts (source only; students copy from the slides)
 
-Paste the five-clause contract from Topic 1.9 first, word for word, in Copilot (CUHK account); synthetic or approved open data only.
+Paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, word for word, in Copilot (CUHK account); synthetic or approved open data only.
 
 ## weak_prompt.txt
 
@@ -46,7 +46,7 @@ First report rows, columns and missing values, then recompute every metric from 
 
 ## transfer_prompt_1.txt
 
-I am preparing a model card for a synthetic canteen queue model that flags lunch and afternoon periods likely to have a long queue, for canteen staff who may open an extra counter. Use only the attached file 'transfer_canteen_synthetic.csv'. It has 4 rows and 8 columns: 'scope' (overall, lunch or afternoon), 'threshold' (0.40 or 0.50), 'n' (test periods, 240 overall), 'positives' (long-queue periods), and 'tp', 'fp', 'fn' and 'tn' (confusion counts). A missed long queue is stated to cost three needless extra counters. There are no missing-value codes, but report any blanks you find.
+I am preparing a model card for a synthetic canteen queue model that flags lunch and afternoon periods likely to have a long queue, for canteen staff who may open an extra counter. Use only the attached file 'transfer_canteen_synthetic.csv' (scoped: E3_13/transfer_canteen_synthetic.csv). It has 4 rows and 8 columns: 'scope' (overall, lunch or afternoon), 'threshold' (0.40 or 0.50), 'n' (test periods, 240 overall), 'positives' (long-queue periods), and 'tp', 'fp', 'fn' and 'tn' (confusion counts). A missed long queue is stated to cost three needless extra counters. There are no missing-value codes, but report any blanks you find.
 
 ## transfer_prompt_2.txt
 

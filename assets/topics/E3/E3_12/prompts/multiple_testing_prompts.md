@@ -1,7 +1,7 @@
 # Topic E3.12 Multiple testing and FDR — prompts (source only)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) first, word for word:
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, word for word:
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.

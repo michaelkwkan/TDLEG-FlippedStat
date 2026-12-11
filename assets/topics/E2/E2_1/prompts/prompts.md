@@ -13,7 +13,7 @@ how much they cut missed appointments.
 I am a student checking my submitted E2 pre-check in the
 debrief, after submission. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file is
-reminder_trial_synthetic.csv with 400 rows, one row per
+reminder_trial_synthetic.csv (scoped: E2_1/reminder_trial_synthetic.csv) with 400 rows, one row per
 appointment. Columns: group (text: reminder or control) and
 missed (integer: 1 means missed, 0 means attended). The
 value -999 would mean missing; report how many occur.
@@ -75,7 +75,7 @@ as odds, and no causal claim beyond the stated design.
 I am a student checking a new synthetic dataset in the
 debrief, after submission. Use Copilot with my CUHK account
 and only the attached synthetic teaching file. The file is
-transfer_mtr_synthetic.csv with 400 rows, one row per rider.
+transfer_mtr_synthetic.csv (scoped: E2_1/transfer_mtr_synthetic.csv) with 400 rows, one row per rider.
 Columns: period (text: peak or offpeak) and could_not_board
 (integer: 1 means could not board the first train, 0 means
 boarded). The value -999 would mean missing; report how

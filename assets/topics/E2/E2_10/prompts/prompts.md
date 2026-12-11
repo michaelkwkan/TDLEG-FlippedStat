@@ -48,7 +48,7 @@ randomness in this task, so no seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language, and do not
 recommend deploying this filter from synthetic rows alone.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 
 ## five_clause_contract
@@ -117,7 +117,7 @@ seed is needed.
 Keep computed results, interpretation and assumptions in
 separate sections. Do not use causal language. Finish
 with a one-sentence C.R.O.S.S. audit of your own output.
-Append the five-clause contract from Topic 1.9 after this
+Append the five-clause contract from Topic 1.4 after this
 prompt and follow it.
 
 ## prompt_card
@@ -155,4 +155,4 @@ class coding. No randomness, so no seed is needed [or:
 set seed ...]. Separate results, interpretation and
 assumptions. No causal language. End with a one-sentence
 C.R.O.S.S. audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.

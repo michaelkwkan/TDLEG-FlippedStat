@@ -1,0 +1,1283 @@
+% Topic E3.14 Working beyond chat limits | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. All data synthetic, shipped in data/
+% and asserted by data/verify_E3_14_v14.py; figures plotted from its CSVs
+% via addplot table. Chat limits are a stated lab scenario, NOT a claim
+% about any real product's current limits; check current limits before use.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{File-size and file-count limits}
+% FS-ID: E3.14.1 | FS-STAGE: predict
+\begin{frame}[label=fse314-predict-limits]{Predict First: File-size and file-count limits}
+\FSPredict{Your file has $240{,}000$ rows and the chat accepts only a
+small file. Predict which is safer: pasting the first $2{,}000$ rows, or
+sending a $56$-row summary that you computed locally? Keep your answer;
+this topic prices both choices.}
+\FSLO{E3.LO1 --- Build a reproducible data pipeline in R or Python,
+keeping a row-count ledger, and work within the limits of chat-based
+tools.}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: question
+\begin{frame}[label=fse314-question]{The File Is Bigger Than the Chat Window}
+\begin{fsquestion}
+Suppose that a year of campus-shuttle sensor records contains
+$240{,}000$ rows and $12$ columns. Suppose also that the lab scenario
+allows one file of at most $5$ MB per chat. What should you send the
+AI, and what must you never silently do? \FSSynthetic
+\end{fsquestion}
+\begin{itemize}\fsitems[0.7em]
+\item The difficulty is not that the data are unusable, because the
+full file remains perfectly usable on your own machine.
+\item The difficulty is that the \FSKey{chat window} is the wrong place
+for the full file, so the work must be reorganised around that limit.
+\item The $5$ MB figure is a \FSConcept{stated lab scenario} for this
+topic, and it is not a claim about any product today.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept
+\begin{frame}[label=fse314-method]{Working Beyond Chat Limits: The Method}
+\begin{definition}[Working beyond chat limits]
+Chat tools bound the file size, the file count and the context length,
+and the exact limits vary by product and by date. This topic therefore
+teaches the \FSConcept{method}, and it does not teach a number to
+memorise.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The method is to \FSKey{count first}, so that you know exactly
+what the full data contain before anything is sent.
+\item You then \FSKey{reduce locally} with code that you can rerun, and
+you send only the reduction to the AI.
+\item Finally, you \FSGood{check the reduction} against the full data,
+while the full file itself stays on your machine.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept
+\begin{frame}[label=fse314-check-limits]{Check the Current Limits; Do Not Memorise Them}
+\begin{itemize}\fsitems[0.8em]
+\item File-size limits, file-count limits and context limits change
+between products, between accounts and over time, so any exact quota
+printed on a slide would age badly.
+\item Before a real task, you should \FSKey{check the current limits}
+in the tool in front of you, on your CUHK account, on that day.
+\item The safe workflow in this topic does not depend on the exact
+quota, because counting, reducing locally and checking work at every
+quota.
+\item What you must never do is assume that because a file was
+\FSWarn{accepted}, the whole file was read.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: example
+\begin{frame}[label=fse314-count-example]{Count the Size Before You Upload Anything}
+\begin{example}
+Suppose that each row occupies about $85$ bytes in CSV form, as a wide
+sensor export with text fields well might. How large is the file, and
+how many cells does the file hold? \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item We answer this question by counting, and we do the counting
+\FSKey{before} we upload anything.
+\item The count matters because it tells us how far beyond the stated
+limit the file actually sits.
+\item The count also gives us the local record against which every
+later claim by the AI will be checked.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: solution
+\begin{frame}[label=fse314-count-solution]{The Count: $2.88$ Million Cells and $20.4$ MB}
+\begin{solution*}
+We multiply the number of rows by the number of columns to count the
+cells, and we multiply the number of rows by the bytes per row to
+estimate the size. The calculation is
+\begin{align*}
+\text{cells}&=240{,}000\times12=2.88\text{ million},\\
+\text{size}&\approx240{,}000\times85\text{ bytes}
+=20.4\text{ MB (decimal, }10^6\text{ bytes)}.
+\end{align*}
+We therefore conclude that the file is about \FSNum{four times} the
+$5$ MB limit stated in the lab scenario.
+\end{solution*}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-truncation]{Silent Truncation Analyses the Wrong Population}
+\begin{itemize}\fsitems[0.8em]
+\item A tool that truncates silently analyses the first rows as if it
+had seen all of the rows.
+\item Such an analysis uses the wrong value of $n$, and it also
+describes the wrong \FSConcept{population}.
+\item This danger is exactly why clause 1 of the five-clause contract
+in Topic 1.4 (revisited in Topic 1.9) asks the AI to ``report the rows and columns you read''
+\FSHcode{H1}.
+\item You should then compare the reported counts with your own local
+count, because a \FSWarn{mismatch exposes the truncation} immediately.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-shortcuts-1]{Two Forbidden Shortcuts: Grabbing and Hoping}
+\begin{itemize}\fsitems[0.6em]
+\item The first forbidden shortcut is to \FSWarn{paste the first
+screenful} of the file into the chat.
+\item The first $2{,}000$ rows of a time-ordered file are the morning
+peak, and they are not a sample of the whole year.
+\item The slide ``The First-Rows Gap Is Not Sampling Noise'' prices
+this error exactly, because those rows are \FSNum{$46\%$} crowded
+whereas the full file is only \FSNum{$31\%$} crowded.
+\item The second forbidden shortcut is to \FSWarn{split the file into
+many uploads and hope} that the AI joins the parts correctly.
+\item File-count limits and context loss mean that later chats may not
+see the earlier parts at all.
+\item You therefore need a row-count \FSKey{ledger}, because without a
+ledger the joining did not verifiably happen.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-shortcuts-2]{The Third Forbidden Shortcut: Uploading Identifiers}
+\begin{itemize}\fsitems[0.8em]
+\item The third forbidden shortcut is to \FSWarn{upload identifiers} in
+order to shrink the problem.
+\item Card numbers, student IDs and precise locations do not become
+safe merely because the file is large.
+\item You should instead aggregate the data or de-identify the data
+\FSKey{locally} before anything is sent.
+\item Only synthetic data or approved open data belong in a chat, and
+you should confirm the current CUHK guidance before using any real
+records.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: concept
+\begin{frame}[label=fse314-pipeline]{The Whole Workflow on One Line}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm]
+\foreach \lab [count=\i] in {Count locally\\$240{,}000$ rows,Reduce locally\\aggregate / sample,Send reduction\\$56$ rows,AI writes code\\+ checks,Verify locally\\ledger + SE}{
+  \ifnum\i=1 \node[fsbox,text width=22.5mm,font=\small] (P\i) {\lab};
+  \else \pgfmathtruncatemacro{\pr}{\i-1}
+    \node[fsbox,text width=22.5mm,font=\small,right=of P\pr] (P\i) {\lab};
+    \draw[fsarrow] (P\pr) -- (P\i); \fi}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The full file never leaves your machine; only a \FSKey{reduction}
+and a description of how it was made are sent.
+\item Every arrow is recorded in the \FSConcept{ledger}, so a stranger
+could retrace the counts from the full file to the quoted rate.
+\end{itemize}
+\FSID{E3.14.1}
+\end{frame}
+
+\section{Aggregating or sampling locally}
+% FS-ID: E3.14.2 | FS-STAGE: predict
+\begin{frame}[label=fse314-predict-agg]{Predict First: Aggregating or sampling locally}
+\FSPredict{Two groups have crowded rates of $25\%$ and $49\%$. Predict
+the overall rate: is it the midpoint, $37\%$? What extra information
+would you need before answering?}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept
+\begin{frame}[label=fse314-agg-def]{Aggregation: Send the Summary, Keep the Rows}
+\begin{definition}[Local aggregation]
+You group the rows locally by the variables that the question needs,
+and you send one row per group together with its \FSKey{count} and its
+\FSKey{rate}.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item In our example, the grouping uses the hour, which has $14$
+values, and it also uses rain yes/no, which has $2$ values.
+\item The grouping further uses the teaching-week indicator, which has
+$2$ values, so the total number of groups is $14\times2\times2=56$.
+\item The aggregated file therefore has \FSNum{$56$ rows} in place of
+$240{,}000$ rows, and nothing has been estimated yet.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: example, visual
+\begin{frame}[label=fse314-fig-hour]{Crowding by Hour: What the Aggregate Preserves}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Crowded rate by hour, with the full-data rate of 31\%},
+  xlabel={Hour of day},ylabel={Crowded rate},xmin=6.6,xmax=20.4,
+  ymin=0.1,ymax=0.63,xtick={7,9,11,13,15,17,19},
+  legend style={font=\footnotesize,draw=none,fill=none},
+  legend pos=north east]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2pt]
+  table[x=hour,y=rate,col sep=comma]{data/fig_hour.csv};
+\addlegendentry{hourly rate}
+\addplot[FSError,dashed,line width=1.2pt]
+  table[x=hour,y=rate,col sep=comma]{data/fig_overall_hour.csv};
+\addlegendentry{full-data 0.31}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The $56$-row aggregate preserves exactly this hour pattern, because
+aggregation loses rows but not the group counts or rates.
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: proposition
+\begin{frame}[label=fse314-weighted-prop]{Recombining Group Rates Requires Count Weights}
+\begin{proposition}
+The overall rate is the \FSKey{count-weighted} mean of the group rates,
+and this weighted mean is
+$\bar y=\sum_g n_g\bar y_g/\sum_g n_g$.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item The unweighted mean of the group rates is generally wrong,
+because it treats every group as if the groups were equally large.
+\item The next two slides prove this point by arithmetic in a simple
+two-group example.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: example
+\begin{frame}[label=fse314-two-group]{Weighted or Wrong: The Two-Group Example}
+\begin{example}
+Suppose that the off-peak period contains $180{,}000$ departures, of
+which $25\%$ are crowded. Suppose also that the peak period contains
+$60{,}000$ departures, of which $49\%$ are crowded. What is the
+overall crowded rate? \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item Notice that the two groups differ greatly in size, because the
+off-peak group is three times as large as the peak group.
+\item This difference in size is precisely what the \FSKey{count
+weights} will take into account.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: solution, proof
+\begin{frame}[label=fse314-weighted-proof]{Weighted or Wrong: A Proof by Arithmetic}
+\begin{solution*}
+We weight each group rate by its group count, and we then divide by
+the total number of departures. The calculation is
+\begin{align*}
+\bar y&=\frac{180{,}000(0.25)+60{,}000(0.49)}{240{,}000}
+=\frac{45{,}000+29{,}400}{240{,}000}
+=\frac{74{,}400}{240{,}000}=0.31.
+\end{align*}
+We therefore conclude that the overall crowded rate is \FSNum{$31\%$}.
+\end{solution*}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: interpret
+\begin{frame}[label=fse314-why-counts]{Why Every Aggregated Row Must Carry Its Count}
+\begin{itemize}\fsitems[0.7em]
+\item The unweighted mean is $(0.25+0.49)/2=0.37$, so it overstates
+the crowding by \FSWarn{$6$ percentage points}.
+\item The unweighted mean makes this error because it pretends that
+the two groups are the same size.
+\item Every aggregated row must therefore carry its count $n_g$,
+because rates without \FSKey{denominators} cannot be recombined.
+\item This requirement is the model-card lesson from Topic E3.13,
+applied here at file scale.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse314-fig-weighted]{Weighted, Unweighted, and Wrong by Different Amounts}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=4.6cm,ybar,bar width=34pt,ymin=0,ymax=0.44,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\small},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Three ways to average the same group rates},
+  ylabel={Crowded rate},xtick={1,2,3},
+  xticklabels={weighted (correct),unweighted 2 groups,unweighted 56 groups},
+  enlarge x limits=0.22,nodes near coords,nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=rate,col sep=comma]{data/fig_weighted.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Averaging the $56$ aggregated rates without weights gives $0.3332$,
+which is wrong by a different amount from the two-group error.
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse314-sampling-design]{Sampling Locally: Design It, Do Not Grab It}
+\begin{itemize}\fsitems[0.7em]
+\item When row-level modelling is needed, you should draw a
+\FSConcept{stratified random sample} locally, and you should record
+the seed that you used.
+\item The strata should be the groups that matter for the question,
+and here those strata are the peak and off-peak periods.
+\item You should allocate the sample \FSKey{proportionally} to the
+stratum sizes, so that the sample mirrors the full file.
+\item A sample of $2{,}000$ rows therefore takes $1{,}500$ off-peak
+rows and $500$ peak rows, which matches the $180{,}000:60{,}000$ split.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-unequal-allocation]{Unequal Allocation: The Weights Stop Cancelling}
+\begin{itemize}\fsitems[0.35em]
+\item Our allocation is \FSKey{proportional} by construction, and
+that is a coincidence to notice, not a law: $500/2{,}000=0.25$ equals
+the peak share $60{,}000/240{,}000$, both strata have inclusion
+probability $1/120$, and so the plain sample mean coincides with
+the stratum-weighted estimator $0.75\hat p_{\text{off}}+0.25\hat p_{\text{peak}}$.
+\item Suppose instead that we deliberately \FSConcept{oversample}
+the peak stratum, taking $1{,}000$ peak and $1{,}000$ off-peak rows
+to estimate the peak rate more precisely. Inclusion probabilities
+are then unequal ($1/60$ peak versus $1/180$ off-peak), and the
+unweighted mean is expected to be $(0.49+0.25)/2=0.37$, overstating
+the full-data rate by $6$ points, exactly the two-group error again.
+\item In design-weight language, every row in our proportional
+sample represents $120$ departures, whereas under equal allocation
+a peak row represents $60$ and an off-peak row $180$: peak rows
+must therefore count one third as much as off-peak rows when the
+strata are recombined, which is precisely what the population
+shares $0.25$ and $0.75$ enforce.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-unequal-allocation-2]{Unequal Allocation: Weight Back to the Population}
+\begin{itemize}\fsitems[0.55em]
+\item The repair is the same count weighting as for aggregates:
+$\hat p=\sum_h W_h\hat p_h$ with population shares
+$W_{\text{off}}=0.75$ and $W_{\text{peak}}=0.25$, which returns
+$0.75(0.25)+0.25(0.49)=0.31$ in expectation. Each sampled peak row
+represents $60$ departures and each off-peak row $180$.
+\item The trade-off is real: at the full-data stratum rates the
+peak-rate standard error improves from $0.0224$ ($n=500$) to
+$0.0158$ ($n=1{,}000$), while the overall stratified standard error
+$\sqrt{\sum_h W_h^2p_h(1-p_h)/n_h}$ worsens slightly, from $0.0101$
+to $0.0110$. Unequal allocation is legitimate design; forgetting the
+weights is not.
+\item Check the identity on our realised Python sample: the stratum
+rates are $373/1{,}500$ off-peak and $265/500$ peak, and
+$0.75(373/1{,}500)+0.25(265/500)=0.319$, the same $638/2{,}000$ as
+the plain mean --- but only because the allocation was proportional.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse314-sample-object]{The Sample Is a Designed, Reproducible Object}
+\begin{itemize}\fsitems[0.6em]
+\item A sample of $2{,}000$ rows is $0.83\%$ of the file, so the sample
+is small enough to send to the AI.
+\item The sample is also large enough that a proportion estimated from
+it has a standard error of about $1$ percentage point, as the slide
+``The Yardstick in Numbers'' shows.
+\item You should record the \FSKey{seed}, the strata and the row counts
+in the ledger, because the sample is a \FSConcept{designed} object.
+\item A stranger should be able to reproduce your sample exactly from
+that ledger record.
+\item Sampling serves exploration and model fitting, while the final
+headline rates can still be computed \FSGood{exactly} on the full data
+locally.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fse314-shipped-locally]{The Full File Ships Locally; Do Not Upload It}
+\begin{itemize}\fsitems[0.25em]
+\item The full synthetic file is \FSKey{shipped locally} with this
+topic as \texttt{data/shuttle\_full\_synthetic.csv} ($240{,}000$
+rows, $12$ columns, about $8.27$ MB on disk), together with the
+$56$-row aggregate and the $2{,}000$-row sample in the same
+\texttt{data/} folder. ``Shipped locally'' means it sits on your
+machine for the local code to read; it is \FSWarn{not} an upload,
+and only the $56$-row aggregate is attached to the chat.
+\item The generator is documented and shipped too:
+\texttt{data/verify\_E3\_14\_v14.py} builds the file with NumPy
+\texttt{default\_rng} seed $6$, with the exact margins built in by
+construction ($180{,}000$ off-peak at $25\%$ crowded, $60{,}000$
+peak at $49\%$), writes the CSVs, reads the full file back, and
+asserts every slide number, so rerunning it regenerates the shipped
+datasets rather than trusting them.
+\item The sample seed is $42$ in each language, and the shipped
+\texttt{code/shuttle\_reduction.R} and
+\texttt{code/shuttle\_reduction.py}, run locally from the topic
+folder, reproduce the verbatim outputs in \texttt{outputs/}
+exactly: that clean-copy run, not the author's folder, is the
+closure test for ``checked by running''.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: ai, concept
+\begin{frame}[label=fse314-prompting-skill]{Prompting Skill: Ask for Local Code, Not Remote Magic}
+\begin{itemize}\fsitems[0.6em]
+\item The AI helps here by writing and debugging the \FSKey{local}
+reduction script that runs on your own machine.
+\item The AI cannot see rows that you did not send, so you must not
+ask it to ``analyse the full data'' from a sample.
+\item A good prompt therefore states what was attached, and it states
+how the attachment was produced from the full file.
+\item A good prompt also forbids estimation about individual
+departures, because the aggregated file contains no such information.
+\item The Prompt, Code, Result section later in this topic shows such
+a prompt in full, with the contract clauses applied.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+\section{Checking a sample against the full data}
+% FS-ID: E3.14.3 | FS-STAGE: predict
+\begin{frame}[label=fse314-predict-check]{Predict First: Checking a sample against the full data}
+\FSPredict{A designed sample of $2{,}000$ rows is $31.9\%$ crowded while
+the full file is $31.0\%$ crowded. Predict: is the sample broken, or is
+a gap of $0.9$ points exactly what sampling noise looks like?}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: proposition
+\begin{frame}[label=fse314-se-prop]{How Far Should a Sample Proportion Stray?}
+\begin{proposition}
+Suppose that a simple random sample of size $n$ is drawn from a large
+file whose true rate is $p$. The sample rate $\hat p$ then has
+standard error approximately $\sqrt{p(1-p)/n}$. When the fraction
+$n/N$ is not negligible, you should multiply this standard error by
+the finite-population correction $\sqrt{1-n/N}$.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item This standard error is the \FSKey{yardstick} that tells us how
+far a sample proportion may reasonably stray from the full-data rate.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: proof
+\begin{frame}[label=fse314-se-proof]{Proof of the Standard-Error Formula}
+\begin{proofup}
+The sample rate $\hat p$ is a mean of $n$ Bernoulli$(p)$ draws, and
+the variance of that mean is $p(1-p)/n$. Sampling without replacement
+multiplies this variance by the factor $(1-n/N)$. In our example, the
+sampling fraction is $n/N=2000/240000=0.0083$, so the correction factor
+is $\sqrt{1-0.0083}=0.996$. The correction is therefore negligible
+here, but you should still state it. \qed
+\end{proofup}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse314-yardstick]{The Yardstick in Numbers: About One Point}
+\begin{itemize}\fsitems[0.7em]
+\item At the full-data rate $p=0.31$ with a sample of $n=2{,}000$, the
+standard error is $\sqrt{0.31(0.69)/2000}\approx0.0103$.
+\item In percentage-point terms, this standard error is about
+\FSNum{$1$ point}, and the next two slides use it as the yardstick for
+the sample check.
+\item Our sample is stratified rather than a simple random sample, but
+proportional stratification has a standard error no larger than the
+simple-random-sample value.
+\item The check based on this yardstick is therefore
+\FSGood{conservative}, because it allows the sample at least as much
+room to stray as the design truly needs.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse314-fig-check]{The Check: $31.9\%$ in the Sample, $31.0\%$ in Full}
+The stratified sample contains $638$ crowded departures out of $2{,}000$
+sampled departures. \FSSynthetic{} The figure compares the sample rate
+and the first-rows rate with the full-data rate, using Wald
+(normal-approximation) $95\%$ intervals.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\small},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Designed sample compatible; first rows are not noise},
+  xlabel={Crowded rate},xmin=0.26,xmax=0.51,ymin=0.4,ymax=2.6,
+  ytick={1,2},yticklabels={stratified sample,first 2000 rows},
+  legend style={font=\footnotesize,draw=none,fill=none},
+  legend pos=south east]
+\addplot[FSError,dashed,line width=1.2pt]
+  table[x=rate,y=y,col sep=comma]{data/fig_full.csv};
+\addlegendentry{full data 31.0\%}
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+  error bars/.cd,x dir=both,x explicit]
+  table[x=rate,y=y,x error plus expr=\thisrow{hi}-\thisrow{rate},
+        x error minus expr=\thisrow{rate}-\thisrow{lo},col sep=comma]
+  {data/fig_check.csv};
+\addlegendentry{rate with Wald 95\% interval}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: interpret
+\begin{frame}[label=fse314-takeaway]{Takeaway: The Sample Behaves as Designed}
+\begin{itemize}\fsitems[0.8em]
+\item The standardised gap is $z=(0.319-0.310)/0.0103\approx0.87$, so
+the sample rate sits less than one standard error from the full-data
+rate.
+\item The Wald $95\%$ interval for the sample rate is
+$(0.299,\ 0.339)$, and it comfortably contains the full-data rate of
+$0.310$.
+\item We therefore conclude that the sample is behaving as it was
+\FSConcept{designed} to behave.
+\item You should report this check whenever you quote sample-based
+results, because the check is \FSGood{evidence} and not decoration.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: example
+\begin{frame}[label=fse314-first-rows]{Size Does Not Fix Bias: The First-Rows Trap}
+\begin{example}
+Suppose that a classmate uploads the first $2{,}000$ rows instead of
+drawing a designed sample. Those rows are $46\%$ crowded, because
+$920$ of the $2{,}000$ rows are crowded. \FSSynthetic
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item The classmate's file has exactly the same size as our designed
+sample, so size alone cannot distinguish the two files.
+\item The next slide shows that the \FSKey{design} distinguishes them
+completely.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: solution, interpret
+\begin{frame}[label=fse314-first-gap]{The First-Rows Gap Is Not Sampling Noise}
+\begin{solution*}
+\begin{itemize}\fsitems[0.6em]
+\item The gap from the full-data rate of $31\%$ is $15$ percentage
+points, and this gap is about \FSWarn{$14.5$ standard errors}.
+\item A gap of that size is not sampling noise, because the supposed
+sample is really the morning peak wearing a sample's clothes.
+\item Doubling the size of that grab would estimate the morning peak
+more precisely, and it would estimate the full file no better.
+\end{itemize}
+\end{solution*}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Remark.} The standard-error formula prices randomness
+under a \FSConcept{design}, and it cannot certify a convenience grab.
+\item You should therefore settle the design first, and you should
+choose the size second.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fse314-check-more]{Check More Than the Headline Rate}
+\begin{center}\small
+\begin{tabular}{@{}p{42mm}p{80mm}@{}}\toprule
+Check & What a mismatch means\\\midrule
+Row/column counts & A mismatch means truncation or the wrong file
+version \FSHcode{H1}.\\
+Subgroup shares (peak $25\%$) & A mismatch means that the
+stratification failed or that the file was sorted.\\
+Missing-value counts per column & A mismatch means that blanks were
+recoded silently.\\
+Ranges (rain $0/1$, headway $>0$) & A mismatch means that a unit or
+a coding has changed.\\
+Duplicate keys & A mismatch means that a join duplicated rows before
+sampling.\\
+Group rates vs aggregated file & A mismatch means that the sample and
+the aggregate disagree.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fse314-reconcile]{Two Reductions of One File Must Reconcile}
+\begin{itemize}\fsitems[0.8em]
+\item You should run the same checks on the full file locally, and you
+should also run them on anything that the AI returns.
+\item Two reductions of one file must \FSKey{reconcile exactly}
+wherever the two reductions overlap.
+\item A failure to reconcile is useful information, because it locates
+the step at which rows were lost, duplicated or recoded.
+\item You should resolve that failure before you interpret any rate,
+because interpretation cannot repair a broken reduction.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse314-transfer-1]{Transfer: Gate Counts and Hospital Records}
+\begin{example}
+Suppose that a gate-count file contains millions of taps, and suppose
+that a hospital file contains one row per visit. Both files exceed the
+chat limits. \FSSynthetic
+\end{example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The playbook is the same in both cases, but the strata differ
+between the two settings.
+\item You should aggregate the taps by station and hour together with
+their counts, and you must never send card identifiers.
+\end{itemize}
+\end{solution*}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse314-transfer-2]{Transfer: The Raw Rows and Responsibility Stay Local}
+The hospital half of the transfer example follows the same playbook.
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item You should sample the visits with stratification by month and
+department, and you should check the age and sex shares and the
+missingness against the full file before modelling.
+\item In both cases, the AI writes local code and interprets
+reductions, while the \FSKey{raw rows} and the \FSKey{responsibility}
+stay local.
+\end{itemize}
+\end{solution*}
+\FSID{E3.14.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Reducing Locally with AI}
+% FS-ID: E3.14.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse314-prompt-weak]{Prompt First: Ask for Local Code, Not a Verdict}
+\FSPredict{Which prompt produces checkable work --- ``Analyse my shuttle
+data and tell me whether rain causes crowding'' with the first rows
+attached, or a prompt that keeps the full file local and asks for code
+you run yourself?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Analyse my shuttle data and tell me
+whether rain causes crowding. The file is too big to upload so here are
+the first 2000 rows.'' --- attaches a biased grab, asks for a causal
+verdict, and names no counts to check.
+\item An \FSGood{improved prompt} states what stays local, describes
+the attached aggregate, fixes the method, and asks for runnable R and
+Python code whose output we can audit line by line.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: ai, concept
+\begin{frame}[label=fse314-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) applied to a
+file that cannot be uploaded. Paste the contract first, then the
+improved prompt on the next two slides.
+\begin{itemize}\fsitems[0.2em]
+\item We attach only the $56$-row aggregate and ask for the row counts
+and the sum of the $n$ column first; that sum is the \FSKey{tripwire},
+because anything other than $240{,}000$ means the file was not read.
+\item We require code or a formula for every number that the reply
+reports, and the code runs locally on the full file.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language, because these are observational
+records, and we forbid the reply from introducing figures of its own.
+\item We require the reply to end with three checks that a human can
+run on the full local file.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text (Copilot, CUHK account; contract first).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic campus-shuttle dataset locally. The full file 'shuttle_full_synthetic.csv' stays local and I will not upload it: it has 240000 rows and 12 columns, including 'hour' (7 to 20), 'rain' (0 or 1), 'teaching_week' (0 or 1), 'peak' (0 or 1) and 'crowded' (0 or 1, the outcome); there are no missing-value codes. I aggregated it locally by hour, rain and teaching_week into 'shuttle_agg56_synthetic.csv' (56 rows with n, crowded, rate), which is the only file attached. My question is: what is the overall crowded rate, and is a stratified sample of 2000 rows (1500 off-peak, 500 peak) consistent with the full data?
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas) to run locally that: (1) prints the number of rows, columns and missing cells first; (2) rebuilds the 56-row aggregate and prints the sum of the n column, which must be 240000; (3) recomputes the overall crowded rate using count weights and also prints the unweighted mean of the 56 rates; (4) draws the stratified sample with seed 42 in each language and prints the sample crowded count, sample rate, standard error at the full-data rate, the z gap, and a Wald 95 percent confidence interval for the sample rate, naming the method; (5) prints the rate in the first 2000 rows for comparison. State assumptions separately from results and interpretation. Do not use causal language: these are observational records. Do not estimate anything about individual departures from the aggregate. Follow the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) pasted above, and end with three checks for the full local file.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/shuttle_reduction.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code reads the full file \FSKey{locally} and prints the row
+count and missing-cell count before any summary.
+\item Base R \texttt{aggregate} rebuilds the $56$ groups; the sum of
+\texttt{n} is the tripwire that must return $240{,}000$.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/shuttle_reduction.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{set.seed(42)} makes the R sample reproducible, and the
+strata are sampled separately so the $1{,}500/500$ split is exact.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=26]{code/shuttle_reduction.R}
+\begin{itemize}\fsitems[0.4em]
+\item The interval is named in the output as a \FSConcept{Wald}
+interval, so nobody has to guess the method.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/shuttle_reduction.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, then the
+\texttt{groupby} aggregate with its count and rate per group.
+\item The weighted rate multiplies each rate by its count, exactly as
+the proposition requires.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/shuttle_reduction.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{random\_state=42} is set separately in each stratum, so
+the Python sample is reproducible on this machine.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse314-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=26]{code/shuttle_reduction.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same seed number in R and Python does \FSWarn{not} mean the
+same sampled rows, as the outputs are about to show.
+\end{itemize}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse314-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuttle_r.txt}
+This is the verbatim console output of running the R code with Rscript
+(R version 4.3.3, 2024-02-29); it was not typed by hand.
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse314-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/shuttle_python.txt}
+This is the verbatim console output of running the Python code with
+Python 3.12.3 and pandas 2.1.4; it was not typed by hand.
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: output
+\begin{frame}[label=fse314-reading-output]{Reading the Output: Tripwire, Weights, Sample}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{tripwire} passes in both languages: $240{,}000$ rows,
+$12$ columns, no missing cells, $56$ aggregate rows, and the counts
+sum to exactly $240{,}000$.
+\item The count-weighted rate is $0.3100$ in both languages, while the
+unweighted mean of the $56$ rates is $0.3332$, so the weighting lesson
+survives contact with code.
+\item The Python sample has $638$ crowded rows ($31.90\%$, $z=0.87$,
+Wald interval $(0.299,\ 0.339)$), matching our hand check.
+\item The R sample has $623$ crowded rows ($31.15\%$, $z=0.15$, Wald
+interval $(0.291,\ 0.332)$), which is a different sample answering the
+same question.
+\item Both samples agree with the full data within about one standard
+error, and the first-rows rate of $46.00\%$ ($z=14.5$) agrees with
+nothing.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: output
+\begin{frame}[label=fse314-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Same seed, different stream.} R \texttt{set.seed(42)}
+drives R's Mersenne-Twister generator with its own sampling algorithm,
+while pandas \texttt{random\_state=42} drives a NumPy legacy random
+stream; the seed is a starting point for a stream, not a universal
+row selector, so $638$ versus $623$ crowded rows is expected.
+\item \FSWarn{Reproducibility is per language.} Either sample can be
+reproduced exactly by rerunning the same code in the same language,
+which is what the ledger must record: language, version, seed, strata.
+\item \FSKey{Missing values.} R \texttt{mean} returns \texttt{NA} if
+any value is missing unless \texttt{na.rm=TRUE} is set, while pandas
+\texttt{mean} skips missing values by default; our file has none, and
+the printed missing-cell count is what proves that.
+\item \FSKey{Group order.} Both programs sort the aggregate groups, so
+the $56$ rows line up; code that relied on file order instead would be
+one sort away from silently pairing the wrong counts with rates.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: prompt
+\begin{frame}[label=fse314-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debug the tripwire:} ``The sum of the n column came back
+as 238500, not 240000. What are the most likely causes, and what code
+checks each one?'' The output changes from a wrong rate to a hunt for
+dropped groups, such as rows with missing grouping variables.
+\item \FSKey{Explain the seed difference:} ``My R sample has 623
+crowded rows and my Python sample has 638, both with seed 42. Explain
+why, and tell me what to record so each sample is reproducible.'' The
+output changes from suspicion of a bug to a ledger entry naming the
+language, version, seed and strata.
+\item \FSKey{Check the shares:} ``Add code that prints the peak share
+and the rain share in the sample and in the full file, side by side.''
+The output gains the subgroup-share check, so a failed
+stratification would show.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.14.3 | FS-STAGE: predict
+\begin{frame}[label=fse314-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise the first $2{,}000$ rows in
+one confident sentence. Predict which word will do the most damage ---
+and which C.R.O.S.S. check would catch it.}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse314-cross-1]{AI Audit: ``Large, Therefore Representative''}
+The following illustrative AI output is invented for diagnosis; it is
+not a real Copilot run.
+\begin{fsai}[Illustrative AI output --- invented for this slide]
+``With $2{,}000$ rows the sample is large, so its $46\%$ crowded rate
+represents the full $240{,}000$ departures.''
+\end{fsai}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Count.} The count is $920/2000$, but we must still ask
+which $2{,}000$ rows these are \FSHcode{H1}; our verified outputs show
+the designed samples at $638$ and $623$ crowded rows instead.
+\item \FSKey{Recompute.} The full-data rate is $31\%$, so the gap is
+$15$ points, or about $14.5$ standard errors.
+\item \FSKey{Other tools.} Agreement about the word ``large'' is not a
+sampling design, and our R and Python runs agree with each other
+precisely because both used the design.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse314-cross-2]{AI Audit: Design, Not Size, Confers Representativeness}
+The audit of the invented output continues with the last two checks.
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Statistical principles.} Representativeness comes from the
+sampling design, and it does not come from $n$ \FSHcode{H2}; the
+standard-error yardstick prices randomness under a design only.
+\item \FSKey{Sources and scope.} The file covers the morning-peak
+scope only in its first rows, so the claim's scope is wrong even
+before its arithmetic is checked. \FSSynthetic
+\item The sentence we keep is the scoped one: the designed samples
+($31.9\%$ in Python, $31.2\%$ in R) are each within about one standard
+error of the full-data rate of $31.0\%$.
+\end{itemize}
+\FSID{E3.14.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: predict
+\begin{frame}[label=fse314-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 the two groups differ tenfold in size. Predict
+whether the unweighted mean of their rates will be too high or too low
+before you compute anything.}
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: practice
+\begin{frame}[label=fse314-exercises-1]{Exercises (1 of 5)}
+\begin{enumerate}\fsitems[0.9em]
+\item A sample of $1{,}500$ rows has $450$ crowded rows, so the sample
+rate is $30.0\%$, while the full rate is $31.0\%$. Compute the standard
+error and the value of $|z|$, and decide whether the sample is
+compatible with its design.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: practice
+\begin{frame}[label=fse314-exercises-2]{Exercises (2 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{2}
+\item One group has $90{,}000$ rows at rate $0.20$, and another group
+has $10{,}000$ rows at rate $0.60$. Compute the overall rate correctly
+and the unweighted mean of the rates, and explain which value an AI
+would obtain from a rates-only file and why.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2 | FS-STAGE: practice
+\begin{frame}[label=fse314-exercises-3]{Exercises (3 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item Your aggregated file has $56$ rows, but its counts sum to
+$238{,}500$ rather than $240{,}000$. Name two possible causes, and
+state your next check for each cause.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.1, E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.1 | FS-STAGE: practice
+\begin{frame}[label=fse314-exercises-4]{Exercises (4 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item \textbf{Refuse or repair.} A classmate claims that the chat
+accepted the whole $20.4$ MB file, and the classmate therefore
+concludes that the chat analysed all $240{,}000$ rows.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.1}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: practice
+\begin{frame}[label=fse314-exercises-5]{Exercises (5 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{5}
+\item \textbf{Transfer.} Design a local reduction for a library entry
+log with $500{,}000$ rows, and specify the strata, the sample size and
+three checks against the full file. \FSSynthetic
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2, E3.14.3 | FS-STAGE: practice
+\begin{frame}[label=fse314-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{itemize}\fsitems[0.6em]
+\item A library entry log was aggregated locally into $24$ rows
+(library A--D, teaching or non-teaching term, and morning, afternoon or
+evening band), with a count $n$, a long-wait count and a rate in each
+row; the entries total $121{,}200$. \FSSynthetic
+\item Modify the improved prompt from this topic for this dataset, run
+the resulting code in both R and Python, and report the overall
+long-wait rate.
+\item Explain one default or assumption difference between the two
+languages that could matter here, and finish with a one-sentence
+C.R.O.S.S. audit of your own result.
+\item The copy-ready version of the modified prompt is in the appendix
+at the end of this deck.
+\end{itemize}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14 | FS-STAGE: stop gate
+\begin{frame}[label=fse314-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.14}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.14.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse314-exercises-1-answer-1]{Answer: Exercises (1 of 5)}
+\FSAnswer{The standard error is $\sqrt{0.31(0.69)/1500}\approx0.0119$,
+and the standardised gap is $|z|=0.010/0.0119\approx0.84$, so the
+sample is compatible with its design.}
+\FSID{E3.14.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.14.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse314-exercises-2-answer-2]{Answer: Exercises (2 of 5)}
+\FSAnswer{The overall rate is $(18000+6000)/100000=0.24$, while the
+unweighted mean is $0.40$. Without counts, the AI can only average the
+rates, because the denominators are themselves data.}
+\FSID{E3.14.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.14.1, E3.14.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse314-exercises-3-answer-3]{Answer: Exercises (3 of 5)}
+\FSAnswer{Rows with missing grouping variables may have been dropped,
+so you should check the missing counts. Alternatively, the file version
+or filter may be wrong, so you should check the ledger and the file
+hash or date.}
+\FSID{E3.14.1, E3.14.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.14.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse314-exercises-4-answer-4]{Answer: Exercises (4 of 5)}
+\FSAnswer{Acceptance is not reading, so you should demand the reported
+row and column counts and the missing values under clause 1, and you
+should reconcile those reports with the local ledger, because silent
+truncation is H1.}
+\FSID{E3.14.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse314-exercises-5-answer-5]{Answer: Exercises (5 of 5)}
+\FSAnswer{You could aggregate by library, hour and term together with
+counts, and you could draw a stratified sample of about $2{,}000$ rows
+by library and term with the seed recorded; you should then check the
+total counts, the subgroup shares and the missingness or ranges against
+the full file.}
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.14.2, E3.14.3 | FS-STAGE: practice
+\begin{frame}[label=fse314-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\begin{itemize}\fsitems[0.6em]
+\item The tripwire passes when the counts sum to $121{,}200$, and the
+count-weighted long-wait rate is $23{,}400/121{,}200\approx0.1931$,
+or about $19.3\%$, in both languages.
+\item The unweighted mean of the $24$ rates is $0.2000$, so a
+rates-only file would overstate the long-wait rate by about $0.7$
+points, exactly the weighting error from this topic.
+\item One default difference: pandas \texttt{mean} skips missing
+values silently while R \texttt{mean} returns \texttt{NA} unless
+\texttt{na.rm=TRUE}, so the missing-cell count must be printed first
+in both languages; there is no randomness here, so no seed is needed.
+\item C.R.O.S.S. audit in one sentence: the counts reconcile to
+$121{,}200$, the weighted rate recomputes to $0.1931$ in both R and
+Python, and the claim stays inside these aggregated library entries
+with no causal language.
+\end{itemize}
+\FSID{E3.14.2, E3.14.3}
+\end{frame}
+\fi
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: interpret
+\begin{frame}[label=fse314-scope]{Scope of This Topic and What Comes Next}
+\begin{fsinterpret}
+The scope of this topic is to count first, to aggregate or sample
+locally with a ledger, to prompt the AI for local code, and to check
+the reductions against the full data with a standard-error yardstick.
+The next topic is E3.15, which is the Copilot pipeline lab.
+\end{fsinterpret}
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: keep this card beside any file that is too big
+for the chat.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Prompt card: working beyond chat limits. 1. Count locally first: rows, columns, missing cells, and the counts your reduction must reproduce. 2. Reduce locally: aggregate with a count in every row, or draw a stratified sample with the seed and strata recorded. 3. Send only the reduction, and state how it was made from the full file.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one card.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. Ask for R and Python code to run locally, counts printed first, method named for every interval or test. 5. Check the tripwire sum, the subgroup shares and the sample against the full data with a standard-error yardstick. 6. Separate results, interpretation and assumptions; no causal language unless the design supports it; synthetic or approved open data only.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: credits
+\begin{frame}[label=fse314-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item Every dataset in this topic is original and invented for
+teaching, with exact margins built in by construction: the shuttle
+file ($240{,}000$ rows, $31.0\%$ crowded), its $56$-row aggregate, its
+$2{,}000$-row stratified sample, and the $24$-row library aggregate.
+\FSSynthetic
+\item The chat limit of $5$ MB is a stated lab scenario, not a claim
+about any product; check the current limits on your CUHK account
+before a real task.
+\item The five-clause prompt contract and the C.R.O.S.S. checks are
+FlippedStat course material from Topic 1.4 (revisited in Topic 1.9), applied here to local
+reduction.
+\item No external dataset and no adapted textbook example is used in
+this topic.
+\end{itemize}
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse314-case-g94]{What Good Looks Like (G94--G95): Predict --- Shrink the Data, Keep the Truth}
+A positive exemplar, kept after independent review of this course
+(v1.4, Dec 2026); not an error case. Predict first: peak departures
+are $25\%$ of trips and $49\%$ crowded, while off-peak departures are
+$75\%$ of trips and $25\%$ crowded. Is the overall crowded rate the
+simple average $(0.49+0.25)/2=0.37$, or something else? And if the
+full file is too large to upload to an AI chat, what exactly should
+leave your machine?
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse314-case-g94-reveal]{What Good Looks Like (G94--G95): Reveal --- Count Locally, Upload the Aggregate}
+The overall rate is count-weighted:
+$0.25(0.49)+0.75(0.25)=0.31$, not the unweighted $0.37$, because
+averaging rates across groups needs the group sizes (G95). The
+workflow around it is the transferable part (G94): count locally,
+reduce locally, upload only the verified $56$-row aggregate, and
+prove the reduction reproduces the counts --- the $n$ column sums to
+$240{,}000$ and the weighted rate returns $0.31$. Keep the full data
+and the ground truth with you; give the AI only a summary you have
+already checked.
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: authentic case
+\begin{frame}[label=fse314-case-e31-predict]{Authentic Case E3-1 (A15/A23): Predict --- The Longest-Open Defect}
+An authentic case, produced by an AI drafting agent while writing
+this course (v1.4, Dec 2026) and caught in independent review. Type L
+(labelling and provenance, not arithmetic). Predict first: a script
+labelled ``checked by running'' reads a $240{,}000$-row file, in a
+topic whose lesson is that the full file stays local and is never
+uploaded. What must a student actually receive for that label to be
+true for them --- and if reviewers flagged the gap in the first
+review stage and it was still open eighteen stages later, what
+process, rather than what person, failed?
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: authentic case
+\begin{frame}[label=fse314-case-e31-reveal]{Authentic Case E3-1 (A15/A23): Reveal --- Findings Without Owners Persist}
+``Checked by running'' was true only where the file happened to sit;
+a student copy without the file, or without a seeded generator that
+recreates it, cannot run the reduction at all, so the label outran
+its evidence. The deeper failure was procedural: the finding was
+re-reported stage after stage, but re-reporting is not fixing, and a
+defect with no owner and no closure test persists. Closure means a
+named owner, a shipped file or generator, and a clean-copy run whose
+outputs match --- verified from the copy a student receives, not
+from the author's folder. C.R.O.S.S. O: check the other copy, the
+one that actually ships.
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: authentic case
+\begin{frame}[label=fse314-case-e32-predict]{Authentic Case E3-2 (A1): Predict --- One Wrong Attribution, Copied}
+An authentic case, produced by an AI drafting agent while writing
+this course (v1.4, Dec 2026) and caught in independent review. Type L
+(labelling and consistency, not arithmetic). Predict first: the
+five-clause prompt contract is first taught in Topic~1.4 and only
+revisited later, yet an early template attributed it to the revisit
+topic, ``1.9''. If every new elective deck starts by copying an
+earlier deck, how many times do you expect that one wrong attribution
+to appear across three electives --- once, a dozen times, or well
+over a hundred?
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.1, E3.14.2, E3.14.3 | FS-STAGE: authentic case
+\begin{frame}[label=fse314-case-e32-reveal]{Authentic Case E3-2 (A1): Reveal --- Errors Compound Through Templates}
+At review the wrong attribution appeared about $190$ times across
+Electives E1--E3, $73$ of them in E3 alone: no deck re-derived it,
+each inherited it. One edit at the source would have cost almost
+nothing; after propagation, the fix is a search across every copy,
+plus a check that the copies stay fixed. Shared components should
+live in exactly one place, and every copy is a place where an error
+can survive. C.R.O.S.S. O: check across documents, not only within
+one --- and when you find one instance, search for its siblings
+before you declare it fixed.
+\FSID{E3.14.1, E3.14.2, E3.14.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Analyse my shuttle data and tell me whether rain causes crowding. The file is too big to upload so here are the first 2000 rows.
+\end{lstlisting}
+This prompt attaches a biased grab, asks for a causal verdict, and
+names no counts to check.
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text, for Copilot (CUHK account) after the five-clause
+contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic campus-shuttle dataset locally. The full file 'shuttle_full_synthetic.csv' stays local and I will not upload it: it has 240000 rows and 12 columns, including 'hour' (7 to 20), 'rain' (0 or 1), 'teaching_week' (0 or 1), 'peak' (0 or 1) and 'crowded' (0 or 1, the outcome); there are no missing-value codes. I aggregated it locally by hour, rain and teaching_week into 'shuttle_agg56_synthetic.csv' (56 rows with n, crowded, rate), which is the only file attached. My question is: what is the overall crowded rate, and is a stratified sample of 2000 rows (1500 off-peak, 500 peak) consistent with the full data?
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas) to run locally that: (1) prints the number of rows, columns and missing cells first; (2) rebuilds the 56-row aggregate and prints the sum of the n column, which must be 240000; (3) recomputes the overall crowded rate using count weights and also prints the unweighted mean of the 56 rates; (4) draws the stratified sample with seed 42 in each language and prints the sample crowded count, sample rate, standard error at the full-data rate, the z gap, and a Wald 95 percent confidence interval for the sample rate, naming the method; (5) prints the rate in the first 2000 rows for comparison. State assumptions separately from results and interpretation. Do not use causal language: these are observational records. Do not estimate anything about individual departures from the aggregate. Follow the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) pasted above, and end with three checks for the full local file.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Follow-up 1: The sum of the n column came back as 238500, not 240000. What are the most likely causes, and what code checks each one?
+Follow-up 2: My R sample has 623 crowded rows and my Python sample 638, both seed 42. Why, and what must I record to reproduce each?
+Follow-up 3: Add code that prints the peak share and the rain share in the sample and in the full file, side by side.
+\end{lstlisting}
+\FSID{E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2, E3.14.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text, for Copilot (CUHK account) after the five-clause
+contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student with a synthetic library entry dataset that stays on my computer. I aggregated 121200 entries locally into 'transfer_library_agg_synthetic.csv' (24 rows: library A to D, term teaching or non-teaching, hour_band morning, afternoon or evening, n entries, long_wait count, rate), which is the only file attached; there are no missing-value codes. My question is: what is the overall long-wait rate?
+\end{lstlisting}
+\FSID{E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2, E3.14.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas) that: (1) prints rows, columns, missing cells and the sum of n first, which must be 121200; (2) recomputes the overall rate using count weights and prints the unweighted mean of the 24 rates; (3) prints the rate by library using count weights. There is no randomness, so no seed is needed. Separate results, interpretation and assumptions. Do not use causal language. Follow the five-clause prompt contract from Topic 1.4 (revisited in Topic 1.9) pasted above, and end with three checks for the full local file.
+\end{lstlisting}
+\FSID{E3.14.2, E3.14.3}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Prompt card: working beyond chat limits. 1. Count locally first: rows, columns, missing cells, and the counts your reduction must reproduce. 2. Reduce locally: aggregate with a count in every row, or draw a stratified sample with the seed and strata recorded. 3. Send only the reduction, and state how it was made from the full file.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}
+
+% FS-ID: E3.14.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse314-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one card.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. Ask for R and Python code to run locally, counts printed first, method named for every interval or test. 5. Check the tripwire sum, the subgroup shares and the sample against the full data with a standard-error yardstick. 6. Separate results, interpretation and assumptions; no causal language unless the design supports it; synthetic or approved open data only.
+\end{lstlisting}
+\FSID{E3.14.2}
+\end{frame}

@@ -1,0 +1,1281 @@
+% Topic E1.5 Factorial designs | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Conditions for comparing many means adapted from IMS2 (CC BY-SA 3.0),
+% credited on the final Credits slide only; all data synthetic, shipped in
+% data/ and asserted by data/verify_E1_5_v14.py; figures plotted from its
+% CSVs via addplot table. Illustrative AI output is invented for diagnosis,
+% not a real Copilot run.
+\section{Two-Factor ANOVA}
+% FS-ID: E1.5.1 | FS-STAGE: predict
+\begin{frame}[label=fse15-predict-anova]{Predict First: Two-Factor ANOVA}
+\FSPredict{Practice questions beat worked examples when feedback is immediate, but trail them when feedback is delayed. Predict: is ``which format is better?'' even a well-posed question here --- and what single number would summarise how the answer changes? Keep your answer; this section prices it.}
+\FSLO{E1.LO2 --- Analyse one-way, block, factorial and repeated-measures designs and interpret interaction.}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: question
+\begin{frame}[label=fse15-question]{Two Questions at Once --- and Whether They Interfere}
+\begin{fsquestion}
+Suppose that a CUHK study crosses revision \FSConcept{format} with
+\FSConcept{feedback timing}. The format is either worked examples or
+practice questions, and the feedback is either delayed or immediate.
+Suppose that there are $10$ students in each combination, and suppose
+that every score is measured out of $100$ marks. Which format is better?
+\end{fsquestion}
+The data in this topic are invented for teaching rather than collected
+from real students. \FSSynthetic
+\begin{itemize}\fsitems[0.8em]
+\item The cell mean is \FSNum{$66$ marks} for worked examples with delayed
+feedback, and it is \FSNum{$68$ marks} for worked examples with immediate
+feedback.
+\item The cell mean is \FSNum{$64$ marks} for practice questions with delayed
+feedback, and it is \FSNum{$74$ marks} for practice questions with immediate
+feedback.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: question
+\begin{frame}[label=fse15-depends]{The Honest Answer Depends on the Feedback}
+\begin{itemize}\fsitems[0.9em]
+\item The honest answer to our opening question will be that it
+\FSKey{depends on the feedback}.
+\item Practice questions trail worked examples by $2$ marks when the
+feedback is delayed, because the relevant cell means are $64$ and $66$
+marks.
+\item Practice questions lead worked examples by $6$ marks when the
+feedback is immediate, because the relevant cell means are $74$ and $68$
+marks.
+\item A \FSConcept{factorial design} varies both factors together, so this
+dependence is estimable from the design itself.
+\item We call this dependence the \FSKey{interaction}, and two separate
+one-factor trials could not estimate it at all.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse15-model]{Factors, Levels, Cells --- and the Model}
+\begin{definition}[Two-factor model]
+A \FSKey{factor} is an experimental variable, and the settings of a
+factor are its \FSConcept{levels}. Each combination of levels is a
+\FSConcept{cell}. For student $k$ in format $i$ with feedback $j$, the model
+is
+\[
+Y_{ijk}=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\varepsilon_{ijk},
+\]
+where the effects satisfy sum-to-zero constraints. The term
+$(\alpha\beta)_{ij}$ is the \FSKey{interaction}, and it measures how far
+the cell mean sits from the additive prediction
+$\mu+\alpha_i+\beta_j$.
+\end{definition}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse15-why-together]{Why Vary Both Factors Together?}
+\begin{itemize}\fsitems[0.9em]
+\item Every student is randomised to one of the four cells, so the study
+contains \FSNum{$40$ students} in total.
+\item Both main effects and the interaction use all $40$ students,
+because every student informs every comparison in a \FSConcept{balanced}
+factorial design.
+\item A one-factor-at-a-time design cannot estimate
+$(\alpha\beta)_{ij}$ at all, because it never observes how the effect
+of one factor changes across the levels of the other factor.
+\item Such a design can therefore recommend a format that only wins at
+the feedback level that nobody will actually use, which is exactly the
+\FSWarn{trap} in our opening question.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse15-fig-interaction]{Interaction Plot: Non-Parallel Lines Are the Story}
+Cell means in marks, $n=10$ per cell. \FSSynthetic{} The axis starts
+at $60$, which exaggerates the slopes, so read the labelled numbers.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.5cm,
+ xlabel={Feedback},ylabel={Mean score (marks)},
+ xtick={1,2},xticklabels={delayed,immediate},xmin=0.8,xmax=2.2,
+ ymin=60,ymax=79,legend style={at={(0.03,0.97)},anchor=north west}]
+\addplot[FSBlue,mark=*,mark size=2.4pt,nodes near coords,
+ nodes near coords style={font=\footnotesize,above=2pt}]
+ table[x=x,y=worked,col sep=comma]{data/fig_interaction.csv};
+\addlegendentry{worked examples}
+\addplot[FSGreen,mark=triangle*,mark size=2.8pt,nodes near coords,
+ nodes near coords style={font=\footnotesize,below=2pt}]
+ table[x=x,y=practice,col sep=comma]{data/fig_interaction.csv};
+\addlegendentry{practice questions}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The feedback gain is \FSNum{$+2$ marks} for worked examples but
+\FSNum{$+10$ marks} for practice questions.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse15-fig-bars]{The Same Cell Means as Bars}
+One bar per feedback level in each panel. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=5.6cm,height=4.5cm,ybar,bar shift=0pt,bar width=16pt,
+ xlabel={Feedback},ylabel={Mean score (marks)},title={Worked examples},
+ xtick={1,2},xticklabels={delayed,immediate},ymin=0,ymax=85,
+ nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+ table[x=x,y=worked,col sep=comma]{data/fig_cell_bars.csv};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=5.6cm,height=4.5cm,ybar,bar shift=0pt,bar width=16pt,
+ xlabel={Feedback},ylabel={Mean score (marks)},title={Practice questions},
+ xtick={1,2},xticklabels={delayed,immediate},ymin=0,ymax=85,
+ nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSGreen!45,draw=FSGreen]
+ table[x=x,y=practice,col sep=comma]{data/fig_cell_bars.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Bars from $0$ are honest about size; the interaction plot is honest
+about the \FSKey{difference of differences}. Say which axis you chose.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse15-anova-table]{Worked Example: The Two-Factor ANOVA Table}
+\begin{example}
+Suppose that the within-cell variation is $SS_{\text{error}}=456$ on
+$40-4=36$ degrees of freedom. The mean squared error is therefore
+$MSE=12.67$, and the residual standard deviation is $3.56$ marks. We
+now test the format effect, the feedback effect, and their interaction
+with \FSKey{$F$ tests} that use this pooled $MSE$ as the denominator.
+\end{example}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Source & df & SS & $F(1,36)$ & $p$\\\midrule
+Format & 1 & 40 & 3.16 & 0.084\\
+Feedback & 1 & 360 & 28.42 & $<0.001$\\
+Format $\times$ feedback & 1 & 160 & 12.63 & 0.0011\\
+Error & 36 & 456 & & \\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse15-reading-table]{Reading the ANOVA Table}
+\begin{itemize}\fsitems[0.9em]
+\item Each $F$ statistic in the table is $(SS/1)/12.67$, because each
+effect has one degree of freedom and the error mean square is $12.67$;
+these are the usual \FSKey{ANOVA $F$ tests} against the pooled $MSE$.
+\item The interaction is clearly present, because its $p$-value is
+\FSNum{$p=0.0011$}.
+\item This result means that the format effect depends on the feedback
+timing, so we must read the main effects through the cells, as the
+main-effects section will show.
+\item We must not read the main effects instead of the cells, because
+doing so would discard exactly the dependence that the design was built
+to estimate.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse15-ss-derivation]{Where the Sums of Squares Come From}
+\begin{proofup}
+The marginal mean is $67$ marks for worked examples and $69$ marks for
+practice questions. The marginal mean is $65$ marks for delayed
+feedback and $71$ marks for immediate feedback, and the grand mean is
+$68$ marks. The three sums of squares are therefore
+\begin{align*}
+SS_{\text{format}}&=20\big[(67-68)^2+(69-68)^2\big]=40,\\
+SS_{\text{feedback}}&=20\big[(65-68)^2+(71-68)^2\big]=360,\\
+SS_{\text{interaction}}&=10\sum_{\text{cells}}
+\big(\bar Y_{ij}-\bar Y_{i\cdot}-\bar Y_{\cdot j}+68\big)^2\\
+&=10\big[(2)^2+(-2)^2+(-2)^2+(2)^2\big]=160 .
+\end{align*}
+Each \FSConcept{interaction residual} is $\pm2$ marks, so no cell sits on
+the additive prediction.
+\end{proofup}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse15-balance]{Balance Makes the Decomposition Clean}
+\begin{itemize}\fsitems[0.9em]
+\item The design is \FSKey{balanced}, because every cell contains
+$n=10$ students.
+\item This balance makes the three sums of squares add cleanly, and it
+also makes each effect use all $40$ students.
+\item The interaction residuals are $\pm2$ marks in each cell, and they
+may look small when we read them as marks alone.
+\item Once we multiply by the cell size and compare the result with
+$MSE=12.67$, however, those residuals are \FSGood{decisive}.
+\item Balance will also make the software defaults agree later in this
+topic, and we shall check that agreement rather than assume it.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse15-conditions]{Conditions for Comparing the Cell Means}
+We need the following conditions before the $F$ tests and intervals in
+this topic mean what they claim to mean.
+\begin{itemize}\fsitems[0.8em]
+\item The observations must satisfy \FSKey{independence} within and
+between groups, and in our study this condition rests on randomisation
+to cells and on students not sharing feedback with one another.
+\item The residuals within each cell must be approximately
+\FSKey{near-normal}, because the exact $F$ reference distributions rely
+on that shape.
+\item The cells must have approximately \FSKey{equal variance}, because
+one pooled $MSE$ must be a fair common yardstick for every comparison.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse15-design-conditions]{Design Conditions on Top of the Model Conditions}
+\begin{itemize}\fsitems[0.9em]
+\item Both factors must be assigned before the outcomes are observed,
+because assignment after the fact cannot support the same causal
+reading.
+\item The cells must be filled as planned, because the clean
+decomposition in the sums-of-squares derivation used the planned
+\FSConcept{balance}.
+\item The interaction question must be stated in advance, because it is
+the question that the factorial design was built to answer.
+\item We must not discover the interaction afterwards by trawling
+through subgroups, because such trawling manufactures apparent
+dependence out of noise, and it is a \FSWarn{false discovery} waiting to
+happen.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse15-fig-points]{Every Student, Plotted: Spread Before Summary}
+Each point is one student from
+\texttt{data/factorial\_revision\_synthetic.csv}; diamonds are cell
+means. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.5cm,xmin=0.55,xmax=4.45,
+ xtick={1,2,3,4},xticklabels={{worked, delayed},{worked, immediate},
+ {practice, delayed},{practice, immediate}},
+ xticklabel style={font=\footnotesize,rotate=18,anchor=east},
+ ylabel={Score (marks)},
+ legend style={at={(0.5,0.97)},anchor=north}]
+\addplot[only marks,mark=*,mark size=2pt,FSBlue]
+ table[x=wd_x,y=wd_y,col sep=comma]{data/fig_points.csv};
+\addplot[only marks,mark=*,mark size=2pt,FSBlue]
+ table[x=wi_x,y=wi_y,col sep=comma]{data/fig_points.csv};
+\addlegendentry{worked examples}
+\addplot[only marks,mark=triangle*,mark size=2.4pt,FSGreen]
+ table[x=pd_x,y=pd_y,col sep=comma]{data/fig_points.csv};
+\addplot[only marks,mark=triangle*,mark size=2.4pt,FSGreen]
+ table[x=pi_x,y=pi_y,col sep=comma]{data/fig_points.csv};
+\addlegendentry{practice questions}
+\addplot[only marks,mark=diamond*,mark size=4pt,FSError]
+ table[x=x,y=mean,col sep=comma]{data/fig_cell_means.csv};
+\addlegendentry{cell mean}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The four clouds have similar spread, which is what the
+\FSKey{equal-variance} condition asks for, and no cloud is dragged by a
+single extreme student.
+\FSID{E1.5.1}
+\end{frame}
+
+\section{Main Effects}
+% FS-ID: E1.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse15-predict-main]{Predict First: Main Effects}
+\FSPredict{The format main effect will turn out to be $+2$ marks for practice questions. Predict: for which students is that $+2$ the right description, for which is it wrong in sign, and what else must a report quote alongside it?}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse15-main-def]{Main Effects: Averages over the Other Factor}
+\begin{definition}[Main effect]
+The \FSKey{main effect} of a factor is the difference of its marginal
+means. This difference averages over the levels of the other factor, as
+those levels were designed.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The format main effect is $69-67=+2$ marks for practice questions
+relative to worked examples, and its standard error is $1.13$ marks.
+\item The feedback main effect is $71-65=+6$ marks for immediate
+feedback relative to delayed feedback, and its standard error is also
+$1.13$ marks.
+\item Using \FSKey{pooled-MSE $t$ intervals} on $36$ degrees of freedom,
+the $95\%$ intervals are $(-0.28,\ 4.28)$ marks for format and
+$(3.72,\ 8.28)$ marks for feedback.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse15-averages-mislead]{Averages That Can Mislead}
+\begin{itemize}\fsitems[0.9em]
+\item The $+2$ format main effect averages a \FSConcept{simple effect} of
+$-2$ marks under delayed feedback with a simple effect of $+6$ marks
+under immediate feedback.
+\item If we quote that average alone and say that practice is better by
+$2$ marks, then our statement is \FSWarn{wrong in sign} for every student
+who receives delayed feedback.
+\item Main effects are not forbidden when an interaction is present,
+because they still describe the marginal averages correctly.
+\item Main effects are, however, \FSKey{incomplete} in that situation,
+so we should report them together with the simple effects that compose
+them.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse15-simple-effects]{Simple Effects: The Recommendation Lives in the Cells}
+\begin{example}
+We now estimate the feedback effect within each format. The standard
+error of each such estimate is $\sqrt{12.67\times2/10}=1.59$ marks,
+and we shall use these estimates to recommend a combination.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item Within worked examples, the feedback effect is $68-66=+2$ marks
+with $t_{36}=1.26$ and pooled-MSE $t$ $95\%$ interval
+$(-1.23,\ 5.23)$ marks, so this effect is \FSWarn{unresolved}.
+\item Within practice questions, the feedback effect is $74-64=+10$
+marks with $t_{36}=6.28$ and pooled-MSE $t$ $95\%$ interval
+$(6.77,\ 13.23)$ marks, so this effect is \FSGood{decisive}.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse15-contrast]{The Interaction Contrast}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{interaction contrast} is the difference of the two
+feedback effects that we have just estimated.
+\item Its value is $(74-64)-(68-66)=\FSNum{8}$ marks, because the feedback
+effect is $+10$ marks within practice questions and $+2$ marks within
+worked examples.
+\item The standard error of the contrast is $2.25$ marks, the
+corresponding statistic is $t_{36}=3.55$, and the pooled-MSE $t$
+$95\%$ interval is $(3.43,\ 12.57)$ marks.
+\item We also have $t^2=12.63=F_{\text{interaction}}$, as it must be,
+because the \FSConcept{contrast} and the ANOVA row test the same
+dependence.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse15-recommendation]{The Recommendation, Stated Carefully}
+\begin{itemize}\fsitems[0.9em]
+\item We recommend \FSGood{practice questions with immediate feedback},
+because that cell mean is $74$ marks and it sits well clear of the next
+cell mean of $68$ marks.
+\item If the feedback must be delayed, then the point estimate favours
+worked examples, because the relevant cell means are $66$ marks and
+$64$ marks.
+\item That $2$-mark gap is nevertheless unresolved at a standard error
+of $1.59$ marks, so we should say so explicitly.
+\item We should not crown a winner in the delayed-feedback case,
+because the data do not distinguish the two formats there, and
+\FSWarn{over-claiming} would mislead the next cohort.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse15-dummy]{The Same Model as Regression: Dummy Coefficients}
+Suppose that we take worked examples with delayed feedback as the
+\FSKey{reference cell}. Suppose also that $P$ indicates practice
+questions and that $I$ indicates immediate feedback. The fitted
+regression equation is then
+\[
+\widehat Y=66-2P+2I+8PI .
+\]
+\begin{itemize}\fsitems[0.8em]
+\item The intercept of $66$ is the \FSConcept{reference cell mean}, and it
+is not a grand mean.
+\item The coefficient of $-2$ on practice is the \FSKey{simple effect of
+practice at delayed feedback}, because it equals $64-66$.
+\item That coefficient is therefore not the $+2$ main effect from the
+main-effects definition, and confusing the two is the most common
+factorial-regression \FSWarn{misreading}.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse15-remaining-coef]{Reading the Remaining Coefficients}
+\begin{itemize}\fsitems[0.9em]
+\item The coefficient of $+2$ on immediate feedback is likewise the
+feedback effect within worked examples, because it equals $68-66$.
+\item The coefficient of $+8$ on the product term is the
+\FSKey{interaction contrast}, and it restores the fourth cell mean
+through the calculation $66-2+2+8=74$.
+\item If we change the reference cell, then every coefficient changes,
+even though the fitted values stand still.
+\item In the Prompt--Code--Result section, we shall make the software
+obey this fact by setting the \FSConcept{reference levels} explicitly.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse15-fig-effects]{Every Effect, with Its Interval}
+Points are estimates in marks and bars are pooled-MSE $t$ $95\%$
+confidence intervals on $36$ degrees of freedom, redrawn from the
+R/Python output below. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.5cm,xmin=-4,xmax=15,
+ ymin=0.4,ymax=5.6,ytick={1,2,3,4,5},
+ yticklabels={{format main},{feedback main},{feedback in worked},
+ {feedback in practice},{interaction contrast}},
+ xlabel={Effect (marks)}]
+\draw[FSGrey,dashed] (axis cs:0,0.4) -- (axis cs:0,5.6);
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=estimate,y=y,x error minus=err_minus,x error plus=err_plus,
+ col sep=comma]{data/fig_effects.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Only the format main effect and the feedback effect within worked
+examples have intervals covering $0$, so only those two are
+\FSWarn{unresolved}; the interaction contrast interval sits clear of $0$.
+\FSID{E1.5.2}
+\end{frame}
+
+\section{Interaction Plots}
+% FS-ID: E1.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse15-predict-plots]{Predict First: Interaction Plots}
+\FSPredict{Our interaction lines cross when format is the grouping factor. Predict: do they also cross when we swap the roles and put format on the horizontal axis instead --- and why does the answer matter for the recommendation?}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse15-three-shapes]{Reading Interaction Plots: Three Shapes}
+\begin{itemize}\fsitems[0.8em]
+\item When the lines are \FSKey{parallel}, there is no interaction,
+because each factor's effect is the same at every level of the other
+factor and the main effects summarise the results fully.
+\item When the lines are \FSKey{non-parallel but non-crossing}, the
+better level is the same throughout but it wins by different amounts,
+and we call this pattern a \FSConcept{quantitative interaction}.
+\item When the lines \FSKey{cross}, the better level reverses, and we
+call this pattern a \FSConcept{qualitative interaction}.
+\item In the crossing case, any single main-effect recommendation is
+\FSWarn{unsafe}, because the recommended level is wrong somewhere.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: concept, interpret, figure
+\begin{frame}[label=fse15-fig-shapes]{The Three Shapes, Drawn}
+Schematic cell means in marks for the three shapes; the crossing panel
+is our worked-example pattern. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=3.9cm,height=4.5cm,title={Parallel},
+ xtick={1,2},xticklabels={delayed,immediate},
+ xticklabel style={font=\footnotesize},xmin=0.8,xmax=2.2,ymin=60,ymax=79,
+ ylabel={Mean (marks)}]
+\addplot[FSBlue,mark=*] table[x=x,y=par_a,col sep=comma]{data/fig_shapes.csv};
+\addplot[FSGreen,mark=triangle*] table[x=x,y=par_b,col sep=comma]{data/fig_shapes.csv};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=3.9cm,height=4.5cm,title={Quantitative},
+ xtick={1,2},xticklabels={delayed,immediate},
+ xticklabel style={font=\footnotesize},xmin=0.8,xmax=2.2,ymin=60,ymax=79]
+\addplot[FSBlue,mark=*] table[x=x,y=quant_a,col sep=comma]{data/fig_shapes.csv};
+\addplot[FSGreen,mark=triangle*] table[x=x,y=quant_b,col sep=comma]{data/fig_shapes.csv};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=3.9cm,height=4.5cm,title={Crossing},
+ xtick={1,2},xticklabels={delayed,immediate},
+ xticklabel style={font=\footnotesize},xmin=0.8,xmax=2.2,ymin=60,ymax=79]
+\addplot[FSBlue,mark=*] table[x=x,y=cross_a,col sep=comma]{data/fig_shapes.csv};
+\addplot[FSGreen,mark=triangle*] table[x=x,y=cross_b,col sep=comma]{data/fig_shapes.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Parallel lines license a main-effect summary; fanning lines license a
+winner with different margins; \FSWarn{crossing} lines license only a
+cell-by-cell recommendation.
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse15-both-directions]{Check Both Directions before You Conclude}
+\begin{itemize}\fsitems[0.8em]
+\item Our interaction plot crosses in the \FSConcept{format} direction,
+because practice trails worked examples under delayed feedback, where
+the cell means are $64$ and $66$ marks and the effect is $-2$ marks.
+\item Practice then leads worked examples under immediate feedback,
+where the cell means are $74$ and $68$ marks and the effect is $+6$
+marks.
+\item In the feedback direction, the plot does not cross, because
+immediate feedback helps both formats.
+\item Whether lines cross therefore depends on which factor sits on the
+axis, so we must check \FSKey{both readings} before we conclude anything.
+\item That sign change is exactly why the $+2$ main effect misleads,
+because the average conceals two effects with opposite signs.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: transfer
+\begin{frame}[label=fse15-transfer-signage]{Transfer: Signage $\times$ Announcement}
+\begin{itemize}\fsitems[0.8em]
+\item Consider an MTR transfer in which we cross sign design, either
+current or redesigned, with announcement, either none or a platform
+announcement, and in which the outcome is the number of correct
+platform choices. \FSSynthetic
+\item A redesign that only helps when announcements run is an
+\FSKey{interaction}, because the effect of the signs depends on the
+announcement level.
+\item Rolling that redesign out to unannounced stations on the strength
+of its main effect would repeat the averages-that-mislead error.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: transfer
+\begin{frame}[label=fse15-transfer-unit]{Transfer: What Is the Unit?}
+\begin{itemize}\fsitems[0.9em]
+\item The unit is the \FSKey{station}, or a station-period with station
+as a cluster, because passengers within a station share the same signs.
+\item Counting those passengers as independent would therefore inflate
+$n$ fictitiously, because shared signs do not provide independent
+evidence, and the standard errors would be \FSWarn{too small}.
+\item Agriculture says the same thing with fertiliser and irrigation,
+because extra fertiliser only pays when the water is adequate, and
+factorial designs were built for exactly this \FSConcept{dependence}.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Analysing the Factorial Study with AI}
+% FS-ID: E1.5.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse15-prompt-weak]{Prompt First: Ask for Code, Not Just a Verdict}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Which revision format is better? Analyse this data and tell me if it is significant'' or a prompt that names the file, the cells, the reference levels and the interaction contrast?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Which revision format is better?
+Analyse this data and tell me if it is significant'' --- names no file,
+no cells, no reference levels and no interaction, so the reply can drop
+the interaction term silently and still sound confident.
+\item An \FSGood{improved prompt} states the role, describes the data and
+the design, fixes the model formula and the reference levels, and asks
+for runnable code in both R and Python whose output we can audit line
+by line.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse15-counting]{Prompting Skill: Specify the Model, Demand the Fingerprint}
+AI help is welcome here for writing code, but it is not welcome for
+drawing our conclusions, and the prompting skill is to specify the audit
+before we ask for the answer.
+\begin{itemize}\fsitems[0.8em]
+\item An AI tool drafts factorial code fluently, but the defaults
+matter, because the \FSKey{reference levels} and the survival of the
+interaction term decide what the output means.
+\item We name the file and its columns, and we demand the row count and
+the four cell sizes \FSKey{first}, because most design errors announce
+themselves as a wrong value of $n$.
+\item We demand the cell means $66/68/64/74$ back as a
+\FSConcept{fingerprint}: they must reappear whatever parametrisation the
+tool chooses, and coefficients that cannot rebuild them are wrong.
+\item We forbid a one-format-for-all recommendation when the interaction
+is present, because that sentence is exactly the error this topic
+exists to prevent.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse15-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to a
+factorial study, and we state its clauses as complete instructions.
+Paste the contract first, then the improved prompt on the next three
+slides.
+\begin{itemize}\fsitems[0.9em]
+\item We attach the file and ask for the row counts and cell sizes first.
+\item We require code or a formula for every number that the reply
+reports.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language beyond what the design supports, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse15-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised factorial study. The file 'factorial_revision_synthetic.csv' has 40 rows and 4 columns: 'student_id' (1 to 40), 'format' (worked or practice), 'feedback' (delayed or immediate) and 'score' (test score in marks out of 100); there are 10 students in each of the four cells and no missing-value codes. Students were randomly assigned to one cell. My question is: does the effect of feedback timing depend on the revision format, and which combination should we recommend?
+\end{lstlisting}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse15-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, the four cell sizes and missing cells first; (2) prints the cell means and cell SDs as a fingerprint; (3) fits score ~ format * feedback with worked and delayed as the reference levels, keeping the interaction term, and reports the ANOVA table naming the sums-of-squares type, plus F tests on 1 and 36 degrees of freedom;
+\end{lstlisting}
+\FSID{E1.5.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-prompt-full-2-b]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) reports the marginal means, the simple effects of feedback within each format and the interaction contrast, each with a pooled-MSE t 95 percent confidence interval; (5) also prints the coefficients under the default alphabetical reference levels so I can see the coding difference, and checks whether reversing the term order changes the Type I sums of squares. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment to a format-feedback combination among students like these; do not recommend one format for all students if the interaction is present. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and missing cells \FSKey{before} any summary, and sets reference levels with \texttt{relevel}.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Cell sizes, means and SDs form the \FSConcept{fingerprint} that every later number must respect.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=27]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R \texttt{anova} on an \texttt{lm} fit reports \FSConcept{Type I sequential} sums of squares in formula order.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=28,lastline=36]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Coefficients use the worked/delayed reference cell, so $-2$ is a simple effect, not the main effect.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=37,lastline=45]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The \texttt{emmeans} package is absent from pinned base R, so marginal means are computed \FSKey{by hand} from cell means.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-r6]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=46,lastline=53]{code/factorial_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Reversed term order and fresh alphabetical defaults are computed, not asserted; the last line prints the R version.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors R: counts first, then the cell fingerprint by column values, never by row position.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=20]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The reference levels are set explicitly with \texttt{Treatment(reference=...)}, not left to defaults.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=21,lastline=30]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{anova\_lm} takes an explicit \texttt{typ}; Type~3 is printed under \FSConcept{sum coding}, as it requires.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=31,lastline=40]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Marginal means are computed \FSKey{by hand} from cell means, honestly labelled in both languages.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=41,lastline=50]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Simple effects and the interaction contrast carry pooled-MSE $t$ intervals on $36$ degrees of freedom.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse15-code-py6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=51,lastline=59]{code/factorial_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Bare \texttt{C(format) * C(feedback)} exposes the \FSWarn{alphabetical defaults}; versions are printed last.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse15-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/factorial_r.txt}
+Continued on the next slide; the two parts together are the complete verbatim output file.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse15-output-r-b]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/factorial_r.txt}
+This is the verbatim console output of running
+\texttt{code/factorial\_analysis.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/factorial\_r.txt} and
+was not typed by hand.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse15-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/factorial_python.txt}
+Continued on the next slide; the two parts together are the complete verbatim output file.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse15-output-py-b]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{outputs/factorial_python.txt}
+This is the verbatim console output of running
+\texttt{code/factorial\_analysis.py} with Python 3.12.3 and statsmodels
+0.15.0; it is shipped as \texttt{outputs/factorial\_python.txt} and was
+not typed by hand.
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: output
+\begin{frame}[label=fse15-reading-output]{Reading the Output: Fingerprint First, Then Effects}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $40$ rows were read, no cell was
+missing, and each cell holds $10$ students, so every later number rests
+on the stated balanced design.
+\item The fingerprint reproduces our table exactly: cell means
+$66/68/64/74$ marks and cell SDs of $3.56$ marks in both languages to
+every printed digit.
+\item The ANOVA $F$ tests on $(1,36)$ degrees of freedom give
+$F=3.16$ ($p=0.0840$) for format, $F=28.42$ ($p<0.001$) for feedback
+and $F=12.63$ ($p=0.0011$) for the interaction, matching the hand table.
+\item The simple effects and the interaction contrast carry pooled-MSE
+$t$ $95\%$ intervals, and the contrast interval $(3.43,\ 12.57)$ marks
+excludes $0$, so the dependence is not a rounding artefact.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: output
+\begin{frame}[label=fse15-reading-output-b]{Reading the Output (continued)}
+\begin{itemize}\fsitems[0.45em]
+\item In Excel we would rebuild each cell mean with
+\texttt{=AVERAGEIFS} as a fingerprint check; Excel does not, however,
+test the interaction, so the fingerprint cannot replace the model.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.1 | FS-STAGE: output
+\begin{frame}[label=fse15-defaults-ss]{Comparing R and Python: Sums-of-Squares Types}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Type I is sequential.} R \texttt{anova} and statsmodels
+\texttt{anova\_lm(typ=1)} credit each term only with variation not
+already explained by earlier terms, so in an unbalanced design the
+answer depends on the order in the formula.
+\item \FSGood{Balance makes the types agree here.} The outputs show
+Type~I in either term order, Type~II, and Type~III under sum coding all
+giving SS $40/360/160$, because the balanced design makes the effects
+orthogonal.
+\item \FSKey{Name the type anyway.} ``The ANOVA table'' is not a complete
+description; a report should state the sums-of-squares type, the term
+order if it is Type~I, and the coding if it is Type~III.
+\item With unequal cell sizes, which a dropout can cause overnight,
+these choices stop agreeing, and the prompt must then ask which
+hypothesis each type is testing.
+\end{itemize}
+\FSID{E1.5.1}
+\end{frame}
+
+% FS-ID: E1.5.2 | FS-STAGE: output
+\begin{frame}[label=fse15-defaults-coding]{Comparing R and Python: Coding and Marginal Means}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Alphabetical reference levels by default.} Without
+\texttt{relevel} or an explicit \texttt{Treatment(reference=...)}, both
+tools take practice and delayed as the reference levels, and both print
+an intercept of $64$, a worked coefficient of $+2$, an immediate
+coefficient of $+10$, and an interaction coefficient of $-8$.
+\item That output describes the same fit with different coefficients,
+because only the reference cell has changed; the cell-mean fingerprint
+$66/68/64/74$ is unchanged, which is how we can tell.
+\item \FSConcept{Treatment coding} makes each coefficient a simple effect
+at the reference levels, not a main effect, in both languages; sum
+coding instead centres the effects, which is why Type~III asks for it.
+\item \FSKey{Marginal means by hand, honestly.} \texttt{emmeans} is
+absent from pinned base R, so both programs average the cell means;
+under balance that equals $67/69$ and $65/71$.
+\end{itemize}
+\FSID{E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: prompt
+\begin{frame}[label=fse15-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means and give me corrected code, showing what changed
+--- and check whether my reference levels or factor order changed the
+coefficients or the sums of squares.'' The output changes from a guess
+to an explained fix that you can re-run.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default argument does --- especially the reference
+levels, the treatment coding, and the sums-of-squares type in anova and
+anova\_lm.'' This is how the defaults above would surface.
+\item \FSKey{Check assumptions:} ``There are only $10$ students per cell.
+Are independence, near-normal residuals and equal cell variances
+plausible, what plots or checks should I report, and would dropping the
+interaction term ever be justified here?'' A good answer refuses to
+drop a decisive interaction for tidiness.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: prompt
+\begin{frame}[label=fse15-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Produce an interaction plot of the cell means
+and a plot of the simple effects with their intervals, in both R and
+Python so I can cross-check, and label every cell mean.'' The figures
+earlier in this topic are those figures, redrawn in TikZ from the same
+numbers.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in one
+sentence that a sceptical reader would accept, stating who was studied,
+what was randomised, and the simple effects rather than only a main
+effect.'' The output changes from a verdict to a claim the design can
+actually support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up above forces the tool to expose something the
+first answer hid.
+\end{itemize}
+\FSID{E1.5.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E1.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse15-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this study by recommending one format for all students. Predict which C.R.O.S.S. check catches that sentence first --- and which number in our output refutes it.}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: ai, verify, example
+\begin{frame}[label=fse15-cross-claim]{Audit: The Dropped Interaction}
+An AI might summarise the study in the following confident sentence, and
+our job is to check that sentence rather than to repeat it.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Additive model fitted. Practice beats worked by 2 marks overall;
+recommend practice for all students.''
+\end{fsai}
+\begin{fsverify}[C.R.O.S.S. check]
+\begin{itemize}\fsitems[0.7em]
+\item We first \FSKey{count}: there are four cells with $n=10$ students
+each, and the cell means $66/68/64/74$ must be reproduced before any
+averaging takes place. \FSHcode{H1}
+\item We then \FSKey{recompute}: the interaction sum of squares is
+$SS=160$ with $F(1,36)=12.63$ and $p=0.0011$, and dropping that term
+dumps the whole $160$ into the error. \FSHcode{H2}
+\end{itemize}
+\end{fsverify}
+\FSID{E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse15-cross-continued]{Completing the C.R.O.S.S. Check}
+\begin{fsverify}[C.R.O.S.S. check, continued]
+\begin{itemize}\fsitems[0.8em]
+\item We consult \FSKey{other tools}: a fresh chat or a second tool should
+also find the sign change from $-2$ to $+6$, and that agreement is a
+check rather than a proof; our R and Python outputs already agree.
+\item We apply the \FSKey{statistical principles}: a main effect that
+averages opposite simple effects cannot ground a universal
+recommendation, because the recommendation would be wrong for one
+feedback level. \FSHcode{H4}
+\item We check the \FSKey{sources and scope}: these are invented teaching
+data, and the delayed-feedback comparison remains unresolved, as the
+recommendation slide explained. \FSSynthetic
+\end{itemize}
+\end{fsverify}
+The invented output is therefore \FSWarn{wrong in its recommendation},
+even though its $+2$ average is arithmetically correct.
+\FSID{E1.5.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse15-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 both main effects will be exactly zero. Predict: can the interaction still be real --- and what would its plot look like?}
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse15-exercises-1]{Exercises I: Compute the Interaction}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the cell means, with rows A and B and with columns
+delayed and immediate, are $70$ and $72$ in row A and $72$ and $70$ in
+row B. Compute both main effects and the interaction contrast, and
+sketch the plot in words.
+\item Suppose that a $3\times2$ factorial has $6$ students per cell.
+Give the degrees of freedom for each main effect, for the interaction,
+and for error.
+\end{enumerate}
+(Answers in the self-study build.)
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-exercises-1-answer]{Answer: Exercises I}
+\textbf{Answer.} (1) The marginal means are all $71$, so both main
+effects are $0$. The interaction contrast is $(70-72)-(72-70)=-4$, and
+the lines cross, so we have zero main effects together with a real
+interaction. (2) The total sample size is $n=36$, and the degrees of
+freedom are $2$ and $1$ for the main effects, $2$ for the interaction,
+and $30$ for error.
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+\fi
+
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse15-exercises-2]{Exercises I, Continued: Repair the Report}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item Suppose that, for the worked-example data, a classmate reports
+only that the format effect is $+2$ and that the feedback effect is
+$+6$. Write the one sentence that repairs the report.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-exercises-2-answer]{Answer: Repair the Report}
+\textbf{Answer.} (3) ``Practice trails worked by 2 marks under delayed
+feedback and leads by 6 under immediate feedback (interaction
+$p=0.0011$), so the format recommendation depends on feedback.''
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+\fi
+
+% FS-ID: E1.5.2, E1.5.3 | FS-STAGE: practice, transfer
+\begin{frame}[label=fse15-exercises-3]{Exercises II: Transfer}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item \textbf{Transfer.} Suppose that a hospital crosses reminder type,
+either SMS or call, with timing, either a week before or a day before,
+and suppose that the outcome is appointment attendance. State the
+interaction question, and state what a crossing plot would forbid.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{E1.5.2, E1.5.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.5.2, E1.5.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-exercises-3-answer]{Answer: Transfer}
+\textbf{Answer.} (4) The interaction question is whether the SMS--call
+gap depends on the timing. A crossing plot would forbid recommending
+one reminder type for both timings on main-effect grounds, because the
+better reminder would reverse between the timings.
+\FSID{E1.5.2, E1.5.3}
+\end{frame}
+\fi
+
+% FS-ID: E1.5.2, E1.5.3 | FS-STAGE: practice, transfer
+\begin{frame}[label=fse15-exercises-4]{Exercises II: Refusal}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{5}
+\item \textbf{Refuse or repair.} Suppose that someone argues as
+follows. ``Software printed practice $-2$, so practice is worse, and
+the $+2$ main effect in the report must be an error.'' Resolve the
+contradiction.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{E1.5.2, E1.5.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.5.2, E1.5.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-exercises-4-answer]{Answer: Refusal}
+\textbf{Answer.} (5) Both numbers are correct answers to different
+questions. The value $-2$ is the simple effect at delayed feedback with
+worked and delayed as the reference levels, as the dummy-coefficients
+slide showed, whereas the value $+2$ averages $-2$ and $+6$ over the
+feedback levels. Neither number is an error, and quoting either number
+without its conditioning is the error.
+\FSID{E1.5.2, E1.5.3}
+\end{frame}
+\fi
+
+% FS-ID: E1.5.1, E1.5.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse15-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{6}
+\item \textbf{Method transfer.} A new study randomly assigns students to
+a tutorial mode, either in-person or online, crossed with a reminder,
+either none or an SMS reminder; the response is a quiz score in marks
+out of $100$. \FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_tutorial\_synthetic.csv} ($32$ students, $8$ per
+cell, no missing values). Modify the improved prompt for this dataset,
+run the resulting code in both R and Python, and report the cell sizes,
+cell means and SDs, the ANOVA table naming the sums-of-squares type
+with its $F$ tests, the marginal means, the simple effects of the
+reminder within each mode and the interaction contrast, each with a
+pooled-MSE $t$ $95\%$ interval. Explain one default or assumption
+difference between the two languages, and finish with a one-sentence
+C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E1.5.1, E1.5.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.5 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $32$ rows, $8$ students per cell, no
+missing values. Cell means are $70$ and $72$ marks for in-person
+(none, SMS) and $66$ and $74$ marks for online, with cell SDs of about
+$3.30$ marks. The sums of squares are $8$ for tutorial mode, $200$ for
+reminder and $72$ for the interaction, with $SS_{\text{error}}=304$ on
+$28$ degrees of freedom and $MSE=10.86$; the $F(1,28)$ tests give
+$0.74$ ($p=0.398$), $18.42$ ($p<0.001$) and $6.63$ ($p=0.0156$).
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse15-method-transfer-answer-b]{Answer: Method-Transfer Exercise (continued)}
+\textbf{Answer, continued.} Marginal means are $71$ versus $70$ marks for mode and $68$ versus $73$
+marks for reminder. The simple reminder effects are $+2$ marks
+in-person, pooled-MSE $t$ $95\%$ interval $(-1.38,\ 5.38)$, and $+8$
+marks online, interval $(4.62,\ 11.38)$; the interaction contrast is
+$6$ marks with standard error $2.33$, $t_{28}=2.58$ and interval
+$(1.23,\ 10.77)$, so we recommend online tutorials with an SMS reminder
+and do not crown a mode winner without the reminder. The default
+difference to name is that R \texttt{anova} reports Type~I sequential
+sums of squares whereas statsmodels \texttt{anova\_lm} needs an explicit
+\texttt{typ}, with Type~III requiring sum coding (all three agree here
+under balance, and both tools default to alphabetical reference
+levels). C.R.O.S.S. audit: counts and cell sizes were printed first,
+the cell means and contrast were recomputed in both languages, the two
+tools cross-checked each other, random assignment licenses a causal
+reading for students like these only, and the synthetic data support no
+claim about real tutorials.
+\FSID{E1.5}
+\end{frame}
+\fi
+
+% FS-ID: E1.5.1, E1.5.2, E1.5.3 | FS-STAGE: concept
+\begin{frame}[label=fse15-scope]{Scope of This Topic}
+\begin{fsinterpret}
+You can now fit two-factor models, separate main, simple and
+interaction effects, and read interaction plots in both directions. In
+Topic E1.6, we turn to within-subject designs.
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item The recommendation always lives in the \FSKey{cells} when an
+interaction is present, and the main effects are reported with the
+simple effects that compose them.
+\item You can now also prompt for the analysis, run it in two languages,
+name the sums-of-squares type and the reference levels, and audit the
+reply before believing a word of it.
+\end{itemize}
+\FSID{E1.5.1, E1.5.2, E1.5.3}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse15-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised factorial study on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[factor A]' ([level] or [level]), '[factor B]' ([level] or [level]) and '[response]' ([definition and units]); there are [n] units in each cell and missing codes are [codes/none]. Units were randomly assigned to one cell. My question is: does the effect of [factor B] depend on [factor A], and which combination should we recommend?
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, the cell sizes and missing cells first; (2) prints the cell means and cell SDs as a fingerprint; (3) fits [response] ~ [factor A] * [factor B] with [reference A] and [reference B] as the reference levels, keeping the interaction term, and reports the ANOVA table naming the sums-of-squares type, plus the F tests with their degrees of freedom;
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-prompt-card-2-b]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) reports the marginal means, the simple effects of [factor B] within each level of [factor A] and the interaction contrast, each with a pooled-MSE t 95 percent confidence interval; (5) also prints the coefficients under the default alphabetical reference levels. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment to a combination of levels among units like these; do not recommend one level for all units if the interaction is present. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: credits
+\begin{frame}[label=fse15-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The conditions for comparing many means (independence,
+near-normal residuals and equal variance) are adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0 (Ch.~22); wording, figures and all
+numbers are our own.
+\item The revision-study and tutorial-study datasets are synthetic
+teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected values;
+every statistical figure is plotted from a script-generated CSV in that
+folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3 with statsmodels 0.15.0), and its verbatim outputs are
+shipped in \texttt{outputs/}; the illustrative AI claim in the
+verification section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.5}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Which revision format is better? Analyse this data and tell me if it is significant.
+\end{lstlisting}
+It names no file, no cells, no reference levels and no interaction, and it asks for a verdict instead of checkable work.
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised factorial study. The file 'factorial_revision_synthetic.csv' has 40 rows and 4 columns: 'student_id' (1 to 40), 'format' (worked or practice), 'feedback' (delayed or immediate) and 'score' (test score in marks out of 100); there are 10 students in each of the four cells and no missing-value codes. Students were randomly assigned to one cell. My question is: does the effect of feedback timing depend on the revision format, and which combination should we recommend?
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, the four cell sizes and missing cells first; (2) prints the cell means and cell SDs as a fingerprint; (3) fits score ~ format * feedback with worked and delayed as the reference levels, keeping the interaction term, and reports the ANOVA table naming the sums-of-squares type, plus F tests on 1 and 36 degrees of freedom;
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-improved-2-b]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) reports the marginal means, the simple effects of feedback within each format and the interaction contrast, each with a pooled-MSE t 95 percent confidence interval; (5) also prints the coefficients under the default alphabetical reference levels so I can see the coding difference, and checks whether reversing the term order changes the Type I sums of squares. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment to a format-feedback combination among students like these; do not recommend one format for all students if the interaction is present. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed - and check whether my reference levels or factor order changed the coefficients or the sums of squares.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially the reference levels, the treatment coding, and the sums-of-squares type in anova and anova_lm.'
+3. 'Check the assumptions: there are only 10 students per cell. Are independence, near-normal residuals and equal cell variances plausible, what plots or checks should I report, and would dropping the interaction term ever be justified here?'
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-followups-b]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Produce an interaction plot of the cell means and a plot of the simple effects with their intervals, in both R and Python so I can cross-check, and label every cell mean.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating who was studied, what was randomised, and the simple effects rather than only a main effect.'
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-transfer]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the tutorial-study exercise; paste after the five-clause contract (Topic 1.4). Copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised factorial study. The file 'transfer_tutorial_synthetic.csv' has 32 rows and 4 columns: 'student_id' (1 to 32), 'mode' (inperson or online), 'reminder' (none or sms) and 'quiz' (quiz score in marks out of 100); there are 8 students in each of the four cells and no missing-value codes. Students were randomly assigned to one cell. My question is: does the effect of an SMS reminder depend on the tutorial mode, and which combination should we recommend?
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, the four cell sizes and missing cells first; (2) prints the cell means and cell SDs; (3) fits quiz ~ mode * reminder with inperson and none as the reference levels, keeping the interaction term, and reports the ANOVA table naming the sums-of-squares type, plus F tests on 1 and 28 degrees of freedom;
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-transfer-2-b]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) reports the marginal means, the simple effects of the reminder within each mode and the interaction contrast, each with a pooled-MSE t 95 percent confidence interval, and names one default that differs between R and Python. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and allow causal language only for assignment to a mode-reminder combination among students like these; do not recommend one mode for all students if the interaction is present. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+% FS-ID: E1.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse15-appendix-card]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a randomised factorial study on [context]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), '[factor A]' ([level] or [level]), '[factor B]' ([level] or [level]) and '[response]' ([definition and units]); there are [n] units in each cell and missing codes are [codes/none]. Units were randomly assigned to one cell. My question is: does the effect of [factor B] depend on [factor A], and which combination should we recommend?
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas, statsmodels, scipy) that: (1) prints the number of rows, the cell sizes and missing cells first; (2) prints the cell means and cell SDs as a fingerprint; (3) fits [response] ~ [factor A] * [factor B] with [reference A] and [reference B] as the reference levels, keeping the interaction term, and reports the ANOVA table naming the sums-of-squares type, plus the F tests with their degrees of freedom;
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse15-appendix-card-2-b]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) reports the marginal means, the simple effects of [factor B] within each level of [factor A] and the interaction contrast, each with a pooled-MSE t 95 percent confidence interval; (5) also prints the coefficients under the default alphabetical reference levels. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment to a combination of levels among units like these; do not recommend one level for all units if the interaction is present. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.5}
+\end{frame}

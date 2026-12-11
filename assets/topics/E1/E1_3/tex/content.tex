@@ -1,0 +1,1200 @@
+% Topic E1.3 Randomisation, replication and blocking | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% IMS2-adapted principles/examples credited on the final Credits slide only;
+% all data synthetic, shipped in data/ and asserted by
+% data/verify_E1_3_v14.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Why Randomise}
+% FS-ID: E1.3.1 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-why]{Predict First: Why Randomise}
+\FSPredict{Two arms of $20$ runners differ at baseline by $3$ seconds before any drink is served. Predict: has randomisation failed, or is a gap of that size exactly what chance assignment routinely produces? Keep your answer; this section prices it.}
+\FSLO{E1.LO1 --- Plan an experiment with appropriate randomisation, replication, blocking and unit of analysis.}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: question, concept
+\begin{frame}[label=fse13-confounding]{Ice Cream, Boats, Umbrellas and Trains}
+\begin{itemize}\fsitems[0.9em]
+\item Ice-cream sales and boating accidents rise together because hot
+weather drives both of them, and in Hong Kong umbrella sales and MTR
+delays rise together because rain drives both of them.
+\item In observational data, a third variable of this kind --- a
+\FSKey{confounder} --- can manufacture an association, inflate a real
+association, or hide a real association altogether.
+\item No amount of arithmetic on the same two columns can remove a
+confounder that you did not measure, so the design, not the
+calculation, has to answer it.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: question, concept
+\begin{frame}[label=fse13-confounding-2]{Ice Cream, Boats, Umbrellas and Trains (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Experiments answer the confounding problem differently, because
+the researcher \FSConcept{assigns} the treatment by a random mechanism.
+\item \FSKey{Random assignment} balances confounders between the
+treatment arms in expectation, and it does this for measured and
+unmeasured confounders alike.
+\item This topic first makes the phrase ``in expectation'' precise, and
+it then asks what randomisation alone cannot answer.
+\item We will ask how many independent units a study needs, which is
+the question of \FSConcept{replication}, and whether known variation can
+be designed away, which is the question of \FSConcept{blocking}.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-assignment-sampling]{Assignment Versus Sampling, Once More}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Random sampling} decides who enters the study, and it
+licences generalising from the sample to the population.
+\item \FSKey{Random assignment} decides who gets which treatment, and
+it licences a \FSConcept{causal comparison} within the study.
+\item These two randomisations answer different questions, so a study
+can have either one of them without having the other.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-assignment-sampling-2]{Assignment Versus Sampling, Once More (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The drink trial in Topic~E1.2 had random assignment without
+random sampling, so its causal conclusion covers runners like the
+\FSNum{$40$} volunteers who took part.
+\item That trial is silent about Hong Kong runners in general, because
+the volunteers were never sampled from that wider population.
+\item A territory-wide survey has the opposite profile, because it
+samples randomly but assigns nothing, so every comparison inside it
+remains \FSWarn{observational}.
+\item Conflating the two randomisations is the commonest scope error in
+student writing and in AI writing alike, so you should name which
+randomisation you performed every time.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-why-works]{Why Randomisation Works}
+We write $Y_i(1)$ and $Y_i(0)$ for runner $i$'s improvement under the
+drink and under the placebo, although only one of these two values is
+ever observed, and we write $Z_i=1$ when runner $i$ is assigned the
+drink. The shipped baseline file for these $40$ runners is
+\texttt{data/runners\_baseline\_synthetic.csv}. \FSSynthetic
+\begin{proposition}
+Under \FSKey{complete randomisation}, in which exactly $20$ of the $40$
+runners are assigned to the drink, the difference in arm means is
+unbiased for the \FSConcept{average treatment effect}, so that
+$\E[\bar Y_T-\bar Y_C]=\frac1{40}\sum_i\bigl(Y_i(1)-Y_i(0)\bigr)$.
+\end{proposition}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-why-works-proof]{Why Randomisation Works (continued)}
+\begin{proofup}
+The treatment-arm mean is
+$\bar Y_T=\frac1{20}\sum_i Z_iY_i(1)$, and we average this expression
+over the random subset of runners who receive the drink. Each runner
+is equally likely to belong to that subset, so $\E[Z_i]=\tfrac12$ for
+every runner, and therefore
+$\E[\bar Y_T]=\frac1{20}\sum_i\tfrac12Y_i(1)=\frac1{40}\sum_iY_i(1)$.
+The same averaging argument gives
+$\E[\bar Y_C]=\frac1{40}\sum_iY_i(0)$, and subtracting the second
+result from the first proves the proposition. No assumption about
+fitness, sleep or motivation was used anywhere in this argument,
+because the \FSKey{random subset} does all of the work.
+\end{proofup}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-balance-expectation]{Balance in Expectation Is Not Balance in Your Trial}
+\begin{itemize}\fsitems[0.9em]
+\item The proposition averages over all $\binom{40}{20}$ possible
+assignments of the $40$ runners, so it describes the \FSKey{mechanism}
+rather than any single realised trial.
+\item Your one assignment can still, purely by chance, put fitter
+runners into the drink arm than into the placebo arm.
+\item We therefore need to know how large a typical \FSConcept{chance
+imbalance} is before we can judge whether an observed imbalance should
+worry us.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-balance-size]{Balance in Expectation Is Not Balance in Your Trial (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that baseline fitness varies between runners with a
+standard deviation of $10$~s, and suppose that each arm contains $20$
+runners; the shipped baseline times have mean \FSNum{$299.42$~s} and
+SD \FSNum{$9.79$~s}, close to that stipulation. \FSSynthetic
+\item The standard deviation of the difference in arm means is then
+about $\sqrt{10^2/20+10^2/20}=\sqrt{10}\approx3.16$~s, where this
+calculation uses the independent-groups approximation and the fixed
+allocation of $20$ runners per arm differs from it slightly.
+\item Randomisation therefore does not promise identical arms, and
+instead it promises that any imbalance is \FSGood{chance imbalance with
+a known size} rather than systematic imbalance.
+\item Standard errors and $p$-values are exactly the tools that price
+this known amount of chance imbalance.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, figure
+\begin{frame}[label=fse13-fig-balance]{Chance Imbalance, Simulated Honestly}
+We re-assign the $40$ shipped baseline times at random $20{,}000$ times
+and plot the baseline mean difference each time. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.6cm,ybar,bar shift=0pt,bar width=7pt,
+ xlabel={Baseline mean difference, drink $-$ placebo (seconds)},
+ ylabel={Assignments},ymin=0,xmin=-13,xmax=13]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=bin_mid,y=count,col sep=comma]{data/fig_balance_hist.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The simulated SD is \FSNum{$3.06$~s} (calculation: $3.16$~s), and about
+$31\%$ of assignments have $|\text{difference}|\ge3.16$~s.
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-checking-balance]{Checking Balance Without Breaking the Mechanism}
+\begin{itemize}\fsitems[0.9em]
+\item Checking the \FSKey{baseline balance} of your realised assignment
+is entirely legitimate, and you should report what you find.
+\item Re-randomising repeatedly until the arms ``look nice'', without
+reporting that you did so, is not legitimate.
+\item \FSWarn{That practice breaks the very mechanism that the
+inference relies on}, because the assignment you analyse is then no
+longer the assignment the random mechanism produced.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse13-what-buys]{What Randomisation Buys, Itemised}
+The table summarises what random assignment does about five threats.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{44mm}>{\raggedright\arraybackslash}p{78mm}@{}}\toprule
+Threat & What random assignment does about it\\\midrule
+Measured confounders (baseline fitness) & It balances them in expectation, and you should check and adjust for them.\\
+Unmeasured confounders (motivation) & It balances them in expectation too, and this is its unique selling point.\\
+Selection into treatment & It removes selection, because the coin decides rather than the runner.\\
+Generalisability & It does \textbf{not} buy generalisability, because volunteers remain volunteers.\\
+Precision & It does not buy precision either, because small samples still give wide intervals.\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse13-what-buys-2]{What Randomisation Buys, Itemised (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item \FSGood{The takeaway is that randomisation is a licence for
+causal verbs inside the study.}
+\item That licence is priced by chance imbalance, whose size the
+previous slides computed.
+\item Randomisation is not a certificate of importance, of effect
+size, or of \FSWarn{scope}, and it should never be presented as one.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+\section{Replication Versus Pseudo-replication}
+% FS-ID: E1.3.2 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-replication]{Predict First: Replication Versus Pseudo-replication}
+\FSPredict{A study measures blood pressure $10$ times on each of $50$ subjects. Predict: is the sample size $500$ or $50$ --- and which number should appear in the standard error?}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept
+\begin{frame}[label=fse13-replication-def]{Replication, Honestly Counted}
+\begin{definition}[Replication]
+\FSKey{Replication} means applying each treatment to many
+\FSConcept{independent experimental units}, so that chance variation can
+be estimated and averaged down. Failures to replicate underlie much of
+the replication crisis, which is one reason the count must be honest.
+\end{definition}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept
+\begin{frame}[label=fse13-replication-counted]{Replication, Honestly Counted (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Replication is counted in independent \FSKey{units} rather than
+in measurements, so the $20$ runners in each arm replicate the drink
+comparison \FSNum{$20$} times.
+\item Measuring each runner on $5$ laps would give $200$ lap times but
+still only $40$ units, exactly as Topic~E1.2 warned.
+\item The question to ask of every reported sample size is therefore
+\FSConcept{how many units were independently assigned?}
+\end{itemize}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-pseudo]{Pseudo-replication Wears Replication's Clothes}
+\begin{example}
+Blood pressure is measured $10$ times on each of $50$ subjects, which
+produces $500$ measurements in total. Reporting those measurements as
+``$500$ observations'' is \FSWarn{pseudo-replication}, because the study
+contains only \FSNum{$50$} independent units.
+\end{example}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-pseudo-2]{Pseudo-replication Wears Replication's Clothes (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The classroom version assigns $8$ classes and measures $25$
+students in each class, so reporting a sample size of $n=200$ repeats
+the same error with students in place of readings.
+\item Repeated measurements do reduce \FSKey{measurement noise} within a
+unit, but they cannot create independent units and they cannot shrink
+the variation between units.
+\item The diagnostic question for any sample size that an AI reports
+is therefore the following one.
+\item \FSConcept{How many units were independently assigned?} If that
+number is smaller than the reported sample size, then the reported
+sample size is wrong.
+\end{itemize}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept, figure
+\begin{frame}[label=fse13-fig-se]{Replication Buys Precision at Square-Root Prices}
+Standard errors shrink in proportion to $1/\sqrt{n}$, where $n$ counts
+the independent units, so quadrupling the replication halves the
+standard error, as the following figure shows.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.6cm,xlabel={Independent units per arm $n$},
+  ylabel={Relative SE},xmin=0,xmax=170,ymin=0,ymax=1.1,
+  legend style={at={(0.97,0.95)},anchor=north east,draw=none,fill=none,font=\footnotesize}]
+\addplot[FSBlue,line width=1.2pt] table[x=n,y=rel_se,col sep=comma]{data/fig_se_curve.csv};
+\addlegendentry{relative SE $=\sqrt{20/n}$}
+\addplot[only marks,mark=*,mark size=2.6pt,draw=FSError,fill=FSError]
+  table[x=n,y=rel_se,col sep=comma]{data/fig_se_marks.csv};
+\addlegendentry{$n=20$: $1.00$; $n=80$: $0.50$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E1.3.2}
+\end{frame}
+
+% FS-ID: E1.3.2 | FS-STAGE: concept
+\begin{frame}[label=fse13-se-takeaway]{Replication Buys Precision at Square-Root Prices (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item \FSGood{The takeaway is that precision is bought with
+independent units, and it is bought at diminishing returns.}
+\item Moving from $20$ units per arm to $80$ units per arm halves the
+standard error, and halving it again would require another fourfold
+increase in the number of units.
+\item \FSWarn{Pseudo-replication} tries to obtain the same precision
+for free, and that attempt is exactly how pseudo-replication is caught.
+\end{itemize}
+\FSID{E1.3.2}
+\end{frame}
+
+\section{The Unit of Analysis}
+% FS-ID: E1.3.3 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-unit]{Predict First: The Unit of Analysis}
+\FSPredict{In the $8$-class trial the student-level test gives $p=0.00002$. Predict: will the honest class-level test give a larger or a smaller $p$-value --- and roughly by how much will the standard error grow?}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fse13-deff]{The Unit of Analysis Must Match the Unit of Assignment}
+Consider again the $8$ classes of $25$ students, and suppose that the
+stipulated \FSKey{intraclass correlation} is $\rho=0.10$. The
+\FSConcept{design effect} and the \FSConcept{effective sample size} are
+then given by the following calculation.
+\begin{align*}
+\mathrm{DEFF}&=1+(m-1)\rho=1+(25-1)(0.10)=3.4,\\
+n_{\mathrm{eff}}&=\frac{200}{3.4}\approx58.8,\qquad
+\text{SE inflation}=\sqrt{3.4}\approx1.84.
+\end{align*}
+The $200$ students carry about as much information as \FSNum{$58.8$}
+independent students would, under that stipulated correlation.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fse13-deff-2]{The Unit of Analysis Must Match the Unit of Assignment (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item You should analyse the data at the level at which you assigned
+the treatment, or else you should model the \FSKey{clustering}
+explicitly.
+\item Analysing the $200$ students as if they were independent
+understates every standard error by a factor near $1.84$ in this
+example.
+\item The value $\rho=0.10$ is stipulated here for teaching purposes,
+whereas in real classroom data the intraclass correlation is
+estimated, reported, and allowed to be uncertain.
+\item \FSWarn{You should never borrow that value silently from a
+textbook or from an AI answer.}
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: example
+\begin{frame}[label=fse13-worked-classroom]{Worked Example: Eight Classes, Two Honest Counts}
+The file \texttt{data/classroom\_gain\_synthetic.csv} ships with this
+topic: $200$ students in $8$ classes of $25$, with the method assigned
+by class, $4$ classes to the new method and $4$ to usual teaching, and
+no missing values. \FSSynthetic{} The class mean gains, in points, are:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{4}{c}{Class mean gain (points)}\\\midrule
+Usual (C1--C4) & 16.85 & 9.81 & 3.76 & 8.80\\
+New method (C5--C8) & 18.80 & 15.13 & 20.75 & 11.98\\\bottomrule
+\end{tabular}
+\end{center}
+The difference in means is \FSNum{$6.86$ points} either way we count,
+because every class has the same size; what changes is the
+\FSKey{standard error}, and with it every interval and $p$-value.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: example, figure
+\begin{frame}[label=fse13-fig-class-points]{Every Student, Every Class Mean}
+Each small point is one student's gain, plotted from the shipped data;
+the large diamonds are the $8$ class means. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=9.6cm,height=5.0cm,xmin=0.4,xmax=8.6,
+ xtick={1,2,3,4,5,6,7,8},xticklabels={C1,C2,C3,C4,C5,C6,C7,C8},
+ xlabel={Class (C1--C4 usual, C5--C8 new method)},ylabel={Gain (points)},
+ unbounded coords=jump,
+ legend style={at={(1.02,0.98)},anchor=north west,draw=none,fill=none,font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=1.6pt,FSGrey] table[x=x,y=y,col sep=comma]{data/fig_class_usual.csv};
+\addlegendentry{usual students}
+\addplot[only marks,mark=*,mark size=1.6pt,FSBlue] table[x=x,y=y,col sep=comma]{data/fig_class_new.csv};
+\addlegendentry{new-method students}
+\addplot[only marks,mark=diamond*,mark size=4pt,FSError] table[x=mean_x,y=mean_y,col sep=comma]{data/fig_class_usual.csv};
+\addlegendentry{class mean}
+\addplot[only marks,mark=diamond*,mark size=4pt,FSError] table[x=mean_x,y=mean_y,col sep=comma]{data/fig_class_new.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Class means vary a lot within each method, and that between-class
+variation is what the naive student-level analysis pretends away.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: example, verify
+\begin{frame}[label=fse13-naive-vs-class]{The Same Difference, Two Standard Errors}
+We compare the methods with a \FSKey{Welch two-sample $t$} interval in
+both counts, naming the method each time, so that only the unit changes.
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Naive student-level Welch} ($100$ v $100$ students):
+difference $6.86$ points, SE $1.55$, $95\%$ CI $(3.81,\ 9.91)$,
+$p=0.00002$. This treats classmates as independent, which they are not.
+\item \FSGood{Class-level Welch} ($4$ v $4$ class means): difference
+$6.86$ points, SE $3.33$, $95\%$ CI $(-1.47,\ 15.19)$, $p=0.0893$.
+This respects the unit of assignment.
+\item The estimated intraclass correlation is $\hat\rho\approx0.144$,
+giving $\mathrm{DEFF}\approx4.46$, $n_{\mathrm{eff}}\approx44.8$ and an
+SE inflation near $2.11$, close to the observed ratio $3.33/1.55$.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: example, figure
+\begin{frame}[label=fse13-fig-ci-compare]{The Interval, Drawn Honestly}
+Both bars estimate the same $6.86$-point difference with a Welch $95\%$
+interval; only the unit of analysis differs. Redrawn from the R/Python
+output below.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.5cm,xmin=-6,xmax=20,ymin=0.4,ymax=2.6,
+ ytick={1,2},yticklabels={{Class-level ($4$ v $4$)},{Naive ($100$ v $100$)}},
+ xlabel={Extra gain, new method $-$ usual (points)}]
+\addplot[FSGrey,dashed] coordinates {(0,0.4) (0,2.6)};
+\addplot[only marks,mark=*,mark size=3pt,FSBlue,
+ error bars/.cd,x dir=both,x explicit] table[x=estimate,y=y,x error minus=err_minus,x error plus=err_plus,col sep=comma]{data/fig_ci_compare.csv};
+\node[font=\small,anchor=south] at (axis cs:6.86,2.12) {$(3.81,\ 9.91)$};
+\node[font=\small,anchor=north] at (axis cs:6.86,0.88) {$(-1.47,\ 15.19)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The honest interval includes $0$: with only $8$ assigned classes, this
+trial cannot yet distinguish a real gain from chance class variation.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: interpret
+\begin{frame}[label=fse13-reading-classroom]{Reading the Classroom Result Without Over-Reading It}
+\begin{itemize}\fsitems[0.9em]
+\item The design licenses a causal comparison for classes like these
+$8$, and the class-level Welch interval $(-1.47,\ 15.19)$ points states
+its precision honestly.
+\item \FSWarn{``Highly significant''} from the naive count is an
+artefact of pseudo-replication, not evidence about the method.
+\item More students per class would barely help; more \FSKey{classes}
+is what buys precision here, at the square-root prices of the earlier
+figure.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+\section{Blocking}
+% FS-ID: E1.3.1 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-blocking]{Predict First: Blocking}
+\FSPredict{Suppose we split the $40$ runners into the fastest $20$ and the slowest $20$, then randomise $10$ to the drink inside each half. Predict: what imbalance becomes impossible, and what is still left to chance?}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-blocking-diagram]{Blocking Randomises Within Similar Groups}
+Patients can be split into low-risk and high-risk blocks, with half of
+each block randomised to the treatment. The Hong Kong version blocks
+the runners by baseline speed before the drink is assigned, as the
+following diagram shows.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=26mm] (a) {40 runners\\baseline times};
+\node[fsok,text width=26mm,right=of a] (b) {fast block\\20 runners};
+\node[fswarn,text width=26mm,below=6mm of b] (c) {slow block\\20 runners};
+\node[fsver,text width=34mm,right=of b] (d) {randomise 10 drink / 10 placebo\\within each block};
+\draw[fsarrow] (a) -- (b);
+\draw[fsarrow] (a) |- (c);
+\draw[fsarrow] (b) -- (d);
+\draw[fsarrow] (c) -| (d);
+\end{tikzpicture}
+\end{center}
+\FSKey{Blocking} removes the predictable part of the variation before
+randomisation begins, so chance only handles what remains.
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse13-blocking-guarantee]{Blocking Randomises Within Similar Groups (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Each arm now contains exactly \FSNum{$10$} fast runners and
+exactly \FSNum{$10$} slow runners.
+\item \FSGood{The takeaway is that baseline speed cannot imbalance
+this comparison, because the design prevents that imbalance by
+construction.}
+\item Randomisation still decides which runners within each block
+receive the drink, so the causal licence from random assignment is
+preserved.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-why-blocking-pays]{Why Blocking Pays}
+\begin{proposition}
+Suppose that the total outcome variance is $100$, and suppose that
+blocking on baseline speed leaves a within-block variance of $64$.
+The standard error of the treatment contrast then shrinks by a factor
+of $\sqrt{64/100}=0.80$, which gives the precision of an unblocked
+trial about $1/0.80^2\approx1.56$ times as large.
+\end{proposition}
+\FSKey{Blocking} is therefore worth about \FSNum{$56\%$} more runners
+in this example, and it costs only a baseline measurement.
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse13-blocking-choice]{Why Blocking Pays (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Blocking spends design effort on variation that you can
+\FSConcept{predict}, such as baseline speed, prior attainment or patient
+risk, so that randomisation only has to handle the variation that
+remains.
+\item You should block on variables that are measured \FSKey{before}
+the treatment is given and that are strongly related to the response.
+\item Blocking on noise gains you nothing, and blocking on a
+\FSWarn{post-treatment variable} can create bias, as Topic~11.3
+explains.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse13-blocking-limits]{Blocking's Limits and Obligations}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{You must analyse the data as you designed the study.}
+A blocked design that is analysed as if it were unblocked wastes the
+precision that blocking bought, and it can also misstate the standard
+errors, so the analysis must respect the blocks.
+\item \FSWarn{Blocks are not treatments.} The statement that fast
+runners improved more is an observational comparison inside the
+experiment, and only the within-block drink contrast carries the
+causal licence.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse13-blocking-limits-2]{Blocking's Limits and Obligations (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Blocks of size $2$, which are called \FSKey{matched pairs}, are
+the extreme case of blocking with many blocks and few units in each
+block.
+\item Matched pairs are powerful when the pairing is tight, but they
+are fragile when a unit drops out, so every design choice has a
+failure mode and you should name yours in advance.
+\item The same principle transfers to other disciplines, because
+wetland plots can be blocked by soil moisture and ferry sailings can
+be blocked by route and hour.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+\section{Prompt, Code, Result: Allocation and Clustered Analysis with AI}
+% FS-ID: E1.3.1, E1.3.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse13-prompt-weak]{Prompt First: Ask for a Mechanism, Not a List}
+\FSPredict{Which prompt produces checkable work --- ``Randomly assign my 40 runners and tell me if the method works significantly with 200 students'' or a prompt that names the files, the seed, the unit of assignment and the method?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Randomly assign my 40 runners to
+drink or placebo, and tell me if the new teaching method works
+significantly with 200 students'' --- names no file, no seed, no unit
+and no method, so the reply can invent all four and still sound
+confident. It even bakes in the pseudo-replication error, $n=200$.
+\item \FSGood{Improved prompts} state the role, describe the data and
+the design, fix the seed or the estimand, and ask for runnable code in
+both R and Python whose output we can audit line by line. We use two:
+one for allocation, one for the clustered analysis.
+\end{itemize}
+\FSID{E1.3.1, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.1, E1.3.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse13-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to
+randomisation and clustering. Paste the contract first, then the
+improved prompt.
+\begin{itemize}\fsitems[0.55em]
+\item We attach the file and ask for the row, unit and measurement
+counts first, because most design errors announce themselves as a
+wrong value of $n$.
+\item We require code or a formula for every number, and a stated seed
+whenever randomness is used, so ``random'' is auditable.
+\item We require the reply to separate the results, the interpretation
+and the assumptions from one another.
+\item We forbid causal language beyond what the design supports, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E1.3.1, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse13-prompt-alloc-1]{Improved Prompt A: Allocation (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching trial. The file 'runners_baseline_synthetic.csv' has 40 rows and 2 columns: 'runner_id' (1 to 40) and 'baseline_s' (baseline time-trial time in seconds, so lower means faster); there are no missing-value codes. My question is: how do I allocate exactly 20 runners to the drink and 20 to the placebo, first by complete randomisation and then blocked on baseline speed?
+\end{lstlisting}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse13-prompt-alloc-2]{Improved Prompt A: Allocation (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas) that: (1) prints the number of rows and missing cells first, then the baseline mean and SD; (2) sets and states the seed 2026, because allocation uses randomness, and assigns exactly 20 runners to the drink by complete randomisation, printing the sorted drink IDs, the count, and the baseline mean difference (drink minus placebo, in seconds); (3) repeats the allocation blocked on baseline speed, with the fastest 20 and slowest 20 runners as blocks and exactly 10 drink assignments in each block, printing the sorted IDs and the counts per block. Present computed results, interpretation and assumptions in separate sections. Make no causal claim from the allocation alone. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-alloc-r1]{Generated R Code: Allocation}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=13]{code/allocation.R}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, checked by running. The code prints the row and missing-cell counts \FSKey{before}
+allocating, and \texttt{set.seed(2026)} makes the draw reproducible.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-alloc-r2]{Generated R Code: Allocation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=25]{code/allocation.R}
+\begin{itemize}\fsitems[0.4em]
+\item Blocking ranks the baseline times, then samples exactly $10$
+from each block; the counts per block are printed as a \FSGood{check},
+not assumed.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-alloc-py1]{Generated Python Code: Allocation}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/allocation.py}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, checked by running. Python shuffles a copy of the ID list with
+\texttt{random.Random(2026)} and takes the first $20$; the SD uses
+\texttt{ddof=1} to match R's \texttt{sd}.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-alloc-py2]{Generated Python Code: Allocation (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/allocation.py}
+\begin{itemize}\fsitems[0.4em]
+\item The baseline sort is \FSKey{stable} (\texttt{kind="mergesort"}),
+so tied baseline times keep ID order and the blocks are well defined.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse13-output-alloc-r]{Actual R Output: Allocation (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/allocation_r.txt}
+This is the verbatim console output of running
+\texttt{code/allocation.R} with Rscript (R version 4.3.3, 2024-02-29);
+it is shipped as \texttt{outputs/allocation\_r.txt} and was not typed
+by hand.
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse13-output-alloc-py]{Actual Python Output: Allocation (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/allocation_python.txt}
+This is the verbatim console output of running
+\texttt{code/allocation.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/allocation\_python.txt} and was not typed by hand.
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: output
+\begin{frame}[label=fse13-reading-allocation]{Reading the Allocation Output}
+\begin{itemize}\fsitems[0.7em]
+\item Both programs read $40$ rows with no missing cells, and both
+assign exactly \FSNum{$20$} runners to the drink, with exactly $10$
+fast and $10$ slow runners in the blocked version.
+\item The Python complete-randomisation list is $2, 5, 6, 9, 11, 12,
+13, 14, 17, 18, 19, 23, 24, 25, 26, 28, 31, 36, 37, 39$, and its
+realised baseline difference is \FSNum{$-6.00$~s} --- about two of the
+$3.16$~s chance-imbalance SDs. That is unlucky, not broken.
+\item Blocking shrinks the realised Python baseline difference to
+$-1.93$~s, because the fast/slow composition is fixed by construction.
+The R lists differ (different random-number generator, same seed), with
+baseline differences $-5.02$~s complete and $-0.01$~s blocked.
+\item You keep the seed and the code with the trial record, as
+Topic~13.3 explains, so the allocation stays auditable.
+\end{itemize}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse13-prompt-class-1]{Improved Prompt B: Clustered Analysis (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a classroom trial. The file 'classroom_gain_synthetic.csv' has 200 rows and 4 columns: 'class_id' (C1 to C8), 'method' (new_method or usual, assigned by class, 4 classes and 100 students each), 'student_id' (1 to 25 within each class) and 'gain_points' (score gain in points, so higher means more improvement); there are no missing-value codes. My question is: how much more did the new-method classes gain than the usual classes, respecting the class as the unit of assignment?
+\end{lstlisting}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse13-prompt-class-2]{Improved Prompt B: Clustered Analysis (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, students and classes per method first; (2) prints the naive student-level Welch two-sample t 95 percent confidence interval and test, labelled as naive because it treats 200 students as independent; (3) prints the 8 class means and the class-level Welch two-sample t 95 percent confidence interval and test on the 4 versus 4 class means (new_method minus usual), naming the method and stating its assumptions; (4) in R also fits lm on the class means and states which method level is the reference. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment of classes like these; do not generalise beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-class-r1]{Generated R Code: Classroom}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=13]{code/classroom_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, checked by running. Counts come first --- rows, students \emph{and classes} per
+method --- and R's \texttt{t.test} defaults to the \FSGood{Welch} test.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-class-r2]{Generated R Code: Classroom (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=23]{code/classroom_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{aggregate} builds the $8$ class means; the \texttt{lm}
+fit then exposes R's alphabetical \FSWarn{reference level}.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-class-py1]{Generated Python Code: Classroom}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/classroom_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, checked by running. In scipy, \texttt{ttest\_ind} defaults to the pooled test, so
+the Welch version must set \texttt{equal\_var=False} \FSKey{explicitly}.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse13-code-class-py2]{Generated Python Code: Classroom (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/classroom_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{groupby} on class and method gives the same $8$ class
+means as R; the subtraction order is written out, so the sign is ours.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse13-output-class-r]{Actual R Output: Classroom (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/classroom_r.txt}
+Verbatim console output of \texttt{code/classroom\_analysis.R} run with
+Rscript (R version 4.3.3, 2024-02-29), shipped as
+\texttt{outputs/classroom\_r.txt}; not typed by hand.
+\FSID{E1.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-output-class-r2]{Actual R Output: Classroom (Verbatim, Part 2 of 2)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{outputs/classroom_r.txt}
+The \texttt{lm} rows at the end show the alphabetical reference level:
+\texttt{methodusual} $=-6.861$ points.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse13-output-class-py]{Actual Python Output: Classroom (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/classroom_python.txt}
+Verbatim console output of \texttt{code/classroom\_analysis.py} run with
+Python 3.12.3, shipped as \texttt{outputs/classroom\_python.txt}; not
+typed by hand.
+\FSID{E1.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-output-class-py2]{Actual Python Output: Classroom (Verbatim, Part 2 of 2)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{outputs/classroom_python.txt}
+The class-level line is the honest one; the naive line above it is
+labelled by the prompt, not by the software.
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.3 | FS-STAGE: output
+\begin{frame}[label=fse13-reading-class-output]{Reading the Classroom Output}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{diagnostics} come first: $200$ rows, no missing
+cells, $100$ students but only $4$ classes per method.
+\item Both languages agree to every printed digit: naive Welch
+difference $6.86$ points, $95\%$ CI $(3.81,\ 9.91)$, $p=0.00002$;
+class-level Welch difference $6.86$ points, $95\%$ CI
+$(-1.47,\ 15.19)$, $p=0.0893$.
+\item The estimate does not move; the \FSConcept{unit of analysis}
+moves the standard error from $1.55$ to $3.33$ points.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.1, E1.3.3 | FS-STAGE: output
+\begin{frame}[label=fse13-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Same seed, different lists.} R \texttt{set.seed(2026)}
+with \texttt{sample} and Python \texttt{random.Random(2026)} with
+\texttt{shuffle} use different random-number generators, so the drink
+lists differ. What must match is the count, the mechanism and the
+recorded seed, not the names chance selected.
+\item \FSWarn{Opposite $t$-test defaults.} R \texttt{t.test} defaults
+to Welch (\texttt{var.equal = FALSE}); scipy \texttt{ttest\_ind}
+defaults to pooled (\texttt{equal\_var=True}). The prompt names Welch,
+so both programs compute the same method.
+\item \FSWarn{Reference level.} R \texttt{lm} takes the alphabetical
+first level, \texttt{new\_method}, as reference, so its
+\texttt{methodusual} coefficient is $-6.86$ points --- the same
+difference with the sign flipped by a default.
+\item \FSWarn{SD divisor.} R \texttt{sd} and pandas \texttt{.std()}
+divide by $n-1$ (baseline SD $9.79$~s); numpy \texttt{.std()} divides
+by $n$ unless \texttt{ddof=1} is set.
+\end{itemize}
+\FSID{E1.3.1, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.1, E1.3.3 | FS-STAGE: prompt
+\begin{frame}[label=fse13-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``The R and Python drink lists differ even
+though both use seed 2026. Explain why, and show me the checks that
+prove both allocations are still valid complete randomisations of
+exactly 20 runners.'' The output changes from alarm to an explained
+RNG-stream difference with counts attached.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default does --- especially R \texttt{sample} and
+\texttt{t.test} \texttt{var.equal}, Python \texttt{random} shuffle and
+scipy \texttt{equal\_var}, the \texttt{lm} reference level, and the SD
+divisor \texttt{ddof}.'' This is how the defaults above would surface.
+\item \FSKey{Check assumptions:} ``Estimate the intraclass correlation
+and design effect from the classroom data, state the formula and its
+assumptions, and compare the effective sample size with 200.'' A good
+answer reports $\hat\rho\approx0.144$, $\mathrm{DEFF}\approx4.46$ and
+$n_{\mathrm{eff}}\approx44.8$, with the estimate's own uncertainty
+acknowledged.
+\end{itemize}
+\FSID{E1.3.1, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.1, E1.3.3 | FS-STAGE: prompt
+\begin{frame}[label=fse13-followups-2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Produce a plot of every student gain by
+class with the class means marked, in both R and Python so I can
+cross-check, and keep the classes in assignment order.'' The figure
+earlier in this topic is that figure, redrawn in TikZ from the same
+numbers.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+one sentence that a sceptical reader would accept, stating how many
+classes were assigned, what was randomised, and the class-level
+interval rather than the naive $p$-value.'' The output changes from a
+verdict to a claim the design can actually support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+designs}: every follow-up above forces the tool to expose something the
+first answer hid.
+\end{itemize}
+\FSID{E1.3.1, E1.3.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise the classroom trial in one confident sentence. Predict which number in that sentence will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: ai, verify, example
+\begin{frame}[label=fse13-cross-claim]{Verifying a Claim of High Significance}
+Consider the following illustrative AI claim about the classroom trial,
+in which the teaching method was assigned by class to $8$ classes of
+$25$ students.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``With 200 students the method's gain is highly significant
+($p=0.00002$), so it should be adopted across Hong Kong.''
+\end{fsai}
+\begin{itemize}\fsitems[0.9em]
+\item The claim sounds decisive, but it counts the \FSWarn{students}
+rather than the \FSKey{classes}, so we check it on the next slide.
+\end{itemize}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse13-cross-check]{Verifying a Claim of High Significance (continued)}
+\begin{fsverify}[C.R.O.S.S. check]
+\begin{itemize}\fsitems[0.3em]
+\item \textbf{Count.} The study assigned $8$ classes and measured
+$200$ students, so the \FSKey{unit of analysis} is the class. \FSHcode{H1}
+\item \textbf{Recompute.} The class-level Welch test gives difference
+$6.86$ points, $95\%$ CI $(-1.47,\ 15.19)$ and $p=0.0893$; the
+estimated design effect is $4.46$ and the effective sample size is
+about $44.8$, not $200$.
+\item \textbf{Other tools.} A second tool repeating $n=200$ proves
+nothing; our R and Python runs agree because both were told the unit.
+\item \textbf{Statistical principles.} The unit of analysis must
+match the \FSConcept{unit of assignment}. \FSHcode{H2}
+\item \textbf{Sources and scope.} The data are synthetic, so $8$
+classes licence no claim about Hong Kong as a whole. \FSSynthetic{}
+\FSHcode{H4}
+\end{itemize}
+\end{fsverify}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.3.1 | FS-STAGE: predict
+\begin{frame}[label=fse13-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 2 an AI report calls a baseline gap ``proof randomisation failed''. Predict what number you will answer with --- before you read the question in full.}
+\FSID{E1.3.1}
+\end{frame}
+
+% FS-ID: E1.3.1 | FS-STAGE: practice
+\begin{frame}[label=fse13-exercise-1]{Exercises (1 of 5)}
+\begin{enumerate}\fsitems[0.9em]
+\item A trial blocks patients by risk into low-risk and high-risk
+blocks, and it randomises half of each block to the treatment. What
+exactly is guaranteed about the two arms, and what is still left to
+chance?
+\end{enumerate}
+\FSID{E1.3.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.3.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse13-exercise-1-answer]{Answer: Exercise 1}
+\textbf{Answer.} Each arm has the same numbers of low-risk and
+high-risk patients, and this equality holds \FSGood{by construction}.
+Within each block, who gets the treatment is still decided by chance,
+so other variables are balanced only \FSKey{in expectation}.
+\FSID{E1.3.1}
+\end{frame}
+\fi
+
+% FS-ID: E1.3.1 | FS-STAGE: practice
+\begin{frame}[label=fse13-exercise-2]{Exercises (2 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{2}
+\item A new trial has baseline standard deviation $12$~s and $25$
+runners in each arm. An AI report calls a baseline gap of $3.4$~s
+``proof randomisation failed'', and you should respond to that report
+with a number.
+\end{enumerate}
+\FSID{E1.3.1}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.3.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse13-exercise-2-answer]{Answer: Exercise 2}
+\textbf{Answer.} Chance imbalance has a standard deviation of about
+$\sqrt{12^2/25+12^2/25}\approx3.39$~s, so a gap of $3.4$~s is
+\FSGood{ordinary chance} rather than evidence of failure. You should
+judge the \FSKey{mechanism} and the recorded seed, and not one realised
+gap.
+\FSID{E1.3.1}
+\end{frame}
+\fi
+
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: practice
+\begin{frame}[label=fse13-exercise-3]{Exercises (3 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{3}
+\item \textbf{Transfer.} A greenhouse study uses five trays per
+treatment and measures $40$ seedlings in each tray, and the stipulated
+intraclass correlation is $\rho=0.05$. Compute the design effect and
+the effective sample size, and state the unit of analysis.
+\end{enumerate}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse13-exercise-3-answer]{Answer: Exercise 3}
+\textbf{Answer.} The design effect is
+$\mathrm{DEFF}=1+39(0.05)=2.95$, and the effective sample size is
+$400/2.95\approx135.6$ seedlings' worth of information. The
+\FSKey{unit of analysis} is nevertheless the tray, because the study
+contains only \FSNum{$10$} assigned units. (Arithmetic from the
+stipulated $\rho$.)
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+\fi
+
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: practice
+\begin{frame}[label=fse13-exercise-4]{Exercises (4 of 5)}
+\begin{enumerate}\fsitems[0.9em]\setitemnumber{4}
+\item \textbf{Refuse or repair.} A report states the following claim.
+``We blocked by prior attainment and randomised, so results generalise
+to all CUHK students.'' You should respond to that claim.
+\end{enumerate}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.3.2, E1.3.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse13-exercise-4-answer]{Answer: Exercise 4}
+\textbf{Answer.} You should refuse the \FSWarn{scope} of the claim,
+because blocking together with random assignment licences a sharp
+causal comparison inside the study. Generalisation to all CUHK
+students would need \FSKey{random sampling}, or else an argued case for
+why the study group represents that population. \FSHcode{H4}
+\FSID{E1.3.2, E1.3.3}
+\end{frame}
+\fi
+
+% FS-ID: E1.3.3 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse13-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{4}
+\item \textbf{Method transfer.} A wetland trial assigns a treatment by
+plot to $12$ plots, $6$ treated and $6$ control, and measures growth
+in millimetres on $20$ plants in each plot. \FSSynthetic{} The data
+are shipped in \texttt{data/transfer\_wetland\_synthetic.csv} ($240$
+plants, no missing values). Modify Improved Prompt B for this dataset,
+run the resulting code in both R and Python, and report the naive
+plant-level Welch interval, the $12$ plot means, and the plot-level
+Welch difference in means (treated minus control) with its $95\%$
+interval. Explain one default or assumption difference between the two
+languages, and finish with a one-sentence C.R.O.S.S. audit of your own
+output.
+\end{enumerate}
+\FSID{E1.3.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse13-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $240$ rows, $120$ plants but only $6$
+plots per treatment, no missing values. The naive plant-level Welch
+difference is $8.27$~mm with $95\%$ CI $(5.01,\ 11.52)$~mm and
+$p\approx1.1\times10^{-6}$, labelled naive because plants in a plot
+are not independent. The plot-level Welch difference ($6$ v $6$ plot
+means) is also $8.27$~mm, with SE $2.27$~mm, $t=3.63$,
+$\mathrm{df}=6.92$, $95\%$ CI $(2.87,\ 13.66)$~mm and $p=0.0085$; the
+estimated ICC is $0.046$, so $\mathrm{DEFF}\approx1.88$ and
+$n_{\mathrm{eff}}\approx127.6$. The default difference to name is that
+R \texttt{t.test} defaults to Welch whereas scipy \texttt{ttest\_ind}
+defaults to pooled unless \texttt{equal\_var=False} is set (and R
+\texttt{lm} would take \texttt{control} as the alphabetical reference
+level). C.R.O.S.S. audit: counts of plants and plots were printed
+first, the plot means and interval were recomputed in both languages,
+the two tools cross-checked each other, random assignment of plots
+licenses a causal reading for plots like these only, and the synthetic
+data support no claim about real wetlands.
+\FSID{E1.3}
+\end{frame}
+\fi
+
+% FS-ID: E1.3.1, E1.3.2, E1.3.3 | FS-STAGE: concept
+\begin{frame}[label=fse13-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Randomisation} licences causal verbs inside the study, and
+it does so because chance imbalance has a known size.
+\item \FSKey{Replication} prices precision in independent units, and
+repeated measurements of the same unit cannot substitute for those
+units.
+\item \FSKey{Blocking} removes predictable variation before
+randomisation begins, so the comparison is sharper for the same number
+of units.
+\item Survey design and nonresponse follow later in Elective~E1,
+whereas models for clustered data lie beyond this elective.
+\end{itemize}
+\FSID{E1.3.1, E1.3.2, E1.3.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse13-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major working with a synthetic teaching dataset on [context]. The file '[file]' has [rows] rows and [columns] columns: '[unit id]' ([range]), '[group]' ([treatment] or [control], assigned by [unit], [units] units and [measurements] measurements each) and '[response]' ([definition and units], so higher means [direction]); missing codes are [codes/none]. My question is: [allocation question, or effect question respecting the unit of assignment]?
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, units and measurements per group first; (2) for an allocation, sets and states a seed because randomness is used, assigns exactly [n] units to each arm (within each block, if blocked), and prints the sorted IDs and counts; (3) for an analysis, prints any naive measurement-level Welch interval labelled as naive, then the unit means and the unit-level Welch two-sample t 95 percent confidence interval and test ([treatment] minus [control]), naming the method and stating its assumptions, and states that no seed is needed if there is no randomness. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment of units like these; do not generalise beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: credits
+\begin{frame}[label=fse13-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The confounding, random-assignment, replication,
+pseudo-replication (blood-pressure measurements) and blocking
+(patient-risk blocks) principles and examples are adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, CC~BY-SA~3.0 (\S2.2 and \S2.2.1), relocated to
+Hong Kong settings; wording, figures and all numbers are our own.
+\item The runners, classroom and wetland datasets are synthetic
+teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected
+values; every statistical figure is plotted from a script-generated
+CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification
+section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.3}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Randomly assign my 40 runners to drink or placebo, and tell me if the new teaching method works significantly with 200 students.
+\end{lstlisting}
+It names no file, no seed, no unit of assignment and no method, and it bakes in the pseudo-replication error $n=200$.
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-alloc-1]{Appendix: Improved Prompt A (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major planning a synthetic teaching trial. The file 'runners_baseline_synthetic.csv' has 40 rows and 2 columns: 'runner_id' (1 to 40) and 'baseline_s' (baseline time-trial time in seconds, so lower means faster); there are no missing-value codes. My question is: how do I allocate exactly 20 runners to the drink and 20 to the placebo, first by complete randomisation and then blocked on baseline speed?
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-appendix-alloc-2]{Appendix: Improved Prompt A (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas) that: (1) prints the number of rows and missing cells first, then the baseline mean and SD; (2) sets and states the seed 2026, because allocation uses randomness, and assigns exactly 20 runners to the drink by complete randomisation, printing the sorted drink IDs, the count, and the baseline mean difference (drink minus placebo, in seconds); (3) repeats the allocation blocked on baseline speed, with the fastest 20 and slowest 20 runners as blocks and exactly 10 drink assignments in each block, printing the sorted IDs and the counts per block. Present computed results, interpretation and assumptions in separate sections. Make no causal claim from the allocation alone. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-class-1]{Appendix: Improved Prompt B (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a classroom trial. The file 'classroom_gain_synthetic.csv' has 200 rows and 4 columns: 'class_id' (C1 to C8), 'method' (new_method or usual, assigned by class, 4 classes and 100 students each), 'student_id' (1 to 25 within each class) and 'gain_points' (score gain in points, so higher means more improvement); there are no missing-value codes. My question is: how much more did the new-method classes gain than the usual classes, respecting the class as the unit of assignment?
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-appendix-class-2]{Appendix: Improved Prompt B (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, students and classes per method first; (2) prints the naive student-level Welch two-sample t 95 percent confidence interval and test, labelled as naive because it treats 200 students as independent; (3) prints the 8 class means and the class-level Welch two-sample t 95 percent confidence interval and test on the 4 versus 4 class means (new_method minus usual), naming the method and stating its assumptions; (4) in R also fits lm on the class means and states which method level is the reference. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment of classes like these; do not generalise beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Debugging: 'The R and Python drink lists differ even though both use seed 2026. Explain why, and show me the checks that prove both allocations are still valid complete randomisations of exactly 20 runners.'
+2. 'Explain each line of this code, and tell me what every default does - especially R sample and t.test var.equal, Python random shuffle and scipy equal_var, the lm reference level, and the SD divisor ddof.'
+3. 'Estimate the intraclass correlation and design effect from the classroom data, state the formula and its assumptions, and compare the effective sample size with 200. There is no randomness, so state that no seed is needed.'
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-appendix-followups-2]{Appendix: Follow-Up Prompts (continued)}
+Continued from the previous slide.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Produce a plot of every student gain by class with the class means marked, in both R and Python so I can cross-check, and keep the classes in assignment order.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating how many classes were assigned, what was randomised, and the class-level interval rather than the naive p-value.'
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the wetland exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a wetland trial. The file 'transfer_wetland_synthetic.csv' has 240 rows and 4 columns: 'plot_id' (P1 to P12), 'treatment' (treated or control, assigned by plot, 6 plots and 120 plants each), 'plant_id' (1 to 20 within each plot) and 'growth_mm' (plant growth in millimetres, so higher means more growth); there are no missing-value codes. My question is: how much more did the treated plots grow than the control plots, respecting the plot as the unit of assignment?
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, plants and plots per treatment first; (2) prints the naive plant-level Welch two-sample t 95 percent confidence interval and test, labelled as naive; (3) prints the 12 plot means and the plot-level Welch two-sample t 95 percent confidence interval and test on the 6 versus 6 plot means (treated minus control), naming the method, stating its assumptions, and naming one default that differs between R and Python. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and allow causal language only for assignment of plots like these. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+% FS-ID: E1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse13-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major working with a synthetic teaching dataset on [context]. The file '[file]' has [rows] rows and [columns] columns: '[unit id]' ([range]), '[group]' ([treatment] or [control], assigned by [unit], [units] units and [measurements] measurements each) and '[response]' ([definition and units], so higher means [direction]); missing codes are [codes/none]. My question is: [allocation question, or effect question respecting the unit of assignment]?
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse13-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, scipy) that: (1) prints the number of rows, missing cells, units and measurements per group first; (2) for an allocation, sets and states a seed because randomness is used, assigns exactly [n] units to each arm (within each block, if blocked), and prints the sorted IDs and counts; (3) for an analysis, prints any naive measurement-level Welch interval labelled as naive, then the unit means and the unit-level Welch two-sample t 95 percent confidence interval and test ([treatment] minus [control]), naming the method and stating its assumptions, and states that no seed is needed if there is no randomness. Present computed results, interpretation and assumptions in separate sections. Causal language is allowed only for assignment of units like these; do not generalise beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.3}
+\end{frame}

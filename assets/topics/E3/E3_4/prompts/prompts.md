@@ -9,7 +9,7 @@ the RMSE. Tune it so the score is as good as possible.
 
 I am a student learning cross-validation. Use Copilot with my CUHK
 account and only the attached synthetic file
-"schools_synthetic.csv". It has 200 rows, one per student in 20
+"schools_synthetic.csv" (scoped: E3_4/schools_synthetic.csv). It has 200 rows, one per student in 20
 schools, and 11 columns: "school" (group id, text), "outer_fold"
 (recorded fold 1 to 5, integer, constant within a school),
 "study_hours" (numeric, hours per week), "prior_score" (numeric,
@@ -42,7 +42,7 @@ causal claim: these are observational records. State every
 default you rely on. Then follow the five-clause contract that
 I paste immediately after this prompt, word for word.
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4; revisited in Topic 1.9, verbatim)
 
 1. Use only the attached file. Before any analysis, report the rows and
 columns you read and the missing values in each column.
@@ -94,7 +94,7 @@ score as expected performance.
 6. Ask for R and Python code with packages named, counts and
 missing values printed first, defaults stated, and results,
 interpretation and assumptions kept separate.
-7. Append the five-clause contract (Topic 1.9) word for word,
+7. Append the five-clause contract (Topic 1.4; revisited in Topic 1.9) word for word,
 then audit the output with C.R.O.S.S. before believing it.
 
 ## Method-transfer prompt

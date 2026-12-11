@@ -1,31 +1,53 @@
 # Topic E2.11 prompts (source only)
 
+## five_clause_contract (Topic 1.4, verbatim)
+
+```text
+1. Use only the attached file. Before any analysis, report the rows and
+columns you read and the missing values in each column.
+2. Show the code or formula for every number. If you did not execute
+code, say so.
+3. Separate computed results, interpretation and assumptions.
+4. Do not use causal language unless the design assigned the treatment.
+Do not introduce thresholds, sources or figures that are not in the file
+or this prompt.
+5. End with three checks a human should perform before trusting this
+output.
+```
+
 ## poisson_prompt
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/shuttle_synthetic.csv has 2 rows, one
-for dry periods and one for rainy periods. Variables: count
-(delay incidents, a count), trips_k (exposure in thousands of
-trips, numeric), rainy (1 for rainy, 0 for dry). There are no
-missing-value codes. The periods were observed, not assigned.
+The synthetic file data/shuttle_synthetic.csv (scoped: E2_11/shuttle_synthetic.csv) has 16 rows:
+8 aggregated dry-period blocks and 8 aggregated rainy-period
+blocks. Variables: block (ID 1 to 16), count (delay
+incidents, a count), trips_k (exposure in thousands of
+trips, numeric), rainy (1 for rainy, 0 for dry). There are
+no missing-value codes. The periods were observed, not
+assigned. The block totals are 48 incidents in 120 thousand
+dry trips and 90 incidents in 150 thousand rainy trips.
 Question: compare the delay rate per 1000 trips in rainy and
-dry periods, with exposure handled correctly.
+dry periods, with exposure handled correctly, and check
+whether the block counts are overdispersed.
 Write R code (base R, glm) and Python code (pandas, numpy,
 statsmodels) that first print the number of rows, the missing
-cells and the data. Then fit Poisson regression of count on
-rainy with an offset equal to the log of trips_k: in R put the
-offset inside the formula, in Python pass it as the offset
-argument. Print both coefficients and standard errors, the
-rate ratio for rainy versus dry, and its 95 percent Wald
-confidence interval. Also print the residual degrees of
-freedom and the deviance, and state whether dispersion can
-be estimated from 2 rows. Never compare the raw counts
-without exposure. Keep results, interpretation and
-assumptions separate. Use no causal language, because the
-periods were observed. The five-clause prompt contract
-(Topic 1.9) applies. There is no randomness, so no seed is
-needed. Use synthetic or approved open data only.
+cells and the count and exposure totals by group. Then fit
+Poisson regression of count on rainy with an offset equal to
+the log of trips_k: in R put the offset inside the formula,
+in Python pass it as the offset argument. Print both
+coefficients and standard errors, the rate ratio for rainy
+versus dry, and its 95 percent Wald confidence interval.
+Also print the residual degrees of freedom, the deviance,
+the Pearson chi-square statistic and phi, then refit as
+quasi-Poisson and print its standard error and Wald interval
+for the rate ratio. Never compare the raw counts without
+exposure. Keep results, interpretation and assumptions
+separate. Use no causal language, because the periods were
+observed. The five-clause prompt contract (Topic 1.4)
+applies, and it is quoted in the appendix of this deck.
+There is no randomness, so no seed is needed. Use synthetic
+or approved open data only.
 ```
 
 ## followups_offset
@@ -49,7 +71,7 @@ that the rates stay the same.
 
 ```text
 I am a non-statistics major using Copilot on my CUHK account.
-The synthetic file data/stations_synthetic.csv has 10 rows,
+The synthetic file data/stations_synthetic.csv (scoped: E2_11/stations_synthetic.csv) has 10 rows,
 one per station. Variables: station (ID 1 to 10), count
 (incident count), exposure (the same exposure unit for every
 station, so every value is 1). There are no missing-value
@@ -69,7 +91,7 @@ negative binomial and print the intercept, its standard
 error and the dispersion parameter, naming whether it is
 theta or alpha. Do not delete any station. Keep results,
 interpretation and assumptions separate, and use no causal
-language. The five-clause prompt contract (Topic 1.9)
+language. The five-clause prompt contract (Topic 1.4)
 applies. There is no randomness, so no seed is needed. Use
 synthetic or approved open data only.
 ```
@@ -114,7 +136,7 @@ print the standard errors and the 95 percent Wald interval
 for the rate ratio. Keep results, interpretation and
 assumptions separate. Use no causal language, because
 printers were not assigned. The five-clause prompt contract
-(Topic 1.9) applies. There is no randomness, so no seed is
+(Topic 1.4) applies. There is no randomness, so no seed is
 needed. Use synthetic or approved open data only.
 ```
 
@@ -143,6 +165,6 @@ and alpha in Python. Never compare raw counts when exposure
 differs, and never delete awkward rows silently. Separate
 results, interpretation and assumptions. No causal language
 unless groups were assigned. Five-clause contract
-(Topic 1.9) applies. Seed only if randomness is used;
+(Topic 1.4) applies. Seed only if randomness is used;
 otherwise say no seed is needed.
 ```

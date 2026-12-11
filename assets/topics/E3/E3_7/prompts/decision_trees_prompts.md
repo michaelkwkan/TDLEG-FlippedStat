@@ -1,7 +1,7 @@
 # Topic E3.7 Decision trees — prompts (source only)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) first, word for word:
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) first, word for word:
 
 1. Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
 2. Show the code or formula for every number. If you did not execute code, say so.
@@ -15,7 +15,7 @@ Fit a decision tree to my commute data and tell me how accurate it is and what c
 
 ## Improved prompt (copy all three parts, in order, as one prompt)
 
-I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. The file 'commute_synthetic.csv' has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (a train/test marker that you must ignore in this task); there are no missing-value codes, but report any blanks you find. My question is: how well can a decision tree predict 'late' from rain, peak and walk, and how does its complexity change its held-out accuracy?
+I am a non-statistics major studying a synthetic Hong Kong commute example at CUHK. The file 'commute_synthetic.csv' (scoped: E3_7/commute_synthetic.csv) has 240 rows and 5 columns: 'rain' (rainfall in millimetres), 'peak' (1 for peak hour, 0 otherwise), 'walk' (walk to the station in minutes), 'late' (1 if the journey ran late, 0 otherwise) and 'split' (a train/test marker that you must ignore in this task); there are no missing-value codes, but report any blanks you find. My question is: how well can a decision tree predict 'late' from rain, peak and walk, and how does its complexity change its held-out accuracy?
 
 Please write R code (rpart package) and Python code (pandas and numpy; if scikit-learn is not installed, say so and implement a small CART tree by hand instead of pretending to use it) that: (1) prints the number of rows, the missing-cell count, the number late and the late rate first; (2) prints the Gini impurity at the root and the best first split for each predictor separately, requiring at least 15 rows in each child, with child sizes and late rates; (3) fits a Gini tree of maximum depth 3 with minimum leaf size 15, prints every split with node size and late rate, and traces three journeys through it: rain 2, peak 0, walk 6; rain 12, peak 1, walk 10; and rain 20, peak 1, walk 18.
 
@@ -29,7 +29,7 @@ The code must also: (4) scan maximum depths 1, 2, 3, 4, 6 and 10 with minimum le
 
 ## Method-transfer prompt (library seats; copy both parts, in order)
 
-I am a non-statistics major studying a synthetic CUHK library-seats example. The file 'transfer_library_synthetic.csv' has 200 rows and 4 columns: 'hour' (hour of day, 8 to 22), 'week' (week of term, 1 to 14), 'floor' (library floor, 1 to 5) and 'noseat' (1 if no seat was found, 0 otherwise); there are no missing-value codes, but report any blanks. My question is: how well can a decision tree predict 'noseat' from hour, week and floor, and is a deeper tree better on held-out rows?
+I am a non-statistics major studying a synthetic CUHK library-seats example. The file 'transfer_library_synthetic.csv' (scoped: E3_7/transfer_library_synthetic.csv) has 200 rows and 4 columns: 'hour' (hour of day, 8 to 22), 'week' (week of term, 1 to 14), 'floor' (library floor, 1 to 5) and 'noseat' (1 if no seat was found, 0 otherwise); there are no missing-value codes, but report any blanks. My question is: how well can a decision tree predict 'noseat' from hour, week and floor, and is a deeper tree better on held-out rows?
 
 Please write R code (rpart package) and Python code (pandas and numpy, with a hand-written CART tree if scikit-learn is not installed) that: (1) prints rows, missing cells, the number with no seat and the rate first; (2) fits a Gini tree of maximum depth 2 with minimum leaf size 20 and prints every split with node size and rate; (3) reports 5-fold cross-validated Brier score and accuracy for depths 1, 2 and 3 using seed 7 for the fold draw, plus the constant-rate Brier score. Name every default you rely on or switch off, including cp in R. Keep results, interpretation and assumptions separate, use no causal language, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
 

@@ -53,7 +53,7 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language for
 tutorial attendance, and do not call the model
 "correct" from any single p-value.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
@@ -111,11 +111,11 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language, and
 never quote a runaway Wald p-value as evidence of no
 association.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
-## Five-clause contract (Topic 1.9, verbatim)
+## Five-clause contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -200,7 +200,7 @@ Keep computed results, interpretation and assumptions
 in separate sections. Do not use causal language for
 having a mentor. Finish with a one-sentence C.R.O.S.S.
 audit of your own output.
-Append the five-clause contract from Topic 1.9 after
+Append the five-clause contract from Topic 1.4 after
 this prompt and follow it.
 ```
 
@@ -241,5 +241,5 @@ randomness, so no seed is needed [or: set seed ...].
 Separate results, interpretation and assumptions. No
 causal language. End with a one-sentence C.R.O.S.S.
 audit."
-Then append the five-clause contract from Topic 1.9.
+Then append the five-clause contract from Topic 1.4.
 ```

@@ -1,0 +1,1275 @@
+% Topic E1.9 Reliability and validity | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% All scenarios and datasets are original synthetic teaching constructions,
+% credited on the final Credits slide only; data shipped in data/ and asserted
+% by data/verify_E1_9_v14.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Test--Retest Reliability}
+% FS-ID: E1.9.1 | FS-STAGE: predict
+\begin{frame}[label=fse19-predict-retest]{Predict First: Test--Retest Reliability}
+\FSPredict{A confidence scale is given twice, two weeks apart, and the two scores correlate at $r=0.82$. Predict: does that one number prove that each student gets nearly the same score again --- and what extra evidence would you demand before saying so? Keep your answer; this section prices it.}
+\FSLO{E1.LO4 --- Design a questionnaire and sampling plan, assess reliability and validity, and correct for non-response with weights.}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: question
+\begin{frame}[label=fse19-same-students]{Same Students, Same Scale, Two Weeks Later}
+\begin{fsquestion}
+A CUHK confidence scale is given twice, two weeks apart, to $n=60$
+students, and no intervention takes place between the two
+administrations. \FSSynthetic{} The test--retest correlation is
+$r=0.82$, the mean difference (retest $-$ first) is $0.4$ points, and
+the standard deviation of the differences is $3.2$ points. Is the scale
+reliable?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item The question sounds simple, but it hides two different questions:
+whether students keep their \FSKey{relative order}, and whether each
+student receives nearly the \FSConcept{same score} again.
+\item This topic separates those two questions, because a single
+correlation coefficient cannot answer both of them.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: concept
+\begin{frame}[label=fse19-reliability-def]{Reliability Means Consistency of Measurement}
+\begin{definition}[Reliability]
+\FSKey{Reliability} is the \emph{consistency} of measurement: if the
+same student has not genuinely changed, would the student obtain nearly
+the same score when measured again? Reliability is therefore about
+\FSConcept{noise} in the measurement, not about whether the instrument
+measures the right thing, which is the separate question of
+\FSConcept{validity}, treated in the validity section of this topic.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Correlation alone is not \FSWarn{agreement}, because a scale can
+rank students consistently while shifting every student's score upward.
+\item A careful report therefore presents both the correlation and the
+agreement evidence, rather than choosing whichever number looks more
+flattering.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse19-fisher]{Test--Retest Correlation, With Its Uncertainty}
+We first quantify the consistency of the students' relative ordering.
+Assuming approximate bivariate normality, or a large enough sample for
+the approximation to be serviceable, the \FSKey{Fisher $z$ interval} for
+$r=0.82$ with $n=60$ is
+\[
+\operatorname{atanh}(0.82)\pm1.96/\sqrt{60-3}
+\;\Rightarrow\;95\%\ \text{CI}\approx(0.71,\ 0.89).
+\]
+\begin{itemize}\fsitems[0.8em]
+\item Even the lower end of the interval represents fairly strong
+\FSGood{ranking consistency}, so the ordering of students is broadly
+preserved across the two weeks.
+\item The interval, rather than the point estimate alone, is the honest
+claim at $n=60$, because the sample correlation is itself subject to
+\FSConcept{sampling uncertainty}.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-scatter]{Every Student, Plotted: Order Is Preserved}
+Each point is one of the $60$ students, plotted from the shipped data;
+the dashed line is exact equality of the two scores. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=5.0cm,xmin=40,xmax=72,ymin=40,ymax=72,
+ xlabel={First score (points)},ylabel={Retest score (points)},
+ legend style={at={(0.03,0.97)},anchor=north west,fill=white,draw=FSGrey!50,font=\footnotesize}]
+\addplot[FSGrey,dashed] table[x=x,y=y,col sep=comma]{data/fig_identity.csv};
+\addlegendentry{exact equality}
+\addplot[only marks,mark=*,mark size=2pt,FSBlue] table[x=first,y=retest,col sep=comma]{data/fig_scatter.csv};
+\addlegendentry{students ($n=60$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The cloud hugs the equality line, which is the picture behind
+\FSNum{$r=0.82$}; the vertical scatter around the line is the
+\FSConcept{disagreement} that the correlation alone does not price.
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: interpret
+\begin{frame}[label=fse19-gap]{The Retest Gap and the Blindness of Correlation}
+\begin{itemize}\fsitems[0.9em]
+\item The length of the retest \FSKey{gap} matters, and it must be
+stated and justified in every report. If the gap is too short, students
+may remember their earlier answers, and that memory inflates $r$; if
+the gap is too long, genuine change in the students deflates $r$ even
+when the instrument itself is sound.
+\item The correlation $r$ is also \FSWarn{blind to a constant shift}: if
+we add $5$ points to every retest score, the correlation remains exactly
+unchanged, even though no student receives the same score as before.
+\item Assessing agreement therefore requires a different tool, the
+\FSConcept{Bland--Altman limits}, which we introduce next.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-ba]{Bland--Altman: Agreement, Not Just Correlation}
+Mean difference $0.40$ points, SD of differences $3.21$, so the 95\%
+\FSKey{limits of agreement} are $0.40\pm1.96(3.21)=(-5.90,\ 6.70)$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.6cm,xmin=42,xmax=70,ymin=-9,ymax=11,
+ xlabel={Mean of the two scores (points)},ylabel={Retest $-$ first (points)}]
+\addplot[FSNavy] table[x=x,y=mean_diff,col sep=comma]{data/fig_ba_lines.csv};
+\addplot[FSError,dashed] table[x=x,y=upper,col sep=comma]{data/fig_ba_lines.csv};
+\addplot[FSError,dashed] table[x=x,y=lower,col sep=comma]{data/fig_ba_lines.csv};
+\addplot[only marks,mark=*,mark size=2pt,FSBlue] table[x=mean_score,y=diff,col sep=comma]{data/fig_bland_altman.csv};
+\node[font=\footnotesize,anchor=south east,fill=white,inner sep=1.5pt] at (axis cs:69.5,6.85) {upper limit $6.70$};
+\node[font=\footnotesize,anchor=north east,fill=white,inner sep=1.5pt] at (axis cs:69.5,-0.15) {mean difference $0.40$};
+\node[font=\footnotesize,anchor=north east,fill=white,inner sep=1.5pt] at (axis cs:69.5,-6.05) {lower limit $-5.90$};
+\node[font=\footnotesize,anchor=north west,fill=white,inner sep=1.5pt] at (axis cs:42.5,10.6) {students ($n=60$)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Is a swing of about $\pm6$ points acceptable for the intended use? That
+is a \FSConcept{judgement}, not a calculation.
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-diff-hist]{The Differences Themselves, Counted}
+Counts of the $60$ differences (retest $-$ first) per $3$-point bin; the
+bars sum to $60$. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.5cm,ybar,bar shift=0pt,bar width=16pt,
+ xlabel={Difference, retest $-$ first (points)},ylabel={Students},
+ ymin=0,ymax=24,xtick={-7.5,-4.5,-1.5,1.5,4.5,7.5,10.5}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=bin_mid,y=count,col sep=comma]{data/fig_diff_hist.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Most students move by only a few points, but the \FSWarn{tail} is the
+story: a few students swing by $8$ points or more, and the limits of
+agreement, not the mean difference of \FSNum{$0.40$}, are what expose
+that tail.
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: interpret
+\begin{frame}[label=fse19-judging-limits]{Judging the Limits of Agreement}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{takeaway} is that the limits of agreement must be
+judged against a \FSConcept{pre-stated acceptable difference}: the
+research team has to decide, before seeing the results, how large a
+discrepancy between two measurements of the same student it is willing
+to tolerate.
+\item Statistics cannot choose that \FSConcept{tolerance} for you,
+because whether a discrepancy of about $\pm6$ points matters depends on
+how the score will be used and on what consequences follow from
+misclassifying a student.
+\item The honest report therefore states the limits, states the
+tolerance, and then gives a verdict that a reader can audit, instead of
+declaring the scale ``reliable'' from the \FSWarn{correlation alone}.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+\section{Prompt, Code, Result: Test--Retest with AI}
+% FS-ID: E1.9.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse19-prompt-weak-tr]{Prompt First: Ask for Both Questions, Not a Verdict}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Is this scale reliable? Tell me yes or no'' or a prompt that names the file, the gap, the correlation, the agreement limits and a shift check?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Is this confidence scale reliable?
+Analyse the two scores and tell me yes or no'' --- names no file, no
+gap, no method and no tolerance, so the reply can choose all four
+silently and still sound confident.
+\item An \FSGood{improved prompt} states the role, describes the data
+and the design, fixes both estimands (order and agreement), and asks
+for runnable code in both R and Python whose output we can audit.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse19-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to a
+reliability check, and we state its clauses as complete instructions.
+Paste the contract first, then the improved prompt on the next two
+slides, in Copilot on your CUHK account; synthetic or approved open
+data only.
+\begin{itemize}\fsitems[0.7em]
+\item We attach the file and ask for the row count and missing cells
+\FSKey{first}.
+\item We require code or a formula for \FSKey{every number} that the
+reply reports.
+\item We require the reply to separate the \FSConcept{results}, the
+\FSConcept{interpretation} and the \FSConcept{assumptions}.
+\item We forbid causal language and any ``reliable'' verdict from the
+correlation alone, and we forbid the reply from introducing figures of
+its own.
+\item We require the reply to end with checks that a human can run,
+including the \FSGood{shift check} that correlation cannot see.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-prompt-tr-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the test-retest reliability of a synthetic teaching dataset. The file 'confidence_test_retest_synthetic.csv' has 60 rows and 3 columns: 'student_id' (1 to 60), 'first_score' and 'retest_score' (total confidence score in points, measured two weeks apart with no intervention in between); there are no missing-value codes. My question is: do students keep their relative order, and does each student get nearly the same score again?
+\end{lstlisting}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-prompt-tr-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows and missing cells first; (2) prints the mean and SD of each score; (3) computes the Pearson correlation with a Fisher z 95 percent confidence interval, naming the method; (4) computes the mean and SD of retest minus first and the 95 percent Bland-Altman limits of agreement; (5) repeats the correlation and mean difference after adding 5 points to every retest score, as a shift check. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not declare the scale reliable from the correlation alone, and make no causal claim. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-tr-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/test_retest_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing-cell count
+\FSKey{before} any summary, exactly as the prompt required.
+\item R's \texttt{cor} defaults to \FSConcept{Pearson}, and the Fisher
+interval is written out in full so that its method is named, not hidden
+inside a default.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-tr-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/test_retest_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item R's \texttt{sd} divides by $n-1$, matching the \FSNum{$3.21$}
+points in our limits calculation.
+\item The final lines run the \FSGood{shift check} and print the R
+version, so the output records both the damage test and the software.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-tr-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/test_retest_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, then summaries, then
+the correlation with its \FSKey{Fisher interval} written out explicitly.
+\item \texttt{.std(ddof=1)} divides by $n-1$ to match R's \texttt{sd};
+numpy's default \texttt{ddof=0} would give a slightly smaller SD.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-tr-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/test_retest_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{Fisher interval} is written out in full, so its method
+is named rather than hidden inside a library default.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-code-tr-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=18,lastline=25]{code/test_retest_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The subtraction order is fixed as \FSConcept{retest minus first}
+in both languages, so the sign of the mean difference cannot quietly
+flip.
+\item The final line prints the Python version, so the output records
+the software that produced it.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse19-output-tr-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/test_retest_r.txt}
+This is the verbatim console output of running
+\texttt{code/test\_retest\_analysis.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/test\_retest\_r.txt} and
+was not typed by hand. \FSKey{Counts first}, then both questions.
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse19-output-tr-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/test_retest_python.txt}
+This is the verbatim console output of running
+\texttt{code/test\_retest\_analysis.py} with Python 3.12.3; it is shipped
+as \texttt{outputs/test\_retest\_python.txt} and was not typed by hand.
+The two languages agree to every printed digit, which is the
+\FSGood{cross-check} working as intended.
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: output, interpret
+\begin{frame}[label=fse19-reading-tr]{Reading the Output: Order, Agreement, and Defaults}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $60$ rows were read and no
+cell was missing, so every later number rests on the stated $n=60$.
+\item Order: $r=0.819$ with Fisher $95\%$ interval $(0.71,\ 0.89)$,
+matching the hand calculation. Agreement: mean difference $0.40$ points,
+SD of differences $3.21$, limits $(-5.90,\ 6.70)$ points.
+\item \FSWarn{Missing-data defaults differ.} R's \texttt{cor} propagates
+\texttt{NA} unless \texttt{use} is set, whereas pandas \texttt{.corr}
+silently uses pairwise complete rows; with missing data the two could
+report different $n$ without any error message.
+\item \FSWarn{SD divisor.} R \texttt{sd} and pandas \texttt{.std()}
+divide by $n-1$; numpy \texttt{.std()} divides by $n$ unless
+\texttt{ddof=1} is set, which would shrink the limits slightly.
+\item Output that we cannot reproduce is output that we do not report.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+% FS-ID: E1.9.1 | FS-STAGE: prompt
+\begin{frame}[label=fse19-followups-tr]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it].
+Explain what it means, give me corrected code showing what changed,
+and check whether I subtracted in the order retest minus first.'' The
+output changes from a guess to an explained fix that you can re-run.
+\item \FSKey{Assumptions:} ``Plot retest against first and the
+Bland--Altman plot from the same file, and tell me whether the spread
+of differences changes with the mean score.'' Those are the two figures
+earlier in this topic, redrawn from the same numbers.
+\item \FSKey{Scope:} ``Rewrite your interpretation in two sentences, one
+about relative order and one about agreement against a stated
+tolerance, without the word reliable standing alone.'' And the shift
+check already shows the output change: adding $5$ points leaves
+$r=0.819$ untouched while the mean difference jumps to \FSNum{$5.40$}
+and the limits move to $(-0.90,\ 11.70)$.
+\end{itemize}
+\FSID{E1.9.1}
+\end{frame}
+
+\section{Internal Consistency}
+% FS-ID: E1.9.2 | FS-STAGE: predict
+\begin{frame}[label=fse19-predict-alpha]{Predict First: Internal Consistency}
+\FSPredict{A six-item scale reports $\alpha=0.83$. Predict what happens to that number if we add six near-duplicate items, and what happens if one reverse-worded item was never recoded --- and which of the two changes tells you anything about quality?}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: concept
+\begin{frame}[label=fse19-alpha-def]{Internal Consistency: Do the Items Hang Together?}
+\begin{definition}[Cronbach's alpha, standardised form]
+For $k$ items whose mean inter-item correlation is $\bar r$, the
+standardised form of Cronbach's alpha is
+$\displaystyle\alpha=\frac{k\bar r}{1+(k-1)\bar r}$.
+Reading $\alpha$ as a \FSKey{reliability} requires (essential)
+\FSConcept{tau-equivalence}---the items measuring one construct on a
+common scale---together with a single dimension and correctly recoded
+reverse items.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item \FSConcept{Internal consistency} asks a different question from
+test--retest reliability: instead of repeating the whole instrument, we
+ask whether the items within a single administration hang together.
+\item The assumptions in the definition are not decorative, because
+$\alpha$ can be computed \FSWarn{mechanically} even when they fail.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse19-split-half]{Split-Half Reliability and What Alpha Rewards}
+\begin{itemize}\fsitems[0.9em]
+\item In the \FSKey{split-half} approach, we correlate the scores from
+two halves of the test and then apply the \FSConcept{Spearman--Brown}
+correction to estimate the reliability of the full-length test:
+$2r_{hh}/(1+r_{hh})$, so that $r_{hh}=0.70$ corrects to $0.82$.
+\item Alpha \FSWarn{rewards length and redundancy}: adding more items,
+or adding items that merely repeat one another, pushes $\alpha$ upward
+whether or not the measurement has genuinely improved.
+\item Alpha is therefore not evidence that the scale has only one
+\FSConcept{dimension}, and it is never evidence of \FSWarn{validity}.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse19-alpha-proof]{Alpha Grows With Length---Mechanically}
+\begin{proposition}
+At a fixed mean inter-item correlation $\bar r\in(0,1)$, the
+standardised alpha $\alpha=k\bar r/(1+(k-1)\bar r)$ increases as the
+number of items $k$ grows, and it tends to $1$ as $k$ becomes large.
+\end{proposition}
+\begin{proofup}
+We rewrite alpha in the form
+$\alpha=1-\dfrac{1-\bar r}{1+(k-1)\bar r}$, which separates it into $1$
+minus a subtracted term. As $k$ grows, the denominator of that term
+grows, so the subtracted term shrinks and $\alpha$ moves closer to $1$.
+\end{proofup}
+The proof makes the warning precise: the increase is a
+\FSWarn{mechanical} consequence of length, not a discovery about the
+\FSConcept{quality} of the construct.
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse19-alpha-length-numbers]{What the Length Effect Looks Like in Numbers}
+\begin{itemize}\fsitems[0.9em]
+\item With moderately correlated items, $\bar r=0.45$, alpha climbs
+quickly with length: $k=3$ gives $\alpha\approx0.71$, $k=6$ gives
+$\alpha\approx0.83$, and $k=12$ gives $\alpha\approx0.91$.
+\item With weaker links between items, $\bar r=0.20$ and $k=6$, alpha
+is only $0.60$, which shows that the same length can produce very
+different values depending on how strongly the items cohere.
+\item A claim that ``$\alpha>0.9$'' may therefore mean nothing more
+than twelve near-duplicate items, rather than a better-measured
+construct. Always report \FSKey{$k$ and $\bar r$ beside $\alpha$}, so
+that the reader can see how much of the value is length and how much is
+\FSConcept{coherence}.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-alpha-length]{Alpha Against Length, Drawn Honestly}
+Standardised alpha as the number of items grows, at two fixed mean
+inter-item correlations; our six-item scale sits on the upper curve at
+$k=6$, $\alpha=0.83$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.9cm,xmin=2,xmax=20,ymin=0.3,ymax=1.0,
+ xlabel={Number of items $k$},ylabel={Standardised $\alpha$},
+ legend style={at={(0.97,0.05)},anchor=south east,fill=white,draw=FSGrey!50,font=\footnotesize}]
+\addplot[FSBlue] table[x=k,y=alpha_r45,col sep=comma]{data/fig_alpha_length.csv};
+\addlegendentry{$\bar r=0.45$ (our scale)}
+\addplot[FSError,dashed] table[x=k,y=alpha_r20,col sep=comma]{data/fig_alpha_length.csv};
+\addlegendentry{$\bar r=0.20$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Both curves march towards $1$; the \FSWarn{length} is doing the work,
+and only the \FSConcept{gap between the curves} reflects coherence.
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example
+\begin{frame}[label=fse19-reverse-setup]{The Forgotten Reverse Item: Setting Up the Damage}
+Consider our six-item short form, whose correctly coded structure has
+$\bar r=0.45$, giving $\alpha\approx0.83$, but in which the
+reverse-worded item has been left unrecoded. The pairs of items then
+fall into two groups with opposite signs. \FSSynthetic
+\begin{itemize}\fsitems[0.9em]
+\item The pairs formed among the five correctly coded items number $10$
+pairs, and each of those pairs correlates at about $+0.45$, as intended.
+\item The pairs formed with the forgotten item number $5$ pairs, and
+each of those pairs correlates at about $-0.45$, because that item still
+points in the \FSWarn{opposite direction} from the rest of the scale.
+\item The \FSKey{codebook}, not the construct, is where this failure
+lives, which is why the prompt below names the recoding rule explicitly.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse19-reverse-priced]{The Forgotten Reverse Item, Priced}
+\begin{itemize}\fsitems[0.9em]
+\item The mean inter-item correlation collapses once the two groups of
+pairs are averaged together:
+$\bar r=(10(0.45)-5(0.45))/15=0.15$, and alpha consequently falls to
+$\alpha\approx0.51$.
+\item The diagnostic habit is the real lesson here: an unexpectedly low
+$\alpha$ (here $\approx0.51$, not $0.60$) should send you first to the
+\FSKey{codebook} and to the \FSConcept{item--total correlations}, to
+check the coding of every item.
+\item Only after the coding has been verified should you conclude that
+``the construct is weak'', because a clerical error and a weak
+construct can produce exactly the same disappointing number.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-alpha-bars]{Recoded or Forgotten: The Same Data, Two Alphas}
+Raw and standardised alpha for the shipped six items, with the reverse
+item recoded correctly and with the recoding forgotten. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=5.0cm,ybar,bar width=14pt,
+ xmin=0.4,xmax=2.6,ymin=0,ymax=1.0,xtick={1,2},
+ xticklabels={{Reverse item recoded},{Recoding forgotten}},
+ ylabel={Cronbach alpha},
+ legend style={at={(0.97,0.97)},anchor=north east,fill=white,draw=FSGrey!50,font=\footnotesize}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[x=x,y=raw,col sep=comma]{data/fig_alpha_bars.csv};
+\addlegendentry{raw alpha}
+\addplot[fill=FSPurple!45,draw=FSPurple] table[x=x,y=std,col sep=comma]{data/fig_alpha_bars.csv};
+\addlegendentry{standardised alpha}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Recoded, the two alphas agree at about \FSNum{$0.83$}; forgotten, they
+fall to $0.46$ and $0.51$ --- and note that the \FSWarn{raw} alpha
+falls further, because the item variances no longer line up.
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-item-total]{Item--Total Correlations: Finding the Weak Item}
+Corrected item--total correlation for each of the six recoded items:
+each item against the sum of the other five. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10cm,height=4.8cm,ybar,bar shift=0pt,bar width=18pt,
+ xmin=0.3,xmax=6.7,ymin=0,ymax=0.85,xtick={1,2,3,4,5,6},
+ xlabel={Item (item 6 recoded)},ylabel={Corrected item--total $r$}]
+\addplot[fill=FSTeal!50,draw=FSTeal] table[x=item,y=item_total_r,col sep=comma]{data/fig_item_total.csv};
+\node[font=\small,anchor=south] at (axis cs:5,0.47) {item 5: $0.44$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Item $5$ is the \FSWarn{weakest} at $0.44$ while the rest run from
+$0.58$ to $0.69$; deleting it would raise alpha only to about $0.84$,
+and that small gain must be weighed against losing its
+\FSConcept{content}.
+\FSID{E1.9.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Alpha with AI}
+% FS-ID: E1.9.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse19-prompt-weak-alpha]{Prompt First: Demand the Ingredients, Not a Verdict}
+\FSPredict{Which prompt is more likely to expose a forgotten reverse item --- ``Is alpha good? Tell me if the questionnaire is valid'' or a prompt that names $k$, the recoding rule, and which alpha is being quoted?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Is alpha good for this scale? Tell me
+if the questionnaire is valid'' --- asks for a verdict and smuggles in
+validity, which alpha can never supply.
+\item The \FSGood{prompting skill} is to demand the ingredients and the
+identity of the coefficient before accepting any verdict: ask for $k$,
+for $\bar r$, for confirmation that the reverse items have been
+recoded, and for \FSKey{which alpha} is being reported---raw or
+standardised. Forbid a bare ``$\alpha$ is good'' verdict, because that
+sentence conceals every assumption that matters.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-prompt-alpha-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the internal consistency of a synthetic teaching dataset. The file 'confidence_items_synthetic.csv' has 60 rows and 7 columns: 'student_id' (1 to 60), 'item1' to 'item5' (Likert items scored 1 to 5, higher means more confident) and 'item6_reverse_raw' (a reverse-worded item scored 1 to 5 as answered, so it must be recoded as 6 minus the raw value before analysis); there are no missing-value codes. My question is: do the six items hang together, and which alpha am I being quoted?
+\end{lstlisting}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-prompt-alpha-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows and missing cells first; (2) recodes the reverse item explicitly and prints each item mean and SD; (3) prints k, the mean inter-item correlation, the raw Cronbach alpha and the standardised Cronbach alpha, naming which is which; (4) repeats the calculation without recoding, so I can see the damage; (5) prints the odd-even split-half correlation and its Spearman-Brown correction. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, state the tau-equivalence and one-dimension assumptions, and do not claim validity from alpha. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-alpha-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/alpha_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The recoding \texttt{6 - item6\_reverse\_raw} is written out as a
+\FSKey{separate, visible step}, never buried inside a formula.
+\item The function returns $k$, $\bar r$ and \FSConcept{both alphas}
+together, so no headline number can travel without its ingredients.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-alpha-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/alpha_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Item means and SDs print before the alphas are interpreted,
+because unequal \FSConcept{item variances} drive the raw--standardised
+gap.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-code-alpha-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=24]{code/alpha_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSWarn{forgotten-recoding} run is deliberate: it prices the
+damage on the same data instead of speculating about it.
+\item The split-half lines close the loop with the
+\FSConcept{Spearman--Brown} correction from earlier in the topic.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-alpha-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/alpha_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R function exactly, with
+\texttt{ddof=1} in \texttt{np.cov} so the covariance divisor matches
+R's \texttt{cov}; in the raw-alpha ratio the divisor would cancel, but
+naming it keeps the two programs \FSGood{comparable line by line}.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse19-code-alpha-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/alpha_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The function returns $k$, $\bar r$ and \FSConcept{both alphas}
+together, mirroring the R version line by line.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-code-alpha-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=27]{code/alpha_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSWarn{forgotten-recoding} run prices the damage on the same
+data, exactly as in R.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-code-alpha-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=28,lastline=35]{code/alpha_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Item means and SDs are printed before alpha, because the
+\FSConcept{gap between raw and standardised} alpha is driven by unequal
+item variances, and the reader should see them.
+\item The final line prints the Python version, so the output records
+the software that produced it.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse19-output-alpha-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/alpha_r.txt}
+This is the verbatim console output of running
+\texttt{code/alpha\_analysis.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/alpha\_r.txt} and was not
+typed by hand. \FSKey{$k$, $\bar r$ and both alphas} travel together.
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse19-output-alpha-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/alpha_python.txt}
+This is the verbatim console output of running
+\texttt{code/alpha\_analysis.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/alpha\_python.txt} and was not typed by hand. The two
+languages agree to every printed digit, including the
+\FSWarn{forgotten-recoding} collapse.
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: output, interpret
+\begin{frame}[label=fse19-reading-alpha]{Reading the Output: Raw Alpha or Standardised Alpha?}
+\begin{itemize}\fsitems[0.45em]
+\item Recoded, our scale gives $\bar r=0.450$, \FSKey{raw alpha}
+$0.830$ and \FSKey{standardised alpha} $0.831$ at $k=6$, matching the
+hand calculation from $\bar r=0.45$. In R's \texttt{psych::alpha} these
+are reported as \texttt{raw\_alpha} and \texttt{std.alpha}; Python's
+\texttt{pingouin.cronbach\_alpha} reports the raw alpha. In Excel there
+is no built-in function, so compute $k$ and $\bar r$ and then
+$k\bar r/(1+(k-1)\bar r)$ yourself.
+\item The raw and standardised values coincide only when the item
+variances are equal, or nearly equal, as they almost are here (item SDs
+$0.79$ to $0.94$). When the variances differ, the two coefficients
+answer slightly different questions, and quoting one under the other's
+name is an \FSWarn{error}.
+\item Forgotten, $\bar r$ collapses to $0.148$ and the alphas fall to
+$0.462$ (raw) and $0.510$ (standardised), while the odd--even
+split-half correlation is $0.642$, correcting to $0.782$. If an output
+near $0.51$ appears for this scale, suspect the \FSWarn{coding} first,
+not the construct.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: prompt
+\begin{frame}[label=fse19-followups-alpha]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``My alpha came out near $0.51$ instead of
+$0.83$. List the coding checks you would run before blaming the
+construct, starting with the reverse item.'' The output changes from a
+verdict on the construct to a \FSGood{checklist} you can actually run,
+and the forgotten-recoding lines above show exactly that output change.
+\item \FSKey{Explain the code:} ``Explain each line of this code and
+every default, especially the covariance divisor, pairwise versus
+complete-case correlations, and raw versus standardised alpha.'' This
+is how the defaults on the previous slide would surface.
+\item \FSKey{Sensitivity:} ``Print the corrected item--total
+correlations and alpha if each item is deleted, and explain why
+deleting an item only to raise alpha can harm content coverage.'' Item
+$5$ is the candidate the figure identified, and the honest answer
+discusses \FSConcept{content}, not just the third decimal place.
+\end{itemize}
+\FSID{E1.9.2}
+\end{frame}
+
+\section{Content and Construct Validity}
+% FS-ID: E1.9.3 | FS-STAGE: predict
+\begin{frame}[label=fse19-predict-validity]{Predict First: Content and Construct Validity}
+\FSPredict{Our scale now has $r=0.82$ over two weeks and $\alpha=0.83$. Predict: what, if anything, is still missing before we may say it measures confidence --- and could a larger sample supply it?}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: concept
+\begin{frame}[label=fse19-two-faces]{Two Faces of Validity: Content and Construct}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Content validity} asks whether the items \emph{cover the
+domain} of the construct. The evidence is typically expert judgement,
+organised through a \FSConcept{blueprint} that maps each item against
+the syllabus or the intended learning outcome.
+\item \FSKey{Construct validity} asks whether the score
+\emph{behaves as the theory says} it should. The score should converge
+with related measures, diverge from unrelated ones, and predict the
+outcomes that the theory says it ought to predict.
+\item Neither question is answered by a reliability coefficient, which
+is why the next frame insists that a reliable scale need not be a
+\FSWarn{valid} one.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse19-reliable-not-valid]{Reliable Is Not Valid}
+\begin{itemize}\fsitems[0.9em]
+\item A scale can be perfectly reliable and still measure the wrong
+thing: bathroom scales that consistently read $5$ kg heavy are reliable
+but biased, and a ``confidence'' scale that really measures English
+fluency is consistent without measuring confidence at all.
+\item \FSKey{Validity} is therefore an \FSConcept{argument supported by
+evidence}, not a coefficient compared against a threshold. There is no
+number above which a scale becomes valid by decree.
+\item Every validity claim should state the intended
+\FSConcept{interpretation} of the score and the intended \FSConcept{use}
+to which it will be put, because evidence that supports one use may not
+support another.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: concept, figure
+\begin{frame}[label=fse19-fig-targets]{Consistency and Accuracy Are Different Targets}
+Each panel shows repeated measurements of the same student; the centre
+is the student's true standing on the intended construct.
+\begin{center}
+\begin{tikzpicture}[scale=0.80]
+\foreach \cx/\lab in {0/{Reliable and valid},5.2/{Reliable, not valid},10.4/{Neither}}{
+ \draw[FSNavy,thick] (\cx,0) circle (1.9);
+ \draw[FSGrey] (\cx,0) circle (1.25);
+ \draw[FSGrey] (\cx,0) circle (0.6);
+ \fill[FSNavy] (\cx,0) circle (2.5pt);
+ \node[font=\small\bfseries,anchor=north] at (\cx,-2.15) {\lab};}
+\foreach \p in {(0.15,0.1),(-0.2,0.25),(0.3,-0.2),(-0.1,-0.3),(0.05,0.35),(-0.35,-0.05)}
+ \fill[FSGreen] \p circle (3pt);
+\foreach \p in {(6.35,0.95),(6.6,0.7),(6.15,0.65),(6.5,1.2),(6.3,1.35),(6.7,1.0)}
+ \fill[FSError] \p circle (3pt);
+\foreach \p in {(9.3,1.1),(11.5,-0.8),(10.1,-1.4),(11.2,1.3),(9.6,-0.4),(10.9,0.2)}
+ \fill[FSGrey] \p circle (3pt);
+\node[font=\small,anchor=south] at (0,2.05) {tight, on target};
+\node[font=\small,anchor=south] at (5.2,2.05) {tight, off target};
+\node[font=\small,anchor=south] at (10.4,2.05) {scattered};
+\end{tikzpicture}
+\end{center}
+Reliability is the \FSKey{tightness} of the cluster; validity also
+requires the cluster to sit on the \FSConcept{right target}. No
+coefficient in this topic can see where the target is.
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: proposition, example
+\begin{frame}[label=fse19-attenuation]{Unreliability Attenuates Correlations}
+\begin{proposition}
+Under classical measurement error, the observed correlation between two
+measures is $r_{\text{obs}}=r_{\text{true}}\sqrt{\text{rel}_x\,
+\text{rel}_y}$, where $\text{rel}_x$ and $\text{rel}_y$ are the
+reliabilities of the two measures.
+\end{proposition}
+\textbf{Example.} Suppose the true correlation is $r=0.50$ and the two
+reliabilities are $0.80$ and $0.90$. The correlation we can actually
+observe is then $r_{\text{obs}}=0.50\sqrt{0.72}\approx0.42$, because
+noise in either measure shrinks the association that reaches the data.
+This shrinkage is called \FSConcept{attenuation}, and it is one reason
+\FSKey{reliability} matters even when validity is the real question.
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: example, figure
+\begin{frame}[label=fse19-fig-attenuation]{Attenuation, Drawn Honestly}
+Observed correlation when the true correlation is $0.50$ and both
+measures share the same reliability, so $r_{\text{obs}}=0.50\times
+\text{reliability}$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=10.5cm,height=4.9cm,xmin=0.3,xmax=1.0,ymin=0.1,ymax=0.55,
+ xlabel={Reliability of each measure},ylabel={Observed correlation $r_{\text{obs}}$}]
+\addplot[FSBlue] table[x=reliability,y=r_obs,col sep=comma]{data/fig_attenuation.csv};
+\node[font=\small,anchor=west] at (axis cs:0.34,0.46)
+ {reliabilities $0.80$ and $0.90$: $r_{\text{obs}}\approx0.42$};
+\node[font=\small,anchor=west] at (axis cs:0.34,0.40)
+ {perfect reliability would give $0.50$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Even good reliabilities \FSWarn{shrink} what we can see; a modest
+observed correlation may be a strong relationship viewed through
+\FSConcept{noisy instruments}.
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: interpret, verify
+\begin{frame}[label=fse19-disattenuation]{Disattenuation Is a Correction, Not a Replacement}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{Disattenuation} divides the observed correlation by
+$\sqrt{\text{rel}_x\text{rel}_y}$ in an attempt to undo the shrinkage
+caused by measurement error.
+\item The corrected value is a \FSConcept{model-based} estimate, so it
+should be reported \FSGood{beside} the observed $r$, and never instead
+of it. The reader is entitled to see both what was measured and what
+the model infers.
+\item The uncertainty in the reliabilities themselves must also be
+acknowledged, because an imprecise reliability produces an imprecise
+correction, however exact the arithmetic looks.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: example
+\begin{frame}[label=fse19-translation]{Translation Is a Validity Question}
+Suppose a confidence scale is translated into Traditional Chinese for
+Hong Kong students. Back-translation can check that the \emph{words}
+survive the round trip, but it cannot check that the
+\FSConcept{measurement} survives it.
+\begin{itemize}\fsitems[0.9em]
+\item Do the response labels carry equal strength in both languages
+(Topic~E1.8), so that choosing the same label means the same thing in
+each version?
+\item Do the items function in the same way across the language groups,
+or is there \FSKey{differential item functioning}, in which an item
+behaves differently for equally confident students purely because of the
+language version?
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse19-language-evidence]{Evidence Before Comparing Language Groups}
+\begin{itemize}\fsitems[0.9em]
+\item The practical response is to \FSGood{pilot} the scale with
+bilingual respondents, to compare the distributions and the item--total
+patterns between the two versions, and to report that evidence openly.
+\item Comparing group means before comparable measurement has been
+established is H4/H6 territory: the observed gap may belong to the
+\FSWarn{instrument} rather than to the students.
+\item Translation is therefore part of the \FSConcept{validity
+argument}, not a clerical step that happens after the real measurement
+work is finished.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: example
+\begin{frame}[label=fse19-cantonese-transfer]{Transfer: A Cantonese Reading Assessment}
+Consider a Cantonese reading test for primary students. Its
+test--retest correlation $r$ is high and its $\alpha$ is high, yet its
+items reward memorised passages rather than comprehension of new text.
+\FSSynthetic
+\begin{itemize}\fsitems[0.9em]
+\item The reliability evidence cannot rescue the validity argument,
+because the failure occurs earlier: the \FSWarn{content coverage} does
+not match the construct of reading comprehension.
+\item A test can therefore pass every \FSKey{consistency} check in this
+topic and still fail as a measure of the thing it claims to measure.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse19-fairness]{Fairness Checks and Genuine Repair}
+\begin{itemize}\fsitems[0.9em]
+\item The fairness check asks whether the items advantage one
+home-language group over another at the \FSKey{same reading level},
+which is the differential item functioning awareness introduced in the
+translation discussion.
+\item Genuine repair means \FSGood{redesign}: writing new passages,
+rebuilding the blueprint against the intended construct, and
+re-piloting the revised test with fresh evidence.
+\item A bigger $n$ or a longer test built from the same items cannot
+repair the problem, because both merely measure the wrong thing more
+\FSWarn{precisely}.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: prompt, concept
+\begin{frame}[label=fse19-validity-prompt-weak]{Prompting for Validity: Structure the Argument}
+Validity is a conceptual subtopic, so the suited prompting example asks
+AI to \FSKey{structure an argument}, not to compute a coefficient.
+\begin{itemize}\fsitems[0.8em]
+\item A \FSWarn{weak prompt} --- ``Alpha is $0.83$, so write a paragraph
+proving our scale is valid'' --- asks the tool to commit exactly the
+fallacy this section warns against, and it will usually comply fluently.
+\item An \FSGood{improved prompt} supplies the intended interpretation
+and use, the item content and the reliability evidence already
+computed, then asks for a blueprint map, the evidence that would
+support or undermine the claim, and one scoped claim sentence beside
+one refusal sentence.
+\item The human still owns the argument: the tool can list missing
+evidence, but only the researcher can go and \FSConcept{collect} it.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-validity-prompt-1]{The Validity Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major drafting a validity argument for a synthetic six-item confidence scale for CUHK students, to be used only to compare groups in a teaching study. The items ask about speaking in tutorials, asking questions, presenting, group work, office hours and one reverse-worded item about avoiding discussion. Reliability evidence already computed: test-retest r = 0.82 over two weeks and standardised alpha = 0.83 for six items.
+\end{lstlisting}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse19-validity-prompt-2]{The Validity Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please help me structure the argument, not replace it: (1) map each item to the part of the construct it is meant to cover and name any uncovered part; (2) list what convergent, discriminant and predictive evidence would support or undermine the intended interpretation; (3) name threats from translation, response labels and differential item functioning if an English and a Traditional Chinese version are compared; (4) draft one scoped claim sentence and one sentence refusing an unsupported claim. Do not treat alpha or the test-retest correlation as evidence of validity, do not invent data or citations, and keep evidence, interpretation and assumptions in separate sections. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E1.9.3 | FS-STAGE: predict
+\begin{frame}[label=fse19-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this topic's scale in one confident sentence. Predict which word will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse19-cross-claim]{AI and Verification: The Too-Confident Summary}
+An AI might summarise our scale in the following confident sentence, and
+our job is to check that sentence rather than to repeat it.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``With $r=0.82$ and $\alpha=0.83$, the scale is proven reliable and
+valid for Hong Kong students.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Count}: are $n=60$, $k=6$, the two-week gap, the recoding
+rule and the missing responses all stated, so the claim can be located
+in a concrete study? \FSHcode{H1}
+\item \FSKey{Recompute}: recompute $\alpha$ from $k$ and $\bar r$,
+recompute the limits of agreement from the mean and SD of the
+differences, and check that the reverse item was recoded --- our two
+programs did exactly this and agreed to every printed digit.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: verify
+\begin{frame}[label=fse19-cross-continued]{Completing the C.R.O.S.S. Check}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Other tools}: repeat the analysis in a fresh chat or a
+second tool under the same contract, remembering that agreement is not
+proof, since both tools may quote the raw alpha as though it were the
+standardised alpha, or call consistency ``validity''.
+\item \FSKey{Statistical principles}: check the claim against the
+principles of this topic---correlation is not agreement, $\alpha$ grows
+mechanically with $k$, and reliability is not validity. \FSHcode{H2}
+\FSHcode{H4}
+\item \FSKey{Sources and scope}: the evidence holds for the population,
+the language version and the use that were actually studied, and
+stretching the claim to ``Hong Kong students'' in general is H4. The
+data here were invented for teaching. \FSSynthetic
+\item The word ``proven'' is therefore the first thing we delete: a
+reliability claim that survives all five checks is still only a claim
+about \FSConcept{consistency}, and the validity argument must be made
+separately, in words, with its own evidence.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E1.9.2, E1.9.3 | FS-STAGE: predict
+\begin{frame}[label=fse19-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 4 a report boasts $\alpha=0.94$ for a 20-item scale. Predict, before reading the question in full, which two numbers you will demand beside that alpha --- and what claim you will refuse.}
+\FSID{E1.9.2, E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9.2 | FS-STAGE: practice
+\begin{frame}[label=fse19-exercises-1]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.8em]
+\item A scale has mean inter-item correlation $\bar r=0.35$. Compute
+the standardised $\alpha$ for $k=8$ items and for $k=4$ items, and
+state what the comparison warns against.
+\item The observed correlation is $r=0.30$, one measure has reliability
+$0.75$, and the other measure is exact. What is the disattenuated
+correlation, and what reporting rule governs how you present it?
+\item A split-half correlation is $r_{hh}=0.70$. What is the
+Spearman--Brown estimate of the full-length reliability?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.9.2}
+\end{frame}
+
+% FS-ID: E1.9.3 | FS-STAGE: practice
+\begin{frame}[label=fse19-exercises-2]{Exercises (2 of 3)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{4}
+\item \textbf{Transfer.} A fitness app's step count agrees with a
+reference counter on average, but its limits of agreement are
+$\pm2{,}000$ steps. Is the app reliable, and is it valid for ranking
+users? Answer the two questions separately.
+\item \textbf{Refusal.} A report claims that ``$\alpha=0.94$, so our
+20-item scale validly measures wellbeing in all Hong Kong students.''
+Refuse the claim, or repair it into a defensible one.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E1.9.3}
+\end{frame}
+
+
+% FS-ID: E1.9 | FS-STAGE: stop gate
+\begin{frame}[label=fse19-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E1.9}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.9 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse19-exercises-1-answer-1]{Answer: Exercises (1 of 3)}
+\textbf{Answer.} (1) The two values are $0.81$ and $0.68$, which shows that
+length alone moves $\alpha$, so $k$ and $\bar r$ must always be
+reported beside it. (2) The disattenuated value is
+$0.30/\sqrt{0.75}\approx0.35$, and it is reported beside the observed
+$0.30$ together with its assumptions. (3) The Spearman--Brown estimate
+is $2(0.70)/1.70\approx0.82$.
+\FSID{E1.9}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E1.9 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse19-exercises-2-answer-2]{Answer: Exercises (2 of 3)}
+\textbf{Answer.} (4) The ranking of users may still be consistent, but the
+agreement is poor for individual counts, and the limits must be judged
+against a stated tolerance. (5) The claim should be refused, because
+$\alpha$ is length-inflated consistency rather than validity, and ``all
+Hong Kong students'' outruns the sampled population. \FSHcode{H4}
+\FSID{E1.9}
+\end{frame}
+\fi
+
+% FS-ID: E1.9.2 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse19-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A five-item belonging scale is piloted
+with $48$ students; items are scored $1$ to $5$, higher means stronger
+belonging, and item $5$ is reverse-worded. \FSSynthetic{} The data are
+shipped in \texttt{data/transfer\_belonging\_items\_synthetic.csv}
+($48$ rows, no missing values, item $5$ shipped raw). Modify the
+improved alpha prompt for this dataset, run the resulting code in both
+R and Python, and report $k$, $\bar r$, the raw alpha and the
+standardised alpha, named separately, plus the forgotten-recoding
+values. Explain one default or assumption difference between the two
+languages, and finish with a one-sentence C.R.O.S.S. audit of your own
+output.
+\end{enumerate}
+\FSID{E1.9.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E1.9 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse19-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $48$ rows, no missing values, $k=5$ items
+with item $5$ recoded as $6$ minus its raw value. The mean inter-item
+correlation is $\bar r=0.375$, the raw alpha is $0.752$ and the
+standardised alpha is $0.750$, so the two coefficients nearly coincide
+because the item variances are similar. Forgetting the recoding
+collapses $\bar r$ to $0.054$, the raw alpha to $0.171$ and the
+standardised alpha to $0.222$, which is a coding failure, not evidence
+about belonging. The default difference to name is that R's
+\texttt{cov} and \texttt{cor} propagate missing values unless
+\texttt{use} is set, whereas pandas correlations use pairwise complete
+rows silently (and numpy's SD needs \texttt{ddof=1} to match R).
+C.R.O.S.S. audit: counts were printed first, $k$ and $\bar r$ were
+recomputed beside both alphas in two languages that cross-checked each
+other, alpha was read as consistency under tau-equivalence rather than
+validity, and the synthetic pilot supports no claim about real
+students' belonging.
+\FSID{E1.9}
+\end{frame}
+\fi
+
+% FS-ID: E1.9.3 | FS-STAGE: scope
+\begin{frame}[label=fse19-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item This topic covers \FSKey{classical} reliability and validity only,
+so factor-analytic and item response theory (IRT) approaches lie beyond
+the scope of this elective.
+\item Within that scope, the discipline is consistent: report the
+correlation with its interval, report agreement against a stated
+tolerance, and report $\alpha$ together with $k$ and $\bar r$.
+\item Above all, no coefficient replaces a \FSConcept{validity
+argument} for the intended interpretation and use, because consistency
+can never by itself establish that the right thing is being measured.
+\end{itemize}
+\FSID{E1.9.3}
+\end{frame}
+
+% FS-ID: E1.9 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse19-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the reliability of a synthetic teaching dataset about [construct] in [population]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), [score or item columns with units and direction], and [reverse-worded columns and their recoding rule]; missing codes are [codes/none]. The design is [retest gap / single administration], with [intervention or none] in between. My question is: [relative order and agreement / do the items hang together]?
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints rows and missing cells first; (2) recodes reverse items explicitly; (3) prints n, k where relevant, means and SDs; (4) computes [Pearson r with Fisher interval and Bland-Altman limits / mean inter-item correlation, raw alpha and standardised alpha, named separately]; (5) runs one damage check, such as a constant shift or a forgotten recoding. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, name every default, and do not claim validity or causation beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+% FS-ID: E1.9 | FS-STAGE: credits
+\begin{frame}[label=fse19-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item All scenarios in this topic --- the CUHK confidence scale, the
+Cantonese reading assessment, the fitness-app and wellbeing exercises
+--- are original teaching constructions written for FlippedStat; no
+adapted textbook example is used and no external credit is owed.
+\item The test--retest, item-level and belonging-transfer datasets are
+synthetic teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected values;
+every statistical figure is plotted from a script-generated CSV in that
+folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification
+section was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E1.9}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E1.9 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse19-appendix-weak]{Appendix: Weak Prompts (Do Not Use)}
+Shown only so that their missing pieces are visible; do not paste these into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Is this confidence scale reliable? Analyse the two scores and tell me yes or no.
+
+Is alpha good for this scale? Tell me if the questionnaire is valid.
+\end{lstlisting}
+They name no file, no gap, no recoding rule, no method and no scope, and they ask for verdicts instead of checkable work.
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-tr-1]{Appendix: Test--Retest Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the test-retest reliability of a synthetic teaching dataset. The file 'confidence_test_retest_synthetic.csv' has 60 rows and 3 columns: 'student_id' (1 to 60), 'first_score' and 'retest_score' (total confidence score in points, measured two weeks apart with no intervention in between); there are no missing-value codes. My question is: do students keep their relative order, and does each student get nearly the same score again?
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-tr-2]{Appendix: Test--Retest Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows and missing cells first; (2) prints the mean and SD of each score; (3) computes the Pearson correlation with a Fisher z 95 percent confidence interval, naming the method; (4) computes the mean and SD of retest minus first and the 95 percent Bland-Altman limits of agreement; (5) repeats the correlation and mean difference after adding 5 points to every retest score, as a shift check. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not declare the scale reliable from the correlation alone, and make no causal claim. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-alpha-1]{Appendix: Alpha Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the internal consistency of a synthetic teaching dataset. The file 'confidence_items_synthetic.csv' has 60 rows and 7 columns: 'student_id' (1 to 60), 'item1' to 'item5' (Likert items scored 1 to 5, higher means more confident) and 'item6_reverse_raw' (a reverse-worded item scored 1 to 5 as answered, so it must be recoded as 6 minus the raw value before analysis); there are no missing-value codes. My question is: do the six items hang together, and which alpha am I being quoted?
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-alpha-2]{Appendix: Alpha Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows and missing cells first; (2) recodes the reverse item explicitly and prints each item mean and SD; (3) prints k, the mean inter-item correlation, the raw Cronbach alpha and the standardised Cronbach alpha, naming which is which; (4) repeats the calculation without recoding, so I can see the damage; (5) prints the odd-even split-half correlation and its Spearman-Brown correction. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, state the tau-equivalence and one-dimension assumptions, and do not claim validity from alpha. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. Test-retest debugging: 'Here is the error message I got: [paste it]. Explain what it means, give corrected code showing what changed, and check whether I subtracted in the order retest minus first.'
+2. Test-retest assumptions: 'Plot retest against first and the Bland-Altman plot from the same file, and tell me whether the spread of differences changes with the mean score.'
+3. Test-retest scope: 'Rewrite your interpretation in two sentences, one about relative order and one about agreement against a stated tolerance, without the word reliable standing alone.'
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. Alpha debugging: 'My alpha came out near 0.51 instead of 0.83. List the coding checks you would run before blaming the construct, starting with the reverse item.'
+5. Alpha defaults: 'Explain each line of this code and every default, especially the covariance divisor, pairwise versus complete-case correlations, and raw versus standardised alpha.'
+6. Alpha sensitivity: 'Print the corrected item-total correlations and alpha if each item is deleted, and explain why deleting an item only to raise alpha can harm content coverage.'
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-validity-1]{Appendix: Validity Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major drafting a validity argument for a synthetic six-item confidence scale for CUHK students, to be used only to compare groups in a teaching study. The items ask about speaking in tutorials, asking questions, presenting, group work, office hours and one reverse-worded item about avoiding discussion. Reliability evidence already computed: test-retest r = 0.82 over two weeks and standardised alpha = 0.83 for six items.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-validity-2]{Appendix: Validity Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please help me structure the argument, not replace it: (1) map each item to the part of the construct it is meant to cover and name any uncovered part; (2) list what convergent, discriminant and predictive evidence would support or undermine the intended interpretation; (3) name threats from translation, response labels and differential item functioning if an English and a Traditional Chinese version are compared; (4) draft one scoped claim sentence and one sentence refusing an unsupported claim. Do not treat alpha or the test-retest correlation as evidence of validity, do not invent data or citations, and keep evidence, interpretation and assumptions in separate sections. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the belonging-scale exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the internal consistency of a synthetic teaching dataset. The file 'transfer_belonging_items_synthetic.csv' has 48 rows and 6 columns: 'student_id' (1 to 48), 'item1' to 'item4' (belonging items scored 1 to 5, higher means stronger belonging) and 'item5_reverse_raw' (a reverse-worded item scored 1 to 5 as answered, to be recoded as 6 minus the raw value); there are no missing-value codes. My question is: do the five items hang together, and which alpha am I being quoted?
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints the number of rows and missing cells first; (2) recodes the reverse item explicitly; (3) prints k, the mean inter-item correlation, the raw Cronbach alpha and the standardised Cronbach alpha, naming which is which and naming one default that differs between the two languages; (4) repeats the calculation without recoding. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, finish with a one-sentence C.R.O.S.S. audit, and do not claim validity from alpha. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major checking the reliability of a synthetic teaching dataset about [construct] in [population]. The file '[file]' has [rows] rows and [columns] columns: '[id]' ([range]), [score or item columns with units and direction], and [reverse-worded columns and their recoding rule]; missing codes are [codes/none]. The design is [retest gap / single administration], with [intervention or none] in between. My question is: [relative order and agreement / do the items hang together]?
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}
+
+\begin{frame}[fragile,label=fse19-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) prints rows and missing cells first; (2) recodes reverse items explicitly; (3) prints n, k where relevant, means and SDs; (4) computes [Pearson r with Fisher interval and Bland-Altman limits / mean inter-item correlation, raw alpha and standardised alpha, named separately]; (5) runs one damage check, such as a constant shift or a forgotten recoding. State whether randomness is used, and set a seed if it is. Present results, interpretation and assumptions separately, name every default, and do not claim validity or causation beyond the design. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E1.9}
+\end{frame}

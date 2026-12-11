@@ -1,6 +1,6 @@
 # Topic E4.10 prompts (source files; students copy from the slides)
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -27,7 +27,7 @@ which promotion will raise sales the most.
 You are helping with a FlippedStat lab on association rules.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
 File: baskets_synthetic.csv, 200 rows, 5 columns, in
 transaction (time) order. One row is one basket.
@@ -92,9 +92,9 @@ of the pooled confidence? Use no causal language.
 You are helping with a FlippedStat lab on association rules.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
-File: library_synthetic.csv, 120 rows, 3 columns. One row is
+File: library_synthetic.csv (scoped: E4_10/library_synthetic.csv), 120 rows, 3 columns. One row is
 one library loan basket.
 Variables, all 0/1 indicators with no missing-value codes:
 statistics_textbook, highlighter, notebook. Missing values
@@ -123,7 +123,7 @@ with a one-sentence C.R.O.S.S. audit of your own output.
 
 ```text
 Prompt card: association rules
-1. Paste the five-clause contract (Topic 1.9) word for word.
+1. Paste the five-clause contract (Topic 1.4) word for word.
 2. Name the file, n, basket definition, items, 0/1 coding,
    missing codes; print rows, missing counts, item counts.
 3. State support and confidence thresholds before mining,

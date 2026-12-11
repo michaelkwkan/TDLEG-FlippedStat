@@ -1,0 +1,1101 @@
+% Topic E3.4 Cross-validation in practice | v1.4 upgrade 2026-12-10
+% Numbers: data/verify_E3_4_v14.py (expected values in
+% data/E3_4_expected_values.txt); code/outputs/prompts shipped.
+% Preserved v1.2 numbers: grouped 5.72 vs 10.27, nested 125 + 25 = 150
+% fits, inner-best 6.28 vs outer 7.00, leakage R2 0.19 vs -0.19.
+\section{Grouped and time-aware folds}
+% FS-ID: E3.4.1 | FS-STAGE: question
+\begin{frame}[label=fse34-lo]{Cross-Validation in Practice: Where This Topic Sits}
+\FSLO{\textbf{E3.LO2} --- explain the bias-variance trade-off and tune
+models inside cross-validation without leakage.}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers three subtopics in order: \FSConcept{grouped and
+time-aware folds}, \FSConcept{nested tuning}, and \FSConcept{preprocessing
+inside folds}.
+\item One question runs through all three: does the validation design
+imitate the \FSKey{deployment} the model will actually face?
+\item Later, we shall run the whole design in R and Python from Copilot
+prompts, and we shall check the output before believing it.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: question
+\begin{frame}[label=fse34-predict1]{Predict First: New Students or New Schools?}
+\FSPredict{A model will be used next year in schools it has never seen.
+Predict: will random row-wise folds overstate, understate, or correctly
+state its error there, and by roughly what factor? Commit to an answer
+before the next slides.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep the deployment unit in view: the answer turns on whether a
+school can appear on \FSKey{both sides} of a split.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: question
+\begin{frame}[label=fse34-deployment]{The Fold Must Imitate Deployment}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a model predicts a Hong Kong student's score from the
+records held by that student's school.
+\item Suppose further that the model will be used next year, and that it
+will be used in schools that it has never seen.
+\item Random $k$-fold cross-validation holds out random \FSKey{rows} from
+the data file.
+\item Because the rows are chosen at random, every school appears in both
+the training folds and the test folds.
+\item The validation therefore answers a question about new students in
+\FSConcept{familiar} schools, whereas deployment asks about students in
+\FSConcept{new} schools.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: concept, definition
+\begin{frame}[label=fse34-definitions]{Grouped Folds and Time-Aware Folds}
+\begin{definition}[Grouped and time-aware folds]
+We call a design \emph{grouped folds} when it assigns each whole group,
+such as a school, a patient, or a household, to one fold only, so that no
+group appears on both sides of the split. We call a design
+\emph{time-aware folds} when it trains only on the past and tests only on
+the future, as in a rolling-origin design, and never does the reverse.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The fold design must match the \FSKey{deployment question} that the
+model will face in practice.
+\item New rows, new groups, and future rows are three different
+\emph{estimands}, and each one needs its own fold design.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: proposition
+\begin{frame}[label=fse34-prop]{Why Random Folds Flatter Grouped Data}
+\begin{proposition}
+Let $y_{gi}=\mu_g+\varepsilon_{gi}$, where the school effect $\mu_g$ has
+standard deviation $\tau$ and the noise $\varepsilon$ has standard
+deviation $\sigma$, and suppose that the two are independent. If we predict
+a \FSConcept{seen} school by its training mean, then the error variance is about
+$\sigma^2$. If instead we predict an \emph{unseen} school by the overall
+mean, then the error variance is $\tau^2+\sigma^2$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The quantity $\tau$ measures how much the true school levels differ
+from one another.
+\item The quantity $\sigma$ measures how much individual students vary
+around the level of their own school.
+\item Random folds estimate the first error variance, whereas deployment
+to new schools incurs the second one.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: proof, remark
+\begin{frame}[label=fse34-proof]{Proof: The Gap Is Exactly the School Effect}
+\begin{proofup}
+For a seen school, the prediction error is $y-\hat\mu_g\approx\varepsilon$,
+and so its variance is $\sigma^2$, apart from a small estimation term. For
+an unseen school, the prediction error is
+$y-\bar y\approx(\mu_g-\bar\mu)+\varepsilon$, and independence then gives
+the variance $\tau^2+\sigma^2$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The gap between the two variances is exactly $\tau^2$, and this gap
+is precisely what random folds hide from us.
+\item Random folds hide the gap because they let the model memorise the
+level of each group during training.
+\item As a numerical illustration, suppose that $\tau=8$ marks and that
+$\sigma=5$ marks.
+\item The root mean squared error for an unseen school is then about
+$\sqrt{64+25}=9.43$ marks, however good the within-school fit may be.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse34-grouped-example]{Worked Example: Same Model, Two Fold Designs}
+\begin{itemize}\fsitems[0.5em]
+\item This example uses data \FSSynthetic{} with $20$ schools and $10$
+students in each school.
+\item We set the school-effect standard deviation to $\tau=8$ marks and
+the noise standard deviation to $\sigma=5$ marks, and we use seed $3401$.
+\item The predictor in both designs is the training mean of the student's
+school.
+\end{itemize}
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=22pt,bar shift=0pt,
+  ylabel={CV RMSE (marks)}, xtick={1,2},
+  xticklabels={Random folds,Grouped folds},
+  ymin=0, ymax=13, xmin=0.55, xmax=2.45, tick label style={font=\footnotesize},
+  label style={font=\small}, title style={font=\small\bfseries},
+  title={Random folds hide the school effect: 5.72 vs 10.27 marks}]
+\addplot[fill=FSBlue!55,draw=FSNavy,bar shift=0pt]
+  table[col sep=comma,x=x,y=rmse,restrict x to domain=0.5:1.5]
+  {data/fig_grouped_folds.csv};
+\addplot[fill=FSError!55,draw=FSError,bar shift=0pt]
+  table[col sep=comma,x=x,y=rmse,restrict x to domain=1.5:2.5]
+  {data/fig_grouped_folds.csv};
+\draw[dashed,thick,FSAmber] (axis cs:0.6,9.43) -- (axis cs:2.4,9.43)
+  node[pos=0.5,below,font=\small,fill=white,inner sep=1pt]{theory $\sqrt{8^2+5^2}=9.43$};
+\node[font=\small\bfseries] at (axis cs:1,6.4) {5.72};
+\node[font=\small\bfseries] at (axis cs:2,11.5) {10.27};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse34-reading]{Reading the Two Numbers Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item The grouped root mean squared error is $1.80$ times the random-fold
+figure, because $10.27$ divided by $5.72$ is about $1.80$.
+\item Neither number is wrong, because the two designs answer two
+different \emph{deployment questions}.
+\item Both numbers sit above their theory values, since $5.72$ exceeds
+$\sigma=5$ and since $10.27$ exceeds $9.43$.
+\item This happens partly because we are looking at one synthetic
+realisation of the data.
+\item It also happens because estimating each training mean adds variance,
+and the seen-school expectation is about $5.30$ marks rather than $5$
+marks.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fse34-timeaware]{Time-Aware Folds: Never Train on the Future}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that we are predicting next month's crowding on the MTR, or
+suppose that we are predicting next term's scores.
+\item In either case, random folds leak the future's level, trend, and
+shocks into the training data.
+\item A \FSConcept{rolling-origin} design instead moves the test block forward
+in time, as the diagram below shows.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,font=\small]
+\node[fsbox,text width=34mm] (a) {Train Jan--Jun\\test Jul};
+\node[fsbox,text width=34mm,right=of a] (b) {Train Jan--Jul\\test Aug};
+\node[fsbox,text width=34mm,right=of b] (c) {Train Jan--Aug\\test Sep};
+\draw[fsarrow] (a) -- (b); \draw[fsarrow] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1 | FS-STAGE: concept, example
+\begin{frame}[label=fse34-embargo]{Rolling Origin, Embargo, and Transfer}
+\begin{itemize}\fsitems[0.9em]
+\item In a \FSConcept{rolling-origin} design, we expand or slide the training
+window, and each test block lies strictly after its training data.
+\item We add an \FSConcept{embargo} when outcomes overlap in time, as they do
+for a $30$-day readmission outcome.
+\item The embargo leaves a gap between training and testing, so that no
+training label uses events from the test period.
+\item The same clinic data can need either design, because repeated visits
+per patient call for grouped folds, whereas forecasting clinic demand
+calls for time-aware folds.
+\item The two designs then give two different but equally honest answers,
+because they ask two different questions.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+\section{Nested tuning}
+% FS-ID: E3.4.2 | FS-STAGE: question
+\begin{frame}[label=fse34-predict2]{Predict First: The Best Score You Saw}
+\FSPredict{You try six tuning values, pick the one with the best
+cross-validation score, and report that best score. Predict: is the
+reported number unbiased, optimistic, or pessimistic for deployment,
+even if every individual score was unbiased?}
+\begin{itemize}\fsitems[0.8em]
+\item The key word is \FSKey{minimum}: we report the smallest of several
+noisy numbers, not a typical one.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: question
+\begin{frame}[label=fse34-tuning-cheating]{Tuning on the Score You Report Is Cheating (Quietly)}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that you try $6$ values of a tuning parameter, and suppose
+that you pick the value with the best cross-validation score.
+\item Suppose that you then report that best score as the expected
+performance of the model.
+\item The reported number is the \FSKey{minimum} of $6$ noisy estimates,
+and a minimum of noisy estimates is biased downward.
+\item This bias remains even when every individual estimate is unbiased
+on its own.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: concept, definition
+\begin{frame}[label=fse34-nested-def]{Nested Cross-Validation}
+\begin{definition}[Nested cross-validation]
+We call the folds that choose the tuning parameter the \FSConcept{inner folds}.
+We call the folds that estimate performance, and that the choice never
+touches, the \FSConcept{outer folds}. In nested cross-validation, the whole
+tuning procedure is what gets evaluated, rather than one lucky parameter
+value.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Inside each outer fold, we re-run the entire inner tuning procedure
+from the beginning.
+\item The outer score therefore measures the procedure that we will
+actually deploy, including its selection step.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: proposition
+\begin{frame}[label=fse34-selection-prop]{Selection Bias, Stated Precisely}
+\begin{proposition}
+Let $\hat R_1,\ldots,\hat R_m$ be cross-validation error estimates for $m$
+candidate settings, and let the true errors be $R_j=\E[\hat R_j]$. Then
+$\E[\min_j \hat R_j]\le \min_j R_j$ holds, and the inequality is strict
+whenever the winner is sometimes decided by noise.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The left-hand side is the expected value of the score that we would
+report after tuning.
+\item The right-hand side is the true error of the best candidate setting.
+\item The proposition therefore says that the reported score is
+\FSWarn{optimistic} in expectation.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: proof, remark
+\begin{frame}[label=fse34-selection-proof]{Selection Bias, Proved in Two Lines}
+\begin{proofup}
+For each fixed $j$, we have $\min_i\hat R_i\le\hat R_j$, and taking
+expectations gives $\E[\min_i\hat R_i]\le\E[\hat R_j]=R_j$. Because this
+holds for every $j$, it also holds for the smallest $R_j$. Equality would
+need the same setting to win almost surely. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item More candidates enlarge the optimism, because a minimum over more
+noisy estimates reaches further downward.
+\item Noisier folds and flatter true curves also enlarge the optimism,
+because noise then decides the winner more often.
+\item Nested cross-validation removes the optimism by re-running the
+selection inside each outer fold.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse34-counting]{Worked Example: Counting the Fits}
+\begin{example}
+Suppose that we use $5$ outer folds and $4$ inner folds, and suppose that
+we compare $6$ candidate settings. How many model fits does the nested
+procedure require?
+\end{example}
+\begin{solution*}
+Within each outer fold, the inner tuning fits $4\times6=24$ models, and we
+then fit $1$ further model with the chosen setting. The nested
+cross-validation therefore requires $5\times(4\times6+1)=125$ fits in
+total. For deployment, we re-run the inner tuning on all of the data,
+which requires $4\times6+1=25$ more fits and brings the total to $150$
+fits. No single chosen setting carries over from the outer folds to the
+deployed model.
+\end{solution*}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse34-pricing]{Worked Example: Pricing the Optimism}
+\begin{itemize}\fsitems[0.7em]
+\item The table below shows a set of scores \FSSynthetic{} from the
+design that we counted in ``Worked Example: Counting the Fits''.
+\item Each column records one outer fold, and the final column records
+the mean over the $5$ outer folds.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lccccc c@{}}\toprule
+Outer fold & 1 & 2 & 3 & 4 & 5 & mean\\\midrule
+Inner-best RMSE & 6.2 & 6.5 & 6.0 & 6.4 & 6.3 & 6.28\\
+Outer RMSE & 6.9 & 7.4 & 6.6 & 7.1 & 7.0 & 7.00\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The inner-best mean of $6.28$ marks overstates the performance by
+$0.72$ marks, because $7.00$ minus $6.28$ equals $0.72$.
+\item We should therefore report $7.00$ marks as the expected performance.
+\item We should deploy the model by re-running the tuning on all of the
+data, rather than by keeping one setting from an outer fold.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse34-worth]{When Is Nesting Worth Its Cost?}
+\begin{itemize}\fsitems[0.9em]
+\item You should \FSGood{always nest} when the cross-validation score will
+be quoted as the expected performance.
+\item This rule applies whenever any choice was made by looking at
+cross-validation scores, whether the choice concerned a parameter, a set
+of features, or a model family.
+\item A single \FSConcept{untouched test set} is the cheaper alternative,
+because you can tune by cross-validation on the training part and then
+evaluate once on the test set.
+\item That alternative estimates one fitted model rather than the tuning
+procedure, and its variance can be large.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse34-spread]{Reporting the Spread, and a Refusal}
+\begin{itemize}\fsitems[0.9em]
+\item You should report the \FSKey{spread} of the outer scores, and not
+only their mean.
+\item The fold scores share training data with one another, so a naive
+standard error would understate the uncertainty.
+\item We must \FSWarn{refuse} the claim that tuning by cross-validation
+and reporting the best cross-validation score gives test performance.
+\item Adding more folds never repairs that claim, and only nesting or a
+held-out set can repair it.
+\end{itemize}
+\FSID{E3.4.2}
+\end{frame}
+
+\section{Preprocessing inside folds}
+% FS-ID: E3.4.3 | FS-STAGE: question
+\begin{frame}[label=fse34-predict3]{Predict First: Harmless Scaling?}
+\FSPredict{Before cross-validation, you standardise every predictor
+using the full file, because scaling feels like bookkeeping rather than
+modelling. Predict: is the resulting score honest, slightly optimistic,
+or badly optimistic, and which preprocessing step would be worst?}
+\begin{itemize}\fsitems[0.8em]
+\item Ask of every step: did it \FSKey{learn} anything from the test
+rows, however small?
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: question
+\begin{frame}[label=fse34-every-step]{Every Fitted Step Belongs Inside the Fold}
+\begin{itemize}\fsitems[0.9em]
+\item Scaling, imputation, encoding, feature selection, and target
+transforms all \FSKey{learn from data}.
+\item If we fit such a step once on the full file, then it leaks
+test-fold information into the training data.
+\item This leakage happens even when the model itself is cross-validated
+correctly.
+\item We therefore need a rule that tells us where every fitted step
+belongs.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: concept, definition
+\begin{frame}[label=fse34-pipeline]{The Pipeline Rule}
+\begin{definition}[Pipeline rule]
+A preprocessing step is part of the model. In each fold, we fit the step on
+the training part only, and we then apply it, frozen, to the test part.
+Anything that was computed using test rows, such as a mean, a standard
+deviation, or a selected feature list, invalidates the fold as an estimate
+of deployment performance to unseen rows, which is the estimand that we
+teach here.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The word \FSConcept{frozen} means that the test rows cannot change the
+fitted step in any way.
+\item A software \FSConcept{pipeline} object enforces this rule for us, because
+it refits every step inside each fold.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse34-leak-example]{Worked Example: Selecting Features From Pure Noise}
+Data \FSSynthetic{} with seed $3403$: $n=80$, $p=200$ predictors, and
+the outcome is pure noise ($R^2=0$). We select the $5$ predictors most
+correlated with $y$, then run $5$-fold cross-validation.
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=4.5cm,ybar,bar width=22pt,bar shift=0pt,
+  ylabel={CV $R^2$ (pooled)}, xtick={1,2},
+  xticklabels={Select on all data,Select inside folds},
+  ymin=-0.3, ymax=0.35, xmin=0.55, xmax=2.45,
+  tick label style={font=\footnotesize},
+  label style={font=\small}, title style={font=\small\bfseries},
+  title={Leakage invents signal: $R^2=0.19$ from noise; honest $R^2=-0.19$}]
+\addplot[fill=FSError!55,draw=FSError,bar shift=0pt]
+  table[col sep=comma,x=x,y=r2,restrict x to domain=0.5:1.5]
+  {data/fig_leakage.csv};
+\addplot[fill=FSGreen!55,draw=FSGreen,bar shift=0pt]
+  table[col sep=comma,x=x,y=r2,restrict x to domain=1.5:2.5]
+  {data/fig_leakage.csv};
+\draw[thick,FSNavy] (axis cs:0.55,0) -- (axis cs:2.45,0);
+\node[font=\small\bfseries] at (axis cs:1,0.24) {0.19};
+\node[font=\small\bfseries] at (axis cs:2,-0.25) {$-0.19$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse34-leak-reading]{Reading the Leakage Example Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item The leaky root mean squared error is $0.90$, whereas the honest root
+mean squared error is $1.09$, and the noise standard deviation is $1$.
+\item Feature selection is the strongest leak, because it searches over
+many predictors for the ones that happen to fit the noise.
+\item Leaks from scaling and imputation are usually smaller, and they
+carry favourable \FSWarn{expected} optimism, although any one sample can
+move either way.
+\item The $R^2$ values in this example are pooled over the folds, rather
+than averaged from fold-wise $R^2$ values.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse34-audit-fits]{A Leak Audit: Search for Fits Before the Split}
+\begin{itemize}\fsitems[0.8em]
+\item Search your script for any fitting that happens before the split,
+such as \texttt{fit\_transform}, \texttt{fillna(df.mean())}, feature
+ranking, target encoding, or deduplication that uses the outcome.
+\item Each such step must move inside the fold loop, so that it is fitted
+on training rows only.
+\item Removing exact duplicates \emph{before} splitting is different,
+because that step repairs duplicate leakage.
+\item Deduplication that depends on the outcome is the leak, because the
+outcome of a test row then influences the training data.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse34-audit-unit]{A Leak Audit: Check the Unit of the Split}
+\begin{itemize}\fsitems[0.8em]
+\item Check whether rows from one student, school, or patient appear on
+both sides of the split, as they did in ``Worked Example: Same
+Model, Two Fold Designs''.
+\item Check whether future rows appear in the training data, as they would
+without the time-aware design.
+\item Check whether you tuned on the score that you report, as in the nested
+tuning examples.
+\item These are leaks that no pipeline object can fix for you, because
+they concern the design of the split itself.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse34-transfer-hk]{Transfer: Hospitals and Hong Kong Schools}
+\begin{itemize}\fsitems[0.9em]
+\item In a hospital readmission model, a feature called ``days since last
+visit'' leaks future visits if we compute it over the whole record.
+\item The same feature is legitimate if we compute it as of the
+prediction date, because it then uses only information that we would
+have.
+\item When we predict HKDSE results from school records, we should group
+by school if deployment is to new schools.
+\item We should instead split by cohort year if deployment is to the next
+cohort, and we should say which design we used.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, question
+\begin{frame}[label=fse34-predict4]{Predict First: Auditing with AI}
+\FSPredict{We are about to ask Copilot to cross-validate a ridge model
+for students in new schools. Predict the three design decisions it is
+most likely to guess wrong if the prompt does not decide them.}
+\begin{itemize}\fsitems[0.8em]
+\item AI writes fluent cross-validation code, but it uses random folds
+and pre-scaled data by default.
+\item The three decisions are the \FSKey{deployment unit}, the
+\FSKey{grouping column}, and where the preprocessing is fitted.
+\item Our defence is to decide all three in the prompt, and then to
+audit fold-level output rather than trust a single mean.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, variables, deployment unit, grouping column
+or checks, so any score returned is \FSWarn{uncheckable}.
+\item Worse, ``tune it so the score is as good as possible'' invites
+tuning on the reported score, which is exactly the selection bias of
+the nested tuning section.
+\item \FSGood{Improved:} the prompt on the next three slides, which states
+the role, the file, the variables and types, the deployment to new
+schools, the recorded folds, the inner tuning, the pipeline rule, the
+packages, the counts to print first, and the separation of results,
+interpretation and assumptions.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-prompt1]{The Improved Prompt, in Full (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste all three parts together into
+Copilot (CUHK account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-prompt2]{The Improved Prompt, in Full (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued): paste immediately after
+part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=23]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-prompt3]{The Improved Prompt, in Full (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued): paste immediately after
+part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=24,lastline=34]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.7em]
+\item Clause 2 is why the next slides show code and verbatim output,
+not just a score.
+\item Clause 1 is why the counts and missing values come first, before
+any modelling.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-r1]{Generated R Code: Nested Grouped CV (1 of 4)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=14]{code/nested_grouped_cv.R}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-r2]{Generated R Code (2 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=28]{code/nested_grouped_cv.R}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-r3]{Generated R Code (3 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=29,lastline=42]{code/nested_grouped_cv.R}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-r4]{Generated R Code (4 of 4, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=43,lastline=54]{code/nested_grouped_cv.R}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-py1]{Generated Python Code: Nested Grouped CV (1 of 4)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4,
+NumPy 1.26.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/nested_grouped_cv.py}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-py2]{Generated Python Code (2 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/nested_grouped_cv.py}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-py3]{Generated Python Code (3 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/nested_grouped_cv.py}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse34-code-py4]{Generated Python Code (4 of 4, Continued)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4), continued.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=48]{code/nested_grouped_cv.py}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-out-r]{Actual R Output (Verbatim, 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/nested_grouped_cv_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The count check comes first: \FSNum{$200$ rows}, $20$ schools,
+$12$ missing values of \texttt{prior\_score}, and $4$ test schools in
+every outer fold.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-out-r2]{Actual R Output (Verbatim, 2 of 2, Continued)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=14]{outputs/nested_grouped_cv_r.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-out-py1]{Actual Python Output (Verbatim, 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=13]{outputs/nested_grouped_cv_python.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-out-py2]{Actual Python Output (Verbatim, 2 of 3, Continued)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=14,lastline=18]{outputs/nested_grouped_cv_python.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-out-py3]{Actual Python Output (Verbatim, 3 of 3, Continued)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=19,lastline=21]{outputs/nested_grouped_cv_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees with R on every fold, because both programs
+implement the same named design on the same recorded folds.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse34-reading-output]{Reading the Output Honestly}
+\begin{itemize}\fsitems[0.7em]
+\item The number to report is the \FSKey{outer mean RMSE} of
+\FSNum{$7.00$ marks}, with fold scores from $6.29$ to $7.52$ marks, so
+the spread across new schools is part of the answer.
+\item Every outer fold chose $\alpha=10$, so the tuning procedure was
+stable here, but the outer score still had to be measured without
+touching it.
+\item The inner-best mean, $7.04$ marks, is \FSWarn{not} the reported
+performance: it is a selected minimum, and it also comes from smaller
+training sets, so in any one realisation it need not sit below the
+outer mean.
+\item The procedure cost $5\times(4\times5+1)=105$ fits, and
+deployment re-tuning on all of the data would cost $21$ more, for
+$126$ fits in total.
+\item In R, the same structure can be built with the \texttt{recipes}
+package and grouped resampling; in Python, with a pipeline object and
+grouped splitters. The structure, not the package, is the point.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse34-defaults]{Reading the Output: Defaults Compared (1 of 2)}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{Fold randomness:} R \texttt{sample()} after
+\texttt{set.seed()} and NumPy \texttt{default\_rng().permutation()}
+give different folds even at the same seed number, so we recorded
+\texttt{outer\_fold} in the file and dealt inner folds
+deterministically. No randomness remains in the shipped code, so no
+seed is needed there; the data were generated with seed $3427$.
+\item \textbf{The scaler:} R \texttt{sd()} divides by $n-1$, whereas
+NumPy \texttt{std()} divides by $n$ by default (\texttt{ddof=0}), so
+the Python code sets \texttt{ddof=1} explicitly and the two languages
+then agree to four decimals.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse34-defaults2]{Reading the Output: Defaults Compared (2 of 2, Continued)}
+\begin{itemize}\fsitems[0.6em]
+\item \textbf{The penalty:} our ridge objective is stated in the
+prompt, because package defaults differ; a penalty called
+\texttt{alpha} in one package need not equal \texttt{lambda} in
+another, since some objectives average the squared errors and some
+sum them.
+\item \textbf{Missing values:} empty cells become \texttt{NA} in R and
+\texttt{NaN} in pandas, and both medians ignore them only because the
+code says so (\texttt{na.rm = TRUE}; pandas skips missing values by
+default).
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-followups]{Follow-Up Prompts: Deployment and Leak (1 of 2)}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/followup_prompts.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-followups2]{Follow-Up Prompts: Time (2 of 2, Continued)}
+Copy-ready follow-up 3; use it on its own after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=17]{prompts/followup_prompts.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse34-followup-out]{What Follow-Ups 1 and 2 Return (Verbatim)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4);
+the output below is verbatim.
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/followup_checks_python.txt}
+\begin{itemize}\fsitems[0.7em]
+\item Follow-up 1: the school-mean predictor scores $6.53$ marks under
+row-wise folds but $7.58$ marks under grouped folds, because row-wise
+folds let it memorise each school's level.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, output
+\begin{frame}[label=fse34-followup-out2]{What Follow-Ups 1 and 2 Return: Reading the Output}
+\begin{itemize}\fsitems[0.7em]
+\item Follow-up 2: fitting imputation and scaling on all rows changes
+the grouped score only in the fourth decimal here ($7.0148$ inside
+folds, $7.0149$ leaky), and it is even slightly worse in this sample.
+\item That smallness does not excuse the leak: the expected optimism
+is favourable, the size is data-dependent, and feature selection, as
+we saw, can invent $R^2=0.19$ from pure noise.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+
+% FS-ID: E3.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse34-cross-claim]{AI and Verification: ``CV RMSE 5.7, Excellent''}
+The block below shows illustrative AI output, and we invented this output
+for the purpose of diagnosis. Audit it against the output we have just
+produced ourselves.
+\begin{fsai}
+``5-fold CV RMSE is 5.72 marks, so the model will predict new schools'
+students to within about 6 marks. Features were scaled before splitting
+for efficiency.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item The claim sounds plausible, but it contains two separate errors.
+\item We shall now work through the verification checklist, and we shall
+name each error as we find it.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse34-cross-check]{Working Through the Verification Checklist}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount the units first, because there are $20$ schools and
+$200$ rows, and random folds put every school on both sides. \FSHcode{H1}
+\item \textbf{R}ecompute the score with grouped folds, because grouped
+folds give $10.27$ marks and the theory gives $9.43$ marks, whereas
+$5.72$ marks answers a different question. \FSHcode{H4}
+\item Ask \textbf{o}ther tools in a fresh chat, because grouped folds
+should give a value near $10$ marks, and agreement at $5.7$ marks would
+mean that the leakage is shared.
+\item Check the \textbf{s}tatistical principles, because preprocessing
+before the split breaks the pipeline rule, however efficient it
+may seem. \FSHcode{H2}
+\item Check the \textbf{s}ources and the scope, because the data \FSSynthetic{} and this topic covers fold design only.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-promptcard]{Prompt Card: Honest Cross-Validation (1 of 2)}
+\begin{fspromptcard}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\end{fspromptcard}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse34-promptcard2]{Prompt Card: Honest Cross-Validation (2 of 2, Continued)}
+\begin{fspromptcard}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{prompts/prompt_card.txt}
+\end{fspromptcard}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.4.1 | FS-STAGE: practice, question
+\begin{frame}[label=fse34-predict5]{Predict First: Before the Exercises}
+\FSPredict{Before attempting the exercises, predict which of the three
+leaks in this topic --- wrong deployment unit, tuning on the reported
+score, or preprocessing outside the folds --- you would check first in
+someone else's script, and why.}
+\begin{itemize}\fsitems[0.8em]
+\item The exercises use new numbers, separate from the worked examples,
+and their answers appear only in the self-study build.
+\end{itemize}
+\FSID{E3.4.1}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2 | FS-STAGE: practice
+\begin{frame}[label=fse34-ex1]{Exercises I: Design the Folds}
+\begin{enumerate}\fsitems[0.7em]
+\item A model predicts a patient's next-visit blood pressure from past
+visits, and deployment is to \FSConcept{new patients} at the same clinic. Should
+you use random folds, grouped folds, or time-aware folds, and what is the
+grouping column?
+\item Suppose that $\tau=6$ and that $\sigma=8$ in the school-effect model.
+Compute the unseen-group root mean squared error and the seen-group root
+mean squared error, and state which one random cross-validation estimates.
+\item You tune $3$ model families with $8$ parameter values each, and you
+use $5$ outer folds and $4$ inner folds. How many fits do you need,
+including the final refit?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.4.1, E3.4.2}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse34-ex2]{Exercises II: Transfer}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{3}
+\item \emph{Transfer.} A weather model is validated with random folds over
+days from 2015--2025, and it will forecast next year. Name two distinct
+leaks, and name the design that repairs each leak.
+\item A colleague imputes missing values with the full-file median, and
+then runs grouped cross-validation correctly. Is the estimate honest, and
+does the size of the leak change your answer?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse34-ex3]{Exercises III: Refusal}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{5}
+\item \emph{Refusal.} A colleague says that the tuned model's
+cross-validation score improved from $7.0$ to $6.28$ after tuning, and
+concludes that tuning gained $0.72$ marks. Repair or refuse this claim by
+using the nested tuning example.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\vspace{0.6em}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers designing grouped and time-aware folds, nesting
+the tuning, and keeping every fitted preprocessing step inside the folds.
+\item The model families themselves are covered in Topics E3.5--E3.8.
+\end{itemize}
+\FSID{E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: practice, ai
+\begin{frame}[fragile,label=fse34-transfer-ex]{Method-Transfer Exercise: New Clinics}
+\begin{enumerate}\fsitems[0.6em]
+\setcounter{enumi}{6}
+\item The file \texttt{data/clinics\_transfer\_synthetic.csv} holds
+$192$ patients in $16$ clinics \FSSynthetic: \texttt{clinic} (group
+id), \texttt{outer\_fold} (recorded fold 1 to 4, constant within a
+clinic), \texttt{age} (years), \texttt{bmi} (kg/m$^2$, $10$ values
+missing), \texttt{q1} to \texttt{q4} (questionnaire subscales) and
+\texttt{risk\_score} (the outcome). Deployment is to patients in
+\emph{new clinics}. Modify the improved prompt for this file (the
+copy-ready version is in the appendix), run the returned code in
+\emph{both} R and Python with $4$ outer folds, $3$ inner grouped folds
+and the same alpha grid, and report the per-fold chosen alpha and
+outer RMSE, the outer mean and fold range, and the total number of
+fits. Explain one default or assumption difference between the two
+languages (for example the scaler denominator or the fold shuffling),
+state why the inner-best mean must not be reported, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4 | FS-STAGE: stop gate
+\begin{frame}[label=fse34-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.4.1, E3.4.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse34-ex1-answer-1]{Answer: Exercises I: Design the Folds}
+\FSAnswer{(1) You should use folds that are grouped by patient, because
+new-patient deployment means that no patient may appear on both sides.
+(2) The unseen-group value is $\sqrt{36+64}=10$, the seen-group value is
+about $8$, and random cross-validation estimates the seen-group figure.
+(3) The nested cross-validation needs $5\times(4\times24+1)=485$ fits, the
+deployment re-runs the inner tuning on all of the data and needs
+$4\times24+1=97$ fits, and the total is therefore $582$ fits.}
+\FSID{E3.4.1, E3.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.4.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse34-ex2-answer-2]{Answer: Exercises II: Transfer}
+\FSAnswer{(4) Future weather appears in the training data, and a
+time-aware rolling-origin design repairs that leak, whereas days from the
+same storm appear on both sides, and grouping by episode or adding an
+embargo repairs that leak. (5) The estimate is not honest, because the
+median used test rows, and small leaks carry favourable expected optimism
+and must move inside the folds whatever their size may be.}
+\FSID{E3.4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.4.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse34-ex3-answer-3]{Answer: Exercises III: Refusal}
+\FSAnswer{(6) You should refuse the claim, because $6.28$ is the
+inner-best mean and is biased by selection as the selection-bias
+proposition and its proof show, whereas
+the honest figure is the outer mean of $7.00$, so no gain has been
+demonstrated.}
+\FSID{E3.4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fse34-transfer-ans]{Method-Transfer Exercise: Answer (Self-Study)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4;
+the R 4.3.3 run prints the same values). Verbatim output:
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_python.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: practice, ai, answer
+\begin{frame}[label=fse34-transfer-ans2]{Method-Transfer Exercise: Reading the Answer (Self-Study)}
+\begin{itemize}\fsitems[0.4em]
+\item The outer mean RMSE is $6.86$, with fold scores from $5.28$ to
+$8.84$, and the chosen alpha varies by fold ($1$, $10$, $10$, $0.1$),
+which is exactly why the whole tuning procedure, not one alpha, is
+what the outer folds evaluate.
+\item The inner-best mean, $7.35$, must not be reported: it is a
+selected minimum from smaller training sets, so it estimates neither
+the deployed procedure nor deployment to new clinics.
+\item The fit count is $4\times(3\times5+1)=64$, and deployment
+re-tuning on all clinics would add $3\times5+1=16$ fits, for $80$ in
+total.
+\item Default difference: NumPy \texttt{std()} divides by $n$ unless
+\texttt{ddof=1} is set, whereas R \texttt{sd()} divides by $n-1$, so
+the scaler must be named in the prompt, not assumed.
+\item C.R.O.S.S. audit: counts and missing values were printed first,
+both languages agree on the recorded grouped folds, preprocessing was
+fitted inside every fold, no causal claim was made, and the data are
+synthetic, so the score describes the exercise only.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+\fi
+
+\appendix
+\section{Copy-Ready Prompts}
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-weak]{Appendix: Weak Prompt}
+Copy-ready weak prompt (shown so that you can recognise and avoid it):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-card]{Appendix: Prompt Card (1 of 2)}
+Copy-ready prompt card, part 1 of 2:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/prompt_card.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-card2]{Appendix: Prompt Card (2 of 2, Continued)}
+Copy-ready prompt card, part 2 of 2 (continued):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=19]{prompts/prompt_card.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-improved1]{Appendix: Improved Prompt (1 of 3)}
+Copy-ready prompt, part 1 of 3: paste all three parts into Copilot
+(CUHK account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-improved2]{Appendix: Improved Prompt (2 of 3, Continued)}
+Copy-ready prompt, part 2 of 3 (continued): paste immediately after
+part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=23]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-improved3]{Appendix: Improved Prompt (3 of 3, Continued)}
+Copy-ready prompt, part 3 of 3 (continued): paste immediately after
+part 2, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=24,lastline=34]{prompts/improved_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-contract]{Appendix: Five-Clause Contract}
+Copy-ready five-clause contract (Topic 1.4; revisited in Topic 1.9), appended word for word:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-followups]{Appendix: Follow-Up Prompts (1 of 2)}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/followup_prompts.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-followups2]{Appendix: Follow-Up Prompts (2 of 2, Continued)}
+Copy-ready follow-up 3; use it on its own after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=17]{prompts/followup_prompts.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-transfer1]{Appendix: Method-Transfer Prompt (1 of 2)}
+Copy-ready transfer prompt, part 1 of 2 (Copilot, CUHK; file attached \FSSynthetic):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/transfer_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse34-app-transfer2]{Appendix: Method-Transfer Prompt (2 of 2, Continued)}
+Copy-ready method-transfer prompt, part 2 of 2 (continued): paste
+immediately after part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=27]{prompts/transfer_prompt.txt}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}
+
+% FS-ID: E3.4.1, E3.4.2, E3.4.3 | FS-STAGE: appendix
+\begin{frame}[label=fse34-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The held-out assessment framing in this topic is adapted from
+\emph{Introduction to Modern Statistics} (IMS2) by
+\c{C}etinkaya-Rundel and Hardin, OpenIntro, licensed CC BY-SA 3.0,
+Chapter 25; the grouped, time-aware and nested extensions, and all
+explanations and wording here, are our own.
+\item All datasets, counts, figures and worked examples in this topic
+are original constructions \FSSynthetic, created for FlippedStat; no
+real students, schools, patients or clinics are described.
+\item Grouped, rolling-origin and nested cross-validation, and the
+pipeline rule, are standard methods stated with their conditions.
+\item The illustrative AI claim audited in this topic was invented for
+diagnosis and is labelled as such where it appears.
+\end{itemize}
+\FSID{E3.4.1, E3.4.2, E3.4.3}
+\end{frame}

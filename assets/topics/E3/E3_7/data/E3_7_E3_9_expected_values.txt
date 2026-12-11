@@ -1,0 +1,124 @@
+n=240 late=88 (0.367) rain_mean=5.99 peak_share=0.504 walk_mean=8.81
+commute_synthetic.csv shipped: 240 rows, 160 train / 80 test, read-back matches X, y, seed-11 split
+root Gini=0.4644  (p=0.3667)
+best rain split <=6.95: weighted Gini=0.4038 L n=167 p=0.251  R n=73 p=0.630
+best peak split <=0.50: weighted Gini=0.4423 L n=119 p=0.261  R n=121 p=0.471
+best walk split <=12.50: weighted Gini=0.4444 L n=218 p=0.335  R n=22 p=0.682
+Gini gain rain split = 0.0607
+--- depth-3 tree, minleaf 15 ---
+rain<=6.95 n=240 p=0.367
+ L peak<=0.50 n=167 p=0.251
+ L  L walk<=11.00 n=81 p=0.123
+ L  L  L leaf n=61 p=0.066
+ L  L  R leaf n=20 p=0.300
+ L  R walk<=6.75 n=86 p=0.372
+ L  R  L leaf n=21 p=0.095
+ L  R  R leaf n=65 p=0.462
+ R rain<=12.95 n=73 p=0.630
+ R  L walk<=10.55 n=52 p=0.538
+ R  L  L leaf n=36 p=0.611
+ R  L  R leaf n=16 p=0.375
+ R  R leaf n=21 p=0.857
+leaves=7
+tree guards: 7 leaves and P.14/Exercise-5 traces asserted
+XOR example: root p=0.5, each first split leaves children at p=0.5 (gain 0), two-split tree pure
+constant-model Brier p(1-p) = 0.232
+depth 1: leaves=2 train_acc=0.713 train_Brier=0.202 CV_Brier=0.205 CV_acc=0.713 R=48.45
+depth 2: leaves=4 train_acc=0.733 train_Brier=0.184 CV_Brier=0.201 CV_acc=0.713 R=44.04
+depth 3: leaves=7 train_acc=0.758 train_Brier=0.166 CV_Brier=0.197 CV_acc=0.717 R=39.86
+depth 4: leaves=12 train_acc=0.762 train_Brier=0.149 CV_Brier=0.213 CV_acc=0.717 R=35.79
+depth 6: leaves=22 train_acc=0.800 train_Brier=0.127 CV_Brier=0.243 CV_acc=0.700 R=30.60
+depth 10: leaves=29 train_acc=0.829 train_Brier=0.115 CV_Brier=0.244 CV_acc=0.708 R=27.53
+minleaf disclosure guard: depth 4 has 12 leaves (minleaf 5, depth table) vs 10 leaves (minleaf 15, pruning table)
+--- cost-complexity on depth<=4 trees (minleaf 15) ---
+depth 0: leaves=1 R=55.73
+depth 1: leaves=2 R=48.45
+depth 2: leaves=4 R=44.35
+depth 3: leaves=7 R=40.78
+depth 4: leaves=10 R=39.76
+alpha=0: d0:55.7 d1:48.5 d2:44.4 d3:40.8 d4:39.8  best depth 4
+alpha=1: d0:56.7 d1:50.5 d2:48.4 d3:47.8 d4:49.8  best depth 3
+alpha=2: d0:57.7 d1:52.5 d2:52.4 d3:54.8 d4:59.8  best depth 2
+alpha=4: d0:59.7 d1:56.5 d2:60.4 d3:68.8 d4:79.8  best depth 1
+alpha=8: d0:63.7 d1:64.5 d2:76.4 d3:96.8 d4:119.8  best depth 0
+trace rain12 peak walk10: leaf p=0.611
+trace rain2 offpeak walk6: leaf p=0.066
+trace rain20 peak walk18 (extrapolation): leaf p=0.857
+--- holdout: train 160 test 80 test late rate 0.312 ---
+majority baseline on holdout: acc=0.688 (always on-time, 55/80)
+single depth4 minleaf5: leaves=12 test_acc=0.625 test_Brier=0.281
+bagging B=200: test_acc=0.700 test_Brier=0.214 OOB_acc=0.656 OOB_Brier=0.213 mean OOB trees/row=73.3
+RF mtry=1 B=200: test_acc=0.713 test_Brier=0.196 OOB_acc=0.681 OOB_Brier=0.204 mean OOB trees/row=73.2
+perm importance rain: Brier 0.196 -> 0.227 (+0.031)
+perm importance peak: Brier 0.196 -> 0.219 (+0.022)
+perm importance walk: Brier 0.196 -> 0.206 (+0.010)
+RF mtry=2 B=200: test_acc=0.700 test_Brier=0.206 OOB_acc=0.656 OOB_Brier=0.211 mean OOB trees/row=73.2
+P(row out of bag) = (1-1/160)^160 = 0.367  (limit e^-1=0.368)
+Var(mean)/sigma^2 rho=0.0: B=10 0.100  B=200 0.0050
+Var(mean)/sigma^2 rho=0.3: B=10 0.370  B=200 0.3035
+Var(mean)/sigma^2 rho=0.6: B=10 0.640  B=200 0.6020
+Var(mean)/sigma^2 rho=0.9: B=10 0.910  B=200 0.9005
+AdaBoost m=1: stump rain>7.05 s=1 werr=0.287 alpha=0.454 train_acc=0.713 test_acc=0.713
+AdaBoost m=2: stump peak>0.50 s=1 werr=0.371 alpha=0.263 train_acc=0.713 test_acc=0.713
+AdaBoost m=3: stump walk>12.50 s=1 werr=0.390 alpha=0.223 train_acc=0.688 test_acc=0.775
+AdaBoost m=5: stump rain>11.95 s=1 werr=0.426 alpha=0.149 train_acc=0.706 test_acc=0.750
+AdaBoost m=10: stump walk>4.55 s=1 werr=0.446 alpha=0.108 train_acc=0.731 test_acc=0.725
+AdaBoost m=20: stump rain>11.95 s=1 werr=0.457 alpha=0.086 train_acc=0.731 test_acc=0.700
+AdaBoost m=50: stump walk>8.85 s=1 werr=0.469 alpha=0.061 train_acc=0.787 test_acc=0.688
+AdaBoost m=100: stump rain>4.35 s=-1 werr=0.471 alpha=0.057 train_acc=0.787 test_acc=0.688
+AdaBoost CV-inside-training m=1: CV_acc=0.700
+AdaBoost CV-inside-training m=2: CV_acc=0.700
+AdaBoost CV-inside-training m=3: CV_acc=0.656
+AdaBoost CV-inside-training m=5: CV_acc=0.662
+AdaBoost CV-inside-training m=10: CV_acc=0.656
+AdaBoost CV-inside-training m=20: CV_acc=0.669
+AdaBoost CV-inside-training m=50: CV_acc=0.688
+AdaBoost CV-inside-training m=100: CV_acc=0.694
+AdaBoost rounds chosen by CV (smallest m at best CV acc): 1
+alpha(eps=0.1) = 1.099
+alpha(eps=0.3) = 0.424
+alpha(eps=0.45) = 0.100
+alpha(0.5)=0
+--- SVM exact geometry ---
+w=(1,0) b=0: margins y(w.x+b)=1 for all three SVs; width 2/||w||=2
+train means=[6.15 0.46 8.89] sds=[5.07 0.5  3.17]
+raw distance sqrt(10^2+2^2)=10.20; scaled sqrt((10/5.07)^2+(2/3.17)^2)=2.07
+SVM scaled C=0.01: w=[0.257 0.08  0.033] b=-0.816 margin=3.69 xi>0.01: 125 train_acc=0.619 test_acc=0.688
+SVM scaled C=0.1: w=[0.6   0.182 0.046] b=-0.649 margin=1.59 xi>0.01: 113 train_acc=0.694 test_acc=0.738
+SVM scaled C=1.0: w=[0.685 0.255 0.084] b=-0.620 margin=1.36 xi>0.01: 108 train_acc=0.700 test_acc=0.738
+SVM raw C=0.01: w=[0.126 0.081 0.033] b=-1.745 margin=6.54 xi>0.01: 112 train_acc=0.675 test_acc=0.700
+SVM raw C=0.1: w=[0.14  0.307 0.035] b=-1.911 margin=2.95 xi>0.01: 110 train_acc=0.688 test_acc=0.713
+SVM raw C=1.0: w=[0.141 0.466 0.025] b=-1.937 margin=2.05 xi>0.01: 107 train_acc=0.694 test_acc=0.725
+SVM scaled C=0.01: CV-inside-training acc=0.631
+SVM scaled C=0.1: CV-inside-training acc=0.688
+SVM scaled C=1.0: CV-inside-training acc=0.656
+XOR: + at (1,1),(-1,-1); - at (1,-1),(-1,1); x1*x2 = +1 for +, -1 for -
+--- NN exact forward pass ---
+h1=1.36 h2=0.00 eta=-0.012 p=0.497
+MLP 3-2-1 params = (3+1)*2+(2+1) = 11
+MLP 3-8-1 params = (3+1)*8+(8+1) = 41
+MLP 3-32-1 params = (3+1)*32+(32+1) = 161
+MLP H=2 wd=0.0: train_acc=0.688 test_acc=0.700 test_Brier=0.194
+MLP H=2 wd=0.001: train_acc=0.700 test_acc=0.700 test_Brier=0.189
+MLP H=2 wd=0.01: train_acc=0.700 test_acc=0.713 test_Brier=0.190
+MLP H=8 wd=0.0: train_acc=0.738 test_acc=0.650 test_Brier=0.211
+MLP H=8 wd=0.001: train_acc=0.731 test_acc=0.662 test_Brier=0.205
+MLP H=8 wd=0.01: train_acc=0.694 test_acc=0.713 test_Brier=0.188
+MLP H=32 wd=0.0: train_acc=0.756 test_acc=0.650 test_Brier=0.233
+MLP H=32 wd=0.001: train_acc=0.719 test_acc=0.637 test_Brier=0.218
+MLP H=32 wd=0.01: train_acc=0.688 test_acc=0.713 test_Brier=0.187
+MLP H=8 wd=0.01 seed=0: test_acc=0.713
+MLP H=8 wd=0.01 seed=1: test_acc=0.725
+MLP H=8 wd=0.01 seed=2: test_acc=0.713
+MLP H=8 wd=0.01 seed=3: test_acc=0.725
+MLP H=8 wd=0.01 seed=4: test_acc=0.713
+leaf 18/21 SE=0.076
+ex Gini root=0.375 weighted=0.279 gain=0.096
+alpha(eps=0.2)=0.693 exp(alpha)=2.0
+var rho=0.45 B=5 0.56 B=500 0.451
+NN peak=0: h1=0.46 eta=-0.732 p=0.325
+params 5-16-1=113
+majority-baseline Brier (predict 0) = 0.312
+Exercise 5 leaf SE sqrt(.375*.625/16) = 0.121
+slide-source guards passed
+ALL CHECKS PASSED

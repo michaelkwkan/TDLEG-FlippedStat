@@ -1,0 +1,1485 @@
+% Topic E2.10 Classification | style v1.4 (Kan 2026-12-10): Part A + Part B.
+% Running example: original synthetic inbox, n=1000, 146 spam, six scores
+% 0.92 0.78 0.58 0.38 0.18 0.04; numbers and figure CSVs asserted/generated
+% by data/verify_E2_10.py. Spam-filter framing adapted from IMS2 Ch.26
+% (CC BY-SA 3.0), credited only on the Credits and Data Sources slide;
+% no IMS counts reproduced. Illustrative AI output invented for diagnosis.
+% FS-ID: E2.10.1 | FS-STAGE: question
+\begin{frame}[label=fse210-opening]{Classification: What You Will Be Able to Do}
+\FSLO{E2.LO4 --- Evaluate a classifier with thresholds, ROC curves and
+calibration.}
+\begin{itemize}\fsitems[0.8em]
+\item We first turn a predicted \FSConcept{probability} into a
+\FSKey{decision} by choosing a \FSKey{threshold}, and we watch the two
+kinds of error trade against each other as the threshold moves.
+\item We then read the \FSKey{confusion matrix} at one threshold, naming
+the \FSWarn{denominator} of every rate, and we compare accuracy with the
+\FSConcept{majority-class baseline}.
+\item Next we judge the \FSConcept{ranking} over all thresholds with the
+\FSKey{ROC curve and AUC}, and we check \FSKey{calibration}: whether a
+score of $0.92$ really means $92\%$.
+\item Finally the \FSKey{costs} of the two errors choose the threshold,
+and we drive the whole analysis with AI prompts, run the generated R and
+Python code, and audit the output before believing it.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+\section{Threshold}
+% FS-ID: E2.10.1 | FS-STAGE: question
+\begin{frame}[label=fse210-predict-1]{Predict First: A Probability Is Not Yet a Decision}
+\FSPredict{A spam filter scores each email with a predicted spam
+probability, but the inbox must still deliver the message or quarantine
+it. Predict: if we quarantine everything scoring at least $0.5$, will
+most quarantined messages be spam? Commit to a verdict before the
+confusion-matrix section.}
+\begin{itemize}\fsitems[0.55em]
+\item Turning a score into an action is the subject of this topic,
+because a probability by itself does not tell the inbox what to do.
+\item Our running example is a CUHK-style inbox \FSSynthetic{} that
+contains $n=1000$ messages, of which $146$ messages are truly spam, so
+the \FSKey{prevalence} of spam is $146/1000=0.146$.
+\item The score in this example is deliberately \FSConcept{six-valued},
+and its six values are $0.92$, $0.78$, $0.58$, $0.38$, $0.18$ and
+$0.04$, with the corresponding bins shown in the calibration section.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: question, example
+\begin{frame}[label=fse210-three-judgements]{Three Judgements, Then Costs Decide}
+\begin{itemize}\fsitems[0.9em]
+\item Because the score takes only these six values, every count in
+this topic is \FSNum{exact}, and there is no hidden spread of scores
+within a bin.
+\item We therefore ask at which cutoff we should quarantine a message,
+and we also ask how we should judge the result once we have chosen
+that cutoff.
+\item We might judge the result by its overall accuracy, by the errors
+that matter most to us, or by whether the predicted probabilities
+themselves can be trusted.
+\item We shall make three judgements in turn, namely the
+\FSKey{confusion matrix} at one threshold, the \FSKey{ranking} over all
+thresholds, and \FSKey{calibration}.
+\item The \FSConcept{costs} of the two kinds of error will then decide
+between these judgements.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse210-bins-fig]{Six Scores, One Thousand Messages}
+Each stacked bar is one score bin of the inbox \FSSynthetic{}; the dark
+part is truly spam and the pale part is truly good mail.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.7cm,ybar stacked,bar width=34pt,
+ xmin=0.4,xmax=6.6,ymin=0,ymax=460,
+ xtick={1,2,3,4,5,6},
+ xticklabels={$0.92$,$0.78$,$0.58$,$0.38$,$0.18$,$0.04$},
+ xlabel={score $\hat p$},ylabel={messages},
+ title={Bin sizes $60,80,100,160,200,400$ sum to $n=1000$},
+ legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west,
+  fill=white,fill opacity=0.9,text opacity=1,draw=FSGrey!50}]
+\addplot[fill=FSError!55,draw=FSNavy,line width=0.8pt,bar shift=0pt]
+ table[x=x,y=y,col sep=comma]{data/fig_bins_spam.csv};
+\addplot[fill=FSBlue!25,draw=FSNavy,line width=0.8pt,bar shift=0pt]
+ table[x=x,y=y,col sep=comma]{data/fig_bins_good.csv};
+\legend{truly spam ($146$),truly good ($854$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-bins-reading]{Reading the Six Bins}
+\begin{itemize}\fsitems[0.9em]
+\item The highest-score bin contains $60$ messages, of which $45$ are
+spam, whereas the lowest-score bin contains $400$ messages, of which
+only $8$ are spam.
+\item The score therefore \FSGood{does separate} spam from good mail to
+a useful degree, because the spam share falls steadily as the score
+falls.
+\item Most messages nevertheless sit in the low-score bins, because
+good mail is the \FSConcept{majority class}: $854$ of the $1000$
+messages are good.
+\item Every later count in this topic is just a sum over some of these
+six bins, so we can always check a rate by returning to this picture.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: concept
+\begin{frame}[label=fse210-threshold-def]{Threshold: Where the Score Becomes a Label}
+\begin{definition}
+Given a score $\hat p\in[0,1]$ and a \emph{threshold} $t$, we classify
+a message as \emph{positive} and quarantine it when $\hat p\ge t$, and
+we classify the message as \emph{negative} and deliver it otherwise.
+The threshold is a decision rule that we choose, and it is not a
+property that the model estimates from the data.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The rule uses \FSKey{``at least''}, $\hat p\ge t$, so a message
+scoring exactly $t$ is quarantined; writing $\hat p>t$ instead would
+move a whole bin, and the code section shows the size of that change.
+\item Spam is the \FSKey{positive class} throughout this topic, coded
+$1$ in the data file, and good mail is coded $0$.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse210-monotone]{Lowering the Threshold Moves Messages One Way}
+\begin{proposition}
+When we lower the threshold $t$, messages can only move from the
+predicted-negative group to the predicted-positive group, so the
+counts TP and FP never decrease and the counts FN and TN never
+increase.
+\end{proposition}
+\begin{proofup}
+The set $\{\hat p\ge t\}$ grows weakly as $t$ falls, so the counts
+inside this set, namely TP and FP, are monotone non-decreasing, and
+the complementary counts FN and TN are monotone non-increasing.
+\end{proofup}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: concept
+\begin{frame}[label=fse210-default-half]{The Default Threshold of $0.5$}
+\begin{itemize}\fsitems[0.9em]
+\item The default threshold $t=0.5$ is just the point at which the
+logit changes sign, because $\hat p\ge0.5$ holds exactly when
+$\operatorname{logit}(\hat p)\ge0$ holds.
+\item Nothing in the fitted model privileges this particular value, so
+we should not treat $0.5$ as a \FSWarn{natural or automatic} choice.
+\item Choosing $t=0.5$ silently assumes that the two kinds of error
+cost the same amount, and the costs section will make this hidden
+assumption explicit.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse210-sweep-fig]{Sweeping the Threshold Trades the Two Errors}
+At $t=0.5$ we catch $110$ of $146$ spam but quarantine $130$ good
+messages; at $t=0.1$ we catch $138$ spam at the price of $462$ false
+alarms.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.7cm,
+ title={Lower $t$: sensitivity $0.308\to0.945$, specificity $0.982\to0.459$ ($n=1000$)},
+ xlabel={threshold $t$},ylabel={rate},
+ xmin=0.05,xmax=0.95,ymin=0,ymax=1.08,xtick={0.1,0.3,0.5,0.7,0.9},
+ legend style={font=\footnotesize,at={(0.5,0.02)},anchor=south,
+  legend columns=2,fill=white,fill opacity=0.9,text opacity=1,
+  draw=FSGrey!50}]
+\addplot[only marks,FSBlue,mark=*,mark size=3pt]
+ table[x=x,y=y,col sep=comma]{data/fig_sweep_sens.csv};
+\addlegendentry{sensitivity $=$ TP$/146$}
+\addplot[only marks,FSTeal,mark=square*,mark size=3pt]
+ table[x=x,y=y,col sep=comma]{data/fig_sweep_spec.csv};
+\addlegendentry{specificity $=$ TN$/854$}
+\node[font=\footnotesize\bfseries,FSNavy,fill=white,fill opacity=0.85,
+ text opacity=1,inner sep=1.5pt] at (axis cs:0.5,0.60)
+ {$t=0.5$: $0.753$ / $0.848$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-sweep-reading]{Reading the Threshold Sweep}
+\begin{itemize}\fsitems[0.9em]
+\item The figure shows markers only, because a six-valued score makes
+both rates \FSConcept{steps} in the threshold $t$, and each rate
+changes only when $t$ passes one of the six score values.
+\item There is therefore no smooth trade-off curve between the listed
+thresholds, and we should not interpolate values that the grouped
+score cannot produce.
+\item There is \FSWarn{no free threshold}, because every gain in spam
+caught is bought with good mail quarantined.
+\item Choosing the threshold is thus the same decision as choosing
+which of the two errors we are willing to tolerate.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+\section{Confusion Matrix}
+% FS-ID: E2.10.2 | FS-STAGE: question
+\begin{frame}[label=fse210-predict-2]{Predict First: Three-Quarters Caught, Half Wrong?}
+\FSPredict{At $t=0.5$ the filter catches about three-quarters of the
+spam. Predict the precision: of the messages in the quarantine folder,
+what fraction are truly spam --- about three-quarters, about half, or
+well under half?}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind while we build the four counts.
+\item The answer turns on which group each rate \FSKey{conditions on}.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: concept
+\begin{frame}[label=fse210-confusion-def]{The Confusion Matrix and Its Four Rates}
+\begin{definition}
+When we cross-tabulate the predicted labels against the true labels,
+we obtain the four counts TP, FP, FN and TN, and this table is called
+the \emph{confusion matrix}. The \emph{sensitivity} is
+$\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$, the \emph{specificity} is
+$\mathrm{TN}/(\mathrm{TN}+\mathrm{FP})$, the \emph{precision} is
+$\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, and the \emph{accuracy} is
+$(\mathrm{TP}+\mathrm{TN})/n$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Sensitivity and specificity condition on the \FSKey{truth},
+whereas precision conditions on the \FSKey{prediction}, so the
+direction of each conditioning matters when we read these rates aloud.
+\item Sensitivity is also called \FSConcept{recall}, and
+$1-\text{specificity}$ is the \FSConcept{false positive rate}.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: example
+\begin{frame}[label=fse210-confusion-half]{The Confusion Matrix at $t=0.5$}
+The following table gives the confusion matrix for our inbox
+\FSSynthetic{} when we quarantine every message whose score is at
+least $0.5$.
+\par\medskip\relax{\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+$t=0.5$ & truly spam & truly good & total\\\midrule
+quarantine & TP $=110$ & FP $=130$ & $240$\\
+deliver & FN $=36$ & TN $=724$ & $760$\\\midrule
+total & $146$ & $854$ & $1000$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The sensitivity is $110/146=0.753$ and the specificity is
+$724/854=0.848$, so we catch about three-quarters of the spam while we
+deliver most of the good mail correctly.
+\item The precision is $110/240=0.458$ and the accuracy is
+$834/1000=0.834$, and the next slide explains why the precision is so
+much lower than the sensitivity.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-precision-aloud]{Reading the Precision Aloud}
+\begin{itemize}\fsitems[0.9em]
+\item We should read the precision aloud as a statement about the
+quarantine folder, because \FSWarn{fewer than half} of the quarantined
+messages are spam even though we catch three-quarters of all the
+spam.
+\item This happens because spam makes up only $14.6\%$ of the inbox,
+so the much larger class of good mail contributes many false alarms
+even when the specificity looks respectable.
+\item A single rate therefore never tells the whole story, and we
+should always ask which group the rate conditions on.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: example
+\begin{frame}[label=fse210-two-filters]{Two Filters at the Same Cutoff}
+Two filters are tested on the same held-out inbox \FSSynthetic{} of
+$1000$ messages with $100$ spam, and both use the cutoff $0.10$, so
+any difference in balance comes from the models rather than from the
+threshold.
+\par\medskip\relax{\centering\small
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+filter & TP & FN & TN & FP & sens. & spec. & prec. & acc.\\\midrule
+A, aggressive & $95$ & $5$ & $180$ & $720$ & $0.950$ & $0.200$ & $0.117$ & $0.275$\\
+B, balanced & $75$ & $25$ & $720$ & $180$ & $0.750$ & $0.800$ & $0.294$ & $0.795$\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item Filter A catches $95\%$ of the spam, yet only $11.7\%$ of its
+quarantine folder is spam, because it quarantines $815$ of the $1000$
+messages.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-two-filters-reading]{Reading the Two Filters}
+\begin{itemize}\fsitems[0.9em]
+\item Both filters use the \FSKey{same} cutoff of $0.10$, so the better
+balance of filter B comes from its better ranking of messages rather
+than from a different threshold.
+\item The aggressive filter is right only $27.5\%$ of the time,
+because it quarantines almost everything that arrives.
+\item A high sensitivity on its own is therefore \FSWarn{easy to buy},
+and it means very little until we also look at what the filter does
+to good mail.
+\item Neither filter's accuracy should be quoted alone either, because
+delivering everything already scores $900/1000=0.900$ on this inbox.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: interpret
+\begin{frame}[label=fse210-accuracy-paradox]{The Accuracy Paradox}
+\begin{itemize}\fsitems[0.9em]
+\item Accuracy alone misleads us on our own inbox as well, because
+labelling \emph{everything} as good scores $854/1000=0.854$, which is
+\FSWarn{above} our accuracy of $0.834$ at $t=0.5$.
+\item This useless rule catches no spam at all, yet it beats our
+filter on the headline measure, simply because good mail is the
+\FSConcept{majority class}.
+\item We should therefore report the \FSKey{majority baseline} beside
+any accuracy figure, and we should report the full confusion matrix
+beside any single rate.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+\section{ROC and AUC}
+% FS-ID: E2.10.3 | FS-STAGE: question
+\begin{frame}[label=fse210-predict-3]{Predict First: Judging Every Threshold at Once}
+\FSPredict{Suppose that two filters have the same accuracy at $t=0.5$,
+but one of them ranks spam above good mail far more reliably.
+Predict: which single number could expose the difference without
+choosing a threshold first?}
+\begin{itemize}\fsitems[0.8em]
+\item The confusion matrix judges one cutoff; we now judge the
+\FSConcept{ranking} itself.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: concept
+\begin{frame}[label=fse210-roc-def]{ROC Curve and AUC: Ranking Over All Thresholds}
+\begin{definition}
+The \emph{ROC curve} plots the sensitivity against
+$1-\text{specificity}=\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$ as the
+threshold $t$ sweeps from $1$ down to $0$, and the \emph{AUC} is the
+area under this curve.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Because the curve sweeps over every threshold, it judges the
+\FSKey{ranking} produced by the score rather than the performance at
+any one cutoff that we might happen to choose.
+\item The direction matters: a higher score must mean \FSKey{more
+likely spam}, or the curve falls below the diagonal instead.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fse210-auc-pairwise]{AUC as a Pairwise Ranking Probability}
+\begin{proposition}
+The AUC equals
+$P(\hat p_{\text{spam}}>\hat p_{\text{good}})
++\tfrac12P(\hat p_{\text{spam}}=\hat p_{\text{good}})$ for a random
+spam--good pair, so it is the probability that the score ranks the
+spam message above the good message, with ties counting one half.
+\end{proposition}
+\begin{proofup}
+Each threshold step moves the curve to the right by the fraction of
+good messages at that score and upward by the fraction of spam
+messages at that score, and the trapezoid area accumulates exactly the
+pairwise comparisons that the score wins, with tied pairs contributing
+the half-rectangle.
+\end{proofup}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse210-auc-scale]{Reading the AUC Scale}
+\begin{itemize}\fsitems[0.9em]
+\item An AUC of $0.5$ corresponds to coin-flip ranking, whereas an AUC
+of $1$ corresponds to perfect separation of spam from good mail.
+\item Only the ranks of the scores enter the calculation, so any
+strictly increasing re-scaling of $\hat p$ leaves the ROC curve and
+the AUC completely unchanged.
+\item This invariance is a strength when we compare rankings, but it
+also means that the AUC cannot detect badly calibrated probabilities,
+and the calibration section will exploit exactly this point.
+\item Ties are common with a six-valued score --- $11{,}846$ of the
+$124{,}684$ spam--good pairs here --- so the \FSKey{half-credit for
+ties} must be stated, not assumed.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse210-roc-fig]{Our ROC Curve: AUC $=0.864$}
+Seven points run from $(0,0)$ through the five listed thresholds to
+$(1,1)$; the trapezoid area is $0.864$ with ties counting one half.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.7cm,
+ title={AUC $=0.864$: spam outranks good mail in $86.4\%$ of pairs},
+ xlabel={false positive rate $1-$specificity},ylabel={sensitivity},
+ xmin=-0.03,xmax=1.03,ymin=0,ymax=1.05,xtick={0,0.2,0.4,0.6,0.8,1},
+ legend pos=south east,
+ legend style={font=\footnotesize,fill=white,fill opacity=0.85,
+  text opacity=1,draw=FSGrey!50}]
+\addplot[FSGrey,dashed,line width=1pt]
+ table[x=x,y=y,col sep=comma]{data/fig_diag.csv};
+\addlegendentry{coin flip, AUC $=0.5$}
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.6pt,
+ fill=FSBlue,fill opacity=0.15]
+ table[x=x,y=y,col sep=comma]{data/fig_roc.csv} \closedcycle;
+\addlegendentry{spam score, AUC $=0.864$}
+\node[font=\footnotesize\bfseries,FSNavy,fill=white,fill opacity=0.85,
+ text opacity=1,inner sep=1.5pt] at (axis cs:0.28,0.66)
+ {$t=0.5$: $(0.152,\,0.753)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-roc-reading]{What Our ROC Curve Does and Does Not Say}
+\begin{itemize}\fsitems[0.9em]
+\item The ranking is \FSGood{good but far from perfect}, because a spam
+message outranks a good message in $86.4\%$ of pairs rather than in
+every pair.
+\item The AUC says nothing about which threshold we should run, and
+that decision belongs to the cost analysis.
+\item The AUC also says nothing about whether a score of $\hat p=0.92$
+really means that $92\%$ of such messages are spam, and that question
+belongs to the calibration analysis.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: interpret
+\begin{frame}[label=fse210-auc-not-accuracy]{What AUC Does Not Tell You: Accuracy}
+\begin{itemize}\fsitems[0.9em]
+\item The AUC is \FSWarn{not an accuracy}, because the value $0.864$
+is a pairwise ranking probability rather than a statement that
+$86.4\%$ of messages are classified correctly.
+\item Our accuracy at $t=0.5$ is $0.834$, and at $t=0.1$ the accuracy
+falls to $(138+392)/1000=0.530$, even though the AUC is exactly the
+same in both cases.
+\item Accuracy therefore depends on the threshold that we choose,
+whereas the AUC deliberately averages over all thresholds, so the two
+numbers answer different questions.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: interpret, example
+\begin{frame}[label=fse210-auc-not-precision]{What AUC Does Not Tell You: Precision}
+The AUC is also \FSWarn{not a precision}, because precision depends on
+the prevalence $\pi$ through the formula
+\[
+\mathrm{prec}=\dfrac{\mathrm{sens}\cdot\pi}
+{\mathrm{sens}\cdot\pi+(1-\mathrm{spec})(1-\pi)}.
+\]
+\begin{itemize}\fsitems[0.8em]
+\item Our sensitivity of $0.753$ and specificity of $0.848$ at a
+prevalence of $\pi=0.146$ give a precision of $0.458$, as the
+confusion matrix at $t=0.5$ already showed.
+\item The same ranking in an inbox where spam is rarer would
+quarantine mostly good mail, because the false alarms would come from
+an even larger pool of good messages.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: interpret, example
+\begin{frame}[label=fse210-transfer-atrisk]{Transfer: Flagging At-Risk Students}
+\begin{itemize}\fsitems[0.9em]
+\item Flagging at-risk students for tutorial support has exactly the
+same structure as our spam filter, because it also combines a score, a
+threshold and two kinds of error.
+\item A false alarm in that setting costs tutor time and student
+morale, whereas a miss costs us a student who needed help and did not
+receive it.
+\item The AUC can compare two flagging models by the quality of their
+rankings, but it cannot set the flagging threshold for us.
+\item Only the costs of the two errors can set that threshold, which
+is why we turn to costs after we have checked calibration. The
+method-transfer exercise uses exactly this setting.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+\section{Calibration}
+% FS-ID: E2.10.4 | FS-STAGE: question
+\begin{frame}[label=fse210-predict-4]{Predict First: Does $0.92$ Mean $92\%$?}
+\FSPredict{The top bin scores $0.92$ and contains $60$ messages.
+Predict how many of the $60$ are truly spam if the score is honest:
+about $55$, about $45$, or fewer than $30$?}
+\begin{itemize}\fsitems[0.8em]
+\item Ranking well and \FSConcept{meaning what the number says} are
+two different virtues.
+\item We now check the second virtue bin by bin.
+\end{itemize}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: concept, example, visual
+\begin{frame}[label=fse210-calib-fig]{Calibration: Does $0.92$ Mean $92\%$?}
+A score is \emph{calibrated} if messages scoring about
+$\hat p\approx q$ are spam about a fraction $q$ of the time; our six
+score values serve as the bins.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.7cm,
+ title={Every bin over-predicts ($n=1000$)},
+ xlabel={mean predicted $\bar p$ in bin (bin $n=60,80,100,160,200,400$)},
+ ylabel={observed spam rate},
+ xmin=0,xmax=1,ymin=0,ymax=1,legend pos=north west,
+ legend style={font=\footnotesize,fill=white,fill opacity=0.9,
+  text opacity=1,draw=FSGrey!50}]
+\addplot[FSGrey,dashed,line width=1pt]
+ table[x=x,y=y,col sep=comma]{data/fig_diag.csv};
+\addlegendentry{perfect calibration}
+\addplot[only marks,mark=*,mark size=3pt,FSError]
+ table[x=x,y=y,col sep=comma]{data/fig_calib.csv};
+\addlegendentry{observed bins}
+\node[font=\footnotesize\bfseries,FSNavy,fill=white,fill opacity=0.85,
+ text opacity=1,inner sep=1.5pt] at (axis cs:0.66,0.34)
+ {$\bar p=0.78$, observed $0.50$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-calib-reading]{Reading the Calibration Plot}
+\begin{itemize}\fsitems[0.9em]
+\item The ranking produced by our score is useful, because the AUC is
+$0.864$, but the probabilities themselves are systematically
+\FSWarn{too high}.
+\item In the top bin the mean predicted probability is $\bar p=0.92$,
+yet only $75\%$ of those messages are truly spam.
+\item Every bin lies below the diagonal in the same way, so quoting a
+message as ``$92\%$ certain'' spam would overstate the evidence in
+every bin.
+\item We may therefore use this score to rank messages, but we may not
+yet quote its values to users as spam risks.
+\item The bins here are the \FSKey{six score values themselves}; with
+a continuous score we would have to choose bins, and the bin sizes
+must always be reported beside the rates.
+\end{itemize}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: concept, example
+\begin{frame}[label=fse210-brier]{The Brier Score}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{Brier score} averages the squared probability error
+$\frac1n\sum(\hat p_i-y_i)^2$, where $y_i\in\{0,1\}$ records whether
+message $i$ truly is spam, and a lower Brier score is better.
+\item Our six-valued score gives a Brier score of $0.118$, whereas the
+prevalence-only forecast $\hat p\equiv0.146$ gives a Brier score of
+$0.125$.
+\item The improvement over the \FSConcept{prevalence baseline} is
+therefore real but modest, and the over-prediction that we saw in the
+calibration plot drags the score down.
+\end{itemize}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: concept, proof
+\begin{frame}[label=fse210-calib-vs-discrim]{Calibration Is Not Discrimination}
+\begin{proposition}
+Calibration and \emph{discrimination} are independent virtues,
+because a strictly increasing transformation of $\hat p$ preserves the
+ROC curve and the AUC exactly, yet such a transformation can destroy
+calibration or repair it.
+\end{proposition}
+\begin{proofup}
+The rankings, and hence every pairwise comparison in the AUC
+proposition, are unchanged by an increasing map, whereas the
+transformed values generally no longer match the observed spam rates
+bin by bin.
+\end{proofup}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: interpret
+\begin{frame}[label=fse210-report-both]{Reporting Ranking and Calibration Together}
+\begin{itemize}\fsitems[0.9em]
+\item We should report both virtues together, because the AUC judges
+the \FSKey{ranking} while the calibration plot and the Brier score
+judge the \FSKey{probabilities}.
+\item We should also report the Brier score against the prevalence
+baseline, since the baseline tells us how much the score improves on
+knowing only the overall spam rate.
+\item \FSConcept{Recalibrating} the score on held-out data can repair
+the probabilities without touching the ranking at all.
+\end{itemize}
+\FSID{E2.10.4}
+\end{frame}
+
+\section{Costs of Errors}
+% FS-ID: E2.10.5 | FS-STAGE: question
+\begin{frame}[label=fse210-predict-5]{Predict First: Which Error Do You Fear?}
+\FSPredict{A quarantined good message might be a job offer; a delivered
+spam message is a nuisance. Predict: should the threshold move up or
+down from $0.5$, and what would have to be true for $0.5$ to be right?}
+\begin{itemize}\fsitems[0.8em]
+\item The threshold is a \FSConcept{value judgement} wearing a number.
+\item We now price the two errors explicitly.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: concept, proof
+\begin{frame}[label=fse210-cost-formula]{Costs Choose the Threshold}
+We assume that correct decisions cost $0$ and that no capacity limit
+binds, because a quota on the quarantine folder would require
+constrained optimisation instead. A false alarm costs
+$C_{\mathrm{FP}}$ and a miss costs $C_{\mathrm{FN}}$, so for a message
+whose true spam probability is $p$, quarantining risks
+$(1-p)C_{\mathrm{FP}}$ in expectation while delivering risks
+$p\,C_{\mathrm{FN}}$ in expectation.
+\begin{proposition}
+We should quarantine exactly when $p\ge t^{*}$, where
+$\displaystyle t^{*}=\frac{C_{\mathrm{FP}}}{C_{\mathrm{FP}}+C_{\mathrm{FN}}}$,
+\emph{provided that $p$ is calibrated}, because
+\[
+\text{quarantine}\iff(1-p)C_{\mathrm{FP}}\le p\,C_{\mathrm{FN}}
+\iff p\ge\frac{C_{\mathrm{FP}}}{C_{\mathrm{FP}}+C_{\mathrm{FN}}}.
+\]
+\end{proposition}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: concept, example
+\begin{frame}[label=fse210-cost-reading]{Reading the Optimal Threshold Formula}
+\begin{itemize}\fsitems[0.8em]
+\item Equal costs give $t^{*}=0.5$, and this calculation exposes the
+\FSWarn{hidden assumption} that the default threshold was making all
+along.
+\item If a false alarm costs twice as much as a miss, then the optimal
+threshold is $t^{*}=2/3\approx0.667$, because we should demand
+stronger evidence before we quarantine.
+\item If a miss costs twenty false alarms, then the optimal threshold
+is $t^{*}=1/21\approx0.048$, because we should quarantine on much
+weaker evidence.
+\item The hypothesis that $p$ is \FSKey{calibrated} does real work in
+this formula, and since our score $\hat p$ overstates $p$, applying
+$t^{*}$ to the raw scores would quarantine too much.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: example
+\begin{frame}[label=fse210-cost-table]{Two Cost Regimes, Opposite Thresholds}
+The total cost on our inbox \FSSynthetic{} is
+$C_{\mathrm{FP}}\cdot\mathrm{FP}+C_{\mathrm{FN}}\cdot\mathrm{FN}$, and
+the following table evaluates this cost at the five listed thresholds
+under two opposite cost regimes.
+\par\medskip\relax{\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$t$ & TP & FP & FN & TN & cost FP$2$/FN$1$ & cost FP$1$/FN$20$\\\midrule
+$0.9$ & $45$ & $15$ & $101$ & $839$ & $\mathbf{131}$ & $2035$\\
+$0.7$ & $85$ & $55$ & $61$ & $799$ & $171$ & $1275$\\
+$0.5$ & $110$ & $130$ & $36$ & $724$ & $296$ & $850$\\
+$0.3$ & $126$ & $274$ & $20$ & $580$ & $568$ & $674$\\
+$0.1$ & $138$ & $462$ & $8$ & $392$ & $932$ & $\mathbf{622}$\\\bottomrule
+\end{tabular}\par}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: example, visual
+\begin{frame}[label=fse210-cost-fig]{Total Cost Against Threshold, Two Regimes}
+The same five thresholds, plotted: the cheapest point flips from the
+strictest threshold to the loosest when the feared error flips.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.7cm,
+ title={Cheapest listed $t$: $0.9$ (cost $131$) vs $0.1$ (cost $622$)},
+ xlabel={threshold $t$},ylabel={total cost},
+ xmin=0.05,xmax=0.95,ymin=0,ymax=2250,xtick={0.1,0.3,0.5,0.7,0.9},
+ legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west,
+  fill=white,fill opacity=0.9,text opacity=1,draw=FSGrey!50}]
+\addplot[FSError,line width=1.4pt,mark=*,mark size=3pt]
+ table[x=x,y=y,col sep=comma]{data/fig_cost_fpheavy.csv};
+\addlegendentry{false alarm costs $2$, miss costs $1$}
+\addplot[FSBlue,line width=1.4pt,mark=square*,mark size=3pt]
+ table[x=x,y=y,col sep=comma]{data/fig_cost_fnheavy.csv};
+\addlegendentry{false alarm costs $1$, miss costs $20$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: example, interpret
+\begin{frame}[label=fse210-cost-regimes]{Reading the Two Cost Regimes}
+\begin{itemize}\fsitems[0.8em]
+\item When false alarms are dear, the best \emph{listed} threshold is
+the strictest one, namely $t=0.9$ with a total cost of $131$.
+\item When misses are dear, the best listed threshold is instead the
+loosest one, namely $t=0.1$ with a total cost of $622$.
+\item The phrase ``best listed'' is the \FSKey{honest phrase}, because
+the grouped bins offer only these cutoffs, and the formula values
+$0.667$ and $0.048$ assume a calibrated $p$ that the calibration plot
+refutes for the raw score.
+\item We should therefore state the costs, the candidate thresholds
+and the calibration status together, because a threshold without its
+cost regime is only an opinion.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+\section{Prompt, Code, Result: The Inbox Filter}
+% FS-ID: E2.10.1 | FS-STAGE: question, ai
+\begin{frame}[label=fse210-predict-6]{Predict First: Will the AI Pick $0.5$ for You?}
+\FSPredict{We are about to ask an AI assistant to judge this filter.
+Predict the single most likely error in its answer: a wrong count, the
+AUC quoted as accuracy, or a threshold recommended with no costs
+stated?}
+\begin{itemize}\fsitems[0.8em]
+\item An AI assistant will pick the threshold $t=0.5$ and report the
+accuracy unless our prompt explicitly forbids it from doing so.
+\item The prompting skill of this topic is to \FSKey{specify the costs,
+the denominators and the calibration check}, not just to ask for the
+``best'' threshold.
+\item This sequence covers all five subtopics on the inbox file:
+thresholds, confusion matrix, ROC and AUC, calibration and costs.
+\end{itemize}
+\FSID{E2.10.1}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse210-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt_inbox.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, no positive class, no denominator, no
+baseline and no costs, so any verdict it returns is \FSWarn{uncheckable}.
+\item It also invites exactly the two misreadings this topic exists to
+catch: AUC as a quality verdict, and probabilities quoted to users
+with no calibration check.
+\item \FSGood{Improved:} the prompt on the next slides states the role,
+the file, the coding of every column, the counts to print first, the
+threshold rule, the denominators, the baseline, the tie rule, the
+calibration bins, both cost regimes, the packages, and the separation
+of results, interpretation and assumptions.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-prompt-1]{The Improved Prompt, in Full (1 of 4)}
+Copy-ready prompt, part 1: paste all parts together into Copilot (CUHK account), with the synthetic file attached.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-prompt-2]{The Improved Prompt, in Full (2 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-prompt-3]{The Improved Prompt, in Full (3 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=33]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-prompt-4]{The Improved Prompt, in Full (4 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=34,lastline=43]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+
+% FS-ID: E2.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse210-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4, revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[label=fse210-contract-why]{Why the Contract Matters Here}
+\begin{itemize}\fsitems[0.7em]
+\item Clause 2 is why the next slides show code and verbatim output,
+not just a verdict.
+\item Clause 4 is why no sentence here recommends deploying a filter
+on synthetic rows, and why no threshold appears without its costs.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-r-1]{Generated R Code: Counts, AUC, Calibration, Costs (1 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only), from the topic folder.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/check_inbox.R}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-r-2]{Generated R Code: Counts, AUC, Calibration, Costs (2 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/check_inbox.R}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-r-3]{Generated R Code: Counts, AUC, Calibration, Costs (3 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/check_inbox.R}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-r-4]{Generated R Code: Counts, AUC, Calibration, Costs (4 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=31,lastline=40]{code/check_inbox.R}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-r-5]{Generated R Code: Counts, AUC, Calibration, Costs (5 of 5)}
+AI-generated code, checked by running (R 4.3.3, base R only), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=41,lastline=49]{code/check_inbox.R}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-py-1]{Generated Python Code: Counts, AUC, Calibration, Costs (1 of 5)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, numpy 1.26.4), from the topic folder.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/check_inbox.py}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-py-2]{Generated Python Code: Counts, AUC, Calibration, Costs (2 of 5)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, numpy 1.26.4), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/check_inbox.py}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-py-3]{Generated Python Code: Counts, AUC, Calibration, Costs (3 of 5)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, numpy 1.26.4), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/check_inbox.py}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-py-4]{Generated Python Code: Counts, AUC, Calibration, Costs (4 of 5)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, numpy 1.26.4), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=44]{code/check_inbox.py}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-code-py-5]{Generated Python Code: Counts, AUC, Calibration, Costs (5 of 5)}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, numpy 1.26.4), from the topic folder, continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=45,lastline=54]{code/check_inbox.py}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-r-1]{Actual R Output (Verbatim) (1 of 3)}
+Verbatim console output of the R code on the previous slides (R 4.3.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{outputs/check_inbox_r.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-r-2]{Actual R Output (Verbatim) (2 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{outputs/check_inbox_r.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-r-3]{Actual R Output (Verbatim) (3 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=17,lastline=24]{outputs/check_inbox_r.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-py-1]{Actual Python Output (Verbatim) (1 of 4)}
+Verbatim console output of the Python code on the previous slides (Python 3.12.3).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{outputs/check_inbox_python.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-py-2]{Actual Python Output (Verbatim) (2 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{outputs/check_inbox_python.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-py-3]{Actual Python Output (Verbatim) (3 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=17,lastline=24]{outputs/check_inbox_python.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fse210-out-py-4]{Actual Python Output (Verbatim) (4 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=28]{outputs/check_inbox_python.txt}
+\FSID{E2.10.4}
+\end{frame}
+
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-reading-output]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{The counts come first:} $1000$ rows, no missing values,
+$146$ spam messages, and the four counts reconcile at every threshold
+before any rate is quoted.
+\item \textbf{Threshold rule:} both programs quarantine when the score
+is \FSKey{at least} $t$. At $t=0.58$, exactly a score value, ``at
+least'' gives TP $=110$ whereas ``strictly above'' gives TP $=85$ ---
+a whole bin moves. If the languages ever disagree, check $\ge t$
+against $>t$ before suspecting the mathematics.
+\item \textbf{Positive class coding:} spam is coded $1$ in both runs.
+Swapping the positive class to good mail turns the precision at
+$t=0.5$ into $724/760=0.953$, the original negative predictive value.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-reading-output-2]{Reading the Output: Defaults Compared (continued)}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{ROC direction and ties:} higher score means more likely
+spam, ties count one half, and the AUC is $0.8640$ in both languages;
+scoring with $1-\hat p$ instead returns $0.1360$, so direction must be
+stated.
+\item \textbf{Calibration bins:} both runs use the six score values as
+bins and print every bin size; a quantile-bin default in some package
+would silently choose different bins. \textbf{Excel:}
+\texttt{=110/(110+130)} returns $0.458$, matching the precision,
+because the denominator was typed by hand.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse210-followups]{Follow-Up Prompts: Making the Output More Checkable}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts_inbox.txt}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-followup-answers]{What the Follow-Ups Reveal}
+\begin{itemize}\fsitems[0.8em]
+\item The first follow-up is already answered by the shipped code:
+swapping the positive class gives precision $724/760=0.953$, the
+original negative predictive value, because ``precision for good
+mail'' conditions on the delivered folder.
+\item The second follow-up exposes score direction: $1-\hat p$ gives
+AUC $0.1360=1-0.8640$, so an AUC below $0.5$ usually means the score
+points the wrong way, not that the model is worse than useless.
+\item The third follow-up reprices the thresholds: with a miss costing
+$5$ false alarms, the cheapest \emph{listed} threshold is $t=0.5$ at
+total cost $130+5(36)=310$, while the formula value $1/6\approx0.167$
+still assumes calibrated probabilities that our bins refute.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-cross]{C.R.O.S.S. Audit on the Inbox Output}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{Count:} $1000$ rows with $146$ spam and $240$ quarantined
+at $t=0.5$; TP, FP, FN and TN sum to $1000$ at every threshold.
+\item \textbf{Recompute:} sensitivity $110/146=0.753$, precision
+$110/240=0.458$, costs $131$ and $622$ at the two cheapest listed
+thresholds; all match the printed output.
+\item \textbf{Other tools:} R and Python agree on every count, rate,
+the AUC $0.8640$ and the Brier score $0.1180$ once the threshold rule,
+positive class and tie rule are matched.
+\item \textbf{Statistical principles:} accuracy $0.834$ is below the
+majority baseline $0.854$, the AUC is a ranking probability rather
+than an accuracy, and every calibration bin over-predicts, so the
+scores must not be quoted as spam risks.
+\item \textbf{Sources and scope:} the rows are synthetic, so the output
+supports no claim about any real inbox and no deployment decision;
+no threshold is recommended without its cost regime.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+\section{AI and Verification}
+% FS-ID: E2.10.3 | FS-STAGE: question, ai, verify
+\begin{frame}[label=fse210-predict-7]{Predict First: Auditing an AI Summary}
+\FSPredict{An AI assistant is about to summarise the inbox results in
+three fluent sentences. Predict how many of the three claims will
+survive a C.R.O.S.S. audit, and which check will catch the worst
+error.}
+\begin{itemize}\fsitems[0.8em]
+\item Fluency is the thing being audited, not the evidence.
+\item Keep the five audit words in order: \textbf{C}ount,
+\textbf{R}ecompute, \textbf{O}ther tools, \textbf{S}tatistical
+principles, \textbf{S}ources and scope.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-audit-0]{Auditing an Illustrative AI Summary}
+\begin{fsai}[Illustrative AI output --- invented for diagnosis, not a real run]
+``The filter is $86.4\%$ accurate (AUC $=0.864$), beating the
+baseline. The optimal threshold is $0.5$, where accuracy is $0.834$
+and precision $0.458$, so deploy it as is; predicted probabilities
+can be quoted to users as spam risks.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item This quoted summary makes three claims that we have already
+shown to be wrong, and we now audit it by following the
+\FSKey{C.R.O.S.S.} checklist step by step.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-audit-1]{Auditing the AI Summary with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{Count.} We first count the data and confirm that
+$n=1000$ with $146$ spam messages and a prevalence of $0.146$, and we
+note that the majority baseline is $0.854$, so the accuracy of $0.834$
+does \emph{not} beat the baseline. \FSHcode{H1}
+\item \textbf{Recompute.} We recompute the counts $110$, $130$, $36$
+and $724$ at $t=0.5$, and we confirm that the sensitivity is $0.753$
+and the precision is $0.458$. \FSHcode{H3}
+\item \textbf{Other tools.} We check that R, Python and Excel agree
+with one another in the code section, and this agreement verifies
+the arithmetic rather than the interpretation.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fse210-audit-2]{Auditing the AI Summary with C.R.O.S.S. (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Statistical principles.} The AUC is a ranking
+probability rather than an accuracy, and the threshold $0.5$ is
+justified only when the two errors cost the same. \FSHcode{H2}
+\item \textbf{Sources and scope.} Every calibration bin over-predicts,
+so we must not quote the scores as spam risks, and the summary states
+no costs that could justify its recommended threshold. \FSHcode{H4}
+\item Every claim in the summary therefore fails at least one check,
+and the repair is always the same: counts first, denominators named,
+baseline alongside, costs stated, calibration checked.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E2.10.2 | FS-STAGE: practice
+\begin{frame}[label=fse210-predict-ex]{Predict First: Transfer, Not Repetition}
+\FSPredict{The exercises use new numbers and new contexts, not the
+inbox file again. Predict which exercise will feel hardest: a fresh
+confusion matrix, a prevalence transfer, a cost calculation, or method
+transfer with AI?}
+\begin{itemize}\fsitems[0.8em]
+\item Answers are in the \FSKey{self-study build} only.
+\item Attempt each exercise before you look at its answer.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex1]{Exercises I: A Phishing Filter}
+\begin{enumerate}\fsitems[0.7em]
+\item A phishing filter is applied to $800$ messages
+\FSSynthetic{}, and the counts are TP $=72$, FN $=8$, FP $=90$ and
+TN $=630$, where positive means phishing. Compute the sensitivity,
+the specificity, the precision, the accuracy and the
+majority-baseline accuracy. Which single number would a vendor quote,
+and which numbers should the IT office ask for?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex2]{Exercises I, Continued: What AUC Is Not}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{1}
+\item A colleague says that because a model's AUC is $0.91$, we
+classify $91\%$ of messages correctly at the best threshold. The same
+model has accuracy $0.78$ at $t=0.5$ and accuracy $0.61$ at $t=0.2$.
+Refute the claim using these numbers, and say what $0.91$ does mean.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex3]{Exercises II: The Same Ranking, Rarer Spam}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{2}
+\item A filter has sensitivity $0.90$ and specificity $0.90$ at its
+chosen threshold, but it is moved to an inbox where the spam
+prevalence is only $1\%$. Compute the precision in the new inbox,
+and explain in one sentence how such a good-looking pair of rates
+can quarantine mostly good mail.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex4]{Exercises II, Continued: An Honest Label}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{3}
+\item The top bin of another score has mean predicted probability
+$\bar p=0.80$ with $n=50$ messages, of which $26$ are spam, and a
+dashboard labels these messages as ``$80\%$ certain spam''. Write the
+honest label for this bin, and say what must happen before any
+probability is quoted to users.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex5]{Exercises III: Pricing the Errors}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{4}
+\item A missed spam message costs nine false alarms. Compute the
+optimal threshold $t^{*}$ from the formula and state the hypothesis
+that the formula requires. A listed-threshold table gives FP $=40$,
+FN $=30$ at $t=0.6$; FP $=120$, FN $=12$ at $t=0.3$; and FP $=260$,
+FN $=4$ at $t=0.1$. Which listed threshold minimises the total cost?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.4 | FS-STAGE: practice
+\begin{frame}[label=fse210-ex6]{Exercises III, Continued: Refuse or Repair}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} Consider the claim that a Brier
+score of $0.09$, being below the prevalence baseline of $0.10$,
+proves that the probabilities are calibrated and ready to quote.
+Write the honest version of this sentence.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E2.10.4}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: practice, ai
+\begin{frame}[label=fse210-ex7-transfer]{Exercises IV: Method Transfer with AI}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item The file \texttt{data/transfer\_atrisk\_synthetic.csv}
+\FSSynthetic{} has $600$ rows, one per synthetic student, with
+columns \texttt{phat} (five score values) and \texttt{atrisk}
+($1$ = truly at risk, the positive class). Modify the improved inbox
+prompt for this new file and context, run the resulting code in both
+R and Python, explain one default or assumption difference between
+the two runs, and finish with a one-sentence C.R.O.S.S. audit of
+your own output.
+\end{enumerate}
+\begin{itemize}\fsitems[0.6em]
+\item A copy-ready version of the modified prompt is in the appendix
+at the end of this deck.
+\item The worked answer is in the self-study build only.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+
+% FS-ID: E2.10 | FS-STAGE: stop gate
+\begin{frame}[label=fse210-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order and with the same exercise numbers, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E2.10}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E2.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-1]{Answer: Exercise 1}
+\FSAnswer{The sensitivity is $72/80=0.900$, the specificity is
+$630/720=0.875$, the precision is $72/162=0.444$ and the accuracy is
+$702/800=0.878$. The majority-baseline accuracy is $720/800=0.900$,
+which beats the filter on accuracy. The vendor would quote the
+sensitivity of $90\%$ or the accuracy, whereas the IT office should
+ask for the precision, the $162$ alerts of workload, and the
+baseline.}
+\FSID{E2.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-2]{Answer: Exercise 2}
+\FSAnswer{The AUC is a pairwise ranking probability: a random spam
+message outranks a random good message in $91\%$ of pairs, with ties
+counting one half. Accuracy depends on the threshold and equals
+$0.78$ at $t=0.5$ but only $0.61$ at $t=0.2$, with the same AUC in
+both cases, so the AUC cannot be a percentage classified correctly.}
+\FSID{E2.10.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-3]{Answer: Exercise 3}
+\FSAnswer{The precision is
+$(0.90\times0.01)/(0.90\times0.01+0.10\times0.99)
+=0.009/0.108\approx0.083$. Spam is rare, so even a $10\%$
+false-positive rate applied to the huge class of good mail swamps
+the true positives, and the precision therefore inherits the low
+prevalence.}
+\FSID{E2.10.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-4]{Answer: Exercise 4}
+\FSAnswer{The honest label says that this is the highest-score bin,
+in which $26/50=52\%$ of the messages are observed spam, and that
+the scores over-predict. The score should be recalibrated on
+held-out data, and the calibration rechecked bin by bin, before any
+probability is quoted.}
+\FSID{E2.10.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.5 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-5]{Answer: Exercise 5}
+\FSAnswer{The formula gives $t^{*}=1/(1+9)=0.10$ under the hypothesis
+that the probabilities are calibrated. The listed total costs are
+$40+9(30)=310$ at $t=0.6$, $120+9(12)=228$ at $t=0.3$ and
+$260+9(4)=296$ at $t=0.1$, so $t=0.3$ minimises the total cost among
+the listed thresholds; the formula value and the listed minimum
+need not agree when the scores are grouped or miscalibrated.}
+\FSID{E2.10.5}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse210-answer-6]{Answer: Exercise 6}
+\FSAnswer{The honest sentence is that the Brier score improves
+modestly on the prevalence baseline, since $0.09$ is below $0.10$,
+but a Brier score alone does not prove calibration: the bins must be
+checked against observed rates, and the score recalibrated on
+held-out data if they disagree, before any probabilities are
+quoted.}
+\FSID{E2.10.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E2.10.3 | FS-STAGE: practice, ai
+\begin{frame}[label=fse210-transfer-answer]{Method Transfer: Worked Answer}
+\begin{itemize}\fsitems[0.55em]
+\item The shipped R and Python runs report $600$ rows, no missing
+values, $120$ at-risk students (prevalence $0.20$), and at $t=0.5$
+the counts TP $=64$, FP $=56$, FN $=56$, TN $=424$.
+\item Sensitivity and precision are both $64/120=0.533$ at $t=0.5$,
+specificity is $424/480=0.883$, and accuracy is $488/600=0.813$,
+only just above the majority baseline of $480/600=0.800$.
+\item The AUC is $0.7958$ with ties counting one half; every bin
+over-predicts (top bin mean score $0.85$, observed $0.700$), and the
+Brier score $0.1460$ beats the prevalence baseline $0.1600$ only
+modestly.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: practice, ai
+\begin{frame}[label=fse210-transfer-answer-2]{Method Transfer: Worked Answer (continued)}
+\begin{itemize}\fsitems[0.55em]
+\item With a miss costing $5$ false alarms, the cheapest listed
+threshold is $t=0.3$ at total cost $146+5(26)=276$, not the default
+$t=0.5$ at $336$.
+\item One default difference to state: both languages quarantine on
+``at least'' only because the code writes it explicitly; a package
+default of ``strictly above'', a swapped positive class, or
+quantile calibration bins would each change the printed answer.
+\item C.R.O.S.S. audit: counts and recomputation match in both
+languages once the threshold rule, positive class and tie rule are
+matched, the baseline and calibration are quoted beside the AUC with
+no causal language, and the synthetic file supports no claim about
+real students.
+\end{itemize}
+\FSID{E2.10.3}
+\end{frame}
+\fi
+
+% FS-ID: E2.10.5 | FS-STAGE: scope
+\begin{frame}[label=fse210-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have studied thresholds, confusion matrices, the
+ROC curve and AUC, calibration and the costs of the two kinds of
+error for a scored classifier.
+\item Every judgement needed its denominator, its baseline, its
+calibration status and its cost regime; none of the four numbers
+alone was enough.
+\item In Topic~E2.11 we will study counts and rates, where the outcome
+is no longer a single binary label for each observation.
+\end{itemize}
+\FSID{E2.10.5}
+\end{frame}
+
+\section{Prompt Card and Copy-Ready Appendix}
+% FS-ID: E2.10.2 | FS-STAGE: prompt card
+\begin{frame}[label=fse210-predict-card]{Predict First: Your Prompt Card}
+\FSPredict{Which three checks will you paste into every classification
+prompt from now on? Predict your three, then compare them with the
+card on the next slides.}
+\begin{itemize}\fsitems[0.8em]
+\item The card compresses this whole topic into one paste-ready block.
+\item Every bracket must be filled in before pasting.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-card-1]{Prompt Card: Classification (1 of 3)}
+Copy-ready prompt card: fill in every bracket before pasting.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-card-2]{Prompt Card: Classification (2 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-card-3]{Prompt Card: Classification (3 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=34]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-weak]{Appendix: Weak Inbox Prompt (Copy-Ready)}
+For comparison only; do not use this prompt. The improved prompt
+follows.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt_inbox.txt}
+\begin{itemize}\fsitems[0.7em]
+\item It names no file, positive class, denominator, baseline or
+costs, and it invites a deployment verdict from a headline AUC.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-prompt-1]{Appendix: Improved Inbox Prompt (1 of 4)}
+Paste all parts together into Copilot (CUHK account), with the synthetic file attached, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-prompt-2]{Appendix: Improved Inbox Prompt (2 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-prompt-3]{Appendix: Improved Inbox Prompt (3 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=33]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-prompt-4]{Appendix: Improved Inbox Prompt (4 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=34,lastline=43]{prompts/improved_prompt_inbox.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-contract-1]{Appendix: Five-Clause Contract}
+Append this contract word for word after the improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.5 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-followups-1]{Appendix: Inbox Follow-Up Prompts}
+Use one follow-up at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts_inbox.txt}
+\FSID{E2.10.5}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-transfer-1]{Appendix: Method-Transfer Prompt (1 of 4)}
+For Exercise 7: paste all parts together, with the transfer file attached, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=10]{prompts/transfer_prompt.txt}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-transfer-2]{Appendix: Method-Transfer Prompt (2 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=11,lastline=20]{prompts/transfer_prompt.txt}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-transfer-3]{Appendix: Method-Transfer Prompt (3 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=21,lastline=30]{prompts/transfer_prompt.txt}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.3 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-transfer-4]{Appendix: Method-Transfer Prompt (4 of 4)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=31,lastline=38]{prompts/transfer_prompt.txt}
+\FSID{E2.10.3}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-card-1]{Appendix: Prompt Card (Copy-Ready) (1 of 3)}
+Fill in every bracket before pasting.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=12]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-card-2]{Appendix: Prompt Card (Copy-Ready) (2 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=13,lastline=24]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+% FS-ID: E2.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse210-app-card-3]{Appendix: Prompt Card (Copy-Ready) (3 of 3)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=25,lastline=34]{prompts/prompt_card.txt}
+\FSID{E2.10.2}
+\end{frame}
+
+
+% FS-ID: E2.10.2 | FS-STAGE: credits
+\begin{frame}[label=fse210-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The spam-filter framing of this topic --- a scored inbox, a
+quarantine decision, and judging the filter by its confusion matrix
+--- is adapted from \IMSlic, Ch.~26, under CC~BY-SA~3.0. No counts,
+tables or figures from that source are reproduced; the two-filter
+comparison and every other number here are original.
+\item Every scenario, dataset and figure in this deck is an original
+synthetic teaching construction created for FlippedStat: the
+$1{,}000$-message inbox with $146$ spam and six score values, the
+two-filter counts, the exercise counts and the $600$-student at-risk
+transfer file ship in \texttt{data/} with the verification script
+that regenerates and asserts them.
+\item Code and verbatim outputs ship in \texttt{code/} and
+\texttt{outputs/} in this topic folder; every prompt is printed
+copy-ready in the appendix slides before this one. The illustrative
+AI summary was invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E2.10.2}
+\end{frame}

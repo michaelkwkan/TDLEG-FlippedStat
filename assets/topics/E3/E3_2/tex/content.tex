@@ -1,0 +1,1143 @@
+% Topic E3.2 Data pipelines in R or Python | v1.4 upgrade 2026-12-10
+% Numbers: data/verify_E3_2_v14.py (expected values in
+% data/E3_2_expected_values.txt); code/outputs/prompts/data shipped.
+% All datasets are original synthetic teaching constructions.
+\lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,
+  columns=fullflexible,keepspaces=true,upquote=true}
+\section{Filtering, grouping, reshaping and recoding}
+% FS-ID: E3.2.1 | FS-STAGE: question
+\begin{frame}[label=fse32-lo]{Data Pipelines: Where This Topic Sits}
+\FSLO{\textbf{E3.LO1} --- build a reproducible data pipeline in R or
+Python, keeping a row-count ledger, and work within the limits of
+chat-based tools.}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers three subtopics in order: \FSConcept{filtering,
+grouping, reshaping and recoding}, \FSConcept{reading and testing
+AI-written functions}, and \FSConcept{notebooks as records}.
+\item Every number comes from one small commute file \FSSynthetic, so
+that each pipeline step can be checked by hand.
+\item Later in the topic we shall reproduce the pipeline in R and
+Python from Copilot prompts, and we shall check the output before
+believing it.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: predict
+\begin{frame}[label=fse32-predict1]{Predict First: Which Rows Survive?}
+\FSPredict{A file of $24$ journeys contains exact duplicate rows, blank
+journey times, one journey of $-5$ minutes, and mode labels written as
+both \texttt{MTR} and \texttt{mtr}. Predict: if you ask a tool simply to
+``clean it and average by mode'', how many rows will its means describe,
+and will it tell you? Commit to an answer before the next slides.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep your prediction in mind, because the whole topic is about
+making that hidden choice \FSKey{visible and auditable}.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: question
+\begin{frame}[label=fse32-rows]{Twenty-Four Rows In, Eighteen Analysed}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we open a file called
+\texttt{mtr\_commute\_synthetic.csv} \FSSynthetic, and suppose that this
+file records the journeys of $24$ CUHK students.
+\item For each student the file records the \FSKey{mode} of travel,
+which is MTR, bus or walk, together with the \FSKey{journey time} in
+minutes, the \FSKey{fare} in Hong Kong dollars and the number of
+\FSKey{transfers}.
+\end{itemize}
+\begin{fsquestion}
+What is the mean journey time for each mode of travel, and can you
+account for every one of the $24$ rows on the way to the answer?
+\end{fsquestion}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: question
+\begin{frame}[label=fse32-dirty]{Twenty-Four Rows In, Eighteen Analysed (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The file is \FSWarn{dirty on purpose}, because it contains exact
+duplicate rows, blank journey times and one journey of $-5$ minutes.
+\item The mode labels are also written in mixed case, so that some rows
+say \texttt{MTR} whereas other rows say \texttt{mtr}, even though both
+labels describe the same mode of travel.
+\item Every later model in this unit stands on a pipeline like this one,
+and a model cannot repair rows that were silently dropped, duplicated
+or mislabelled before the model ever saw them.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: definition, concept
+\begin{frame}[label=fse32-ledger-def]{Pipelines and the Row-Count Ledger}
+\begin{definition}[Data pipeline; row-count ledger]
+A \FSConcept{pipeline} is an ordered and rerunnable sequence of
+transformations that carries the raw file to the analysis table. Its
+\FSConcept{row-count ledger} records the number of rows after every
+step and the reason for every change, so that the rows that came in are
+exactly the rows analysed plus the rows excluded, with every exclusion
+counted under its reason.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The ledger is the \FSKey{contract between the raw file and the
+answer}: if a row disappears, the ledger must say why.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: definition, concept
+\begin{frame}[label=fse32-verbs1]{The Four Verbs of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item When we \FSConcept{filter} the data, we keep only the rows that
+meet a stated rule, and therefore the number of rows falls.
+\item When we \FSConcept{group} the data, we summarise the rows within
+categories, and therefore the rows become groups whose counts must sum
+to the analysed sample size $n$.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: definition, concept
+\begin{frame}[label=fse32-verbs2]{The Four Verbs of This Topic (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item When we \FSConcept{reshape} the data, we move between the wide
+form and the long form, so that $18$ students observed on $2$ days
+become $36$ long rows even though the number of students has not
+multiplied.
+\item When we \FSConcept{recode} the data, we relabel the values by a
+stated rule, and therefore the number of rows stays unchanged while the
+categories merge, as when \texttt{MTR} and \texttt{mtr} both become
+\texttt{mtr}.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: proposition
+\begin{frame}[label=fse32-prop]{Group Means Must Reassemble Into the Overall Mean}
+\textbf{Proposition.}
+Suppose that groups $1,\dots,G$ partition the analysed rows, and suppose
+that group $g$ contains $n_g$ rows with mean $\bar y_g$. Then the
+overall mean $\bar y$ is the \FSKey{size-weighted average}
+$\bar y=\sum_g n_g\bar y_g/\sum_g n_g$ of the group means, and it is
+\FSWarn{not the plain average} of the group means unless all of the
+group sizes are equal.
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: proof
+\begin{frame}[label=fse32-proof]{Group Means Must Reassemble Into the Overall Mean (continued)}
+\begin{proofup}
+We write the sum within each group as $n_g\bar y_g$, and then we add
+these group sums together to obtain
+\begin{align*}
+\bar y=\frac{1}{n}\sum_{i=1}^{n} y_i
+=\frac{1}{n}\sum_{g=1}^{G}\sum_{i\in g} y_i
+=\frac{1}{n}\sum_{g=1}^{G} n_g\bar y_g,
+\qquad n=\sum_g n_g. \qed
+\end{align*}
+\end{proofup}
+\begin{remark*}
+This identity gives us a \FSGood{free audit}, because if the grouped
+table does not reassemble into the overall mean, then a filter, a recode
+or a denominator somewhere in the pipeline must be wrong.
+\end{remark*}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse32-worked]{Worked Example: The Commute Ledger}
+\textbf{Example.}
+We clean the commute file \FSSynthetic\ so that we can compute the mean
+journey time for each mode, and we keep a \FSKey{ledger} of the rows at
+every step.
+\par\relax{\centering\small\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}p{72mm}rr@{}}\toprule
+Step & Rows & Change\\\midrule
+Raw file as read & 24 & ---\\
+Remove exact duplicate rows (ids 2, 10 twice) & 22 & $-2$\\
+Recode mode to lower case (\texttt{MTR} 8, \texttt{mtr} 2 $\to$ \texttt{mtr} 10) & 22 & $0$\\
+Filter: journey present and $>0$ (3 blank, one $-5$) & 18 & $-4$\\\midrule
+Analysed & 18 & $24=18+2+4$\\\bottomrule
+\end{tabular}
+\par}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse32-fig-ledger]{The Ledger as a Figure}
+Each bar is the \FSKey{row count after one pipeline step}, and the
+recode step leaves the count unchanged while merging the labels.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=5.0cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},ylabel={Rows remaining},ymin=0,ymax=28,
+  xmin=0.4,xmax=4.6,xtick={1,2,3,4},
+  xticklabels={raw read,duplicates removed,mode recoded,journey valid},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small}]
+\addplot[ybar,bar width=16mm,bar shift=0pt,fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=rows,col sep=comma]{data/fig_ledger.csv};
+\end{axis}
+\end{tikzpicture}\par}
+{\small Redrawn from the verified ledger counts; the counts reconcile as
+$24=18+2+4$.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse32-worked2]{Worked Example: The Commute Ledger (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item One analysed row has a blank fare, and this row stays in the
+analysis because exclusions are justified for each question separately
+rather than by \FSWarn{blanket complete-case deletion}.
+\item Later recodes split the analysed rows into \FSNum{$9$} direct
+journeys and \FSNum{$9$} journeys with an interchange.
+\item The same rows also fall into journey-time bands below $30$
+minutes, from $30$ to $45$ minutes and above $45$ minutes, and these
+bands contain $3$, $8$ and $7$ rows respectively.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse32-fig-means]{Mean Journey by Mode}
+Bus journeys take about $11$ minutes longer on average than MTR
+journeys, whereas the students who walk live close to campus.
+\par\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=5.0cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},ylabel={Mean journey (minutes)},
+  ymin=0,ymax=60,xmin=0.4,xmax=3.6,xtick={1,2,3},
+  xticklabels={MTR ($n=8$),bus ($n=7$),walk ($n=3$)},
+  legend style={font=\footnotesize,at={(0.98,0.98)},anchor=north east}]
+\addplot[ybar,bar width=16mm,bar shift=0pt,fill=FSBlue!45,draw=FSNavy,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small}]
+  table[x=x,y=mean_min,col sep=comma]{data/fig_group_means.csv};
+\addlegendentry{group mean}
+\addplot[FSError,thick] coordinates {(0.4,39.9444) (3.6,39.9444)};
+\addlegendentry{overall mean $39.94$}
+\end{axis}
+\end{tikzpicture}\par}
+{\small Analysed rows only ($n=18$) \FSSynthetic; redrawn from the
+R/Python output shown later in this section.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse32-means-read]{Mean Journey by Mode (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The group sizes differ from one another, and therefore the overall
+mean of $39.94$ minutes is the \FSKey{weighted reassembling}
+$(8(40.0)+7(50.71)+3(14.67))/18=719/18$ of the three group means.
+\item The plain average of the group means is $35.13$ minutes, and this
+value is \FSWarn{wrong} because it pretends that the three groups are
+the same size.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: ai, concept
+\begin{frame}[label=fse32-ai-helps]{How AI Helps Here}
+\begin{itemize}\fsitems[0.9em]
+\item An AI tool is good at drafting pipeline code and at suggesting
+checks that we might otherwise forget.
+\item The tool must not decide silently which rows die, because that
+decision belongs to the \FSKey{analyst} and not to the software.
+\item The prompting skill is therefore to demand the \FSConcept{ledger
+before the answer}, with the five-clause contract of Topic~1.4 (revisited in Topic~1.9) pasted
+above the request, word for word.
+\item Use Copilot with your CUHK account, with \FSKey{synthetic or
+approved open data only} \FSSynthetic; never upload personal or
+confidential data.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+\lstinputlisting[firstline=1,lastline=2]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt never says which rows may be removed, so the tool
+chooses the \FSWarn{denominator} for you and may not mention it.
+\item It asks for no code, no output and no group sizes, so the
+\FSKey{weighted-mean audit} is impossible.
+\item The improved prompt on the next two slides fixes each of these
+gaps explicitly, and it is complete and copy-ready as printed.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-prompt1]{The Improved Prompt, in Full (1 of 3)}
+\lstinputlisting[firstline=1,lastline=9]{prompts/improved_prompt.txt}
+{\small Copy this prompt from the listing block above into Copilot
+(CUHK account), after pasting the five-clause contract; synthetic or
+approved open data only.}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-prompt1b]{The Improved Prompt, in Full (2 of 3, Continued)}
+\lstinputlisting[firstline=10,lastline=18]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-prompt2]{The Improved Prompt, in Full (3 of 3, Continued)}
+\lstinputlisting[firstline=19,lastline=26]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt). All
+prompts are also collected in the appendix at the end of this deck.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-contract]{The Five-Clause Prompt Contract, Verbatim}
+\lstinputlisting[firstline=1,lastline=9]{prompts/five_clause_contract.txt}
+{\small This is the contract from Topic~1.4 (revisited in Topic~1.9), quoted word for word.
+Paste it above the improved prompt; do not paraphrase it, because a
+paraphrase quietly drops the clause you found inconvenient.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-code-r1]{Generated R Code: The Pipeline (1 of 2)}
+\lstinputlisting[language=Rlang,firstline=1,lastline=12]{code/pipeline.R}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} (R 4.3.3, base R
+only); counts and labels are printed \FSKey{before} any mean.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-code-r2]{Generated R Code: The Pipeline (2 of 2, Continued)}
+\lstinputlisting[language=Rlang,firstline=13,lastline=23]{code/pipeline.R}
+\begin{itemize}\fsitems[0.4em]
+\item Each step is one line of the \FSConcept{ledger}; the filter rule
+(journey present \emph{and} positive) is a decision we can read.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-code-py1]{Generated Python Code: The Pipeline (1 of 2)}
+\lstinputlisting[language=Python,firstline=1,lastline=12]{code/pipeline.py}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} in Python 3.12.3
+with pandas 2.1.4.
+\item The verbs mirror the R code step for step, so the two ledgers can
+be compared line by line.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-code-py2]{Generated Python Code: The Pipeline (2 of 2, Continued)}
+\lstinputlisting[language=Python,firstline=13,lastline=23]{code/pipeline.py}
+\begin{itemize}\fsitems[0.4em]
+\item The recode and filter match the R rule exactly, and the summary
+prints \FSKey{count, sum and mean} together for the audit.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-out-r1]{Actual R Output (Verbatim, 1 of 3)}
+\lstinputlisting[firstline=1,lastline=8]{outputs/pipeline_r.txt}
+{\small Verbatim console output from running the R code above (R
+4.3.3). Note the labels as read: \texttt{MTR} 9 and \texttt{mtr} 2,
+because the duplicate rows are still present at that point.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-out-r2]{Actual R Output (Verbatim, 2 of 3, Continued)}
+\lstinputlisting[firstline=9,lastline=15]{outputs/pipeline_r.txt}
+{\small After recoding, \texttt{mtr} has $10$ rows; the filter then
+excludes $4$ rows and leaves $18$ analysed.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-out-r3]{Actual R Output (Verbatim, 3 of 3, Continued)}
+\lstinputlisting[firstline=16,lastline=21]{outputs/pipeline_r.txt}
+{\small The ledger falls $24\to22\to18$, and the group means are bus
+$50.71$ ($n=7$), MTR $40.00$ ($n=8$) and walk $14.67$ ($n=3$), with
+overall mean $39.94$.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-out-py1]{Actual Python Output (Verbatim, 1 of 3)}
+\lstinputlisting[firstline=1,lastline=11]{outputs/pipeline_python.txt}
+{\small Verbatim console output from running the Python code above
+(Python 3.12.3, pandas 2.1.4). The counts match the R output exactly.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-out-py1b]{Actual Python Output (Verbatim, 2 of 3, Continued)}
+\lstinputlisting[firstline=12,lastline=21]{outputs/pipeline_python.txt}
+{\small The same ledger as in R: $24$ read, $22$ after duplicates, $18$
+analysed.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-out-py2]{Actual Python Output (Verbatim, 3 of 3, Continued)}
+\lstinputlisting[firstline=22,lastline=31]{outputs/pipeline_python.txt}
+{\small Same ledger, same group sizes, same means: the two tools agree
+because they analysed the \FSKey{same $18$ rows}.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: defaults
+\begin{frame}[label=fse32-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.8em]
+\item \FSWarn{R propagates missingness by default:} \texttt{mean(x)}
+with an \texttt{NA} present returns \texttt{NA} unless
+\texttt{na.rm = TRUE} is stated, whereas pandas \texttt{mean()} skips
+missing values by default (\texttt{skipna=True}) and says nothing.
+\item Both languages read a blank cell as missing (\texttt{NA} in R,
+\texttt{NaN} in pandas), and both keep the \FSKey{first} of a set of
+exact duplicate rows by default.
+\item Label matching differs: R table and filter operations are
+case-sensitive until we recode, so \texttt{MTR} and \texttt{mtr} are
+two groups until the \texttt{tolower} step merges them.
+\item We audit the output with sums rather than with rounded means,
+because the reported bus mean of $50.7$ minutes is really the sum of
+$355$ minutes divided by $7$ journeys.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: verify
+\begin{frame}[label=fse32-excel]{Excel Disagrees, and the Ledger Explains Why}
+\begin{itemize}\fsitems[0.9em]
+\item The Python pipeline agrees with the R pipeline exactly, because
+both pipelines analyse the same $18$ rows.
+\item If we apply the formula \texttt{=AVERAGEIFS(C:C,B:B,"mtr")} to the
+\emph{raw} sheet in Excel, then Excel returns $35.7$ minutes from $n=10$
+rows instead.
+\item The criteria matching in Excel is case-insensitive, which is
+helpful, but the duplicate row and the journey of $-5$ minutes are still
+included in that average.
+\item The two tools are answering the same question about different
+rows, and therefore the discrepancy lies in the \FSConcept{ledger}
+rather than in the arithmetic.
+\item When we apply the same formula to the cleaned sheet, Excel returns
+$40.0$ minutes and agrees with R and Python.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: followup
+\begin{frame}[fragile,label=fse32-followups]{Follow-Up Prompts: Defaults, Recodes, Missingness (1 of 2)}
+\lstinputlisting[firstline=1,lastline=8]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).
+Each follow-up asks what a default did, rather than asking for a new
+headline number.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-followups2]{Follow-Up Prompts (2 of 2, Continued)}
+\lstinputlisting[firstline=9,lastline=15]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of these prompts).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-follow-r1]{Follow-Up R Code (1 of 2)}
+\lstinputlisting[language=Rlang,firstline=1,lastline=11]{code/followup.R}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} (R 4.3.3, base R).
+The same cleaned rows are rebuilt, so the follow-ups cannot drift onto
+different data.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-follow-r2]{Follow-Up R Code (2 of 2, Continued)}
+\lstinputlisting[language=Rlang,firstline=12,lastline=22]{code/followup.R}
+\begin{itemize}\fsitems[0.4em]
+\item The reshape turns $18$ wide rows into $36$ long rows; the second
+day shown in the code is illustrative, and only the \FSKey{row count}
+is being claimed.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-follow-out-r]{What the Follow-Ups Return in R (Verbatim)}
+\lstinputlisting[firstline=1,lastline=13]{outputs/followup_r.txt}
+{\small R \texttt{sd()} divides by $n-1$: bus $4.75$, MTR $4.96$, walk
+$3.06$. The recodes give $9$ direct and $9$ interchange journeys, bands
+of $3$, $8$ and $7$, and $18$ wide rows becoming $36$ long rows.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-follow-py1]{Follow-Up Python Code (1 of 2)}
+\lstinputlisting[language=Python,firstline=1,lastline=12]{code/followup.py}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} (Python 3.12.3,
+pandas 2.1.4, with NumPy for the default comparison).
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-follow-py2]{Follow-Up Python Code (2 of 2, Continued)}
+\lstinputlisting[language=Python,firstline=13,lastline=23]{code/followup.py}
+\begin{itemize}\fsitems[0.4em]
+\item The code asks for the sd \FSKey{twice}: once through pandas and
+once through NumPy, because their defaults differ.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-follow-out-py]{What the Follow-Ups Return in Python (Verbatim, 1 of 2)}
+\lstinputlisting[firstline=1,lastline=8]{outputs/followup_python.txt}
+{\small pandas \texttt{std()} matches R, because both divide by $n-1$.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-follow-out-py2]{What the Follow-Ups Return in Python (2 of 2, Continued)}
+\lstinputlisting[firstline=9,lastline=15]{outputs/followup_python.txt}
+{\small NumPy \texttt{std()} divides by $n$ by default and returns
+smaller values. And pandas averages $30$, $40$ and a missing value to
+$35.0$ without being asked, where R returns \texttt{NA}.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: defaults
+\begin{frame}[label=fse32-defaults2]{The Default Difference That Matters}
+\begin{itemize}\fsitems[0.9em]
+\item Neither default is ``wrong'' in isolation, but an \FSWarn{unstated
+default} is a decision that somebody else made for your analysis.
+\item The pipeline habit is to state the denominator and the
+missing-value rule in the prompt, in the code and beside the result, so
+that R, Python and Excel can be made to agree \FSKey{on the same rows
+with the same rules}.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+
+\section{Reading and testing AI-written functions}
+% FS-ID: E3.2.2 | FS-STAGE: predict
+\begin{frame}[label=fse32-predict2]{Predict First: A Function That Passes Its Example}
+\FSPredict{An AI tool offers a function described as ``a mean that
+handles missing values'', and it returns $35$ on the input $(30,40)$.
+Predict: what will it return on $(30,40,\text{missing})$, and on an
+input where every value is missing? Commit to both answers.}
+\begin{itemize}\fsitems[0.8em]
+\item The example the tool chose is the one input that cannot reveal a
+\FSWarn{denominator fault}.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: question, example
+\begin{frame}[fragile,label=fse32-buggy]{An AI-Written Function That Passes Its Own Example}
+Suppose an AI tool offers this illustrative output, invented for this lesson, described as a mean that handles missing values.
+\lstinputlisting[language=Rlang,firstline=1,lastline=11]{code/test_function.R}
+We read before running: the numerator drops missing values, but \texttt{length(x)} still counts them.
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse32-buggy-table]{An AI-Written Function That Passes Its Own Example (continued)}
+We test the function on inputs whose correct answers we already know.
+\par\relax{\centering\small
+\begin{tabular}{@{}llll@{}}\toprule
+Test input & Expected & Function returns & Verdict\\\midrule
+\texttt{c(30, 40)} & $35$ & $35$ & pass\\
+\texttt{c(30, 40, NA)} & $35$ & $70/3=23.33$ & \textbf{fail}\\
+\texttt{c(NA, NA)} & \texttt{NA} & $0$ & \textbf{fail: invents a zero}\\
+\bottomrule
+\end{tabular}
+\par}
+The single friendly example tested nothing, because the function only
+reveals its fault when a missing value is present. \FSHcode{H3}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: definition
+\begin{frame}[label=fse32-tests-def]{Tests, Edge Cases and Properties}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{unit test} checks one function on one input against
+an answer that we already know to be correct.
+\item An \FSConcept{edge case} is an input that sits at the promised
+boundary of the function, such as a missing value, an empty input, an
+input in which every value is missing, a tie or a zero.
+\item A \FSConcept{property} is a statement that must hold for every
+correct output, and one example is that a mean always lies between the
+minimum and the maximum of the values being averaged.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse32-tests-prop]{Tests, Edge Cases and Properties (continued)}
+\textbf{Proposition.}
+Passing finitely many tests does not prove that a function is correct,
+because the tests only fail to refute the function on the inputs that we
+happened to try.
+\begin{proofup}
+The function above passes the test on \texttt{c(30, 40)} and yet it fails
+the test on \texttt{c(30, 40, NA)}, so agreement on the tested inputs
+says nothing about the untested inputs. The same warning applies when
+two AI tools agree with each other, as Topic~13.2 explains. We therefore
+aim our tests at denominators, at missingness and at empty groups. \qed
+\end{proofup}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-function-prompt]{Prompting Skill: Ask for the Tests First}
+A weak version asks only for ``a mean function that handles missing
+values''. The improved prompt below asks for the \FSKey{tests first},
+and it is copy-ready as printed.
+\lstinputlisting[firstline=1,lastline=11]{prompts/function_prompt.txt}
+{\small Copy-ready plain text; paste the five-clause contract from
+Topic~1.4 (revisited in Topic~1.9) above it.}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-fixed-r]{The Repaired Function in R}
+\lstinputlisting[language=Rlang,firstline=12,lastline=21]{code/test_function.R}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} (R 4.3.3, base R).
+The denominator now counts only the values that entered the sum.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse32-fixed-out]{What Running the Tests Returns (Verbatim)}
+\lstinputlisting[firstline=1,lastline=5]{outputs/test_function_r.txt}
+\lstinputlisting[firstline=1,lastline=3]{outputs/test_function_python.txt}
+{\small Verbatim output: the buggy function returns $23.33$ and an
+invented $0$; the repaired function passes every test in both
+languages.}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse32-fixed-py]{The Repaired Function in Python (1 of 2)}
+\lstinputlisting[language=Python,firstline=1,lastline=8]{code/test_function.py}
+\begin{itemize}\fsitems[0.4em]
+\item AI-generated code, \FSGood{checked by running} (Python 3.12.3),
+once we run it ourselves rather than trusting the claim that it passes.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-fixed-py2]{The Repaired Function in Python (2 of 2, Continued)}
+\lstinputlisting[language=Python,firstline=9,lastline=15]{code/test_function.py}
+\begin{itemize}\fsitems[0.4em]
+\item The tests are part of the code, so every rerun re-checks the
+\FSKey{edge cases} instead of relying on memory.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: interpret
+\begin{frame}[label=fse32-reading-fixed]{Reading the Repaired Function}
+\begin{itemize}\fsitems[0.9em]
+\item The denominator now counts only the values that entered the sum,
+and therefore the missing values no longer drag the mean downwards.
+\item The all-missing case returns \texttt{None} (or \texttt{NA} in R)
+instead of a fabricated $0$, and this behaviour is honest because no
+journey time was observed.
+\item Deciding that \texttt{None} is the right answer is \FSKey{your
+design decision}, so you should make the AI tool surface that decision
+rather than bury it inside the code.
+\end{itemize}
+\FSID{E3.2.2}
+\end{frame}
+
+\section{Notebooks as records}
+% FS-ID: E3.2.3 | FS-STAGE: predict
+\begin{frame}[label=fse32-predict3]{Predict First: The Notebook That Changed Its Answer}
+\FSPredict{A notebook reports a mean journey time of $38.48$ minutes in
+its text, but restarting it and running every cell gives $39.94$
+minutes. Predict: which number describes the cleaned rows, and what
+went wrong in between? Commit to an answer.}
+\begin{itemize}\fsitems[0.8em]
+\item Both numbers will turn out to be correct arithmetic; the fault is
+in \FSWarn{which rows} each one summarised.
+\end{itemize}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fse32-notebook]{A Notebook Is a Record Only If It Reruns Cleanly}
+A notebook mixes narrative, code and output on one page, and this
+mixture is exactly why a notebook can lie to us.
+\par\relax{\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbox,text width=26mm,minimum height=14mm,font=\small] (a) {Question and\\contract pasted};
+\node[fsbox,text width=26mm,minimum height=14mm,font=\small,right=of a] (b) {Pipeline cells\\ledger in output};
+\node[fsver,text width=26mm,minimum height=14mm,font=\small,right=of b] (c) {Checks and\\tests passing};
+\node[fsok,text width=26mm,minimum height=14mm,font=\small,right=of c] (d) {Interpretation\\with $n$ and scope};
+\draw[fsarrow,line width=1pt] (a)--(b); \draw[fsarrow,line width=1pt] (b)--(c);
+\draw[fsarrow,line width=1pt] (c)--(d);
+\node[font=\small\bfseries,FSNavy] at (5.6,1.5) {Restart and run all: top to bottom, no hidden state};
+\end{tikzpicture}\par}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: concept
+\begin{frame}[label=fse32-notebook2]{A Notebook Is a Record Only If It Reruns Cleanly (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The cells of a notebook can be run out of order, the cells can be
+edited after they were run, and the cells can depend on variables that
+have since been deleted from the page.
+\item We record the file name, the number of rows read, the package
+versions and any seed at the top of the notebook, and we keep the raw
+data read-only while we write the cleaned data to a new file. Where
+there is no randomness, we write that \FSKey{no seed is needed}.
+\item If restarting the notebook and running every cell changes a
+number, then the notebook was a diary of one session rather than a
+\FSConcept{record of the analysis}.
+\end{itemize}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse32-hidden]{Hidden State, Priced in Minutes}
+\textbf{Example.}
+Suppose that a notebook reports a mean journey time of $38.48$ minutes,
+whereas the cleaned pipeline gives a mean of $39.94$ minutes. Which of
+these two numbers is right?
+
+\textbf{Solution.}
+Both numbers are right, because the two calculations summarise
+\FSKey{different rows}. The first value is $38.48=808/21$, and it comes
+from the non-blank raw times with the duplicates and the journey of $-5$
+minutes still included. The second value is $39.94=719/18$, and it comes
+from the cleaned rows. \FSHcode{H1}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse32-hidden2]{Hidden State, Priced in Minutes (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The summary cell reran after the raw data had overwritten the same
+variable name, and therefore the cell summarised the raw rows while the
+surrounding text described the cleaned rows.
+\item We repair the notebook by using distinct names such as
+\texttt{raw} and \texttt{clean}, by printing the ledger counts from the
+cells themselves, and by restarting and running every cell before we
+quote any number.
+\item The same discipline transfers to other settings, because a
+hospital notebook could summarise admissions that contain duplicates
+together with a stay of $-5$ days, and only the units would be
+different.
+\end{itemize}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse32-notebook-prompt]{Prompting Skill: Audit the Notebook as a Record}
+\lstinputlisting[firstline=1,lastline=9]{prompts/notebook_prompt.txt}
+{\small Copy-ready plain text. The prompt asks for pass-or-fail checks
+with evidence, not for a reassuring summary.}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse32-ai-claim]{AI and Verification: Audit the Pipeline, Not the Prose}
+Suppose that an AI tool gives us the following illustrative output,
+which we have invented for this lesson. The tool reports that the mean
+MTR journey is $35.7$ minutes, it reports that bus passengers travel the
+longest, and it assures us that it cleaned the data first.
+\begin{itemize}\fsitems[0.9em]
+\item The value $35.7$ is the raw-sheet Excel value, in which the
+duplicate row and the journey of $-5$ minutes are still included and in
+which $n$ is $10$ rather than $8$. The assurance that the tool cleaned
+the data is a \FSWarn{claim rather than evidence}. \FSHcode{H1}
+\item The conclusion that bus passengers travel the longest happens to
+survive the cleaning, because $50.71$ is greater than $40.0$, but a true
+conclusion drawn from the wrong rows is still unaudited. \FSHcode{H3}
+\end{itemize}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse32-cross]{AI and Verification: The C.R.O.S.S. Audit}
+\begin{fsverify}
+We audit the answer with the \textbf{C.R.O.S.S.} checks. We \emph{count}
+the rows as they fall from $24$ to $22$ and then to $18$, and we check
+that the group sizes are $8$, $7$ and $3$. We \emph{recompute} the
+overall mean as $719/18=39.94$ and we confirm that the group means
+reassemble into it. We compare with \emph{other tools}, and we require
+R, Python and Excel to agree \emph{on the same rows}. We check the
+\emph{principles}, and in particular we check that every denominator
+counts only the values that entered its sum. We state the \emph{scope},
+which is one small file \FSSynthetic, and we make no claim about real
+CUHK commuters.
+\end{fsverify}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: promptcard
+\begin{frame}[fragile,label=fse32-promptcard]{Prompt Card: An Auditable Data Pipeline (1 of 2)}
+\lstinputlisting[firstline=1,lastline=9]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E3.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-promptcard2]{Prompt Card (2 of 2, Continued)}
+\lstinputlisting[firstline=10,lastline=17]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of the card). Keep this
+card beside the contract; it is repeated in the appendix.}
+\FSID{E3.2.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.2.1 | FS-STAGE: predict
+\begin{frame}[label=fse32-predict4]{Predict First: Before the Exercises}
+\FSPredict{A file has $120$ rows, of which $5$ are exact duplicates, $9$
+have a missing outcome and $3$ have impossible values. Predict the
+analysed sample size, and state the assumption your subtraction quietly
+makes. Commit to an answer.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice
+\begin{frame}[label=fse32-ex1]{Exercises I: Ledgers and Tests}
+\begin{enumerate}\fsitems[1.0em]
+\item Suppose that a file \FSSynthetic\ contains $120$ rows, of which
+$5$ rows are exact duplicates, $9$ rows have a missing outcome and $3$
+rows have impossible values, and suppose that these faults are all
+disjoint. Write down the ledger and the analysed sample size $n$, and
+then explain what extra information you would need if the faults
+overlapped.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice
+\begin{frame}[label=fse32-ex2]{Exercises I: Ledgers and Tests (continued)}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{1}
+\item Write three test inputs for a function that returns the proportion
+of missing values in a column, and make sure that one of your inputs is
+an edge case. State the expected output for each input, and then state
+one property that every correct output must satisfy.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse32-ex3]{Exercises II: Transfer to a Hospital File}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item Suppose that a hospital file \FSSynthetic\ records the pain scores
+of $30$ patients at $3$ visits each, and suppose that the file is stored
+in wide form. When the file is reshaped into long form, how many rows
+result, and why must a model not treat those rows as $90$ independent
+patients? Suppose further that an AI summary then reports a mean stay
+that was computed after ``cleaning'', but that the summary shows no
+ledger. Write the two prompt clauses that you would add so that the next
+answer from the tool is auditable.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse32-ex3-ans]{Exercises II: Transfer to a Hospital File (continued)}
+\begin{fsinterpret}
+The scope of this topic is one small file with planted faults
+\FSSynthetic, and real encoding, joins and versioning are not settled
+here. The next topic, E3.3, asks how model complexity trades off against
+error.
+\end{fsinterpret}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice
+\begin{frame}[label=fse32-transfer-ex]{Method-Transfer Exercise: Canteen Queues}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{3}
+\item A canteen file \FSSynthetic\ records queueing times at three
+outlets, with duplicate rows, blank waits, one wait of $-3$ minutes and
+outlet labels in mixed case. Adapt the improved prompt from this topic
+to the new file (the adapted prompt is printed on the next two slides),
+run the pipeline in \FSKey{both} R and Python, and report the ledger,
+the mean and sd of waiting time for each outlet with $n$ beside every
+mean. Explain one \FSConcept{default difference} between the languages
+that your output reveals, and finish with a one-sentence
+\textbf{C.R.O.S.S.} audit of your own answer.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse32-transfer-prompt1]{Method-Transfer Prompt, in Full (1 of 3)}
+\lstinputlisting[firstline=1,lastline=8]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).
+Paste the five-clause contract above it, word for word.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-transfer-prompt1b]{Method-Transfer Prompt, in Full (2 of 3, Continued)}
+\lstinputlisting[firstline=9,lastline=16]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse32-transfer-prompt2]{Method-Transfer Prompt, in Full (3 of 3, Continued)}
+\lstinputlisting[firstline=17,lastline=23]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2 | FS-STAGE: stop gate
+\begin{frame}[label=fse32-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.2.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse32-ex1-answer-1]{Answer: Exercises I: Ledgers and Tests}
+\FSAnswer{The ledger falls from $120$ rows to $115$ rows after the
+duplicates are removed, then to $106$ rows after the missing outcomes
+are removed, and then to $103$ rows after the impossible values are
+removed, so the analysed sample size is $n=103$. If the faults
+overlapped, so that a duplicate row was also missing its outcome, then
+subtracting the three fault counts would double-count that row. You
+would therefore need the count of rows failing each rule \emph{among the
+rows that survived the previous steps}, which is exactly what the ledger
+records, rather than the marginal fault counts.}
+\FSID{E3.2.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.2.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse32-ex2-answer-2]{Answer: Exercises I: Ledgers and Tests (continued)}
+\FSAnswer{One valid set of tests sends the input \texttt{[1,2,3]} to the
+output $0$, sends the input \texttt{[1,None,3,None]} to the output
+$0.5$, and uses the edge case \texttt{[None,None]}, which must return
+$1$. An empty input is another edge case, and returning \texttt{None}
+for it is a design decision that you should state explicitly. Every
+correct output lies in the interval $[0,1]$, and every correct output
+equals the missing count divided by the total count, with the blanks
+included in the denominator.}
+\FSID{E3.2.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.2.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse32-ex3-ans-answer-3]{Answer: Exercises II: Transfer to a Hospital File (continued)}
+\FSAnswer{The reshaped file contains $30\times3=90$ long rows, but it
+still describes only $30$ independent patients. The visits within one
+patient are correlated with each other, and therefore the standard
+errors and the data splits must respect the patient as the unit, as the
+grouped splits of Topic~E3.4 will do. The first prompt clause asks the
+tool to state the rows read before computing and to list every exclusion
+with its reason and count. The second prompt clause asks the tool to
+show the code and its output with $n$ beside every mean, and to say so
+explicitly if it did not execute any code. These are the first two
+clauses of the contract, applied to this hospital file.}
+\FSID{E3.2.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.2.1 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse32-transfer-ans-r]{Method-Transfer Exercise: Answer in R (Self-Study)}
+\lstinputlisting[language=Rlang,firstline=1,lastline=14]{code/transfer_check.R}
+{\small AI-generated code, checked by running (R 4.3.3, base R).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-transfer-ans-rout]{Method-Transfer Answer: R Output (Self-Study)}
+\lstinputlisting[firstline=1,lastline=8]{outputs/transfer_check_r.txt}
+{\small Verbatim output: ledger $14\to12\to9$, means a $9.0$, b $12.0$,
+c $5.5$, overall $9.22$.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse32-transfer-ans-py]{Method-Transfer Answer in Python (Self-Study, 1 of 2)}
+\lstinputlisting[language=Python,firstline=1,lastline=9]{code/transfer_check.py}
+{\small AI-generated code, checked by running (Python 3.12.3, pandas
+2.1.4).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-transfer-ans-py2]{Method-Transfer Answer in Python (Self-Study, 2 of 2)}
+\lstinputlisting[language=Python,firstline=10,lastline=16]{code/transfer_check.py}
+{\small The verbatim output is on the next slide.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice, answer
+\begin{frame}[fragile,label=fse32-transfer-ans-out]{Method-Transfer Answer: Python Output (Self-Study, 1 of 2)}
+\lstinputlisting[firstline=1,lastline=8]{outputs/transfer_check_python.txt}
+{\small Verbatim output, part 1 of 2: the ledger falls $14\to12\to9$.}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-transfer-ans-out2]{Method-Transfer Answer: Python Output (Self-Study, 2 of 2)}
+\lstinputlisting[firstline=9,lastline=15]{outputs/transfer_check_python.txt}
+{\small Outlet means are a $9.0$ ($n=4$), b $12.0$ ($n=3$) and c $5.5$
+($n=2$), reassembling to the overall mean $83/9=9.22$.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: practice, answer
+\begin{frame}[label=fse32-transfer-ans-read]{Method-Transfer Answer: Reading It (Self-Study)}
+\begin{itemize}\fsitems[0.9em]
+\item The default difference is the sd denominator: R \texttt{sd()} and
+pandas \texttt{std()} divide by $n-1$ and agree (a $2.58$, b $3.00$, c
+$2.12$), whereas NumPy \texttt{std()} divides by $n$ by default and
+returns $2.24$, $2.45$ and $1.50$ on the same rows.
+\item One-sentence \textbf{C.R.O.S.S.} audit: we counted $14$ rows in
+and $9$ analysed with every exclusion reasoned, recomputed the overall
+mean as $83/9=9.22$ from the group sizes and means, obtained the same
+ledger and means from R and Python on the same rows, checked that every
+denominator counts only observed positive waits, and claim nothing
+beyond this one small file \FSSynthetic.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}
+\fi
+
+\section{Appendix: copy-ready prompts}
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[label=fse32-app-intro]{Copy-Ready Prompts: How to Use This Appendix}
+Every prompt in this topic is printed in full in this appendix as plain
+text in a listing block, so you can copy each one directly from these
+slides into Copilot (CUHK account) without opening any other file.
+Paste the \FSKey{five-clause contract} first, then the improved prompt.
+Use \FSKey{synthetic or approved open data only} \FSSynthetic.
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[firstline=1,lastline=9]{prompts/five_clause_contract.txt}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-weak]{Copy-Ready: Weak Prompt (Do Not Use)}
+\lstinputlisting[firstline=1,lastline=2]{prompts/weak_prompt.txt}
+{\small Shown only so that you can recognise what it fails to specify.}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-improved1]{Copy-Ready: Improved Prompt (1 of 3)}
+\lstinputlisting[firstline=1,lastline=9]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-app-improved1b]{Copy-Ready: Improved Prompt (2 of 3, Continued)}
+\lstinputlisting[firstline=10,lastline=18]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-improved2]{Copy-Ready: Improved Prompt (3 of 3, Continued)}
+\lstinputlisting[firstline=19,lastline=26]{prompts/improved_prompt.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-followups]{Copy-Ready: Follow-Up Prompts (1 of 2)}
+\lstinputlisting[firstline=1,lastline=8]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-app-followups2]{Copy-Ready: Follow-Up Prompts (2 of 2, Continued)}
+\lstinputlisting[firstline=9,lastline=15]{prompts/followup_prompts.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of these prompts).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-function]{Copy-Ready: Ask for the Tests First}
+\lstinputlisting[firstline=1,lastline=11]{prompts/function_prompt.txt}
+\FSID{E3.2.2}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-notebook]{Copy-Ready: Audit the Notebook as a Record}
+\lstinputlisting[firstline=1,lastline=9]{prompts/notebook_prompt.txt}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-transfer1]{Copy-Ready: Method-Transfer Prompt (1 of 3)}
+\lstinputlisting[firstline=1,lastline=8]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-app-transfer1b]{Copy-Ready: Method-Transfer Prompt (2 of 3, Continued)}
+\lstinputlisting[firstline=9,lastline=16]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-transfer2]{Copy-Ready: Method-Transfer Prompt (3 of 3, Continued)}
+\lstinputlisting[firstline=17,lastline=23]{prompts/transfer_prompt.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E3.2.1}
+\end{frame}
+
+% FS-ID: E3.2.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse32-app-card]{Copy-Ready: Prompt Card (1 of 2)}
+\lstinputlisting[firstline=1,lastline=9]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E3.2.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse32-app-card2]{Copy-Ready: Prompt Card (2 of 2, Continued)}
+\lstinputlisting[firstline=10,lastline=17]{prompts/prompt_card.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of the card).}
+\FSID{E3.2.3}
+\end{frame}
+
+% FS-ID: E3.2.1 | FS-STAGE: credits
+\begin{frame}[label=fse32-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.9em]
+\item All examples, exercises, figures and datasets in this topic are
+\FSKey{original synthetic teaching constructions} \FSSynthetic,
+including the commute file and the canteen queue file; no textbook
+material is reproduced or adapted, and no real commuter or canteen data
+are described.
+\item The five-clause prompt contract is FlippedStat's own contract
+from Topic~1.4 (revisited in Topic~1.9), quoted verbatim; the illustrative AI outputs are
+invented for this lesson and labelled as such.
+\item Code was checked by running: R 4.3.3 (base R) and Python 3.12.3
+with pandas 2.1.4. There is no randomness in this topic, so no seed is
+needed.
+\end{itemize}
+\FSID{E3.2.1}
+\end{frame}

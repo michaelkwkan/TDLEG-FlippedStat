@@ -1,0 +1,949 @@
+% Topic E2.11 Counts and rates | slide source v1.4
+% Wording kept from v1.2; Part B Prompt->Code->Result for Poisson
+% regression with offset and for the overdispersion check, copy-ready
+% prompts, scripted figures (data/verify_E2_11_v14.py). All scenarios
+% are original synthetic teaching constructions; no textbook example
+% is adapted in this topic, so there is no Credits slide.
+\begin{frame}[label=e211-outcomes]{Topic E2.11: What You Will Be Able to Do}
+\FSLO{E2.LO5 --- model counts, rates and ordered categories with Poisson and ordinal models (this topic covers counts and rates; ordered categories follow in Topic E2.12).}
+\begin{itemize}\fsitems[0.9em]
+\item You will state the \FSConcept{Poisson regression} model and read $\exp(\beta_1)$ as a \FSKey{rate ratio}.
+\item You will put \FSKey{exposure} into the model through an \FSConcept{offset}, and you will refuse comparisons of raw counts when exposure differs.
+\item You will diagnose \FSConcept{overdispersion} with the Pearson statistic and $\hat\phi$, and you will choose between quasi-Poisson and negative binomial remedies.
+\item You will prompt Copilot for R and Python code, run it, compare defaults, and audit the output with C.R.O.S.S.
+\end{itemize}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\section{Poisson regression}
+
+\begin{frame}[label=e211-predict-1]{Predict First: Poisson regression}
+\FSPredict{Suppose that rainy periods produce $90$ shuttle delay incidents and dry periods produce $48$, but the rainy periods also ran more trips. Before any formula: predict whether the rainy \FSKey{rate} is $87.5\%$ higher, exactly $50\%$ higher, or impossible to judge from the counts alone. Commit to a reason.}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-question]{More Delays in the Rain --- or Just More Trips?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we record campus-shuttle delay incidents in $16$ aggregated blocks, $8$ dry-period blocks and $8$ rainy-period blocks \FSSynthetic.
+\item The dry blocks total \FSNum{$48$} incidents during $120{,}000$ trips, and the rainy blocks total \FSNum{$90$} incidents during $150{,}000$ trips, so the rainy periods produced both more incidents and more trips.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-question-cont]{More Delays in the Rain --- or Just More Trips? (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The raw counts rise by a factor of $90/48=1.875$, but the rainy periods also supplied more trips, so part of that rise is simply more \FSKey{opportunity} for delays to occur.
+\item The fair comparison is therefore a \FSConcept{rate}, which we measure here in incidents per trip.
+\item In this topic we model counts with \FSConcept{Poisson regression}, we put exposure into the model through an \FSConcept{offset}, and we then ask what happens when counts vary more than the Poisson distribution allows, which is called \FSConcept{overdispersion}.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-definition]{Poisson Regression: A Log-Linear Mean for Counts}
+\begin{definition}
+For a count $Y$ whose mean is $\mu=\E(Y\mid x)$, \FSConcept{Poisson regression} models the count as
+\[
+Y\sim\operatorname{Poisson}(\mu),\qquad
+\log\mu=\beta_0+\beta_1x_1+\cdots+\beta_px_p .
+\]
+The \FSKey{log link} keeps $\mu>0$ for every coefficient value, and the Poisson distribution imposes the equality $\Var(Y\mid x)=\mu$.
+\end{definition}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-definition-cont]{Poisson Regression: A Log-Linear Mean for Counts (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The response $Y$ must be a genuine \FSKey{count}, such as $0,1,2,\ldots$ incidents, visits or defects, and it must not be a percentage or a rounded average.
+\item The rows are assumed to be \FSKey{independent} given the predictors, and clustering, for example within the same station or on the same day, breaks this assumption, as we discuss in the section ``Overdispersion''.
+\item The coefficients act \FSKey{multiplicatively} on the mean, which is exactly the language of rates and rate ratios.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-proof-rr]{Why $\exp(\beta_1)$ Is a Rate Ratio}
+\begin{proposition}
+If we hold the other predictors fixed and increase $x_1$ by one unit, then the expected count is multiplied by $\exp(\beta_1)$, and at equal exposure the \FSConcept{rate} is multiplied by the same factor.
+\end{proposition}
+\begin{proofup}
+\begin{align*}
+\frac{\mu(x_1+1)}{\mu(x_1)}
+&=\frac{\exp\bigl(\beta_0+\beta_1(x_1+1)+\cdots\bigr)}
+        {\exp\bigl(\beta_0+\beta_1x_1+\cdots\bigr)}\\
+&=\exp(\beta_1),
+\end{align*}
+because every other term in the exponent cancels. \qed
+\end{proofup}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-reading-coef]{Reading the Coefficient on the Rate Scale}
+\begin{itemize}\fsitems[0.9em]
+\item If $\beta_1=0$, then the rate ratio is $1$, which means that the two rates being compared are equal.
+\item If $\beta_1>0$, then the rate is higher after the one-unit increase, whereas if $\beta_1<0$, then the rate is lower.
+\item We should report $\exp(\beta_1)$ together with its confidence interval, because $\beta_1$ itself is measured on the \FSWarn{log scale} and it is not a percentage.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-worked]{Worked Example: The Rainy-to-Dry Rate Ratio}
+Suppose that we return to the shuttle data from the slide ``More Delays in the Rain --- or Just More Trips?'', where the dry periods produced $48$ incidents in $120$ thousand trips and the rainy periods produced $90$ incidents in $150$ thousand trips \FSSynthetic.
+\begin{solution*}
+\begin{align*}
+\text{rate}_{\text{dry}}&=\tfrac{48}{120}=0.400,\qquad
+\text{rate}_{\text{rainy}}=\tfrac{90}{150}=0.600
+   \text{ per }1000\text{ trips},\\
+\widehat{RR}&=\frac{0.600}{0.400}=1.500,\;
+\log\widehat{RR}=0.405,\;
+\operatorname{SE}(\log\widehat{RR})=\sqrt{\tfrac1{48}+\tfrac1{90}}=0.179,\\
+95\%\ \text{Wald CI for }RR
+&=\exp\bigl(0.405\pm1.96(0.179)\bigr)=(1.06,\ 2.13).
+\end{align*}
+\end{solution*}
+The interval is a \FSKey{Wald interval} on the log scale, exponentiated back to the rate-ratio scale.
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-interpreting]{Interpreting the Rainy-to-Dry Rate Ratio}
+\begin{itemize}\fsitems[0.9em]
+\item The standard error assumes that the counts are independent Poisson counts and that the exposure is fixed, and this is exactly the assumption that overdispersion undermines in the section ``Overdispersion''.
+\item The rainy rate is estimated to be \FSNum{$50\%$} higher than the dry rate, and the interval says that an increase between $6\%$ and $113\%$ is plausible.
+\item This result is an \FSWarn{association} in synthetic data, and it is not proof that rain \emph{causes} delays.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-fig-rates]{Rates With Error Bars: Higher, but Imprecisely Known}
+The figure shows the shuttle rates \FSSynthetic; error bars are normal approximations $\pm1.96\sqrt{\text{count}}/\text{exposure}$, with half-widths $0.113$ (dry) and $0.124$ (rainy) per $1000$ trips, although exact Poisson intervals are asymmetric.
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar shift=0pt,bar width=46pt,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Rainy rate 0.600 vs dry 0.400 per 1000 trips: RR = 1.50},
+  ylabel={incidents / 1000 trips},ymin=0,ymax=0.85,
+  xmin=0.4,xmax=2.6,xtick={1,2},
+  xticklabels={dry\\48 / 120k trips,rainy\\90 / 150k trips},
+  xticklabel style={font=\footnotesize,align=center},
+  nodes near coords,nodes near coords style={font=\footnotesize\bfseries,xshift=16pt}]
+\addplot[fill=FSBlue!55,draw=FSNavy,
+  error bars/.cd,y dir=both,y explicit]
+  table[x=x,y=rate,y error=halfwidth,col sep=comma]{data/fig_rates.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.11.1}
+\end{frame}
+
+\begin{frame}[label=e211-reading-rates]{Reading the Rates and Their Error Bars}
+\begin{itemize}\fsitems[0.9em]
+\item The point estimate says that the rainy rate is $50\%$ higher than the dry rate, because the rainy rate is \FSNum{$0.600$} incidents per $1000$ trips and the dry rate is \FSNum{$0.400$} incidents per $1000$ trips.
+\item The formal uncertainty statement is the Wald interval $(1.06,2.13)$ for the rate ratio $RR$, and we should not replace this interval by a visual judgement about whether the two error bars overlap.
+\end{itemize}
+\FSID{E2.11.1}
+\end{frame}
+
+\section{Exposure and offsets}
+
+\begin{frame}[label=e211-predict-2]{Predict First: Exposure and offsets}
+\FSPredict{Two printers jam $48$ and $90$ times, but the second printed more pages. Predict what extra number you must demand before comparing them, and predict whether doubling the pages at the same jam rate should double the expected jams, add a constant, or leave them unchanged.}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-offset-def]{Exposure and the Offset: The Denominator Enters the Model}
+\begin{definition}
+The \FSConcept{exposure} $E$ is the opportunity for events to occur, such as trips, person-months, pages printed or kilometres driven. If the rate is $\lambda$, then the expected count is $\mu=E\lambda$, and Poisson regression writes this relationship as
+\[
+\log\mu=\log E+\beta_0+\beta_1x_1+\cdots+\beta_px_p,
+\]
+where $\log E$ is the \FSConcept{offset}, which is a term whose coefficient is \FSKey{fixed at $1$} rather than estimated from the data.
+\end{definition}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-offset-cont]{Exposure and the Offset (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item If we double the exposure while the rate stays the same, then the expected count also doubles, and the offset enforces exactly this behaviour.
+\item The quantity $\exp(\beta_0)$ is now a baseline \FSKey{rate} per unit of exposure, and the quantity $\exp(\beta_1)$ is a rate ratio, as we proved on the slide ``Why $\exp(\beta_1)$ Is a Rate Ratio''.
+\item If we change the units of exposure, for example from trips to thousands of trips, then only $\beta_0$ is rescaled, and the rate ratios are unchanged.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-trap-proof]{The Trap: Comparing Counts When Exposure Differs}
+\begin{proposition}
+If the exposures differ, then the ratio of the expected counts equals the rate ratio multiplied by the exposure ratio, so ignoring exposure biases the comparison by exactly that factor.
+\end{proposition}
+\begin{proofup}
+The ratio of the expected counts is
+$\mu_1/\mu_0=(E_1\lambda_1)/(E_0\lambda_0)
+=(\lambda_1/\lambda_0)(E_1/E_0)$, which is the product claimed in the proposition. \qed
+\end{proofup}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-trap-example]{The Trap in Our Shuttle Example}
+\begin{example}
+In our shuttle example \FSSynthetic, the raw count ratio is $90/48=1.875$, but the exposure ratio is $150/120=1.25$, and indeed $1.500\times1.25=1.875$. The naive claim of ``$87.5\%$ more delays'' therefore overstates the rate increase of $50\%$, because it credits the rain with the extra trips. The same trap appears when we compare clinic visits per person-month or printing jams per $1000$ pages, and the lesson is that \FSWarn{without a denominator there is no rate}.
+\end{example}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-blocks]{Sixteen Aggregated Blocks Behind the Totals}
+The shipped file keeps the $16$ blocks separate \FSSynthetic{} rather than collapsing them into two rows, because two rows with two parameters would leave no residual degrees of freedom and dispersion would be inestimable. Each block is an aggregated period with its own count and exposure.
+\begin{center}
+{\footnotesize\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{rrrr@{\hspace{2.2em}}rrrr}
+\toprule
+\multicolumn{4}{c}{Dry blocks} & \multicolumn{4}{c}{Rainy blocks}\\
+block & count & trips (000) & rate & block & count & trips (000) & rate\\
+\midrule
+1 & 2 & 12 & 0.167 & 9 & 6 & 16 & 0.375\\
+2 & 8 & 14 & 0.571 & 10 & 13 & 18 & 0.722\\
+3 & 3 & 15 & 0.200 & 11 & 9 & 19 & 0.474\\
+4 & 9 & 16 & 0.563 & 12 & 15 & 20 & 0.750\\
+5 & 4 & 15 & 0.267 & 13 & 8 & 18 & 0.444\\
+6 & 4 & 14 & 0.286 & 14 & 13 & 19 & 0.684\\
+7 & 10 & 17 & 0.588 & 15 & 11 & 20 & 0.550\\
+8 & 8 & 17 & 0.471 & 16 & 15 & 20 & 0.750\\
+\midrule
+total & 48 & 120 & 0.400 & total & 90 & 150 & 0.600\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\FSID{E2.11.1, E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-fig-blocks]{Block Rates Scatter Around Their Group Rates}
+The figure plots each block rate \FSSynthetic; dry block rates run from $0.167$ to $0.588$ per $1000$ trips around the dry rate of $0.400$, and rainy block rates run from $0.375$ to $0.750$ around the rainy rate of $0.600$. That block-to-block scatter is exactly the leftover variation that a two-row file would have hidden.
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={16 block rates: dry mean 0.400, rainy mean 0.600 per 1000 trips},
+  xlabel={block (1--8 dry, 9--16 rainy)},ylabel={incidents / 1000 trips},
+  xmin=0.4,xmax=16.6,ymin=0,ymax=0.9,xtick={1,4,8,9,12,16},
+  legend pos=north west,legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue]
+  table[x=block,y=rate,col sep=comma]{data/fig_blocks.csv};
+\addlegendentry{block rate}
+\addplot[sharp plot,FSError,dashed,line width=1.2pt]
+  table[x=block,y=group_rate,col sep=comma]{data/fig_blocks.csv};
+\addlegendentry{group rate}
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.11.1, E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-weak-offset]{Weak vs Improved Prompt: The Offset}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Fit a Poisson regression to shuttle\_synthetic.csv and tell me how much rain increases delays.'' This invites a causal verb for observed periods, never names the exposure, and lets the assistant compare raw counts.
+\item \FSGood{Improved:} the copy-ready prompt on the next slides, which names the file, the count, the exposure and its unit, the observed design, the offset in each language, and the exact quantities to print.
+\item The prompting skill here is to name the \FSKey{offset} variable and its logarithm explicitly, so that the assistant cannot quietly omit the denominator.
+\item We also forbid the known trap from the slides ``The Trap: Comparing Counts When Exposure Differs'' and ``The Trap in Our Shuttle Example'' in advance, because an instruction given before the analysis is far more effective than a correction made after a misleading headline has been produced.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-offset-1]{Prompt (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account, after the five-clause contract (Topic 1.4) quoted in the appendix; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-offset-2]{Prompt (Copy-Ready) (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-offset-3]{Prompt (Copy-Ready) (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=30]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rcode-offset-1]{R Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/poisson_offset.R}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rcode-offset-2]{R Code (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=19]{code/poisson_offset.R}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pycode-offset-1]{Python Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/poisson_offset.py}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pycode-offset-2]{Python Code (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/poisson_offset.py}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rout-offset-1]{R Output (Verbatim)}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/poisson_offset-R.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rout-offset-2]{R Output (Verbatim) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=18]{outputs/poisson_offset-R.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pyout-offset-1]{Python Output (Verbatim)}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/poisson_offset-python.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pyout-offset-2]{Python Output (Verbatim) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=14]{outputs/poisson_offset-python.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-reading-offset]{Reading the Output: Same Model, Two Dialects}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages reproduce the hand calculation exactly, because with only the rainy indicator the fitted group rates are the group totals: $\hat\beta_0=-0.9163=\log 0.400$, $\hat\beta_1=0.4055$, rate ratio \FSNum{$1.5000$}, Wald interval $(1.0567,2.1292)$. The $16$ blocks do not change these point estimates; they add the residual variation that two collapsed rows would discard.
+\item The offset lives in different places by default: R takes \texttt{offset(log(trips\_k))} \FSGood{inside the formula}, whereas statsmodels takes \texttt{offset=np.log(...)} as a \FSWarn{separate argument} to \texttt{GLM}; forgetting either one silently fits the trap model.
+\item Both use the \FSKey{log link} by default for Poisson, both report Wald $z$ standard errors, and R's \texttt{confint.default} and Python's \texttt{conf\_int} are both Wald intervals, not profile-likelihood intervals.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-reading-offset-cont]{Reading the Output: Same Model, Two Dialects (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item As an independent check in Excel, the two rates are computed by the formulas \texttt{=48/120} and \texttt{=90/150}, and the rate ratio is computed by the formula \texttt{=(90/150)/(48/120)}, which evaluates to $1.500$.
+\item The group totals printed first by both programs, $48$ incidents in $120$ thousand dry trips and $90$ incidents in $150$ thousand rainy trips, are the Count step of the audit: if those totals do not match the block table, then no coefficient that follows can be trusted.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-reading-offset-2]{Reading the Output: What Sixteen Blocks Can Tell Us}
+\begin{itemize}\fsitems[0.8em]
+\item The residual degrees of freedom are \FSNum{$14$}, the deviance is $13.5736$, and the Pearson statistic is $X^2=12.8968$, so $\hat\phi=12.8968/14=0.9212$: dispersion is now \FSGood{estimable}, and these blocks show no overdispersion beyond Poisson variation.
+\item The quasi-Poisson refit therefore barely moves the uncertainty: the standard error of $\hat\beta_1$ goes from $0.1787$ to $0.1715$, and the Wald interval for the rate ratio goes from $(1.0567,2.1292)$ to $(1.0717,2.0995)$. R's quasi-Poisson summary prints a $t$ value where Python keeps $z$-based inference, yet both Wald intervals use the normal critical value and agree.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-reading-offset-2-cont]{Reading the Output: What Sixteen Blocks Can Tell Us (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item If a route disagrees with the hand calculation, then we should hunt for a missing offset, or for the raw exposure being used instead of $\log(\text{trips\_k})$.
+\item The output establishes an association between rainy periods and a higher delay rate in synthetic data; it does not establish that rain causes delays, and it says nothing about clustering within days.
+\item Aggregation is the honest middle ground here: the blocks are coarse enough that each count is a genuine aggregated count with a known exposure, yet numerous enough that the Poisson mean--variance assumption can be checked rather than merely assumed.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-follow-offset-1]{Follow-Up Prompts (Copy-Ready)}
+Copy each follow-up into the same Copilot chat after the main prompt; all three are repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups_offset.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-follow-offset-2]{Follow-Up Prompts (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{prompts/followups_offset.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-followout-offset]{Follow-Up Output (R and Python, Verbatim)}
+Verbatim output of the follow-up code in both languages, checked by running; note how each answer changes.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=3]{outputs/followups_offset-R.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=3]{outputs/followups_offset-python.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-follow-reading-offset]{What the Follow-Ups Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 changed the headline number: without the offset, $\exp(\hat\beta_1)=1.875$, which is the ratio of mean block counts, $(90/8)/(48/8)$, equal to the raw count ratio $90/48$ only because both groups have $8$ blocks, and it is \FSWarn{not} a rate ratio, exactly the trap from the slide ``The Trap in Our Shuttle Example''.
+\item Follow-up 2 changed only the intercept, from $-0.9163$ to $-7.8240$, a shift of $-\log 1000$, while the rate ratio stayed at $1.500$; exposure units move $\beta_0$ and nothing else.
+\item Follow-up 3 changed a ratio into expected counts: $80$ incidents in $200$ thousand dry trips against $120$ in $200$ thousand rainy trips, under the stated assumption that the rates stay the same.
+\item Each follow-up therefore asks for a \FSKey{new quantity} or a \FSKey{scope check}, never merely for the same answer in nicer words.
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-cross-offset-1]{C.R.O.S.S. Audit of an Invented AI Answer}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Rain causes $87.5\%$ more shuttle delays ($90$ vs $48$, rate ratio $1.875$), highly significant. Add rainy-day capacity.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item This invented summary drops the denominators and then adds a causal claim and a capacity recommendation, so we now audit it by following the \FSConcept{C.R.O.S.S.} checklist step by step.
+\item \textbf{Count.} We first count the data and confirm that the counts are $48$ incidents and $90$ incidents, but we also confirm that the exposures are $120$ thousand trips and $150$ thousand trips, so the summary has dropped the denominators. \FSHcode{H1}
+\item \textbf{Recompute.} We recompute the rates as $0.400$ and $0.600$ per $1000$ trips, which give a rate ratio of $RR=1.500$ with a $95\%$ Wald confidence interval of $(1.06,2.13)$, as on the slide ``Worked Example: The Rainy-to-Dry Rate Ratio''. \FSHcode{H3}
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[label=e211-cross-offset-2]{C.R.O.S.S. Audit of an Invented AI Answer (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools.} The R and Python fits with the offset agree with each other in the output slides above, whereas agreement between two fits that both omitted the offset would only repeat the trap.
+\item \textbf{Statistical principles.} Unequal exposure requires an offset, as the slides ``Exposure and the Offset'' and ``The Trap: Comparing Counts When Exposure Differs'' explain, and the identity $1.875=1.500\times1.25$ shows exactly where the misleading figure came from. \FSHcode{H2}
+\item \textbf{Sources and scope.} The data are synthetic and observational, so the word ``causes'' and the capacity advice both over-reach what this design can support. \FSHcode{H4}
+\end{itemize}
+\FSID{E2.11.2}
+\end{frame}
+
+\section{Overdispersion}
+
+\begin{frame}[label=e211-predict-3]{Predict First: Overdispersion}
+\FSPredict{Ten stations with equal exposure report incident counts from $1$ to $18$, averaging $7$. Predict what variance a single Poisson rate would imply, and predict whether the Poisson standard errors would be too large, too small, or about right if the true variance were nearly four times the mean.}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-overdisp-def]{When Counts Vary More Than Poisson Allows}
+\begin{definition}
+\FSConcept{Overdispersion} means that $\Var(Y\mid x)>\mu$, so the counts spread more widely than the Poisson mean--variance equality permits, typically because the rates genuinely differ between units or because the events cluster together.
+\end{definition}
+Suppose that $10$ stations with \FSKey{equal} exposure report the following incident counts \FSSynthetic, whose mean is $\bar y=7.0$ and whose sample variance is $s^2=27.33$.
+\[
+1,\ 2,\ 3,\ 4,\ 5,\ 7,\ 8,\ 10,\ 12,\ 18,
+\qquad \bar y=7.0,\quad s^2=27.33.
+\]
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-overdisp-cont]{When Counts Vary More Than Poisson Allows (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item If every station shared one Poisson rate with a mean of $7$, then the variance should also be near $7$, but the observed variance is \FSNum{$27.33$}, which is nearly four times larger.
+\item The coefficients from a Poisson fit may still be sensible, but the Poisson standard errors will be \FSWarn{too small}.
+\item Because the standard errors are too small, the confidence intervals and the $p$-values will overstate how certain we really are.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-fig-stations]{Ten Stations: Far Wider Than Poisson(7) Predicts}
+The figure shows the equal-exposure station counts \FSSynthetic, whose mean is $7.0$. Under Poisson($7$), $10$ stations would yield about $0.009$ stations at count $0$, $0.912$ at count $4$, $1.49$ at count $6$ and only $0.452$ at count $11$, yet we observe counts of $12$ and $18$.
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar shift=0pt,bar width=20pt,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Station counts 1 to 18 around mean 7.0: variance 27.33},
+  xlabel={station (sorted by count)},ylabel={incident count},
+  ymin=0,ymax=20,xmin=0.3,xmax=10.7,xtick={1,2,3,4,5,6,7,8,9,10},
+  legend pos=north west,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[fill=FSTeal!50,draw=FSTeal]
+  table[x=station,y=count,col sep=comma]{data/fig_stations.csv};
+\addlegendentry{station count}
+\addplot[sharp plot,FSError,dashed,line width=1.2pt]
+  table[x=station,y=mean,col sep=comma]{data/fig_stations.csv};
+\addlegendentry{mean 7.0}
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-reading-stations]{Reading the Station Counts}
+\begin{itemize}\fsitems[0.9em]
+\item The figure shows a long right tail of busy stations, and this shape is not the symmetric noise that a single Poisson rate would produce.
+\item This long right tail is the signature of \FSKey{differing underlying rates}, because some stations genuinely generate incidents more often than others do.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-fig-expected]{Observed Stations vs Poisson(7) Expected}
+The bars count how many of the $10$ stations reported each count \FSSynthetic, and the curve shows the Poisson($7$) expectation. Observed stations pile up at $12$ and $18$, where Poisson($7$) expects only $0.26$ and $0.002$ stations.
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar shift=0pt,bar width=11pt,
+  axis lines=left,grid=major,grid style={gray!15},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},
+  title={Observed stations vs expected under Poisson(7), 10 stations},
+  xlabel={incident count},ylabel={stations},
+  ymin=0,ymax=1.9,xmin=-0.6,xmax=18.6,xtick={0,3,6,9,12,15,18},
+  legend pos=north east,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[fill=FSTeal!50,draw=FSTeal]
+  table[x=k,y=observed,col sep=comma]{data/fig_poisson_expected.csv};
+\addlegendentry{observed stations}
+\addplot[sharp plot,FSNavy,line width=1.4pt,mark=*,mark size=1.6pt]
+  table[x=k,y=expected,col sep=comma]{data/fig_poisson_expected.csv};
+\addlegendentry{expected under Poisson(7)}
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-measuring]{Measuring It: Pearson $X^2$, Dispersion $\phi$, Quasi-Poisson}
+We measure the overdispersion with the \FSConcept{Pearson statistic} $X^2$ and with the \FSConcept{dispersion parameter} $\phi$, which we estimate as follows.
+\begin{align*}
+X^2&=\sum\frac{(y_i-\hat\mu_i)^2}{\hat\mu_i}
+   =\frac{\sum(y_i-7)^2}{7}=35.14\quad\text{on }9\text{ df},\\
+\hat\phi&=\frac{X^2}{\text{df}}=\frac{35.14}{9}=3.90,
+\qquad \sqrt{\hat\phi}=1.98.
+\end{align*}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{quasi-Poisson} model keeps the coefficients unchanged, but it multiplies every standard error by $\sqrt{\hat\phi}$.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-stakes]{What Dispersion of This Size Does to an Interval}
+\begin{itemize}\fsitems[0.9em]
+\item As a sensitivity illustration, suppose that dispersion of this size applied to the shuttle comparison, and then the rate-ratio interval would widen from $(1.06,2.13)$ to the interval $\exp\bigl(0.405\pm1.96(0.179)(1.98)\bigr)=(0.75,\ 3.00)$.
+\item The widened interval now includes $1$, so the apparently significant rainy effect was partly \FSWarn{borrowed certainty}.
+\item The stations and the shuttle are separate synthetic datasets, so this calculation shows the stakes of overdispersion rather than reporting a pooled analysis.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-remedies-1]{Remedies: Model the Extra Variation, Don't Hide It}
+\begin{itemize}\fsitems[0.9em]
+\item We should find the cause first, because the extra variation may come from a \FSKey{missing predictor} such as station size or interchange status, from clustering by day, or from a few genuinely different units, and a better mean model beats a variance patch.
+\item The \FSConcept{quasi-Poisson} model keeps the same coefficients and scales the standard errors by $\sqrt{\hat\phi}$, as on the slide ``Measuring It: Pearson $X^2$, Dispersion $\phi$, Quasi-Poisson'', so it is quick and honest about uncertainty, but it gives no full likelihood for prediction.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-remedies-2]{Remedies: Model the Extra Variation (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{negative binomial} model assumes that $\Var(Y)=\mu+\alpha\mu^2$, where $\alpha>0$ is estimated from the data, and for our stations the moment estimate is $\hat\alpha=(27.33-7.0)/7.0^2=0.415$, while $\alpha\to0$ recovers the Poisson model.
+\item Excess zeros are a different diagnosis, which calls for zero-inflated or hurdle models, and we should not let the software choose among these models silently.
+\item Whatever model we fit, we should report $\hat\phi$ or $\hat\alpha$ beside the rate ratio, because the dispersion \emph{is} part of the finding.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-weak-disp]{Weak vs Improved Prompt: Overdispersion}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{Weak:} ``Check stations\_synthetic.csv for overdispersion and fix it.'' This does not say which statistic to compute, invites the assistant to delete the station with $18$ incidents, and hides the choice between quasi-Poisson and negative binomial.
+\item \FSGood{Improved:} the copy-ready prompt on the next slides, which names the file, the equal exposure, the Pearson statistic, $\phi$, the deviance, both remedies, and the ban on deleting stations.
+\item The prompting skill here is to name the \FSKey{diagnostic} and both \FSKey{remedies} explicitly, so that the assistant reports dispersion instead of quietly absorbing it.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-disp-1]{Prompt (Copy-Ready)}
+Copy the whole listing into Copilot on your CUHK account; it is repeated in the appendix at the end of this deck.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-disp-2]{Prompt (Copy-Ready) (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-prompt-disp-3]{Prompt (Copy-Ready) (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=17,lastline=24]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rcode-disp-1]{R Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/overdispersion.R}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rcode-disp-2]{R Code (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/overdispersion.R}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rcode-disp-3]{R Code (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=21]{code/overdispersion.R}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pycode-disp-1]{Python Code}
+AI-generated code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/overdispersion.py}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pycode-disp-2]{Python Code (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=18]{code/overdispersion.py}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pycode-disp-3]{Python Code (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=19,lastline=27]{code/overdispersion.py}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rout-disp-1]{R Output (Verbatim)}
+Verbatim output of the R code above; the R version is printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/overdispersion-R.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-rout-disp-2]{R Output (Verbatim) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{outputs/overdispersion-R.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-pyout-disp]{Python Output (Verbatim)}
+Verbatim output of the Python code above; the Python and package versions are printed in the output.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/overdispersion-python.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-reading-disp]{Reading the Output: Dispersion, Measured Two Ways}
+\begin{itemize}\fsitems[0.7em]
+\item Both languages agree on the diagnosis: mean $7.0$, sample variance $27.3333$, Pearson $X^2=35.1429$ on $9$ degrees of freedom, so $\hat\phi=3.9048$ and $\sqrt{\hat\phi}=1.98$.
+\item The \FSKey{deviance} tells the same story slightly differently: deviance $34.3782$, so deviance divided by degrees of freedom is $3.8198$, close to but not identical with the Pearson-based $\hat\phi$; name which one you report.
+\item The quasi-Poisson intercept standard error is $0.2362$, almost double the Poisson value of $0.1195$, because quasi-Poisson multiplies standard errors by $\sqrt{\hat\phi}$ and leaves the coefficient at $\log 7=1.9459$.
+\item The negative binomial standard error is $0.2264$, a little smaller than the quasi-Poisson value, because the negative binomial model estimates a full variance function instead of one scale factor.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-reading-disp-2]{Reading the Output: Defaults Decide}
+\begin{itemize}\fsitems[0.7em]
+\item R's \texttt{glm} with \texttt{family = poisson} fixes the dispersion at $1$ by default and never estimates it; \texttt{family = quasipoisson} estimates $\hat\phi$ from the \FSKey{Pearson} statistic, and its summary prints a $t$ value where the Poisson summary prints a $z$ value.
+\item Python's statsmodels \texttt{GLM} also fixes the scale at $1$ by default; \texttt{fit(scale="x2")} rescales the covariance by the Pearson statistic, which is the quasi-Poisson step, but the printed inference stays on the $z$ scale.
+\item The negative binomial parameter has opposite names: R's \texttt{MASS::glm.nb} reports $\hat\theta=2.7061$, whereas statsmodels reports $\hat\alpha=0.3695$, and $\hat\alpha=1/\hat\theta$; quoting $2.71$ as $\alpha$ would overstate the dispersion sevenfold.
+\item The fitted $\hat\alpha=0.3695$ is a maximum-likelihood estimate, so it need not equal the moment estimate of $0.415$ from the slide ``Remedies: Model the Extra Variation (continued)''.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-follow-disp-1]{Follow-Up Prompts (Copy-Ready)}
+Copy each follow-up into the same Copilot chat after the main prompt; all three are repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups_dispersion.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-follow-disp-2]{Follow-Up Prompts (Copy-Ready) (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{prompts/followups_dispersion.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-followout-disp]{Follow-Up Output (R and Python, Verbatim)}
+Verbatim output of the follow-up code in both languages, checked by running; note how each answer changes.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=4]{outputs/followups_dispersion-R.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=4]{outputs/followups_dispersion-python.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-follow-reading-disp]{What the Follow-Ups Changed}
+\begin{itemize}\fsitems[0.8em]
+\item Follow-up 1 changed $\hat\phi$ from $3.9048$ to $2.4135$ when the station with $18$ incidents was removed, so one station carries much of the dispersion, but $\hat\phi$ is still well above $1$ and deleting a genuine station would hide the finding.
+\item Follow-up 2 changed a vague ``the tail looks heavy'' into numbers: Poisson($7$) expects $0.2635$ of $10$ stations at a count of $12$ and $0.0023$ at a count of $18$, and $P(Y\ge12)=0.0533$.
+\item Follow-up 3 changed the remedy from a default into a choice: quasi-Poisson gives honest standard errors with no likelihood for prediction, whereas the negative binomial gives a full distribution at the price of the $\mu+\alpha\mu^2$ variance assumption.
+\item Each follow-up therefore asks for a \FSKey{new quantity} or a \FSKey{scope check}, never merely for the same answer in nicer words.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-cross-disp-1]{C.R.O.S.S. Audit of an Invented AI Answer}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The station with 18 incidents is an outlier, so I deleted it. The remaining counts fit Poisson well, so the original Poisson standard errors were fine all along.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Count.} We count $10$ stations with equal exposure, and the count of $18$ is one of them; deleting it changes the dataset, not just the model. \FSHcode{H1}
+\item \textbf{Recompute.} Without that station, $\hat\phi$ falls from $3.9048$ to $2.4135$, which is still far above $1$, so the claim that the remaining counts ``fit Poisson well'' is false on its own numbers. \FSHcode{H3}
+\item \textbf{Other tools.} The R and Python outputs above agree on $X^2=35.1429$ and $\hat\phi=3.9048$ with all $10$ stations included, in both the quasi-Poisson and negative binomial fits.
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-cross-disp-2]{C.R.O.S.S. Audit of an Invented AI Answer (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Statistical principles.} Overdispersion is a property of the counts, not a licence to delete awkward rows; the remedies are a better mean model, quasi-Poisson standard errors, or a negative binomial variance function. \FSHcode{H2}
+\item \textbf{Sources and scope.} The stations are synthetic and observational, so the supported conclusion is that these counts vary more than Poisson allows, with $\hat\phi=3.90$ reported beside any rate. \FSHcode{H4}
+\item A defensible rewrite is: ``The $10$ station counts are overdispersed ($\hat\phi=3.90$), so Poisson standard errors are about half what they should be; quasi-Poisson or negative binomial standard errors should be reported instead.''
+\end{itemize}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-card-1]{Prompt Card}
+Copy the whole listing and fill in the bracketed parts; it is repeated in the appendix.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-card-2]{Prompt Card (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-card-3]{Prompt Card (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=17,lastline=24]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}[label=e211-predict-ex]{Predict First: Exercises}
+\FSPredict{Before the exercises: for each question below, predict whether the fair comparison is a count, a rate, or a rate ratio, and predict which exercise is easiest to answer with a causal verb by accident.}
+Attempt every exercise first: the worked answers are in the self-study build only, on the exercise frames themselves and on the separate method-transfer answer frames that follow them.
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-ex-1]{Exercises: Rates, Ratios and Offsets}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a campus network team records $63$ faults in $140$ thousand user-sessions in week A and $96$ faults in $160$ thousand user-sessions in week B \FSSynthetic, so compute both rates per $1000$ user-sessions and the rate ratio, and explain why $96/63$ is the wrong comparison.
+\item Suppose that a Poisson fit gives $\hat\beta_1=0.288$ with a standard error of $0.162$ for the week-B indicator, so write the model with its offset and give the rate ratio with a $95\%$ Wald confidence interval, and state what changes if exposure is measured in user-sessions rather than in thousands of user-sessions.
+\end{enumerate}
+
+\FSID{E2.11.1, E2.11.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 1 (Self-Study)}
+(1) The week-A rate is $0.450$ faults per $1000$ user-sessions and the week-B rate is $0.600$ faults per $1000$ user-sessions, so the rate ratio is $RR=1.333$. The ratio $96/63=1.524$ is the wrong comparison because it ignores the exposure ratio $160/140=1.143$, and indeed $1.333\times1.143=1.524$. (2) The model is $\log\mu=\log(\text{sessions\_k})+\beta_0+0.288\,\text{weekB}$, and the rate ratio is $RR=e^{0.288}=1.333$ with a $95\%$ Wald confidence interval of $(0.97,1.83)$. If exposure is measured in user-sessions, then only $\beta_0$ shifts, by $-\log 1000$, and the rate ratio is unchanged.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=e211-ex-2]{Exercises (continued): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \textbf{Transfer (printing).} Suppose that two library printers jam $35$ times and $84$ times, but suppose also that they printed $70$ thousand pages and $120$ thousand pages respectively \FSSynthetic, so state the exposure and the offset term, describe the fair comparison, and give one reason why independence might fail.
+\end{enumerate}
+
+\FSID{E2.11.2}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 2 (Self-Study)}
+(3) The exposure is the number of pages printed, and the offset term is $\log(\text{pages\_k})$. The fair comparison compares jams per $1000$ pages, which gives $0.500$ jams per $1000$ pages for the first printer and $0.700$ jams per $1000$ pages for the second printer, a rate ratio of $1.400$ with a $95\%$ Wald confidence interval of $(0.94,2.08)$. Independence might fail because jams may cluster together, for example when one faulty cartridge causes several jams in a row.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=e211-ex-3]{Exercises: Overdispersion}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that eight equal-exposure depots report incident counts $1,2,3,4,5,6,9,10$ \FSSynthetic, with a mean count of $5.0$, a sample variance of $s^2=10.29$ and a Pearson statistic of $X^2=14.4$ on $7$ degrees of freedom, so compute $\hat\phi$ and $\sqrt{\hat\phi}$, and state what the quasi-Poisson model does to the standard errors.
+\item Under a Poisson($5$) distribution, the probability of a count of at least $10$ is $P(Y\ge10)=0.032$, yet the observed counts include $9$ and $10$, so state what this suggests and explain why one tail probability alone is not a formal test here.
+\end{enumerate}
+
+\FSID{E2.11.3}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 3 (Self-Study)}
+(4) The estimated dispersion is $\hat\phi=14.4/7=2.057$, and its square root is $\sqrt{\hat\phi}=1.434$. The quasi-Poisson model multiplies every standard error by $1.434$, while it leaves the coefficients unchanged. (5) The counts are wider than a Poisson($5$) distribution predicts, which suggests overdispersion, for example because the depot rates differ. That tail probability was chosen after looking at the data and it ignores the rest of the distribution, so we should use $X^2/\text{df}$ instead.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=e211-ex-4]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} Consider the claim that the week-B rate ratio is $1.33$ with a $95\%$ Wald confidence interval from $0.97$ to $1.83$, so the new network software significantly causes faults, and write the honest version of this sentence while mentioning dispersion.
+\end{enumerate}
+
+\FSID{E2.11.3}
+\end{frame}
+\ifFSselfstudy
+\begin{frame}{Exercise Answer 4 (Self-Study)}
+(6) The honest sentence is that, in synthetic data, the week-B rate was an estimated $1.33$ times the week-A rate, with a Poisson $95\%$ Wald confidence interval from $0.97$ to $1.83$, which already includes $1$ and so is not significant even before any dispersion adjustment. Dispersion of the size seen at the depots, where $\phi=2.057$ in separate data (the shuttle blocks in this topic, by contrast, gave $\hat\phi=0.9212$ on $14$ degrees of freedom, and the two weekly fault rows alone could not estimate $\phi$ at all), would widen that interval to $(0.85,2.10)$. Because the design is observational, the result is an association rather than evidence of causation.
+\end{frame}
+\fi
+
+
+\begin{frame}[label=e211-transfer-ex]{Method-Transfer Exercise: Printer Jams in Twelve Buildings}
+\begin{itemize}\fsitems[0.8em]
+\item A new file records $12$ buildings, with printer jams as the count, exposure in thousands of pages printed, and an indicator for a new printer \FSSynthetic. The buildings were observed with the printers they already had, not assigned new printers.
+\item Modify the copy-ready prompt of this topic for the new file, keeping the variable names, units, design statement, dispersion check and five-clause contract; the adapted prompt is repeated in the appendix.
+\item Run the generated code in both R and Python, and report the rate ratio for new versus old printers, the Pearson statistic, $\hat\phi$, and the quasi-Poisson Wald interval.
+\item Explain one default or assumption difference between the two languages, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[label=e211-transfer-fig]{Method-Transfer Data: Printer Jams vs Pages Printed}
+The twelve buildings are plotted here so that you can check your own run against the picture \FSSynthetic; each line is the fitted rate for its group, drawn through the origin because expected jams are proportional to exposure.
+{\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.2cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={New printers jam at a lower rate per 1000 pages ($n=12$)},
+  xlabel={pages printed (thousands)},ylabel={printer jams},
+  xmin=50,xmax=105,ymin=0,ymax=80,legend pos=south east,
+  legend style={font=\footnotesize,draw=none,fill=none}]
+\addplot[FSError,line width=1.2pt]
+  table[x=pages_k,y=old,col sep=comma]{data/fig_transfer_lines.csv};
+\addlegendentry{old printers, 0.675 per 1000 pages}
+\addplot[FSBlue,line width=1.2pt]
+  table[x=pages_k,y=new,col sep=comma]{data/fig_transfer_lines.csv};
+\addlegendentry{new printers, 0.408 per 1000 pages}
+\addplot[only marks,mark=*,mark size=2.4pt,FSError]
+  table[x=pages_k,y=count,col sep=comma]{data/fig_transfer_old.csv};
+\addplot[only marks,mark=square*,mark size=2.2pt,FSNavy]
+  table[x=pages_k,y=count,col sep=comma]{data/fig_transfer_new.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}[label=e211-transfer-answer]{Method-Transfer Answer}
+\begin{itemize}\fsitems[0.8em]
+\item Both languages give $\hat\beta_0=-0.3926$ and $\hat\beta_1=-0.5032$, so the rate ratio for new versus old printers is \FSNum{$0.6046$}: buildings with new printers average about $40\%$ fewer jams per $1000$ pages, at fitted rates of $0.408$ against $0.675$ jams per $1000$ pages.
+\item The Pearson statistic is $X^2=19.2726$ on $10$ degrees of freedom, so $\hat\phi=1.9273$ and $\sqrt{\hat\phi}=1.388$; the counts are overdispersed, and the quasi-Poisson standard error for $\hat\beta_1$ rises from $0.0925$ to $0.1284$.
+\item The quasi-Poisson $95\%$ Wald interval for the rate ratio is $(0.4701,0.7776)$, which still excludes $1$, so the association survives the dispersion adjustment in these synthetic data.
+\end{itemize}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[label=e211-transfer-answer-2]{Method-Transfer Answer (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item Default difference: R's quasi-Poisson summary prints a $t$ value, whereas statsmodels with \texttt{scale="x2"} keeps $z$-based inference, yet both \texttt{confint.default} in R and \texttt{conf\_int} in Python give the same Wald interval $(0.4701,0.7776)$ here, because both use the normal critical value.
+\item The offset also lives in different places: inside the R formula as \texttt{offset(log(pages\_k))}, and as the separate \texttt{offset} argument in Python; omitting it in either language would compare raw jam counts across buildings that printed different numbers of pages.
+\item C.R.O.S.S. audit: $12$ observed buildings were counted once each with their page exposures, the rate ratio $0.6046$ and $\hat\phi=1.9273$ were recomputed in R and Python with matching offset placement, the observational design was respected with no causal verb, and the conclusion stays within these synthetic buildings \FSSynthetic.
+\end{itemize}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=e211-transfer-rout-1]{Transfer Answer: R Output}
+Verbatim output of the transfer R code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/transfer-R.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=e211-transfer-rout-2]{Transfer Answer: R Output (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=13]{outputs/transfer-R.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=e211-transfer-pyout]{Transfer Answer: Python Output}
+Verbatim output of the transfer Python code, checked by running.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/transfer-python.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=e211-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic we have studied counts, exposure and offsets, rate ratios, and remedies for overdispersion, and we have verified AI-assisted fits by recomputing their numbers ourselves.
+\item You can now refuse the raw-count comparison, name the offset in either language, and report $\hat\phi$ or $\hat\alpha$ beside any rate ratio.
+\item In Topic E2.12 we will study ordinal and multinomial outcomes, which require models for responses that are categories rather than counts.
+\item Copy-ready prompts, the five-clause contract (Topic 1.4), the follow-ups and the prompt card are collected in the appendix that follows.
+\end{itemize}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-contract]{Appendix: Five-Clause Contract (Topic 1.4)}
+Copy-ready: paste the contract verbatim before either task prompt below. The contract has its home in Topic 1.4 and is consolidated in Topic 1.9.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-poisson-1]{Appendix: Poisson Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-poisson-2]{Appendix: Poisson Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-poisson-3]{Appendix: Poisson Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=30]{prompts/poisson_prompt.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-follow-offset-1]{Appendix: Offset Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups_offset.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-follow-offset-2]{Appendix: Offset Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{prompts/followups_offset.txt}
+\FSID{E2.11.2}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-disp-1]{Appendix: Overdispersion Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-disp-2]{Appendix: Overdispersion Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-disp-3]{Appendix: Overdispersion Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=17,lastline=24]{prompts/dispersion_prompt.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-follow-disp-1]{Appendix: Overdispersion Follow-Up Prompts}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{prompts/followups_dispersion.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-follow-disp-2]{Appendix: Overdispersion Follow-Up Prompts (continued 2 of 2)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=11]{prompts/followups_dispersion.txt}
+\FSID{E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-transfer-1]{Appendix: Transfer Prompt}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/transfer_prompt.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-transfer-2]{Appendix: Transfer Prompt (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/transfer_prompt.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-transfer-3]{Appendix: Transfer Prompt (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=17,lastline=23]{prompts/transfer_prompt.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-card-1]{Appendix: Copy-Ready Prompt Card}
+Copy-ready: select the listing text from the PDF and paste it into Copilot.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-card-2]{Appendix: Copy-Ready Prompt Card (continued 2 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}
+
+\begin{frame}[fragile,label=e211-app-card-3]{Appendix: Copy-Ready Prompt Card (continued 3 of 3)}
+Continued from previous slide; copy all parts together in order.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=17,lastline=24]{prompts/prompt_card.txt}
+\FSID{E2.11.1, E2.11.2, E2.11.3}
+\end{frame}

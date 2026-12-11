@@ -1,0 +1,1235 @@
+% Topic E3.10 Thresholds and costs (Elective E3: Predictive Modelling
+% and Machine Learning), v1.4. Synthetic early-alert ensemble (seed 310,
+% bagged depth-3 trees, train n=800, validation n=400); every number
+% asserted by data/verify_E3_10_v14.py. Decision-error framing adapted
+% qualitatively from IMS2 Ch.14 (credited on the final slide only).
+% Illustrative AI output is invented for diagnosis, not a real run.
+\section{Choosing a Threshold from a Cost Ratio}
+% FS-ID: E3.10.1 | FS-STAGE: question
+\begin{frame}[label=fse310-opening]{Topic E3.10: Outcomes and a Prediction}
+\FSLO{\FSKey{E3.LO5} --- choose a \FSConcept{decision threshold} from
+stated costs and document a model for its intended use. This topic
+covers choosing a threshold from a cost ratio (E3.10.1) and
+\FSConcept{calibration} of ensemble models (E3.10.2).}
+\FSPredict{A model ranks students well, and missing a student who
+needs support costs five times an unnecessary invitation. Predict:
+should the flagging threshold be $0.5$, above $0.5$, or well below
+$0.5$ --- and what must be true of the scores before any formula
+can answer?}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: question
+\begin{frame}[label=fse310-flagging]{Flagging Students for Support: Where Is the Line?}
+\begin{itemize}\fsitems[0.75em]
+\item Suppose that a CUHK-style early-alert model \FSSynthetic{} scores
+\FSNum{$400$} held-out students, and suppose that $122$ of these
+students, that is, $30.5\%$ of them, later need support.
+\item The validation AUC of this model is \FSNum{$0.785$}, and this
+value shows respectable \FSConcept{ranking}.
+\item Ranking, however, is not yet a \FSKey{decision}, because the
+support team must still decide which students to invite.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: question
+\begin{frame}[label=fse310-two-errors]{Two Errors, Two Prices}
+\begin{itemize}\fsitems[0.75em]
+\item The team can invite each flagged student to a study-skills
+session, and inviting a student who does not need the session costs
+a seat and an hour.
+\item We call that unnecessary invitation a \FSWarn{false positive},
+and we call missing a student who does need support a
+\FSWarn{false negative}.
+\item Suppose that the team prices a miss at \FSNum{$5$ times} the
+cost of an unnecessary invitation.
+\item The default threshold of $0.5$ ignores that pricing completely,
+so this topic first derives the threshold that the costs imply.
+\item We then ask whether the model's ``probabilities'' deserve to be
+read as genuine probabilities at all.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept
+\begin{frame}[label=fse310-definition]{Thresholds Are Decision Rules, Errors Have Prices}
+\begin{definition}
+Suppose that student $i$ receives the score $\hat p_i$, and suppose
+that we choose a \FSKey{threshold} $t$. We then flag student $i$
+exactly when $\hat p_i\ge t$. If each false positive costs $C_{FP}$
+and each false negative costs $C_{FN}$, then the total cost on a
+validation set is $C_{FP}\cdot FP+C_{FN}\cdot FN$, and in this topic
+we charge correct decisions a cost of $0$.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The threshold is therefore a \FSConcept{decision rule}, and it
+converts a score into an action.
+\item The two costs are \FSKey{prices} that people attach to the two
+kinds of error, and the model itself does not supply those prices.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept
+\begin{frame}[label=fse310-testing]{The Same Idea in Hypothesis Testing}
+\begin{itemize}\fsitems[0.75em]
+\item Hypothesis testing makes the same point, where the cut-off for
+rejecting a null hypothesis is a \FSConcept{discernibility level}:
+how strong the evidence must be before we act.
+\item That cut-off should reflect the real-world \FSKey{consequences}
+of the two errors, not a convention inherited from a textbook.
+\item We should therefore demand stronger evidence when a Type I
+error is dangerous, and we should accept weaker evidence when
+missing the effect is the worse outcome.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept
+\begin{frame}[label=fse310-lowering]{Lowering the Threshold Buys Sensitivity}
+\begin{itemize}\fsitems[0.75em]
+\item A classification threshold is exactly that idea with explicit
+\FSKey{prices} attached to the two errors.
+\item When we lower the threshold $t$, we buy extra
+\FSConcept{sensitivity} with extra false positives.
+\item The exchange rate in that trade is set by people, and it is not
+set by the model.
+\item We should also note what our pricing leaves out, because
+charging a seat cost to \emph{every} flagged student, true positives
+included, would change the optimal threshold $t^{*}$.
+\item In this topic, by contrast, we price only the two kinds of
+error.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse310-proposition]{The Cost-Optimal Threshold}
+\begin{proposition}
+Suppose that $\hat p$ is a \FSKey{calibrated} probability that the
+student needs support. Then flagging the student is cheaper in
+expectation exactly when $\hat p\ge t^{*}=C_{FP}/(C_{FP}+C_{FN})$.
+\end{proposition}
+\begin{proofup}
+If we flag the student, then we pay the cost $C_{FP}$ with
+probability $1-\hat p$, because that is the probability that the
+student did not need support. The expected cost of flagging is
+therefore $(1-\hat p)C_{FP}$. If we do not flag the student, then
+we pay the cost $C_{FN}$ with probability $\hat p$, so the expected
+cost of not flagging is $\hat p\,C_{FN}$. We should consequently
+flag the student when $(1-\hat p)C_{FP}\le\hat p\,C_{FN}$, and
+rearranging that inequality gives
+$\hat p\ge C_{FP}/(C_{FP}+C_{FN})$. \qed
+\end{proofup}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse310-reading]{Reading the Formula at a Five-to-One Pricing}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that the cost ratio is $C_{FN}:C_{FP}=5:1$, so that a
+miss costs five times as much as an unnecessary invitation.
+\item The formula then gives the threshold
+\FSNum{$t^{*}=1/6\approx0.167$}.
+\item In plain words, we should flag every student who has at least
+a one-in-six chance of needing support.
+\item Suppose instead that the two costs are equal, and then the
+same formula gives the threshold $t^{*}=0.5$.
+\item The familiar default is therefore a \FSWarn{cost assumption}
+in disguise, and it is not a neutral choice.
+\item The load-bearing word in the proposition is \FSKey{calibrated},
+and we examine that word carefully in the calibration section.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fse310-ratio-fig]{How the Threshold Falls as a Miss Gets Pricier}
+The curve plots $t^{*}=1/(1+r)$ against the cost ratio
+$r=C_{FN}/C_{FP}$: equal costs give $t^{*}=0.50$, our $5{:}1$
+pricing gives $t^{*}\approx0.167$, and a $9{:}1$ pricing gives
+$t^{*}=0.10$.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  xlabel={cost ratio $r=C_{FN}/C_{FP}$ (a miss costs $r$ false alarms)},
+  ylabel={cost-optimal threshold $t^{*}$},
+  xmin=0,xmax=20,ymin=0,ymax=0.85,legend pos=north east]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2pt]
+  table[x=ratio,y=tstar,col sep=comma]{data/fig_cost_ratio.csv};
+\addlegendentry{$t^{*}=1/(1+r)$}
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: example
+\begin{frame}[label=fse310-table]{Four Thresholds, Priced}
+The table below reports what happens on the validation set
+\FSSynthetic{} when we apply each of four candidate thresholds to
+the raw ensemble scores, flagging when the score is at least $t$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+$n=400$ & flagged & TP & FP & FN & sens. & spec. & prec. & cost\\\midrule
+$t=0.20$ & 286 & 110 & 176 & 12 & 0.902 & 0.367 & 0.385 & 236\\
+$t=0.30$ & 179 & 88 & 91 & 34 & 0.721 & 0.673 & 0.492 & 261\\
+$t=0.40$ & 100 & 68 & 32 & 54 & 0.557 & 0.885 & 0.680 & 302\\
+$t=0.50$ & 47 & 39 & 8 & 83 & 0.320 & 0.971 & 0.830 & 423\\\bottomrule
+\end{tabular}
+\end{center}
+We read this table in detail on the next frame, and we price every
+row with the same \FSKey{five-to-one} cost ratio. Sensitivity is
+$TP/(TP+FN)$, specificity is $TN/(TN+FP)$ and precision is
+$TP/(TP+FP)$; no confidence interval or test is claimed for these
+descriptive counts.
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse310-accuracy-disagree]{Accuracy and Cost Disagree}
+\begin{itemize}\fsitems[0.75em]
+\item Among these four thresholds, the \FSConcept{accuracy} is
+highest at $t=0.40$, where it equals \FSNum{$0.785$}.
+\item It is a coincidence that this accuracy equals the AUC, because
+the two quantities measure different things.
+\item That threshold nevertheless misses $54$ of the $122$ students
+who need support.
+\item It also costs $302$ units, whereas the threshold $t=0.20$
+costs only \FSGood{$236$ units} under the team's pricing.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse310-accuracy-prices]{Accuracy Prices the Errors Equally}
+\begin{itemize}\fsitems[0.75em]
+\item The disagreement arises because accuracy prices the two errors
+\FSWarn{equally}, whereas the team does not.
+\item We should also notice the workload, because the threshold
+$t=0.20$ flags \FSNum{$286$ students} in total.
+\item The team may simply be unable to serve that many students, and
+we take up that capacity question after the cost curve.
+\item A threshold can therefore be \FSKey{cost-optimal} and still be
+infeasible, because those are different questions.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse310-cost-curve]{The Cost Curve}
+Validation cost against raw-score threshold (false positive $1$
+unit, false negative $5$ units, cost axis truncated at $180$):
+cheapest near $0.22$ (cost $220$), not $0.50$ (cost $423$).
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  xlabel={threshold $t$ on raw ensemble score},
+  ylabel={total cost (units)},
+  xmin=0.08,xmax=0.72,ymin=180,ymax=640,legend pos=north west]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.4pt]
+  table[x=threshold,y=cost,col sep=comma]{data/fig_cost_curve.csv};
+\addlegendentry{validation cost, $n=400$}
+\addplot[FSError,dashed,line width=1pt] coordinates
+  {(0.1667,180) (0.1667,640)};
+\addlegendentry{theory $t^{*}=1/6$ if calibrated}
+\end{axis}\end{tikzpicture}
+\end{center}
+That minimum lies right of the theoretical $1/6$: an early symptom
+of \FSWarn{miscalibration}, investigated next.
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse310-capacity]{The Capacity Constraint}
+\begin{itemize}\fsitems[0.55em]
+\item Suppose that the support team can serve only \FSNum{$120$
+students}, even though the cost curve favours a much lower
+threshold.
+\item The threshold must then rise to the $120$th largest score in
+the validation set, and that score is about $0.381$.
+\item We can check this value directly, because the nearby threshold
+$t=0.38$ would flag $121$ students, which is one student too many.
+\item We should report this higher threshold honestly as a
+\FSKey{capacity decision}, and we should state its price in missed
+students alongside it.
+\item We should not present the capacity-driven threshold as though
+it were a property of the model itself.
+\item The model supplies the ranking, the costs supply the desired
+threshold, and the capacity may overrule both.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse310-who-sets]{Who Sets the Costs?}
+\begin{itemize}\fsitems[0.7em]
+\item The cost ratio is a \FSConcept{value judgement}, and different
+ratios imply very different thresholds.
+\item A ratio of $1{:}1$ implies the threshold $t^{*}=0.50$, a ratio
+of $4{:}1$ implies the threshold $t^{*}=0.20$, and a ratio of
+$9{:}1$ implies the threshold $t^{*}=0.10$.
+\item Statistics can price each of those choices, but statistics
+cannot choose among them for the team, the students, or the
+university.
+\item We should therefore elicit the costs from the
+\FSKey{decision owner}, and we should do so openly and before we
+see the validation results.
+\item If we choose the costs after seeing those results, then the
+threshold is effectively tuned on the validation set, and its cost
+estimate becomes optimistic, as Topic E3.4 explains.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse310-who-bears]{Who Bears Each Error, and Document It}
+\begin{itemize}\fsitems[0.7em]
+\item We should also check who bears each kind of error, because
+false positives might concentrate in one faculty or one language
+group.
+\item In that case, a single threshold can be cost-optimal on
+average and still be \FSWarn{unfair} in its distribution, as
+Topic 12.5 discusses.
+\item Finally, we should document the threshold, the costs, the
+capacity, and the date in the \FSKey{model card}, as Topic E3.13
+requires.
+\item A threshold that is reported without its cost ratio is an
+unexplained number, and nobody can audit it.
+\end{itemize}
+\FSID{E3.10.1}
+\end{frame}
+
+\section{Calibration of Ensemble Models}
+% FS-ID: E3.10.2 | FS-STAGE: question
+\begin{frame}[label=fse310-cal-predict]{Calibration: A Prediction Before the Diagram}
+\FSPredict{The ensemble averages many tree leaf proportions. Predict:
+among students scored near $0.64$, will about $64\%$ need support,
+far fewer, or far more --- and what does your answer do to the
+threshold $t^{*}=1/6$?}
+\begin{itemize}\fsitems[0.7em]
+\item The cost formula spends \FSKey{calibration}, not ranking, so
+this section checks whether the scores are honest probabilities.
+\item If they are not, we repair them on held-out data before the
+cost rule is applied.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept
+\begin{frame}[label=fse310-cal-definition]{Calibration: Does 0.3 Mean 30\%?}
+\begin{definition}
+We say that scores are \FSKey{calibrated} when, among the cases that
+are scored near a value $q$, about a fraction $q$ of those cases are
+actually positive, so that $P(Y=1\mid\hat p=q)\approx q$. A
+\FSConcept{reliability diagram} displays this agreement by plotting
+the observed frequency against the mean predicted score within each
+bin.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item A score of $0.3$ is therefore making a concrete claim, namely
+that about $30\%$ of such students will need support.
+\item Calibration is the property that lets us read a score as a
+\FSConcept{probability} rather than as a mere ranking device.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse310-ranking-cal]{Ranking and Calibration Are Separate Virtues}
+\begin{itemize}\fsitems[0.75em]
+\item The AUC of \FSNum{$0.785$} measures \FSConcept{ranking}, and
+ranking is a separate virtue from calibration.
+\item Any \emph{strictly} monotone transformation of the scores
+keeps the AUC identical, even though such a transformation can
+wreck calibration or repair it.
+\item The threshold formula in ``The Cost-Optimal Threshold'' spends
+calibration rather than ranking, because the formula treats
+$\hat p$ as a probability.
+\item The value $t^{*}=1/6$ is consequently \FSWarn{meaningless} if
+a score of $0.167$ really corresponds to a $10\%$ chance or to a
+$30\%$ chance.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse310-suspects]{Why Ensembles Are Prime Suspects}
+\begin{itemize}\fsitems[0.75em]
+\item Ensemble models are prime suspects for
+\FSWarn{miscalibration}, and the reason lies in how their scores
+are built.
+\item When we average the leaf proportions from many trees, we
+\FSConcept{shrink} the scores toward the overall prevalence.
+\item That shrinkage is exactly the distortion that we should check
+before we trust the threshold formula.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: visual, example
+\begin{frame}[label=fse310-reliability]{Reliability Diagram: Under-Confident Ensemble}
+Top bin predicted $0.64$, observed $0.87$: too timid. Bins
+$[0,0.2)$, $[0.2,0.3)$, $[0.3,0.45)$, $[0.45,0.6)$, $[0.6,1.01)$,
+$n=400$ \FSSynthetic{}.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  xlabel={mean predicted score in bin},
+  ylabel={observed fraction needing support},
+  xmin=0,xmax=0.8,ymin=0,ymax=1,legend pos=south east]
+\addplot[FSGrey,dashed,line width=1pt,domain=0:0.8,samples=2]{x};
+\addlegendentry{perfect calibration}
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=2.6pt]
+  table[x=mean_predicted,y=observed,col sep=comma]
+  {data/fig_reliability.csv};
+\addlegendentry{reliability bins}
+\end{axis}\end{tikzpicture}
+\end{center}
+The bins bend from the diagonal in an S-shape, read in detail next.
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse310-reading-bins]{Reading the Reliability Bins}
+\begin{itemize}\fsitems[0.3em]
+\item The low bins overstate the risk, because the lowest bin has a
+mean predicted score of $0.159$ but an observed frequency of only
+\FSNum{$0.105$}.
+\item The high bins understate the risk, because the top bin has a
+mean predicted score of $0.643$ but an observed frequency of
+\FSNum{$0.870$}.
+\item This pattern is the S-shape that \FSConcept{shrinkage}
+produces, and it means that the ensemble is under-confident at both
+ends.
+\item The five bins contain $n=114$, $107$, $110$, $46$, and $23$
+students respectively, so the top bins are noisy and their standard
+errors are about $0.07$ (binomial standard error
+$\sqrt{\hat q(1-\hat q)/n}$ for the observed rate).
+\item The Brier score of $0.168$ does beat the prevalence baseline
+of $0.212$, so the scores carry real information.
+\item Even so, these scores are not yet honest probabilities, and we
+should not feed them directly into the cost formula.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fse310-averaging]{Why Averaging Shrinks}
+\begin{proposition}
+Suppose that we average $B$ tree scores, and suppose that each tree
+score is a leaf proportion in the interval $[0,1]$. Then the
+averaged score has variance at most equal to the average tree-score
+variance, and the shrinkage is strict unless the trees are
+essentially identical, in the sense that they agree up to additive
+constants.
+\end{proposition}
+\begin{proofup}[Proof idea]
+We write $\bar s$ for the averaged score, and we expand its
+variance as $\Var(\bar s)=\frac1{B^2}\sum_{b,c}\Cov(s_b,s_c)$. The
+Cauchy--Schwarz inequality bounds each covariance term, and
+collecting those bounds gives $\Var(\bar s)\le
+\frac1{B^2}\sum_{b,c}\sqrt{\Var(s_b)\Var(s_c)}
+\le\frac1B\sum_b\Var(s_b)$. \qed
+\end{proofup}
+Averaging compresses the spread; the S-shape toward the prevalence
+is an empirical finding here, not a theorem.
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept
+\begin{frame}[label=fse310-platt]{Two Repairs: Platt Scaling and Isotonic Regression}
+We fit either repair on data that the ensemble did not train on,
+because fitting the repair on training data would flatter the
+result.
+\begin{itemize}\fsitems[0.7em]
+\item The first repair is \FSConcept{Platt scaling}, which fits a
+logistic regression of the outcome $y$ on
+$\operatorname{logit}\hat p$.
+\item When we fit that regression on the first $200$ validation
+students, we obtain an intercept of \FSNum{$0.38$} and a slope of
+\FSNum{$1.64$}.
+\item The slope exceeds $1$, and a slope above $1$ is exactly what
+\FSGood{un-shrinks} the timid ensemble scores.
+\item If we instead fit the regression on all $400$ students, then
+we obtain an intercept of $0.50$ and a slope of $1.74$, but those
+coefficients are \FSWarn{in-sample only} and we must label them as
+such.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept
+\begin{frame}[label=fse310-isotonic]{The Second Repair: Isotonic Regression}
+\begin{itemize}\fsitems[0.7em]
+\item The second repair is \FSConcept{isotonic regression}, which
+fits a monotone step function to the observed frequencies, pooling
+adjacent violators until the fitted values never decrease.
+\item Isotonic regression is hungrier for data than Platt scaling,
+and its \FSKey{ties} can move the AUC slightly, because whole
+blocks of students receive one identical calibrated score.
+\item Platt scaling, by contrast, is strictly increasing, so it
+leaves the AUC unchanged.
+\item Neither repair creates information: both only re-label the
+ranking the ensemble already produced, which is why the fit rows
+and the evaluation rows must stay separate.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse310-recalibrate]{Recalibrate, Then Apply the Cost Rule}
+\begin{itemize}\fsitems[0.75em]
+\item The split-half Platt fit, which uses only the first $200$
+students, maps the calibrated threshold $t^{*}=1/6$ back to a raw
+ensemble score of about \FSNum{$0.229$}.
+\item That raw score is close to the empirical cost minimum near
+$0.22$ that we found in ``The Cost Curve''.
+\item The agreement is only descriptive, however, because both
+quantities were computed from this same validation set.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: example, verify
+\begin{frame}[label=fse310-honest]{The Honest Evaluation Uses Untouched Data}
+\begin{itemize}\fsitems[0.75em]
+\item The honest evaluation therefore uses the untouched second half
+of the validation students.
+\item On those other $200$ students, the Brier score improves from
+\FSNum{$0.170$} to \FSGood{$0.162$} after Platt recalibration, and
+to $0.159$ after isotonic recalibration fitted on the same first
+half.
+\item If we recalibrated and judged on the same rows, then we would
+flatter the result.
+\item That is precisely why the all-$400$ coefficients in ``Two
+Repairs'' are labelled as in-sample only.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: visual, verify
+\begin{frame}[label=fse310-brier-fig]{Recalibration Judged on Untouched Rows, Drawn}
+Redrawn from the R/Python output: Brier score on the untouched
+second $200$ students, lower is better. Both repairs were fitted
+on the first $200$ only.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  ybar,bar width=42pt,xmin=0.4,xmax=3.6,xtick={1,2,3},
+  xticklabels={{Raw scores},{Platt scaling},{Isotonic regression}},
+  ylabel={Brier score on eval rows},ymin=0,ymax=0.20,
+  nodes near coords,nodes near coords style={font=\small\bfseries,
+  /pgf/number format/fixed,/pgf/number format/precision=4,
+  /pgf/number format/fixed zerofill=true}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=brier,col sep=comma]{data/fig_brier.csv};
+\end{axis}\end{tikzpicture}
+\end{center}
+The isotonic bar is lowest here, but on $200$ rows that gap is
+descriptive, not a significance claim.
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fse310-workflow]{The Workflow, and Why It Expires}
+\begin{itemize}\fsitems[0.8em]
+\item The full workflow proceeds in four steps, and each step must
+respect the separation of the data.
+\item First, we train the ensemble on the training data.
+\item Secondly, we calibrate the ensemble scores on held-out data.
+\item Thirdly, we choose the threshold $t^{*}$ from the agreed
+costs.
+\item Finally, we evaluate the whole procedure once on sealed test
+data.
+\item Each arrow in that workflow needs its own data, or else it
+needs a cross-fitting scheme that achieves the same separation.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fse310-drift]{Recalibration Is Not Permanent}
+\begin{itemize}\fsitems[0.8em]
+\item Recalibration is not permanent, because
+\FSWarn{prevalence drift} breaks it first.
+\item A new cohort or a new curriculum can shift the prevalence, and
+the old calibration map then points at the wrong probabilities.
+\item We should therefore schedule regular re-checks of the
+\FSKey{reliability diagram}.
+\end{itemize}
+\FSID{E3.10.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Thresholds with AI}
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: question, ai
+\begin{frame}[label=fse310-partb-predict]{Prompting AI for Thresholds: Pin Down the Prices}
+\FSPredict{We ask an AI assistant for ``the best threshold'' without
+stating costs or capacity. Predict which threshold it will headline,
+and what it will claim a score of $0.6$ means.}
+\begin{itemize}\fsitems[0.6em]
+\item An AI assistant readily writes a threshold sweep when we ask
+for one.
+\item The same assistant just as readily defaults to the threshold
+$0.5$, maximises accuracy instead of minimising cost, or tunes the
+threshold on the test set.
+\item Our prompt must therefore carry the \FSKey{decision
+structure}, and not merely the data description.
+\item We paste the five-clause contract from Topic 1.4 (revisited in Topic 1.9) first, and we
+then add the task-specific prompt below.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-weak-improved]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.5em]
+\item It asks for the ``\FSWarn{best}'' threshold, inviting the
+$0.5$ default or an accuracy optimum, because no costs, capacity or
+objective are named.
+\item It names no file structure, no fit/eval split and no
+calibration method, so any number returned is uncheckable and the
+scores may be read as probabilities without evidence.
+\item \FSGood{Improved:} the prompt on the next three slides states
+the role, the file, the dictionary, the costs, the capacity, the
+bins, the split and the defaults to declare. Use Copilot with your
+CUHK account, on synthetic or approved open data only; the file
+here is \texttt{data/early\_alert\_validation\_synthetic.csv} (scoped: \texttt{E3\_10/early\_alert\_validation\_synthetic.csv})
+\FSSynthetic{}.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-prompt1]{The Improved Prompt, in Full (1 of 4)}
+Copy-ready prompt, part 1 of 4 (paste all parts together):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-prompt2]{The Improved Prompt, in Full (2 of 4, Continued)}
+Copy-ready prompt, part 2 of 4, continued (paste after part 1):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-prompt3]{The Improved Prompt, in Full (3 of 4, Continued)}
+Copy-ready prompt, part 3 of 4, continued (paste after part 2):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=32]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-prompt4]{The Improved Prompt, in Full (4 of 4, Continued)}
+Copy-ready prompt, part 4 of 4, continued (then append contract):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=33,lastline=42]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append word for word.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+Clause 2 is why the next slides show \FSKey{code and verbatim
+output}; clause 4 is why no threshold, source or figure may appear
+that the prompt did not supply.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-r1]{Generated R Code, Checked by Running (1 of 3)}
+AI-generated code, checked by running (R 4.3.3), lines 1--14:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=14]{code/threshold_check.R}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-r2]{Generated R Code, Checked by Running (2 of 3, Continued)}
+Lines 15--27: \texttt{cut(..., right=FALSE)} is what makes the bins
+$[a,b)$; R's default \texttt{right=TRUE} would close the other edge.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=27]{code/threshold_check.R}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-r3]{Generated R Code, Checked by Running (3 of 3, Continued)}
+Lines 28--40: explicit isotonic step rule, default printed beside it:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=28,lastline=40]{code/threshold_check.R}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-py1]{Generated Python Code, Checked by Running (1 of 4)}
+AI-generated code, checked by running (Python 3.12.3), lines 1--12:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/threshold_check.py}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-py2]{Generated Python Code, Checked by Running (2 of 4, Continued)}
+Lines 13--24, continued: bins built by hand as $[a,b)$, since \texttt{pandas.cut} defaults to $(a,b]$:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/threshold_check.py}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-py3]{Generated Python Code, Checked by Running (3 of 4, Continued)}
+Lines 25--36, continued: Platt fit on fit rows, logit clipped first:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/threshold_check.py}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse310-code-py4]{Generated Python Code, Checked by Running (4 of 4, Continued)}
+Lines 37--48, continued: pool-adjacent-violators, stable sort, clipped ends:
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=48]{code/threshold_check.py}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse310-out-r1]{Actual R Output, Verbatim (1 of 2)}
+Verbatim from the R run (R 4.3.3), not typed by hand:
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/threshold_check_R.txt}
+The counts come first: \FSNum{$400$} rows, $0$ missing, $122$ students needing support.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse310-out-r2]{Actual R Output, Verbatim (2 of 2, Continued)}
+Continued from the previous slide:
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/threshold_check_R.txt}
+Costs $236$, $261$, $302$, $423$ match ``Four Thresholds, Priced''; the last lines price the \texttt{as.stepfun} default.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse310-out-py1]{Actual Python Output, Verbatim (1 of 2)}
+Verbatim from the Python run (Python 3.12.3), not typed by hand:
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/threshold_check_python.txt}
+Python agrees on every shared number once conventions are named.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse310-out-py2]{Actual Python Output, Verbatim (2 of 2, Continued)}
+Continued from the previous slide:
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=14]{outputs/threshold_check_python.txt}
+The one extra R line is the \texttt{as.stepfun} default, priced next.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse310-defaults1]{Defaults Compared: Thresholds and Bins}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Threshold convention:} we flag when score $\ge t$. No
+score equals $0.2$, $0.3$, $0.4$ or $0.5$, so $\ge$ and $>$ flag
+the same students there ($179$ at $t=0.3$ either way).
+\item At the capacity threshold the convention \FSWarn{decides a
+student}: score $\ge0.3814$ flags exactly $120$, while score
+$>0.3814$ flags $119$, because one student sits exactly on the
+$120$th largest score.
+\item \FSConcept{Bin edges:} our bins are $[a,b)$, left-closed. R
+\texttt{cut} and \texttt{pandas.cut} both default to right-closed
+$(a,b]$, which would also drop a score of exactly $0$ unless the
+lowest edge is included explicitly.
+\item No score here falls on a bin edge, so the counts agree; on
+rounded scores from a real ensemble, edge cases are common and the
+convention must be stated.
+\item As a third tool, Excel prices $t=0.3$ with
+\texttt{=COUNTIFS(score,">=0.3",y,0)+5*COUNTIFS(score,"<0.3",y,1)},
+which returns $261$; if tools disagree, suspect the row filtering
+and the $\ge$ convention first.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse310-defaults2]{Defaults Compared: Platt, Isotonic and Ties}
+\begin{itemize}\fsitems[0.55em]
+\item \FSConcept{Platt scaling:} R \texttt{glm(..., binomial)} and
+statsmodels \texttt{Logit} agree (intercept $0.383$, slope $1.641$)
+once both take the logit of the score; both code clips scores to
+$[10^{-6},1-10^{-6}]$ first, which is inactive here because scores
+run from $0.092$ to $0.709$, but a score of exactly $0$ or $1$
+would give an infinite logit.
+\item \FSConcept{Isotonic regression:} with the explicit step rule
+(largest fit score at or below the new score, clipped at both
+ends) R and Python agree on eval Brier \FSNum{$0.1589$}. R's
+\texttt{as.stepfun(isoreg(...))} default uses its own knot rule
+and gives $0.1571$ --- a different default, not an error. Some
+libraries return missing values outside the fit range by default,
+so extrapolation must be stated too.
+\item \FSKey{Ties:} all $400$ scores are distinct, but isotonic
+fitting pools the first $200$ into $10$ blocks, so eval predictions
+tie heavily; that is why the isotonic AUC ($0.7927$) differs
+slightly from the raw AUC ($0.7925$) while Platt, strictly
+increasing, cannot move it. With tied fit scores, aggregate them
+before pooling.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-followups1]{Follow-Up Prompts That Improve the Analysis (1 of 2)}
+Use one follow-up at a time after the first output:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{prompts/followup_prompts.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-followups2]{Follow-Up Prompts That Improve the Analysis (2 of 2, Continued)}
+Continued from the previous slide:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{prompts/followup_prompts.txt}
+Checked changes: the strict-$>$ rerun leaves the four tabled costs
+at $236$, $261$, $302$, $423$ but flags $119$ at the capacity
+threshold; equal-count bins hold $80$ students each with observed
+rates $0.075$, $0.212$, $0.188$, $0.350$, $0.700$ against mean
+scores $0.147$, $0.205$, $0.275$, $0.375$, $0.539$ --- the same
+S-shape, but the sparse top end is hidden inside a wide bin.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse310-ai-claim]{AI and Verification: ``Best Threshold 0.5''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The optimal threshold is $0.5$, giving the best balance of
+sensitivity and specificity. Students scoring above $0.5$ have a
+greater than $50\%$ chance of needing support, so flagging only
+them is the responsible choice.''
+\end{fsai}
+\begin{itemize}\fsitems[0.55em]
+\item The verdict prices the errors \FSWarn{equally} without saying
+so, and it reads raw scores as probabilities without a calibration
+check. \FSHcode{H3} \FSHcode{H4}
+\item Fluency is not evidence, however confident the wording
+sounds, so we audit the claim with the \FSConcept{C.R.O.S.S.}
+check.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse310-cross1]{The C.R.O.S.S. Check, First Half}
+\begin{fsverify}[C.R.O.S.S. check]
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: the validation set contains $400$ students,
+and $122$ of them need support, whereas the threshold $t=0.5$
+flags only $47$ students and misses $83$ of those who need
+support. \FSHcode{H1}
+\item \textbf{R}ecompute: under the stated $5{:}1$ pricing, the
+cost at the threshold $0.5$ is \FSNum{$423$ units}, whereas the
+cost near the threshold $0.22$ is only $220$ units, and the
+capacity-feasible threshold $0.3814$ flags exactly $120$.
+\FSHcode{H3}
+\item \textbf{O}ther tools: we rerun the sweep in the second
+package, and agreement between the packages checks the code rather
+than the objective; Excel's \texttt{COUNTIFS} check at $t=0.3$
+($261$) agrees for the same reason.
+\end{itemize}
+\end{fsverify}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse310-cross2]{The C.R.O.S.S. Check, Second Half}
+\begin{fsverify}[C.R.O.S.S. check, continued]
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{S}tatistical principles: a score above $0.5$ does not
+yet mean a chance above $50\%$, because that reading requires
+\FSKey{calibration}, and the top bin was predicted at $0.64$ but
+observed at $0.87$; recalibrate first, then apply $t^{*}=1/6$,
+which corresponds to a raw score near $0.229$. \FSHcode{H2}
+\item \textbf{S}ources and scope: the word ``responsible'' smuggles
+in equal costs that nobody agreed to, and the file is synthetic
+\FSSynthetic{}, so no claim about real students follows.
+\FSHcode{H4}
+\item Our verdict is therefore to \FSWarn{refuse} the claim as
+written and repair it by reporting the costs, the capacity, the
+counts and the calibration check together, exactly as the improved
+prompt required.
+\end{itemize}
+\end{fsverify}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: question
+\begin{frame}[label=fse310-ex-predict]{Opening Question: Exercises}
+\FSPredict{These exercises use \FSKey{new settings and numbers},
+not the worked example. Predict which one is pure retrieval, which
+is transfer to a Hong Kong warning decision, and which asks you to
+\FSWarn{refuse or repair} a claim.}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: practice
+\begin{frame}[label=fse310-ex1]{Exercises (1 of 5): The Cost Rule}
+\begin{enumerate}\fsitems[0.85em]
+\item Suppose that a clinic prices a missed case at $9$ times the
+cost of a false alarm. What calibrated threshold does the cost rule
+give, and what extra information do we need before we apply that
+threshold to raw ensemble scores?
+\item A different screening model \FSSynthetic{}, at threshold
+$t=0.30$, gives TP $64$, FP $41$ and FN $18$. Compute the precision
+and the cost at this threshold under the pricing
+$C_{FN}:C_{FP}=2:1$.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.1 | FS-STAGE: practice
+\begin{frame}[label=fse310-ex2]{Exercises (2 of 5): Transfer to a Rainstorm Warning}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{3}
+\item \textbf{Transfer (Hong Kong rainstorm warning).} Suppose that
+a model predicts street flooding by district. Name plausible costs
+for a false positive and for a false negative, state who should set
+the ratio of those costs, and name one group that might bear false
+alarms unevenly.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.10.1}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: practice
+\begin{frame}[label=fse310-ex3]{Exercises (3 of 5): Calibration}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{4}
+\item Suppose that a bin contains $52$ students, that the mean score
+in the bin is $0.438$, and that $31$ of the students need support.
+Compute the observed rate, and state the calibration error in
+percentage points.
+\item Suppose that a Platt slope fitted on held-out data is $1.42$.
+In one sentence, explain what a slope above $1$ says about the
+ensemble, and state what a slope below $1$ would suggest instead.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.2 | FS-STAGE: practice
+\begin{frame}[label=fse310-ex4]{Exercises (4 of 5): Refuse or Repair}
+\begin{enumerate}\fsitems[0.85em]\setitemnumber{6}
+\item \FSWarn{Refuse or repair.} Consider the claim that an AUC of
+$0.812$ proves that the probabilities are accurate, so that the
+threshold $1/6$ is optimal for the raw scores. Write the honest
+sentence that replaces that claim.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+{\small This topic has covered cost-based thresholds, the capacity
+constraint, ensemble calibration and recalibration, and a verified
+AI-assisted threshold sweep. Topic E3.11 next asks what the model
+relies on.}
+\FSID{E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: practice, ai
+\begin{frame}[label=fse310-ex5]{Exercises (5 of 5): Method Transfer with AI}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{7}
+\item The file \texttt{data/flood\_warning\_synthetic.csv}
+\FSSynthetic{} has $300$ rows, one per district-day, with a warning
+score, a flooded indicator, and the fit/eval split given in the
+file, in the same format as the early-alert file. A missed flood
+costs $4$ times a false alarm and at most $60$ warnings can be
+issued. Modify the \FSKey{improved prompt} for this file
+(copy-ready version in the appendix), run the resulting code in
+both R and Python, explain one \FSConcept{default or assumption
+difference} between the two runs, and finish with a one-sentence
+\FSConcept{C.R.O.S.S.} audit of your own output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10 | FS-STAGE: stop gate
+\begin{frame}[label=fse310-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.10}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.10.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse310-ex1-answer-1]{Answer: Exercises (1 of 5): The Cost Rule}
+\FSAnswer{(1) The cost rule gives the threshold $t^{*}=1/10=0.10$,
+and that value applies to calibrated probabilities. Before we apply
+it to raw scores, we need a reliability check and a recalibration
+map. (2) The precision is $64/(64+41)=64/105\approx0.610$, because
+precision does not depend on the pricing. The cost is
+$41+2(18)=77$ units under the $2{:}1$ pricing.}
+\FSID{E3.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse310-ex2-answer-2]{Answer: Exercises (2 of 5): Transfer to a Rainstorm Warning}
+\FSAnswer{(3) A false alarm can cause closures, lost business, and
+warning fatigue, whereas a miss can cause danger and damage. The
+responsible authority should set the ratio with public input, and
+the modeller should not set it alone. Low-lying districts or older
+districts, for example, may face more disruption from each warning.}
+\FSID{E3.10.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse310-ex3-answer-3]{Answer: Exercises (3 of 5): Calibration}
+\FSAnswer{(4) The observed rate is $31/52\approx0.596$, and its
+binomial standard error is $\sqrt{0.596(0.404)/52}\approx0.068$.
+The scores therefore understate the risk by about $15.8$ percentage
+points in this bin, and that gap lies well beyond the bin noise.
+(5) A slope above $1$ says that the scores are under-confident,
+because they are shrunk toward the prevalence and need
+un-shrinking. A slope below $1$ would instead suggest
+over-confident scores that need softening.}
+\FSID{E3.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse310-ex4-answer-4]{Answer: Exercises (4 of 5): Refuse or Repair}
+\FSAnswer{(6) The honest sentence is that an AUC of $0.812$ shows
+good ranking, whereas only a reliability diagram can show whether
+the scores are calibrated, so we check and recalibrate first. Only
+after recalibration does the $5{:}1$ cost rule $t^{*}=1/6$ apply,
+and it then corresponds to some raw score that the recalibration
+map determines.}
+\FSID{E3.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse310-ex5-answer-5]{Answer: Exercises (5 of 5): Method Transfer with AI}
+\FSAnswer{The shipped runs report 300 rows, 0 missing, 107 flooded;
+costs at thresholds 0.2, 0.25, 0.3 and 0.5 are 180, 172, 203 and
+326 under the 4:1 pricing, so the calibrated rule $t^{*}=0.20$ is
+not the cheapest raw threshold here (0.25 is, descriptively). The
+capacity threshold is the 60th largest score, 0.4487. Full
+calibration, defaults and C.R.O.S.S. audit are on the next slide
+of the self-study build.}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: practice, answer
+\begin{frame}[label=fse310-ex5-answer]{Exercise 7 Answer: Calibration, Defaults, Audit}
+\begin{itemize}\fsitems[0.5em]
+\item Capacity: score $\ge0.4487$ issues exactly $60$ warnings;
+score $>0.4487$ issues $59$, so the \FSKey{$\ge$ convention}
+decides the 60th warning.
+\item Bins rise from predicted $0.143$/observed $0.146$ to
+predicted $0.665$/observed $0.800$, so the top bin is
+\FSWarn{under-confident}; Platt scaling fitted on the first $150$
+rows (intercept $0.148$, slope $1.002$) barely moves the scores and
+the eval Brier score goes from $0.1926$ raw to $0.1932$
+recalibrated --- honest recalibration need not help on untouched
+rows.
+\item Defaults: R \texttt{cut} and \texttt{pandas.cut} both default
+to right-closed bins, so $[a,b)$ must be named in both languages.
+\item \FSConcept{C.R.O.S.S.} audit: counts and costs agree in both
+languages once conventions are named, calibration was fitted and
+judged on separate halves, and no causal or general claim about
+real districts or future storms follows.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.10.1 | FS-STAGE: visual, answer
+\begin{frame}[label=fse310-ex5-answer-fig]{Exercise 7 Answer: Flood-Warning Cost, Drawn}
+Redrawn from the transfer output (self-study only): total cost on
+the $300$ district-days \FSSynthetic{} under the $4{:}1$ pricing.
+The calibrated rule $t^{*}=0.20$ costs $180$; the raw threshold
+$0.25$ costs $172$ here, while the $0.5$ default costs $326$.
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=4.6cm,
+  ybar,bar width=42pt,xmin=0.4,xmax=4.6,xtick={1,2,3,4},
+  xticklabels={{$t=0.20$},{$t=0.25$},{$t=0.30$},{$t=0.50$}},
+  ylabel={Total cost (units)},ymin=0,ymax=380,
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=x,y=cost,col sep=comma]{data/fig_transfer_cost.csv};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+\fi
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: concept
+\begin{frame}[label=fse310-closing]{The Scope of This Topic}
+\begin{itemize}\fsitems[0.7em]
+\item Everything here was priced on synthetic validation rows
+\FSSynthetic{}, so no threshold, cost ratio or calibration map in
+this deck supports a claim about real students, districts or
+storms.
+\item What transfers is the discipline: state the \FSKey{costs} and
+capacity before seeing results, check \FSConcept{calibration}
+before reading scores as probabilities, fit repairs and judge them
+on separate rows, and document all of it in the model card.
+\item Topic E3.11 next asks what the model relies on, and Topic
+E3.13 returns to documenting a model for its intended use.
+\end{itemize}
+\begin{fsinterpret}
+A threshold is a price list in disguise, and a score is a
+probability only after calibration has earned it that reading.
+\end{fsinterpret}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt card
+\begin{frame}[fragile,label=fse310-card1]{Prompt Card: Threshold from Costs (1 of 2)}
+Copy-ready prompt card: fill in every bracket.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/prompt_card.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt card
+\begin{frame}[fragile,label=fse310-card2]{Prompt Card: Threshold from Costs (2 of 2, Continued)}
+Continued from the previous slide:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=27]{prompts/prompt_card.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse310-case-g96]{What Good Looks Like (G96): Predict --- Whose Threshold?}
+A positive exemplar, kept after independent review of this course
+(v1.4, Dec 2026); not an error case. Predict first: a missed student
+costs five times an unnecessary invitation, so should the flagging
+threshold on the predicted probability be the familiar $0.5$, or
+something else --- and what cost assumption is hidden inside $0.5$?
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: positive exemplar
+\begin{frame}[label=fse310-case-g96-reveal]{What Good Looks Like (G96): Reveal --- Costs Set the Threshold}
+The cost-derived threshold is
+$t^{*}=C_{FP}/(C_{FP}+C_{FN})=1/(1+5)=1/6\approx0.167$, and $0.5$ is
+simply the equal-costs special case, not a law of nature. What made
+this worth signposting is the honesty around it: choosing a threshold
+on the same rows that price it tunes on the validation set, and this
+topic says so openly and checks the choice on an untouched second
+half. Name your costs, derive the threshold, and disclose where it
+was tuned.
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+\section{Copy-Ready Prompts}
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-weak]{Appendix: Weak Prompt (Copy-Ready)}
+For comparison only; do not use this prompt. The improved prompt
+follows.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-improved1]{Appendix: Improved Prompt (1 of 4)}
+Paste all four parts together, then append the contract:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-app-improved2]{Appendix: Improved Prompt (2 of 4, Continued)}
+Continued: paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-app-improved3]{Appendix: Improved Prompt (3 of 4, Continued)}
+Continued: paste immediately after part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=32]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse310-app-improved4]{Appendix: Improved Prompt (4 of 4, Continued)}
+Continued: paste immediately after part 3, then append the contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=33,lastline=42]{prompts/improved_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-contract]{Appendix: Five-Clause Contract}
+Append this contract word for word after the improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-followups1]{Appendix: Follow-Up Prompts (1 of 2)}
+Use one follow-up at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=8]{prompts/followup_prompts.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-followups2]{Appendix: Follow-Up Prompts (2 of 2)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=9,lastline=16]{prompts/followup_prompts.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-transfer1]{Appendix: Transfer Prompt (1 of 3)}
+For Exercise 7: paste all parts, then append the contract:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/transfer_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-transfer2]{Appendix: Transfer Prompt (2 of 3)}
+Continued from the previous slide: paste immediately after part 1.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=28]{prompts/transfer_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-transfer3]{Appendix: Transfer Prompt (3 of 3)}
+Continued from the previous slide: paste immediately after part 2.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=29,lastline=41]{prompts/transfer_prompt.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-card1]{Appendix: Prompt Card (1 of 2, Copy-Ready)}
+Fill in every bracket before pasting.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=14]{prompts/prompt_card.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: prompt appendix
+\begin{frame}[fragile,label=fse310-app-card2]{Appendix: Prompt Card (2 of 2, Copy-Ready)}
+Continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=15,lastline=27]{prompts/prompt_card.txt}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}
+
+% FS-ID: E3.10.1, E3.10.2 | FS-STAGE: credits
+\begin{frame}[label=fse310-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.6em]
+\item The decision-error framing (a cut-off should reflect the
+consequences of the two errors) is adapted qualitatively from
+IMS2, \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern
+Statistics}, OpenIntro, Ch.~14, CC~BY-SA~3.0. No IMS2 counts,
+tables, figures or wording are reproduced; every example, exercise
+and dataset here is an original synthetic teaching construction.
+\item Every dataset is synthetic \FSSynthetic{}: the $400$-student
+early-alert validation file (seed $310$) and the $300$-row
+flood-warning transfer file (seed $7310$) ship in \texttt{data/}
+with the verification script that regenerates and asserts them,
+together with the figure CSVs plotted in this deck.
+\item Code and verbatim outputs ship in \texttt{code/} and
+\texttt{outputs/} in this topic folder; every prompt is printed
+\FSGood{copy-ready} in the appendix slides before this one. The
+five-clause contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9),
+quoted verbatim.
+\end{itemize}
+\FSID{E3.10.1, E3.10.2}
+\end{frame}

@@ -1,0 +1,1210 @@
+% Topic E3.8 Ensembles | slide source v1.4 (Kan 2026-12-10).
+% Same synthetic HK commute file as E3.7 (seed 37; split seed 11,
+% 160 train / 80 held-out). Numbers verified by
+% data/verify_E3_8_v14.py; code actually run (R 4.3.3 base R,
+% Python 3.12.3 numpy/pandas; randomForest/ranger not installed and
+% scikit-learn not used in this topic, hand-written CART in both,
+% disclosed on slides).
+% Held-out framing adapted from IMS2 Ch.25: credited only on the
+% end Credits and Data Sources slide and in docs/SOURCES.md.
+\section{Bagging}
+% FS-ID: E3.8.1 | FS-STAGE: predict
+\begin{frame}[label=fse38-predict-bagging]{Predict First: Bagging}
+\FSPredict{One depth-4 tree scores $62.5\%$ on held-out journeys, worse than always predicting ``on time'' ($68.8\%$). Predict what happens if we average $200$ such trees, each fitted to a bootstrap resample: will held-out accuracy rise above the baseline, stay below it, or match the single tree? Keep your answer; this section prices it.}
+\FSLO{E3.LO3 --- Fit and compare kNN, regularised regression, trees and ensembles on held-out data.}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: question
+\begin{frame}[label=fse38-one-tree]{One Tree Is a Noisy Witness}
+\begin{itemize}\fsitems[0.9em]
+\item We split the commute file \FSSynthetic{} from Topic E3.7 into a
+training set and a held-out set, and we use the file's \texttt{split}
+column, which was created with seed $11$, to make this split.
+\item The training set contains \FSNum{$160$} journeys, and the held-out
+set contains the remaining \FSNum{$80$} journeys.
+\item We fit a single tree of depth $4$ with a minimum leaf size of $5$,
+and this tree scores \FSNum{$62.5\%$} accuracy on the held-out journeys.
+\item The same tree has a held-out \FSKey{Brier score} of $0.281$.
+\item By comparison, the rule that always predicts ``on time'' scores
+$68.8\%$ held-out accuracy, because $31.2\%$ of the held-out rows are late.
+\item The single tree therefore performs worse on accuracy than this
+trivial \FSWarn{baseline rule}.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: question
+\begin{frame}[label=fse38-unstable]{Why One Tree Is Unstable, and What Ensembles Do}
+\begin{itemize}\fsitems[0.9em]
+\item If we refit that tree on a slightly different sample, then the chosen
+splits move.
+\item The reason is that greedy split choices near a tie can flip, and a
+flipped early split can change whole branches below it.
+\item The prediction from a single tree therefore inherits this
+\FSWarn{instability}.
+\item An \FSConcept{ensemble} responds to this problem by averaging the
+predictions of many such witnesses.
+\item In this topic, we study three ways of combining weak or unstable
+learners, namely \FSKey{bagging}, \FSKey{random forests}, and
+\FSKey{boosting}.
+\item Each of these three methods has a different failure mode, and we
+shall meet each failure mode in turn.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: concept
+\begin{frame}[label=fse38-bagging-def]{Bagging: Bootstrap, Fit, Average}
+\begin{definition}
+\emph{Bagging}, which is short for \emph{bootstrap aggregating}, proceeds
+as follows. We draw $B$ bootstrap samples, where each bootstrap sample
+resamples the training rows with replacement and has the same size as the
+training set. We then fit one tree to each bootstrap sample, and we average
+the predicted probabilities from the $B$ trees.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item In our commute example, each tree has depth $4$ and a minimum leaf
+size of $5$, although bagged trees are often grown deeper.
+\item Each bootstrap sample leaves out about \FSNum{$36.7\%$} of the
+training rows.
+\item For any given tree, the rows that its bootstrap sample left out are
+called that tree's \FSConcept{out-of-bag} rows, or \FSConcept{OOB} rows
+for short.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: concept
+\begin{frame}[label=fse38-oob]{Out-of-Bag Rows Give a Built-In Held-Out Estimate}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that the training set contains $160$ rows, as in our commute
+example.
+\item The probability that a given row is omitted from one bootstrap sample
+is then $P(\text{row omitted})=(1-1/160)^{160}\approx 0.367$.
+\item This value is close to the limiting value $e^{-1}=0.368$, which is
+the limit of $(1-1/n)^n$ as $n$ grows, and the Excel formula
+\texttt{=(1-1/160)\^{}160} confirms that it gives $0.367$.
+\item An \FSConcept{OOB prediction} for a row uses only the trees that
+never saw that row during fitting.
+\item These OOB predictions therefore give us a built-in
+\FSGood{held-out estimate}, without requiring a separate split.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse38-variance-prop]{Why Averaging Helps --- and Where It Stops}
+\begin{proposition}
+Suppose that $B$ tree predictions each have variance $\sigma^2$, and
+suppose that every pair of these predictions has correlation $\rho$. Then
+their average has variance
+$\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$.
+\end{proposition}
+\begin{proofup}
+We expand the variance of the average $\bar T$ by counting the $B$ variance
+terms and the $B(B-1)$ covariance terms. This expansion gives
+$\Var(\bar T)=\frac{1}{B^2}\bigl[B\sigma^2+B(B-1)\rho\sigma^2\bigr]
+=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$, which is the stated formula.
+\end{proofup}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: concept
+\begin{frame}[label=fse38-variance-reading]{Reading the Variance Formula}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the pairwise correlation between the trees is
+$\rho=0.6$.
+\item With $B=10$ trees, the variance of the average is then a factor of
+\FSNum{$0.64$} times the variance of one tree.
+\item With $B=200$ trees, the same factor is \FSNum{$0.602$}, so
+increasing the number of trees twentyfold has bought very little.
+\item Past a few dozen trees, the \FSWarn{correlation} between the trees,
+rather than their count, is the bottleneck.
+\item Bagging therefore reduces \FSKey{variance}, because averaging cancels
+part of each tree's instability.
+\item However, bagging does not remove any \FSWarn{bias} that every tree
+shares, because averaging biased predictions still gives a biased average.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: visual
+\begin{frame}[label=fse38-variance-fig]{Correlation Sets the Floor}
+Variance of the average, as a fraction of one tree's variance, against
+$\rho$. \FSSynthetic{}
+\begin{center}\vspace{-2mm}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+  title={At $\rho=0.6$, going from 10 to 200 trees buys almost nothing},
+  xlabel={pairwise correlation $\rho$ between trees},
+  ylabel={$\Var(\bar T)/\sigma^2$},
+  xmin=0,xmax=0.95,ymin=0,ymax=1.0,legend pos=north west]
+\addplot[FSBlue,line width=1.4pt] table[x=rho,y=b10,col sep=comma]{data/fig_variance.csv};
+\addlegendentry{$B=10$}
+\addplot[FSTeal,line width=1.4pt] table[x=rho,y=b200,col sep=comma]{data/fig_variance.csv};
+\addlegendentry{$B=200$}
+\addplot[only marks,mark=*,mark size=2.8pt,FSError] coordinates {(0.6,0.64) (0.6,0.602)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSKey{Decorrelating} the trees attacks the $\rho\sigma^2$ floor directly
+(random forests, next); adding more trees does not.
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: example
+\begin{frame}[label=fse38-bagging-table]{Bagging on the Commute File}
+\begin{itemize}\fsitems[0.7em]
+\item We now fit a bagged ensemble of $B=200$ trees to the commute file
+\FSSynthetic{} with seed $123$.
+\item Each tree has depth $4$ and a minimum leaf size of $5$, and each tree
+is fitted to a bootstrap sample of the $160$ training journeys.
+\item The table compares this ensemble with the two baselines from the
+opening slide, ``One Tree Is a Noisy Witness''.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+ & held-out acc. & held-out Brier & OOB acc. / Brier\\\midrule
+always ``on time'' & $68.8\%$ & $0.312$ & ---\\
+single depth-4 tree & $62.5\%$ & $0.281$ & ---\\
+bagged, $B=200$ & $70.0\%$ & $0.214$ & $65.6\%$ / $0.213$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E3.8.1}
+\end{frame}
+
+% FS-ID: E3.8.1 | FS-STAGE: example
+\begin{frame}[label=fse38-bagging-reading]{Reading the Bagging Results}
+\begin{solution*}
+The bagged trees use the same depth and the same minimum leaf size as the
+single tree, so the comparison isolates the effect of averaging itself.
+Averaging lifts the held-out accuracy by $7.5$ percentage points, and it
+improves the held-out Brier score from $0.281$ to $0.214$.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The OOB accuracy is $65.6\%$, and this value is below the held-out
+accuracy of $70.0\%$.
+\item This gap should not surprise us, because the held-out set contains
+only $80$ rows, so each single row is worth \FSNum{$1.25$} percentage
+points.
+\item Both numbers therefore carry \FSWarn{wide uncertainty}.
+\item We should report both numbers, and we should treat neither number as
+``the'' accuracy of the method.
+\end{itemize}
+\FSID{E3.8.1}
+\end{frame}
+
+\section{Random Forests}
+% FS-ID: E3.8.2 | FS-STAGE: predict
+\begin{frame}[label=fse38-predict-forests]{Predict First: Random Forests}
+\FSPredict{Bagging's trees all see all three predictors at every split, so rain can dominate every tree. Predict: if each split may only consider $m=1$ randomly chosen predictor, will the OOB Brier score improve or worsen compared with bagging's $0.213$? Keep your answer; the forest table checks it.}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fse38-forest-def]{Random Forests: Decorrelate by Design}
+\begin{definition}
+A \emph{random forest} is bagging with one additional twist. At each split,
+only a random subset of $m$ predictors may compete for that split, and the
+number $m$ is often called \emph{mtry}. Because strong predictors cannot
+dominate every tree, the correlation $\rho$ between trees falls, and the
+variance floor from ``Why Averaging Helps --- and Where It Stops'' drops
+with it.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The random subset is redrawn at every split, so different trees are
+forced to use different predictors near their roots.
+\item This forced diversity is exactly the \FSGood{decorrelation} that the
+variance formula rewards.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fse38-choosing-m]{Choosing $m$, and Growing the Trees Deep}
+\begin{itemize}\fsitems[0.9em]
+\item Our commute file has only $3$ predictors, so choosing $m=1$ forces
+real diversity between the trees.
+\item Choosing $m=2$ keeps the forest closer to ordinary bagging, because
+two of the three predictors may compete at each split.
+\item When a problem has hundreds of predictors, the choice
+$m\approx\sqrt{p}$ is a common starting point.
+\item That starting point is a value to \FSKey{validate}, and it is not a
+law.
+\item We usually grow the trees in a forest deep, because deep trees have
+low bias and the averaging step handles their variance.
+\item For the same reason, pruning each individual tree is usually
+unnecessary.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: example
+\begin{frame}[label=fse38-forest-table]{Forests vs Bagging, Same Holdout}
+The table reports both forests on the same holdout as the bagging results
+from ``Bagging on the Commute File'', and it also reports their OOB
+scores. All ensembles use $B=200$ trees, depth $4$, minimum leaf $5$ and
+seed $123$. \FSSynthetic{}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & held-out acc. & held-out Brier & OOB acc. & OOB Brier\\\midrule
+always ``on time'' & $68.8\%$ & $0.312$ & --- & ---\\
+single tree & $62.5\%$ & $0.281$ & --- & ---\\
+bagging & $70.0\%$ & $0.214$ & $65.6\%$ & $0.213$\\
+forest $m=1$ & $71.3\%$ & $0.196$ & $68.1\%$ & $0.204$\\
+forest $m=2$ & $70.0\%$ & $0.206$ & $65.6\%$ & $0.211$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each training row is out-of-bag for about $73$ of the $200$ trees, so each
+OOB prediction averages about $73$ trees that never saw that row.
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: example
+\begin{frame}[label=fse38-forest-reading]{Reading the Forest Results}
+\begin{itemize}\fsitems[0.6em]
+\item We choose $m$ by the \FSGood{OOB Brier score} inside the training
+data, and this criterion selects $m=1$, whose OOB Brier score is $0.204$.
+\item We then report the held-out score once, and the held-out Brier score
+of $0.196$ agrees with the OOB choice.
+\item The held-out set was not the selector, and that is what keeps its
+score honest.
+\item On accuracy, the ensembles barely beat the $68.8\%$ baseline, so
+accuracy alone separates them only weakly.
+\item The Brier score separates the methods more honestly, because it
+rewards \FSKey{well-calibrated probabilities} rather than only correct
+labels.
+\item As a Hong Kong transfer, an ensemble that predicts MTR delays on
+typhoon days must be validated on a \emph{later} season, however good its
+OOB score looks, as Topic $12.2$ explains.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fse38-importance]{Permutation Importance, and What It Prices}
+\begin{itemize}\fsitems[0.85em]
+\item The \FSConcept{permutation importance} of a predictor is measured by
+shuffling that predictor among the held-out rows and recording how much
+the Brier score worsens.
+\item For the forest with $m=1$, shuffling rain worsens the Brier score by
+\FSNum{$+0.031$} from its starting value of $0.196$ (shuffle seed $99$).
+\item Shuffling the peak indicator worsens the Brier score by $+0.022$,
+and shuffling walk worsens it by $+0.010$.
+\item Permutation importance therefore prices the \FSKey{predictive}
+contribution of a predictor in this model, on this population.
+\item It does not price anything beyond that model and that population.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: visual
+\begin{frame}[label=fse38-importance-fig]{Importance as a Brier-Score Price}
+Held-out Brier-score increase when one predictor is shuffled (forest
+$m=1$, shuffle seed $99$). \FSSynthetic{}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.8cm,ybar,bar width=30pt,
+  bar shift=0pt,ymin=0,ymax=0.038,xmin=0.4,xmax=3.6,
+  xtick={1,2,3},xticklabels={rain,peak,walk},
+  ytick={0,0.01,0.02,0.03},scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  ylabel={Brier increase},nodes near coords,
+  nodes near coords style={font=\footnotesize,
+    /pgf/number format/fixed,/pgf/number format/precision=3}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[x=x,y=increase,col sep=comma]{data/fig_importance.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Rain carries the largest price in this run; the verification section
+shows why even this ordering must be quoted with its seed.
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fse38-importance-care]{Importance Scores: Handle With Care}
+\begin{itemize}\fsitems[0.8em]
+\item Correlated predictors share credit arbitrarily, because when we
+shuffle rain, the peak indicator can partly cover for it.
+\item Both predictors then look weaker than they really are.
+\item Importance is \FSWarn{not a causal effect}, and it is not a
+coefficient.
+\item The statement ``rain is most important'' therefore never licenses
+the statement ``rain causes most delays'', as Topic E3.7 already warned.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: interpret, ai
+\begin{frame}[label=fse38-importance-definition]{Which Importance Definition Did the AI Print?}
+\begin{itemize}\fsitems[0.85em]
+\item As a prompting skill, we should ask the AI tool which importance
+definition it printed.
+\item \FSWarn{Impurity-based importance} is computed on the training data
+and is biased towards variables that offer many splits, whereas
+\FSGood{permutation importance} is computed on held-out rows.
+\item The two definitions can rank the same predictors differently.
+\item In the packages named later, importance is off by default in R's
+\texttt{randomForest} (\texttt{importance = FALSE}) and in
+\texttt{ranger} (\texttt{importance = "none"}), so an AI that prints an
+importance table has switched something on: ask what.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: example, transfer
+\begin{frame}[label=fse38-weather]{Transfer: Weather Ensembles}
+\begin{itemize}\fsitems[0.8em]
+\item Modern weather forecasting already thinks in ensembles, because
+forecasters run many model runs from perturbed starting conditions.
+\item They summarise those runs as a probability of rain, rather than as
+one verdict.
+\item The variance formula explains this design, because runs that
+share the same physics are correlated, so $\rho$ is high.
+\item The spread of such an ensemble therefore \FSWarn{understates} the
+total uncertainty, and this is exactly the bagging floor from
+``Correlation Sets the Floor''.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.2 | FS-STAGE: example, transfer
+\begin{frame}[label=fse38-weather-audit]{Auditing a Weather Ensemble}
+\begin{itemize}\fsitems[0.85em]
+\item Verification is held-out by construction, because forecasts are
+scored against weather that had not happened yet.
+\item This scoring is the temporal split of Topic $12.2$.
+\item The same audit questions apply to a weather ensemble as to a forest:
+we ask how many members it has, how decorrelated they are, how it is
+scored, and on which seasons it was scored.
+\end{itemize}
+\FSID{E3.8.2}
+\end{frame}
+
+\section{Boosting}
+% FS-ID: E3.8.3 | FS-STAGE: predict
+\begin{frame}[label=fse38-predict-boosting]{Predict First: Boosting}
+\FSPredict{Boosting adds trees one at a time, each concentrating on the rows the ensemble currently gets wrong. Predict what held-out accuracy does as rounds grow from $1$ to $100$: keep rising, flatten, or rise and then fall? And which curve --- training, cross-validated, or held-out --- should choose the number of rounds? Keep your answers; the AdaBoost figure checks both.}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: concept
+\begin{frame}[label=fse38-boosting-def]{Boosting: Sequential, Not Parallel}
+\begin{itemize}\fsitems[0.7em]
+\item Bagging fits its trees independently, and it then averages their
+predictions.
+\item \FSConcept{Boosting} instead fits its trees in sequence, and each new
+tree concentrates on the rows that the current ensemble gets wrong.
+\end{itemize}
+\begin{definition}
+\emph{AdaBoost} starts with equal weights on all rows. It fits a
+\emph{stump}, which is a tree of depth $1$, and if that stump has weighted
+error $\varepsilon$, then AdaBoost gives it the vote weight
+$\alpha=\tfrac12\log\frac{1-\varepsilon}{\varepsilon}$. AdaBoost then
+upweights the misclassified rows and repeats the process, and it makes its
+final prediction by the $\alpha$-weighted vote of all the stumps.
+\end{definition}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: concept
+\begin{frame}[label=fse38-alpha]{The Vote Weight $\alpha$ Prices Trust}
+\begin{itemize}\fsitems[0.75em]
+\item The vote weight $\alpha$ prices how much we trust a stump, and it
+falls as the weighted error $\varepsilon$ rises.
+\item If the weighted error is $\varepsilon=0.1$, then the vote weight is
+$\alpha=1.10$.
+\item If the weighted error is $\varepsilon=0.3$, then the vote weight is
+$\alpha=0.42$.
+\item If the weighted error is $\varepsilon=0.45$, then the vote weight is
+only $\alpha=0.10$.
+\item If the weighted error is $\varepsilon=0.5$, then the vote weight is
+$\alpha=0$, so a coin-flip stump gets no vote at all.
+\item The row weights update as $w_i\leftarrow w_i e^{-\alpha}$ for a
+correctly classified row, and they update as $w_i e^{+\alpha}$ for a
+misclassified row.
+\item We renormalise the weights after each update, so that they again sum
+to the same total.
+\end{itemize}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse38-adaboost-fig]{AdaBoost Rounds: Help, Then Harm}
+First stump: rain $>7.05$, $\varepsilon=0.2875$, $\alpha=0.454$. Second:
+peak, $\varepsilon=0.371$, $\alpha=0.263$. Third: walk $>12.5$,
+$\varepsilon=0.390$, $\alpha=0.223$. \FSSynthetic{}
+\begin{center}\vspace{-2mm}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.6cm,
+  title={$160$ train / $80$ held-out: CV picks 1--2 rounds},
+  xlabel={boosting rounds $m$ (log scale)},ylabel={accuracy},
+  xmode=log,xtick={1,3,10,30,100},xticklabels={1,3,10,30,100},
+  xmin=1,xmax=100,ymin=0.62,ymax=0.82,legend pos=north east]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.4pt] table[x=m,y=cv,col sep=comma]{data/fig_adaboost.csv};
+\addlegendentry{5-fold CV inside training (selector)}
+\addplot[FSError,line width=1.4pt,mark=square*,mark size=2.4pt] table[x=m,y=test,col sep=comma]{data/fig_adaboost.csv};
+\addlegendentry{held-out (illustration, not selector)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse38-adaboost-reading]{Reading the AdaBoost Figure}
+\begin{itemize}\fsitems[0.9em]
+\item Cross-validation inside the training data is best at $1$--$2$ rounds,
+where its accuracy is \FSNum{$70.0\%$}.
+\item The held-out curve instead peaks at $3$ rounds, where its accuracy
+is $77.5\%$.
+\item That held-out peak is exactly the kind of noise that we must
+\FSWarn{not select on}, because selecting on it would tune the model to
+the test set.
+\item The number of rounds is therefore a \FSConcept{complexity dial},
+just as tree depth is.
+\item We choose the number of rounds by cross-validation or by OOB scores
+inside the training data, and we never choose it from the held-out curve.
+\end{itemize}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: concept
+\begin{frame}[label=fse38-gradient-boosting]{Gradient Boosting and the Learning Rate}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Gradient boosting} generalises the AdaBoost idea beyond
+classification stumps.
+\item In gradient boosting, each new tree fits the current residuals when
+the loss is squared loss, and it fits the negative gradient when the loss
+is log-loss.
+\item The contribution of each new tree is shrunk by a \FSKey{learning
+rate}, which we write as $\nu$ and which satisfies $\nu\in(0,1]$.
+\item A small learning rate combined with many rounds usually generalises
+better than $\nu=1$ combined with few rounds.
+\item The pair $(\nu,m)$ must nevertheless be tuned together, and the
+tuning must be held out from the test data.
+\item The common software defaults of $\nu=0.1$ and $m=100$ are a starting
+grid point, and they are not a conclusion.
+\end{itemize}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: concept
+\begin{frame}[label=fse38-boosting-fails]{How Boosting Fails, and What to Audit First}
+\begin{itemize}\fsitems[0.85em]
+\item Unlike bagging, boosting can be actively hurt by adding more rounds,
+as the figure on ``AdaBoost Rounds: Help, Then Harm'' showed.
+\item Outliers also receive ever-larger weights as the rounds proceed.
+\item One mislabelled ``late'' row can therefore dominate the late rounds.
+\item We should \FSGood{audit the labels} before we boost, rather than
+after the damage is done.
+\item The mechanism that we have just described is the part to retain:
+sequential reweighting buys bias reduction at the price of a complexity
+dial that must be tuned on held-out rows.
+\end{itemize}
+\FSID{E3.8.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Ensembles with AI}
+% FS-ID: E3.8.1, E3.8.2, E3.8.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse38-prompt-weak]{Prompt First: Pin Down the Randomness}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``fit a random forest and boosting and tell me how accurate they are'' or a prompt that names the seed, the number of trees, mtry, the OOB selector and the cross-validated number of rounds?}
+\begin{itemize}\fsitems[0.45em]
+\item A \FSWarn{weak prompt} --- ``fit a random forest and boosting to my
+commute data and tell me how accurate they are and what causes delays''
+--- names no file, no seed and no validation design, so the reply must
+invent all three and can still sound confident.
+\item An \FSGood{improved prompt} names the file and its variables, fixes
+$B$, depth, minimum leaf and mtry, demands OOB selection inside training
+and cross-validated rounds, and forbids the two misreadings we already
+know are coming: tuning on the test rows, and causal language about rain.
+\item Ensembles are \FSKey{random algorithms}, so a number reported
+without a seed and without a validation design is not reproducible.
+\end{itemize}
+\FSID{E3.8.1, E3.8.2, E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[label=fse38-contract]{The Five-Clause Prompt Contract, Applied Here}
+Paste the five-clause contract from Topic~1.4 (revisited in Topic~1.9) first, word for word,
+then the improved prompt on the next four slides. Use your Copilot
+CUHK account, with synthetic or approved open data only.
+\begin{enumerate}\fsitems[0.6em]
+\item Use only the attached file. Before any analysis, report the
+rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not
+execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the
+treatment. Do not introduce thresholds, sources or figures that are
+not in the file or this prompt.
+\item End with three checks a human should perform before trusting
+this output.
+\end{enumerate}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse38-prompt-full-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 4)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. Copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse38-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse38-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse38-prompt-full-4]{The Improved Prompt, in Full (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=12]{code/ensembles.R}
+The code prints its version, then the row count, missing cells and late rate \FSKey{before} any fitting, exactly as the prompt required.
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=13,lastline=24]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=36]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=37,lastline=48]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=49,lastline=60]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-6]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=61,lastline=72]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-7]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=73,lastline=84]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-8]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=85,lastline=96]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-9]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=97,lastline=108]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-10]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=109,lastline=120]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-11]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=121,lastline=132]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-12]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=133,lastline=144]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-r-13]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=145,lastline=148]{code/ensembles.R}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/ensembles.py}
+Same controls, same seed numbers; the split is rebuilt from seed $11$ and checked against the \texttt{split} column.
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=48]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=49,lastline=60]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=61,lastline=72]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-7]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=73,lastline=84]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-8]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=85,lastline=96]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-9]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=97,lastline=108]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-10]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=109,lastline=120]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-11]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=121,lastline=132]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: code
+\begin{frame}[fragile,label=fse38-code-py-12]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=133,lastline=136]{code/ensembles.py}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-r-1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/ensembles_r.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-r-2]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/ensembles_r.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-r-3]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=27]{outputs/ensembles_r.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-py-1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=11]{outputs/ensembles_python.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-py-2]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=12,lastline=22]{outputs/ensembles_python.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: output
+\begin{frame}[fragile,label=fse38-output-py-3]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=23,lastline=27]{outputs/ensembles_python.txt}
+\FSID{E3.8}
+\end{frame}
+
+
+% FS-ID: E3.8 | FS-STAGE: interpret
+\begin{frame}[label=fse38-reading-output]{Reading the Output: Two Languages, One Story}
+\begin{itemize}\fsitems[0.8em]
+\item The Python run reproduces the worked-example table exactly:
+bagging $70.0\%$ / $0.214$, forest $m=1$ at $71.3\%$ / $0.196$ with OOB
+Brier $0.204$ selecting $m=1$, and AdaBoost cross-validation best at
+$1$--$2$ rounds ($70.0\%$).
+\item The R run, with the same seed number $123$ but a different
+random-number generator, gives forest $m=1$ at $70.0\%$ / $0.199$ and
+OOB Brier $0.202$ against $0.209$ for $m=2$, so it still selects $m=1$.
+\item The deterministic parts agree exactly: the same three AdaBoost
+stumps, the same training and held-out accuracies at every round, and
+the same $\alpha$ values.
+\item Only the random parts move --- bootstrap draws, feature draws and
+fold draws --- which is precisely why the prompt pins the seed and the
+validation design beside every number.
+\end{itemize}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: interpret
+\begin{frame}[label=fse38-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Number of trees.} R's \texttt{randomForest} and
+\texttt{ranger} both default to $500$ trees; Python's
+\texttt{RandomForestClassifier} defaults to $100$. Our prompt fixes
+$B=200$ in both, so neither default is silently inherited.
+\item \FSKey{mtry / max\_features.} For classification, all three default
+to about $\sqrt{p}$ predictors per split --- here $\sqrt{3}$, so $m=1$
+--- but for regression \texttt{randomForest} defaults to $p/3$ and
+scikit-learn to all predictors, so the same prompt on a regression
+outcome would not mean the same forest.
+\item \FSWarn{Minimum leaf size.} The package defaults grow trees deep:
+\texttt{nodesize = 1} in \texttt{randomForest},
+\texttt{min.node.size = 1} for classification in \texttt{ranger} ($10$
+for probability forests), and \texttt{min\_samples\_leaf = 1} with no
+depth limit in scikit-learn. Our depth $4$ with minimum leaf $5$ is a
+deliberate, named restriction, not a default.
+\end{itemize}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: interpret
+\begin{frame}[label=fse38-defaults-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{OOB scoring.} \texttt{randomForest} and \texttt{ranger}
+report OOB error as part of the fit, whereas scikit-learn defaults to
+\texttt{oob\_score = False}: an AI that ``forgot'' the OOB selector in
+Python may simply have left the default off.
+\item \FSWarn{Seed and generator.} Both runs used ``seed $123$'', yet the
+forests differ, because R and NumPy draw different bootstrap samples from
+the same seed number. A seed makes one run reproducible; it does not
+make two languages agree.
+\item \FSConcept{Rounding.} The first stump's weighted error is exactly
+$0.2875$; Python prints $0.287$ and R prints $0.288$. Same number,
+different rounding of the half --- check the fourth decimal before
+declaring a disagreement.
+\item Neither output supports a causal sentence about rain, because no
+design assigned the weather to these journeys.
+\end{itemize}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse38-followups]{Follow-Up Prompts: Making the Ensemble More Checkable}
+Copy-ready follow-ups; each one forces a hidden dial into the open.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: verify
+\begin{frame}[label=fse38-followup-shown]{What the First Follow-Up Shows}
+\begin{itemize}\fsitems[0.9em]
+\item Follow-up 1 is already answered by comparing the two outputs: in
+Python, shuffling rain costs $+0.031$ Brier and shuffling peak costs
+$+0.022$, so rain ranks first.
+\item In R, the same seed numbers give rain $+0.005$ and peak $+0.024$,
+so the \FSWarn{ordering flips} even though the forest, the split and
+the shuffle seed are unchanged in name.
+\item The honest finding is therefore not ``rain is most important'' but
+``rain and peak carry comparable predictive price in this file, and
+their ordering is seed-dependent''.
+\item That is the output change to demand from any follow-up: not a new
+story, but the same numbers recomputed with one dial moved.
+\end{itemize}
+\FSID{E3.8}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E3.8.1, E3.8.3 | FS-STAGE: predict
+\begin{frame}[label=fse38-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims the forest ``proves rain is the main cause of lateness'' and recommends $100$ boosting rounds because training accuracy improves. Predict which C.R.O.S.S. letter catches each half of that claim before you read the audit.}
+\FSID{E3.8.1, E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.1, E3.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse38-cross-1]{AI and Verification: ``The Forest Proves It''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``The random forest achieves $71.3\%$ accuracy, proving rain is
+the main cause of lateness. Boosting for 100 rounds improves
+training accuracy to $78.8\%$, so we recommend 100 rounds.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ount: the file contains $160$ training rows and $80$
+held-out rows, and the journeys are a synthetic construction.
+\FSSynthetic{}
+\item \textbf{R}ecompute: the quoted $71.3\%$ is $57$ correct rows out of
+$80$ held-out rows, and it sits barely above the $68.8\%$ majority
+baseline.
+\item The OOB accuracy is $68.1\%$, and one held-out row is worth $1.25$
+percentage points. \FSHcode{H3}
+\end{itemize}
+\FSID{E3.8.1, E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.1, E3.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse38-cross-2]{AI and Verification: ``The Forest Proves It'' (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{O}ther tools: we refit the forest in the second language at
+the same seed, and the importance ordering flipped, so the difference
+was noise.
+\item \textbf{S}tatistical principles: at $100$ rounds, the held-out
+accuracy falls to $68.8\%$, as ``AdaBoost Rounds: Help, Then Harm''
+showed, so training accuracy is the wrong referee for choosing rounds.
+\FSHcode{H2}
+\item \textbf{S}ources and scope: predictive importance is not causal
+proof, so the word ``proving'' must go. \FSHcode{H4}
+\end{itemize}
+\FSID{E3.8.1, E3.8.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.8 | FS-STAGE: predict
+\begin{frame}[label=fse38-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 the trees have pairwise correlation $\rho=0.45$. Predict, before computing, whether going from $B=5$ to $B=500$ trees removes most of the variance or barely any --- and what floor it approaches.}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8.1, E3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fse38-exercise-1]{Exercises: Variance Floor and OOB}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the trees in an ensemble have pairwise correlation
+$\rho=0.45$. Compute $\Var(\bar T)/\sigma^2$ for $B=5$ and for $B=500$,
+and state the floor that this ratio approaches as $B\to\infty$.
+\item Suppose that a forest has OOB accuracy $68.1\%$, but that its
+held-out accuracy on $80$ rows is $71.3\%$. Give two reasons why these two
+numbers need not agree.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.8.1, E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.1, E3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fse38-exercise-3]{Exercises (continued): Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item \textbf{Transfer (CUHK admissions screening).} Suppose that a forest
+flags applications for human review. State what you would report beside its
+accuracy, and state one group-fairness check that you would run, as in
+Topic $12.5$.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.8.1, E3.8.2}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: practice
+\begin{frame}[label=fse38-exercise-4]{Exercises: Boosting}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that a stump has weighted error $\varepsilon=0.2$. Compute
+its AdaBoost vote weight $\alpha$, and describe what happens to the weights
+of the rows that it misclassifies, relative to the rows that it classifies
+correctly.
+\item Using the figure on ``AdaBoost Rounds: Help, Then Harm'', choose a
+defensible number of boosting rounds, and state the evidence for your
+choice. Explain why you must not read the choice off the held-out curve.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8.3 | FS-STAGE: practice
+\begin{frame}[label=fse38-exercise-6]{Exercises (continued): Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item \textbf{Refuse or repair.} A colleague writes: ``We boosted until
+training accuracy stopped rising, so the model cannot be overfit.'' Write
+the honest replacement sentence.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse38-method-transfer]{Method-Transfer Exercise: A New Scenario, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} A sports-centre file records $240$ court
+bookings \FSSynthetic{} with predictors lead (days booked in advance, $0$
+to $21$), weekend ($1$ for a weekend booking) and group (group size, $1$
+to $6$), outcome \texttt{noshow} ($1$ if nobody turned up) and a
+\texttt{split} column ($160$ train / $80$ test, seed $13$); there are no
+missing values. Modify the improved prompt for this scenario, run the
+resulting code in both R and Python with $B=200$, depth $4$, minimum leaf
+$5$, mtry $1$ and $2$ and seed $123$, choose mtry by OOB Brier score,
+choose AdaBoost rounds by $5$-fold cross-validation inside training with
+fold seed $7$, and report permutation importance on held-out rows with
+seed $99$. Explain one default or assumption difference between the two
+languages, and finish with a one-sentence C.R.O.S.S. audit of your own
+output.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: stop gate
+\begin{frame}[label=fse38-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.8}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.8.1, E3.8.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-exercise-1-answer-1]{Answer: Exercises: Variance Floor and OOB}
+\FSAnswer{(1) For $B=5$, the ratio is $0.45+0.55/5=0.56$, and for
+$B=500$, the ratio is $0.45+0.55/500=0.451$, so the floor as
+$B\to\infty$ is $0.45$. (2) The two numbers score different rows, because
+the OOB score uses training rows while the test rows are a separate draw,
+and sampling noise also separates them, because the test set has only $80$
+rows and one row is $1.25$ percentage points.}
+\FSID{E3.8.1, E3.8.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.8.1, E3.8.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-exercise-3-answer-2]{Answer: Exercises (continued): Transfer}
+\FSAnswer{(3) We would report the held-out Brier score and calibration,
+the flag rate, and the error rates by group, such as the false-negative
+rate for each group, rather than reporting accuracy alone.}
+\FSID{E3.8.1, E3.8.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.8.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-exercise-4-answer-3]{Answer: Exercises: Boosting}
+\FSAnswer{(4) The vote weight is
+$\alpha=\tfrac12\log(0.8/0.2)=\tfrac12\log 4=0.693$, and the misclassified
+rows are multiplied by $e^{\alpha}=2$ while the correct rows are
+multiplied by $e^{-\alpha}=0.5$, which is a fourfold relative upweighting.
+(5) We choose $1$--$2$ rounds, because $5$-fold cross-validation inside
+the training data is best there, at $70.0\%$. The held-out peak at $m=3$,
+where accuracy is $77.5\%$, must not be the selector, because choosing
+from it is tuning on the test set.}
+\FSID{E3.8.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.8.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-exercise-6-answer-4]{Answer: Exercises (continued): Refuse or Repair}
+\FSAnswer{(6) The honest sentence is: ``Training accuracy rising is
+compatible with overfitting; rounds were chosen by CV inside training, and
+the test set scored once.''}
+\FSID{E3.8.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.8 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $240$ bookings, no missing values, $69$
+no-shows, a rate of $28.8\%$; $160$ train and $80$ held-out rows with a
+held-out no-show rate of $33.8\%$, so always-shows-up scores $66.2\%$ /
+$0.338$ and one depth-4 tree scores $66.2\%$ / $0.234$. Bagging reaches
+$72.5\%$ / $0.209$ in Python and $71.3\%$ / $0.208$ in R. The OOB Brier
+score selects mtry $1$ in both languages ($0.185$ in Python, $0.186$ in
+R, against $0.191$ and $0.189$ for mtry $2$), and the held-out Brier
+score is $0.208$ in both, although held-out accuracy differs ($68.8\%$
+in Python, $67.5\%$ in R) because the same seed number draws different
+bootstrap samples. \FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse38-method-transfer-answer-2]{Answer: Method-Transfer Exercise (continued)}
+Permutation importance again disagrees across
+languages: group costs $-0.002$ in Python but $+0.024$ in R, so no
+ordering should be quoted without its seed. AdaBoost cross-validation
+is tied at its best ($74.4\%$) from $1$ round in Python, so the smallest
+best choice is $1$--$2$ rounds, whereas the R fold draw peaks at $20$
+rounds ($75.0\%$) with worse held-out accuracy, which is fold noise, not
+evidence. The default difference to name is that scikit-learn leaves
+\texttt{oob\_score} off by default while the R packages report OOB error
+as part of the fit. C.R.O.S.S. audit: counts were printed first, both
+languages recomputed the same baselines and stumps, the two tools
+cross-checked each other and exposed seed-dependent importance, OOB and
+cross-validated scores rather than training accuracy chose the dials,
+and the synthetic bookings support no claim about the real sports
+centre.
+\FSID{E3.8}
+\end{frame}
+\fi
+
+% FS-ID: E3.8.1, E3.8.2, E3.8.3 | FS-STAGE: concept
+\begin{frame}[label=fse38-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.85em]
+\item In this topic, we covered \FSKey{bagging} and OOB scores, and we saw
+how the correlation $\rho$ between trees sets a floor under the variance
+of their average.
+\item We then covered \FSKey{random forests}, which lower that correlation
+by design, and we learned to handle their importance scores with care.
+\item We also covered \FSKey{AdaBoost} and gradient boosting, with the
+number of rounds chosen on held-out data rather than on the test set.
+\item You can now also prompt for the fit, run it in two languages, and
+audit the reply --- seed, defaults, OOB selector and rounding included
+--- before believing a word of it.
+\item Topic E3.9 turns to margin and fitted-function models.
+\end{itemize}
+\FSID{E3.8.1, E3.8.2, E3.8.3}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse38-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt, after the five-clause contract (Topic 1.4; revisited in Topic 1.9).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse38-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse38-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_3.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: credits
+\begin{frame}[label=fse38-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.3em]
+\item The held-out assessment framing --- score a model on rows the fit
+never saw, and never select on the test set --- is adapted from IMS2,
+\c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics},
+OpenIntro, CC~BY-SA~3.0; wording, figures and all numbers are our own,
+and no ensemble example is taken from that source.
+\item The commute and court-booking files are synthetic teaching
+constructions shipped in the topic \texttt{data/} folder with the
+verification script and expected values; every statistical figure is
+plotted from a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it
+(R 4.3.3 base R and Python 3.12.3 with numpy/pandas, where
+\texttt{randomForest} and \texttt{ranger} are not installed and
+scikit-learn is not used in this topic, so hand-written CART
+ensembles are used instead), and its verbatim outputs are shipped
+in \texttt{outputs/}; package defaults
+quoted on the defaults slides are the documented defaults of those
+packages, and the illustrative AI claim in the verification section was
+invented for diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E3.8}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/weak_prompt.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 4)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_1.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_2.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_3.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-improved-4]{Appendix: Improved Prompt (Copy-Ready, Part 4 of 4)}
+Continued from the previous slide; copy all four parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/improved_prompt_4.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/followup_prompts.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_1.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_2.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/transfer_prompt_3.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_1.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_2.txt}
+\FSID{E3.8}
+\end{frame}
+
+% FS-ID: E3.8 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse38-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]{prompts/prompt_card_3.txt}
+\FSID{E3.8}
+\end{frame}

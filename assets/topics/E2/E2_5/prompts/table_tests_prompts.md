@@ -1,6 +1,6 @@
 # E2.5 copy-ready prompts (source file; students copy from the slides)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the improved
+Paste the five-clause prompt contract (Topic 1.4) first, then the improved
 prompt. Copilot (CUHK account); synthetic or approved open data only.
 
 ## Weak prompt, independent tables (do not use)
@@ -20,7 +20,7 @@ Please write R code (base R) and Python code (pandas, scipy) that: (1) prints th
 Did the pass rate improve significantly after the workshop? Compare the before and after percentages.
 
 ## Improved prompt, matched pairs (E2.5.2)
-I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
+I am a non-statistics major analysing synthetic teaching data from a workshop study. The file 'workshop_synthetic.csv' (scoped: E2_5/workshop_synthetic.csv) has 100 rows and 3 columns: 'student_id' (1 to 100), 'before_pass' (1 or 0) and 'after_pass' (1 or 0); each student was measured twice, so the data are paired, and there was no control group. There are no missing-value codes. My question is: did the pass rate change from before the workshop to after it?
 
 Please write R code (base R) and Python code (pandas, scipy, statsmodels) that: (1) prints the number of rows, missing cells, the paired 2 by 2 table and the discordant counts first; (2) runs McNemar's test in its exact binomial form, two-sided, as the primary analysis; (3) also prints the asymptotic McNemar statistic with no Yates correction and with the Yates correction, labelling each program's default; (4) reports the matched odds ratio with an exact 95 percent interval and a Wald log-scale interval, naming each method; (5) does not pool before and after as independent samples. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections. Do not claim the workshop caused any change, because there was no control group. Follow the five-clause prompt contract pasted above.
 

@@ -26,7 +26,7 @@ journey time for each mode of travel.
 ```text
 Role and context: you are helping a CUHK statistics student
 build an auditable data pipeline. Paste the five-clause prompt
-contract from Topic 1.9 above this request, word for word.
+contract from Topic 1.4 (revisited in Topic 1.9) above this request, word for word.
 Data: use only the attached synthetic file
 mtr_commute_synthetic.csv. It has 24 rows and 5 columns:
 id (integer), mode (text: MTR, mtr, bus or walk),
@@ -107,10 +107,10 @@ quote any number whose ledger you cannot see.
 ```text
 Role and context: you are helping a CUHK statistics student
 build an auditable data pipeline. Paste the five-clause
-prompt contract from Topic 1.9 above this request, word
+prompt contract from Topic 1.4 (revisited in Topic 1.9) above this request, word
 for word.
 Data: use only the attached synthetic file
-canteen_queue_synthetic.csv. It has 14 rows and 3 columns:
+canteen_queue_synthetic.csv (scoped: E3_2/canteen_queue_synthetic.csv). It has 14 rows and 3 columns:
 id (integer), outlet (text: A, a, B, b, C or c) and
 wait_min (queueing time in minutes, blank means missing).
 Question and method: report the mean and sd of wait_min
@@ -134,7 +134,7 @@ one small synthetic file.
 
 ```text
 Prompt card: an auditable data pipeline
-1. Paste the five-clause contract (Topic 1.9) first, word
+1. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) first, word
    for word, and use synthetic or approved open data only.
 2. Name the file, its rows, columns, types, units and
    missing-value codes before asking the question.

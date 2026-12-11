@@ -1,0 +1,1063 @@
+% Topic E3.3 Bias-variance and overfitting | v1.4 upgrade 2026-12-10
+% Numbers: data/verify_E3_3.py (expected values in
+% data/E3_3_expected_values.txt); code/outputs/prompts shipped.
+\section{Complexity versus error}
+% FS-ID: E3.3.1 | FS-STAGE: question
+\begin{frame}[label=fse33-lo]{Bias-Variance and Overfitting: Where This Topic Sits}
+\FSLO{\textbf{E3.LO2} --- explain the bias-variance trade-off and tune
+models inside cross-validation without leakage.}
+\begin{itemize}\fsitems[0.8em]
+\item This topic covers two subtopics in order: \FSConcept{complexity
+versus error} and \FSConcept{a polynomial demonstration}.
+\item We shall first ask when extra complexity helps prediction and
+when it harms prediction, and we shall then price the answer exactly
+on a simulation whose truth we know \FSSynthetic.
+\item Later, we shall reproduce the degree sweep in R and Python with
+Copilot prompts, and we shall check the output before believing it.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: question
+\begin{frame}[label=fse33-predict1]{Predict First: Must More Predictors Help?}
+\FSPredict{A larger model always fits the training rows at least as
+well as a smaller nested model. Predict: must it also predict
+\emph{new} rows better? Commit to an answer, and to a reason, before
+the next slides.}
+\begin{itemize}\fsitems[0.8em]
+\item Keep the two questions separate, because \FSKey{training error}
+and \FSKey{test error} price different things.
+\item The whole topic turns on what extra complexity does to each of
+them.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: question, example
+\begin{frame}[label=fse33-penguins-q]{More Predictors, Better Predictions? Ask Held-Out Penguins}
+A published penguin comparison compares two models for penguin body
+mass, and it compares them by four-fold \FSConcept{cross-validation},
+so that every penguin is predicted by a model that was fitted without
+that penguin.
+\begin{itemize}\fsitems[0.8em]
+\item The \emph{smaller} model uses bill length alone as its only
+predictor.
+\item The \emph{larger} model uses bill length, bill depth, flipper
+length, sex and species as its predictors.
+\end{itemize}
+\begin{fsquestion}
+Must the larger model predict \emph{new} penguins better than the
+smaller model does, and if so, by how much?
+\end{fsquestion}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse33-penguins-a]{The Larger Penguin Model Wins on Held-Out Birds}
+The cross-validation results answer the question decisively in favour
+of the larger model.
+\begin{itemize}\fsitems[0.9em]
+\item The cross-validation sum of squared errors is
+\FSNum{$141{,}552{,}822$} for the smaller model and
+\FSNum{$27{,}728{,}698$} for the larger model, and both values are
+based on $n=333$ complete cases after incomplete rows were omitted, a
+count that we derived because the published comparison does not print
+it.
+\item The corresponding root mean squared errors are
+$\sqrt{141552822/333}\approx652$~g for the smaller model and
+$\sqrt{27728698/333}\approx289$~g for the larger model.
+\item The larger model's held-out error is therefore about
+\FSNum{$2.26$ times} smaller than the smaller model's held-out error.
+\item \FSGood{Complexity clearly paid off} in this example, and this
+topic is about the situations in which it does not pay off.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: definition
+\begin{frame}[label=fse33-defs]{Training Error, Test Error and Overfitting}
+We need three definitions before we can explain why extra complexity
+sometimes helps and sometimes harms.
+\begin{definition}[Training error; test error; overfitting]
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{training error} of a model is its prediction
+error on the very rows that were used to fit it.
+\item The \FSConcept{test error} of a model is its prediction error on
+fresh rows that played no part in fitting it.
+\item \FSWarn{Overfitting} occurs when added complexity keeps reducing
+the training error while the test error stalls or rises, because the
+model has begun to fit noise as though it were signal.
+\end{itemize}
+\end{definition}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: proposition
+\begin{frame}[label=fse33-nested]{Training Error Always Rewards Complexity}
+The first key fact is that training error can never, on its own, tell
+us that we have added too much complexity.
+\begin{proposition}
+Suppose that two model classes are \FSConcept{nested}, so that
+$\mathcal{M}_1\subseteq\mathcal{M}_2$, and suppose that both classes
+are fitted by minimising the training sum of squared errors. Then the
+training sum of squared errors under $\mathcal{M}_2$ is no larger than
+the training sum of squared errors under $\mathcal{M}_1$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The word \emph{nested} means that every model in the smaller
+class is also a member of the larger class.
+\item A polynomial of degree $2$, for example, is also a polynomial of
+degree $10$ whose higher coefficients happen to be zero.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: proof
+\begin{frame}[label=fse33-nested-proof]{Why the Larger Class Cannot Lose on Training Data}
+\begin{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item The best-fitting model in $\mathcal{M}_1$ is itself a member of
+$\mathcal{M}_2$, because the two classes are nested.
+\item Minimising over the larger class can therefore only match or
+improve on that model's sum of squared errors, which gives
+$\min_{\mathcal{M}_2}\mathrm{SSE}\le\min_{\mathcal{M}_1}\mathrm{SSE}$.
+\qed
+\end{itemize}
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Training error alone can therefore never choose} the
+right level of complexity for us.
+\item We need a criterion that prices prediction on data the model has
+not already seen.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: definition, proposition
+\begin{frame}[label=fse33-bv-def]{Bias, Variance and the Irreducible Floor}
+We now fix a single input value $x_0$ and ask what determines the
+expected squared prediction error at that point.
+\begin{itemize}\fsitems[0.8em]
+\item The response at $x_0$ is $Y=f(x_0)+\varepsilon$, where $f$ is the
+true regression function and $\varepsilon$ is random noise.
+\item The noise satisfies $\E(\varepsilon)=0$ and
+$\Var(\varepsilon)=\sigma^2$, and it is independent of the training
+sample.
+\item The fitted value $\hat f(x_0)$ is random because it depends on
+whichever training sample we happened to collect.
+\end{itemize}
+\begin{proposition}[Bias--variance decomposition]
+The expected squared prediction error at $x_0$ decomposes as
+$\E\big[(Y-\hat f(x_0))^2\big]
+= \big(\E\hat f(x_0)-f(x_0)\big)^2
++ \Var\big(\hat f(x_0)\big) + \sigma^2$, where the three terms are the
+\FSConcept{squared bias}, the \FSConcept{variance} and the
+\FSConcept{irreducible noise}.
+\end{proposition}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: proof
+\begin{frame}[label=fse33-bv-proof]{Proving the Bias--Variance Decomposition}
+\begin{proofup}
+We add and subtract both $\E\hat f(x_0)$ and $f(x_0)$ inside the
+square, and when we expand the square the cross-terms all have
+expectation zero, so they vanish.
+\begin{align*}
+\E\big[(Y-\hat f)^2\big]
+&=\E\big[(\varepsilon + (f-\E\hat f) + (\E\hat f-\hat f))^2\big]\\
+&=\sigma^2 + (f-\E\hat f)^2 + \Var(\hat f). \qed
+\end{align*}
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item Added complexity typically trades the first term of the
+decomposition against the second term, because a more flexible model
+has \FSGood{less bias} but \FSWarn{more variance}.
+\item The third term, $\sigma^2$, is a \FSKey{floor} that no model can
+go below, however complex it becomes.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse33-ucurve]{The U-Curve: Test Error Falls, Then Rises}
+The next section develops a Hong Kong demonstration in
+which polynomials of degree $1$ to $10$ are fitted to $36$ training
+days and then priced on $2000$ fresh days \FSSynthetic.
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.5cm,xmin=1,xmax=10,ymin=1.8,ymax=6,
+  xlabel={Polynomial degree (complexity)},ylabel={RMSE (demand index)},
+  title={Training RMSE falls; test RMSE is minimised at degree 2},
+  xtick={1,2,3,4,5,6,7,8,9,10},
+  legend style={font=\footnotesize,at={(0.5,0.98)},anchor=north,
+    fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[FSBlue,mark=*,mark size=2.2pt,line width=1.2pt]
+  table[col sep=comma,x=degree,y=train_rmse] {data/fig_ucurve.csv};
+\addlegendentry{training RMSE}
+\addplot[FSError,mark=square*,mark size=2.2pt,line width=1.2pt]
+  table[col sep=comma,x=degree,y=test_rmse] {data/fig_ucurve.csv};
+\addlegendentry{test RMSE (fresh days)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-3mm}
+The training error falls monotonically as the degree grows, exactly as
+the nested-model proposition requires, whereas the test error first
+falls and then rises again.
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse33-ucurve-table]{Reading the U-Curve in Numbers}
+The table below records the training and test errors at four selected
+degrees so that we can read the shape of the curve precisely
+\FSSynthetic.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Degree & 1 & 2 & 5 & 10\\\midrule
+Training RMSE & 4.13 & 2.71 & 2.64 & 2.16\\
+Training $R^2$ & 0.316 & 0.705 & 0.721 & 0.813\\
+Test RMSE & 4.50 & 3.24 & 3.46 & 5.57\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.9em]
+\item The test error is minimised at degree $2$, where the test RMSE
+is \FSNum{$3.24$}.
+\item The degree-$10$ polynomial has a test RMSE of \FSNum{$5.57$}, so
+it predicts fresh days \FSWarn{worse than the straight line does},
+even though the straight line's test RMSE of $4.50$ is itself far from
+the minimum.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse33-underfit]{Why Degree 2 Wins: Underfitting on the Left}
+\begin{block}{Solution}
+\begin{itemize}\fsitems[0.9em]
+\item The degree-$1$ model \FSWarn{underfits} the data, because a
+straight line cannot follow the curved truth.
+\item Its bias therefore dominates its error, and both its training
+error and its test error are large.
+\item The degree-$2$ model matches the curved shape of the truth, so
+its test RMSE of \FSNum{$3.24$} comes close to the noise floor of
+$\sigma=3.0$.
+\item Degrees $2$ to $4$ all lie within $0.01$ of one another in test
+RMSE, and we ship degree $2$ because it is the \FSGood{simplest model}
+among them.
+\end{itemize}
+\end{block}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse33-overfit]{Why Degree 2 Wins: Overfitting on the Right}
+\begin{block}{Solution}
+\begin{itemize}\fsitems[0.9em]
+\item Beyond degree $2$, the training $R^2$ keeps climbing from
+$0.705$ to $0.813$, yet the test RMSE climbs as well.
+\item The extra wiggles in the higher-degree fits are pure
+\FSConcept{variance}, and the model has purchased them with a better
+fit to the training days.
+\item Choosing the degree by training $R^2$ would therefore pick
+degree $10$, which is the \FSWarn{worst predictor} of fresh days in
+the table. \FSHcode{H2}
+\end{itemize}
+\end{block}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse33-choosing]{Choosing Complexity Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item Complexity is a \FSConcept{tuning choice}, and we must make
+tuning choices on validation evidence, such as the held-out folds that
+Topic E3.4 develops.
+\item We must \FSWarn{never make the choice on training error}, and we
+must never make it on the final test set either.
+\item We should prefer the \FSGood{simplest model} whose validation
+error is close to the minimum, because near the bottom of the U-curve
+a simpler model usually has lower variance and behaves more stably
+outside the training range.
+\item Pruning a decision tree back to a shallower depth is exactly the
+same idea applied in another model family, and Topic E3.7 develops it.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse33-whole-curve]{Reporting the Whole Curve, and a Hong Kong Parallel}
+\begin{itemize}\fsitems[0.9em]
+\item We should report the \FSKey{whole validation curve} rather than
+only the winning model, because readers deserve to see how flat the
+bottom of the curve is and how bad the extremes were.
+\item A Hong Kong parallel to the penguin example would add predictors
+for MTR journey time, such as distance, the number of transfers, a
+peak-hour indicator and rainfall.
+\item Those extra predictors may well pay off, just as the larger
+penguin model did, but only held-out journeys can tell us whether they
+do.
+\item Until somebody measures that held-out evidence, the MTR example
+remains synthetic, and we should describe it that way.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+\section{A polynomial demonstration}
+% FS-ID: E3.3.2 | FS-STAGE: question
+\begin{frame}[label=fse33-predict2]{Predict First: Which Degree Would You Ship?}
+\FSPredict{Thirty-six training days follow a curved truth with noise
+of standard deviation $3.0$. Predict which polynomial degree, from $1$
+to $10$, will predict fresh days best, and what its test RMSE will be
+relative to $3.0$.}
+\begin{itemize}\fsitems[0.8em]
+\item Commit before the demonstration prices every degree on
+\FSNum{$2000$ fresh days}.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: question, concept
+\begin{frame}[label=fse33-demo]{The Demonstration: Temperature and Electricity Demand}
+We now build a Hong Kong-flavoured simulation whose
+truth we know exactly, so that we can price bias and variance rather
+than merely guess at them \FSSynthetic.
+\begin{itemize}\fsitems[0.9em]
+\item The predictor $x$ is the daily mean temperature, which ranges
+from $12$ to $34\,^\circ$C, and the response $y$ is an electricity
+demand index.
+\item The true regression function is $f(x)=62+0.09(x-21)^2$, so demand
+is lowest near $21\,^\circ$C and rises both when homes need heating
+and when they need air-conditioning.
+\item The noise around that truth has standard deviation
+\FSNum{$\sigma=3.0$}, which sets the floor that no fitted model can
+beat.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: question, concept
+\begin{frame}[label=fse33-design]{The Demonstration Design and Its Question}
+\begin{itemize}\fsitems[0.9em]
+\item The training file contains \FSNum{$36$ days} whose temperatures
+run from $12.8$ to $33.1\,^\circ$C.
+\item We price every fitted model on \FSNum{$2000$ fresh simulated
+days}, so that the test RMSE is measured precisely instead of
+depending on one lucky split of the data.
+\item The question we ask is which polynomial degree a forecaster
+should ship for predicting demand on future days.
+\item Because we know the truth in this simulation, we can also check
+whether the winning degree wins for the reason the
+\FSConcept{bias--variance decomposition} predicts.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse33-curves]{Degree 9 Chases the Points; Degree 2 Follows the Shape}
+The figure overlays three fitted polynomials on the $36$ training days
+so that we can see what each degree does with the same
+data \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,xmin=12,xmax=34,ymin=56,ymax=84,
+  xlabel={Temperature ($^\circ$C)},ylabel={Demand index},
+  title={Test RMSE: degree 1: 4.50, degree 2: 3.24, degree 9: 5.22 ($n=36$)},
+  legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west,
+    fill=white,fill opacity=0.85,text opacity=1}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[col sep=comma,x=temp_c,y=demand_index] {data/fig_train_points.csv};
+\addlegendentry{training days}
+\addplot[FSGrey,dashed,line width=1.1pt]
+  table[col sep=comma,x=temp_c,y=deg1] {data/fig_curves.csv};
+\addlegendentry{degree 1}
+\addplot[FSGreen,line width=1.4pt]
+  table[col sep=comma,x=temp_c,y=deg2] {data/fig_curves.csv};
+\addlegendentry{degree 2}
+\addplot[FSError,line width=1.2pt]
+  table[col sep=comma,x=temp_c,y=deg9,restrict y to domain=56:84] {data/fig_curves.csv};
+\addlegendentry{degree 9}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse33-curves-read]{What the Fitted Curves Tell Us}
+\begin{itemize}\fsitems[0.9em]
+\item The degree-$9$ curve bends towards individual noisy days instead
+of following the smooth shape of the truth.
+\item It also lurches at the edges of the temperature range, and its
+curve \FSWarn{leaves the plot altogether} beyond $33\,^\circ$C.
+\item On fresh days, that variance costs more prediction error than
+the small amount of bias it removes.
+\item The degree-$2$ curve, by contrast, \FSGood{follows the shape of
+the truth} while ignoring the day-to-day noise, which is exactly the
+behaviour we want from a shipped model.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse33-bv-table]{Pricing Bias and Variance at $30\,^\circ$C}
+We simulated $2000$ fresh training samples of $36$ days each
+and at $x_0=30\,^\circ$C the true mean demand is
+$f(30)=69.29$ while the noise variance is $\sigma^2=9$ \FSSynthetic.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Degree & Bias$^2$ & Variance & MSE $=$ bias$^2+$var$+\sigma^2$ & RMSE\\\midrule
+1 & 0.69 & 1.52 & 11.21 & 3.35\\
+2 & 0.00 & 0.63 & 9.63 & 3.10\\
+5 & 0.00 & 1.64 & 10.64 & 3.26\\
+9 & 0.00 & 8.46 & 17.47 & 4.18\\\bottomrule
+\end{tabular}
+\end{center}
+The table prices each degree's squared bias and variance separately,
+so that we can see which term of the decomposition does the damage.
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse33-bv-fig]{Bias Vanishes; Variance Explodes}
+The figure plots the same squared bias and variance side by side
+so that the trade-off can be read at a glance \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=4.8cm,ybar,bar width=16pt,
+  xmin=0.4,xmax=4.6,ymin=0,ymax=9.5,
+  xtick={1,2,3,4},xticklabels={Degree 1,Degree 2,Degree 5,Degree 9},
+  ylabel={Squared bias / variance at $30\,^\circ$C},
+  title={Only degree 1 pays bias; degree 9 pays variance 8.46},
+  legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west,
+    fill=white,fill opacity=0.85,text opacity=1},
+  nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=-8pt]
+  table[col sep=comma,x expr=\coordindex+1,y=bias2] {data/fig_biasvar.csv};
+\addlegendentry{squared bias}
+\addplot[fill=FSError!45,draw=FSNavy,line width=1pt,bar shift=8pt]
+  table[col sep=comma,x expr=\coordindex+1,y=variance] {data/fig_biasvar.csv};
+\addlegendentry{variance}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse33-bv-read]{Reading the Bias and Variance Prices}
+\begin{block}{Solution}
+\begin{itemize}\fsitems[0.9em]
+\item The straight line pays a squared bias of \FSNum{$0.69$} at
+$30\,^\circ$C, because the curved truth bends away from it there.
+\item The degree-$2$ model is essentially unbiased at this point, and
+it also has the \FSGood{smallest variance} of the four models in the
+table.
+\item Degrees $5$ and $9$ add no bias worth mentioning, so their
+damage is \FSWarn{pure variance}, although the rows may not sum
+exactly because of rounding.
+\item If we refitted the degree-$9$ model on another $36$ days, its
+prediction at $30\,^\circ$C would swing with a standard deviation of
+$\sqrt{8.46}\approx2.9$ index points.
+\item That swing is \FSKey{overfitting with a price attached} to it.
+\end{itemize}
+\end{block}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse33-tree]{Transfer: Tree Depth in an Ecology Survey}
+The same trade-off appears whenever a method offers a complexity dial,
+so we now transfer the argument to a different model family.
+\begin{example}
+A species-presence model is fitted as a decision tree of
+increasing depth. Its training accuracy rises from $0.78$ to $0.91$
+to $0.99$ at depths $2$, $5$ and $12$ respectively, whereas its
+held-out accuracy moves from $0.76$ to $0.80$ and then falls to
+$0.71$ \FSSynthetic.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item Here the complexity dial is the \FSConcept{depth} of the tree
+rather than the degree of a polynomial.
+\item The held-out accuracy traces the same U-shape, turned upside
+down because accuracy rewards us where error punishes us.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: example, solution
+\begin{frame}[label=fse33-tree-moral]{The Tree Example Has the Same Moral}
+\begin{block}{Solution}
+\begin{itemize}\fsitems[0.9em]
+\item We ship the tree of depth $5$, because it achieves the best
+held-out accuracy of \FSNum{$0.80$}.
+\item The tree of depth $12$ has memorised the surveyed plots, which
+is why its training accuracy reaches $0.99$, yet it predicts new plots
+worst of all, with a held-out accuracy of only $0.71$.
+\item That gap is \FSConcept{variance} again, wearing a different
+model's clothes.
+\item Pruning the tree back towards depth $5$ controls complexity in
+exactly the way that dropping the polynomial degree does, and only the
+parameterisation changes, as Topic E3.7 will show.
+\end{itemize}
+\end{block}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse33-dial]{Ask for the Whole Validation Curve}
+\begin{block}{Remark}
+Whenever a method offers you a \FSConcept{complexity dial}, whether it
+is a degree, a value of $k$, a penalty $\lambda$, a tree depth or a
+number of predictors, you should ask for the validation curve over the
+whole dial rather than the training score at a single setting.
+\end{block}
+\begin{itemize}\fsitems[0.9em]
+\item The training score at one setting tells you how well the method
+memorised the data it was fitted on.
+\item The validation curve over the whole dial tells you where the
+bottom of the U-curve lies, and that is the setting you should ship.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E3.3.2 | FS-STAGE: ai, question
+\begin{frame}[label=fse33-predict3]{Predict First: Sweeping Degrees with AI}
+\FSPredict{We are about to ask Copilot to sweep degrees $1$ to $10$ on
+the temperature file. Predict the single most likely way its answer
+could mislead us even if every number it prints is correct.}
+\begin{itemize}\fsitems[0.8em]
+\item An AI tool can draft the degree sweep very quickly, but we must
+fix the \FSKey{evaluation design} \emph{in the prompt} so that the
+tool cannot grade its own homework.
+\item Although we price the test set here for teaching purposes, Topic
+E3.4 will remove that luxury and tune inside cross-validation instead.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-weak]{A Weak Prompt, and What the Improved Prompt Fixes}
+The weak prompt, exactly as a student might paste it:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\begin{itemize}\fsitems[0.6em]
+\item This names no file, variables, degrees, evaluation rows or
+checks, so any ``best degree'' returned is \FSWarn{uncheckable}.
+\item It also invites the tool to choose by training fit, because
+nothing tells it that fresh rows are the judge.
+\item \FSGood{Improved:} the prompt on the next two slides, which
+states the role, the file, the variables and types, the degrees, the
+packages, the counts to print first, the basis and denominator
+defaults to state, and the separation of results, interpretation and
+assumptions.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-prompt1]{The Improved Prompt, in Full (1 of 2)}
+Copy-ready prompt, part 1 of 2: paste this part and the next slide's
+part together into Copilot (CUHK account), with the file attached
+\FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-prompt2]{The Improved Prompt, in Full (2 of 2, Continued)}
+Copy-ready prompt, part 2 of 2 (continued from the previous slide):
+paste immediately after part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-contract]{The Five-Clause Prompt Contract, Verbatim}
+Copy-ready contract (Topic 1.4; revisited in Topic 1.9): append this word for word after the
+improved prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\begin{itemize}\fsitems[0.7em]
+\item Clause 2 is why the next slides show code and verbatim output,
+not just a recommended degree.
+\item Clause 4 is why no sentence here dresses a fitted curve up in
+causal language.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, concept
+\begin{frame}[label=fse33-wording]{Why the Prompt Is Worded That Way}
+\begin{itemize}\fsitems[0.9em]
+\item The phrase ``training rows only'' prevents the tool from fitting
+on the very days it will be judged on.
+\item The phrase ``degrees 1 to 10'' forces the \FSKey{whole U-curve}
+into the open, so the tool cannot report only the degree that flatters
+it.
+\item The phrase ``on what evidence'' separates the table of numbers
+from the recommendation that follows from it, as clause 3 of the
+contract requires.
+\item The closing prohibition stops the tool from choosing the degree
+by training $R^2$, which the nested-model proposition guarantees will
+favour degree $10$. \FSHcode{H2}
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse33-code-r1]{Generated R Code: Degree Sweep (1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/poly_sweep.R}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse33-code-r2]{Generated R Code (2 of 2, Continued)}
+AI-generated code, checked by running (R 4.3.3, base R only),
+continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=21]{code/poly_sweep.R}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse33-code-py1]{Generated Python Code: Degree Sweep (1 of 3)}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4,
+pandas 2.1.4).
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/poly_sweep.py}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse33-code-py2]{Generated Python Code (2 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4,
+pandas 2.1.4), continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=21]{code/poly_sweep.py}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, code
+\begin{frame}[fragile,label=fse33-code-py3]{Generated Python Code (3 of 3, Continued)}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4,
+pandas 2.1.4), continued from the previous slide.
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=22,lastline=31]{code/poly_sweep.py}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-out-r]{Actual R Output (Verbatim, 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/poly_sweep_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The count check comes first: \FSNum{$2036$ rows}, no missing
+values, $36$ training rows and $2000$ test rows.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-out-r2]{Actual R Output (Verbatim, 2 of 2, Continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{outputs/poly_sweep_r.txt}
+\begin{itemize}\fsitems[0.6em]
+\item The test RMSE column is minimised at degree $2$, and the
+training $R^2$ column rises to $0.813$ at degree $10$.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-out-py]{Actual Python Output (Verbatim, 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/poly_sweep_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python prints both standard-deviation denominators, $5.9477$
+and $6.0321$, before the sweep begins.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-out-py2]{Actual Python Output (Verbatim, 2 of 2, Continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=19]{outputs/poly_sweep_python.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Python agrees with R on every training RMSE, test RMSE and
+training $R^2$ in the sweep.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-reading-r]{Reading the R Code Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item The call \texttt{predict(fit)} returns predictions for the
+training rows themselves, so the first RMSE in each output line is the
+\FSWarn{optimistic training error}.
+\item The call \texttt{predict(fit, newdata = test)} returns
+predictions for the fresh test rows, so the second RMSE in each line
+is the \FSGood{honest price} of that degree.
+\item The output confirms the table we read earlier, because the test
+RMSE falls from $4.50$ at degree $1$ to $3.24$ at degree $2$ and then
+rises to $5.57$ at degree $10$.
+\item The training RMSE, by contrast, falls at every step, which is
+precisely why it cannot be trusted to choose the degree.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{The basis:} R \texttt{poly()} builds
+\FSConcept{orthogonal} polynomials by default
+(\texttt{raw = FALSE}), whereas numpy \texttt{polyfit} fits
+\FSConcept{raw powers} of temperature with no centring or scaling.
+The fitted curves and both RMSE columns nevertheless agree, because
+the two bases span the same model class.
+\item \textbf{The coefficients:} the two bases therefore print
+completely different coefficients for the same fit, as follow-up 1
+shows, so coefficients must never be compared across bases.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-defaults2]{Reading the Output: Defaults Compared, Continued}
+\begin{itemize}\fsitems[0.55em]
+\item \textbf{The standard-deviation denominator:} R \texttt{sd()}
+and pandas \texttt{std()} divide by $n-1$ and print $6.0321$ for the
+training temperatures, whereas numpy \texttt{std} defaults to
+\texttt{ddof = 0}, divides by $n$, and prints $5.9477$; the ratio is
+$\sqrt{36/35}$.
+\item \textbf{Excel:} the formula
+\texttt{=SQRT(SUMPRODUCT((y-yhat)\textasciicircum 2)/COUNT(y))} must
+reproduce the RMSE values in the table.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-agreement]{What the Agreement Does and Does Not Check}
+\begin{itemize}\fsitems[0.9em]
+\item The agreement between R and Python checks our transcription and
+our code, but it does not check the modelling choice itself.
+\item Our choice of degree $2$ rests on the test column of the table,
+whereas in real work we would choose by \FSConcept{cross-validation
+inside the training data}, as Topic E3.4 shows, and we would touch the
+test set only once.
+\item Agreement on the wrong criterion would still be wrong, because
+both programs would happily report that degree $10$ has the best
+training $R^2$. \FSHcode{H2}
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-followups]{Follow-Up Prompts: Basis, Denominator, Explanation}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+Follow-up 1 changes the basis and shows what moves (next slide).
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-followup-out]{What Follow-Up 1 Returns (Verbatim, 1 of 2)}
+AI-generated code, checked by running (R 4.3.3, base R only); the
+output below is verbatim.
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=6]{outputs/poly_followup_r.txt}
+\begin{itemize}\fsitems[0.7em]
+\item The coefficients change completely, from $(66.1728, 16.8492,
+18.6769)$ to $(101.8628, -3.8614, 0.0947)$, because the basis changed.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, output
+\begin{frame}[fragile,label=fse33-followup-out2]{What Follow-Up 1 Returns (Verbatim, 2 of 2, Continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=7,lastline=12]{outputs/poly_followup_r.txt}
+\begin{itemize}\fsitems[0.7em]
+\item The prediction at $30\,^\circ$C, $71.2926$, and the test RMSE,
+$3.2369$, do not change at all, because the \FSKey{fitted curve} did
+not change.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-ai-claim]{AI and Verification: ``Degree 10 Is Best, $R^2=0.81$''}
+Consider the following illustrative AI output, which we invented for
+this topic. It claims that ``Degree 10 achieves the highest $R^2$
+($0.813$) and lowest training RMSE ($2.16$), so it is the best model
+for forecasting demand.''
+\begin{itemize}\fsitems[0.9em]
+\item Both numbers in the claim are correct, yet both of them are
+training quantities, which the nested-model proposition guarantees
+will favour degree $10$. \FSHcode{H2}
+\item The forecasting claim instead needs held-out evidence, and that
+evidence condemns the model, because its test RMSE of $5.57$ is worse
+than the straight line's test RMSE. \FSHcode{H4}
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse33-cross]{Verifying the Claim with C.R.O.S.S.}
+\begin{fsverify}
+\begin{itemize}\fsitems[0.8em]
+\item For the \FSConcept{count} check, we confirm that the file holds
+$36$ training rows and $2000$ test rows, with no missing values.
+\item For the \FSConcept{recompute} check, we recompute the test RMSE
+of degree $2$ and of degree $10$ directly from the code.
+\item For the \FSConcept{other tools} check, we note that the R and
+Python sweeps agree, while remembering that their agreement checks
+arithmetic rather than the claim itself.
+\item For the \FSConcept{principles} check, we recall that training
+error cannot choose complexity, however impressive it looks.
+\item For the \FSConcept{scope} check, we remember that this is a
+synthetic simulation, so it licenses no claim about real Hong Kong
+demand.
+\end{itemize}
+\end{fsverify}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt
+\begin{frame}[fragile,label=fse33-promptcard]{Prompt Card: Choosing Complexity Honestly}
+\begin{fspromptcard}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\end{fspromptcard}
+\FSID{E3.3.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E3.3.1 | FS-STAGE: practice, question
+\begin{frame}[label=fse33-predict4]{Predict First: Before the Exercises}
+\FSPredict{Before attempting the exercises, predict which term of the
+bias--variance decomposition added complexity can never reduce, and
+which error column you would trust to choose a degree.}
+\begin{itemize}\fsitems[0.8em]
+\item The exercises use \FSKey{new numbers}, separate from the worked
+example, and their answers appear only in the self-study build.
+\end{itemize}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: practice
+\begin{frame}[label=fse33-ex1]{Exercises I: Bias--Variance Arithmetic}
+\begin{enumerate}\fsitems[1.0em]
+\item At some $x_0$, a model has bias$^2=4$, variance $9$ and
+$\sigma^2=16$. Compute its MSE and RMSE. A more complex model halves
+bias$^2$ to $1$ but raises variance to $25$: compute the new MSE and
+say whether complexity paid.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.1 | FS-STAGE: practice
+\begin{frame}[label=fse33-ex2]{Exercises I, Continued: From CV SSE to CV RMSE}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{1}
+\item Two models are compared by cross-validation on $n=200$ rows:
+CV SSE $8{,}000{,}000$ versus $2{,}000{,}000$ \FSSynthetic. Convert
+both to CV RMSE and state the conclusion in one sentence with units.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.3.1}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: practice, interpret
+\begin{frame}[label=fse33-ex3]{Exercises II: Refuse or Repair}
+\begin{enumerate}\fsitems[1.0em]
+\setcounter{enumi}{2}
+\item \textbf{Refuse or repair.} ``Our degree-$9$ temperature model
+fits the training days with $R^2=0.81$, so air-conditioning load
+clearly causes the demand pattern, and degree $9$ should be
+deployed.'' Name every problem and write the honest claim, using this
+topic's numbers.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: practice, ai
+\begin{frame}[fragile,label=fse33-transfer-ex]{Method-Transfer Exercise: Humidity and Occupancy}
+\begin{enumerate}\fsitems[0.6em]
+\setcounter{enumi}{3}
+\item The file \texttt{data/humidity\_occupancy\_synthetic.csv} holds
+$1040$ days: \texttt{split} (``train'' for $40$ rows or
+``test'' for $1000$ rows), \texttt{humidity\_pct} (relative humidity
+in percent) and \texttt{occupancy\_pct} (library seat occupancy in
+percent). Modify the improved prompt for this file (the copy-ready
+version is in the appendix), run the returned code in \emph{both} R
+and Python, and report training RMSE and test RMSE for degrees $1$ to
+$10$ with the train and test counts. Say which degree you would ship
+and on what evidence, explain one default or assumption difference
+between the two languages (for example the polynomial basis or a
+standard-deviation denominator), and finish with a one-sentence
+C.R.O.S.S. audit of your own output \FSSynthetic.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3 | FS-STAGE: stop gate
+\begin{frame}[label=fse33-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E3.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E3.3.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse33-ex1-answer-1]{Answer: Exercises I: Bias--Variance Arithmetic}
+\FSAnswer{The first model has MSE $=4+9+16=29$ and RMSE
+$\sqrt{29}\approx5.39$. The more complex model has MSE
+$=1+25+16=42$, so it is worse despite its lower bias, because the
+variance increase of $+16$ swamped the bias saving of $-3$ while
+$\sigma^2$ remained untouchable either way.}
+\FSID{E3.3.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.3.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse33-ex2-answer-2]{Answer: Exercises I, Continued: From CV SSE to CV RMSE}
+\FSAnswer{The two CV RMSE values are $\sqrt{8000000/200}=200$ and
+$\sqrt{2000000/200}=100$ response units, so the second model's typical
+held-out error is half the first model's. That conclusion is a
+statement about prediction on fresh rows, and it says nothing about
+which coefficients are ``significant''.}
+\FSID{E3.3.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.3.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse33-ex3-answer-3]{Answer: Exercises II: Refuse or Repair}
+\FSAnswer{The claim contains three faults, because training $R^2$
+cannot choose complexity when degree $9$ has a test RMSE of $5.22$
+against degree $2$'s $3.24$, because a fitted curve in simulated data
+licenses no causal claim about air-conditioning, and because
+deployment needs validation inside the training data plus a final
+untouched test rather than a training-fit trophy. The honest claim is
+that, on synthetic days, degree $2$ predicted fresh demand best, with
+a test RMSE of $3.24$ index points near the noise floor of $3.0$,
+whereas higher degrees overfitted.}
+\FSID{E3.3.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E3.3.2 | FS-STAGE: practice, ai, answer
+\begin{frame}[fragile,label=fse33-transfer-ans]{Method-Transfer Exercise: Answer (Self-Study)}
+AI-generated code, checked by running (Python 3.12.3, numpy 1.26.4,
+pandas 2.1.4; the R 4.3.3 run prints the same values). Verbatim
+output:
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transfer_check_python.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: practice, ai, answer
+\begin{frame}[label=fse33-transfer-ans2]{Method-Transfer Exercise: Reading the Answer (Self-Study)}
+\begin{itemize}\fsitems[0.7em]
+\item We ship degree $2$, because its test RMSE of \FSNum{$2.53$} is
+the minimum of the sweep, whereas degree $10$ has the best training
+RMSE, $1.75$, but a test RMSE of $3.16$.
+\item Default difference: R \texttt{poly()} fits orthogonal
+polynomials while numpy \texttt{polyfit} fits raw powers, so the
+coefficients differ while the fitted curves and both RMSE columns
+agree; likewise numpy \texttt{std} defaults to \texttt{ddof = 0}
+where R and pandas divide by $n-1$.
+\item C.R.O.S.S. audit: counts and missing values were printed first
+and recomputed, both languages agree on the whole curve, the degree
+was chosen on fresh rows rather than training fit, no causal claim
+was made, and the data are synthetic, so the verdict describes the
+exercise only.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
+\fi
+
+% FS-ID: E3.3.2 | FS-STAGE: interpret
+\begin{frame}[label=fse33-scope]{The Scope of What We Have Shown}
+\begin{fsinterpret}
+\begin{itemize}\fsitems[0.9em]
+\item We demonstrated the U-curve and the bias--variance prices on a
+seeded simulation with a known truth, together with a published
+penguin comparison.
+\item A real complexity choice needs \FSConcept{cross-validation} on
+the data at hand, because no simulation can price another dataset's
+bias and variance for it.
+\item Topic E3.4 builds exactly that cross-validation machinery.
+\end{itemize}
+\end{fsinterpret}
+\FSID{E3.3.2}
+\end{frame}
+
+\appendix
+\section{Copy-Ready Prompts}
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-weak]{Appendix: Weak Prompt}
+Copy-ready weak prompt (shown so that you can recognise and avoid it):
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/weak_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-card]{Appendix: Prompt Card}
+Copy-ready prompt card:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/prompt_card.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-improved1]{Appendix: Improved Prompt (1 of 2)}
+Copy-ready prompt, part 1 of 2: paste with part 2 into Copilot (CUHK
+account), with the file attached \FSSynthetic.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=1,lastline=13]{prompts/improved_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-improved2]{Appendix: Improved Prompt (2 of 2, Continued)}
+Copy-ready prompt, part 2 of 2 (continued): paste immediately after
+part 1, then append the five-clause contract.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,firstline=14,lastline=25]{prompts/improved_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-contract]{Appendix: Five-Clause Contract}
+Copy-ready five-clause contract (Topic 1.4; revisited in Topic 1.9), appended word for word:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/five_clause_contract.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-followups]{Appendix: Follow-Up Prompts}
+Copy-ready follow-ups; use one at a time after the first output.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/followup_prompts.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: ai, prompt, appendix
+\begin{frame}[fragile,label=fse33-app-transfer]{Appendix: Method-Transfer Prompt (Copilot, CUHK Account)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true]{prompts/transfer_prompt.txt}
+\FSID{E3.3.2}
+\end{frame}
+
+% FS-ID: E3.3.2 | FS-STAGE: appendix
+\begin{frame}[label=fse33-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The penguin model comparison and its cross-validation sums of
+squared errors are adapted from \emph{Introduction to Modern
+Statistics} (IMS2) by \c{C}etinkaya-Rundel and Hardin, OpenIntro,
+licensed CC BY-SA 3.0, Section 25.3; the explanations and wording here
+are our own, and the complete-case count $n=333$ was derived by us.
+\item All other datasets, figures and worked examples in this topic
+are original constructions, created for FlippedStat \FSSynthetic; no
+real Hong Kong demand, journeys, plots or library days are described.
+\item The illustrative AI claim audited in this topic was invented for
+diagnosis and is labelled as such where it appears.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4 contract (revisited in Topic 1.9), quoted verbatim in the appendix.
+\end{itemize}
+\FSID{E3.3.2}
+\end{frame}
