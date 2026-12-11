@@ -1,0 +1,11 @@
+import numpy as np, pandas as pd
+d = pd.read_csv("data/healthy_practice_synthetic.csv", na_values=[-99])
+print("n =", len(d), "missing =", int(d.isna().sum().sum()))
+x = d["practice_hours"].to_numpy(float); y = d["quiz_score"].to_numpy(float)
+b, a = np.polyfit(x, y, 1); e = y - (a + b * x)
+r2 = 1 - (e**2).sum() / ((y - y.mean())**2).sum()
+s = np.sqrt((e**2).sum() / (len(d) - 2))
+print(f"intercept = {a:.3f} slope = {b:.3f}")
+print(f"R2 = {r2:.3f} residual SD s = {s:.3f}")
+print("residuals:", " ".join(f"{v:.2f}" for v in e))
+print(f"residual mean = {e.mean():.2e}")
