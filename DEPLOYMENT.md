@@ -6,8 +6,8 @@
 - Public site (poster URL): https://michaelkwkan.github.io/TDLEG-FlippedStat/
 - Expo-frozen snapshot: https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/
 - Source standalone file: FlippedStat_v11.32_standalone.html
-  - Bytes: 23,883,991
-  - SHA-256: b35e509859470f5738f4b037b6310176d8a5b04af7ca2989e7006175001889a1
+  - Bytes: 23,883,414
+  - SHA-256: 1082c6a7c83f379501f4f7da4c96a0ac1c78113d2dac67534104f182f856488f
 
 ## Versioning policy (Kan, 2026-12-11)
 Two tracks are kept:
@@ -54,3 +54,8 @@ outputs (see `assets/README.md`). Slide PDFs/.tex follow after slide fixes.
 4. Push loader + parts to `main`; the Pages workflow deploys automatically.
    Never overwrite `expo/` with a development build.
 5. Verify each part on the public site (HTTP 200 and exact byte size).
+
+## Hotfix note (2026-12-11)
+Companion-slides bar is hidden until slide PDFs are uploaded (its links
+would otherwise 404); this also fixes a replication bug in the earlier
+collapsing code. Reversible when PDFs are published.
