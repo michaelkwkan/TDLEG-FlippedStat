@@ -1,13 +1,13 @@
 # FlippedStat deployment bookkeeping
 
 ## Current deployed version
-- Version: v11.32 (Expo teacher trial layer on v11.31)
+- Version: v11.33 (Expo teacher trial + companion slides sync, 2026-12-11)
 - Deployed: 2026-12-11 (HKT)
 - Public site (poster URL): https://michaelkwkan.github.io/TDLEG-FlippedStat/
 - Expo-frozen snapshot: https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/
-- Source standalone file: FlippedStat_v11.32_standalone.html
-  - Bytes: 23,883,414
-  - SHA-256: 1082c6a7c83f379501f4f7da4c96a0ac1c78113d2dac67534104f182f856488f
+- Source standalone file: FlippedStat_v11.33_standalone.html
+  - Bytes: 23,883,588
+  - SHA-256: cc9072a1ffba27abf07d6f320cda6e47e8d4ccc638337dc61f6bf5540a6c0e18
 
 ## Versioning policy (Kan, 2026-12-11)
 Two tracks are kept:
@@ -34,13 +34,17 @@ identical frozen copy (loader + parts).
 To reconstruct the standalone file locally:
 
 ```sh
-cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32_standalone.html
-sha256sum FlippedStat_v11.32_standalone.html
+cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.33_standalone.html
+sha256sum FlippedStat_v11.33_standalone.html
 ```
 
 ## Student assets
-`assets/` contains student-useful R/Python scripts, prompts, datasets and
-outputs (see `assets/README.md`). Slide PDFs/.tex follow after slide fixes.
+`assets/` contains student-useful R/Python scripts, LaTeX sources, prompts,
+datasets and outputs (see `assets/README.md`). Companion slide PDFs are
+under `slides/topics/` (420 PDFs, 210 decks; Topic 1.4 withheld pending
+official wording), linked from topic pages. PDFs are ASCII85-encoded
+real PDFs (directly viewable, content-type application/pdf) so they can
+be published through the text-only upload route.
 
 ## Previous versions
 - v11.31 (2026-12-11): Perplexity round 2 complete; first live deployment
@@ -56,6 +60,9 @@ outputs (see `assets/README.md`). Slide PDFs/.tex follow after slide fixes.
 5. Verify each part on the public site (HTTP 200 and exact byte size).
 
 ## Hotfix note (2026-12-11)
-Companion-slides bar is hidden until slide PDFs are uploaded (its links
-would otherwise 404); this also fixes a replication bug in the earlier
-collapsing code. Reversible when PDFs are published.
+Companion-slides bar was hidden in v11.32; unhidden in v11.33 now that
+slide PDFs are uploaded (Topic 1.4 shows a withheld note instead).
+
+## Slides sync 2026-12-11
+Kan instructed syncing newest slides/assets for Expo teachers, superseding
+the v11.32 freeze for this update: root and `expo/` both serve v11.33.

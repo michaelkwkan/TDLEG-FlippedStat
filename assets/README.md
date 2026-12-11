@@ -9,14 +9,15 @@ assets/topics/<unit>/<topic>/
   prompts/   copy-ready prompts and prompt cards for AI-assisted analysis
   data/      datasets used by the scripts (synthetic unless stated otherwise)
   outputs/   verbatim captured outputs, so you can check your run
+  tex/       LaTeX Beamer sources (content.tex, main.tex, main-selfstudy.tex)
 assets/prompt-library/PROMPT_LIBRARY.md   all topic prompts in one file
 assets/tools/quiz_linter.py               psychometric cue linter for quiz banks
 assets/requirements.txt                   pinned Python environment
 ```
 
 Units: `W01`–`W14` core weeks, `E1`–`E5` electives, `C2`–`C4` companion
-units. Slide PDFs are not included yet; they will follow after the current
-round of slide fixes. Topic 1.4 assets are withheld pending official wording.
+units. Companion slide PDFs are under `slides/topics/<unit>/<topic>/` in the
+repository root. Topic 1.4 slides/assets are withheld pending official wording.
 
 ## How to run
 
