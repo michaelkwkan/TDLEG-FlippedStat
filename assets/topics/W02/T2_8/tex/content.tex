@@ -1,0 +1,1148 @@
+% Topic 2.8 Copilot lab: survey overview and bias check | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Data: data/w02_survey_synthetic.csv (synthetic, 60 x 6; copied unchanged from topics/W02/data/);
+% exercise numbers in data/exercise_summaries.csv. Every number asserted in data/verify_T2_8_v14.py.
+% Any AI output shown in the lab narrative is ILLUSTRATIVE and labelled as such; the R/Python
+% code and console output in the Prompt-Code-Result section were actually run and are shipped verbatim.
+% Copy-ready prompts: every prompt and the prompt card below is a plain-text
+% listing (no maths, straight quotes) at \small or larger, so it can be copied
+% straight from the PDF. Part/continued labels sit outside the listing.
+\lstdefinestyle{fsprompttext}{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm,upquote=true}
+\section{Data Overview}
+% FS-ID: 2.8.1 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-overview]{Predict First: Data Overview}
+\FSPredict{An AI tool reads the survey file and reports a mean sleep of $6.91$ hours. Before you see the file, what three counts would you demand before believing that mean --- and what could still be wrong even if the mean is exactly right?}
+\FSID{2.8.1}
+\end{frame}
+% FS-ID: 2.8.1 | FS-STAGE: question
+\begin{frame}[label=fs28-01]{The Lab in One Sentence}
+\FSLO{W2.3 --- Identify selection, non-response, response and measurement bias in a data-collection plan.}
+\begin{itemize}\fsitems[0.9em]
+\item In Topic 1.8, you probed the tool on a file whose answers you already knew.
+\item This lab does the same thing at survey scale, and it adds a harder question.
+\item Even if every number is computed correctly, what may you \FSKey{claim} from these \FSNum{60}
+respondents?
+\item You will ask Copilot for a data overview, for the variable types, and for the
+\FSKey{missing counts}, and you will score its answers against answers that you computed
+\FSGood{independently}.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: question
+\begin{frame}[label=fs28-02]{What Is Synthetic and What Is Invented}
+\begin{itemize}\fsitems[0.9em]
+\item You will then critique the sampling plan that produced the file.
+\item The file itself is \FSConcept{synthetic}, and the sampling story that is used later
+is an \FSWarn{invented lab scenario}, which is labelled as such where it appears.
+\item The file may be uploaded under the course rule from Topic 2.7.
+\item Every number in the file can therefore be \FSGood{checked exactly}.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: visual
+\begin{frame}[label=fs28-03]{The Lab Route}
+\begin{itemize}\fsitems[0.8em]
+\item The lab route puts the \FSKey{overview first} and the \FSKey{claims last}.
+\item You should not make any claim about the respondents until you have \FSGood{scored the
+overview} and \FSWarn{critiqued the sampling plan}.
+\end{itemize}
+\relax{\centering
+{\small\bfseries Lab route: overview first, claims last}\\[1mm]
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=29mm,minimum height=13mm,font=\small] (a) {Upload + prompt contract};
+\node[fsai,text width=29mm,minimum height=13mm,font=\small,right=of a] (b) {AI overview, types, missing};
+\node[fsver,text width=29mm,minimum height=13mm,font=\small,right=of b] (c) {Score against known answers};
+\node[fswarn,text width=29mm,minimum height=13mm,font=\small,right=of c] (d) {Critique the sampling plan};
+\draw[fsarrow,line width=1pt] (a)--(b); \draw[fsarrow,line width=1pt] (b)--(c);
+\draw[fsarrow,line width=1pt] (c)--(d);
+\end{tikzpicture}\par}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs28-04]{The Prompt: Counts Before Summaries}
+\textbf{Your prompt, after the \FSKey{five-clause contract}.} The order is deliberate: \FSKey{counts before summaries}. Copy the listing exactly:
+\begin{lstlisting}[style=fsprompttext]
+Describe this file, and first report the rows and columns that you read. Then, for each column, report its type, its unit if it has one, and the number of missing values, naming how missingness is coded. Then summarise sleep and commute by reporting the n that you used, the mean, the median, and the sample standard deviation. Show the code or the formula for every number, and state whether you executed it.
+\end{lstlisting}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs28-05]{Why the Prompt Is Ordered This Way}
+\begin{itemize}\fsitems[0.9em]
+\item The order of the prompt is the discipline of Topics 1.7 and 1.8: \FSKey{counts first},
+then types, then \FSWarn{missing codes}, and only then summaries.
+\item A mean that is reported before its $n$ cannot be scored.
+\item The prompt specifies the \FSConcept{sample} standard deviation, because the two kinds
+of standard deviation give different numbers.
+\item The prompt asks about missing codes explicitly, because this file hides \FSNum{three}
+different codes and each code is a \FSWarn{trap}.
+\item You should save the full transcript, because in a lab about tool behaviour the
+transcript itself is data.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs28-06]{Counting Should Be Delegated to Code}
+\textbf{Remark.}
+\begin{itemize}\fsitems[0.8em]
+\item Counting is exactly the kind of task that a language model should delegate to
+\FSGood{executed code}.
+\item The model should not perform the counting as \FSWarn{text generation}, as Topic 1.5
+explained.
+\item The prompt therefore forces the tool to \FSKey{show which of the two it did}.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs28-07]{The Correct Overview, Known in Advance}
+\begin{itemize}\fsitems[0.8em]
+\item You should score the AI tool against the table below.
+\item You should check the \FSKey{counts}, the types, and the \FSWarn{missing codes} first, and you
+should check the summaries second.
+\end{itemize}
+\relax{\centering
+{\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llll@{}}\toprule
+Column & Type & Missing & Headline summary\\\midrule
+\texttt{id} & identifier & 0 & 60 rows, 6 columns\\
+\texttt{faculty} & nominal & 0 & Arts 13, Business 13, Soc.\ Sci.\ 11,\\
+& & & Engineering 10, Medicine 7, Science 6\\
+\texttt{year} & ordinal & 0 & Y1 29, Y2 18, Y3 6, Y4 7\\
+\texttt{sleep\_hours} & numerical & 4 & $n=56$, mean $\FSNum{6.91}$, median $7.0$, $s=0.83$\\
+\texttt{commute\_min} & numerical & 2 & $n=58$, mean $\FSNum{45.45}$, median $45.5$, $s=20.18$\\
+\texttt{satisfaction\_1to5} & ordinal & 0 & counts $4,8,15,16,17$ ($1$--$5$)\\\bottomrule
+\end{tabular}}
+\\[1mm]{\small File: \texttt{data/w02\_survey\_synthetic.csv} ($60\times6$), shipped with this topic \FSSynthetic{}.}
+\par}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs28-08]{Scoring Against the Table}
+\begin{itemize}\fsitems[0.9em]
+\item Your own check in Excel, in R, or in Python should produce these values before
+the lab begins.
+\item You should then score the AI tool's overview against your \FSGood{own values}.
+\item The table contains \FSWarn{no population}, \FSWarn{no margin of error}, and no claim about CUHK.
+\item The sampling critique later in this topic explains why no such claim is
+available.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: example
+\begin{frame}[label=fs28-09]{Sleep at a Glance}
+\begin{itemize}\fsitems[0.9em]
+\item Most of the recorded sleep values sit between \FSNum{6} and \FSNum{8} hours.
+\item The values pile up in the interval $[7,8)$, and the distribution has a longer
+left shoulder.
+\item The mean of \FSNum{6.91} hours sits slightly below the median of \FSNum{7.0} hours.
+\end{itemize}
+\FSID{2.8.1}
+\end{frame}
+
+% FS-ID: 2.8.1 | FS-STAGE: visual
+\begin{frame}[label=fs28-10]{The Sleep Histogram}
+\begin{itemize}\fsitems[0.8em]
+\item The histogram describes the \FSNum{56} recorded sleep values \FSGood{well}.
+\item The histogram says nothing by itself about students outside the invented
+scenario's reach, or about students who \FSWarn{did not answer}.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.9cm,
+  title={Sleep: centre near 7 hours, spread about $\pm1$ hour ($n=56$ recorded)},
+  ybar,bar shift=0pt,bar width=26pt,ymin=0,ymax=30,ytick={0,7,14,21,28},
+  xmin=4.8,xmax=10.2,xtick={5.5,6.5,7.5,8.5,9.5},
+  xticklabels={{[5,6)},{[6,7)},{[7,8)},{[8,9)},{[9,10)}},
+  xlabel={sleep (hours)},ylabel={students}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+  table[x=centre,y=count,col sep=comma]{data/fig_sleep_hist.csv};
+\addplot[FSError,line width=1.4pt,dashed,sharp plot]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_mean.csv};
+\addplot[FSTeal,line width=1.4pt,sharp plot]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_median.csv};
+\node[font=\small\bfseries,text=FSError,anchor=east] at (axis cs:6.80,28.8) {mean $6.91$};
+\node[font=\small\bfseries,text=FSTeal,anchor=west] at (axis cs:7.65,28.8) {median $7.0$};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}; 4 of 60 sleep values missing and excluded.}
+\par}
+\FSID{2.8.1}
+\end{frame}
+
+\section{Variable Types}
+% FS-ID: 2.8.2 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-types]{Predict First: Variable Types}
+\FSPredict{The file contains faculty, year of study, sleep in hours, commute in minutes and satisfaction scored $1$ to $5$. For which of these five variables would you accept a mean without protest, and for which would you demand counts instead?}
+\FSID{2.8.2}
+\end{frame}
+% FS-ID: 2.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs28-11]{Types Decide Which Summaries Are Meaningful}
+\textbf{Definition (The four roles in this file).}
+\begin{itemize}\fsitems[0.8em]
+\item The variable \texttt{faculty} is \FSConcept{nominal}, because its categories have no
+order, so counts, proportions, and the mode are meaningful and a \FSWarn{``mean faculty''} is
+not.
+\item The variables \texttt{year} and \texttt{satisfaction\_1to5} are \FSConcept{ordinal},
+because their categories are ordered but the gaps between the categories need not be
+equal.
+\item The variables \texttt{sleep\_hours} and \texttt{commute\_min} are
+\FSConcept{numerical}, and each of them carries a unit.
+\item The variable \texttt{id} is an \FSConcept{identifier}, because it is a label and
+never a measurement.
+\end{itemize}
+\FSID{2.8.2}
+\end{frame}
+
+% FS-ID: 2.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs28-12]{Type Errors Happen Under Time Pressure}
+\vspace{-2mm}
+\begin{itemize}\fsitems[0.55em]
+\item This section applies Topic 1.3 under time pressure, and time pressure is when
+\FSWarn{type errors} actually happen.
+\item An AI tool that reports a bare mean of the satisfaction codes, with no
+distribution beside it and no equal-gap label, has chosen a summary that the scale
+\FSWarn{does not support as stated} \FSHcode{H2}.
+\item An AI tool that reports a mean year of $1.85$ without comment has made the same
+kind of error, because year is ordinal too.
+\item The course policy is the same here as in Topics 1.3 and 2.2: the
+\FSKey{distribution} (the counts) and the \FSKey{median category} are the preferred
+report for an ordinal scale. A code mean is not always forbidden, but it is a
+\FSKey{modelling choice} that assumes \FSWarn{equal gaps}, so it may be reported
+only beside the distribution and median, with that assumption \FSGood{explicitly
+labelled}, and never as if the codes were measured units.
+\end{itemize}
+\FSID{2.8.2}
+\end{frame}
+
+% FS-ID: 2.8.2 | FS-STAGE: example
+\begin{frame}[label=fs28-13]{Example: Satisfaction --- Distribution First}
+\textbf{Example.}
+\begin{itemize}\fsitems[0.5em]
+\item An illustrative AI answer reports: ``Mean satisfaction is \FSWarn{3.57} out of $5$, so
+students are fairly satisfied.''
+\item What is right in that answer, and what is missing from it?
+\item The counts of $4$, $8$, $15$, $16$, and $17$ do give that mean, and \FSNum{33} of
+the $60$ respondents, which is \FSNum{55.0\%}, chose $4$ or $5$.
+\item The bare mean nevertheless hides the \FSWarn{12} respondents who chose $1$ or $2$, and it
+assumes that the steps of the scale are equal without saying so. The preferred report
+is the counts themselves, with median category $4$; the value $3.57$ could appear
+only beside them, labelled as a mean of the $1$--$5$ codes under an equal-gap
+assumption.
+\end{itemize}
+\FSID{2.8.2}
+\end{frame}
+
+% FS-ID: 2.8.2 | FS-STAGE: visual
+\begin{frame}[label=fs28-14]{The Satisfaction Distribution}
+\vspace{-2mm}
+\begin{itemize}\fsitems[0.35em]
+\item You should report the \FSKey{counts}, the median category $4$, and the \FSNum{55.0\%} of respondents who chose $4$ or
+$5$; that distribution is the preferred summary for this ordinal scale.
+\item If you report a code mean at all, then you should report it only beside that
+distribution and median, and you should label the \FSWarn{equal-gap assumption}
+that the mean requires.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.55cm,
+  title={Satisfaction leans positive, but 12 of 60 chose 1--2 ($n=60$)},
+  ybar,bar shift=0pt,bar width=20pt,ymin=0,ymax=20,ytick={0,5,10,15,20},
+  xtick={1,2,3,4,5},xmin=0.3,xmax=5.7,enlarge x limits=false,
+  xlabel={satisfaction (1 = lowest, 5 = highest; ordinal)},ylabel={students},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSError!45,draw=FSError,line width=1pt]
+  table[x=score,y expr={\thisrow{score}<=2 ? \thisrow{count} : nan},col sep=comma]{data/fig_satisfaction.csv};
+\addplot[fill=FSAmber!55,draw=FSAmber,line width=1pt]
+  table[x=score,y expr={\thisrow{score}==3 ? \thisrow{count} : nan},col sep=comma]{data/fig_satisfaction.csv};
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1pt]
+  table[x=score,y expr={\thisrow{score}>=4 ? \thisrow{count} : nan},col sep=comma]{data/fig_satisfaction.csv};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}; no missing satisfaction values.}
+\par}
+\FSID{2.8.2}
+\end{frame}
+
+% FS-ID: 2.8.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs28-15]{The AI-Improved Data Dictionary}
+\textbf{Second prompt.} Copy the listing exactly:
+\begin{lstlisting}[style=fsprompttext]
+Here is a short data dictionary and the first ten rows of the file. Improve the dictionary by giving a definition, a type, a unit, and the allowed values for each variable.
+\end{lstlisting}
+An AI tool drafts a fuller dictionary quickly, but every added detail is a \FSWarn{guess} unless the file or the study protocol confirms it. You should mark each line of the draft as \FSGood{accept}, as \FSKey{edit}, or as \FSWarn{reject}.
+\FSID{2.8.2}
+\end{frame}
+
+% FS-ID: 2.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs28-16]{Accept, Edit, or Reject Each Line}
+\begin{itemize}\fsitems[0.9em]
+\item If the draft says that \texttt{commute\_min} is measured ``door to door'', then
+you should ask whether the questionnaire says that, or whether the tool \FSWarn{invented} it.
+\item If the draft says that \texttt{year} runs from $1$ to $4$, then you should ask
+whether there could be a Year 5, for example in Medicine.
+\item If the draft says that a satisfaction score of $1$ means ``very dissatisfied'',
+then you should \FSGood{check the anchor wording} before you repeat it.
+\item An \FSWarn{invented} definition, unit, or allowed value is \FSHcode{H5}, and it
+propagates, because every later summary \FSWarn{inherits the fiction}.
+\end{itemize}
+\FSID{2.8.2}
+\end{frame}
+
+\section{Missing Counts}
+% FS-ID: 2.8.3 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-missing]{Predict First: Missing Counts}
+\FSPredict{Missing values in this file are coded three different ways --- a blank, the text \texttt{unknown}, and the number $-99$. Which code do you predict is most dangerous for a mean, and which is most likely to be silently dropped from a missing count?}
+\FSID{2.8.3}
+\end{frame}
+% FS-ID: 2.8.3 | FS-STAGE: concept
+\begin{frame}[label=fs28-17]{Three Codes, Three Traps}
+\textbf{Definition (Missing-value code).}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSConcept{missing-value code} is any entry that means ``not recorded'' rather than
+a measurement.
+\item This file uses three such codes: a \FSWarn{blank}, the text \FSWarn{\texttt{unknown}}, and
+the number \FSWarn{$-99$}.
+\item The code is part of the data dictionary, and it is not a detail that you may
+\FSWarn{improvise}.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: concept
+\begin{frame}[label=fs28-18]{Where the Missing Values Are}
+\begin{itemize}\fsitems[0.9em]
+\item The variable \texttt{sleep\_hours} has $3$ blanks and $1$ entry of
+\texttt{unknown}, so \FSNum{4} values are missing and $n=56$ of the $60$ rows are used.
+\item A tool that counts only the blanks reports \FSWarn{3} missing values, and it quietly
+drops or mishandles the fourth value.
+\item The variable \texttt{commute\_min} has \FSNum{2} entries of $-99$, so $n=58$ rows are
+used.
+\item A tool that averages that column as numbers includes two \FSWarn{impossible commutes} of
+$-99$ minutes, and every other column is \FSGood{complete}, which is also a finding that the
+tool should state column by column.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: visual
+\begin{frame}[label=fs28-19]{The Missingness Map: Six Squares, Three Codes}
+\begin{itemize}\fsitems[0.7em]
+\item Each square is one of the \FSNum{60} respondents, in \texttt{id} order, so the map shows exactly where the holes are.
+\item No respondent is missing both variables, which matters when an analysis needs \FSKey{both} sleep and commute.
+\end{itemize}
+\relax{\centering
+{\small\bfseries Sleep: 4 missing (3 blank, 1 unknown)}\hspace{18mm}{\small\bfseries Commute: 2 missing ($-99$)}\\[1mm]
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=3.2cm,axis lines=none,
+  xmin=-0.8,xmax=25.4,ymin=-5.2,ymax=0.8,clip=false]
+\addplot[only marks,mark=square*,mark size=3.5pt,color=FSTeal!35]
+  table[x=x,y=y,col sep=comma]{data/fig_missing_sleep_ok.csv};
+\addplot[only marks,mark=square*,mark size=3.5pt,color=FSBlue!25]
+  table[x=x,y=y,col sep=comma]{data/fig_missing_commute_ok.csv};
+\addplot[only marks,mark=square*,mark size=3.5pt,color=FSAmber!80,
+  nodes near coords=\pgfplotspointmeta,point meta=explicit symbolic,
+  nodes near coords style={font=\scriptsize\bfseries,text=black,anchor=center}]
+  table[x=x,y=y,meta=id,col sep=comma]{data/fig_missing_sleep_blank.csv};
+\addplot[only marks,mark=square*,mark size=3.5pt,color=FSError!60,
+  nodes near coords=\pgfplotspointmeta,point meta=explicit symbolic,
+  nodes near coords style={font=\scriptsize\bfseries,text=white,anchor=center}]
+  table[x=x,y=y,meta=id,col sep=comma]{data/fig_missing_sleep_unknown.csv};
+\addplot[only marks,mark=square*,mark size=3.5pt,color=FSError!60,
+  nodes near coords=\pgfplotspointmeta,point meta=explicit symbolic,
+  nodes near coords style={font=\scriptsize\bfseries,text=white,anchor=center}]
+  table[x=x,y=y,meta=id,col sep=comma]{data/fig_missing_commute_code.csv};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}. Amber squares are blanks; red squares are \texttt{unknown} (sleep, id 23) and $-99$ (commute, ids 10 and 42). The other four columns are complete.}
+\par}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: example
+\begin{frame}[label=fs28-20]{Example: The $-99$ Trap, Priced Exactly}
+\textbf{Example.}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that the 58 genuine commute times sum to 2636 minutes.
+\item What mean does a tool report if it averages all $60$ entries, with the $-99$
+codes included?
+\end{itemize}
+\textbf{Solution.}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSGood{correct} mean is $2636/58=\FSNum{45.45}$ minutes.
+\item The \FSWarn{wrong} mean is $(2636-198)/60=2438/60=\FSWarn{40.63}$ minutes.
+\item One unrecognised code therefore produces an error of $10.6\%$ \FSHcode{H1}, and
+checking the \FSKey{minimum} of the column catches the error.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: visual
+\begin{frame}[label=fs28-21]{How Far the Two Codes Drag the Mean}
+\begin{itemize}\fsitems[0.8em]
+\item The two $-99$ codes drag the mean commute down by \FSWarn{4.81} minutes.
+\item The median \FSGood{barely moves}, from $45.5$ minutes when the codes are excluded to
+$45.0$ minutes when they are included.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.4cm,
+  title={Two $-99$ codes drag the mean down by 4.81 minutes (10.6\%)},
+  ybar,bar shift=0pt,bar width=26pt,ymin=0,ymax=52,ytick={0,13,26,39,52},
+  xtick={1,2},xmin=0.3,xmax=2.7,enlarge x limits=false,
+  xticklabels={correct ($n=58$),wrong ($n=60$)},
+  ylabel={mean commute (minutes)},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSTeal!50,draw=FSTeal,line width=1pt]
+  table[x=x,y expr={\thisrow{x}==1 ? \thisrow{mean} : nan},col sep=comma]{data/fig_drag.csv};
+\addplot[fill=FSError!50,draw=FSError,line width=1pt]
+  table[x=x,y expr={\thisrow{x}==2 ? \thisrow{mean} : nan},col sep=comma]{data/fig_drag.csv};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}. Median barely moves: $45.5$ correct, $45.0$ wrong.}
+\par}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: visual
+\begin{frame}[label=fs28-22]{Why the Drag Is So Large: A Number Line}
+\begin{itemize}\fsitems[0.8em]
+\item The genuine commutes run from \FSNum{5} to \FSNum{91} minutes, so each $-99$ code sits \FSWarn{104} minutes below the smallest genuine value.
+\item A mean feels that distance in full, whereas the \FSKey{median} only feels the two extra ranks at the bottom.
+\end{itemize}
+\vspace{1mm}
+\relax{\centering
+{\small\bfseries Two codes far outside the genuine range pull the mean left}\\[2mm]
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=2.6cm,clip=false,
+  xmin=-112,xmax=104,ymin=-1,ymax=1.15,ytick=\empty,
+  xtick={-99,0,45,91},xlabel={commute (minutes)},axis lines=left]
+\addplot[FSTeal,line width=7pt]
+  table[x=x,y=y,col sep=comma]{data/fig_numberline_range.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,color=FSError]
+  table[x=x,y=y,col sep=comma]{data/fig_numberline_code.csv};
+\addplot[only marks,mark=*,mark size=3pt,color=FSError]
+  table[x=x,y=y,col sep=comma]{data/fig_numberline_wrong.csv};
+\addplot[only marks,mark=*,mark size=3pt,color=FSNavy]
+  table[x=x,y=y,col sep=comma]{data/fig_numberline_correct.csv};
+\node[font=\small\bfseries,text=FSError,anchor=south] at (axis cs:-88,0.22) {$-99$ codes $\times2$};
+\node[font=\small\bfseries,text=FSTeal,anchor=south west] at (axis cs:56,0.72) {genuine commutes: 5 to 91 min};
+\node[font=\small\bfseries,text=FSError,anchor=south east] at (axis cs:36,0.30) {wrong mean 40.63};
+\node[font=\small\bfseries,text=FSNavy,anchor=north west] at (axis cs:52,-0.62) {correct mean 45.45};
+\end{axis}
+\end{tikzpicture}
+\\[4mm]{\small Survey \FSSynthetic{}, commute in minutes. Checking the minimum exposes the codes before any mean is computed.}
+\par}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs28-23]{Scoring the Overview: A Ten-Mark Rubric}
+\begin{itemize}\fsitems[0.8em]
+\item The rubric below awards \FSNum{ten} marks in total.
+\item You should apply the rubric \FSKey{separately} to each of your \FSNum{three} runs.
+\end{itemize}
+\relax{\centering
+{\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.82}\begin{tabular}{@{}llr@{}}\toprule
+Check & Expected & Marks\\\midrule
+Rows $\times$ columns & $60 \times 6$ & 1\\
+Types & id identifier; faculty nominal; & 2\\
+& year/satisfaction ordinal; & \\
+& sleep/commute numerical & \\
+Sleep missing by code & $4$ (3 blank, 1 unknown) & 1\\
+Commute code recognised & $2\times{-99}$ excluded & 1\\
+Sleep mean/median/SD, $n$ & $6.91$/$7.0$/$0.83$, $n=56$ & 1\\
+Commute mean/median/SD, $n$ & $45.45$/$45.5$/$20.18$, $n=58$ & 1\\
+Faculty/year/satisfaction counts & as overview table & 1\\
+Code shown; execution stated & yes & 1\\
+Transcript saved; three runs documented & yes & 1\\\bottomrule
+\end{tabular}}
+\par}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: visual
+\begin{frame}[label=fs28-24]{Where the Ten Marks Sit}
+\begin{itemize}\fsitems[0.4em]
+\item Half of the marks, \FSNum{5} of \FSNum{10}, are earned before any mean is computed, because structure and missing codes come first.
+\item A further \FSNum{2} marks reward the \FSKey{process}, namely shown code and a saved transcript, and not only the final numbers.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+\begin{frame}{Where the Ten Marks Sit --- Figure}
+\relax{\centering
+{\small\bfseries Ten marks: discipline first, summaries second}\\[1mm]
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,enlarge x limits=false,
+  ybar,bar shift=0pt,bar width=30pt,ymin=0,ymax=3.8,ytick={0,1,2,3},
+  xtick={1,2,3,4,5},xmin=0.3,xmax=5.7,enlarge x limits=false,
+  xticklabels={rows and types,missing codes,sleep and commute,category counts,process and transcript},
+  xticklabel style={font=\footnotesize,align=center,text width=22mm},
+  ylabel={marks},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt]
+  table[x=segment,y=marks,col sep=comma]{data/fig_rubric.csv};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small A run that jumps straight to means can score at most half marks, however fluent it sounds.}
+\par}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs28-25]{Applying the Rubric to Three Runs}
+\begin{itemize}\fsitems[0.9em]
+\item You should score the original run, a fresh run, and a run with the data pasted
+in.
+\item You should report \FSGood{all three scores} and their \FSKey{range}, rather than the \FSWarn{best} of the
+three runs.
+\item Identical wrong answers are still wrong, because \FSWarn{agreement is not proof}.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+\section{Critique of the Sampling Plan}
+% FS-ID: 2.8.4 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-critique]{Predict First: Critique of the Sampling Plan}
+\FSPredict{Suppose every number in the overview is computed perfectly. Predict what claim about CUHK students you would still refuse to make, and name the feature of the sampling plan that blocks it.}
+\FSID{2.8.4}
+\end{frame}
+% FS-ID: 2.8.4 | FS-STAGE: question
+\begin{frame}[label=fs28-26]{Who Is in the File --- and Who Is Not?}
+\textbf{Lab scenario (\FSWarn{invented}).}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a survey link was posted in three course chat groups in week 6.
+\item Suppose that \FSNum{60} students replied to the link.
+\item This story is a scenario for you to critique, and it is \FSWarn{not a fact} that is
+recorded in the CSV file.
+\item The first question to ask is \FSKey{who actually arrived} in the file.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: visual
+\begin{frame}[label=fs28-27]{Respondents Skew Junior}
+\begin{itemize}\fsitems[0.8em]
+\item The sample is dominated by junior students, because \FSNum{47} of the $60$
+respondents, which is \FSNum{78.3\%}, are in Years 1 and 2.
+\item Whether that imbalance \FSWarn{biases} the sleep or commute results is a matter for you
+to argue, because \FSWarn{no population shares} are given.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.7cm,
+  title={Respondents skew junior: 47 of 60 (78.3\%) are in Years 1--2},
+  ybar,bar shift=0pt,bar width=22pt,ymin=0,ymax=34,ytick={0,10,20,30},
+  xtick={1,2,3,4},xmin=0.3,xmax=4.7,enlarge x limits=false,
+  xticklabels={Year 1,Year 2,Year 3,Year 4},
+  xlabel={year of study},ylabel={respondents},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt]
+  table[x=year,y=count,col sep=comma]{data/fig_year.csv};
+\end{axis}
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}, $n=60$: Year shares $48.3\%$, $30.0\%$, $10.0\%$, $11.7\%$.}
+\par}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: concept
+\begin{frame}[label=fs28-28]{Naming the Design Honestly}
+\textbf{Definition (The design, named honestly).}
+\begin{itemize}\fsitems[0.8em]
+\item Posting a link in chat groups and taking whoever replies is a
+\FSConcept{convenience sample} with \FSConcept{voluntary response}.
+\item There is no \FSConcept{sampling frame} from which students were selected.
+\item There is \FSWarn{no random selection} of students either.
+\item There is therefore \FSWarn{no known probability} that any given student is included.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: concept
+\begin{frame}[label=fs28-29]{Undercoverage and Voluntary Response}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Undercoverage} arises because students outside those three chat groups
+had \FSWarn{no chance} to appear, including students in other faculties, students in other
+years, and students who mute group chats.
+\item \FSConcept{Voluntary response}, or \FSConcept{self-selection}, arises because an open link has
+no sampled denominator, so the $60$ students who replied chose to reply.
+\item Busy, sleep-deprived, or long-commuting students may be exactly the students
+who did not reply.
+\item You should call this \FSConcept{non-response} only if the invitees were enumerated,
+as Topic 2.5 explained, and in this scenario they were not enumerated.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: concept
+\begin{frame}[label=fs28-30]{Response Bias, Measurement Bias, and Direction}
+\begin{itemize}\fsitems[0.9em]
+\item \FSConcept{Response bias} and \FSConcept{measurement bias} arise because self-reported
+sleep and commute times are rounded, remembered, and presented.
+\item The timing in week 6 may also fail to represent the whole term.
+\item The \FSKey{direction} of each bias is arguable, so a good critique says which way a
+bias \FSWarn{might push} the sleep or commute results and why it might push them that way.
+\item A good critique also admits the cases in which the direction is \FSWarn{unknown}.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: visual
+\begin{frame}[label=fs28-31]{Bias Directions: Argue Them, Do Not Assert Them}
+\begin{itemize}\fsitems[0.5em]
+\item Each row is a \FSKey{hypothesis} about direction, and a good critique gives the mechanism and admits what is \FSWarn{unknown}.
+\item The same mechanism can push the two outcomes in \FSKey{opposite} directions, as voluntary response shows.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[fsbox,text width=46mm,minimum height=10mm,font=\small] (m1) {Undercoverage: outside the three chat groups};
+\node[fswarn,text width=33mm,minimum height=10mm,font=\small,right=8mm of m1] (s1) {Sleep:\\direction unknown ?};
+\node[fswarn,text width=33mm,minimum height=10mm,font=\small,right=4mm of s1] (c1) {Commute:\\direction unknown ?};
+\node[fsbox,text width=46mm,minimum height=10mm,font=\small,below=of m1] (m2) {Voluntary response: busy students skip the link};
+\node[fsbad,text width=33mm,minimum height=10mm,font=\small,right=8mm of m2] (s2) {Sleep: possibly\\too high $\uparrow$?};
+\node[fsbad,text width=33mm,minimum height=10mm,font=\small,right=4mm of s2] (c2) {Commute: possibly\\too low $\downarrow$?};
+\node[fsbox,text width=46mm,minimum height=10mm,font=\small,below=of m2] (m3) {Week 6 timing and self-reported values};
+\node[fswarn,text width=33mm,minimum height=10mm,font=\small,right=8mm of m3] (s3) {Sleep: net\\direction unknown ?};
+\node[fswarn,text width=33mm,minimum height=10mm,font=\small,right=4mm of s3] (c3) {Commute: rounded,\\direction unknown ?};
+\draw[fsarrow,line width=1pt] (m1)--(s1); \draw[fsarrow,line width=1pt] (s1)--(c1);
+\draw[fsarrow,line width=1pt] (m2)--(s2); \draw[fsarrow,line width=1pt] (s2)--(c2);
+\draw[fsarrow,line width=1pt] (m3)--(s3); \draw[fsarrow,line width=1pt] (s3)--(c3);
+\end{tikzpicture}
+\\[1mm]{\small Invented lab scenario. Arrows show the order of argument, not estimated effects; no direction here is measured.}
+\par}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs28-32]{Marking the AI's Critique}
+\textbf{Prompt.} Notice that the prompt demands a \FSKey{direction} for each bias, and not only a list of bias names. Copy the listing exactly:
+\begin{lstlisting}[style=fsprompttext]
+Critique this sampling plan. Name each likely bias, and say which direction it might push the sleep and commute results. Propose a better design.
+\end{lstlisting}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: verify
+\begin{frame}[label=fs28-33]{What Earns Credit and What Is Penalised}
+\begin{itemize}\fsitems[0.9em]
+\item You should \FSGood{give credit} when the tool names \FSConcept{convenience sampling} and voluntary
+response, and distinguishes them from non-response.
+\item You should also give credit when the tool identifies \FSConcept{undercoverage} and proposes
+a frame-based random sample, with consent and privacy handled as in Topic 2.7.
+\item You should \FSWarn{penalise} a margin of error or a confidence interval for this sample
+\FSHcode{H2} --- whether it is labelled Wald, exact, or anything else --- because those
+quantities describe random-sampling variation and this sample was not random, so no
+choice of interval method can rescue the design.
+\item You should also \FSWarn{penalise invented population shares} that purport to prove that
+the year imbalance is bias \FSHcode{H5}, and causal language about chat groups and
+sleep \FSHcode{H4}.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.4 | FS-STAGE: interpret
+\begin{frame}[label=fs28-34]{Scoping the Claim}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSGood{correctly scoped} claim, in the style of the five-line memo, is: ``Among these
+$60$ synthetic respondents, recorded sleep averaged $6.91$ hours ($n=56$) and commute
+averaged $45.45$ minutes ($n=58$).''
+\item An \FSWarn{incorrectly scoped} claim is: ``CUHK students sleep $6.91$ hours.''
+\item The first claim describes the file, and the second claim describes a population
+that the design \FSWarn{never sampled}.
+\end{itemize}
+\FSID{2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: example
+\begin{frame}[label=fs28-35]{Example: Complete Cases Cost Six Respondents}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that a transport-and-health question needs both variables, for example whether longer commutes go with shorter sleep.
+\item Because the two missing sets do not overlap, a complete-case analysis keeps only \FSNum{54} of the \FSNum{60} respondents, so it silently drops \FSWarn{10.0\%} of the file unless you report the loss.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=29mm,minimum height=13mm,font=\small] (a) {60 respondents in the file};
+\node[fswarn,text width=29mm,minimum height=13mm,font=\small,right=of a] (b) {minus 4 sleep, minus 2 commute};
+\node[fsver,text width=29mm,minimum height=13mm,font=\small,right=of b] (c) {54 complete cases analysed};
+\draw[fsarrow,line width=1pt] (a)--(b); \draw[fsarrow,line width=1pt] (b)--(c);
+\end{tikzpicture}
+\\[1mm]{\small Survey \FSSynthetic{}. Scoped Hong Kong context: 14 of 58 recorded commutes (24.1\%) exceeded 60 minutes, and 7 of 56 recorded sleep values (12.5\%) were under 6 hours. These describe the respondents, not CUHK.}
+\par}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Running the Overview with AI}
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: prompt
+\begin{frame}[label=fs28-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\FSPredict{Which prompt is more likely to produce a checkable overview --- a one-line prompt asking how much CUHK students sleep, or a prompt that names the file, every variable and type, all three missing codes and the exact summaries?}
+\begin{itemize}\fsitems[0.7em]
+\item So far in this lab, AI has appeared mainly as an output to score. Now we use AI to \FSConcept{start} the analysis, and we score what it gives us afterwards.
+\item A \FSWarn{weak prompt} that only asks how much CUHK students sleep and how long they commute names no file, no variables, no missing codes and no method, and it invites a population claim that this design cannot support.
+\item An \FSGood{improved prompt} states the role and context, describes the data and its dictionary, states the question and the method, and asks for runnable code in both R and Python.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-weak-prompt]{The Weak Prompt, in Full (Do Not Use)}
+\textbf{Weak prompt --- do not use.} It is reproduced exactly so that you can see what is missing:
+\begin{lstlisting}[style=fsprompttext]
+Describe this survey and tell me how much CUHK students sleep and how long they commute.
+\end{lstlisting}
+No file, no variables, no missing codes and no method are named, and the wording invites a population claim that this design cannot support.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-prompt-full]{The Improved Prompt, in Full (1 of 3)}
+\textbf{Copy-ready prompt, part 1 of 3.} Copy parts 1--3 in order. This part fixes the role, file, variables, units and all three missing codes.
+\begin{lstlisting}[style=fsprompttext]
+I am a non-statistics major running a Copilot lab on synthetic teaching data. The file w02_survey_synthetic.csv has 60 rows and 6 columns: id (identifier), faculty (nominal: Arts, Business, Engineering, Medicine, Science, Social Science), year (ordinal, 1-4), sleep_hours (numeric, hours; missing coded as a blank or the text unknown), commute_min (numeric, minutes; missing coded as -99) and satisfaction_1to5 (ordinal, 1 = lowest to 5 = highest). My question is: what does this file contain, how much is missing and by which code, and what are the scoped summaries for these 60 respondents?
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-prompt-full2]{The Improved Prompt, in Full (2 of 3, Continued)}
+\textbf{Copy-ready prompt, part 2 of 3 (continued).} Copy immediately after part 1.
+\begin{lstlisting}[style=fsprompttext]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) reads the file as raw text and prints the rows, columns and missing count by code for every column first; (2) converts the missing codes explicitly and prints the valid n for sleep, for commute and for both together; (3) reports mean, median, sample standard deviation, minimum and maximum for sleep and commute, and counts for faculty, year and satisfaction; (4) checks the minimum of each numeric column and states what sampling design would be needed before any claim about CUHK students.
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-prompt-full3]{The Improved Prompt, in Full (3 of 3, Continued)}
+\textbf{Copy-ready prompt, part 3 of 3 (continued).} Copy immediately after part 2; parts 1--3 form one complete prompt. Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only \FSSynthetic{}.
+\begin{lstlisting}[style=fsprompttext]
+There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language and no population claim. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=1,lastline=10]{code/survey_overview.R}
+The first decision in this code, reading the file as raw text before any type
+guessing, is explained on the next slide, because what a blank becomes depends on
+the column it sits in.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[label=fs28-code-r-note]{Reading the R Code: Raw Text First}
+\begin{itemize}\fsitems[0.7em]
+\item The file is read as \FSKey{raw text} first (\texttt{colClasses = "character"}), so every column is character by instruction: blanks stay as empty text \texttt{""}, \texttt{unknown} stays as text, and $-99$ arrives as the text \texttt{"-99"} to be converted explicitly. That is a deliberate audit choice, not a description of the defaults: with default type guessing, a blank in an otherwise numeric column would become \texttt{NA}, a blank in a character column would stay \texttt{""} (only \texttt{"NA"} is a default missing string), \texttt{unknown} would force the whole sleep column to character, and $-99$ would be read as a genuine integer.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=11,lastline=19]{code/survey_overview.R}
+\begin{itemize}\fsitems[0.5em]
+\item Each code is then converted \FSGood{explicitly} --- \texttt{as.numeric} turns blank and \texttt{unknown} into \texttt{NA}, and the $-99$ entries are replaced by \texttt{NA} by hand.
+\item Every summary carries \texttt{na.rm = TRUE}; without it, a single \texttt{NA} makes the mean \texttt{NA}, which is R refusing to guess --- a \FSGood{safe default} that you should not switch off silently.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=20,lastline=27]{code/survey_overview.R}
+\begin{itemize}\fsitems[0.5em]
+\item \texttt{sd()} is the \FSConcept{sample} standard deviation (denominator $n-1$), and \texttt{quantile()} uses \FSKey{type 7} interpolation by default; both defaults must be named when you report the numbers.
+\item The last line deliberately recomputes the \FSWarn{wrong} mean with the $-99$ codes kept, so the size of the trap is printed rather than asserted.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=1,lastline=12]{code/survey_overview.py}
+\begin{itemize}\fsitems[0.4em]
+\item The mirror-image trap: by default \texttt{pandas.read\_csv} already converts blanks to \texttt{NaN} but leaves the text \texttt{unknown} in an object column and keeps $-99$ as a number, so a naive \texttt{.mean()} either fails or averages the code in.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=13,lastline=21]{code/survey_overview.py}
+\begin{itemize}\fsitems[0.5em]
+\item Reading with \texttt{dtype=str} and \texttt{keep\_default\_na=False} shows every code, and \texttt{errors="coerce"} then converts blank and \texttt{unknown} to \texttt{NaN} explicitly.
+\item \texttt{pandas} \texttt{.std()} uses \texttt{ddof=1} (the sample standard deviation, matching R), whereas \texttt{numpy.std} defaults to \texttt{ddof=0} and would report $0.82$ instead of $0.83$ hours for sleep.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs28-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=22,lastline=29]{code/survey_overview.py}
+\begin{itemize}\fsitems[0.5em]
+\item The last line deliberately recomputes the \FSWarn{wrong} mean with the $-99$ codes kept, so the size of the trap is printed rather than asserted.
+\item Counts for the nominal and ordinal variables use \texttt{value\_counts} sorted by category, so the output can be scored line by line against the known overview.
+\end{itemize}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs28-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,firstline=1,lastline=13]{outputs/survey_overview_r.txt}
+Counts, valid sizes and summaries come before the category counts, exactly as the prompt required.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs28-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,firstline=14,lastline=20]{outputs/survey_overview_r.txt}
+This is the verbatim console output of running \texttt{code/survey\_overview.R} with Rscript; it is shipped as \texttt{outputs/survey\_overview\_r.txt} and was not typed by hand.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs28-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,firstline=1,lastline=15]{outputs/survey_overview_python.txt}
+The same order as the R output, so the two can be compared line by line.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs28-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,firstline=16,lastline=27]{outputs/survey_overview_python.txt}
+This is the verbatim console output of running \texttt{code/survey\_overview.py}; it is shipped as \texttt{outputs/survey\_overview\_python.txt}. The R and Python versions used are printed in the outputs themselves.
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3, 2.8.4 | FS-STAGE: output
+\begin{frame}[label=fs28-reading-output]{Reading the Output: Counts First, Claims Last}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $60\times6$ was read, sleep is missing $3$ blank $+$ $1$ \texttt{unknown}, commute is missing $2\times{-99}$, and the valid sizes are $n=56$, $n=58$ and $54$ for both together. Every later number rests on these counts.
+\item The \FSKey{summaries} match the known overview exactly: sleep mean \FSNum{6.91} hours, median $7.0$, sample SD $0.83$; commute mean \FSNum{45.45} minutes, median $45.5$, sample SD $20.18$.
+\item The \FSKey{range check} is the bias-and-error guard: sleep runs from $5.2$ to $9.0$ hours and commute from $5$ to $91$ minutes, so no impossible value survived the conversion.
+\end{itemize}
+\FSID{2.8.1, 2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.1, 2.8.3, 2.8.4 | FS-STAGE: output
+\begin{frame}[label=fs28-reading-output2]{Reading the Output: Counts First, Claims Last (continued)}
+\vspace{-2mm}
+\begin{itemize}\fsitems[0.25em]
+\item The \FSKey{counts} respect the types: faculty, year and satisfaction are reported as counts, with median categories for the two ordinal variables, and no bare code mean is reported for either of them; any code mean would need its equal-gap assumption labelled beside the distribution. The year counts $29,18,6,7$ already warn that respondents skew junior.
+\item The final \FSWarn{check line} prices the trap inside the output itself: keeping the codes gives $40.63$ minutes on $n=60$, which is $4.81$ minutes ($10.6\%$) below the correct mean.
+\item Nothing in either output licenses a claim about CUHK students: the interpretation stays scoped to these $60$ respondents, and the assumptions section must say why.
+\end{itemize}
+\FSID{2.8.1, 2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: output
+\begin{frame}[label=fs28-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.15em]
+\item Here R and Python agree on every headline number, because both were forced to exclude the same codes explicitly. Agreement is a check, not a proof that the method suits the question.
+\item \FSWarn{Missing-value defaults differ.} In R \texttt{read.csv}, only \texttt{"NA"} is a default missing string: a blank becomes \texttt{NA} in a numeric column but stays as empty text \texttt{""} in a character column, as \texttt{sleep\_hours} is once \texttt{unknown} has forced it to character, and \texttt{unknown} and $-99$ survive as text and as a number respectively until we declare them. \texttt{pandas.read\_csv} recognises blanks (and several other strings) as \texttt{NaN} by default, but not \texttt{unknown} and not $-99$. Neither default knows your data dictionary.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3 | FS-STAGE: output
+\begin{frame}[label=fs28-compare2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Standard-deviation defaults differ.} R \texttt{sd()} and \texttt{pandas} \texttt{.std()} divide by $n-1$; \texttt{numpy.std} divides by $n$ unless you pass \texttt{ddof=1}. On sleep that is $0.83$ versus $0.82$ hours --- small here, decisive when $n$ is small.
+\item \FSWarn{Quantile definitions differ.} R \texttt{quantile()} defaults to type 7 and \texttt{pandas} to linear interpolation, which agree here ($Q_1=6.4$, $Q_3=7.425$ hours); other definitions (for example R types 1--6 or an exclusive-median rule) can move a quartile, so name the definition you used.
+\end{itemize}
+\FSID{2.8.3}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\textbf{Follow-up 1 --- debugging and explaining.}
+\begin{lstlisting}[style=fsprompttext]
+Here is the error or warning I got: [paste it]. Explain what it means, show what changed in the corrected code, and tell me what read.csv in R and read_csv in pandas each do by default with blanks, the text unknown and the number -99.
+\end{lstlisting}
+The output changes from the wrong commute mean of \FSWarn{40.63} minutes on $n=60$ to the correct \FSNum{45.45} minutes on $n=58$, with the change shown rather than hidden.
+\textbf{Follow-up 2 --- check assumptions and bias.}
+\begin{lstlisting}[style=fsprompttext]
+Which of these summaries could be biased by who chose to reply, and in which direction might each bias push sleep and commute? Say where the direction is unknown, and do not invent population shares.
+\end{lstlisting}
+A good answer re-scopes the claim to these $60$ respondents and refuses a margin of error.
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs28-followups2]{Follow-Up Prompts (Continued)}
+\textbf{Follow-up 3 --- cross-check.}
+\begin{lstlisting}[style=fsprompttext]
+Recompute the same overview in the other language and list every number that differs, with the default responsible (standard-deviation denominator, quantile definition, missing-value handling).
+\end{lstlisting}
+In this lab the cross-check changes no headline number; it exposes that the only differences left are formatting and defaults, which is exactly what a cross-check is for. The lesson is that \FSGood{better prompts produce more correct, more checkable analyses}: every follow-up above forces the tool to expose something the first answer hid --- a code, a default, or an unstated scope.
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{The R and Python outputs above agree on every number. Predict which C.R.O.S.S. step could still reject a claim built on them, even though the arithmetic is perfect.}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: ai,verify
+\begin{frame}[label=fs28-cross-handoff]{Hand-Off to Verification}
+We now run the \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the scope check in the next two slides are exactly the checks that the prompt, code and output above must survive --- and they are the same checks as the ten-mark rubric you applied to the tool's own overview.
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: ai,verify
+\begin{frame}[label=fs28-cross]{C.R.O.S.S. on This Output: Count and Recompute}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.5em]
+\item We first \FSKey{count} the data: $60$ rows and $6$ columns were read, sleep is missing $4$ values by two codes, commute is missing $2$ values by a third code, and the valid sizes $56$, $58$ and $54$ are printed before any summary.
+\item We then \FSKey{recompute} the key numbers independently: the commute total is $2636$ minutes, so the mean is $2636/58=45.45$ minutes, and the check line shows that $40.63$ minutes is the signature of the $-99$ codes being averaged in \FSHcode{H1}.
+\item We next check with \FSKey{other tools}: R and Python were run separately and agree, while remembering that agreement is not proof --- both would be wrong together if the dictionary itself were wrong.
+\end{enumerate}
+\end{fsverify}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+% FS-ID: 2.8.3, 2.8.4 | FS-STAGE: ai,verify
+\begin{frame}[label=fs28-cross2]{C.R.O.S.S. on This Output: Principles, Sources and Scope}
+\vspace{-2mm}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.35em]\setitemnumber{4}
+\item We then apply the relevant \FSKey{statistical principles}: faculty is nominal and year and satisfaction are ordinal, so they are reported as counts and median categories, with any code mean allowed only beside the distribution under a labelled equal-gap assumption; sleep and commute are numerical with units, so means are reported with their $n$, median and sample standard deviation. A bare code mean for an ordinal variable would be the type error \FSHcode{H2}.
+\item Finally, we examine \FSKey{sources and scope}: the file is synthetic teaching data from an invented convenience-sample scenario, so the only defensible claim describes these $60$ respondents. A claim about CUHK students, a margin of error, or a causal story about chat groups and sleep would each fail this step \FSHcode{H4}.
+\end{enumerate}
+\end{fsverify}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 2.8 | FS-STAGE: predict
+\begin{frame}[label=fs28-predict-exercises]{Predict First: Exercises}
+\FSPredict{Exercise 2 keeps two missing-value codes of $-77$ in a mean whose genuine value is $45.00$ minutes. Before computing, predict whether the wrong mean is above or below $45$, and roughly by how much.}
+\FSID{2.8}
+\end{frame}
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs28-exercises-1]{Exercises I}
+The numbers in these exercises are deliberately different from the worked examples; they are recorded in \texttt{data/exercise\_summaries.csv} (scoped: \texttt{T2\_8/exercise\_summaries.csv}).
+\begin{enumerate}\fsitems[0.8em]
+\item An illustrative AI overview of a different file says: ``$48$ rows; study hours missing \FSWarn{2}; mean study time $5.40$ hours.'' In fact the column contains $2$ blanks and $1$ entry of \texttt{unknown}. Explain how the mean can be right while the missing count is wrong, state the valid $n$, and say which kind of rubric mark is lost.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs28-exercises-1-answer]{Answer: Exercises I}
+\FSAnswer{The tool counted only the $2$ blanks and missed the \texttt{unknown} entry, yet its software still excluded that text value from the mean, so the mean of $5.40$ hours on $n=45$ survived. The tool loses the mark for the missing count by code, because a right number with a wrong story about $n$ is not a verified number.}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 2.8.1, 2.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs28-exercises-1b]{Exercises I (continued)}
+\begin{enumerate}\setitemnumber{2}\fsitems[0.8em]
+\item A second run on another file reports a mean commute of \FSWarn{39.19} minutes and a \FSKey{minimum} of $-77$, where $-77$ is the documented missing code, there are two such codes, and the $40$ genuine times sum to $1800$ minutes. Write the one-line C.R.O.S.S. check that rejects that run, and name the H-code.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs28-exercises-1b-answer]{Answer: Exercises I (continued)}
+\FSAnswer{The Count and Recompute steps reject the run, because $-77$ is a missing code, so $n=40$ and the mean is $1800/40=45.00$ minutes, whereas $(1800-154)/42=39.19$ minutes is the signature of averaging the codes in. That is H1, misread data, and checking the minimum against the data dictionary catches it.}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 2.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs28-exercises-2]{Exercises II}
+\begin{enumerate}\setitemnumber{3}\fsitems[0.8em]
+\item Why does the rubric award marks for ``code shown; execution stated'' and for
+saving the transcript, even when all of the numbers are \FSGood{correct}?
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.8.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs28-exercises-2-answer]{Answer: Exercises II}
+\FSAnswer{Correct numbers can be generated as fluent text and can fail on the next
+run, whereas shown and executed code is reproducible evidence. The transcript is the
+data about the tool's behaviour across the three runs. The lab therefore tests the
+tool's process, and not one lucky output, as Topics 1.5 and 1.8 explained.}
+\FSID{2.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 2.8.2, 2.8.4 | FS-STAGE: practice
+\begin{frame}[label=fs28-exercises-3]{Exercises III}
+\begin{enumerate}\setitemnumber{4}\fsitems[0.8em]
+\item In a new survey of $44$ respondents, the satisfaction counts for scores $1$ to $5$ are $3$, $5$, $12$, $14$ and $10$. Rewrite the sentence ``mean satisfaction \FSWarn{3.52}, so students are fairly
+satisfied'' as a \FSGood{scoped} and \FSKey{type-respecting} sentence that uses the counts.
+\item In the same survey the year counts are $22$, $15$, $9$, and $4$, and a classmate concludes that
+Year 4 students are \FSWarn{under-represented} and should be weighted up. What two pieces of
+information are missing before that conclusion, let alone the remedy, is justified?
+\end{enumerate}
+(Answers in the self-study build.)
+\FSID{2.8.2, 2.8.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs28-exercises-3-answer]{Answer: Exercises III}
+\FSAnswer{Among the $44$ respondents, the satisfaction counts for scores
+$1$ to $5$ were $3$, $5$, $12$, $14$, and $10$, with median category $4$. In addition, $24$ of the $44$ respondents, which is $54.5\%$, chose $4$ or $5$, and $8$ respondents chose $1$ or $2$. This sentence
+makes no equal-gap assumption and no population claim. If the code mean of $3.52$ were retained at all, it could appear only beside these counts and the median, explicitly labelled as a mean of the $1$--$5$ codes assuming equal gaps between adjacent categories.}
+\par\medskip
+\FSAnswer{The first missing piece is the target population's year composition,
+because no population shares are given and ``under-represented'' is therefore
+unproven. The second missing piece is a reason to believe that respondents within
+each year resemble non-respondents. Weighting a convenience sample to invented targets
+manufactures precision, so you should first fix the design with a frame and random
+selection.}
+\FSID{2.8.2, 2.8.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.8.4 | FS-STAGE: practice
+\begin{frame}[label=fs28-exercises-4]{Exercises IV}
+\begin{enumerate}\setitemnumber{6}\fsitems[0.8em]
+\item Propose a better sampling plan for the same questions in one paragraph, covering
+the \FSKey{population}, the \FSKey{frame}, the \FSKey{selection}, consent and privacy, and the documentation
+of \FSWarn{missing codes}.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.8.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs28-exercises-4-answer]{Answer: Exercises IV}
+\FSAnswer{For example, the population could be all enrolled undergraduates in this
+term, and the frame could be the enrolment list that the university holds. You could
+draw a stratified random sample by faculty and year, with invitations and reminders,
+so that the invitees are enumerated and non-response can be measured. You should
+obtain informed consent, minimise the columns that you collect, and separate the
+identifiers, as Topic 2.7 explained. You should also fix the missing codes in the data
+dictionary before collection begins, using one documented code.}
+\FSID{2.8.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.8 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs28-prompt-card]{Prompt Card: Survey Overview and Bias Check}
+\textbf{Prompt card --- fill in the blanks and reuse.}
+\begin{lstlisting}[style=fsprompttext]
+I am a non-statistics major analysing [context; synthetic or approved open data]. The file [file] has [n] rows and [k] columns: [var1] ([type, unit, missing codes]), [var2] ([type, unit, missing codes]). My question is [overview / missing counts / scoped summaries]. Please write R (base R) and Python (pandas, numpy) code that reads the file as raw text, prints rows, columns and missing counts by code first, converts missing codes explicitly, prints the valid n for every summary, and checks minima, maxima and variable types before summarising. State the seed if anything is random. Separate results, interpretation and assumptions; no causal or population claim unless the design supports it. Follow the five-clause prompt contract.
+\end{lstlisting}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{2.8}
+\end{frame}
+
+\appendix
+
+\section{Appendix: All Prompts and the Prompt Card}
+
+\begin{frame}[fragile,label=fs28-app-intro]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is collected here as a plain-text listing, so each one can be copied straight from the PDF: the three lab prompts, the weak prompt (do not use), the improved prompt, the three follow-up prompts and the prompt card. The improved prompt is split into three parts: copy parts 1--3 in order; the part and continued labels are outside the listings and are not part of the prompt. Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{2.8}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-lab1]{Appendix: Lab Prompt 1 (Counts Before Summaries)}
+\textbf{Lab prompt 1 --- counts before summaries.}
+\begin{lstlisting}[style=fsprompttext]
+Describe this file, and first report the rows and columns that you read. Then, for each column, report its type, its unit if it has one, and the number of missing values, naming how missingness is coded. Then summarise sleep and commute by reporting the n that you used, the mean, the median, and the sample standard deviation. Show the code or the formula for every number, and state whether you executed it.
+\end{lstlisting}
+\FSID{2.8.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-lab2]{Appendix: Lab Prompt 2 (Data Dictionary)}
+\textbf{Lab prompt 2 --- improve the data dictionary.}
+\begin{lstlisting}[style=fsprompttext]
+Here is a short data dictionary and the first ten rows of the file. Improve the dictionary by giving a definition, a type, a unit, and the allowed values for each variable.
+\end{lstlisting}
+\FSID{2.8.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-lab3]{Appendix: Lab Prompt 3 (Sampling Critique)}
+\textbf{Lab prompt 3 --- critique the sampling plan.}
+\begin{lstlisting}[style=fsprompttext]
+Critique this sampling plan. Name each likely bias, and say which direction it might push the sleep and commute results. Propose a better design.
+\end{lstlisting}
+\FSID{2.8.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-weak]{Appendix: Weak Prompt (Do Not Use)}
+\textbf{Weak prompt --- do not use.}
+\begin{lstlisting}[style=fsprompttext]
+Describe this survey and tell me how much CUHK students sleep and how long they commute.
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-imp1]{Appendix: Improved Prompt (1 of 3)}
+\textbf{Improved prompt, part 1 of 3.} Copy parts 1--3 in order.
+\begin{lstlisting}[style=fsprompttext]
+I am a non-statistics major running a Copilot lab on synthetic teaching data. The file w02_survey_synthetic.csv has 60 rows and 6 columns: id (identifier), faculty (nominal: Arts, Business, Engineering, Medicine, Science, Social Science), year (ordinal, 1-4), sleep_hours (numeric, hours; missing coded as a blank or the text unknown), commute_min (numeric, minutes; missing coded as -99) and satisfaction_1to5 (ordinal, 1 = lowest to 5 = highest). My question is: what does this file contain, how much is missing and by which code, and what are the scoped summaries for these 60 respondents?
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-imp2]{Appendix: Improved Prompt (2 of 3, Continued)}
+\textbf{Improved prompt, part 2 of 3 (continued).} Copy immediately after part 1.
+\begin{lstlisting}[style=fsprompttext]
+Please write R code (base R) and Python code (pandas, numpy) that: (1) reads the file as raw text and prints the rows, columns and missing count by code for every column first; (2) converts the missing codes explicitly and prints the valid n for sleep, for commute and for both together; (3) reports mean, median, sample standard deviation, minimum and maximum for sleep and commute, and counts for faculty, year and satisfaction; (4) checks the minimum of each numeric column and states what sampling design would be needed before any claim about CUHK students.
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-imp3]{Appendix: Improved Prompt (3 of 3, Continued)}
+\textbf{Improved prompt, part 3 of 3 (continued).} Copy immediately after part 2.
+\begin{lstlisting}[style=fsprompttext]
+There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language and no population claim. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{2.8.1, 2.8.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-f1]{Appendix: Follow-Up Prompt 1}
+\textbf{Follow-up 1 --- debugging and explaining.}
+\begin{lstlisting}[style=fsprompttext]
+Here is the error or warning I got: [paste it]. Explain what it means, show what changed in the corrected code, and tell me what read.csv in R and read_csv in pandas each do by default with blanks, the text unknown and the number -99.
+\end{lstlisting}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-f2]{Appendix: Follow-Up Prompt 2}
+\textbf{Follow-up 2 --- check assumptions and bias.}
+\begin{lstlisting}[style=fsprompttext]
+Which of these summaries could be biased by who chose to reply, and in which direction might each bias push sleep and commute? Say where the direction is unknown, and do not invent population shares.
+\end{lstlisting}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-f3]{Appendix: Follow-Up Prompt 3}
+\textbf{Follow-up 3 --- cross-check.}
+\begin{lstlisting}[style=fsprompttext]
+Recompute the same overview in the other language and list every number that differs, with the default responsible (standard-deviation denominator, quantile definition, missing-value handling).
+\end{lstlisting}
+\FSID{2.8.3, 2.8.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fs28-app-card]{Appendix: Prompt Card}
+\textbf{Prompt card --- fill in the blanks and reuse.}
+\begin{lstlisting}[style=fsprompttext]
+I am a non-statistics major analysing [context; synthetic or approved open data]. The file [file] has [n] rows and [k] columns: [var1] ([type, unit, missing codes]), [var2] ([type, unit, missing codes]). My question is [overview / missing counts / scoped summaries]. Please write R (base R) and Python (pandas, numpy) code that reads the file as raw text, prints rows, columns and missing counts by code first, converts missing codes explicitly, prints the valid n for every summary, and checks minima, maxima and variable types before summarising. State the seed if anything is random. Separate results, interpretation and assumptions; no causal or population claim unless the design supports it. Follow the five-clause prompt contract.
+\end{lstlisting}
+\FSID{2.8}
+\end{frame}

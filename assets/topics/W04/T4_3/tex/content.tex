@@ -1,0 +1,1279 @@
+% v1.4 | Topic 4.3 Transformations | LO W4.2
+% Numbers verified in data/verify_T4_3_v14.py; figures from data/fig_*.csv
+% (\addplot table); code/outputs/prompts shipped alongside. No per-slide
+% source lines: credits on final slide + docs/SOURCES.md.
+% Copy-ready prompt listings (Kan 2026-12-10): plain text only, no maths,
+% straight quotes, breaklines on, at least \small; students copy from slides.
+\lstdefinestyle{fscopy}{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm,aboveskip=2mm,belowskip=2mm}
+\begin{frame}{Topic Roadmap}
+\FSLO{\textbf{W4.2} --- Justify a transformation and interpret results on the original scale.}
+\begin{itemize}\fsitems[0.9em]
+\item \FSKey{4.3.1} Log, square-root and reciprocal transformations: what each does to spacing and order.
+\item \FSKey{4.3.2} When and why: four honest reasons, multiplicative data, and the danger of zeros.
+\item \FSKey{4.3.3} Interpreting on the original scale: medians, geometric means, and ratios.
+\item 4.3.1 shows one full \FSConcept{Prompt--Code--Result--C.R.O.S.S.} loop in R and Python; 4.3.2 and 4.3.3 show what changed in the prompt, with key output and defaults --- every prompt remains copy-ready in the appendix, with code and outputs shipped.
+\end{itemize}
+\FSID{4.3}
+\end{frame}
+
+\section{Log, square-root and reciprocal transformations}
+\begin{frame}{Predict First: One Distant Household}
+\FSPredict{One of 40 households earns far more than the rest. Before seeing any picture, predict: will taking $\log_{10}$ of every income move that household closer to the bulk, push it further away, or leave the spacing unchanged? What happens to the order of the households?}
+\FSID{4.3.1}
+\end{frame}
+% FS-ID: 4.3.1 | FS-STAGE: question
+\begin{frame}{Monthly Incomes of Forty Households}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we have recorded the monthly incomes of $40$ households,
+and suppose that these incomes are measured in thousands of Hong Kong
+dollars.
+\item The data are invented for teaching \FSSynthetic,
+and they describe no real households.
+\item The mean income is HK\$34.09 thousand, whereas the median income is
+only HK\$28.55 thousand.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: question
+\begin{frame}{One Household Far From Every Other Bar}
+\begin{itemize}\fsitems[0.9em]
+\item One household earns HK\$176.5 thousand, and this single household sits
+far away from every other household in the sample.
+\item In fact, $30$ of the $40$ households earn less than HK\$40 thousand,
+so most households are clustered at the lower end of the scale.
+\item How can we draw a picture in which we see both the \FSKey{bulk} of the
+households and that one distant household at the same time?
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: question, visual
+\begin{frame}{The Incomes on Their Original Scale}
+\begin{itemize}\fsitems[0.7em]
+\item The histogram below shows the incomes on their original scale, and
+the one household at HK\$176.5 thousand forces the axis to stretch, so
+the bulk of the households is squeezed into the first two bars.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.9cm,ybar,bar width=16pt,ymin=0,ymax=23,
+  xlabel={monthly income (HK\$ thousand), bins of width 20, $n=40$},ylabel={households},
+  title={Right-skewed: 30 of 40 households below HK\$40k, one at HK\$176.5k},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=centre,y=count] {data/fig_income_hist.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+\textbf{Takeaway:} A \FSConcept{transformation} rescales the axis so that the bulk
+spreads out and the tail is pulled in. \FSSynthetic\ {\small Figure redrawn from the R/Python histogram counts in \texttt{outputs/}.}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: concept
+\begin{frame}{What a Transformation Is}
+\begin{definition}
+A \emph{transformation} replaces each observation $x_i$ by a new value
+$y_i=g(x_i)$, where the function $g$ is stated explicitly before any
+computation begins.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item In this topic, we study three transformations, and we shall compare
+what each of them does to a right tail.
+\item The first transformation is the \FSConcept{logarithm}, which sends $x$ to
+$y=\log_{10}x$ and which requires $x>0$.
+\item The second transformation is the \FSConcept{square root}, which sends $x$
+to $y=\sqrt{x}$ and which requires $x\ge0$.
+\item The third transformation is the \FSConcept{reciprocal}, which sends $x$ to
+$y=1/x$ and which requires $x\ne0$.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: concept
+\begin{frame}{Three Transformations, Three Domains}
+\begin{itemize}\fsitems[0.8em]
+\item The \emph{logarithm} $g(x)=\log_{10}x$ has domain $x>0$, and it pulls
+the right tail in strongly while turning equal \FSKey{ratios} into equal gaps.
+\item The \emph{square root} $g(x)=\sqrt{x}$ has domain $x\ge0$, and it pulls
+the right tail in more gently while allowing the value zero.
+\item The \emph{reciprocal} $g(x)=1/x$ has domain $x\ne0$, and for $x>0$ it
+pulls large values in but \FSWarn{reverses the order} of the observations.
+\item The reciprocal reverses the order only within the positive values,
+because across zero it does not reverse the order in this simple way.
+\item \textbf{Takeaway:} We must state the function $g$ and its
+\emph{domain} before we compute anything, because the logarithm of zero or
+of a negative value does not exist.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: visual, concept
+\begin{frame}{Compression: Equal Doublings, Shrinking Gaps}
+\begin{itemize}\fsitems[0.7em]
+\item Consider the five values $x=10,20,40,80,160$, and notice that each
+step \emph{doubles} the value of $x$.
+\item The figure plots the square root and the logarithm of these values,
+and both curves flatten as $x$ grows.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.3cm,xlabel={$x$},ylabel={transformed value},
+  title={Log gaps constant at 0.301; both curves flatten (derivatives fall)},
+  legend pos=north west,xmin=0,xmax=170,ymin=0,ymax=14]
+\addplot[FSBlue,mark=*,mark size=2.6pt] table[col sep=comma,x=x,y=sqrt] {data/fig_compression.csv};
+\addlegendentry{$\sqrt{x}$}
+\addplot[FSTeal,mark=square*,mark size=2.6pt] table[col sep=comma,x=x,y=log10] {data/fig_compression.csv};
+\addlegendentry{$\log_{10}x$}
+\node[font=\small\bfseries,anchor=west] at (axis cs:84,12.4) {$\sqrt{160}=12.65$};
+\node[font=\small\bfseries,anchor=west] at (axis cs:84,2.6) {$\log_{10}160=2.204$};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: visual, concept
+\begin{frame}{Reading the Compression Figure}
+\begin{itemize}\fsitems[0.9em]
+\item On the logarithmic scale, every doubling of $x$ adds exactly the same
+gap of $0.301$, so the five logarithmic values are equally spaced.
+\item On the square-root scale, the successive gaps are $1.31$, $1.85$,
+$2.62$ and $3.70$, so these gaps grow, but they grow ever more slowly
+relative to $x$ itself.
+\item The flattening of both curves means that each curve has a falling
+\emph{derivative} as $x$ increases.
+\item In other words, each further doubling of $x$ buys a smaller step on
+the transformed scale than the doubling before it bought.
+\item \textbf{Takeaway:} This shrinking step is precisely the mechanism by
+which the transformation pulls the right tail in towards the bulk.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: proposition
+\begin{frame}{Order: Preserved by Log and Root, Reversed by Reciprocal}
+\begin{proposition}
+Suppose that two values satisfy $0<a<b$. Then their logarithms satisfy
+$\log_{10}a<\log_{10}b$, and their square roots satisfy
+$\sqrt{a}<\sqrt{b}$, but their reciprocals satisfy $1/a>1/b$.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item Because the logarithm and the square root preserve the ordering, every
+\emph{order statistic} and any median \emph{interval} transforms together
+with the data under these two transformations.
+\item Under the reciprocal transformation of positive data, however, the
+largest observation becomes the smallest transformed value.
+\item One caveat remains for quantiles that are defined by
+\emph{averaging}, as happens for the median when $n$ is even, and we examine
+this caveat in ``Coming Back: What Survives the Return Trip?''.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: proof
+\begin{frame}{Proof of the Ordering Proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The functions $\log_{10}$ and $\sqrt{\cdot}$ are both
+\emph{strictly increasing}, so each of them preserves every inequality
+between observations and therefore preserves the whole ordering.
+\item For the reciprocal, we compute the difference
+$1/a-1/b=(b-a)/(ab)$, and this difference is positive whenever $0<a<b$, so
+the inequality between the reciprocals points the other way.
+\item In the income data, the maximum income of $176.5$ maps to
+$1/176.5=0.0057$, and this value is the \emph{smallest} of all the
+reciprocals.
+\item The minimum income of $7.1$ maps to $1/7.1=0.1408$, and this value is
+the \emph{largest} of all the reciprocals.
+\item \textbf{Takeaway:} After a reciprocal transformation, a large value on
+the new scale means a \emph{small} value on the original scale, and we must
+say so on the axis.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: example, visual
+\begin{frame}{Worked Example: The Same 40 Incomes on a Log Scale}
+\begin{itemize}\fsitems[0.7em]
+\item We now apply the transformation $y=\log_{10}x$ to each of the $40$
+incomes \FSSynthetic, and we draw the histogram of the transformed values.
+\item On this logarithmic scale, the shape is roughly \emph{symmetric},
+although one high value still remains apart from the rest.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.3cm,ybar,bar width=22pt,ymin=0,ymax=16,
+  xlabel={$\log_{10}$(income in HK\$ thousand), bins of width 0.2, $n=40$},ylabel={households},
+  title={On the log scale the shape is roughly symmetric, one high value remains},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSTeal!50,draw=FSTeal] table[col sep=comma,x=centre,y=count] {data/fig_log_hist.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: example, solution
+\begin{frame}{Solution: Reading the Log-Scale Histogram}
+\begin{itemize}\fsitems[0.8em]
+\item The bin counts on the logarithmic scale are $3,5,8,14,7,2,0,1$, and
+these counts sum to $40$, as they must.
+\item The shape is much more symmetric than the shape in ``The Incomes on Their Original Scale'', although a gap
+and one high value still remain in the right tail.
+\item The transformed values run from $\log_{10}7.1=0.851$ up to
+$\log_{10}176.5=2.247$.
+\item The mean of the transformed values is $1.441$ and their median is
+$1.456$, so the mean and the median now lie close together.
+\item On the square-root scale, bins of width $2$ give the counts
+$0,8,20,9,2,0,1$, so the square root tells the same story as the logarithm,
+but it tells the story more gently.
+\item \textbf{Takeaway:} The transformation changed the \emph{spacing} of
+the observations and not the data themselves, because all $40$ households
+are still there.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: formula, proposition, proof
+\begin{frame}{Log Differences Are Ratios}
+\begin{proposition}
+Suppose that $a$ and $b$ are both positive. Then a difference on the
+$\log_{10}$ scale is the logarithm of a ratio, and we have
+\begin{align*}
+\log_{10}b-\log_{10}a=\log_{10}\!\left(\frac{b}{a}\right).
+\end{align*}
+\end{proposition}
+\begin{proofup}[Derivation]
+We write $a=10^{u}$ and $b=10^{v}$, so that $u=\log_{10}a$ and
+$v=\log_{10}b$. We then divide the two powers, and we obtain
+\begin{align*}
+\frac{b}{a}=\frac{10^{v}}{10^{u}}=10^{\,v-u}
+\quad\Longrightarrow\quad
+\log_{10}\!\left(\frac{b}{a}\right)=v-u=\log_{10}b-\log_{10}a.
+\end{align*}
+\end{proofup}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: formula, concept
+\begin{frame}{Interpreting a Log Difference}
+\begin{itemize}\fsitems[0.9em]
+\item A \emph{doubling} always adds $+\log_{10}2=0.301$ on the logarithmic
+scale, whether the value doubles from $10$ to $20$ or from $100$ to $200$.
+\item A log difference of $0.1$ corresponds to a \emph{ratio} of
+$10^{0.1}=1.259$ on the original scale.
+\item In percentage terms, a log difference of $0.1$ therefore means that
+the larger value is about $25.9\%$ higher than the smaller value.
+\item The number $0.1$ is not $0.1$ of anything on the original scale,
+because a log difference measures a ratio and never an amount.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: prompt
+\begin{frame}{Weak Prompt, Improved Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} (next slide, in full) names no file, no variable, no units, no log base and no centre, so the tool must guess, and its guess cannot be checked.
+\item An \FSGood{improved prompt} states the role, the data, the question and the method, and asks for runnable R and Python code whose output we then audit.
+\item Every prompt here is \FSKey{complete in a plain-text block} --- copy it directly from the slide; all are collected again in the appendix at the end.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-transform-incomes-weak]{The Weak Prompt, in Full (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Log my income data and tell me the average.
+\end{lstlisting}
+It names no file, no variable, no units, no log base and no centre, so the tool must guess, and its guess cannot be checked.
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs43-transform-incomes-prompt]{The Improved Prompt, in Full (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. The
+file income_synthetic.csv has 40 rows: household (integer id) and
+monthly_income_hkd_thousand (numeric, HK$ thousand per month, ratio
+scale, no missing-value code; check for missing values anyway).
+Question: how do log10, square-root and reciprocal transformations
+change the shape and the summaries, and which order do they
+preserve? Method: summaries on each scale plus histogram counts
+(width 20 originally, width 0.2 on log10).
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-transform-incomes-prompt-2]{The Improved Prompt, in Full (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy) that
+prints rows, missing counts and valid n first; states the log base
+explicitly everywhere; checks the domain and the shape before and
+after transforming; and separates computed results, interpretation
+and assumptions. There is no randomness, so no seed is needed; say
+so. No causal language: these are synthetic teaching data. Follow
+the five-clause prompt contract pasted above.
+\end{lstlisting}
+Paste the two parts together as one prompt in Copilot (CUHK account), after the five-clause prompt contract; synthetic or approved open data only.
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/transform_incomes.R}
+\begin{itemize}\fsitems[0.35em]
+\item Diagnostics first: rows, missing count and valid $n$ are printed \FSKey{before} any statistic, and every income is checked positive before a logarithm is taken.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=19]{code/transform_incomes.R}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/transform_incomes.py}
+\begin{itemize}\fsitems[0.35em]
+\item The Python code mirrors the R code line by line, so any disagreement between the outputs is itself a finding.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: code
+\begin{frame}[fragile]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/transform_incomes.py}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transform_incomes_r.txt}
+{\small Verbatim output of running \texttt{code/transform\_incomes.R} with Rscript; the R version actually used is printed in the output. Not typed by hand.}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: output
+\begin{frame}[fragile]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/transform_incomes_python.txt}
+{\small Verbatim output of running \texttt{code/transform\_incomes.py}; the Python, numpy and pandas versions actually used are printed in the output.}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: output
+\begin{frame}{Reading the Output: Defaults That Matter}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{The log base differs by default.} In R, \texttt{log()} is the natural log (base $e$) and \texttt{log10()} must be asked for; in Python, \texttt{np.log} is likewise base $e$ and \texttt{np.log10} is base 10. The outputs show both: mean $\ln x = 3.3186$ against mean $\log_{10}x = 1.4413$.
+\item The two bases agree where they should: $\exp(\text{mean }\ln x) = 27.62 = 10^{1.4413}$, because back-transforming with the matching inverse gives the same geometric mean either way.
+\item Histogram counts sum to $n=40$ on both scales ($10,20,7,1,1,0,0,0,1$ and $3,5,8,14,7,2,0,1$); the histogram figures earlier are redrawn from exactly these counts.
+\item The reciprocal output confirms the order reversal numerically: the largest income gives the smallest reciprocal, $0.0057$.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs43-transform-incomes-follow]{Follow-Up Prompts: Making the Output More Checkable}
+\FSKey{Follow-up 1 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Here is the error or warning I got: [paste it]. Explain what it
+means and give corrected code, showing what changed.
+\end{lstlisting}
+The output changes from a guess to an explained fix you can re-run.
+
+\FSKey{Follow-up 2 --- Explain the defaults} (copy the block):
+\begin{lstlisting}[style=fscopy]
+What base does log() use in R and np.log in Python, and where did
+the code override it?
+\end{lstlisting}
+This is how a base-$e$ answer labelled $\log_{10}$ surfaces.
+
+\FSKey{Follow-up 3 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Draw both histograms in R and Python. Do the bin counts agree with
+the printed counts, and with each other?
+\end{lstlisting}
+\FSID{4.3.1}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: ai,verify
+\begin{frame}{C.R.O.S.S. Audit of This Output}
+\begin{itemize}\fsitems[0.5em]
+\item \textbf{Count.} $n=40$ households, no missing values, all incomes positive, so every logarithm exists.
+\item \textbf{Recompute.} Mean $34.09$, median $28.55$, mean $\log_{10}$ $1.4413$ and both histogram count sets match the hand calculations in this subtopic.
+\item \textbf{Other tools.} R and Python agree on every printed number; a spreadsheet column of \texttt{LOG10} values is a third check.
+\item \textbf{Statistical principles.} The base is stated everywhere, and no centre on a transformed scale is reported as if it were on the original scale.
+\item \textbf{Sources and scope.} The data are synthetic \FSSynthetic, so nothing here describes real Hong Kong households.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+\section{When and why}
+\begin{frame}{Predict First: Zeros and a Constant}
+\FSPredict{Your counts contain zeros, so $\log_{10}x$ does not exist. A classmate adds $1$ first and computes $\log_{10}(x+1)$. Predict: does the choice of added constant change only the labels, or can it change the conclusions?}
+\FSID{4.3.2}
+\end{frame}
+% FS-ID: 4.3.2 | FS-STAGE: concept
+\begin{frame}{Four Honest Reasons to Transform}
+\begin{itemize}\fsitems[0.8em]
+\item A transformation is a tool with a stated purpose, and it is not a
+cosmetic fix that we apply because a picture looks untidy.
+\item The first goal is to \emph{see structure differently}, because the
+bulk of the incomes became visible only after we took logarithms.
+\item The second goal is to \emph{reduce skew}, so that extreme values
+become less extreme and our summaries describe the bulk of the data.
+\item The third goal is to \emph{assist modelling}, because many methods
+behave better when the spread is roughly constant and the shape is roughly
+symmetric, as Weeks 10--11 will show.
+\item The fourth goal is to \emph{straighten a relationship} in a
+scatterplot, so that a straight line can summarise the relationship, as in
+Topic 4.2.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: concept, example
+\begin{frame}{An Illustration: County Populations}
+\begin{remark*}
+Consider the populations of counties as an illustration of these goals. The
+county populations are strongly right-skewed on the original scale, but they
+are roughly symmetric after we apply $\log_{10}$. On the logarithmic scale, a
+positive association between population and population change also becomes
+visible, whereas the original scale had hidden this association.
+\end{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item The county example shows the first two goals working together, because
+the transformation both reveals the structure and reduces the skew.
+\item We should always be able to name which of the four goals in ``Four Honest Reasons to Transform'' our
+transformation is meant to serve.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: concept, visual
+\begin{frame}{Multiplicative Data Belong on a Log Scale}
+\begin{itemize}\fsitems[0.7em]
+\item When change is naturally \emph{proportional}, as it is for growth
+rates, ratios and fold-changes, equal ratios should look equal in our
+picture.
+\item Only the logarithmic scale achieves this, and the positions on the
+logarithmic row below are computed from
+$\text{position}=20+40\log_2(x/10)$ rather than sketched by eye.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.3cm,xlabel={position on scale},ylabel={},
+  title={10 to 20 and 100 to 200: same ratio, same log gap 0.301},
+  xmin=0,xmax=210,ymin=0.4,ymax=2.6,ytick={1,2},yticklabels={original,log$_{10}$}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue] table[col sep=comma,x=original,y expr={1}] {data/fig_two_scales.csv};
+\addplot[only marks,mark=square*,mark size=3pt,FSTeal] table[col sep=comma,x=logpos,y expr={2}] {data/fig_two_scales.csv};
+\node[font=\small\bfseries,fill=white,inner sep=1pt] at (axis cs:15,0.62) {gap 10};
+\node[font=\small\bfseries] at (axis cs:150,1.35) {gap 100};
+\node[font=\small\bfseries] at (axis cs:40,2.35) {gap 0.301};
+\node[font=\small\bfseries] at (axis cs:172.9,2.35) {gap 0.301};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: concept, visual
+\begin{frame}{Reading the Two Scales}
+\begin{itemize}\fsitems[0.9em]
+\item On the original scale, the step from $10$ to $20$ is a gap of $10$,
+whereas the step from $100$ to $200$ is a gap of $100$.
+\item The original scale therefore draws the second step ten times as wide
+as the first step, even though both steps are doublings.
+\item On the logarithmic scale, both steps have the same gap of $0.301$,
+because the logarithm responds to the \emph{ratio} and not to the amount.
+\item \textbf{Takeaway:} We should choose the scale that matches how the
+quantity actually changes, and we must decide whether that change is
+\emph{additive} or \FSKey{multiplicative}.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: caution, example
+\begin{frame}{Zeros and Added Constants}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Caution:} The logarithm of zero does not exist, so we cannot
+take logarithms of data that contain zeros.
+\item A common fix is to add a constant first and to compute
+$\log_{10}(x+c)$ for some chosen constant $c>0$.
+\item The answer, however, depends on the constant $c$ that we choose, and
+we must report this dependence rather than hide it.
+\item To see the size of the problem, we compare the value $x=0$ with the
+value $x=10$ under three different choices of the constant $c$.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: caution, example, solution
+\begin{frame}{Solution: The Same Pair, Three Different Gaps}
+\begin{itemize}\fsitems[0.8em]
+\item If we choose $c=0.1$, then the gap is
+$\log_{10}(10.1)-\log_{10}(0.1)=2.004$ log units.
+\item If we choose $c=1$, then the gap is
+$\log_{10}(11)-\log_{10}(1)=1.041$ log units.
+\item If we choose $c=10$, then the gap is
+$\log_{10}(20)-\log_{10}(10)=0.301$ log units.
+\item The same pair of values is therefore ``$2$ log units apart'' or
+``$0.3$ log units apart'' purely because of our choice of the constant $c$.
+\item A conclusion that changes when we change an arbitrary constant is not
+a conclusion about the data at all.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: caution, concept
+\begin{frame}{Choosing the Strength of a Transformation}
+\begin{itemize}\fsitems[0.9em]
+\item If zeros are common in our data, then the square root at least
+\emph{allows} those zeros, because $\sqrt{0}=0$ is perfectly well defined.
+\item The square root does not, however, dissolve a \emph{spike} at zero,
+because a large pile of zeros remains a large pile after the transformation.
+\item In that situation, we should model the zeros separately, or we should
+state the constant $c$ that we added and show how sensitive our conclusions
+are to that choice.
+\item We must never transform the data merely in order to obtain a
+``better'' result, because the purpose of the transformation must be stated
+in advance, as in ``Four Honest Reasons to Transform''.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: example, transfer, visual
+\begin{frame}{Transfer Example: A Colony That Doubles}
+\begin{itemize}\fsitems[0em]
+\item Suppose that a colony \FSSynthetic\ contains $3,6,12,24,48$ thousand cells
+at successive hours, so that the colony \emph{doubles} every hour.
+\item The hourly increases are $3,6,12,24$ thousand cells, so the growth
+looks as though it is accelerating on the original scale.
+\end{itemize}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.55cm,xlabel={hour},ylabel={$\log_2$(cells, thousands)},
+  title={Doubling on a $\log_2$ scale: straight line, $+1$/hour},xmin=-0.3,xmax=4.3,ymin=1,ymax=6.2,
+  xtick={0,1,2,3,4}]
+\addplot[FSBlue,mark=*,mark size=3pt] table[col sep=comma,x=hour,y=log2cells] {data/fig_colony.csv};
+\node[font=\small\bfseries,anchor=east] at (axis cs:2.7,5.95) {48 thousand};
+\node[font=\small\bfseries,anchor=west] at (axis cs:0.15,3.6) {3 thousand, doubling hourly};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: example, transfer
+\begin{frame}{Reading the Colony Example}
+\begin{itemize}\fsitems[0.9em]
+\item On a $\log_2$ scale, the five counts become
+$1.585,2.585,3.585,4.585,5.585$.
+\item The steps on this scale are therefore exactly $1$ per hour, and the
+five points lie on a straight line.
+\item The straight line tells us at a glance that the growth is a steady
+\emph{doubling}, and the slope of the line is the doubling rate itself.
+\item \textbf{Takeaway:} The same mathematics serves incomes, colonies and
+epidemics, because in each case the change is multiplicative and the
+logarithmic scale is the natural scale.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.2 | FS-STAGE: prompt
+% W4-B collapse (Kan-approved): full Prompt-Code-Result-C.R.O.S.S. loop kept
+% for 4.3.1 only; later loops = prompt diff + key output/defaults + audit.
+% Full weak/improved/follow-up prompts remain copy-ready in the appendix;
+% code/output files shipped alongside.
+\begin{frame}[label=fs43-choose-transform-diff]{What Changed in the Prompt: Choosing a Transformation}
+\footnotesize\begin{itemize}\fsitems[0.25em]
+\item Same skeleton as the full loop (4.3.1): role, synthetic file, counts first, log base explicit, domain/shape checked before and after, results/interpretation/assumptions separated, no seed, no causal language, five-clause contract, Copilot (CUHK), synthetic/approved open data only.
+\item The weak prompt was only: ``My counts have zeros. Just add 1 and log them, OK?'' --- no file, variable, units, log base or centre, so the tool must guess and its guess cannot be checked.
+\item \FSKey{What changed:} the data are named (24 days, \texttt{returns\_per\_day}, zeros are real values, no missing-value code) and the question becomes whether a log is defensible with zeros present, and how sensitive it is to $c$ in $\log_{10}(x+c)$ for $c=0.1, 1, 10$.
+\item It also demands: count zeros first, compare $\sqrt{x}$ with $\log_{10}(x+c)$, report the 0-vs-10 gap for each $c$, and check a doubling colony ($3, 6, 12, 24, 48$ thousand cells hourly) on a $\log_2$ scale.
+\item Full prompts are copy-ready in the appendix of this deck; shipped \texttt{code/choose\_transform.R/.py} and verbatim \texttt{outputs/choose\_transform\_r.txt}, \texttt{choose\_transform\_python.txt}, checked by running.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-choose-transform-keyout]{Key Output: Choosing a Transformation (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/choose_transform_r.txt}
+\small\begin{itemize}\fsitems[0.25em]
+\item Python (3.12.3, numpy 1.26.4, pandas 2.1.4) prints identical numbers; \texttt{np.log2} is explicit --- bare \texttt{np.log} would give steps of $\ln 2\approx0.693$, not $1$.
+\item Shipped code counts zeros \FSKey{before} transforming, because the zero count decides whether a logarithm is even available.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[label=fs43-choose-transform-defaults]{Reading the Output: Defaults That Matter}
+\begin{itemize}\fsitems[0.55em]
+\item The diagnostics come first: 24 days, no missing values, and \FSNum{4 zeros (16.7\%)} --- a substantial spike that no transformation will dissolve.
+\item The sensitivity is the story: the 0-vs-10 gap is $2.004$, $1.041$ or $0.301$ log units depending only on $c$, and the mean of $\log_{10}(x+c)$ moves from $0.4049$ to $1.1759$. An unstated $c$ makes the result uncheckable.
+\item The square root needs no constant: $\sqrt{0}=0$, mean $\sqrt{x}=2.0339$, and the zeros stay visible as zeros.
+\item \FSWarn{Base matters again:} R \texttt{log2()} and Python \texttt{np.log2} give colony steps of exactly $1.000$; the default natural log would give $0.693$ per doubling.
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[label=fs43-choose-transform-cross]{C.R.O.S.S. Audit of This Output}
+\small\begin{itemize}\fsitems[0.3em]
+\item \textbf{Count.} $n=24$ days, 4 of them zero; the zeros are real counts, not missing values, and were not deleted.
+\item \textbf{Recompute.} The three gaps $2.004$, $1.041$, $0.301$ match the hand calculation in ``Solution: The Same Pair, Three Different Gaps''.
+\item \textbf{Other tools.} R and Python agree on every number, including the colony steps of $1.000$.
+\item \textbf{Statistical principles.} The purpose (seeing multiplicative structure) is stated in advance, and the arbitrary constant is reported with its sensitivity, not hidden.
+\item \textbf{Sources and scope.} Synthetic returns and a synthetic colony \FSSynthetic; no claim about any real shop or organism.
+\item Follow-ups (appendix, copy-ready): what zero share would make you model zeros separately (name a threshold and a two-part analysis, not $\log_{10}(x+1)$ by habit)? Redo with $c=0.5$ and $c=2$ --- conclusions that flip with $c$ are fragile. Why is $\log_2$ natural for a doubling colony, and what does a slope of 1 per hour mean?
+\end{itemize}
+\FSID{4.3.2}
+\end{frame}
+
+\section{Interpreting on the original scale}
+\begin{frame}{Predict First: Averaging on the Log Scale}
+\FSPredict{You average the $\log_{10}$ incomes and then compute $10^{\text{average}}$. Predict: do you recover the arithmetic mean income, the median, or something else --- and will it be larger or smaller than the arithmetic mean?}
+\FSID{4.3.3}
+\end{frame}
+% FS-ID: 4.3.3 | FS-STAGE: concept, proposition
+\begin{frame}{Coming Back: What Survives the Return Trip?}
+\begin{proposition}[Order statistics back-transform exactly]
+Suppose that the transformation $g$ is strictly increasing, so that it
+preserves the ordering of the observations, as we proved in ``Proof of the Ordering Proposition''. Then every
+\emph{order statistic} and any median \emph{interval} transforms exactly
+with the data, and applying the inverse function $g^{-1}$ returns the
+original value unchanged.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item A quantile that is defined by \emph{averaging} two order statistics,
+however, does not behave in this exact way.
+\item Our median for an even sample size $n$ is defined by such an average,
+so the median is the case that needs care.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: proof
+\begin{frame}{Proof Idea: Why Averaging Breaks Exactness}
+\begin{itemize}\fsitems[0.8em]
+\item The middle observation stays in the middle after a strictly increasing
+transformation, so a single middle value returns exactly when we transform
+back.
+\item Averaging is the exception, because in general we have
+$\tfrac12(g(a)+g(b))\ne g((a+b)/2)$ for a nonlinear function $g$.
+\item Interpolated quartiles and percentiles fail in the same way, because
+they also average or interpolate between order statistics.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: example, solution
+\begin{frame}{Solution: Back-Transforming the Income Median}
+\begin{itemize}\fsitems[0.9em]
+\item In the income data, where $n=40$, the two middle values are $28.2$ and
+$28.9$, so the median income is $28.55$ thousand Hong Kong dollars.
+\item Back-transforming the median of the logarithms gives
+$\sqrt{28.2\times28.9}=28.548$, and back-transforming via the square roots
+gives $28.549$.
+\item The discrepancy is negligible in this example, but it is
+\textbf{not exact in general}, and the gap grows when the two middle values
+lie far apart.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: formula, definition
+\begin{frame}{The Back-Transformed Mean Is a Geometric Mean}
+\begin{definition}
+Suppose that $x_1,\ldots,x_n$ are all positive. Their \FSConcept{geometric mean}
+is the $n$th root of their product, and we write
+\[
+G=\left(\prod_{i=1}^{n}x_i\right)^{1/n},
+\qquad\text{equivalently}\qquad
+\log_{10}G=\frac1n\sum_{i=1}^{n}\log_{10}x_i .
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The second formula says that the logarithm of the geometric mean is
+exactly the arithmetic mean of the logarithms.
+\item It follows that when we average the logarithms and then transform back,
+the quantity that we obtain is the \emph{geometric} mean and not the
+arithmetic mean.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: formula, example, solution
+\begin{frame}{Solution: Three Centres for the Income Data}
+\begin{itemize}\fsitems[0.8em]
+\item The mean of the $\log_{10}$ incomes is $1.4413$, so the geometric mean
+income is $G=10^{1.4413}=27.62$ thousand Hong Kong dollars.
+\item The three centres of the income data are therefore ordered as
+follows: the geometric mean is $27.62$, the median is $28.55$, and the
+arithmetic mean is $34.09$ thousand Hong Kong dollars.
+\item In symbols, we have geometric mean $27.62$ $<$ median $28.55$ $<$
+arithmetic mean $34.09$ thousand Hong Kong dollars.
+\item The geometric mean is a legitimate centre for multiplicative data, but
+it is \textbf{not} the arithmetic mean.
+\item We must therefore name the geometric mean as what it is whenever we
+report it.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: proposition, caution, proof
+\begin{frame}{Why the Mean Does Not Come Back: Jensen's Caution}
+\begin{proposition}
+Suppose that the data are positive and are not all equal. Then the geometric
+mean is strictly smaller than the arithmetic mean, so back-transforming a
+mean of logarithms understates the mean on the original scale.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The exponential function is \emph{convex}, so Jensen's inequality
+tells us that the average of the exponentials exceeds the exponential of the
+average.
+\item In symbols, we have $\frac1n\sum 10^{y_i}\ge10^{\bar y}$, and equality
+holds only when all of the values $y_i$ are equal.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: proposition, caution, example
+\begin{frame}{Checking Jensen's Caution Numerically}
+\begin{itemize}\fsitems[0.8em]
+\item As a small check, the values $10$ and $40$ have arithmetic mean $25$,
+whereas their geometric mean is $\sqrt{400}=20$.
+\item The gap between the two means grows with the spread on the logarithmic
+scale.
+\item For roughly lognormal data, the ratio of the arithmetic mean to the
+geometric mean is approximately $e^{\sigma^2/2}$, where $\sigma$ is the
+standard deviation of $\ln x$.
+\item In the income data, this approximation gives $1.216$, whereas the
+actual ratio is $1.234$, so the approximation is close but not exact.
+\item If we reported $27.62$ as ``the average income'' without the word
+\emph{geometric}, then we would understate the arithmetic mean by about
+HK\$6.5 thousand in this example.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: example, interpret
+\begin{frame}{Reporting on the Original Scale}
+\begin{fsexample}[A defensible report]
+``Incomes were right-skewed (synthetic, $n=40$). The median household income
+was HK\$28.6k; the geometric mean was HK\$27.6k and the arithmetic mean
+HK\$34.1k, pulled up by one household at HK\$176.5k. On the $\log_{10}$ scale
+the distribution was roughly symmetric.''
+\end{fsexample}
+\begin{itemize}\fsitems[0.9em]
+\item This report is defensible because it names every centre that it
+quotes, and it states the scale on which the shape was judged.
+\item The next page turns these features of the report into rules that we
+can apply to our own writing.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: example, interpret
+\begin{frame}{Rules for Reporting a Transformed Analysis}
+\begin{itemize}\fsitems[0.8em]
+\item We must \FSKey{name the centre} that we report, because the median,
+the geometric mean and the arithmetic mean answer different questions.
+\item We must \FSKey{convert differences into ratios}, because a group that
+lies $0.1$ higher on the $\log_{10}$ scale has a \emph{geometric mean}
+income about $25.9\%$ higher, whatever the baseline may be.
+\item That ratio statement is not a statement about mean earnings, because
+it concerns the geometric mean and not the arithmetic mean.
+\item We must \textbf{keep the units attached} to every number, because the
+value $1.441$ is measured in $\log_{10}$(HK\$ thousand) and it is not
+HK\$1,441.
+\item These statements describe the $40$ synthetic households in our sample,
+and they support no claim about Hong Kong households in general.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: ai, verify
+
+% FS-ID: 4.3.3 | FS-STAGE: prompt
+% W4-B collapse (Kan-approved): see note at 4.3.2. The C.R.O.S.S. audit for
+% this loop is the hand-off + AI-and-verification frames that follow.
+\begin{frame}[label=fs43-back-transform-diff]{What Changed in the Prompt: Back-Transforming}
+\footnotesize\begin{itemize}\fsitems[0.25em]
+\item Same skeleton as the full loop (4.3.1): role, synthetic file, counts first, log base explicit, domain/shape checked before and after, results/interpretation/assumptions separated, no seed, no causal language, five-clause contract, Copilot (CUHK), synthetic/approved open data only.
+\item The weak prompt was only: ``Average the logs and convert back to get the average income'' --- no file, variable, units, log base or centre, so the tool must guess and its guess cannot be checked.
+\item \FSKey{What changed:} the data are named (40 households, \texttt{monthly\_income\_hkd\_thousand}, HK\$ thousand per month, ratio scale, no missing-value code) and the question becomes what averaging on the $\log_{10}$ scale and back-transforming actually gives, against the arithmetic mean and the median.
+\item It also demands the geometric mean by name, back-transformed medians, the AM/GM ratio, how a $0.1$ $\log_{10}$ difference is reported on the original scale, and the sd of $\ln x$ with its divisor stated.
+\item Full prompts are copy-ready in the appendix of this deck; shipped \texttt{code/back\_transform.R/.py} and verbatim \texttt{outputs/back\_transform\_r.txt}, \texttt{back\_transform\_python.txt}, checked by running.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-back-transform-keyout]{Key Output: Back-Transforming (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/back_transform_r.txt}
+\small\begin{itemize}\fsitems[0.25em]
+\item Python (3.12.3, numpy 1.26.4, pandas 2.1.4) prints identical numbers, stating \texttt{ddof} explicitly because numpy's default divisor differs from R's.
+\item Shipped code computes \texttt{10\^{}mean(log10(x))} and \FSKey{names} it a geometric mean in the output, never ``the mean''.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[label=fs43-back-transform-defaults]{Reading the Output: Defaults That Matter}
+\small\begin{itemize}\fsitems[0.35em]
+\item The back-transformed mean is the \FSConcept{geometric mean}, HK\$27.62k --- below the median ($28.55$) and well below the arithmetic mean ($34.09$). Reporting it as ``the average income'' would understate the arithmetic mean by about HK\$6.5k: this is the \FSWarn{back-transform bias} of Jensen's caution, with AM/GM $=1.234$.
+\item A $0.1$ gap on the $\log_{10}$ scale is a ratio of $1.2589$, i.e. a geometric mean about $25.9\%$ higher --- a statement about geometric means, not about mean earnings.
+\item \FSWarn{The divisor differs.} R \texttt{sd()} divides by $n-1$ ($0.6340$ for $\ln x$); numpy \texttt{std()} divides by $n$ by default ($0.6260$) unless \texttt{ddof=1}. The lognormal approximation $\exp(\sigma^2/2)=1.216$ uses the divide-by-$n$ $\sigma$, and it is close to, but not equal to, the actual AM/GM of $1.234$.
+\item Back-transformed medians ($28.548$ via logs, $28.549$ via roots) sit next to the median $28.55$ but are not exactly it, because the even-$n$ median averages.
+\item Follow-ups (appendix, copy-ready): derive why the back-transformed mean is a geometric mean; where R \texttt{sd()} and numpy \texttt{std()} differ and which divisor the $\exp(\sigma^2/2)$ check used ($0.6340$ vs $0.6260$); rewrite the results paragraph naming every centre with units attached.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}{C.R.O.S.S. Audit: Hand-Off to Verification}
+We now run the \FSConcept{C.R.O.S.S.} audit on the key output above, so the full cycle is visible: prompt (diff slide and appendix), then code and result (shipped files, key output shown), then verify, then interpret. The audit below uses a deliberately flawed AI claim about exactly these numbers.
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}{AI and Verification: The Average That Changed Units}
+\begin{fsai}
+``The average log income is 1.44, so the average household earns HK\$1,440.
+The log transformation proves incomes are really symmetric, so the mean and
+median are equal.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We audit this output with the \emph{C.R.O.S.S.} checklist, and we begin
+by counting and recomputing.
+\item \textbf{Count.} The sample contains $n=40$ households, and every income
+is positive, so every logarithm exists.
+\item \textbf{Recompute.} We find that $10^{1.4413}=27.62$ thousand Hong Kong
+dollars, and this value is the geometric mean, whereas the arithmetic mean
+is $34.09$ and the median is $28.55$ thousand Hong Kong dollars.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: ai, verify
+\begin{frame}{AI and Verification, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{Other tools.} We should recompute the summaries in Excel from
+the column of logarithms, so that a second tool confirms the arithmetic.
+\item \textbf{Statistical principles.} The value $1.44$ lies on the
+$\log_{10}$(HK\$ thousand) scale \FSHcode{H3}, and symmetry after a
+transformation does not make the mean and the median equal on the original
+scale \FSHcode{H4}.
+\item \textbf{Sources and scope.} The data are synthetic, so the output
+supports no claim about any real population of households.
+\item \textbf{Takeaway:} Every transformed number must be able to state its
+\emph{scale}, its \emph{centre}, and its way back to the original units.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}{Predict First: New Data, Same Ideas}
+\FSPredict{The exercises use new numbers, not the worked-example incomes. Before computing, predict which is larger after a reciprocal transformation: $1/25$ or $1/50$ --- and what a $0.2$ gap on the $\log_{10}$ scale means as a percentage.}
+\FSID{4.3}
+\end{frame}
+% FS-ID: 4.3.1, 4.3.2 | FS-STAGE: practice
+\begin{frame}{Exercises I: Transform and Justify (Outcome W4.2)}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a set of reaction times includes several zeros, and suppose
+that a classmate proposes to analyse $\log_{10}(x+0.01)$. Using ``Zeros and Added Constants'' and ``Solution: The Same Pair, Three Different Gaps'',
+explain the danger in this proposal, and propose two alternatives.
+\end{enumerate}
+\FSID{4.3.1, 4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.1, 4.3.2 | FS-STAGE: practice
+\begin{frame}{Exercises I, Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{1}
+\item Suppose that the values $25$ and $50$ are transformed by taking
+reciprocals. Compute both transformed values, state which value is larger
+after the transformation, and interpret the result.
+\item Suppose that a variable is already roughly symmetric, with no zeros and
+no outliers. Should you take logarithms of this variable ``for safety''?
+Justify your answer.
+\end{enumerate}
+\FSID{4.3.1, 4.3.2}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: practice
+\begin{frame}{Exercises II: Interpret on the Original Scale}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that two groups differ by $0.2$ on the $\log_{10}$ income
+scale. Express this difference on the original scale.
+\item For a new dataset (not the worked-example incomes), the median of
+$\sqrt{x}$ is $6.10$. Square this value, compare your answer with the median
+of $x$, which is $37.25$, and explain any difference that you find.
+\end{enumerate}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3.3 | FS-STAGE: practice
+\begin{frame}{Exercises II, Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item An AI tool reports the following sentence about a new dataset whose
+arithmetic mean income is HK\$52.30k. ``The mean $\log_{10}$ income is
+$1.6021$, so the mean income is HK\$40.00k.'' Correct this sentence.
+\end{enumerate}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{Scope sentence:} A transformation is a change of scale that we
+make for stated reasons, and our conclusions must return to the original
+units with the centre named.
+\end{itemize}
+\FSID{4.3.3}
+\end{frame}
+
+% FS-ID: 4.3 | FS-STAGE: practice
+\begin{frame}{Stop: Attempt Every Exercise First}
+\begin{itemize}\fsitems[0.9em]
+\item Stop here and attempt every exercise question in full, in writing, before you look at any answer.
+\item In the self-study build, the worked answers follow this slide, one answer to a slide, so that no answer can be read by accident while you are still thinking.
+\item If you are working from the teaching build, attempt the questions first and check your work against the self-study answers afterwards.
+\end{itemize}
+\FSID{4.3}
+\end{frame}
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Question 1}
+\FSAnswer{The gap between zero and the small values is dominated by the
+chosen constant, so the results change when the constant $c$ changes. One
+alternative is to use $\sqrt{x}$, because the square root allows zero. A
+second alternative is to model the zeros separately and to take logarithms of
+the positive part only, while stating this choice explicitly.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Question 2}
+\FSAnswer{The reciprocals are $1/25=0.04$ and $1/50=0.02$, so the smaller
+original value becomes the larger transformed value. On a ``per unit'' scale,
+such as pace rather than speed, this reversal of order must be labelled
+clearly on the axis.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises I, Question 3}
+\FSAnswer{No, you should not take logarithms in this case. We transform only
+for a stated reason, as in ``Four Honest Reasons to Transform'', and taking logarithms of symmetric data
+creates left skew and makes the interpretation harder.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II, Question 1}
+\FSAnswer{The ratio on the original scale is $10^{0.2}=1.585$, so the higher
+group has a geometric mean income about $58.5\%$ higher than the other group,
+and this percentage holds at any baseline, as in ``Rules for Reporting a Transformed Analysis''.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II, Question 2}
+\FSAnswer{Squaring gives $6.10^2=37.21$, which is close to but not equal to
+$37.25$. The agreement is not
+exact, because with an even sample size $n$ the median averages two middle
+values, and averaging does not commute with a nonlinear transformation, as on
+``Proof Idea: Why Averaging Breaks Exactness''. The order statistics themselves, by contrast, back-transform exactly.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}{Answer: Exercises II, Question 3}
+\FSAnswer{Since $10^{1.6021}=40.00$, the value HK\$40.00k is the geometric
+mean income, and it is not the arithmetic mean, which is HK\$52.30k. A correct
+report therefore names the centre that it quotes and keeps the units
+attached to the number, as in ``Solution: Three Centres for the Income Data'' and ``Rules for Reporting a Transformed Analysis''.}
+\FSID{4.3}
+\end{frame}
+\fi
+
+\begin{frame}[fragile,label=fs43-card]{Prompt Card: Transformations (Part 1 of 2)}
+Fill in the blanks in square brackets, then copy the completed block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing [context; synthetic or
+approved open data only]. The file [file] has [n] rows; [variable]
+is [type, unit, scale, missing code, are zeros real?]. My question
+is [shape and summaries after transforming / is log defensible with
+zeros / what does back-transforming give].
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-card-2]{Prompt Card: Transformations (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R (base R) and Python (pandas, numpy) code that prints
+rows, missing counts and valid n first; states the log base
+explicitly (log10 / log2 / ln, never bare log); checks the domain
+and shape before and after; names every centre (arithmetic mean,
+median, geometric mean); and converts log differences to ratios. No
+randomness, so no seed is needed; say so. Separate results,
+interpretation and assumptions; no causal language. Follow the
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
+\end{lstlisting}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{4.3}
+\end{frame}
+
+\begin{frame}{Credits and Data Sources}
+\begin{itemize}\fsitems[0.6em]
+\item The county-populations illustration and the four goals of transforming are adapted from \c{C}etinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics} (OpenIntro), Section 5.7, licensed CC BY-SA 3.0. Wording, figures and all numbers here are our own.
+\item Every dataset in this topic is synthetic teaching data \FSSynthetic, shipped in \texttt{data/}: the 40 household incomes, the 24 days of returns, and the doubling colony.
+\item All figures are drawn in TikZ/PGFPlots from \texttt{data/fig\_*.csv}, generated by \texttt{data/verify\_T4\_3\_v14.py}; the histograms are redrawn from the R/Python counts in \texttt{outputs/}.
+\end{itemize}
+\FSID{4.3}
+\end{frame}
+
+% FS-ID: 4.3.1 | FS-STAGE: case
+\begin{frame}[label=fs43-case-w41]{Authentic Case W4-1: Rounding Twice}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item This is a \FSKey{Type F} case, a false numerical statement: the draft listed the successive square-root gaps for $x=10,20,40,80,160$ as $1.31$, $1.85$, $2.62$ and \FSWarn{$3.71$}.
+\item The first three gaps are correct to two decimal places, so nothing about the sentence looks suspicious at a glance.
+\end{itemize}
+\FSPredict{Before turning the page, recompute the fourth gap, $\sqrt{160}-\sqrt{80}$, yourself. Do you get $3.71$, and if not, where could $3.71$ have come from?}
+\FSID{4.3.1}
+\end{frame}
+\begin{frame}[label=fs43-case-w41-answer]{Authentic Case W4-1: The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item Keeping full precision until the end, we get $\sqrt{160}-\sqrt{80}=12.6491-8.9443=3.7048$, which rounds to \FSGood{$3.70$} at two decimal places, as the corrected slide ``Reading the Compression Figure'' now states.
+\item The wrong value is exactly what rounding twice produces: rounding each root first gives $12.65-8.94=3.71$, so the error was made before the subtraction, not in it.
+\item The rule is therefore to \FSKey{round once, at the end}: carry full precision through every intermediate step, and round only the final reported value, because never rounding before you subtract keeps small errors from changing the last digit.
+\item The C.R.O.S.S. step that catches this is \FSGood{R: Recompute}, and it takes only thirty seconds: any quoted difference can be checked by recomputing it from the unrounded values.
+\end{itemize}
+\FSID{4.3.1}
+\end{frame}
+
+\appendix
+
+\section{Copy-Ready Prompts}
+
+\begin{frame}[fragile,label=fs43-app-transform-incomes-weak]{Copy-Ready Prompts: Transforming Incomes Weak Prompt (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Log my income data and tell me the average.
+\end{lstlisting}
+It names no file, no variable, no units, no log base and no centre, so the tool must guess, and its guess cannot be checked.
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-transform-incomes-improved]{Copy-Ready Prompts: Transforming Incomes Improved Prompt (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. The
+file income_synthetic.csv has 40 rows: household (integer id) and
+monthly_income_hkd_thousand (numeric, HK$ thousand per month, ratio
+scale, no missing-value code; check for missing values anyway).
+Question: how do log10, square-root and reciprocal transformations
+change the shape and the summaries, and which order do they
+preserve? Method: summaries on each scale plus histogram counts
+(width 20 originally, width 0.2 on log10).
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-transform-incomes-improved-2]{Copy-Ready Prompts: Transforming Incomes Improved Prompt (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy) that
+prints rows, missing counts and valid n first; states the log base
+explicitly everywhere; checks the domain and the shape before and
+after transforming; and separates computed results, interpretation
+and assumptions. There is no randomness, so no seed is needed; say
+so. No causal language: these are synthetic teaching data. Follow
+the five-clause prompt contract pasted above.
+\end{lstlisting}
+Paste the two parts together as one prompt in Copilot (CUHK account), after the five-clause prompt contract; synthetic or approved open data only.
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-transform-incomes-followups]{Copy-Ready Prompts: Transforming Incomes Follow-Ups}
+\FSKey{Follow-up 1 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Here is the error or warning I got: [paste it]. Explain what it
+means and give corrected code, showing what changed.
+\end{lstlisting}
+The output changes from a guess to an explained fix you can re-run.
+
+\FSKey{Follow-up 2 --- Explain the defaults} (copy the block):
+\begin{lstlisting}[style=fscopy]
+What base does log() use in R and np.log in Python, and where did
+the code override it?
+\end{lstlisting}
+This is how a base-$e$ answer labelled $\log_{10}$ surfaces.
+
+\FSKey{Follow-up 3 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Draw both histograms in R and Python. Do the bin counts agree with
+the printed counts, and with each other?
+\end{lstlisting}
+\FSID{4.3.1}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-choose-transform-weak]{Copy-Ready Prompts: Choosing a Transformation Weak Prompt (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+My counts have zeros. Just add 1 and log them, OK?
+\end{lstlisting}
+It names no file, no variable, no units, no log base and no centre, so the tool must guess, and its guess cannot be checked.
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-choose-transform-improved]{Copy-Ready Prompts: Choosing a Transformation Improved Prompt (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. The
+file returns_synthetic.csv has 24 rows: day (integer) and
+returns_per_day (count per day, ratio scale, zeros are real values,
+no missing-value code). Question: is a log transformation defensible
+with zeros present, and how sensitive is it to the added constant c
+in log10(x + c) for c = 0.1, 1, 10? Also check a doubling colony (3,
+6, 12, 24, 48 thousand cells hourly) on a log2 scale. Method: count
+zeros first, compare sqrt(x) with log10(x + c), report the 0-vs-10
+gap for each c.
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-choose-transform-improved-2]{Copy-Ready Prompts: Choosing a Transformation Improved Prompt (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy) that
+prints rows, missing counts and valid n first; states the log base
+explicitly everywhere; checks the domain and the shape before and
+after transforming; and separates computed results, interpretation
+and assumptions. There is no randomness, so no seed is needed; say
+so. No causal language: these are synthetic teaching data. Follow
+the five-clause prompt contract pasted above.
+\end{lstlisting}
+Paste the two parts together as one prompt in Copilot (CUHK account), after the five-clause prompt contract; synthetic or approved open data only.
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-choose-transform-followups]{Copy-Ready Prompts: Choosing a Transformation Follow-Ups}
+\FSKey{Follow-up 1 --- Check assumptions} (copy the block):
+\begin{lstlisting}[style=fscopy]
+What share of zeros would make you model the zeros separately
+instead of transforming?
+\end{lstlisting}
+A good answer names a threshold and a two-part analysis, rather than defending $\log_{10}(x+1)$ by habit.
+
+\FSKey{Follow-up 2 --- Sensitivity} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Redo the analysis with c = 0.5 and c = 2. Which conclusions change,
+and which survive?
+\end{lstlisting}
+Conclusions that flip with $c$ must be reported as fragile.
+
+\FSKey{Follow-up 3 --- Explain} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Why is log2 the natural base for a doubling colony, and what does a
+slope of 1 per hour mean in plain words?
+\end{lstlisting}
+\FSID{4.3.2}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-back-transform-weak]{Copy-Ready Prompts: Back-Transforming Weak Prompt (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Average the logs and convert back to get the average income.
+\end{lstlisting}
+It names no file, no variable, no units, no log base and no centre, so the tool must guess, and its guess cannot be checked.
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-back-transform-improved]{Copy-Ready Prompts: Back-Transforming Improved Prompt (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. The
+file income_synthetic.csv has 40 rows: household (integer id) and
+monthly_income_hkd_thousand (numeric, HK$ thousand per month, ratio
+scale, no missing-value code). Question: what exactly do I get when
+I average on the log10 scale and back-transform, how does it compare
+with the arithmetic mean and the median, and how is a 0.1 log10
+difference reported on the original scale? Method: geometric mean,
+back-transformed medians, AM/GM ratio, and the standard deviation of
+ln x with its divisor stated.
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-back-transform-improved-2]{Copy-Ready Prompts: Back-Transforming Improved Prompt (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy) that
+prints rows, missing counts and valid n first; states the log base
+explicitly everywhere; checks the domain and the shape before and
+after transforming; and separates computed results, interpretation
+and assumptions. There is no randomness, so no seed is needed; say
+so. No causal language: these are synthetic teaching data. Follow
+the five-clause prompt contract pasted above.
+\end{lstlisting}
+Paste the two parts together as one prompt in Copilot (CUHK account), after the five-clause prompt contract; synthetic or approved open data only.
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-back-transform-followups]{Copy-Ready Prompts: Back-Transforming Follow-Ups}
+\FSKey{Follow-up 1 --- Explain} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Why is the back-transformed mean a geometric mean? Answer in one
+paragraph, with the formula.
+\end{lstlisting}
+If the tool cannot derive it, do not trust its label for the number.
+
+\FSKey{Follow-up 2 --- Explain the defaults} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Where do R sd() and numpy std() differ, and which divisor did the
+exp(sigma^2/2) check use?
+\end{lstlisting}
+This surfaces the $0.6340$ versus $0.6260$ trap.
+
+\FSKey{Follow-up 3 --- Reporting} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Rewrite my results paragraph naming every centre and keeping the
+units attached to every number.
+\end{lstlisting}
+Compare the rewrite against the rules in ``Rules for Reporting a Transformed Analysis''.
+\FSID{4.3.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-card]{Copy-Ready Prompts: Prompt Card (Part 1 of 2)}
+Fill in the blanks in square brackets, then copy the completed block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing [context; synthetic or
+approved open data only]. The file [file] has [n] rows; [variable]
+is [type, unit, scale, missing code, are zeros real?]. My question
+is [shape and summaries after transforming / is log defensible with
+zeros / what does back-transforming give].
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fs43-app-card-2]{Copy-Ready Prompts: Prompt Card (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R (base R) and Python (pandas, numpy) code that prints
+rows, missing counts and valid n first; states the log base
+explicitly (log10 / log2 / ln, never bare log); checks the domain
+and shape before and after; names every centre (arithmetic mean,
+median, geometric mean); and converts log differences to ratios. No
+randomness, so no seed is needed; say so. Separate results,
+interpretation and assumptions; no causal language. Follow the
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
+\end{lstlisting}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{4.3}
+\end{frame}

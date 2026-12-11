@@ -1,0 +1,1326 @@
+% Topic 2.1 Data rectangles and encoding | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Data: data/survey_synthetic.csv, data/clinic_visits_synthetic.csv,
+% data/w02_air_quality_synthetic_long.csv, data/hand_examples.csv (all synthetic
+% teaching data except IMS loan/county counts, credited at deck end).
+% Every number asserted by data/verify_T2_1_v14.py; expected values in
+% data/T2_1_v14_expected_values.txt. Part B code in code/, verbatim outputs in
+% outputs/. Every student prompt is copy-ready on the slides (and repeated in
+% the closing appendix); prompts/*.md and prompts/*.txt are source only.
+\section{Tidy Data}
+% FS-ID: 2.1.1 | FS-STAGE: predict
+\begin{frame}[label=fs21-predict-tidy]{Predict First: Tidy Data}
+\FSPredict{We survey \FSNum{$60$} students and record \FSNum{$6$} pieces of information about each one. Before we define anything, predict how many rows and columns the table should have --- and what would go wrong if we transposed it, with students as columns?}
+\FSID{2.1.1}
+\end{frame}
+% FS-ID: 2.1.1 | FS-STAGE: question
+\begin{frame}[label=fs21-1]{Before Any Statistic: What Shape Is the Table?}
+\FSLO{W2.1 --- Organise data as a tidy rectangle and check rows, types and missing-value codes immediately after import.}
+\begin{fsquestion}
+Suppose we survey \FSNum{$60$} students and we record \FSNum{$6$} pieces of information about
+each student. How should we arrange the resulting \FSNum{$360$} values so that both
+software and a second human reader can read them without guessing?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item In practice, errors in the \FSWarn{shape} of a table cause more damage
+than errors in the formulas that we later apply to it.
+\item Our main defence against shape errors is the \FSConcept{tidy rectangle},
+which we define and study in this topic.
+\item We therefore settle the shape of the table before we compute any
+statistic from it.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs21-2]{The Tidy Rectangle at a Glance}
+\vspace{-2.5mm}
+The figure below shows the shape that we shall aim for throughout this topic.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[x=1.35cm,y=0.72cm]
+\node[font=\small\bfseries,FSNavy] at (2.95,1.35) {The tidy rectangle: $60\times 6=360$ cells};
+\foreach \r in {0,...,4}{\foreach \c in {0,...,5}{
+  \draw[FSNavy!60,fill=FSBlue!12,line width=0.8pt] (\c,-\r) rectangle (\c+0.9,-\r-0.8);}}
+\draw[line width=1.4pt,FSError] (0,0.15) rectangle (5.9,-0.65);
+\draw[line width=1.4pt,FSTeal] (-0.15,0.15) rectangle (0.75,-4.65);
+\node[font=\small\bfseries,FSError] at (2.95,0.75) {one row $=$ one unit};
+\node[font=\small\bfseries,FSTeal,rotate=90] at (-0.65,-2.25) {one column $=$ one variable};
+\end{tikzpicture}\par}
+\par\medskip
+The \FSGood{tidy} rectangle therefore has \FSNum{$60$} rows for the students and
+\FSNum{$6$} columns for the variables, and every one of its cells can be found
+by naming a student and a variable.
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept
+\begin{frame}[label=fs21-3]{Reading Rows and Columns in the Rectangle}
+\begin{itemize}\fsitems[0.9em]
+\item The red outline in the figure highlights one \FSKey{row}, and each row
+holds everything that we recorded about one unit.
+\item The teal outline in the figure highlights one \FSKey{column}, and each
+column holds one variable measured on every unit.
+\item Each \FSConcept{cell} sits at the meeting point of one row and one column,
+so each cell records one variable for one unit.
+\item We can therefore locate any value in the rectangle by naming its \FSKey{unit}
+and its \FSKey{variable}, and no other information is needed.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept
+\begin{frame}[label=fs21-4]{Variable, Observation, and Value}
+\vspace{-2.5mm}
+\begin{definition}[Data rectangle]
+A \FSConcept{dataset} is a rectangle of $r$ rows and $c$ columns, and we write
+its size as $r\times c$. The symbol $n$ continues to denote the sample size,
+as we defined it in Topic 1.2.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSKey{variable} is one characteristic that we measure on every unit,
+and it occupies exactly one \FSKey{column}, such as the column named
+\texttt{faculty}.
+\item An \FSKey{observation} is everything that we recorded about one unit,
+and it occupies exactly one \FSKey{row} of the rectangle.
+\item A \emph{value} is the single entry in one cell, and it records one
+variable for one unit.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[x=0.95cm,y=0.44cm]
+\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{
+  \draw[FSNavy!55,fill=FSBlue!10,line width=0.8pt] (\c,-\r) rectangle (\c+0.88,-\r-0.8);}}
+\draw[line width=1.6pt,FSTeal] (1.94,0.08) rectangle (2.94,-2.88);
+\draw[line width=1.6pt,FSError] (-0.08,-0.92) rectangle (3.96,-1.88);
+\fill[FSAmber!55] (2.0,-1.0) rectangle (2.88,-1.8);
+\node[font=\small\bfseries,FSTeal] at (2.44,0.55) {variable $=$ column};
+\node[font=\small\bfseries,FSError,anchor=west] at (4.25,-1.4) {observation $=$ row};
+\node[font=\small\bfseries,FSAmber!70!black,anchor=west] at (4.25,-2.45) {value $=$ one cell};
+\end{tikzpicture}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept
+\begin{frame}[label=fs21-5]{The Dimensions of Our Survey Rectangle}
+\begin{itemize}\fsitems[0.8em]
+\item Our survey file \FSSynthetic{} has \FSNum{$r=60$} rows and \FSNum{$c=6$} columns, so the
+rectangle contains \FSNum{$60\times 6=360$} cells in total.
+\item The six variables are named \texttt{id}, \texttt{faculty},
+\texttt{year}, \texttt{sleep\_hours}, \texttt{commute\_min}, and
+\texttt{satisfaction\_1to5}.
+\item The first line of the file is the \FSConcept{header}, which stores the
+variable names rather than an observation.
+\item The file therefore contains \FSNum{$61$} lines but only $60$ observations,
+and Topic 2.2 shows how we check this distinction after importing a file.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept
+\begin{frame}[label=fs21-6]{The Three Tidy Rules}
+\begin{definition}[Tidy data]
+We call data \FSConcept{tidy} when they satisfy the three rules that we state
+below.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item Under the first rule, each \FSKey{variable} forms exactly one column
+of the rectangle.
+\item Under the second rule, each \FSKey{observation} forms exactly one row
+of the rectangle.
+\item Under the third rule, each \FSConcept{cell} holds exactly one value, and
+no cell combines two values into a single entry.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsok,text width=34mm] (a) {\textbf{Rule 1}\\one variable,\\one column};
+\node[fsok,text width=34mm,right=of a] (b) {\textbf{Rule 2}\\one observation,\\one row};
+\node[fsok,text width=34mm,right=of b] (c) {\textbf{Rule 3}\\one cell,\\one value};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept
+\begin{frame}[label=fs21-7]{How Tables Break the Tidy Rules}
+The table below lists \FSNum{five} common \FSWarn{untidy} habits and explains what each habit
+breaks for the \FSKey{reader} who receives the file.
+\par\medskip
+\relax{\centering\small
+\begin{tabular}{@{}p{34mm}p{42mm}p{52mm}@{}}\toprule
+Untidy habit & Example & What breaks\\\midrule
+Two values share one cell & \texttt{Arts/2} & We cannot count faculty and year separately.\\
+A variable hides in the heading & columns \texttt{quiz1} and \texttt{quiz2} & The word ``quiz'' is a hidden variable.\\
+Meaning lives in formatting & a red cell means late & The colour is lost on export, and nothing remains to count.\\
+Header cells are merged & ``Scores'' spans two columns & The import invents names for the columns.\\
+Notes replace data & ``absent wk3'' sits in a comment & We cannot tabulate the absence.\\
+\bottomrule
+\end{tabular}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs21-8]{Why Untidy Habits Matter}
+\begin{itemize}\fsitems[0.9em]
+\item Each of these habits looks \FSWarn{harmless} to the person who types the table,
+because that person already knows what every entry means.
+\item The same habit harms the \FSKey{reader} who receives the file, because the
+meaning now sits where software cannot count it or check it.
+\item We therefore treat \FSConcept{tidiness} as a \FSGood{promise} to the next reader, and we
+keep that promise even when a shortcut looks quicker.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=32mm] (a) {\textbf{Typist}\\knows the meaning};
+\node[fsbad,text width=38mm,right=of a] (b) {\textbf{Reader and software}\\cannot count hidden meaning};
+\node[fsok,text width=32mm,right=of b] (c) {\textbf{Tidy table}\\keeps the promise};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: example
+\begin{frame}[label=fs21-9]{Example: Reading the Survey Rectangle}
+\begin{example}
+The table below shows the first \FSNum{three} rows of the survey file \FSSynthetic{}.
+Identify the \FSKey{unit} of observation, name the \FSKey{variables}, and point out three
+individual \FSConcept{values} in the table.
+\end{example}
+\par\medskip
+\relax{\centering\small
+\begin{tabular}{@{}rlrrrr@{}}\toprule
+\texttt{id} & \texttt{faculty} & \texttt{year} & \texttt{sleep\_hours} &
+\texttt{commute\_min} & \texttt{satisfaction\_1to5}\\\midrule
+1 & Engineering & 1 & 6.1 & 23 & 4\\
+2 & Business & 1 & 6.2 & 35 & 5\\
+3 & Engineering & 2 & 7.6 & 23 & 4\\
+\bottomrule
+\end{tabular}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: example
+\begin{frame}[label=fs21-10]{Solution: Reading the Survey Rectangle}
+\begin{solution*}
+We read the rectangle by naming its unit, its variables, and then its
+individual values.
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{unit} is one student, because each row records everything
+that we know about a single student.
+\item The six columns are the six \FSKey{variables}, and each column measures
+one characteristic on every student.
+\item Student $1$ belongs to \FSGood{Engineering}, student $2$ slept for \FSNum{$6.2$} hours,
+and student $3$ commuted for \FSNum{$23$} minutes.
+\end{itemize}
+\end{solution*}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-11]{Reading Down a Column, and a Warning about Identifiers}
+\begin{itemize}\fsitems[0.9em]
+\item We compute the mean sleep by reading the \FSKey{\texttt{sleep\_hours}} column
+down all \FSNum{$60$} rows of the full file, because that column holds one sleep
+value for every student.
+\item We read \FSConcept{across a row} when we want the full record of one student, and
+we read \FSConcept{down a column} when we want one variable for every student.
+\end{itemize}
+\begin{remark*}
+The column \texttt{id} is an \FSWarn{identifier} rather than a measurement, as
+we explained in Topic 1.3, so averaging it would be meaningless. Identifiers
+label the units, and they do not measure any characteristic of those units.
+\end{remark*}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: example
+\begin{frame}[label=fs21-12]{The Same Rectangle in Other Disciplines}
+The same \FSConcept{rectangular shape} appears in many disciplines, and only the \FSKey{unit}
+changes from one dataset to the next.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=3.5mm,every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] (t) {Same shape, different unit};
+\node[fsbox,text width=62mm,below=of t] (a) {\textbf{Survey} {\scriptsize(synthetic data)}\\row $=$ student, \FSNum{$60\times 6$}};
+\node[fsbox,text width=62mm,below=of a] (b) {\textbf{Loans}\\row $=$ loan, \FSNum{$50$} rows};
+\node[fsbox,text width=62mm,below=of b] (c) {\textbf{Counties}\\row $=$ county, \FSNum{$3{,}142\times 14$}};
+\draw[fsarrow] (a)--(b); \draw[fsarrow] (b)--(c);
+\end{tikzpicture}\par}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-13]{The Unit Changes, but the Shape Does Not}
+\begin{itemize}\fsitems[0.9em]
+\item In the loans dataset, each row records one loan, and the rectangle
+contains \FSNum{$50$} rows in total.
+\item In the counties dataset, each row records one county, and the
+rectangle contains \FSNum{$3{,}142\times 14=43{,}988$} cells in total.
+\item The three datasets differ in size and in subject matter, but they
+share the same rectangular discipline of \FSConcept{one row per unit}.
+\item We should therefore ask of every table \FSKey{what one row represents},
+because the answer fixes the meaning of every count that follows.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+\section{One Row per Unit}
+% FS-ID: 2.1.2 | FS-STAGE: predict
+\begin{frame}[label=fs21-predict-grain]{Predict First: One Row per Unit}
+\FSPredict{One clinic patient visits \FSNum{$5$} times in a month. In a table with one row per visit, how many rows does that patient occupy --- and will frequent visitors form a larger share of the rows or of the patients?}
+\FSID{2.1.2}
+\end{frame}
+% FS-ID: 2.1.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs21-14]{The Grain of a Table}
+\begin{definition}[Grain]
+The \FSConcept{grain} of a table is the answer to the question of what one row
+represents. A table sits at the \FSGood{right grain} for an analysis when each unit
+of interest appears in exactly one row.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The grain \FSKey{``one row per student''} and the grain \FSKey{``one row per student
+per quiz''} are both legitimate choices for a course dataset.
+\item The two grains are not interchangeable, because the first grain gives
+$60$ rows for our survey while the second grain gives one row for every
+student--quiz pair.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=14mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=46mm] (a) {\textbf{Grain A}\\one row per student\\\FSNum{$60$} rows};
+\node[fsver,text width=52mm,right=of a] (b) {\textbf{Grain B}\\one row per student--quiz\\one row for every pair};
+\draw[fsarrow,line width=1.2pt] (a)--node[above,font=\small\bfseries,fill=white,inner sep=1pt]{different grain} (b);
+\end{tikzpicture}\par}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: concept
+\begin{frame}[label=fs21-15]{When the Grain Goes Wrong}
+\begin{itemize}\fsitems[0.9em]
+\item Trouble starts when the grain is \FSWarn{unstated or mixed}, because the reader
+cannot tell what a single row is supposed to represent.
+\item Suppose most rows represent students, but one student who replied
+twice occupies \FSWarn{two rows} of the same table.
+\item That student then counts \FSWarn{twice} in every summary, even though nobody
+intended to give that student extra weight.
+\item Our first check on any file is therefore not a statistic at all,
+because we must first \FSKey{count the rows} and say \FSKey{what one row is}.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-16]{Example: Patients or Visits at a Hong Kong Clinic}
+\begin{example}
+Suppose a Hong Kong clinic dataset \FSSynthetic{} records every \FSKey{visit} made during
+one month. The chart below shows how many \FSKey{patients} made $1$, $2$, $3$, $4$,
+or $5$ visits. How many patients and how many visit rows does the dataset
+contain, and what share of each group comes from patients who visited at
+least \FSNum{$3$} times?
+\end{example}
+\par\smallskip
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=3.5cm,ybar,bar width=34pt,ymin=0,ymax=28,
+  title={Clinic (synthetic data): frequent visitors generate many rows},
+  xlabel={visits per patient in the month},ylabel={patients},
+  xtick={1,2,3,4,5},ytick={0,5,10,15,20,25},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  enlarge x limits=0.12]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1.2pt]
+  table[x=visits_per_patient,y=patients,col sep=comma]{data/clinic_visits_synthetic.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-17]{Solution: The Grain Changes the Answer at the Clinic}
+\begin{solution*}
+We count patients first and visit rows second, because the two counts answer
+different questions.
+\begin{itemize}\fsitems[0.65em]
+\item The clinic saw $20+24+18+12+6=\FSNum{80}$ patients, and those
+patients made $20+48+54+48+30=\FSNum{200}$ \FSKey{visits}, which is a mean of
+$200/80=2.5$ visits per patient.
+\item Patients who visited at least $3$ times number $18+12+6=36$, so they
+form $36/80=\FSNum{45\%}$ of the patients.
+\item Those same patients generated $54+48+30=132$ visit rows, so they form
+$132/200=\FSNum{66\%}$ of the rows in a visit-level table.
+\end{itemize}
+\end{solution*}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-18]{Frequent Visitors Dominate Rows, Not Patients}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=3.9cm,ybar,bar width=44pt,ymin=0,ymax=78,
+  xtick={1,2},xticklabels={{share of patients},{share of visit rows}},
+  ylabel={patients or rows (\%)},ytick={0,20,40,60},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
+  nodes near coords style={font=\small\bfseries},
+  point meta=y,enlarge x limits=0.45]
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1.2pt,
+  restrict expr to domain={\thisrow{x}}{0.5:1.5}]
+  table[x=x,y=share_pct,col sep=comma]{data/figure_clinic_shares.csv};
+\addplot[fill=FSAmber!50,draw=FSAmber,line width=1.2pt,
+  restrict expr to domain={\thisrow{x}}{1.5:2.5}]
+  table[x=x,y=share_pct,col sep=comma]{data/figure_clinic_shares.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\par\smallskip
+\begin{itemize}\fsitems[0.5em]
+\item The gap is a consequence of the \FSKey{grain}, so a report about \FSKey{patients} must use the \FSNum{$45\%$} share,
+because each patient should count once in that report.
+\item A report about workload may use the \FSNum{$66\%$} share,
+because frequent visitors genuinely generate most of the clinic's work.
+\item Reading visit rows as patients would overstate the patient count by
+a factor of \FSNum{$2.5$}, so we state the grain before the sample size.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-19]{Example: One Duplicated Row}
+\begin{example}
+Suppose \FSNum{$13$} of the \FSNum{$60$} students in our survey \FSSynthetic{} belong to Arts.
+Suppose further that one Arts row is \FSWarn{duplicated} when two files are pasted
+together. What happens to the \FSKey{Arts proportion} and to the sample size $n$?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item Before the duplication, the table contains exactly one row for each
+of the $60$ students.
+\item After the duplication, the table contains $61$ rows, although the
+survey still covers only \FSNum{$60$} distinct students.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-20]{Solution: One Duplicated Row Moves Every Proportion}
+\begin{solution*}
+We compute the Arts proportion before and after the duplication, and then we
+compare the two answers.
+\begin{itemize}\fsitems[0.4em]
+\item \FSGood{Before} the duplication, the proportion is
+$\hat p=13/60=\FSNum{0.217}$, and the sample size is $n=60$.
+\item \FSWarn{After} the duplication, the proportion is
+$\hat p=14/61=\FSNum{0.230}$, and the sample size has grown to $n=61$.
+\end{itemize}
+\end{solution*}
+\par\smallskip
+
+\FSID{2.1.2}
+\end{frame}
+
+\begin{frame}{Solution: One Duplicated Row Moves Every Proportion --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11cm,height=4.5cm,ybar,bar width=44pt,ymin=0,ymax=26,
+  xtick={1,2},xticklabels={{before ($n=60$)},{after ($n=61$)}},
+  ylabel={Arts (\%)},ytick={0,5,10,15,20,25},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1,zerofill]{\pgfplotspointmeta}\%},
+  nodes near coords style={font=\small\bfseries},
+  point meta=y,enlarge x limits=0.45]
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1.2pt,
+  restrict expr to domain={\thisrow{x}}{0.5:1.5}]
+  table[x=x,y=arts_pct,col sep=comma]{data/figure_duplicated_arts.csv};
+\addplot[fill=FSError!45,draw=FSError,line width=1.2pt,
+  restrict expr to domain={\thisrow{x}}{1.5:2.5}]
+  table[x=x,y=arts_pct,col sep=comma]{data/figure_duplicated_arts.csv};
+\end{axis}
+\end{tikzpicture}\par}
+
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-21]{Why One Duplicated Row Matters}
+\vspace{-2.5mm}
+\begin{itemize}\fsitems[0.9em]
+\item Nobody changed faculty during the pasting, yet the reported
+proportion moved from \FSNum{$21.7\%$} to \FSNum{$23.0\%$}.
+\item The duplicated student is now \FSWarn{counted twice}, and every other student
+is diluted in comparison.
+\item The error is \FSWarn{silent}, because the table still looks like a tidy
+rectangle even though one unit appears twice.
+\end{itemize}
+\begin{remark*}
+A duplicated row is really a \FSConcept{weighting error}, because the duplicated
+unit receives double weight in every mean, proportion, and model. Topic 2.2
+shows how unique-identifier checks catch this error. The clinic example shows the
+same weighting at work legitimately, because a patient who visits $5$ times
+rightly occupies $5$ rows of a visit-level table but only $1$ row of a
+patient-level table.
+\end{remark*}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: concept
+\begin{frame}[label=fs21-22]{Wide and Long: The Same Data at Two Grains}
+Repeated measurements can sit in either of two shapes, and the two shapes
+carry the same information at different grains.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=20mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=50mm] (w) {\textbf{Wide}: 3 students $\times$ 3 quizzes\\3 rows, 4 columns};
+\node[fsver,text width=50mm,right=of w] (l) {\textbf{Long}: one row per pair\\9 rows, 3 columns};
+\draw[fsarrow,line width=1.2pt] (w)--node[above,font=\small\bfseries,fill=white,inner sep=1pt]{reshape} (l);
+\end{tikzpicture}\par}
+\par\medskip
+\begin{itemize}\fsitems[0.8em]
+\item In the \FSConcept{wide} shape, the \FSKey{occasion} \FSWarn{hides} inside the column names,
+so each student occupies a single row.
+\item In the \FSConcept{long} shape, the occasion becomes a \FSGood{variable} in its own
+right, so each student--quiz pair occupies a single row.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fs21-23]{How Reshaping Changes the Row Count}
+\begin{proposition}
+When we reshape data on $u$ units measured on $k$ occasions from the wide
+shape to the long shape, the number of rows is \FSKey{multiplied by $k$}, so the
+long table contains \FSNum{$uk$} rows.
+\end{proposition}
+\begin{proofup}
+Each unit contributes exactly $k$ rows to the long table, because the unit
+appears once for every occasion. The long table therefore contains $uk$
+rows in total, which gives \FSNum{$3\times 3=9$} rows in the figure on the previous
+frame. This count assumes that we \FSGood{retain every} unit--occasion row, and
+dropping the \FSWarn{missing} occasions would give fewer rows.
+\end{proofup}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-24]{Example: Reshaping Repeated Quiz Marks}
+\begin{example}
+Suppose a gradebook \FSSynthetic{} records \FSNum{$60$} students, and each student has a
+mark out of \FSNum{$20$} on each of \texttt{quiz1}, \texttt{quiz2}, and
+\texttt{quiz3} in wide form. We reshape the gradebook into \FSConcept{long form} with
+the columns \texttt{id}, \texttt{quiz}, and \texttt{mark}. Suppose \FSNum{$2$}
+students were \FSWarn{absent} for quiz 2 and $1$ student was absent for quiz 3. How
+many rows does the long table contain, and how many of those rows carry an
+actual mark?
+\end{example}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-25]{Solution: Reshaping Repeated Quiz Marks}
+\begin{solution*}
+We count the long rows first, and then we subtract the rows whose mark is
+\FSWarn{missing} because the student was absent.
+\begin{align*}
+\text{long rows} &= 60\ \text{students}\times 3\ \text{quizzes}=180,\\
+\text{missing marks} &= 2\ (\text{quiz 2})+1\ (\text{quiz 3})=3,\\
+\text{rows with a mark} &= 180-3=177.
+\end{align*}
+Every value in the \texttt{mark} column shares the \FSGood{same unit}, namely marks
+out of \FSNum{$20$}, so summarising the marks overall or separately by
+\texttt{quiz} is \FSGood{meaningful}.
+\end{solution*}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-26]{Example: Hourly Air Quality at Four Hong Kong Stations}
+\begin{example}
+Suppose an environmental dataset \FSSynthetic{} records hourly PM$_{2.5}$ readings,
+measured in $\mu$g/m$^3$, at the Central, Kwun Tong, Sha Tin, and Tuen Mun
+monitoring stations over one day. The wide file holds one row per station
+and one column per hour, and $5$ readings are missing while sensors are
+maintained. We reshape the data into the long file
+\texttt{w02\_air\_quality\_synthetic\_long.csv} with the columns
+\texttt{station}, \texttt{hour}, and \texttt{pm25\_ug\_m3}. How large is
+each shape, and which station has the highest mean reading?
+\end{example}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=16mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=48mm] (w) {\textbf{Wide}: one row per station\\\FSNum{$4$} rows $\times$ \FSNum{$25$} columns};
+\node[fsver,text width=52mm,right=of w] (l) {\textbf{Long}: one row per station-hour\\\FSNum{$96$} rows $\times$ \FSNum{$3$} columns};
+\draw[fsarrow,line width=1.2pt] (w)--node[above,font=\small\bfseries,fill=white,inner sep=1pt]{reshape} (l);
+\end{tikzpicture}\par}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example
+\begin{frame}[label=fs21-27]{Solution: Long Form Lets the Hour Speak}
+\begin{solution*}
+We count the rows of each shape first, and then we average the readings that
+are present within each station.
+\begin{itemize}\fsitems[0.65em]
+\item The wide shape contains $4$ station rows and $25$ columns, namely the
+station name plus $24$ hourly columns, whereas the long shape contains
+$4\times 24=\FSNum{96}$ station-hour rows in $3$ columns.
+\item Only $96-5=\FSNum{91}$ long rows carry a reading, because $5$ readings
+are \FSWarn{missing}, so each station mean below averages $22$ or $23$ valid
+hours rather than the full $24$ hours.
+\item Central has the highest station mean at \FSNum{$27.8$} $\mu$g/m$^3$,
+and the mean over all $91$ readings is \FSNum{$21.3$} $\mu$g/m$^3$.
+\end{itemize}
+\end{solution*}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-28]{Central Reads Highest, and the Hour Is Now a Variable}
+\vspace{-2.5mm}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=3.55cm,ybar,bar width=30pt,ymin=0,ymax=33,
+  xtick={1,2,3,4},
+  xticklabels={{Central\\$n=23$},{Kwun Tong\\$n=23$},{Sha Tin\\$n=22$},{Tuen Mun\\$n=23$}},
+  xticklabel style={align=center,font=\small},
+  ylabel={mean PM$_{2.5}$ ($\mu$g/m$^3$)},ytick={0,10,20,30},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1,zerofill]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small\bfseries},
+  point meta=y,xmin=0.25,xmax=4.75]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1.2pt]
+  table[x=x,y=mean_pm25,col sep=comma]{data/figure_air_station_means.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\par\smallskip
+\begin{itemize}\fsitems[0.35em]
+\item Because \texttt{hour} is now a \FSKey{variable}, we can group the same
+table by hour and study how pollution varies through the day.
+\item Sha Tin has only \FSNum{$22$} valid hours against $23$ elsewhere, so the
+overall mean of \FSNum{$21.3$} $\mu$g/m$^3$ weights it very slightly less.
+\item We report \FSWarn{missing} readings beside every mean, because the
+count behind a mean is part of the result.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-29]{What Long Form Must Not Do}
+\begin{itemize}\fsitems[0.7em]
+\item We \FSWarn{must not} stack \FSWarn{unlike measures} into one \texttt{value} column,
+because sleep, commute time, and satisfaction do not share a common unit.
+\item The mean of such a stacked column would mix hours, minutes, and scale
+points, so the resulting number would be \FSWarn{meaningless}.
+\item Long form is legitimate only when it repeats one quantity across
+occasions, as the quiz marks repeat across the three quizzes.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=30mm] (a) {sleep\\hours};
+\node[fsbox,text width=30mm,right=of a] (b) {commute\\minutes};
+\node[fsbox,text width=32mm,right=of b] (c) {satisfaction\\scale points};
+\node[fsbad,text width=34mm,below=3mm of b] (d) {\textbf{one stacked mean}\\mixes three units: meaningless};
+\draw[fsarrow,line width=1.2pt,FSError] (a)--(d);
+\draw[fsarrow,line width=1.2pt,FSError] (b)--(d);
+\draw[fsarrow,line width=1.2pt,FSError] (c)--(d);
+\end{tikzpicture}\par}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-30]{Missing Rows and the Legitimate Long Pattern}
+\begin{itemize}\fsitems[0.9em]
+\item Reshaping also relocates the \FSKey{missing} data, because an absent
+student now appears as a row whose mark is missing rather than as an empty
+cell in a wide table.
+\item The air-quality example shows the \FSGood{legitimate} pattern, because
+every long row repeats the \FSGood{same quantity}, PM$_{2.5}$ in
+$\mu$g/m$^3$, across station-hours.
+\item Grouping that long table by \texttt{station} or by \texttt{hour} is
+therefore \FSGood{meaningful}, because the quantity being averaged never
+changes its unit.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=38mm] (a) {\textbf{One quantity}\\PM$_{2.5}$ in $\mu$g/m$^3$};
+\node[fsver,text width=38mm,right=of a] (b) {\textbf{Repeated across}\\station-hours};
+\node[fsok,text width=38mm,right=of b] (c) {\textbf{Group by}\\station or hour};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}\par}
+\FSID{2.1.2}
+\end{frame}
+
+\section{CSV and XLSX}
+% FS-ID: 2.1.3 | FS-STAGE: predict
+\begin{frame}[label=fs21-predict-formats]{Predict First: CSV and XLSX}
+\FSPredict{A spreadsheet holds the identifier \texttt{00123}. If we save and reopen the file, predict what value is actually stored --- and whether anything on screen warns us.}
+\FSID{2.1.3}
+\end{frame}
+% FS-ID: 2.1.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs21-31]{A File Is Not Just a Table: CSV versus XLSX}
+The \FSKey{file format} decides what travels with the numbers, and it therefore
+decides what can change \FSWarn{silently} while the file moves between machines.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] (t) {What travels with the numbers?};
+\node[fsbox,text width=64mm,below=of t] (c) {\textbf{CSV}: values only\\plain text, one rectangle};
+\node[fswarn,text width=64mm,below=of c] (x) {\textbf{XLSX}: values $+$ formulas\\$+$ formatting $+$ sheets};
+\draw[fsarrow,line width=1.2pt] (c)--(x);
+\end{tikzpicture}\par}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: concept
+\begin{frame}[label=fs21-32]{What Each Format Carries}
+\vspace{-2.5mm}
+\begin{itemize}\fsitems[0.35em]
+\item A \FSConcept{CSV} file stores plain text and values only, so the file
+contains exactly one rectangle and nothing else.
+\item An \FSConcept{XLSX} file stores a workbook with formulas, formatting, and
+sheets, so the file carries much more than the values themselves.
+\item As a format carries more material with the numbers, we have more
+material to \FSKey{check} before we trust the values.
+\item The extra material is not automatically bad, but it is automatically
+our \FSWarn{responsibility} to inspect.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] at (-3.4,0.95) {CSV: one layer to check};
+\node[fsok,text width=42mm] at (-3.4,0.25) {\textbf{values as text}};
+\node[font=\small\bfseries,FSNavy] at (3.4,0.95) {XLSX: four layers to check};
+\node[fswarn,text width=42mm] at (3.4,0.5) {values};
+\node[fswarn,text width=42mm] at (3.4,0.0) {formulas};
+\node[fswarn,text width=42mm] at (3.4,-0.5) {formatting};
+\node[fswarn,text width=42mm] at (3.4,-1.0) {several sheets};
+\end{tikzpicture}\par}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: concept
+\begin{frame}[label=fs21-33]{Choosing a Format: What Each One Preserves}
+The table below compares the two formats \FSKey{property by property}, so that we
+can choose between them \FSKey{deliberately} rather than by \FSWarn{habit}.
+\par\medskip
+\relax{\centering\small\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}p{32mm}p{48mm}p{48mm}@{}}\toprule
+& \FSConcept{CSV} & \FSConcept{XLSX}\\\midrule
+Contents & The file stores values as text. & The file stores values, formulas, and sheets.\\
+Types & The file stores no types, so software guesses them. & The file stores a type for each cell, and that type may be wrong.\\
+Multiple tables & Each file holds one rectangle. & A workbook holds several sheets, and we must ask which sheet is the data.\\
+Human editing & Editing the file by hand is awkward. & Editing is easy, and the data are easy to damage.\\
+Reproducibility & Reproducibility is excellent, because we can diff the text. & Reproducibility is weaker, because sheets and formulas can hide.\\
+\bottomrule
+\end{tabular}\par}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs21-34]{Neither Format Is Simply Better}
+\begin{itemize}\fsitems[0.9em]
+\item Neither format is simply \FSWarn{``better''} than the other, because each
+format protects against a different kind of mistake.
+\item CSV is the safer \FSGood{archive and exchange} format, because nothing
+hidden inside the file can disagree with the values that we see.
+\item XLSX is a convenient \FSKey{working} format when the workbook holds
+one tidy rectangle, when its formulas are documented, and when meaning
+never lives in colour or merged cells alone.
+\item Whichever format we receive, the \FSKey{first-look checks} of Topic 2.2 still
+apply before we analyse anything.
+\end{itemize}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: example
+\begin{frame}[label=fs21-35]{Example: Three Silent Changes a Spreadsheet Can Make}
+\vspace{-2.5mm}
+\begin{example}
+Suppose a spreadsheet holds the identifier \texttt{00123}, the visit date
+10 December 2026, and a total cell that contains a formula. What can the
+spreadsheet \FSWarn{silently} do to each of these three entries when we save and
+reopen the file?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item Each of the three entries looks innocent on screen, because the
+\FSKey{displayed} value matches what the typist intended.
+\item The danger lies underneath the display, because the \FSWarn{stored} value may
+already differ from the displayed value.
+\end{itemize}
+\par\smallskip
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=34mm] (a) {\texttt{00123}\\identifier};
+\node[fsbox,text width=34mm,right=of a] (b) {10 Dec 2026\\visit date};
+\node[fsbox,text width=34mm,right=of b] (c) {total cell\\formula};
+\node[fsbad,text width=34mm,below=3mm of a] (a2) {\textbf{stored as $123$}\\leading zeros gone};
+\node[fsbad,text width=34mm,below=3mm of b] (b2) {\textbf{stored as $46{,}366$}\\a serial number};
+\node[fsbad,text width=34mm,below=3mm of c] (c2) {\textbf{value or formula?}\\it may recompute};
+\draw[fsarrow,line width=1.2pt] (a)--(a2);
+\draw[fsarrow,line width=1.2pt] (b)--(b2);
+\draw[fsarrow,line width=1.2pt] (c)--(c2);
+\end{tikzpicture}\par}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: example
+\begin{frame}[label=fs21-36]{Solution: Three Silent Changes a Spreadsheet Can Make}
+\begin{solution*}
+We examine the three entries one at a time, because each entry fails in a
+different way.
+\begin{itemize}\fsitems[0.7em]
+\item The \FSWarn{leading zeros} can vanish, because the spreadsheet reads
+\texttt{00123} as the number \FSNum{$123$}. A later join against a file that keeps
+the zeros then fails, and the student disappears from the merged table.
+\item \FSWarn{Dates} are stored as numbers, because Excel stores 10 December
+2026 as the serial number \FSNum{$46{,}366$}, which counts the days since 30
+December 1899. The cell displays a date, but a careless export produces
+five-digit numbers instead.
+\item \FSWarn{Formulas} can freeze or drift, because a CSV export keeps the
+last computed value while the XLSX file keeps the formula itself. That
+formula may recompute after we insert rows, so we should record which of
+the two we actually received.
+\end{itemize}
+\end{solution*}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-37]{A Working Rule for Course Files}
+We protect the original data by separating the \FSGood{master} file from every \FSKey{copy}
+that we analyse.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] (t) {Master stays \FSGood{fixed}; copies get analysed};
+\node[fsok,text width=64mm,below=of t] (m) {\textbf{Master}: CSV $+$ codebook\\never edited by hand};
+\node[fsbox,text width=64mm,below=of m] (w) {\textbf{Working copies}: XLSX / R / Python\\every change scripted or logged};
+\draw[fsarrow,line width=1.2pt] (m)--node[right,font=\small]{copy} (w);
+\end{tikzpicture}\par}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fs21-38]{Keeping the Master Untouched}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{master} file is a CSV file together with its codebook, and
+we \FSWarn{never edit} the master by hand.
+\item We analyse working copies of the master, and we \FSGood{script or log} every
+change that we make to a copy.
+\item If a working copy is damaged, we discard the copy and start again
+from the master, so no accident can destroy the original data.
+\item The same rule protects data in medicine and in engineering, because
+every field needs an \FSConcept{untouched original} to return to.
+\end{itemize}
+\FSID{2.1.3}
+\end{frame}
+
+\section{UTF-8 and Traditional Chinese Labels}
+% FS-ID: 2.1.4 | FS-STAGE: predict
+\begin{frame}[label=fs21-predict-utf8]{Predict First: UTF-8 and Traditional Chinese Labels}
+\FSPredict{A faculty label has \FSNum{$3$} Traditional Chinese characters. How many bytes will it occupy in a UTF-8 file --- \FSNum{$3$}, \FSNum{$6$} or \FSNum{$9$}? And what symptom would a wrong encoding leave in a faculty count table?}
+\FSID{2.1.4}
+\end{frame}
+% FS-ID: 2.1.4 | FS-STAGE: question, concept
+\begin{frame}[label=fs21-39]{Characters Are Not Bytes: Encoding}
+\begin{definition}[Encoding]
+An \FSConcept{encoding} is a rule that turns characters into bytes and then turns
+those bytes back into characters. The encoding \FSConcept{UTF-8} covers English,
+Traditional Chinese, and every other script that we are likely to meet.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item An English letter occupies \FSNum{$1$} byte under UTF-8, because the encoding
+was designed to extend the older English-only codes.
+\item A Chinese character typically occupies \FSNum{$3$} bytes under UTF-8, so a
+Chinese label is longer in bytes than it looks on screen.
+\item When software reads the bytes with the wrong encoding, the label
+appears as garbled text, which we call \FSWarn{mojibake}.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: concept
+\begin{frame}[label=fs21-40]{One Label, Two Counts}
+The figure below shows why the same label can honestly be counted in two
+different ways.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[x=1.05cm,y=0.65cm]
+\node[font=\small\bfseries,FSNavy] at (4.5,1.9) {One label, two counts};
+\foreach \i in {0,1,2}{
+  \draw[FSNavy,fill=FSBlue!18,line width=1pt] (\i*3,0) rectangle (\i*3+2.7,1);
+  \node[font=\small] at (\i*3+1.35,0.5) {character};}
+\foreach \i in {0,...,8}{
+  \draw[FSTeal,fill=FSTeal!15,line width=0.8pt] (\i,-1.1) rectangle (\i+0.9,-0.3);}
+\node[font=\small\bfseries,FSTeal] at (4.5,-1.7) {9 bytes in UTF-8};
+\node[font=\small\bfseries,FSBlue] at (4.5,-2.35) {3 characters on screen};
+\end{tikzpicture}\par}
+\par\medskip
+\begin{itemize}\fsitems[0.7em]
+\item The label contains \FSNum{$3$} characters as the \FSKey{reader} sees it on screen,
+and each character is one Traditional Chinese character.
+\item The same label occupies \FSNum{$9$} bytes in the UTF-8 file, because each of
+the $3$ characters contributes $3$ bytes.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: example
+\begin{frame}[label=fs21-41]{Keeping Chinese Labels Intact}
+\begin{itemize}\fsitems[0.9em]
+\item We save and read CSV files \FSKey{explicitly} as UTF-8, because we should not
+rely on a default encoding that may differ between machines.
+\item We keep variable \FSKey{names} short and in plain ASCII, as in
+\texttt{faculty} and \texttt{sleep\_hours}, so that code can refer to them
+without ambiguity.
+\item We place Traditional Chinese text in the \FSConcept{values}, in the axis
+labels, and in the codebook, because those are the places where readers
+actually meet the labels.
+\item After importing a file, we tabulate the labels and compare the counts
+with the codebook. \FSWarn{Mojibake} announces itself as \FSWarn{extra categories}, because
+one faculty split into two spellings appears as two rows in the count.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=48mm] (a) {\textbf{Variable names in code}\\short plain ASCII, e.g.\ \texttt{faculty}};
+\node[fsver,text width=58mm,right=of a] (b) {\textbf{Traditional Chinese text}\\values, axis labels and codebook};
+\end{tikzpicture}\par}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: example
+\begin{frame}[fragile,label=fs21-42]{Declaring UTF-8 in R and Python}
+We declare the encoding \FSKey{explicitly} in code, because an explicit declaration
+behaves \FSGood{identically} on every machine that runs the script.
+\par\medskip
+\begin{fsconcept}[Reading a UTF-8 file explicitly]
+\begin{verbatim}
+d <- read.csv("survey.csv", fileEncoding = "UTF-8")   # R
+d = pd.read_csv("survey.csv", encoding="utf-8")       # Python
+\end{verbatim}
+\end{fsconcept}
+\begin{itemize}\fsitems[0.8em]
+\item The R command declares UTF-8 through the \texttt{fileEncoding}
+argument, and the Python command declares it through the \texttt{encoding}
+argument.
+\item The file name \texttt{survey.csv} in this snippet is illustrative; the shipped survey file for this topic is \texttt{data/survey\_synthetic.csv} (scoped: \texttt{T2\_1/survey\_synthetic.csv}).
+\item We declare UTF-8 when we write a file as well as when we read one,
+and afterwards we check that the labels survived the \FSConcept{round trip}.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Checking the Rectangle with AI}
+% FS-ID: 2.1.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs21-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\FSPredict{Which prompt is more likely to produce a checkable import check --- the weak prompt in the copy-ready block below, or a prompt that names the file, the grain, the types and every missing-value code?}
+\begin{itemize}\fsitems[0.4em]
+\item Now we use AI to \FSConcept{start} the analysis, then audit what it gives us.
+\item A \FSWarn{weak prompt} names no file, no grain, no types and no missing-value codes, so the tool must guess, and it may average blanks, \texttt{unknown} or $-99$ codes as if they were real measurements.
+\item An \FSGood{improved prompt} states the role, describes the rectangle we expect, states the question and the checks, and asks for runnable code in both R and Python.
+\end{itemize}
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs21-prompt-full]{The Improved Prompt, in Full}
+\small Copy the block below exactly as shown; no other file is needed. Paste it into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. The prompt continues on the next slide.
+\par\smallskip
+\textbf{Improved prompt (use this) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=9]{prompts/prompt_improved.txt}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-STAGE: prompt
+\begin{frame}[fragile,label=fs21-prompt-full2]{The Improved Prompt, in Full (continued)}
+\textbf{Improved prompt (continued) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=10,lastline=18]{prompts/prompt_improved.txt}
+\small Copy both parts together as one prompt.
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs21-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=1,lastline=10]{code/check_rectangle.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the \FSKey{dimensions} before anything else, exactly as the prompt required, and it declares UTF-8 explicitly through \texttt{fileEncoding}.
+\item \texttt{stringsAsFactors = FALSE} is the modern R default (since R 4.0): text columns stay \FSConcept{character} rather than becoming factors with hidden levels.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs21-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=11,lastline=19]{code/check_rectangle.R}
+\vspace{-3.5mm}{\small\begin{itemize}\fsitems[0.25em]
+\item What a blank becomes in R depends on the column. By default \texttt{read.csv} treats only the string \texttt{"NA"} as a missing string (\texttt{na.strings = "NA"}); a blank in an otherwise numeric column still becomes \texttt{NA} when that column is converted to numbers, whereas a blank in a character column stays as the empty text \texttt{""}. Here the word \texttt{unknown} forces \texttt{sleep\_hours} to be a character column, so its blanks and its \texttt{unknown} entry survive as text and must be counted explicitly, as here.
+\item \texttt{as.numeric} then turns blank and \texttt{unknown} into \texttt{NA} with a warning, which \texttt{suppressWarnings} silences only because we have already counted those cells.
+\end{itemize}}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs21-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=1,lastline=10]{code/check_rectangle.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the file with \texttt{encoding="utf-8"} declared explicitly, mirroring the R code, and prints the shape before any summary.
+\item Blank cells already arrive as \texttt{NaN}, so \texttt{isna()} counts them; the word \texttt{unknown} does not, and must still be counted separately.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs21-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=11,lastline=19]{code/check_rectangle.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pd.to\_numeric(..., errors="coerce")} is the safe conversion: anything that is not a number becomes \texttt{NaN} instead of raising an error or, worse, being averaged in.
+\item \texttt{duplicated()} flags every occurrence after the first by default, so its sum is exactly the number of \FSWarn{extra} rows beyond one per student.
+\end{itemize}
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs21-output-r]{Actual R Output (Verbatim)}
+\vspace{-2.5mm}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize]{outputs/check_rectangle_r.txt}
+Verbatim output of \texttt{code/check\_rectangle.R} (R 4.3.3), shipped as \texttt{outputs/check\_rectangle\_r.txt}; not typed by hand.
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs21-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=1,lastline=11]{outputs/check_rectangle_python.txt}
+Verbatim output of \texttt{code/check\_rectangle.py} (Python 3.12.3, pandas 2.1.4), shipped as \texttt{outputs/check\_rectangle\_python.txt}; not typed by hand.
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs21-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=12,lastline=21]{outputs/check_rectangle_python.txt}
+The R and Python versions used are printed in the outputs themselves, so a reader can reproduce exactly what is shown here.
+\FSID{2.1.1}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: output
+\begin{frame}[label=fs21-reading-output]{Reading the Output: Did the Rectangle Import as Expected?}
+\begin{itemize}\fsitems[0.55em]
+\item The \FSKey{dimensions} come first: both tools read \FSNum{$60\times 6$}, with the six expected column names, so the header was not mistaken for an observation.
+\item The \FSKey{grain check} passes: there are \FSNum{$60$} unique \texttt{id} values and \FSNum{$0$} duplicates, so the grain really is one row per student.
+\item One \FSWarn{type surprise} appears in both outputs: \texttt{sleep\_hours} imported as text (R \texttt{character}, pandas \texttt{object}), because the word \texttt{unknown} stops the whole column being numeric.
+\item The \FSKey{missing counts} match the codebook: \FSNum{$3$} blanks and \FSNum{$1$} \texttt{unknown} leave \FSNum{$56$} valid sleep values, and \FSNum{$2$} codes of $-99$ leave \FSNum{$58$} valid commutes.
+\item Only now is it safe to summarise: any mean computed before these checks could have averaged a missing-value code as if it were a measurement.
+\end{itemize}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.2 | FS-STAGE: output
+\begin{frame}[label=fs21-faculty-chart]{Faculty Counts from the Import Check}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12cm,height=4.6cm,ybar,bar width=30pt,ymin=0,ymax=15.5,
+  xtick={1,2,3,4,5,6},
+  xticklabels={{Arts},{Business},{Social\\Science},{Engineering},{Medicine},{Science}},
+  xticklabel style={align=center,font=\small},
+  ylabel={students},ytick={0,5,10,15},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  xmin=0.25,xmax=6.75]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1.2pt]
+  table[x=x,y=count,col sep=comma]{data/figure_faculty_counts.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\par\smallskip
+The counts sum to \FSNum{$60$}, and Arts and Business are \FSWarn{tied} as the largest faculty at \FSNum{$13$} students each. {\small Redrawn in TikZ from the R/Python output above.}
+\FSID{2.1.2}
+\end{frame}
+
+% FS-ID: 2.1.3 | FS-STAGE: output
+\begin{frame}[label=fs21-compare]{Comparing R and Python: Where Defaults Differ}
+\vspace{-2mm}
+\begin{itemize}\fsitems[0.3em]
+\item Here R and Python agree on every count, because both were told the missing-value codes explicitly. Agreement is a check, not a proof that the rectangle is tidy.
+\item \FSWarn{What counts as missing differs.} In R \texttt{read.csv}, only \texttt{"NA"} is a default missing string: a blank becomes \texttt{NA} in a numeric column, but it stays as empty text \texttt{""} in a character column, as \texttt{sleep\_hours} is here because of \texttt{unknown}; pandas turns blanks into \texttt{NaN} automatically. Neither tool treats \texttt{unknown} or $-99$ as missing until we say so.
+\item \FSWarn{Text types differ.} R keeps \texttt{faculty} as \texttt{character} (factors only if we ask, since R 4.0); pandas uses the catch-all \texttt{object} dtype, and its newer \texttt{string} dtype must be requested explicitly.
+\item \FSWarn{Count-table order differs.} R \texttt{table()} sorts categories alphabetically, while pandas \texttt{value\_counts()} sorts by count --- here Business (\FSNum{$13$}) is listed before Arts (\FSNum{$13$}) because it appears first in the file. Never read a ranking into the order of a table without checking.
+\end{itemize}
+\FSID{2.1.3}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs21-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+The output changes from a guess to an explained fix that you can re-run.
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the code) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+This is how the missing-code defaults above would surface.
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs21-followups2]{Follow-Up Prompts (continued)}
+\textbf{Follow-up prompt 3 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+A good answer reproduces \FSNum{$56$} and \FSNum{$58$} valid values in both tools, and explains why averaging in the $-99$ codes would drag the commute mean down towards a value no student reported.
+\FSID{2.1.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 2.1.4 | FS-STAGE: ai,verify
+\begin{frame}[label=fs21-cross-handoff]{Hand-Off to Verification}
+\FSPredict{In the output we have just produced, which C.R.O.S.S.\ step would catch a faculty label split in two by an encoding error --- counting, recomputing, or checking sources?}
+\par\smallskip
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The codebook check in the next slides is exactly the check that the prompt, code and output above must survive, and seeing why counting alone cannot do that job is the point of this audit.
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs21-43]{AI and Verification: The Split Faculty}
+Consider a \FSWarn{hypothetical variant} of this file --- not the shipped file, which
+contains exactly the six faculties in the codebook and no split label. In that
+hypothetical variant, an encoding error has split one faculty label into two
+spellings, one of them undisplayable, and an AI assistant summarises the corrupted
+table fluently while \FSWarn{quietly inheriting} the error, as the illustrative
+output below shows.
+\par\medskip
+\begin{fsai}[AI output (illustrative, unverified)]
+``Your survey covers $7$ faculties. Arts is largest with $13$ students
+($21.7\%$), plus a small group whose name I could not display.''
+\end{fsai}
+\begin{itemize}\fsitems[0.5em]
+\item The answer sounds confident, and its percentage even looks plausible
+at first glance.
+\item The small group with the undisplayable name is the \FSWarn{warning sign},
+because a \FSGood{genuine} faculty label should display without difficulty.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs21-43b]{The Split Faculty (continued): Why Counting Cannot Catch It}
+\begin{itemize}\fsitems[0.8em]
+\item Counting distinct labels in that hypothetical corrupted file would also give
+$7$, so a count by itself cannot expose the split; only comparison with the
+codebook can.
+\item That is the general lesson: a count tells you how many distinct labels the
+file contains, and it cannot tell you how many distinct categories there ought to
+be. The second question is answered by the codebook, which is a source outside the
+file, and that is why the catch belongs to the Sources step of C.R.O.S.S. rather
+than to the Count step.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=12mm,every node/.style={font=\small,align=center}]
+\node[fsok,text width=42mm] (a) {\textbf{Codebook}\\ \FSNum{$6$} true faculties};
+\node[fsbad,text width=52mm,right=of a] (b) {\textbf{AI claim}\\ \FSNum{$7$} faculties: one label split in two};
+\draw[fsarrow,line width=1.2pt,FSError] (a)--node[above,font=\small\bfseries,fill=white,inner sep=1pt]{encoding error} (b);
+\end{tikzpicture}\par}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs21-44]{Verifying the AI Answer with C.R.O.S.S.}
+We verify the AI answer with the C.R.O.S.S.\ routine, and the highlighted
+step in the figure is the one that catches this particular error.
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=2.5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=22mm] (c) {\textbf{C} Count};
+\node[fsbox,text width=22mm,right=of c] (r) {\textbf{R} Recompute};
+\node[fsbox,text width=22mm,right=of r] (o) {\textbf{O} Other tools};
+\node[fsbox,text width=22mm,right=of o] (s1) {\textbf{S} Principles};
+\node[fsver,text width=22mm,right=of s1] (s2) {\textbf{S} Sources/scope};
+\draw[fsarrow,line width=1.2pt] (c)--(r); \draw[fsarrow,line width=1.2pt] (r)--(o);
+\draw[fsarrow,line width=1.2pt] (o)--(s1); \draw[fsarrow,line width=1.2pt] (s1)--(s2);
+\node[font=\small\bfseries,FSTeal,above=2mm of r] {C.R.O.S.S.: Sources catches the split};
+\end{tikzpicture}\par}
+\par\medskip
+\begin{itemize}\fsitems[0.7em]
+\item When we \FSKey{count} distinct faculty labels in the hypothetical corrupted
+file, we would find \FSNum{$7$} labels, exactly as the AI did, because the split
+label really is present in two spellings in that file; the AI's error is misreading
+those two spellings as two faculties \FSHcode{H1}, and counting therefore
+\FSWarn{cannot} be the catch. What counting does check is the total: the label
+counts still sum to $60$, because no student was created or lost by the split. In
+the shipped file, by contrast, the six genuine faculty counts are $13$, $13$, $11$,
+$10$, $7$ and $6$, and they likewise sum to $60$.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs21-44b]{Verifying the AI Answer with C.R.O.S.S. (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item When we \FSKey{recompute} the percentage, we confirm that
+$13/60=21.7\%$ is arithmetically correct. Arts is nevertheless only
+\FSWarn{tied} for largest with Business, because both faculties contain $13$
+students. That tie is a separate, smaller error in the AI sentence, and
+recomputing catches it; it is not evidence about the number of faculties.
+\item Neither counting nor recomputing, then, can settle how many faculties there
+are: counting faithfully reports the corrupted labels, and recomputing faithfully
+checks the arithmetic done with them. The remaining step, checking sources against
+the codebook, is the one that can, and it is next.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: ai, verify, interpret
+\begin{frame}[label=fs21-45]{Checking Sources Against the Codebook}
+\begin{itemize}\fsitems[0.9em]
+\item The sources and scope step is the catch, because it asks us to check the
+labels against the codebook before we trust any summary, and the
+\FSConcept{codebook} lists exactly \FSNum{$6$} faculties for this survey. A seventh
+label in the hypothetical file therefore cannot be a genuine faculty; it must be an
+artefact, so we repair the encoding, merge the two spellings back into one label,
+and recount before summarising anything. Without the codebook, the seventh label
+would have looked like a discovery.
+\item Notice what did the work in this audit: not a cleverer statistic, but a
+documented expectation, written down before the summary was trusted, against which
+the labels in the file could be checked one by one.
+\end{itemize}
+\FSID{2.1.4}
+\end{frame}
+
+% FS-ID: 2.1.4 | FS-STAGE: interpret
+\begin{frame}[label=fs21-45b]{A Recap of the Topic}
+\begin{itemize}\fsitems[0.9em]
+\item We now recap the shape that every dataset in this course should have,
+because Topic 2.2 will assume that shape when it checks the import.
+\item Each \FSKey{row} records one unit, each \FSKey{column} records one variable, and each
+\FSConcept{cell} holds exactly one value.
+\item When a table respects that shape, counting and checking become
+straightforward, and the statistics that follow rest on solid ground.
+\end{itemize}
+\par\medskip
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsok,text width=34mm] (a) {\textbf{Row}\\one unit};
+\node[fsok,text width=34mm,right=of a] (b) {\textbf{Column}\\one variable};
+\node[fsok,text width=34mm,right=of b] (c) {\textbf{Cell}\\one value};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}\par}
+\FSID{2.1.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 2.1 | FS-STAGE: predict
+\begin{frame}[label=fs21-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1, \FSNum{$25$} patients are each measured at \FSNum{$4$} visits. Before computing, predict the grain of the long form and whether it has more rows than the wide form.}
+\FSID{2.1}
+\end{frame}
+% FS-ID: 2.1.1, 2.1.2 | FS-STAGE: practice
+\begin{frame}[label=fs21-46]{Exercises: Grain and Tidy Rules}
+\begin{enumerate}\fsitems[0.8em]
+\item A clinic records \FSNum{$25$} patients, and each patient is measured at $4$
+visits in wide form with one row per patient. How many rows does the long
+form contain, and what is the \FSKey{grain} of the long form?
+\item A survey stores ``Faculty / Year'' in one column, with entries such as
+\texttt{Science/3}. Rewrite this column tidily, and name the \FSWarn{tidy rule} that
+the original column broke.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.1.1, 2.1.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs21-46-answer]{Answer: Exercises: Grain and Tidy Rules}
+\FSAnswer{The long form contains \FSNum{$25\times 4=100$} rows, because each of the
+$25$ patients contributes one row for each of the $4$ visits. The grain of
+the long form is therefore one row per patient-visit. For the second
+exercise, we replace the combined column with two columns named
+\texttt{faculty} and \texttt{year}. The original column broke \FSWarn{rule (3)},
+because each cell held two values instead of exactly one value.}
+\FSID{2.1.1, 2.1.2}
+\end{frame}
+\fi
+
+% FS-ID: 2.1.3, 2.1.4 | FS-STAGE: practice
+\begin{frame}[label=fs21-47]{Exercises: Formatting and Encoding}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{3}
+\item Why is the convention ``a \FSWarn{yellow-highlighted cell} means a resubmission'' not data,
+and what column should replace that convention?
+\item A label of \FSNum{five} common Traditional Chinese characters is saved in
+UTF-8. How many \FSKey{bytes} does the label occupy, and what should you check after
+importing the file to confirm that the label survived?
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.1.3, 2.1.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs21-47-answer]{Answer: Exercises: Formatting and Encoding}
+\FSAnswer{Colour is formatting rather than data, because the colour is lost
+on export and software cannot count it. We should record \texttt{resubmitted} as a
+column of TRUE and FALSE values instead. The label typically occupies
+$5\times 3=15$ bytes, although rare extension characters can take $4$ bytes
+each. After importing the file, we \FSGood{tabulate} the labels and check the
+category counts against the \FSConcept{codebook}.}
+\FSID{2.1.3, 2.1.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.1 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs21-prompt-card]{Prompt Card: Checking a Tidy Rectangle}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the import check reproducible.
+\FSID{2.1}
+\end{frame}
+
+% FS-ID: 2.1 | FS-STAGE: credits
+\begin{frame}[label=fs21-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The loans and counties examples (50 loan rows; $3{,}142\times 14$ county cells) are adapted from \IMSlic, \S1.2.
+\item Every other dataset in this topic is original synthetic teaching data, shipped with the deck: \texttt{data/survey\_synthetic.csv} (scoped: \texttt{T2\_1/survey\_synthetic.csv}), \texttt{data/clinic\_visits\_synthetic.csv}, \texttt{data/w02\_air\_quality\_synthetic\_long.csv} and \texttt{data/hand\_examples.csv}.
+\item All numbers are reproduced by the shipped verification script, with its expected values recorded alongside the data; statistical figures are plotted from CSV files that the same script generates; the Part B code and verbatim outputs are shipped with the deck; and every prompt is copy-ready on the slides above and repeated in the appendix that follows.
+\end{itemize}
+\FSID{2.1}
+\end{frame}
+
+\section*{Appendix: Copy-Ready Prompts}
+% FS-ID: 2.1 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs21-app-weak]{Appendix: Copy-Ready Prompts}
+\small Every prompt in this deck is repeated in this appendix, complete and copy-ready. Copy each block directly from the slide; no other file is needed.
+\par\smallskip
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+It names no file, no grain, no types and no missing-value codes, so the tool must guess.
+\FSID{2.1}
+\end{frame}
+
+% FS-ID: 2.1 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs21-app-improved]{Appendix: Copy-Ready Prompts}
+\textbf{Improved prompt (use this) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=9]{prompts/prompt_improved.txt}
+\small The prompt continues on the next slide; copy both parts together as one prompt.
+\FSID{2.1}
+\end{frame}
+
+% FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs21-app-improved2]{Appendix: Copy-Ready Prompts}
+\textbf{Improved prompt (continued) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=10,lastline=18]{prompts/prompt_improved.txt}
+\small Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{2.1}
+\end{frame}
+
+% FS-ID: 2.1 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs21-app-followups]{Appendix: Copy-Ready Prompts}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the code) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+\par\smallskip
+\textbf{Follow-up prompt 3 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+\FSID{2.1}
+\end{frame}
+
+% FS-ID: 2.1 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs21-app-card]{Appendix: Copy-Ready Prompts}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+\FSID{2.1}
+\end{frame}

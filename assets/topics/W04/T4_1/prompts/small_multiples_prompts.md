@@ -1,6 +1,6 @@
 # Topic 4.1 (4.1.2) - Prompts: Small Multiples
 
-Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.9).
+Source copy only: students copy every prompt complete from the slides (body and Copy-ready prompts appendix). Synthetic teaching data only; Copilot on the CUHK account, after the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 
 ## Weak prompt (do not use)
 

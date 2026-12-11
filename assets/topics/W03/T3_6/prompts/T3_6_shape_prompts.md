@@ -7,7 +7,7 @@ match the slide prompt text exactly (plain ASCII text; the matching
 prompts/prompt_*.txt files are the listing sources).
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -86,5 +86,5 @@ hand formulas) and Python (pandas, numpy, scipy) code that prints rows,
 missing count, valid n and versions first, then the statistics, and
 checks shape/outliers (z does not imply normal). No randomness, so no
 seed. Separate results, interpretation and assumptions; no causal
-language. Follow the five-clause prompt contract (Topic 1.9).
+language. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9).
 ```

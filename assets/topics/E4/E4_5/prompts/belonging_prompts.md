@@ -1,6 +1,6 @@
 # Topic E4.5 prompts (v1.4) — source only; students copy from the slides
 
-Paste the five-clause contract (Topic 1.9, shown once in the deck) first,
+Paste the five-clause contract (Topic 1.4, shown once in the deck) first,
 in Copilot on a CUHK account, synthetic or approved open data only.
 
 ## Weak prompt (do not use)

@@ -6,7 +6,7 @@ in the closing "Appendix: Copy-Ready Prompts". The fenced blocks below
 match the slide prompt text exactly.
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -22,7 +22,7 @@ codes as if they were real measurements.
 
 ```text
 I am a non-statistics major checking synthetic teaching data before any
-analysis. The file survey_synthetic.csv (UTF-8) should be a tidy rectangle
+analysis. The file survey_synthetic.csv (scoped: T2_1/survey_synthetic.csv) (UTF-8) should be a tidy rectangle
 with one row per student: 60 rows and 6 columns - id (integer identifier),
 faculty (categorical text), year (integer 1-4), sleep_hours (numeric,
 hours; blank or the word unknown means missing), commute_min (numeric,

@@ -1,0 +1,334 @@
+% Topic E5.8 Autoregression and Differencing | new deck v1.0 (authorised D30.10, 2026-12-11). Original synthetic examples; numbers script-reproduced.
+
+\section{Orientation}
+
+\begin{frame}[label=predict]{Predict First: Orientation}
+
+\FSPredict{If you can predict the change in a series, how do you turn that back into a prediction of its level?}
+
+\FSLO{E5.LO8 Difference a series (including year-on-year), fit autoregression as regression, and understand moving-average errors and integration.}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[label=roadmap]{Where This Topic Sits}
+
+This topic is part of the companion slides for the website lesson of the same number, and the two tell the same story in the same notation. The website is the guided path you work through first; these slides are the in-depth reference, with the definitions stated carefully, the reasoning shown step by step, and more exercises than the website carries. Work through the predict-first question before you read on, because committing to a first answer is what makes the correction stick. Every dataset in this deck is an original synthetic teaching construction, generated with a stated seed and shipped with the code that produced every number you will see. \FSSynthetic
+
+\FSID{E5.8}
+\end{frame}
+
+\section{Differencing removes trend and season}
+
+\begin{frame}[label=s1-concept]{Differencing removes trend and season: The Core Idea}
+
+First differencing replaces each value by its change from the previous period, removing a linear trend and turning levels into movements. Seasonal differencing subtracts the value twelve months ago for monthly data, removing stable seasonality and revealing year-on-year growth. Differencing costs observations and can amplify noise, so it is a tool with a price, not a ritual.
+
+$\Delta y_t = y_t - y_{t-1};\quad \Delta_{12} y_t = y_t - y_{t-12}$
+
+\FSID{E5.8.1}
+\end{frame}
+
+\begin{frame}[label=s1-intuition]{Differencing removes trend and season: Intuition}
+
+Differencing asks 'what changed?' instead of 'where are we?'. Many series are calm in changes while wild in levels.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.8.1}
+\end{frame}
+
+\begin{frame}[label=s1-example]{Differencing removes trend and season: Worked Example}
+
+Synthetic example: invented December sales rise from 120 to 132 thousand dollars year on year, a seasonal difference of +12, which is +10\% on the earlier December. The same calculation every month gives a year-on-year growth series free of the seasonal profile. \FSSynthetic
+
+\FSID{E5.8.1}
+\end{frame}
+
+\begin{frame}[label=s1-pitfall]{Differencing removes trend and season: Pitfall and Practice}
+
+\begin{fscaution}Over-differencing a series that is already stable manufactures negative autocorrelation. Difference to remove structure, not by habit.\end{fscaution}
+
+\textbf{Practice.} Values 50, 55, 53: first differences?
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.8.1}
+\end{frame}
+
+\section{Autoregression is regression on the past}
+
+\begin{frame}[label=s2-concept]{Autoregression is regression on the past: The Core Idea}
+
+An autoregressive model of order p regresses y\_t on its own previous p values, so it is ordinary regression with lagged predictors. The coefficients measure persistence: a lag-1 coefficient near 1 means shocks linger, while a coefficient near 0 means the past barely matters beyond the mean. Estimation, residuals and prediction intervals carry over from regression, with dependence-aware caution.
+
+$y_t = c + \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} + e_t$
+
+\FSID{E5.8.2}
+\end{frame}
+
+\begin{frame}[label=s2-intuition]{Autoregression is regression on the past: Intuition}
+
+Autoregression is the series explaining itself with its own diary. The diary entries are the predictors.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.8.2}
+\end{frame}
+
+\begin{frame}[label=s2-example]{Autoregression is regression on the past: Worked Example}
+
+Synthetic example: an invented AR(1) fit gives y\_t = 26 + 0.8 y\_\{t-1\}, with long-run mean 26/(1 - 0.8) = 130. With last month at 150, the forecast is 26 + 0.8 x 150 = 146, pulled from 150 partway back toward the mean of 130, exactly the mean-reversion the coefficient describes. \FSSynthetic
+
+\FSID{E5.8.2}
+\end{frame}
+
+\begin{frame}[label=s2-pitfall]{Autoregression is regression on the past: Pitfall and Practice}
+
+\begin{fscaution}Quoting AR coefficients without checking the implied long-run mean can hide an implausible model. Always compute c/(1 - phi\_1) for AR(1).\end{fscaution}
+
+\textbf{Practice.} AR(1): c = 10, phi = 0.5, last value 60. Forecast and long-run mean?
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.8.2}
+\end{frame}
+
+\section{Moving-average errors and integration}
+
+\begin{frame}[label=s3-concept]{Moving-average errors and integration: The Core Idea}
+
+A moving-average (MA) component lets today's value depend on recent shocks, so a surprise echoes for a few periods then stops, unlike AR persistence which fades gradually. Integration means the series needed differencing d times before modelling, and forecasts of differences must be cumulated back to levels, a step sometimes called retrodiction or re-integration. Each cumulation step adds uncertainty, which is why level forecast intervals widen with horizon.
+
+$y_t = c + e_t + \theta_1 e_{t-1};\quad \hat{y}_{T+1} = y_T + \widehat{\Delta y}_{T+1}$
+
+\FSID{E5.8.3}
+\end{frame}
+
+\begin{frame}[label=s3-intuition]{Moving-average errors and integration: Intuition}
+
+AR memory fades like a rumour; MA memory ends like a subscription. Differencing borrows calm that must be repaid when forecasting levels.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.8.3}
+\end{frame}
+
+\begin{frame}[label=s3-example]{Moving-average errors and integration: Worked Example}
+
+Synthetic example: invented level y\_T = 133 and forecast change +4 give a level forecast of 137. Two steps ahead, forecast changes +4 and +3 cumulate to 140, and an error in the first change contaminates every later level. \FSSynthetic
+
+\FSID{E5.8.3}
+\end{frame}
+
+\begin{frame}[label=s3-pitfall]{Moving-average errors and integration: Pitfall and Practice}
+
+\begin{fscaution}Forecasting differences and reporting them as levels, or forgetting that errors accumulate, understates both the forecast and its uncertainty.\end{fscaution}
+
+\textbf{Practice.} Level 200, forecast changes -5 then +8: two level forecasts?
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.8.3}
+\end{frame}
+
+\section{Prompt, Code, Result}
+
+\begin{frame}[label=figure]{The Synthetic Series at a Glance}
+
+The figure shows mean synthetic monthly values by calendar month, computed by the shipped Python script from the shipped data file, so the picture and the numbers can never drift apart. \FSSynthetic
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=0.86\textwidth,height=5.2cm,xlabel={Calendar month},ylabel={Mean synthetic value},xtick={1,3,5,7,9,11},grid=both,grid style={FSGrey!25}]
+
+\addplot[FSBlue,thick,mark=*] table[x=month,y=mean_y,col sep=comma]{data/fig_month.csv};
+
+\end{axis}\end{tikzpicture}\end{center}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=prompt]{Prompt to Copilot (1 of 2)}
+
+Copy-ready plain text (1 of 2): paste both parts together into Copilot (CUHK account), after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset for topic E5.8 (Autoregression and Differencing). The file 'data/synthetic.csv' (scoped: E5_8/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Difference a synthetic monthly series (lag 1 and lag 12), fit AR(1) and AR(2) by regression in R and Python, compare residual ACF, and re-integrate a 6-step forecast to levels..
+\end{lstlisting}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=prompt-continued]{Prompt to Copilot (2 of 2, continued)}
+
+Copy-ready plain text (2 of 2, continued): paste immediately after part 1, joining the two parts with a single space.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+\end{lstlisting}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=code-py]{Python Code (Checked by Running)}
+
+AI-generated code, checked by running with Python 3.12.3 (standard library). Note the sample standard deviation uses denominator $n-1$ (ddof $=1$), matching R.
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single]{code/analysis.py}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=code-r]{R Code (Checked by Running)}
+
+AI-generated code, checked by running with R 4.3.3 (base R). R's \texttt{sd} also uses denominator $n-1$; \texttt{acf} divides by the full-sample variance, the same convention as the Python calculation here.
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single]{code/analysis.R}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=out-py]{Python Output (Verbatim)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/python.txt}
+
+Read the output in order: counts first, then centre and spread, then dependence, then the group means. If any count surprises you, stop and fix the data before interpreting anything else.
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=out-r]{R Output (Verbatim) and Comparison}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/r.txt}
+
+The two outputs agree, as they should: same data, same definitions, same denominators. When R and Python disagree in your own work, the cause is almost always a default --- a denominator, a quantile type, a continuity correction --- so name the default before you trust either number.
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[label=cross]{C.R.O.S.S. Audit}
+
+\begin{itemize}\fsitems[0.7em]
+
+\item \textbf{Check the data:} counts, missing codes and units printed first and matching the dictionary.
+
+\item \textbf{Reproduce:} rerun both scripts; outputs must match the verbatim listings exactly.
+
+\item \textbf{Observe assumptions:} name what the method assumes and where you checked it.
+
+\item \textbf{Separate:} results, interpretation and assumptions stated in separate sentences.
+
+\item \textbf{Scope:} no causal claim beyond what the design supports; synthetic data, teaching conclusions only.
+
+\end{itemize}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[label=transfer]{Method-Transfer Exercise}
+
+Adapt the prompt in this deck to a new synthetic dataset of your own design: change the context, the sample size and one assumption, then run both the R and Python versions. Explain in one sentence which default or assumption changed the result most, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.8}
+\end{frame}
+
+% FS-STAGE: stop gate
+\begin{frame}[label=stop-gate]{Stop: Attempt Every Practice Question First}
+Attempt every \FSKey{Practice} question in this topic, and the method-transfer exercise above, in writing before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E5.8}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s1-pitfall
+\begin{frame}[label=answer-1]{Answer: Differencing removes trend and season}
+\FSAnswer{5 and -2.}
+\FSID{E5.8.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s2-pitfall
+\begin{frame}[label=answer-2]{Answer: Autoregression is regression on the past}
+\FSAnswer{Forecast 40; long-run mean 10/0.5 = 20.}
+\FSID{E5.8.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s3-pitfall
+\begin{frame}[label=answer-3]{Answer: Moving-average errors and integration}
+\FSAnswer{195, then 203.}
+\FSID{E5.8.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame transfer
+\begin{frame}[label=answer-4]{Answer: Method-Transfer Exercise}
+\FSAnswer{A complete answer states the new data dictionary, prints counts first, names every changed assumption, reports both outputs, and scopes the conclusion to the synthetic design.}
+\FSID{E5.8}
+\end{frame}
+\fi
+
+
+\begin{frame}[fragile,label=card]{Prompt Card}
+
+\begin{fspromptcard}State the file, rows, columns, types, units and missing codes; state the question and method; ask for R and Python with packages named; print counts first; state seeds; check assumptions; separate results, interpretation and assumptions; no causal language unless the design supports it; end with three checks. Synthetic or approved open data only.\end{fspromptcard}
+
+\FSID{E5.8}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+\begin{frame}[fragile,label=copy-appendix]{Appendix: Copy-Ready Prompts}
+
+Every prompt in this topic is collected here as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) first, then the improved prompt. Synthetic or approved open data only.
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=copy-improved]{Copy-Ready: Improved Prompt}
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+
+I am a student analysing a synthetic teaching dataset for topic E5.8 (Autoregression and Differencing). The file 'data/synthetic.csv' (scoped: E5_8/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Difference a synthetic monthly series (lag 1 and lag 12), fit AR(1) and AR(2) by regression in R and Python, compare residual ACF, and re-integrate a 6-step forecast to levels.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+\end{lstlisting}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[fragile,label=copy-weak-follow]{Copy-Ready: Weak Prompt and Follow-Ups}
+
+The weak prompt below is shown only so that you can recognise and avoid it: it names no file, no variable, no method and no check.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Analyse this data and tell me the answer.
+\end{lstlisting}
+
+Follow-up prompts, to paste one at a time after the improved prompt:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Explain each assumption check in plain words.
+Rerun with a new seed and report what changes.
+Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+\end{lstlisting}
+
+\FSID{E5.8}
+\end{frame}
+
+\begin{frame}[label=credits]{Credits and Data Sources}
+
+\begin{itemize}\fsitems[0.75em]
+
+\item All datasets in this topic are original synthetic teaching constructions (seed 2568), shipped in the topic data folder with code, verbatim outputs and expected values. \FSSynthetic
+
+\item Examples and wording are our own; no adapted textbook material is used in this deck.
+
+\item Code checked by running: R 4.3.3 (base R) and Python 3.12.3 (standard library).
+
+\end{itemize}
+
+\FSID{E5.8}
+\end{frame}

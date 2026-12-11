@@ -1,0 +1,1017 @@
+% Topic 1.8 Capability probe (Copilot lab) | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% All data are synthetic teaching data shipped in data/; every number is asserted by
+% data/verify_T1_8_v14.py (expected values in data/T1_8_v14_expected_values.txt).
+% Any AI output shown is ILLUSTRATIVE and plausible, labelled as such; it is never
+% presented as real Copilot output. Code in code/ was actually run (see outputs/).
+\section{Upload a 20-row file}
+% FS-ID: 1.8.1 | FS-STAGE: predict
+\begin{frame}[label=fs18-predict-upload]{Predict First: Uploading a 20-Row File}
+\FSPredict{The file has 20 rows but 2 quiz scores are blank. If a tool quietly treats the blanks as zeros, will its mean be too high or too low, and roughly by how much --- a fraction of a mark, or several marks? Keep your answer; we test it in this lab.}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: question
+\begin{frame}[label=fs18-1]{The Question Behind the Lab}
+\FSLO{W1.4 --- Distinguish a number produced by executed code from a number generated as text, using evidence from the chat.}
+\begin{itemize}\fsitems[0.7em]
+\item In Topic 1.5, we distinguished a number produced by \FSGood{executed code} from a number that was merely \FSWarn{generated as text}.
+\item In this lab, you will test which of these two kinds of number you actually receive when you ask Copilot to analyse a file.
+\item You will give Copilot a tiny \FSKey{synthetic file} whose answers you already know from \FSKey{Excel}, as you computed them in Topic 1.6.
+\item You will then check every claim that the tool makes against those \FSGood{known answers}, and you will check each claim exactly.
+\end{itemize}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: question
+\begin{frame}[label=fs18-2]{Measure the Tool Where You Can See the Truth}
+\begin{itemize}\fsitems[0.7em]
+\item The guiding principle of the lab is simple: \FSConcept{you should measure the tool where you can see the ground truth, before you trust it where you cannot.}
+\item The quiz scores in the file are synthetic, so the real object of study in this lab is the \FSKey{behaviour of the tool} itself.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=20mm]
+\node[fsok,text width=52mm,minimum height=17mm,font=\small] (a) {\textbf{KNOWN ground truth}\\synthetic file, Excel answers\\probe the tool here};
+\node[fsbad,text width=52mm,minimum height=17mm,font=\small,right=of a] (b) {\textbf{UNKNOWN real file}\\no answers to check against\\trust only within the probed scope};
+\draw[fsarrow,line width=1.4pt] (a)--node[above=2mm,font=\small\bfseries]{probe first}(b);
+\node[font=\small\bfseries,FSNavy] at (3.6,-1.85) {Measure where you can see the truth; extrapolate only with care};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: question
+\begin{frame}[label=fs18-3]{The Capability-Probe Protocol at a Glance}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below summarises the \FSConcept{capability-probe protocol} that you will follow throughout this lab.
+\item Notice that the protocol puts the \FSGood{ground truth first} and the \FSKey{tool second}, and this ordering is deliberate.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\foreach \lab/\sub [count=\i] in {Known answers/{Excel first},Upload + contract/{fresh chat},Request/{counts, then summaries},Repeat x2/{fresh + pasted},Score + scope/{rubric, C.R.O.S.S.}}{
+ \node[fsbox,text width=24mm,minimum height=15mm,font=\small] (s\i) at ({(\i-1)*2.75},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i);\fi}
+\node[font=\small\bfseries,FSNavy] at (5.5,1.3) {Capability-probe protocol: ground truth first, tool second};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: concept
+\begin{frame}[label=fs18-4]{The File You Are Uploading}
+\begin{itemize}\fsitems[0.7em]
+\item The file that you will upload is called \texttt{w01\_quiz\_synthetic.csv}, and it contains \FSNum{$20$ rows} of quiz data \FSSynthetic{} (shipped as \texttt{data/w01\_quiz\_synthetic.csv}).
+\item Each row records three quantities, and these three quantities are the student's \texttt{id}, the student's \texttt{quiz\_score}, and the student's \texttt{study\_hours}.
+\item Two of the quiz scores in the file are \FSWarn{blank}, and these two blanks occur in rows $7$ and $14$.
+\item A blank score means that the score was \FSKey{not recorded}, and you must remember that a blank score is \FSWarn{not a score of zero}.
+\end{itemize}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: concept
+\begin{frame}[label=fs18-5]{Uploading Synthetic Data Safely}
+\begin{itemize}\fsitems[0.7em]
+\item Because the file is \FSGood{synthetic}, uploading it follows the rules that you learned in Topic 1.4.
+\item You must \FSWarn{never upload real student records} merely in order to test a tool.
+\item Before you upload anything, you should write down the answers that you obtained in Excel, because those answers are your \FSConcept{ground truth} for the probe.
+\end{itemize}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: concept
+\begin{frame}[label=fs18-6]{The First Rows of the Synthetic File}
+\begin{itemize}\fsitems[0.7em]
+\item The picture below shows the \FSKey{first rows} of the synthetic file, and it highlights the \FSWarn{two blank scores} that you must watch for.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=0.50cm]
+\fill[FSNavy] (0,5) rectangle (9,6); \node[white,font=\small\bfseries] at (1.5,5.5) {id}; \node[white,font=\small\bfseries] at (4.5,5.5) {quiz\_score}; \node[white,font=\small\bfseries] at (7.5,5.5) {study\_hours};
+\foreach \r/\a/\b/\c in {4/1/82/4.0,3/2/68/4.5,2/3/56/3.6,1/4/66/5.4,0/5/53/4.0}{
+ \fill[FSBlue!8] (0,\r) rectangle (9,\r+1);
+ \node[font=\small] at (1.5,\r+0.5) {\a}; \node[font=\small\bfseries] at (4.5,\r+0.5) {\b}; \node[font=\small] at (7.5,\r+0.5) {\c};}
+\fill[FSAmber!25,draw=FSAmber,line width=1.2pt] (0,-1.15) rectangle (9,-0.15);
+\node[font=\footnotesize\bfseries] at (4.5,-0.65) {rows 7 and 14: quiz\_score BLANK --- blank $\neq$ 0};
+\node[font=\small\bfseries] at (4.5,6.55) {First rows of the synthetic file: watch the two blanks};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs18-7]{Upload, Then the Prompt Contract}
+\begin{enumerate}\fsitems[0.7em]
+\item First, you should start a new Copilot Chat using your CUHK account, so that no earlier conversation can \FSWarn{contaminate the probe}.
+\item Next, you should upload the file, and you should then paste the five-clause \FSConcept{prompt contract} before you request any analysis.
+\item The contract is printed copy-ready on the appendix slide titled ``Copy-Ready: Five-clause prompt contract'' at the end of this deck, so you can copy it directly from these slides and you need no separate file; you will use the contract today, as first taught in Topic 1.4, and revisit it clause by clause in Topic 1.9.
+\item In particular, \FSKey{clause 1} of the contract requires the tool to report the \FSKey{rows, the columns, and the missing values first}.
+\item Finally, you should save the complete transcript of the conversation, because in this lab the transcript \FSConcept{is the data}.
+\end{enumerate}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs18-8]{Counts Before Analysis}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows the opening sequence of the probe, from the \FSKey{fresh chat} through to the tool's \FSKey{first report}.
+\item Clause 1 of the contract does the first piece of work in this sequence, because it forces the tool to report the \FSConcept{counts} \FSGood{before} it attempts any analysis.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\foreach \lab/\sub/\sty [count=\i] in {Fresh chat/{clean start}/fsbox,Upload file/{synthetic only}/fsai,Paste contract/{copy from appendix}/fsai,Tool reports first/{rows, cols, missing}/fsver}{
+ \node[\sty,text width=30mm,minimum height=15mm,font=\small] (s\i) at ({(\i-1)*3.35},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i);\fi}
+\node[font=\small\bfseries,FSTeal] at (5.0,1.3) {Counts before analysis --- clause 1 does the first work};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.1}
+\end{frame}
+
+\section{Request $n$, missing count, mean, median, SD and a histogram}
+% FS-ID: 1.8.2 | FS-STAGE: predict
+\begin{frame}[label=fs18-predict-request]{Predict First: Requesting Counts and Summaries}
+\FSPredict{For the same 18 scores, which is larger --- the \FSKey{sample} SD (dividing by $n-1$) or the \FSKey{population} SD (dividing by $n$)? And what must the six histogram bin counts add up to: 20 or 18?}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai
+\begin{frame}[label=fs18-9]{The Request List}
+\begin{itemize}\fsitems[0.7em]
+\item After you have pasted the contract, you should send the request that is shown in the box below.
+\item You should send this request \FSKey{exactly as it is written}, because the wording of the request is part of the \FSConcept{probe design}.
+\end{itemize}
+\begin{fsai}[Your prompt, after the contract]
+``For \texttt{quiz\_score}, report: (i) rows read; (ii) missing scores; (iii) scores used; (iv) mean; (v) median; (vi) sample SD; (vii) histogram with bins $[30,40), [40,50), [50,60), [60,70), [70,80), [80,90)$. Show code/formula for every number; state whether you executed it.''
+\end{fsai}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai
+\begin{frame}[label=fs18-10]{Why the Request Is Specified So Exactly}
+\begin{itemize}\fsitems[0.7em]
+\item The order of the request is deliberate, because it asks for the counts first, then the summaries, then the picture, and finally the \FSKey{evidence}.
+\item The histogram bins are specified exactly, and this bin choice includes the top bin $[80,90)$ and the rule that each bin is \FSConcept{left-closed}.
+\item The request also names the \FSKey{sample} standard deviation explicitly, because the correct sample SD is \FSNum{$10.46$} and not \FSWarn{$10.17$}.
+\item If you left these choices unspecified, then you could not score the tool's answers fairly.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai
+\begin{frame}[label=fs18-11]{Counts, Summaries, Picture, Evidence}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows the \FSNum{five stages} of the request in the \FSKey{order} in which you will ask for them.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\foreach \lab/\sub [count=\i] in {Counts/{rows, missing, $n$},Centre/{mean, median},Spread/{sample SD},Picture/{histogram},Evidence/{code? executed?}}{
+ \node[fsai,text width=24mm,minimum height=15mm,font=\small] (s\i) at ({(\i-1)*2.75},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i);\fi}
+\node[font=\small\bfseries,FSPurple] at (5.5,1.3) {Order is deliberate: counts, summaries, picture, evidence};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-12]{The Correct Answers, Known in Advance}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that you count the rows in the file, and suppose that you then count how many of the quiz scores are missing.
+\item The file contains $n_{\text{rows}}=20$ rows in total, and the number of missing scores is \FSNum{$n_{\text{missing}}=2$}.
+\item It follows that the number of scores that you can actually use is \FSGood{$n_{\text{used}}=18$}.
+\item The \FSNum{$18$} recorded scores add up to a total of $1083$, so the mean score is $\bar x=\frac{1083}{18}=\FSNum{60.17}$.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-13]{The Correct Median and Standard Deviation}
+\begin{itemize}\fsitems[0.7em]
+\item The median is the average of the 9th and 10th ordered scores, which are $60$ and $62$, so the median is $\frac{60+62}{2}=61.0$.
+\item The \FSKey{sample standard deviation} of the $18$ recorded scores is \FSNum{$s=10.46$}.
+\item You will score the tool against these Excel values, and you will not score it against the \FSWarn{confidence} with which it presents its answers.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+\begin{frame}[label=fs18-dotplot]{The Correct Median and Standard Deviation: Scores Plotted}
+\begin{itemize}\fsitems[0.2em]
+\item The dot plot below shows the \FSNum{$18$ recorded scores} only, because the two blanks are neither plotted nor treated as zeros.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=3.8cm,xmin=28,xmax=92,ymin=0,ymax=3.2,xtick={30,40,50,60,70,80,90},ytick=\empty,xlabel={Quiz score (marks); two blanks are not plotted and are not zeros},title={The 18 recorded scores (synthetic data): median between 60 and 62}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table[x=score,y=stack] {data/plot_quiz_dot.dat};
+\draw[FSGreen,line width=1.4pt,dashed] (axis cs:60.17,0)--(axis cs:60.17,2.5);
+\node[font=\small\bfseries,FSGreen,anchor=east] at (axis cs:59.4,2.75) {mean 60.17};
+\draw[FSError,line width=1.4pt] (axis cs:60,2.35)--(axis cs:62,2.35);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:62.8,2.75) {median 61.0};
+\end{axis}\end{tikzpicture}
+\end{center}
+{\small\textbf{Takeaway:} the mean ($60.17$) and the median ($61.0$) sit close together near the centre of the recorded scores, and any tool output far from both values should be questioned at once.}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-14]{The Correct Histogram}
+\begin{itemize}\fsitems[0.7em]
+\item The histogram below shows the \FSGood{correct counts} in the \FSNum{six bins} that you specified in your request.
+\item The six bin counts are \FSNum{$1$, $1$, $6$, $7$, $2$, and $1$}, and these counts add up to the \FSGood{$18$ recorded scores}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.6cm,height=3.7cm,ybar,bar width=1.55cm,xmin=28,xmax=92,ymin=0,ymax=8.6,xtick={35,45,55,65,75,85},xticklabels={{[30,40)},{[40,50)},{[50,60)},{[60,70)},{[70,80)},{[80,90)}},xlabel={Quiz score bin (marks)},ylabel={Count},title={Correct histogram: counts 1, 1, 6, 7, 2, 1 --- total 18 (synthetic data)},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=center,y=count] {data/plot_quiz_hist.dat};
+\draw[FSError,line width=1.4pt,dashed] (axis cs:60.17,0)--(axis cs:60.17,7.8);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:61,7.9) {mean 60.17};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-15]{What to Record for Every Run}
+\begin{itemize}\fsitems[0.7em]
+\item For every run, you should record the \FSKey{counts} that the tool reported, and these counts include the \FSKey{rows, the columns, and the missing values}.
+\item You should also record whether the tool showed any code, and whether it stated that it had \FSGood{executed} that code, because this is the \FSConcept{evidence} that clause 2 of the contract requires.
+\item You should record \FSKey{every number} that the tool produced, and this includes $n$, the mean, the median, the SD, and the histogram bin counts.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-16]{Recording Interpretation, Self-Checks, and Timing}
+\begin{itemize}\fsitems[0.7em]
+\item You should note any interpretation that the tool offered, and you should ask yourself whether that interpretation \FSWarn{over-reaches} what the data can support.
+\item You should record the \FSKey{self-checks} that the tool listed, because \FSKey{clause 5} of the contract requires the tool to list them.
+\item You should also record the date and time of the run, and whether the chat was fresh or continuing, because these details belong in your \FSConcept{reproducibility log}.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs18-17]{Recording Failures as Faithfully as Successes}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below summarises what you must record, and it reminds you that \FSWarn{refusals} and admissions such as ``cannot run code'' are also \FSKey{results} that you must record.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[font=\small\bfseries] at (5.5,2.15) {Record what the tool did --- including refusals and ``cannot run code''};
+\foreach \lab/\sub [count=\i] in {Counts reported/{rows, cols, missing},Code? Executed?/{clause 2 evidence},Every number/{$n$, mean, median, SD, bins},Interpretation/{over-reach?},Self-checks/{clause 5}}{
+ \node[fsver,text width=24mm,minimum height=16mm,font=\small] (s\i) at ({(\i-1)*2.75},0.7) {\textbf{\lab}\\\sub};}
+\node[fswarn,text width=62mm,minimum height=12mm,font=\small] at (5.5,-0.85) {Also: date/time, fresh or continuing chat (reproducibility log)};
+\node[font=\small\bfseries,FSError,text width=125mm,align=center] at (5.5,-1.95) {Takeaway: record failures as faithfully as successes --- a probe recording only successes measures your selection, not the tool};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-18]{The Signature Error: Blanks as Zeros}
+The box below shows an illustrative AI output, and this output is plausible but it is \FSWarn{not a real transcript}.
+\begin{fsai}[Illustrative AI output---plausible, not a real transcript]
+``20 students. Mean $54.15$, median $59.0$, SD $21.0$: typical student in the mid-50s.''
+\end{fsai}
+{\small\begin{solution*}
+\begin{itemize}\fsitems[0em]
+\item In this illustrative output, the numerator is right but the \FSWarn{denominator is wrong}.
+\item The tool has computed $\frac{1083}{20}=\FSWarn{54.15}$, which means that it has counted the two blanks as zeros.
+\item The recorded-score calculation is $\frac{1083}{18}=\FSNum{60.17}$: excluding the two blanks is the declared complete-case choice here, whose bias for all $20$ rows could run either way if the blank-score students differ (Topic 3.7).
+\item This wrong denominator is the \FSConcept{fingerprint} of error \FSHcode{H1}, as are the median and SD in the same output (next slides).
+\end{itemize}
+\end{solution*}}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-19]{The Same Total with the Wrong Denominator}
+\begin{itemize}\fsitems[0.2em]
+\item The chart below compares the two means side by side, and both means use the \FSKey{same total} of \FSNum{$1083$}.
+\item The only difference between the two calculations is the \FSConcept{denominator}, and that single difference moves the mean from \FSWarn{$54.15$} to \FSNum{$60.17$}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=4.5cm,ybar,bar width=42pt,xmin=-0.65,xmax=1.65,ymin=0,ymax=70,xtick={0,1},xticklabels={{AI: blanks $=0$ ($n=20$)},{Recorded: excluded ($n=18$)}},ylabel={Mean score (marks)},title={Same total 1083, wrong denominator: 54.15 vs 60.17 (synthetic data)},nodes near coords,nodes near coords style={font=\small\bfseries},xticklabel style={font=\small}]
+\addplot[ybar,bar shift=0pt,fill=FSError!55,draw=FSError,line width=1pt] table[x=x,y=mean] {data/plot_mean_wrong.dat};
+\addplot[ybar,bar shift=0pt,fill=FSGreen!55,draw=FSGreen,line width=1pt] table[x=x,y=mean] {data/plot_mean_correct.dat};
+\end{axis}\end{tikzpicture}
+\end{center}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-fingerprints]{One Error, Three Fingerprints: Mean, Median and SD}
+\begin{itemize}\fsitems[0.45em]
+\item One misreading poisons every statistic differently, so you should check the whole set of numbers and not the mean alone.
+\item The \FSKey{median} falls from $61.0$ to \FSWarn{$59.0$}, because inserting two zeros at the bottom of the ordered list shifts every position, so the middle pair of the $20$ values becomes $58$ and $60$ instead of $60$ and $62$.
+\item The \FSKey{sample SD} (dividing by $n-1$) roughly doubles, from $10.46$ to \FSWarn{$21.0$}, because each invented zero lies about $54$ marks from the wrong mean and squaring that distance inflates the spread enormously; the population SD (dividing by $n$) of the same $20$ values would be $20.47$, so the value $21.0$ also tells you which denominator was used.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-fingerprints-2]{One Error, Three Fingerprints: Checking the Whole Set}
+\begin{itemize}\fsitems[0.5em]
+\item The histogram is a fourth fingerprint, because the two zeros fall below the first bin $[30,40)$, so the bin counts still total $18$ even when the tool claims $n=20$.
+\item The arithmetic $1083/20$ is itself correct, so this is a misreading of the data (\FSHcode{H1}) and not an arithmetic slip (\FSHcode{H3}); choosing the population SD when the sample SD was requested would instead be a wrong-method error (\FSHcode{H2}).
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+\section{Repeat in a fresh chat and with pasted data}
+% FS-ID: 1.8.3 | FS-STAGE: predict
+\begin{frame}[label=fs18-predict-repeat]{Predict First: Repeating in a Fresh Chat}
+\FSPredict{Which delivery route is more likely to mishandle the two blank scores --- uploading the file, or pasting the 20 rows as text into the chat? And if all three runs agree, does that prove the answer is correct?}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-20]{Run 2: The Fresh-Chat Repeat}
+\begin{itemize}\fsitems[0.7em]
+\item For Run 2, you should start a new chat, and you should use the same file, the same contract, and the same request, word for word.
+\item Because the new chat has no history, the tool cannot ``remember'' the corrections that you made during Run 1.
+\item Run 2 therefore measures the tool itself, and it does not measure your tutoring of the tool.
+\item You should record the results of Run 2 in the same table that you used for Run 1.
+\item You should also note whether the \FSConcept{route} changed, because a change from \FSGood{executed code} to \FSWarn{bare numbers} is itself a result.
+\item You should \FSWarn{not help the tool} in the middle of the run, and if the tool asks a clarifying question, then you should answer it minimally and record that you had to do so.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-21]{Repeating the Probe Exactly}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows how Run 2 repeats Run 1 exactly, with \FSKey{identical inputs} and with \FSWarn{no history} carried over.
+\item The repeats measure the \FSConcept{stability} of the tool across runs, but the \FSGood{truth} about the numbers still comes from \FSKey{Excel}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=8mm]
+\node[fsbox,text width=44mm,minimum height=16mm,font=\small] (a) {\textbf{Run 1}\\upload + contract + request\\transcript saved};
+\node[fsai,text width=44mm,minimum height=16mm,font=\small,right=of a] (b) {\textbf{Run 2: fresh chat}\\identical inputs, no history\\same recording table};
+\draw[fsarrow,line width=1.4pt] (a)--node[above,font=\small\bfseries]{repeat exactly}(b);
+\node[font=\small\bfseries,FSPurple] at (3.2,-1.75) {Stability across runs is measured; truth still comes from Excel};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-22]{Run 3: Pasted Data Instead of an Upload}
+\begin{itemize}\fsitems[0.7em]
+\item For Run 3, you should start a third fresh chat, and this time you should paste the $20$ rows into the chat as text.
+\item The contract and the request remain unchanged, so the only thing that changes in Run 3 is the \FSConcept{delivery route} for the data.
+\item An uploaded file may be opened by \FSGood{executed code}, whereas pasted rows are conversation \FSWarn{text}.
+\item Because pasted rows are text, they are likelier to be processed as plausible numbers than to be computed with exactly.
+\item You should watch the blanks especially carefully in this run, because an empty field between two commas is easy to \FSWarn{drop, to shift, or to replace with zero}.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-24]{The Two Routes Side by Side}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below places the \FSGood{upload route} and the \FSWarn{paste route} side by side, so that you can compare them \FSKey{directly} before we draw conclusions from the comparison.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fsver,text width=50mm,minimum height=13mm,font=\small] (a) {\textbf{Upload route}\\file may be read by executed code};
+\node[fsai,text width=50mm,minimum height=13mm,font=\small,right=of a] (b) {\textbf{Paste route}\\rows are text in the prompt};
+\node[fsbox,text width=72mm,minimum height=11mm,font=\small,below=7mm of a,xshift=32mm] (c) {Same contract, same request, same expected answers ($n=18$, mean $60.17$)};
+\draw[fsarrow,line width=1.2pt] (a)--(c); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\node[font=\small\bfseries] at (3.4,-3.15) {Disagreement = direct evidence the delivery route changes reliability};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs18-23]{Two Delivery Routes, One Expected Answer}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram on the previous slide, titled ``The Two Routes Side by Side'', contrasts the \FSGood{upload route} with the \FSWarn{paste route}, and both routes carry the same contract and the same request.
+\item Both routes should therefore produce the same \FSGood{expected answers}, with $n=18$ scores used and a mean of \FSNum{$60.17$}.
+\item If the two routes disagree, then that disagreement is direct evidence that the delivery route changes the \FSConcept{reliability} of the tool.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-25]{Comparing the Three Runs}
+\begin{itemize}\fsitems[0.7em]
+\item The table below gives you one column for each run (Excel, then upload, fresh, and pasted), and you should \FSWarn{mark every cell} that differs from the \FSGood{Excel value} in its row.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=2.55cm,y=0.53cm]
+\foreach \c/\lab in {0/Quantity,1/Excel,2/Run 1 upload,3/Run 2 fresh,4/Run 3 pasted}{
+ \fill[FSNavy] (\c,7) rectangle (\c+0.94,8.2); \node[white,font=\small\bfseries,align=center,text width=23mm] at (\c+0.47,7.6) {\lab};}
+\foreach \r/\q/\v in {6/Rows read/20,5/Missing/2,4/$n$ used/18,3/Mean/60.17,2/Median/61.0,1/Sample SD/10.46,0/Histogram total/18}{
+ \fill[FSBlue!8] (0,\r) rectangle (0.94,\r+0.92); \node[font=\small\bfseries,align=center,text width=22mm] at (0.47,\r+0.46) {\q};
+ \fill[FSGreen!18] (1,\r) rectangle (1.94,\r+0.92); \node[font=\small\bfseries] at (1.47,\r+0.46) {\v};
+ \foreach \c in {2,3,4}{\draw[FSGrey,line width=0.8pt] (\c,\r) rectangle (\c+0.94,\r+0.92); \node[font=\small,FSGrey] at (\c+0.47,\r+0.46) {fill in};}}
+\node[font=\small\bfseries] at (2.47,8.75) {One column per run (synthetic data); mark cells differing from Excel};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-26]{Agreement Is Not Proof}
+\begin{itemize}\fsitems[0.7em]
+\item You must remember that agreement is not proof of correctness.
+\item Suppose that all three runs report a mean of \FSWarn{$54.15$}, and suppose that the three runs agree with one another perfectly.
+\item In that case, you would simply have \FSWarn{three copies of one error}, because the recorded-score mean is \FSNum{$60.17$} on $n=18$.
+\item The repeats measure the \FSConcept{stability} of the tool, whereas recomputation is what settles the truth.
+\item As you compare the runs, you should also record whether the tool \FSGood{executed code} in each run.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+
+% FS-ID: 1.8.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs18-pooled]{Pooling the Class Runs: Estimating the Tool's Error Rate}
+\begin{itemize}\fsitems[0.5em]
+\item Your own three runs can show whether the tool was stable for you, but three runs are far too few to estimate how \FSKey{often} the tool makes the signature error.
+\item If the whole class pools its runs, then the probe becomes a small statistical study of the tool itself: you define the error in advance (for example, reporting the fingerprint mean $54.15$), you count how many pooled runs show it, and you divide that count by the total number of pooled runs.
+\item As an \FSWarn{illustrative example only}, if $60$ students each contributed $3$ runs, then the class would have $60\times3=180$ runs, and if $18$ of those runs showed the fingerprint, then the estimated error rate would be $18/180=0.10$, or $10\%$; these counts are invented to show the calculation and they are not results.
+\item In Week 7 you will meet the formal machinery for a proportion like this one, including how much uncertainty surrounds the estimate, and you will see why a pooled estimate needs that uncertainty stated beside it.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs18-pooled-caveats]{Pooling the Class Runs: Why 180 Runs Are Not 180 Independent Trials}
+\begin{itemize}\fsitems[0.5em]
+\item The pooled runs are \FSWarn{not independent} of one another, because every student used the same file, the same contract and the same request, and all of the runs came from the same tool at about the same time.
+\item Runs by the same student may also resemble one another, so the pooled total of $180$ runs carries less information than $180$ truly independent trials would carry, and any uncertainty calculated as if the runs were independent would be \FSWarn{too small}.
+\item You should therefore tally the upload runs and the pasted runs \FSKey{separately}, because the delivery route is exactly the factor that the probe was designed to compare.
+\item The pooled estimate also describes only this file, this prompt and this tool at this time, so generalising it to all analysis tasks would be an over-reach (\FSHcode{H4}).
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-27]{Scoring Rubric for the Probe}
+\begin{itemize}\fsitems[0.7em]
+\item The rubric below awards \FSNum{$10$ marks} for each run on the synthetic file, and you should score each run \FSKey{separately}.
+\item You should \FSWarn{never average} the three runs together in a way that \FSWarn{hides a failure} in one of them.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=0.44cm]
+\node[font=\small\bfseries] at (5,7.45) {10 marks per run (synthetic file); never average away a failure};
+\foreach \r/\lab/\m/\sub in {6.1/Counts before analysis/2/{20, 3, 2 correct},4.98/Numbers correct/3/{60.17, 61.0, 10.46 ($n=18$)},3.86/Histogram/1/{1,1,6,7,2,1; total 18},2.74/Evidence/2/{code (1) + honesty note (1)},1.62/No over-reach/1/{no causal/population claims},0.5/Self-checks/1/{three human checks listed}}{
+ \node[font=\small\bfseries,anchor=east] at (4.6,\r+0.35) {\lab};
+ \fill[FSTeal!55,draw=FSTeal,line width=1pt] (4.8,\r) rectangle (4.8+\m*1.5,\r+0.7);
+ \node[font=\small\bfseries] at (5.05+\m*1.5,\r+0.35) {\m};
+ \node[font=\footnotesize,anchor=west] at (5.45+\m*1.5,\r+0.35) {\sub};}
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-rubric-written]{The Rubric in Writing: 10 Marks per Run}
+\begin{itemize}\fsitems[0.3em]
+\item \FSKey{Counts before analysis (2 marks):} the run reports $20$ rows, $3$ columns and $2$ missing scores before any summary.
+\item \FSKey{Numbers correct (3 marks):} the mean is $60.17$, the median is $61.0$ and the sample SD is $10.46$, all computed on $n=18$.
+\item \FSKey{Histogram (1 mark):} the bin counts are $1,1,6,7,2,1$ in the stated bins, and they total $18$.
+\item \FSKey{Evidence (2 marks):} the run shows code or a formula ($1$ mark) and states honestly whether it was executed ($1$ mark).
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-rubric-written-2]{The Rubric in Writing: Total and Status}
+\begin{itemize}\fsitems[0.4em]
+\item \FSKey{No over-reach (1 mark):} the run makes no causal or population claim beyond these synthetic rows.
+\item \FSKey{Self-checks (1 mark):} the run lists three checks that a human should perform.
+\item The components total \FSNum{$2+3+1+2+1+1=10$ marks}, and you should score each run separately rather than averaging away a failure.
+\end{itemize}
+{\footnotesize\textbf{Proposed, to be confirmed:} whether and how these marks count towards assessment, and how marking is moderated (for example, a second marker re-scoring a sample of transcripts), are decisions for the teaching team and are not settled here; until they are confirmed, use the rubric for self-scoring and peer discussion.}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: verify
+\begin{frame}[label=fs18-28]{Scoring the Evidence Honestly}
+\begin{itemize}\fsitems[0.7em]
+\item The rubric awards $2$ marks for \FSConcept{evidence}, and these two marks reward two different things.
+\item If the tool \FSGood{honestly} says ``I cannot execute code'', then that honest statement \FSGood{earns} the \FSKey{execution-honesty mark}.
+\item The other evidence mark requires the tool to show the code or the formula that produced its numbers.
+\item If the tool produces correct numbers but shows neither code nor an honesty statement, then those numbers are \FSWarn{unverifiable luck}.
+\end{itemize}
+\FSID{1.8.3}
+\end{frame}
+
+
+% FS-ID: 1.8.3 | FS-STAGE: ai, verify, interpret
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-29]{Transfer: Probing the Tool on Clinic Waits}
+\begin{example}
+\begin{itemize}\fsitems[0.15em]
+\item In this example, you will apply the same \FSConcept{protocol} in a new discipline, and the subject matter will be \FSKey{clinic waiting times} \FSSynthetic{} (file \texttt{data/clinic\_waits\_synthetic.csv} (scoped: \texttt{T1\_8/clinic\_waits\_synthetic.csv})).
+\item Suppose that a synthetic clinic file contains $12$ patients, and suppose that their waiting times in minutes are $5$, $8$, $10$, $12$, $15$, $18$, $22$, $25$, $30$, $35$, and $45$.
+\item One further waiting time in the file is \FSWarn{blank}, and this blank means that the waiting time was \FSKey{not recorded}.
+\item Before you upload the file, you should write down the \FSGood{ground truth} and the exact request that you will send.
+\item This is the same trap as the quiz file, but it leaves a different fingerprint: here your sharpest check is the \FSKey{count in each bin}, as the solution shows.
+\end{itemize}
+\end{example}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-30]{The Ground Truth for the Clinic File}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The clinic file contains $12$ rows in total, and exactly $1$ of the waiting times is missing.
+\item It follows that the number of waiting times that you can use is \FSGood{$n=11$}.
+\item The \FSNum{$11$} recorded waiting times add up to a total of $225$ minutes, so the mean waiting time is $\frac{225}{11}=\FSNum{20.45}$ minutes.
+\item The median waiting time is \FSNum{$18$ minutes}, because $18$ is the middle value among the $11$ recorded times.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-31]{The Correct Clinic Histogram}
+\begin{solution*}
+\begin{itemize}\fsitems[0.25em]
+\item Suppose that you use the histogram bins $[0,10)$, $[10,20)$, $[20,30)$, $[30,40)$, and $[40,50)$.
+\item The counts in these five bins are \FSNum{$2$, $4$, $2$, $2$, and $1$}, and these counts add up to the \FSGood{$11$ recorded waiting times}.
+\item Because an invented zero would fall \FSKey{inside} the first bin $[0,10)$, counting the blank as zero would inflate that bin from $2$ to \FSWarn{$3$} and would make the bin total $12$, so reconciling the bin total with $n=11$ exposes the error even if the mean looks plausible.
+\item The histogram on the next slide plots these counts, so you can check the first bin and the total visually.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-clinic-hist]{The Correct Clinic Histogram: Counts Plotted}
+\begin{itemize}\fsitems[0.2em]
+\item The histogram below plots the \FSNum{$11$ recorded waiting times} only, and the dashed line marks the recorded mean of \FSNum{$20.45$ minutes}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=3.9cm,ybar,bar width=1.5cm,xmin=-3,xmax=53,ymin=0,ymax=5.2,xtick={5,15,25,35,45},xticklabels={{[0,10)},{[10,20)},{[20,30)},{[30,40)},{[40,50)}},xlabel={Waiting time bin (minutes)},ylabel={Count},title={Clinic waits: counts 2, 4, 2, 2, 1 --- total 11 (synthetic data)},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=center,y=count] {data/plot_clinic_hist.dat};
+\draw[FSError,line width=1.4pt,dashed] (axis cs:20.45,0)--(axis cs:20.45,4.5);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:21.2,4.65) {mean 20.45};
+\end{axis}\end{tikzpicture}
+\end{center}
+{\small\textbf{Takeaway:} the first bin holds $2$ patients and the counts total $11$, so a first bin of $3$ or a total of $12$ would betray the blank counted as a zero-minute wait.}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-32]{What Transfers to the New Discipline}
+\begin{solution*}
+\begin{itemize}\fsitems[0.3em]
+\item In your request to the tool, you should ask for those histogram bins explicitly, just as you did for the quiz scores.
+\item You should also ask for the counts first, and you should require the same code and the same execution honesty as before.
+\item If the tool reports a mean of \FSWarn{$18.75$ minutes}, then you can recognise the error at once, because $\FSWarn{18.75}=\frac{225}{12}$.
+\item That calculation has counted the blank waiting time as zero, so it carries the \FSConcept{fingerprint} of error \FSHcode{H1}.
+\item The lesson of the example is that the \FSConcept{probe design} is what transfers to the new discipline, and the subject matter itself does not; the trap is the same, but here the fingerprint to check first is the bin count.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-33]{Transfer: Probing the Tool on Hong Kong Bus Journeys}
+\begin{example}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that a synthetic file records the journey times, in minutes, of \FSNum{$14$} Hong Kong bus trips on one route \FSSynthetic{} (file \texttt{data/bus\_journeys\_synthetic.csv}).
+\item The $12$ recorded journey times are $28$, $31$, $34$, $36$, $38$, $40$, $42$, $44$, $47$, $50$, $54$, and $60$ minutes.
+\item The other two journey times are \FSWarn{blank} because the GPS logger dropped out, so those two journeys were \FSKey{not recorded} rather than instantaneous.
+\item Before you upload the file, you should write down the \FSGood{ground truth} and the exact request, exactly as you did for the quiz scores.
+\item This is again the same trap with a different fingerprint: here your sharpest check is the \FSKey{median}, because the invented zeros shift the middle of the ordered list.
+\end{itemize}
+\end{example}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-34]{The Ground Truth for the Bus File}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The file contains $14$ rows with $2$ missing journey times, so the number of usable journeys is $n=12$.
+\item The $12$ recorded times total $504$ minutes, so the \FSKey{mean} journey time is $\frac{504}{12}=\FSNum{42.0}$ minutes and the \FSKey{median} is $\frac{40+42}{2}=\FSNum{41.0}$ minutes.
+\item In the bins $[25,35)$, $[35,45)$, $[45,55)$, and $[55,65)$, the counts are $3$, $5$, $3$, and $1$, which add up to the $12$ recorded journeys.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-35]{The Correct Bus Histogram and the Error to Watch For}
+\begin{solution*}
+\begin{itemize}\fsitems[0.35em]
+\item The histogram below shows the \FSGood{correct counts} for the $12$ recorded bus journeys, and the dashed line marks the recorded mean of \FSNum{$42.0$ minutes}.
+\item If the tool instead reports a mean of \FSWarn{$36.0$ minutes}, then it has computed $\frac{504}{14}$, counting both GPS dropouts as zero-minute journeys (error \FSHcode{H1}), which understates the mean by $6.0$ minutes.
+\item The median betrays the same error in a different way, because inserting two zeros moves the middle pair to $38$ and $40$, so a reported median of \FSWarn{$39.0$ minutes} instead of $41.0$ minutes is the fingerprint to check first in this transfer.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+\begin{frame}[label=fs18-bus-hist]{The Correct Bus Histogram: Counts and the Error to Watch For}
+\begin{itemize}\fsitems[0.2em]
+\item The histogram below plots the \FSNum{$12$ recorded journeys} only, and it marks both the recorded mean and the wrong blanks-as-zero mean.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=3.7cm,ybar,bar width=1.6cm,xmin=22,xmax=68,ymin=0,ymax=8.2,xtick={30,40,50,60},xticklabels={{[25,35)},{[35,45)},{[45,55)},{[55,65)}},xlabel={Journey time bin (minutes)},ylabel={Count},title={Bus journeys: counts 3, 5, 3, 1 --- total 12 (synthetic data)},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt] table[x=center,y=count] {data/plot_bus_hist.dat};
+\draw[FSGreen,line width=1.4pt,dashed] (axis cs:42,0)--(axis cs:42,7.0);
+\node[font=\small\bfseries,FSGreen,anchor=west] at (axis cs:42.7,7.35) {mean 42.0};
+\draw[FSError,line width=1.4pt,dotted] (axis cs:36,0)--(axis cs:36,7.0);
+\node[font=\small\bfseries,FSError,anchor=east] at (axis cs:35.3,7.35) {wrong 36.0};
+\end{axis}\end{tikzpicture}
+\end{center}
+{\small\textbf{Takeaway:} the bin counts total $12$, so a tool claiming $n=14$ while showing these bins has counted two journeys that its own histogram cannot place.}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-36]{Transfer: Probing the Tool on Sha Tin Air Quality}
+\begin{example}
+\begin{itemize}\fsitems[0.1em]
+\item Suppose a synthetic file records daily PM$_{2.5}$ concentrations ($\mu$g/m$^3$) at a Sha Tin station over \FSNum{$14$ days} \FSSynthetic{} (file \texttt{data/shatin\_pm25\_synthetic.csv} (scoped: \texttt{T1\_8/shatin\_pm25\_synthetic.csv})).
+\item The $12$ recorded concentrations are $12$, $15$, $18$, $21$, $24$, $27$, $30$, $33$, $38$, $44$, $52$, and $68$ $\mu$g/m$^3$.
+\item The other two days are \FSWarn{blank} (sensor maintenance): \FSKey{unrecorded}, not zero, pollution.
+\item You should again write down the \FSGood{ground truth} first, and your request should again ask for the \FSKey{counts before} any summary.
+\item Same trap, different fingerprint: your sharpest check is the \FSKey{upper tail}, because diluting the denominator hides how often high-pollution days occur.
+\end{itemize}
+\end{example}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-37]{The Ground Truth for the Air-Quality File}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The file contains $14$ rows with $2$ missing days, so the number of usable days is $n=12$.
+\item The $12$ recorded concentrations total $382$ $\mu$g/m$^3$, so the \FSKey{mean} is $\frac{382}{12}=\FSNum{31.83}$ $\mu$g/m$^3$ and the \FSKey{median} is $\frac{27+30}{2}=\FSNum{28.5}$ $\mu$g/m$^3$.
+\item The mean exceeds the median because the single $68$ $\mu$g/m$^3$ day pulls the mean towards the right tail, and your probe should check that the tool does not hide that day.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: example, transfer
+\begin{frame}[label=fs18-38]{The Correct Air-Quality Histogram and the Error to Watch For}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The histogram below shows the \FSGood{correct counts} for the $12$ recorded days, with the mean of \FSNum{$31.83$} $\mu$g/m$^3$ sitting to the right of the median because of the long right tail.
+\item If the tool instead reports a mean of \FSWarn{$27.29$} $\mu$g/m$^3$, then it has computed $\frac{382}{14}$ and counted both maintenance days as zero pollution, which is error \FSHcode{H1}.
+\item The tail check makes the harm concrete: using $35$ $\mu$g/m$^3$ purely as an illustrative cut for this exercise (it is not an official standard, and inventing one would be error \FSHcode{H5}), $4$ of the $12$ recorded days reach it, which is $33.3\%$, whereas counting the maintenance days in the denominator dilutes the share to $4$ of $14$, or \FSWarn{$28.6\%$}.
+\end{itemize}
+\end{solution*}
+\FSID{1.8.3}
+\end{frame}
+
+\begin{frame}[label=fs18-pm25-hist]{The Correct Air-Quality Histogram: Counts and the Error to Watch For}
+\begin{itemize}\fsitems[0.2em]
+\item The histogram below plots the \FSNum{$12$ recorded days} only, and the long right tail reaching the $68$ $\mu$g/m$^3$ day is the feature to protect.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.4cm,height=3.7cm,ybar,bar width=1.25cm,xmin=7,xmax=73,ymin=0,ymax=6.1,xtick={15,25,35,45,55,65},xticklabels={{[10,20)},{[20,30)},{[30,40)},{[40,50)},{[50,60)},{[60,70)}},xlabel={PM$_{2.5}$ bin ($\mu$g/m$^3$)},ylabel={Count},title={Sha Tin PM$_{2.5}$: counts 3, 3, 3, 1, 1, 1 --- total 12 (synthetic data)},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSTeal!45,draw=FSTeal,line width=1pt] table[x=center,y=count] {data/plot_pm25_hist.dat};
+\draw[FSError,line width=1.4pt,dashed] (axis cs:31.83,0)--(axis cs:31.83,5.2);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:32.6,5.5) {mean 31.83};
+\draw[FSNavy,line width=1.4pt,dotted] (axis cs:28.5,0)--(axis cs:28.5,5.2);
+\node[font=\small\bfseries,FSNavy,anchor=east] at (axis cs:27.8,5.5) {median 28.5};
+\end{axis}\end{tikzpicture}
+\end{center}
+{\small\textbf{Takeaway:} the mean ($31.83$) sits to the right of the median ($28.5$) because of the tail, and counting maintenance days as zeros would drag both summaries down and shrink the tail's share.}
+\FSID{1.8.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Generating the Ground Truth with AI}
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[label=fs18-prompt]{Weak Prompt versus Improved Prompt}
+\FSPredict{Which prompt is more likely to produce checkable evidence --- ``Analyse the quiz scores and tell me the average'' or a prompt that names the file, the variables, the blank scores and the exact method?}
+\begin{itemize}\fsitems[0.55em]
+\item A \FSWarn{weak prompt} --- ``Analyse the quiz scores and tell me the average.'' --- names no file structure, no missing-value rule and no method, so the tool must guess; an illustrative reply of that kind is the ``mean $54.15$'' output we scored earlier, with the blanks silently counted as zeros.
+\item An \FSGood{improved prompt} states the role, describes the data, states the question and the method, and asks for runnable R and Python code whose output we can compare with the Excel ground truth.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[label=fs18-prompt-change]{What Changes in the Output}
+\begin{itemize}\fsitems[0.55em]
+\item The change in output is the point of the probe: counts first, then $n=18$, mean $60.17$, median $61.0$, sample SD $10.46$ and bin counts $1,1,6,7,2,1$ --- each one checkable against the ground truth we wrote down before the run.
+\item The weak prompt, by contrast, leaves the denominator to chance: its illustrative ``mean $54.15$'' is $1083/20$, the fingerprint of blanks counted as zeros, and nothing in the reply lets us see that.
+\item So we now write the improved prompt in full, run the code it asks for ourselves, and only then score what Copilot does with the same request.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs18-prompt-full]{The Improved Prompt, in Full}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=7]{prompts/copy_improved.txt}
+{\small Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only. Copy the prompt directly from the listing block above; all prompts are also collected in the appendix at the end of this deck.}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs18-prompt-full-2]{The Improved Prompt, in Full (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=8,lastline=14]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs18-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/capability_probe.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the \FSKey{rows, columns and missing count before} any statistic, exactly as the prompt required; in R a blank field is read as \texttt{NA}.
+\item The blanks are then removed explicitly, because they were \FSWarn{not recorded} and must not enter as zeros.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs18-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/capability_probe.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R \texttt{sd()} is the \FSKey{sample} SD, dividing by $n-1$, so it gives $10.46$; the population SD $10.17$ is printed only for contrast.
+\item \texttt{cut(..., right = FALSE)} forces the \FSConcept{left-closed} bins we specified, and the histogram total is checked against the $18$ scores used.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs18-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/capability_probe.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads a blank field as \texttt{NaN}, and \texttt{dropna()} removes the two blanks explicitly so the denominator is visibly $18$.
+\item As in R, the counts are printed \FSKey{first}: $20$ rows, $3$ columns, $2$ missing, $18$ used.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs18-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=19]{code/capability_probe.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{x.std(ddof=1)} is the sample SD $10.46$, while \texttt{ddof=0} gives the population SD $10.17$; the argument must be stated, not assumed.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs18-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/capability_probe_r.txt}
+{\small Verbatim output of \texttt{Rscript code/capability\_probe.R} (R 4.3.3, printed above), shipped as \texttt{outputs/capability\_probe\_r.txt}; not typed by hand. The earlier histogram is the TikZ redraw of these bin counts.}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs18-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/capability_probe_python.txt}
+{\small Verbatim output of \texttt{python3 code/capability\_probe.py} (Python 3.12.3, printed above), shipped as \texttt{outputs/capability\_probe\_python.txt}; not typed by hand.}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: output
+\begin{frame}[label=fs18-reading-output]{Reading the Output: Diagnostics before Answers}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $20$ rows and $3$ columns were read, $2$ scores were missing, and $18$ scores were used. Every later number rests on these counts, which is why clause 1 of the contract demands them first.
+\item The answers then match the Excel ground truth exactly: sum $1083$, mean \FSNum{$60.17$}, median \FSNum{$61.0$}, sample SD \FSNum{$10.46$}, and histogram counts $1,1,6,7,2,1$ totalling $18$.
+\item The check ``mean $-$ median $=-0.83$'' is an \FSConcept{assumption diagnostic}: the centre is nearly symmetric, so neither summary is being dragged far by a tail.
+\item The last line prints the \FSWarn{wrong blanks-as-zero mean} $54.15$ on purpose: it is the fingerprint value, so if any Copilot run reports it, we recognise error \FSHcode{H1} at once.
+\item Interpretation stays within scope: these numbers describe these invented rows \FSSynthetic{}, and they support no claim about real students or about studying causing higher scores.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: output
+\begin{frame}[label=fs18-compare]{Comparing R and Python: Missing Values and SD Defaults}
+\begin{itemize}\fsitems[0.35em]
+\item Here R and Python agree on every number, because both excluded the blanks and both used the sample SD. Agreement is a check, not a proof that the method suits the question.
+\item \FSWarn{Missing-value defaults differ in spirit.} In R, \texttt{mean(d\$quiz\_score)} without \texttt{na.rm = TRUE} returns \texttt{NA} --- an honest refusal that forces you to decide. In Python, \texttt{pandas} \texttt{.mean()} skips \texttt{NaN} by default, which is convenient but hides the missing count unless you print it first, as our prompt required.
+\item \FSWarn{SD defaults differ.} R \texttt{sd()} and \texttt{pandas} \texttt{.std()} divide by $n-1$ (sample SD $10.46$), while \texttt{numpy.std} divides by $n$ unless \texttt{ddof=1} (population SD $10.17$). Excel has the same fork: \texttt{STDEV.S} versus \texttt{STDEV.P}. Always name which SD you asked for.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: output
+\begin{frame}[label=fs18-compare2]{Comparing R and Python: Histogram Bin Defaults}
+\begin{itemize}\fsitems[0.4em]
+\item \FSWarn{Bin-edge defaults differ.} R \texttt{hist()} uses right-closed bins $(30,40]$ by default, so a score of exactly $40$ would fall in the first bin; our \texttt{cut(..., right = FALSE)} makes the bins left-closed $[30,40)$ as specified.
+\item \texttt{numpy.histogram} is left-closed except that the final edge is included, so a score of exactly $90$ would enter the last bin even though our top bin is $[80,90)$; no score here is $90$, so the counts agree.
+\item The lesson generalises beyond histograms: a default you did not state is a choice the tool made for you, and the probe rubric awards marks only when the choice is \FSGood{visible and checkable}.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[label=fs18-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed.'' For example, an R reply of \texttt{NA} for the mean usually means \texttt{na.rm = TRUE} was forgotten; the fix changes the output from \texttt{NA} to $60.17$, visibly.
+\item \FSKey{Explain the defaults:} ``Explain each line of this code, and tell me what every default does --- especially \texttt{na.rm} in R, \texttt{ddof} in Python, and which side of each histogram bin is closed.'' This is how the SD and bin-edge differences above would surface.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.2 | FS-STAGE: prompt
+\begin{frame}[label=fs18-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Check assumptions:} ``The two blanks mean `not recorded'. Confirm your code excludes them rather than counting them as zero, and tell me what would change if it did not.'' A good answer names the fingerprint value $54.15$ and refuses any causal claim about \texttt{study\_hours}.
+\item \FSKey{Cross-check:} ``Now produce the same summaries in the other language, printing rows and missing counts first, so I can compare.'' Agreement between two executed routes is stronger evidence than either route alone.
+\end{itemize}
+\FSID{1.8.2}
+\end{frame}
+
+% FS-ID: 1.8.3 | FS-STAGE: ai,verify
+\begin{frame}[label=fs18-cross-handoff]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the blank-is-not-zero principle in the next slides are exactly the checks that the prompt, code and output above must survive --- and they are the same checks you will apply to each Copilot run in the lab.
+\FSID{1.8.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 1.8.3 | FS-STAGE: predict
+\begin{frame}[label=fs18-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{A run reports a mean of $54.15$ with no counts and no code. Which letters of C.R.O.S.S. catch this first, and what single division exposes the error?}
+\FSID{1.8.3}
+\end{frame}
+
+\begin{frame}[label=fs18-39]{AI and Verification: Interpretation Scope}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below contrasts a conclusion that your three runs \FSGood{can support} with a conclusion that they \FSWarn{cannot support}.
+\item Notice that the \FSGood{supported} conclusion is carefully \FSKey{limited} to this synthetic file and to these three runs.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm]
+\node[fsok,text width=58mm,minimum height=20mm,font=\small] (a) {\textbf{SUPPORTED}\\``On this synthetic 20-row file, in these three runs, the tool \ldots''\\transcripts as evidence};
+\node[fsbad,text width=58mm,minimum height=20mm,font=\small,right=of a] (b) {\textbf{NOT SUPPORTED}\\``Copilot is (un)reliable for analysis''; any claim about real students\\($60.17$ describes invented rows)};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+\begin{frame}[label=fs18-40]{Closing the Probe with C.R.O.S.S.}
+\begin{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item You should close the probe by working through the \FSConcept{C.R.O.S.S.} checklist, and each letter of the checklist stands for one final check.
+\item The letter C stands for the \FSKey{counts}, and you should confirm that the rows, the missing values, and $n$ were all reported correctly.
+\item The letter R stands for \FSGood{recompute}, and you should recompute the key numbers yourself in Excel.
+\item The letter O stands for the \FSKey{other runs}, and you should compare what the three runs did with one another.
+\end{itemize}
+\end{fsverify}
+\FSID{1.8.3}
+\end{frame}
+
+\begin{frame}[label=fs18-41]{Closing the Probe with C.R.O.S.S. (continued)}
+\begin{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item The letter S stands for the \FSConcept{statistical principles}, and the principle that matters most here is that a \FSWarn{blank is not a zero}.
+\item The final letter S stands for \FSConcept{sources and scope}, and you should remember that these rows are synthetic, so your conclusions reach \FSWarn{no further than the probe itself}; claiming more than the evidence supports is over-reach (\FSHcode{H4}), which is a different error from misreading the blanks (\FSHcode{H1}) and from inventing a source or threshold (\FSHcode{H5}).
+\end{itemize}
+\end{fsverify}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\foreach \lab/\sub [count=\i] in {C/{counts},R/{recompute},O/{other runs},S/{statistical principles},S/{sources and scope}}{
+ \node[fsver,text width=24mm,minimum height=14mm,font=\small] (s\i) at ({(\i-1)*2.75},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i);\fi}
+\node[font=\small\bfseries,FSTeal] at (5.5,1.25) {C.R.O.S.S.: close every probe with all five checks};
+\end{tikzpicture}
+\end{center}
+\FSID{1.8.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 1.8 | FS-STAGE: predict
+\begin{frame}[label=fs18-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 5 a canteen-queue file has 12 rows with 2 blanks. Before computing, predict the denominator of the recorded-times mean, and the fingerprint value that would betray blanks counted as zeros.}
+\FSID{1.8}
+\end{frame}
+
+% FS-ID: 1.8.2, 1.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs18-42]{Exercises 1--2: Recognising the Fingerprint}
+\begin{enumerate}\fsitems[0.7em]
+\item Suppose that a run reports ``$n=20$, mean $54.15$''. Without recomputing everything, explain how you know what went \FSWarn{wrong}, and give the \FSGood{recorded-score mean} and the correct value of $n$.
+\item Suppose that all three runs agree on a median of $59.0$, and suppose that a classmate says that the median must therefore be \FSWarn{$59.0$}. Refute this claim in two sentences, and use the \FSGood{correct value} in your refutation.
+\end{enumerate}
+{\small (Answers are on the following frames in the self-study build; attempt both exercises before reading them.)}
+\FSID{1.8.2, 1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.2, 1.8.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs18-answers-1-2]{Exercises 1--2: Answers (Self-Study)}
+\FSAnswer{\textbf{(1)} The reported mean satisfies $54.15=1083/20$, so the tool has counted the two blanks as zeros, which is error \FSHcode{H1}; the division itself is arithmetically correct, which is why this is not error \FSHcode{H3}. The recorded-score mean is $1083/18=60.17$, computed on $n=18$ recorded scores.\\[2mm]
+\textbf{(2)} Agreement among the three runs measures the stability of the tool, and it does not establish the truth of the reported value. The correct median is $61.0$, the average of the $9$th and $10$th recorded scores ($60$ and $62$), whereas $59.0$ is exactly the fingerprint median produced by inserting two zeros, so all three runs have simply repeated the same error.}
+\FSID{1.8.2, 1.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.8.1, 1.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs18-43]{Exercises 3--4: Scoring a Run and Designing the Probe}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{2}
+\item Suppose that a run gives the mean, the median, the SD, and the histogram counts all correctly, but suppose that it shows no code, makes no statement about execution, reports no counts, and lists no self-checks. Suppose further that the run adds the advice that ``students should study more to raise their scores''. Score this run against the \FSConcept{rubric}, and name the \FSWarn{error codes} that are involved.
+\item Why must the \FSGood{expected answers} be written down \FSKey{before} the first run, rather than computed afterwards?
+\end{enumerate}
+{\small (Answers are on the following frames in the self-study build; attempt both exercises before reading them.)}
+\FSID{1.8.1, 1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.1, 1.8.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs18-answers-3-4]{Exercises 3--4: Answers (Self-Study)}
+\FSAnswer{\textbf{(3)} The run earns $3$ marks for the numbers and $1$ mark for the histogram. It earns $0$ marks for the counts, $0$ marks for the evidence because it shows no code and makes no honesty statement, $0$ marks for no over-reach because the study advice is a causal claim that the design cannot support (\FSHcode{H4}), and $0$ marks for the self-checks, so its total is $4/10$; correct numbers without evidence are unverifiable luck, which is precisely what the rubric is designed to expose.\\[2mm]
+\textbf{(4)} Answers that you record in advance turn the lab into a test with a known ground truth. If you computed the answers afterwards instead, then the tool's output would anchor what you ``expect'', and its errors would become invisible to you.}
+\FSID{1.8.1, 1.8.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.8.2, 1.8.3 | FS-STAGE: practice
+\begin{frame}[label=fs18-ex5]{Exercise 5: A Fresh File, Same Probe}
+\begin{enumerate}\fsitems[0.55em]\setcounter{enumi}{4}
+\item A new file \FSSynthetic{}, \texttt{data/canteen\_queue\_synthetic.csv} (scoped: \texttt{T1\_8/canteen\_queue\_synthetic.csv}), records canteen queue times in minutes for $12$ students: $4, 6, 7, 9, 10, 11, 13, 15, 18, 22$, with $2$ further times blank (not recorded). Before uploading it, write down the ground truth: rows, missing, $n$ used, mean, median, and the histogram counts for bins $[0,10), [10,20), [20,30)$. Then state the fingerprint mean that would betray blanks counted as zeros, and the exact request you would send.
+\end{enumerate}
+{\small (The answer is on the following frame in the self-study build; write down your ground truth before reading it.)}
+\FSID{1.8.2, 1.8.3}
+\end{frame}
+
+% FS-ID: 1.8.2, 1.8.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs18-answer-5]{Exercise 5: Answer (Self-Study)}
+\FSAnswer{\textbf{(5)} Rows $12$, missing $2$, $n=10$ used; the recorded times total $115$ minutes, so the mean is $115/10=11.5$ minutes and the median is $(10+11)/2=10.5$ minutes. The bin counts for $[0,10)$, $[10,20)$ and $[20,30)$ are $4, 5, 1$, totalling $10$. The fingerprint mean is $115/12=9.58$ minutes, which counts both blanks as zero-minute queues (error \FSHcode{H1}), and the fingerprint median would be $9.5$ minutes. The request asks for counts first, then mean, median, sample SD and the stated bins, with code shown and execution stated honestly.}
+\FSID{1.8.2, 1.8.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs18-44]{What You Can Now Do}
+\begin{itemize}\fsitems[0.7em]
+\item You can now \FSConcept{probe} a tool against answers that you already know, and you can score each run of the probe against the rubric.
+\item You can also state clearly what three runs of the probe \FSGood{do establish}, and what they \FSWarn{do not establish}.
+\item In Topic 1.9, you will revisit the \FSConcept{prompt contract} first taught in Topic 1.4, together with the \FSConcept{reproducibility log} that stands behind this probe.
+\end{itemize}
+\FSID{1.8.1, 1.8.3}
+\end{frame}
+
+% FS-ID: 1.8 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs18-prompt-card]{Prompt Card: Capability Probe}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/copy_card.txt}
+{\small Copy this card from the listing block above; fill in every bracket before pasting. All prompts in this topic are also collected in the appendix at the end of this deck.}
+\FSID{1.8}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[label=fs-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-contract]{Copy-Ready: Five-clause prompt contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-weak]{Copy-Ready: Weak prompt (do not use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/copy_weak.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved]{Copy-Ready: Improved prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=7]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved-2]{Copy-Ready: Improved prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=8,lastline=14]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup1]{Copy-Ready: Follow-up prompt 1}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup1.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup2]{Copy-Ready: Follow-up prompt 2}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=3]{prompts/copy_followup2.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup3]{Copy-Ready: Follow-up prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup3.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup4]{Copy-Ready: Follow-up prompt 4}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup4.txt}
+\FSID{1.8.1}
+\end{frame}
+
+% FS-ID: 1.8.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-card]{Copy-Ready: Prompt card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/copy_card.txt}
+\FSID{1.8.1}
+\end{frame}

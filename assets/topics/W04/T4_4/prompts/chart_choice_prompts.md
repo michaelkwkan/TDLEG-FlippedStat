@@ -4,7 +4,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -14,7 +14,7 @@ It names no file, no variable, no denominator and no method, so the tool must gu
 
 ## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data. File delay_causes_synthetic.csv has 5 rows: cause (categorical, five mutually exclusive reasons) and count (count of late students, no missing values). File fee_enrolment_synthetic.csv has 5 rows: year (2022-2026), fee_hkd_thousand (HK$ thousand) and enrolment (headcount), with -99 meaning missing. File library_synthetic.csv has 5 rows: year (1-5), visits_thousand and downloads_thousand (thousands, no missing values). My questions are: how do the reasons rank as shares, what pie angles would they make, and how do the fee, enrolment, visits and downloads series compare as index numbers? Please write R code (base R) and Python code (pandas) that: (1) prints rows, missing counts and the total n first; (2) computes shares sorted ascending for a bar chart, checks they sum to 100%, and computes pie angles; (3) computes index numbers with 2022 = 100 (fee, enrolment) and year 1 = 100 (library), the 2026 index gap, and the fee index rebased to 2024; (4) checks the base values are positive before dividing. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data. File delay_causes_synthetic.csv has 5 rows: cause (categorical, five mutually exclusive reasons) and count (count of late students, no missing values). File fee_enrolment_synthetic.csv has 5 rows: year (2022-2026), fee_hkd_thousand (HK$ thousand) and enrolment (headcount), with -99 meaning missing. File library_synthetic.csv (scoped: T4_4/library_synthetic.csv) has 5 rows: year (1-5), visits_thousand and downloads_thousand (thousands, no missing values). My questions are: how do the reasons rank as shares, what pie angles would they make, and how do the fee, enrolment, visits and downloads series compare as index numbers? Please write R code (base R) and Python code (pandas) that: (1) prints rows, missing counts and the total n first; (2) computes shares sorted ascending for a bar chart, checks they sum to 100%, and computes pie angles; (3) computes index numbers with 2022 = 100 (fee, enrolment) and year 1 = 100 (library), the 2026 index gap, and the fee index rebased to 2024; (4) checks the base values are positive before dividing. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 

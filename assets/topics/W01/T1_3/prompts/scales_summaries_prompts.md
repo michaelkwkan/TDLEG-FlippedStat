@@ -1,7 +1,7 @@
 # Topic 1.3 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -16,7 +16,7 @@ guess — and averaging the codes is exactly the trap this topic warns about.
 > The file `faculty_survey_synthetic.csv` has 100 rows: `student_id`
 > (identifier), `faculty` (nominal: Arts, Science, Medicine) and
 > `faculty_code` (integer storage codes 1, 2, 3 in that order). The file
-> `satisfaction_synthetic.csv` has 40 rows: `respondent_id` (identifier),
+> `satisfaction_synthetic.csv (scoped: T1_3/satisfaction_synthetic.csv)` has 40 rows: `respondent_id` (identifier),
 > `satisfaction_code` (ordinal codes 1–5) and `satisfaction_label`
 > (Very dissatisfied, Dissatisfied, Neutral, Satisfied, Very satisfied).
 > There are no missing values; a blank would mean missing. My question

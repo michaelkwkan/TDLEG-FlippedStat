@@ -4,7 +4,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -12,7 +12,7 @@ five-clause prompt contract (Topic 1.9) at the start of the lab first.
 
 ## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data about student commutes. The file commute_synthetic.csv has 13 rows and 3 columns: student_id (integer), commute_min (numeric, minutes, with -99 meaning missing) and transport_mode (categorical: MTR, bus, minibus). A second file halls_synthetic.csv has 2 rows: hall, residents (count) and mean_sleep_h (hours). My question is: what is a typical commute, what is the total travel burden, and what is the combined mean sleep across halls? Please write R code (base R) and Python code (pandas, numpy, scipy, statistics) that: (1) prints the number of rows and the missing count first; (2) computes the mean, median, mode of transport_mode, 10% trimmed mean of commute_min, and the residents-weighted mean of mean_sleep_h; (3) checks skewness by comparing mean and median. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data about student commutes. The file commute_synthetic.csv (scoped: T3_3/commute_synthetic.csv) has 13 rows and 3 columns: student_id (integer), commute_min (numeric, minutes, with -99 meaning missing) and transport_mode (categorical: MTR, bus, minibus). A second file halls_synthetic.csv has 2 rows: hall, residents (count) and mean_sleep_h (hours). My question is: what is a typical commute, what is the total travel burden, and what is the combined mean sleep across halls? Please write R code (base R) and Python code (pandas, numpy, scipy, statistics) that: (1) prints the number of rows and the missing count first; (2) computes the mean, median, mode of transport_mode, 10% trimmed mean of commute_min, and the residents-weighted mean of mean_sleep_h; (3) checks skewness by comparing mean and median. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 

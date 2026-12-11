@@ -1,0 +1,1058 @@
+% Topic E4.2 Multivariate data and distance | style v1.4 (Kan 2026-12-10):
+% Part A + integrated Part B Prompt-Code-Result covering E4.2.1-E4.2.3.
+% Synthetic Hong Kong-style neighbourhoods, n=60; numbers asserted by
+% data/verify_E4_2.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Covariance and Correlation Matrices}
+% FS-ID: E4.2.1 | FS-STAGE: predict
+\begin{frame}[label=fse42-predict-matrices]{Predict First: Covariance and Correlation Matrices}
+\FSPredict{Rent is re-expressed in Hong Kong dollars instead of thousands of Hong Kong dollars, so every rent value is multiplied by $1000$. Predict: which of the rent--density covariance and the rent--density correlation changes, and by how much? Keep your answer; this section prices it.}
+\FSLO{E4.LO1 --- Compute correlation matrices and distances with appropriate scaling.}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: question
+\begin{frame}[label=fse42-four-numbers]{Four Numbers per Neighbourhood}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we have a Hong Kong-style data file \FSSynthetic{}, and
+suppose that this file contains $n=60$ neighbourhoods.
+\item Each neighbourhood in the file is described by a \FSConcept{profile}, and
+each profile consists of four variables.
+\item The four variables are rent, commute time, population density and
+green space.
+\item Multivariate methods must first tell us which of these variables
+\FSKey{move together}.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: question
+\begin{frame}[label=fse42-questions]{The Questions This Topic Must Answer}
+\begin{itemize}\fsitems[0.9em]
+\item The same methods must also tell us which neighbourhoods are
+\FSConcept{similar} to one another.
+\item We shall also ask whether the four numbers can be compressed to two
+numbers, as in Topic E4.3, or whether the neighbourhoods can be grouped, as
+in later topics.
+\item Every one of these answers depends on \FSWarn{scale}, so this topic makes
+the scale explicit before any algorithm runs.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: question, visual
+\begin{frame}[label=fse42-scales]{The Four Variables and Their Scales}
+The following table summarises the four variables in the file
+\FSSynthetic{}, and it records the unit, the mean and the standard
+deviation of each variable.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+variable & unit & mean & SD\\\midrule
+rent & HKD thousand/month & \FSNum{13.60} & \FSNum{3.75}\\
+commute & minutes & \FSNum{42.49} & \FSNum{7.99}\\
+density & thousand/km$^2$ & \FSNum{15.88} & \FSNum{9.92}\\
+green space & \% of area & \FSNum{27.67} & \FSNum{7.31}\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item Notice that the four variables are measured in four different
+\FSKey{units}, so their raw numbers are not directly comparable.
+\item Notice also that the variables vary by quite different amounts, as
+their standard deviations show.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: concept
+\begin{frame}[label=fse42-definitions]{Covariance and Correlation, Entry by Entry}
+\begin{definition}
+Suppose that two variables $x$ and $y$ are observed in $n$ cases. The
+\FSConcept{sample covariance} of the two variables is
+$s_{xy}=\frac{1}{n-1}\sum_i(x_i-\bar x)(y_i-\bar y)$, and the
+\FSConcept{correlation} of the two variables is $r_{xy}=s_{xy}/(s_xs_y)$. The
+\FSConcept{covariance matrix} $S$ and the \FSConcept{correlation matrix} $R$
+collect these quantities for all pairs of variables at once. The matrix $S$
+has the variances on its diagonal, whereas the matrix $R$ has $1$s on its
+diagonal.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The covariance $s_{xy}$ measures how the two variables move together,
+and it is expressed in the \FSKey{product of their two units}.
+\item The correlation $r_{xy}$ measures the same co-movement, but it is a
+\FSGood{unit-free} number between $-1$ and $1$.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: concept
+\begin{frame}[label=fse42-inherits]{What the Matrix Inherits from the Pairwise Idea}
+\begin{itemize}\fsitems[0.9em]
+\item The correlation $r$ is the \FSConcept{standardised} summary of linear
+association between two numerical variables.
+\item The correlation matrix is exactly the same idea, applied to every pair
+of variables at once.
+\item The matrix therefore inherits the warnings that attach to a single
+correlation.
+\item In particular, each entry of the matrix summarises \FSWarn{linear}
+association only, so a curved relationship can be summarised badly.
+\item Each entry is also \FSWarn{sensitive to outliers}, so one extreme
+neighbourhood can move an entry noticeably.
+\item These warnings apply entry by entry, and we must check them entry by
+entry as well.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse42-fig-cor]{The Correlation Matrix of the File}
+The following figure shows the pairwise correlations in the file
+\FSSynthetic{}, which contains $n=60$ neighbourhoods. The strongest links
+in the figure are the link between density and rent and the link between
+density and green space.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.8cm,
+  title={Density moves with rent (0.69) and against green space (-0.60)},
+  xlabel={pair},ylabel={correlation $r$},
+  xmin=0.4,xmax=6.6,ymin=-0.85,ymax=0.95,
+  xtick={1,2,3,4,5,6},
+  xticklabels={rent--com.,rent--den.,rent--grn,com.--den.,com.--grn,den.--grn},
+  ytick={-0.5,0,0.5}]
+\addplot[ybar,bar width=14pt,bar shift=0pt,fill=FSBlue!55,draw=FSNavy]
+  table[col sep=comma,x=x,y=r]{data/fig_correlations.csv};
+\addplot[FSError,dashed,line width=1pt,domain=0.4:6.6]{0};
+\node[font=\small] at (axis cs:2,0.80) {$0.69$};
+\node[font=\small] at (axis cs:6,-0.72) {$-0.60$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse42-reading]{Reading the Pattern in the Figure}
+\begin{itemize}\fsitems[0.7em]
+\item Density moves together with rent, with correlation \FSNum{0.69}.
+\item Density moves against green space, with correlation \FSNum{$-0.60$}.
+\item Commute time is the \FSConcept{odd one out}, because it is only weakly
+related to the other variables.
+\item Its correlation is $-0.16$ with rent and $0.20$ with density.
+\item It is moderately related to green space in the opposite direction,
+with correlation $-0.55$.
+\item In Topic E4.3, principal component analysis will turn this pattern into
+a small number of \FSConcept{components}.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fse42-rescaling]{Why Correlation Survives Rescaling and Covariance Does Not}
+\begin{proposition}
+Suppose that we multiply the variable $x$ by a positive constant $c>0$. This
+multiplication multiplies the covariance $s_{xy}$ by $c$, and it also
+multiplies the standard deviation $s_x$ by $c$, so the correlation $r_{xy}$
+is unchanged.
+\end{proposition}
+\begin{proofup}
+Each deviation of the rescaled variable satisfies
+$(cx_i-c\bar x)=c(x_i-\bar x)$, so every term in the sum defining $s_{xy}$
+gains exactly one factor of $c$. The same argument shows that the standard
+deviation of the rescaled variable is $s_{cx}=c\,s_x$. In the ratio
+$r=s_{xy}/(s_xs_y)$, the two factors of $c$ therefore cancel each other.
+\qed
+\end{proofup}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: example
+\begin{frame}[label=fse42-worked-check]{A Worked Check with Rent in Different Units}
+\begin{itemize}\fsitems[0.55em]
+\item Suppose that we express rent in Hong Kong dollars instead of in
+thousands of Hong Kong dollars.
+\item This change of unit multiplies every rent value by $1000$, so it also
+multiplies the rent--density covariance by $1000$.
+\item The rent--density covariance therefore changes from \FSNum{25.69} to
+\FSNum{25\,685}, even though the data themselves have not changed at all.
+\item The correlation between rent and density stays at \FSNum{0.69}, because
+the correlation is \FSGood{unit-free}.
+\item We should therefore report a covariance only when we attach its
+\FSKey{units} to the number.
+\item We should report a correlation when we want to compare the
+\FSKey{strength} of association across different pairs of variables.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: example
+\begin{frame}[label=fse42-pairs]{Reading a Pairs Plot Without Fooling Yourself}
+\begin{itemize}\fsitems[0.8em]
+\item A \FSConcept{pairs plot} shows every scatterplot together with its
+correlation, so shape and summary can be judged side by side.
+\item Pairs plots are used to judge which predictors carry separate
+information about a response, and which predictors merely repeat one
+another.
+\item The discipline is to read the \FSKey{cloud} first and the number
+second, never the other way round.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: example
+\begin{frame}[label=fse42-shape]{Checking Shape and Outliers in Our File}
+\begin{itemize}\fsitems[0.8em]
+\item When we adapt this reading discipline to our own file, we must first
+check the \FSKey{shape} of each cloud before we quote its correlation.
+\item Density is right-skewed in our file by construction, so the correlation
+$r=0.69$ summarises a curved cloud only imperfectly.
+\item A logarithmic transformation of density is therefore a decision that we
+must defend, and it is not a default that we may apply silently.
+\item One extreme neighbourhood can also move an entry of the matrix, and
+our sample size of $n=60$ is small enough that leave-one-out checks belong
+in the audit.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+% FS-ID: E4.2.1 | FS-STAGE: concept, verify
+\begin{frame}[label=fse42-psd]{A Free Consistency Check on Any Correlation Matrix}
+\begin{itemize}\fsitems[0.9em]
+\item Every genuine correlation matrix $R$ must be \FSConcept{positive
+semidefinite}, and this requirement restricts which entries can occur
+together.
+\item Suppose, for example, that an AI system supplies a matrix in which
+three variables have pairwise correlations $0.9$, $0.9$ and $-0.9$.
+\item Such a matrix is arithmetically impossible, because no real dataset can
+produce those three correlations at the same time; its smallest eigenvalue
+is $-0.80$, below zero.
+\item The positive-semidefinite requirement therefore gives us a free
+\FSGood{consistency check} on any matrix that software or AI hands to us.
+\item In Topic E4.3, we shall meet the same requirement again in the form
+that all eigenvalues of $R$ must be at least $0$; in our file the smallest
+eigenvalue is $0.187$.
+\end{itemize}
+\FSID{E4.2.1}
+\end{frame}
+
+\section{Standardisation}
+% FS-ID: E4.2.2 | FS-STAGE: predict
+\begin{frame}[label=fse42-predict-z]{Predict First: Standardisation}
+\FSPredict{One candidate scores $1800$ on a test with mean $1500$ and standard deviation $300$, and another scores $24$ on a test with mean $21$ and standard deviation $5$. Predict: who stands further above their mean, and what single number makes the comparison fair?}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: concept
+\begin{frame}[label=fse42-z-def]{Standardisation: Every Variable in SD Units}
+\begin{definition}
+The \FSConcept{standardised value}, or \FSConcept{Z-score}, of an observation
+$x_i$ is $z_i=(x_i-\bar x)/s_x$. To standardise a whole dataset, we apply
+this formula column by column, and each column then has mean $0$ and
+standard deviation $1$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The Z-score expresses an observation in units of its own variable's
+\FSKey{standard deviation}.
+\item A positive Z-score means that the observation lies above the mean of
+its variable, and a negative Z-score means that it lies below the mean.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: example
+\begin{frame}[label=fse42-z-compare]{Comparing Across Scales with Z-Scores}
+\begin{itemize}\fsitems[0.45em]
+\item Z-scores compare observations measured on different scales.
+\item In one standard example, an SAT score of $1800$ has Z-score $z=1.0$.
+\item In the same example, an ACT score of $24$ has Z-score $z=0.6$.
+\item The SAT candidate therefore stands further above their mean than the
+ACT candidate stands above theirs.
+\item In our file, a rent of HKD $20$ thousand has Z-score
+$z=(20-13.600)/3.755=\FSNum{1.70}$.
+\item In words, this rent lies $1.70$ standard deviations above the mean of
+the file \FSSynthetic{}.
+\item This sentence survives translation to commute or density, because the
+Z-score has removed the units.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: proof
+\begin{frame}[label=fse42-covz]{The Covariance of Standardised Data Is the Correlation Matrix}
+\begin{proposition}
+Suppose that $Z$ is the dataset $X$ after standardisation column by column.
+Then the covariance matrix of $Z$ is exactly the correlation matrix $R$ of
+the original dataset $X$, that is, $\operatorname{cov}(Z)=R$.
+\end{proposition}
+\begin{proofup}
+For two columns $x$ and $y$, the covariance of the standardised columns is
+\begin{align*}
+\operatorname{cov}(z_x,z_y)
+&=\frac{1}{n-1}\sum_i\frac{x_i-\bar x}{s_x}\cdot\frac{y_i-\bar y}{s_y}
+=\frac{s_{xy}}{s_xs_y}=r_{xy},
+\end{align*}
+and each diagonal entry of the covariance matrix is $s_x^2/s_x^2=1$. \qed
+\end{proofup}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse42-identity]{Why This Identity Matters in Practice}
+\begin{itemize}\fsitems[0.9em]
+\item The identity on the previous slide explains why two common instructions
+are really the same instruction.
+\item The instruction to run principal component analysis on the
+\FSConcept{correlation matrix} is the same as the instruction to run it on the
+\FSConcept{standardised data}, as we shall see in Topic E4.3.
+\item Software packages differ in their defaults, because some packages
+standardise silently and other packages silently do not standardise.
+\item We must therefore pin down the scaling behaviour in our prompt, rather
+than trusting the default of whichever package we happen to use.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse42-declares]{What Standardisation Decides for You}
+\begin{itemize}\fsitems[0.9em]
+\item Standardising the data makes a definite declaration about how the
+variables will be compared.
+\item The declaration is that one standard deviation of rent, which is $3.75$
+HKD thousand, counts the same as one standard deviation of commute time,
+which is $7.99$ minutes.
+\item This declaration then applies in every distance, every component and
+every cluster that follows.
+\item The argument \FSGood{for} standardisation is that the original units stop
+dominating the arithmetic.
+\item Variables with incomparable units become comparable once each variable
+is expressed in its own standard-deviation units.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse42-against]{The Case Against Standardisation}
+\begin{itemize}\fsitems[0.8em]
+\item The argument \FSWarn{against} standardisation is that a variable which
+genuinely varies little in the population is amplified to equal weight.
+\item A noisy variable is likewise promoted by standardisation, rather than
+demoted by it.
+\item Standardisation is therefore a \FSKey{choice to defend}, not a
+pre-processing step to apply by reflex.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fse42-alternatives]{Alternatives to Standardisation}
+\begin{itemize}\fsitems[0.8em]
+\item Several alternatives are available, and each alternative is a stated
+choice with its own consequences.
+\item One alternative is \FSConcept{range scaling}, and another alternative is
+\FSConcept{robust scaling} based on the median and the interquartile range.
+\item A third alternative is to use domain weights, for example by counting
+commute minutes double in a transport study.
+\item Whichever choice we make, we should check its consequences by a
+\FSKey{sensitivity analysis}.
+\item We should refuse any output that describes standardised results as
+``objective'', because the scaling was our choice.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+
+\section{Distance Measures}
+% FS-ID: E4.2.3 | FS-STAGE: predict
+\begin{frame}[label=fse42-predict-dist]{Predict First: Distance Measures}
+\FSPredict{Profiles A $(18,30,20,15)$, B $(15,45,12,25)$ and C $(17,32,9,30)$ are given in the order rent, commute, density, green. Predict: on raw numbers, is B or C closer to A -- and will standardising the variables change your answer?}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: concept
+\begin{frame}[label=fse42-dist-def]{Distance Between Profiles}
+\begin{definition}
+Suppose that $a$ and $b$ are two profiles in $p$ variables. The
+\FSConcept{Euclidean distance} between the profiles is
+$d_E=\sqrt{\sum_j(a_j-b_j)^2}$, and the \FSConcept{Manhattan distance}
+between the profiles is $d_M=\sum_j|a_j-b_j|$. The \FSConcept{cosine
+similarity} of the profiles is
+$\cos\theta=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$, computed on
+centred and standardised profiles, that is, on the Z-profiles computed in
+this section. Centring the profiles alone, without standardising them,
+gives a different value of the cosine similarity.
+\end{definition}
+\begin{itemize}\fsitems[0.45em]
+\item Euclidean distance is the default geometry of principal component
+analysis and of $k$-means clustering.
+\item Manhattan distance is less dominated by one large coordinate
+difference, because it adds absolute differences instead of squared
+differences.
+\item Cosine similarity compares the \FSKey{shape} of two profiles, and it
+ignores their overall level.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: concept
+\begin{frame}[label=fse42-maha-def]{Mahalanobis Distance and Choosing a Distance}
+\begin{definition}
+The \FSConcept{Mahalanobis distance} between two profiles $a$ and $b$ is
+defined by $d^2=(a-b)^\top S^{-1}(a-b)$, where $S$ is the covariance matrix
+of the data.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item Mahalanobis distance additionally discounts the directions in which
+the data already vary a lot.
+\item It also discounts the directions in which the variables already move
+together.
+\item A difference that goes against the usual pattern of variation therefore
+counts as more surprising under Mahalanobis distance.
+\item The \FSKey{question} that we are asking should choose the distance, and
+the software menu should not choose it for us.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: example
+\begin{frame}[label=fse42-raw]{Raw Distance Is a Units Accident}
+\begin{itemize}\fsitems[0.8em]
+\item Consider three defined profiles, which we call A, B and C, and which
+are listed in the order rent, commute, density and green space.
+\item Profile A is $(18,30,20,15)$, profile B is $(15,45,12,25)$, and profile
+C is $(17,32,9,30)$.
+\item The raw Euclidean distance from A to B is \FSNum{19.95}, and the raw
+Euclidean distance from A to C is \FSNum{18.73}.
+\item These two raw distances look similar, but the similarity is an accident
+of the units in which the variables happen to be measured.
+\item In fact, $57\%$ of the squared distance from A to B comes from the
+commute term alone, because this term contributes $15^2$ out of a total of
+$398$.
+\item The raw distance is therefore mostly measuring minutes, and it is not
+measuring overall similarity.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse42-fig-dist]{Standardised Distances Between the Profiles}
+Distances after standardisation for the defined profiles
+\FSSynthetic{}: C is closer to A than B is, under both distances.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,ybar,
+  title={Standardised distance: A--C is closer than A--B},
+  xlabel={pair},ylabel={distance},
+  xmin=0.4,xmax=2.6,ymin=0,ymax=5.8,xtick={1,2},xticklabels={A--B,A--C},
+  legend style={at={(0.5,0.98)},anchor=north}]
+\addplot[bar width=16pt,fill=FSTeal!55,draw=FSTeal]
+  table[col sep=comma,x=x,y=euclid]{data/fig_distances.csv};
+\addlegendentry{Euclidean}
+\addplot[bar width=16pt,fill=FSBlue!45,draw=FSNavy]
+  table[col sep=comma,x=x,y=manhattan]{data/fig_distances.csv};
+\addlegendentry{Manhattan}
+\node[font=\small] at (axis cs:1,5.15) {$4.85$};
+\node[font=\small] at (axis cs:2,3.98) {$3.68$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.3em]
+\item Euclidean: A--C \FSNum{2.36} beats A--B \FSNum{2.59}; Manhattan agrees ($3.68$ against $4.85$).
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: example
+\begin{frame}[label=fse42-maha]{Mahalanobis Distance: A Different Question}
+\begin{itemize}\fsitems[0.9em]
+\item The Mahalanobis distance from A to B is \FSNum{3.91}.
+\item This Mahalanobis distance is larger than the standardised Euclidean
+distance of $2.59$ between the same two profiles.
+\item The reason is that profiles A and B differ partly \FSWarn{against} the
+correlation grain of the data.
+\item In this file, high rent usually accompanies high density and low green
+space, and the difference between A and B runs against that pattern.
+\item The difference between A and B is therefore more surprising than its
+coordinate size alone suggests.
+\item Mahalanobis distance answers a question about \FSConcept{surprise}
+relative to the pattern of variation, and this is a different question from
+raw closeness.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: example
+\begin{frame}[label=fse42-cosine]{Cosine Similarity, and a Transfer to MTR Stations}
+\begin{itemize}\fsitems[0.7em]
+\item The cosine similarity of the standardised Z-profiles of A and B is
+\FSNum{0.217}; centring alone, without standardising, would give $-0.071$
+instead, which is a different claim.
+\item Their shapes are therefore only weakly aligned, even though both
+profiles have above-average rent.
+\item The \FSKey{level} and the \FSKey{shape} of a profile are different
+claims, so we must quote the one we computed.
+\item As a transfer example, consider MTR stations described by entries,
+exits, interchange count and platform crowding.
+\item Euclidean distance on raw counts would cluster stations by size alone,
+because the largest counts would dominate.
+\item Standardised or cosine distance could instead find small stations with
+the \FSConcept{shape} of a big station.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Matrices and Distances with AI}
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: predict
+\begin{frame}[label=fse42-predict-ai]{Predict First: Prompt, Code, Result: Matrices and Distances with AI}
+\FSPredict{You paste a neighbourhood file into an AI tool and ask which neighbourhoods are most similar and what drives rent. Predict: which scaling choice will the tool make silently, and which word in your question invites a causal answer the data cannot support?}
+This integrated Prompt--Code--Result sequence covers all three subtopics of
+this topic: covariance and correlation matrices, standardisation, and
+distance measures.
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.3 | FS-STAGE: ai
+\begin{frame}[label=fse42-skill]{Prompting AI for Matrices and Distances: Skill First}
+\begin{itemize}\fsitems[0.45em]
+\item AI systems write the boilerplate code for \texttt{cor()} and
+\texttt{dist()} reliably.
+\item They are unreliable about scaling defaults and about which distance
+our question needs.
+\item We should therefore paste the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9) into
+the prompt first.
+\item The prompting skill is to name the units in the prompt, so the system
+cannot silently change them.
+\item We should also demand an explicit statement of every scaling choice.
+\item We should pre-forbid the claim that any distance is ``objective'',
+because the scaling choice was ours.
+\item After the reply, we should recompute one entry by hand, as in the
+worked check with rent in different units.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-weak]{A Weak Prompt, and Why It Fails}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_weak.txt}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt names no file, no variables, no units and no scaling,
+so the tool must guess all four.
+\item The phrase ``what drives rent'' invites \FSWarn{causal language} about
+an observational file \FSSynthetic{}.
+\item Nothing asks for code, counts or a stated denominator, so nothing in
+the reply can be checked.
+\end{itemize}
+{\small Copy-ready plain text: select and copy from the PDF, then paste into
+Copilot (CUHK account); synthetic or approved open data only.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-contract]{The Improved Prompt, Part 1: The Contract Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+{\small Copy this five-clause contract from Topic 1.4, word for word, before
+the specific request on the next slides.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-improved-1]{The Improved Prompt, Part 2: The Specific Request}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).
+Paste into Copilot (CUHK account) after the contract; synthetic or approved
+open data only.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-improved-2]{The Improved Prompt, Part 2 (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-improved-3]{The Improved Prompt, Part 2 (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=29]{prompts/copy_improved.txt}
+\begin{itemize}\fsitems[0.6em]
+\item Notice that the prompt defines the profiles A, B and C explicitly, so
+the system cannot mistake them for rows of the data file.
+\item There is no randomness in summarising a fixed file, so the prompt
+states that no seed is needed.
+\end{itemize}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Rlang,firstline=1,lastline=10]{code/matrices_distances.R}
+\begin{itemize}\fsitems[0.4em]
+\item Rows, columns and missing counts print \FSKey{before} any statistic, as clause 1 requires.
+\end{itemize}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Rlang,firstline=11,lastline=20]{code/matrices_distances.R}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Rlang,firstline=21,lastline=30]{code/matrices_distances.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{scale()} standardises the \FSKey{profiles} with the file means and SDs; appending them to the data would change both.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-r1]{R Output, Verbatim (R 4.3.3, Base R)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{outputs/matrices_distances_R.txt}
+{\small Verbatim console output. Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-r2]{R Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{outputs/matrices_distances_R.txt}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-r3]{R Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=25,lastline=34]{outputs/matrices_distances_R.txt}
+\begin{itemize}\fsitems[0.4em]
+\item Rent--density $r=0.69$; Euclidean $2.59$ (A--B), $2.36$ (A--C); Manhattan $4.85$, $3.68$ -- matching the worked examples.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Python,firstline=1,lastline=13]{code/matrices_distances.py}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Python,firstline=14,lastline=25]{code/matrices_distances.py}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse42-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,language=Python,firstline=26,lastline=37]{code/matrices_distances.py}
+\begin{itemize}\fsitems[0.4em]
+\item Profiles use the file means and SDs, exactly as in R, so both languages answer the same question.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-py1]{Python Output, Verbatim (Python 3.12.3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{outputs/matrices_distances_Python.txt}
+{\small Verbatim console output (pandas 2.1.4, numpy 1.26.4, scipy 1.11.4). Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-py2]{Python Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=12,lastline=21]{outputs/matrices_distances_Python.txt}
+{\small Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[fragile,label=fse42-out-py3]{Python Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=22,lastline=29]{outputs/matrices_distances_Python.txt}
+\begin{itemize}\fsitems[0.4em]
+\item Same $r=0.69$ and distances, in the order A--B, A--C, B--C. In Excel, \texttt{=(20-13.600)/3.755} gives the Z-score $1.70$.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[label=fse42-defaults]{Reading the Output: Defaults That Differ}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Standard deviation denominator.} R \texttt{sd()} and
+\texttt{scale()} divide by $n-1$, as does pandas \texttt{std(ddof=1)};
+numpy \texttt{std()} defaults to \texttt{ddof=0}, the same denominator that
+scikit-learn's \texttt{StandardScaler} uses. We ran the numpy form, not
+scikit-learn: rent SD is $3.755$ with $n-1$ and $3.723$ with $n$, a factor
+of $\sqrt{59/60}=0.9916$, so every Z-score and distance shifts by about
+$0.8\%$ if the denominator is mixed up.
+\item \FSKey{Correlation.} R \texttt{cor()}, pandas \texttt{corr()} and
+numpy \texttt{corrcoef()} all give the Pearson correlation $0.69$ here;
+the denominator cancels in the ratio, as the rescaling proof showed.
+\item \FSKey{Distance.} R \texttt{dist()} defaults to Euclidean and takes
+\texttt{method = "manhattan"}; scipy \texttt{pdist()} defaults to Euclidean
+and takes \texttt{metric = "cityblock"} for Manhattan. Both return pairs in
+the order A--B, A--C, B--C.
+\item If the R and Python outputs disagree, check the \texttt{ddof} setting
+and the alignment of the rows before questioning the mathematics.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-followups]{Follow-Up Prompts: Debug, Explain, Check}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/copy_followups.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide). Each follow-up changes the output in a stated
+way: a reconciled denominator, a named correlation pattern, or a shape check
+before any correlation is quoted.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-followups2]{Follow-Up Prompts (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=16]{prompts/copy_followups.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of the follow-up prompts).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse42-cross1]{AI and Verification: ``B Is the Most Similar to A''}
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Raw Euclidean distance shows B ($19.95$) is essentially as similar
+to A as C ($18.73$), and rent--density covariance $25.7$ proves
+density drives rents up.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item We now audit this output with the \FSConcept{C.R.O.S.S.} checklist, and
+we begin with the count and the recomputation.
+\item \textbf{C}ount: the file contains $60$ rows \FSSynthetic{}, and the
+profiles A, B and C are defined profiles rather than data rows.
+\item \textbf{R}ecompute: the standardised distance from A to B is $2.59$,
+whereas the standardised distance from A to C is $2.36$, and the raw
+distance is $57\%$ commute by squared share. \FSHcode{H3}
+\end{itemize}
+\FSID{E4.2.1, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse42-cross2]{Completing the C.R.O.S.S. Audit}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{O}ther tools: we should refit the computation in the second
+package, because agreement between packages checks the coding.
+\item Agreement between packages does not check the scaling choice, because
+both packages were told to make the same choice.
+\item \textbf{S}tatistical principles: the covariance carries units, so its
+size alone cannot prove anything about importance.
+\item The correlation of $r=0.69$ is an association, and an association is
+not a driver. \FSHcode{H4}
+\item \textbf{S}ources and scope: the data are Hong Kong-style
+\FSSynthetic{}, so the output supports no claim about real districts.
+\item The AI output therefore fails the audit, and we must not report its
+conclusion.
+\end{itemize}
+\FSID{E4.2.1, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-card]{Prompt Card: Matrices, Standardisation, Distance}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=13]{prompts/copy_card.txt}
+{\small Copy-ready plain text: keep this card beside the contract whenever a
+distance or a matrix is requested.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.2.1, E4.2.2 | FS-STAGE: predict
+\begin{frame}[label=fse42-predict-ex]{Predict First: Exercises}
+\FSPredict{Before computing anything: a covariance is negative and large in magnitude, and two raw scores are equal on two assessments. Predict the sign of the correlation in the first case, and whether equal raw scores must mean equal standing in the second.}
+Exercises use separate numbers from the worked examples. Answers appear after
+the Stop gate, in the self-study build only, so that your first attempt at
+each exercise is genuinely your own.
+\FSID{E4.2.1, E4.2.2}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex1]{Exercises (1 of 5)}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that the covariance between commute time and green space is
+$-32.0$, and suppose that the two standard deviations are $7.99$ and $7.31$.
+Compute the correlation $r$, and interpret its sign and its size in one
+complete sentence.
+\item Suppose that a neighbourhood has a commute time of $58$ minutes.
+Compute the Z-score of this commute time, and compare its standing with the
+standing of the neighbourhood whose rent is $20$, whose Z-score is $z=1.70$,
+in the style of the SAT and ACT example.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.2.1, E4.2.2}
+\end{frame}
+
+
+% FS-ID: E4.2.2 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex2]{Exercises (2 of 5): A Transfer in the Same Style}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Consider two CUHK assessments, where the midterm has mean $62$ and
+standard deviation $11$, and where the final examination has mean $58$ and
+standard deviation $14$. Suppose that a student scores $79$ on the midterm
+and also scores $79$ on the final examination. On which assessment did the
+student stand higher relative to their peers?
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.2.2}
+\end{frame}
+
+
+% FS-ID: E4.2.3 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex3]{Exercises (3 of 5): Distance}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Suppose that two profiles differ on three standardised variables by
+the amounts $(1,-2,0.5)$. Compute the Euclidean distance and the Manhattan
+distance between the two profiles. Which of the two distances is more
+affected if the difference of $-2$ becomes a difference of $-4$? Show both
+distances in your answer.
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.2.3}
+\end{frame}
+
+
+% FS-ID: E4.2.3 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex4]{Exercises (4 of 5): Transfer and Refusals}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{4}
+\item Hospital wards are profiled by beds, nurses, admissions per day and
+mean length of stay. Argue for or against standardising before clustering
+the wards, naming one variable whose raw scale carries real meaning.
+\item Refuse or repair the following claim: ``Cosine similarity $0.22$ means
+A and B are $22\%$ similar, so they belong in the same cluster.''
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.2.3}
+\end{frame}
+
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse42-transfer]{Exercises (5 of 5): Method Transfer}
+Modify the improved prompt for the new file below, run it in both R and
+Python, explain one default or assumption difference, and finish with a
+one-sentence C.R.O.S.S. audit.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide). The station file is supplied with this topic \FSSynthetic{}.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse42-transfer2]{Exercises (5 of 5): Method Transfer (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=16]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2 | FS-STAGE: stop gate
+\begin{frame}[label=fse42-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.2}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.2.1, E4.2.2 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex1-ans]{Exercises (1 of 5): Answers}
+\begin{itemize}\fsitems[0.9em]
+\item For the first exercise, the correlation is
+$r=-32.0/(7.99\times7.31)=-0.55$, so longer commutes accompany less green
+space, and the association is moderate in size.
+\item For the second exercise, the Z-score of the commute time is
+$z=(58-42.49)/7.99=1.94$, and this value is greater than $1.70$, so the
+commute time is more extreme relative to its own distribution than the rent
+is relative to its distribution.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.2.2 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex2-ans]{Exercises (2 of 5): Answer}
+\begin{itemize}\fsitems[0.9em]
+\item The student's Z-score on the midterm is $z=17/11=1.55$, whereas the
+student's Z-score on the final examination is $z=21/14=1.50$.
+\item The student therefore stood higher on the midterm, although the margin
+is narrow.
+\item The two raw scores are the same, but the student's standing relative
+to peers is different on the two assessments.
+\end{itemize}
+\FSID{E4.2.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.2.3 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex3-ans]{Exercises (3 of 5): Answer}
+\begin{itemize}\fsitems[0.9em]
+\item The Euclidean distance is $d_E=\sqrt{1+4+0.25}=2.29$, and the
+Manhattan distance is $d_M=3.5$.
+\item When the difference of $-2$ becomes a difference of $-4$, the
+Euclidean distance becomes $d_E=\sqrt{17.25}=4.15$, which is an increase of
+$81\%$, whereas the Manhattan distance becomes $d_M=5.5$, which is an
+increase of $57\%$.
+\item Euclidean distance therefore punishes one large coordinate difference
+more heavily than Manhattan distance does.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.2.3 | FS-STAGE: practice
+\begin{frame}[label=fse42-ex4-ans]{Exercises (4 of 5): Answers}
+\begin{itemize}\fsitems[0.9em]
+\item The scale of beds and admissions is capacity itself, so standardising
+equates the shapes of huge and small wards. This is defensible for questions
+of shape, but wrong for resource planning.
+\item Cosine similarity is not a percentage, and $0.22$ indicates only weak
+alignment. Cluster membership also requires a stated distance, algorithm
+and validation.
+\end{itemize}
+\FSID{E4.2.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse42-transfer-ans1]{Method Transfer: Answer (R Output, Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{outputs/transfer_stations_R.txt}
+{\small Verbatim output from running the transfer code in R 4.3.3 (base R). Continued on the next slide.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse42-transfer-ans1b]{Method Transfer: Answer (R Output, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=18]{outputs/transfer_stations_R.txt}
+{\small Verbatim output, end.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[fragile,label=fse42-transfer-ans2]{Method Transfer: Answer (Python Output, Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{outputs/transfer_stations_Python.txt}
+{\small Verbatim output from running the transfer code in Python 3.12.3.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: practice
+\begin{frame}[label=fse42-transfer-ans3]{Method Transfer: Answer (Audit)}
+\begin{itemize}\fsitems[0.7em]
+\item Standardised, R is closer to P than Q is (Euclidean $2.28$ against
+$4.78$; Manhattan $3.86$ against $9.32$), and the raw distances ($4123$
+against $16144$) agree only because entries and exits dominate the raw
+scale; entries and exits correlate at $0.97$, so they nearly double-count
+station size.
+\item Default difference: pandas \texttt{std()} needs \texttt{ddof=1} to
+match R \texttt{sd()}; numpy's \texttt{ddof=0} default would shrink every
+SD by $\sqrt{39/40}$ and inflate every distance.
+\item C.R.O.S.S. audit: counts ($40$ rows, no missing), recomputation in
+both languages, other-tool agreement, scaling stated rather than
+``objective'', and scope limited to the file \FSSynthetic{} all pass, with
+no causal claim made.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+\fi
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: interpret
+\begin{frame}[label=fse42-close]{What This Topic Has Settled}
+\begin{itemize}\fsitems[0.9em]
+\item This topic covered covariance and correlation matrices,
+standardisation as a defended choice, and distance geometry.
+\item Every later method in this unit inherits the scaling declared here,
+so the declaration must be stated, checked and audited.
+\item Topic E4.3 will compress profiles with principal component analysis.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-weak]{Appendix: Weak Prompt and Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_weak.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+{\small Copy-ready plain text: paste the contract first, word for word, then
+the improved prompt. Copilot (CUHK account); synthetic or approved open
+data only.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-imp1]{Appendix: Improved Prompt (1 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-imp2]{Appendix: Improved Prompt (2 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-imp3]{Appendix: Improved Prompt (3 of 3)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=29]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-follow]{Appendix: Follow-Up Prompts (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/copy_followups.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-follow2]{Appendix: Follow-Up Prompts (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=16]{prompts/copy_followups.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of the follow-up prompts).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-transfer]{Appendix: Method-Transfer Prompt (1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-transfer2]{Appendix: Method-Transfer Prompt (2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=9,lastline=16]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse42-app-card]{Appendix: Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=13]{prompts/copy_card.txt}
+{\small Copy-ready plain text.}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}
+
+% FS-ID: E4.2.1, E4.2.2, E4.2.3 | FS-STAGE: verify
+\begin{frame}[label=fse42-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.45em]
+\item The neighbourhood file ($n=60$) and the station file ($n=40$) are
+original constructions \FSSynthetic{}; no real Hong Kong statistics are
+used, and no claim about real districts or stations is supported.
+\item The correlation-as-standardised-association framing, the pairs-plot
+reading discipline and the SAT/ACT Z-score example are adapted from
+\emph{Introduction to Modern Statistics} (IMS2), \c{C}etinkaya-Rundel \&
+Hardin, OpenIntro, CC BY-SA 3.0; all numbers here are recomputed or
+original.
+\item The five-clause prompt contract is FlippedStat's own Topic 1.4
+contract, quoted verbatim. The illustrative AI output is invented for
+diagnosis and is not a real Copilot run.
+\item Code was checked by running: R 4.3.3 (base R) and Python 3.12.3
+(pandas 2.1.4, numpy 1.26.4, scipy 1.11.4). scikit-learn was not run; its
+\texttt{ddof=0} denominator is demonstrated through numpy instead.
+\end{itemize}
+\FSID{E4.2.1, E4.2.2, E4.2.3}
+\end{frame}

@@ -1,0 +1,960 @@
+% Topic 3.5 Measures of spread | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Every student prompt is copy-ready on the slides (and repeated in
+% the closing appendix); prompts/*.md and prompts/*.txt are source only.
+% Sources: IMS2 (CC BY-SA 3.0) attributed on frames; datasets in data/; numbers asserted by data/verify_T3_5_v14.py
+\section{Introduction}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-intro]{Predict First: Introduction}
+\FSPredict{Before we define anything, predict: two tutorial groups both average 65 marks, but one group's scores all lie between 62 and 68 while the other's run from 45 to 85. Which group would you rather join if you want a predictable mark, and what number beyond the mean would you ask for?}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: question
+\begin{frame}[label=fs35-1]{Introduction}
+\FSLO{W3.2 --- Describe the shape of a distribution and choose measures of centre and spread that suit it.}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that two tutorial groups both have a \FSKey{mean score} of \FSNum{$65$ marks}.
+\item In the first group, however, every student scored between \FSNum{$62$} and $68$ marks.
+\item In the second group, by contrast, the scores range all the way from $45$ to $85$ marks.
+\item The two means are therefore \FSGood{identical}, yet the two groups are clearly \FSWarn{very different} from each other.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: question
+\begin{frame}[label=fs35-2]{The Same Mean Can Hide Very Different Spread}
+\begin{itemize}\fsitems[0.45em]
+\item The figure below plots the scores of the two groups, and the dashed line marks their \FSKey{common mean} of \FSNum{$65$}.
+\item We therefore need numbers that describe \FSConcept{variability}, that is, how far the observations are \FSKey{spread out around the centre}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.7cm,title={Same mean (65), very different spread},
+ymin=0.4,ymax=2.6,ytick={1,2},yticklabels={group 2,group 1},
+xlabel={score (synthetic data)},xmin=40,xmax=90,xtick={45,55,65,75,85}]
+\addplot[only marks,mark=*,mark size=3.2pt,FSBlue] table[x=score,y=y,col sep=comma]{data/fig_scores_g1.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSAmber] table[x=score,y=y,col sep=comma]{data/fig_scores_g2.csv};
+\addplot[FSError,dashed,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_scores_mean.csv};
+\node[font=\small\bfseries,FSError] at (axis cs:56,2.42) {mean $65$};
+\node[font=\small,FSBlue] at (axis cs:79,2.28) {$62$--$68$};
+\node[font=\small,FSAmber] at (axis cs:79,0.68) {$45$--$85$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Range and Interquartile Range}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-range]{Predict First: Range and Interquartile Range}
+\FSPredict{One student in group 1 improves from 68 to 98 marks. Which will move more --- the range or the interquartile range? Keep your answer; we test it in this section.}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-3]{Range and Interquartile Range}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{range} of a dataset is defined by \FSKey{$R=\max-\min$}, so it is simply the distance between the largest and the smallest observation.
+\item The \FSConcept{interquartile range}, which we met in Topic 3.4, is defined by $\text{IQR}=Q_3-Q_1$, so it is the width of the middle half of the data.
+\item For the first group, the range is \FSNum{$R=68-62=6$}, and the interquartile range, computed by the median-of-halves method, is $\text{IQR}=67-63=4$.
+\item For the second group, the range is $R=85-45=40$, and the interquartile range is $\text{IQR}=80-50=30$.
+\item Both measures therefore agree that the second group is \FSWarn{far more spread out} than the first group.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-4]{Range and IQR in a Picture}
+\begin{itemize}\fsitems[0.15em]
+\item In the figure below, each thin line shows the \FSConcept{range} of a group, and each thick bar shows its \FSConcept{interquartile range}.
+\item The range uses \FSWarn{only two observations}, so a single extreme value can change it completely, whereas the interquartile range is \FSGood{robust} because it ignores the \FSKey{outer quarters} of the data.
+\end{itemize}
+\vspace{-5mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+title={Range (thin line) and IQR (thick bar): group 2 is far more spread out},
+ymin=0.4,ymax=2.6,ytick={1,2},yticklabels={group 2,group 1},
+xlabel={score (synthetic data)},xmin=40,xmax=90,xtick={45,55,65,75,85}]
+\addplot[FSBlue,line width=1.4pt,only marks,mark=|,mark size=7pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=median,y=y,x error minus=range_minus,x error plus=range_plus,col sep=comma]{data/fig_range_iqr.csv};
+\addplot[FSTeal,line width=7pt,only marks,mark=|,mark size=7pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=median,y=y,x error minus=iqr_minus,x error plus=iqr_plus,col sep=comma]{data/fig_range_iqr.csv};
+\node[font=\small,FSBlue] at (axis cs:79,2.28) {group 1: $R=6$, IQR $=4$};
+\node[font=\small,FSAmber] at (axis cs:52,1.38) {group 2: $R=40$, IQR $=30$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-4mm}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Variance and Standard Deviation}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-variance]{Predict First: Variance and Standard Deviation}
+\FSPredict{The deviations of $1,2,3,3,5,6,7,9$ from their mean sum to zero. Before calculating, guess a typical distance from the mean: is it nearer 1, 2.7 or 5?}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-5]{From Deviations to Variance}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{deviation} of an observation $x_i$ from the mean is defined to be \FSKey{$x_i-\bar x$}.
+\item A natural first idea is to \FSKey{average these deviations}, because the average would summarise how far the observations typically lie from the mean.
+\item However, we proved in Topic 3.3 that \FSNum{$\sum_{i=1}^n (x_i-\bar x)=0$} for every dataset, so the average deviation is always \FSWarn{exactly zero} and tells us nothing.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-6]{Deviations Point Both Ways --- and Cancel Exactly}
+\begin{itemize}\fsitems[0.45em]
+\item The diagram below shows the \FSConcept{deviations} of the eight values $1,2,3,3,5,6,7,9$ from their mean $\bar x=4.5$, which we shall use again in the ``Example of Variance'' slide.
+\item The \FSWarn{negative} deviations on the left and the \FSGood{positive} deviations on the right cancel exactly, because their sum is \FSNum{$0$}, so we must square them before we average.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.2cm,
+title={Deviations from the mean $\bar x=4.5$ cancel exactly},
+xmin=-0.3,xmax=10.3,ymin=-0.5,ymax=3.6,ytick=\empty,
+xlabel={value},xtick={0,1,2,3,4,5,6,7,8,9,10}]
+\addplot[FSError,dashed,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_deviation_mean.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSBlue]
+ table[x=value,y=y,col sep=comma]{data/fig_eight_points.csv};
+\addplot[FSError,line width=1.3pt,quiver={u=\thisrow{du},v=0},-stealth]
+ table[x=value,y=y,col sep=comma]{data/fig_deviations_neg.csv};
+\addplot[FSGreen,line width=1.3pt,quiver={u=\thisrow{du},v=0},-stealth]
+ table[x=value,y=y,col sep=comma]{data/fig_deviations_pos.csv};
+\node[font=\small\bfseries,FSError] at (axis cs:1.4,3.25) {$-3.5$};
+\node[font=\small\bfseries,FSError] at (axis cs:2.4,2.5) {$-2.5$};
+\node[font=\small\bfseries,FSError] at (axis cs:2.9,1.75) {$-1.5$ (twice)};
+\node[font=\footnotesize\bfseries,FSGreen] at (axis cs:5.5,0.7) {$+0.5$};
+\node[font=\small\bfseries,FSGreen] at (axis cs:6.0,1.75) {$+1.5$};
+\node[font=\small\bfseries,FSGreen] at (axis cs:6.6,2.5) {$+2.5$};
+\node[font=\small\bfseries,FSGreen] at (axis cs:8.5,3.25) {$+4.5$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-7]{From Deviations to Variance: Squaring}
+\begin{itemize}\fsitems[0.8em]
+\item We must therefore \FSKey{remove the signs} before we average, and there are two natural ways to do this: we can take \FSConcept{absolute values} $|x_i-\bar x|$, or we can take \FSConcept{squares} $(x_i-\bar x)^2$.
+\item \FSGood{Squares are easier} to handle algebraically, because they are differentiable, and they also connect directly with the mean, which is the value that minimises the sum of squares.
+\item Squaring also makes \FSWarn{large deviations} relatively much larger than small ones, so the resulting measure reacts strongly to observations that lie far from the mean.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-8]{Variance and Standard Deviation}
+\begin{definition}[Sample variance and standard deviation]
+Suppose that we observe data $x_1,\ldots,x_n$ with sample mean $\bar x$. The \FSConcept{sample variance} is defined by
+$s^2=\dfrac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar x)^2$, and the \FSConcept{sample standard deviation} is defined by \FSKey{$s=\sqrt{s^2}$}.
+\end{definition}
+\begin{definition}[Population variance and standard deviation]
+Suppose instead that we have a whole population of $N$ values with population mean $\mu$. The \FSConcept{population variance} is defined by
+$\sigma^2=\dfrac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2$, and the \FSConcept{population standard deviation} is defined by $\sigma=\sqrt{\sigma^2}$.
+\end{definition}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-9]{Reading the Standard Deviation}
+\begin{itemize}\fsitems[0.9em]
+\item Notice first that the \FSKey{sample formula} divides by \FSNum{$n-1$}, whereas the \FSKey{population formula} divides by $N$, and we shall explain this difference in the ``Why Divide by $n-1$?'' slides below.
+\item The standard deviation $s$ has the \FSGood{same unit} as the data themselves, so if the data are marks, then $s$ is also measured in marks.
+\item The variance $s^2$, by contrast, is measured in \FSWarn{squared units}, which is why we usually report $s$ rather than $s^2$ when we describe a dataset.
+\item Roughly speaking, the standard deviation $s$ describes how far a typical observation lies from the mean.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-10]{Example of Variance}
+\begin{example}
+Suppose that we observe the eight values $1,2,3,3,5,6,7,9$. Compute the \FSConcept{sample variance} $s^2$ and the \FSConcept{sample standard deviation} $s$ of these values.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item We begin by computing the sample mean, and we find that \FSNum{$\bar x=36/8=4.5$}.
+\item We then \FSKey{subtract this mean} from each observation, and we square each of the resulting deviations.
+\item The table below records \FSGood{every step} of this calculation, so that we can check each entry by hand.
+\end{itemize}
+\begin{center}\footnotesize
+\begin{tabular}{@{}l*{8}{r}r@{}}\toprule
+$x_i$ & 1 & 2 & 3 & 3 & 5 & 6 & 7 & 9 & Sum\\
+$x_i-\bar x$ & $-3.5$ & $-2.5$ & $-1.5$ & $-1.5$ & 0.5 & 1.5 & 2.5 & 4.5 & 0\\
+$(x_i-\bar x)^2$ & 12.25 & 6.25 & 2.25 & 2.25 & 0.25 & 2.25 & 6.25 & 20.25 & 52\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-11]{Example of Variance: The Answer}
+\begin{solution*}
+The squared deviations in the table in the ``Example of Variance'' slide add up to \FSNum{$52$}, and there are $n=8$ observations, so we divide by \FSNum{$n-1=7$}. The calculation is
+\[s^2=\frac{52}{8-1}=7.43,\qquad s=\sqrt{7.43}=2.73.\]
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item We therefore conclude that the sample variance is \FSNum{$s^2=7.43$} squared units, and that the sample standard deviation is $s=2.73$ units.
+\item If we had divided by $n=8$ instead, we would have obtained the \FSKey{population formula}, which gives $52/8=6.5$ for the variance and $\sqrt{6.5}=2.55$ for the standard deviation.
+\item The two answers are close to each other, but they are not the same, so we must \FSWarn{always state which formula} we have used.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-12]{A Computational Formula}
+\begin{itemize}\fsitems[0.7em]
+\item Computing every deviation separately is tedious, so it is useful to have a formula that works \FSGood{directly with the raw observations}.
+\item The following proposition gives exactly such a formula, and its proof is a \FSKey{short piece of algebra}.
+\end{itemize}
+\begin{proposition}
+For any data $x_1,\ldots,x_n$ with mean $\bar x$, the \FSConcept{sum of squared deviations} satisfies
+\[\sum_{i=1}^n (x_i-\bar x)^2=\sum_{i=1}^n x_i^2-n\bar x^{\,2}.\]
+\end{proposition}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-13]{A Computational Formula: Proof}
+\begin{proofup}
+We \FSKey{expand the square} inside the sum, and we then collect the terms one by one. The calculation is
+\begin{align*}
+\sum (x_i-\bar x)^2&=\sum \big(x_i^2-2\bar x x_i+\bar x^{\,2}\big)\\
+&=\sum x_i^2-2\bar x\sum x_i+n\bar x^{\,2}\\
+&=\sum x_i^2-2\bar x(n\bar x)+n\bar x^{\,2}\\
+&=\sum x_i^2-n\bar x^{\,2},
+\end{align*}
+where the third line uses the identity \FSKey{$\sum x_i=n\bar x$}, which holds by the \FSConcept{definition of the mean}.
+\end{proofup}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-14]{A Computational Formula: Example}
+\begin{example}
+Suppose again that we observe the eight values $1,2,3,3,5,6,7,9$, whose mean we found to be $\bar x=4.5$ in the ``Example of Variance'' slide. Use the \FSConcept{computational formula} to find the \FSKey{sum of squared deviations}.
+\end{example}
+\begin{solution*}
+We first square each observation and add the squares together, and this gives us \FSNum{$\sum x_i^2=214$}. We next compute the correction term, and we find that \FSNum{$n\bar x^{\,2}=8(4.5)^2=162$}. We therefore conclude that $\sum(x_i-\bar x)^2=214-162=52$, which \FSGood{agrees exactly} with the value that we obtained from the table in the ``Example of Variance'' slide.
+\end{solution*}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-15]{A Computational Formula: A Caution}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The computational formula is \FSGood{convenient} when we calculate by hand, because it saves us from writing down every deviation.
+\item On a computer, however, the same formula can \FSWarn{lose precision} when the values themselves are large, because we then subtract \FSKey{two large and nearly equal numbers} from each other.
+\item This loss of precision is called \FSConcept{catastrophic cancellation}, and it can \FSWarn{destroy} most of the significant digits in the answer.
+\item Numerical software therefore avoids the computational formula, and it uses two-pass or Welford updating algorithms instead.
+\end{itemize}
+\end{remark*}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-16]{Why Divide by $n-1$?}
+\begin{itemize}\fsitems[0.9em]
+\item We now return to the question that we raised in the ``Reading the Standard Deviation'' slide, namely why the sample variance divides by \FSNum{$n-1$} rather than by \FSNum{$n$}.
+\item The deviations $x_i-\bar x$ are measured from $\bar x$, and $\bar x$ is itself computed from the \FSWarn{very same data}.
+\item These deviations satisfy \FSKey{one constraint}, namely $\sum(x_i-\bar x)=0$, so only $n-1$ of them can vary freely.
+\item We therefore say that $s^2$ has $n-1$ \FSConcept{degrees of freedom}, because one degree of freedom was spent on estimating the mean.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-17]{Why Divide by $n-1$? The Correction}
+\begin{itemize}\fsitems[0.9em]
+\item Moreover, $\bar x$ is the value that lies \FSKey{closest to the data}, as we showed in Topic 3.3, so deviations from $\bar x$ are on average \FSWarn{smaller} than deviations from the \FSKey{true mean} $\mu$.
+\item Dividing by the smaller number $n-1$ instead of $n$ \FSGood{corrects} for this \FSConcept{systematic understatement}.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-18]{The $n-1$ Correction Matters Most for Small Samples}
+\begin{itemize}\fsitems[0.45em]
+\item Dividing by $n-1$ instead of $n$ multiplies the standard deviation by \FSKey{$\sqrt{n/(n-1)}$}, and the bars below show how large that \FSConcept{correction} is.
+\item For our eight values the correction is \FSNum{$6.9\%$}, so it certainly matters, whereas for $n=100$ observations it is only \FSNum{$0.5\%$} and is almost \FSGood{negligible}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.9cm,ybar,bar width=16pt,
+title={How much larger $s$ is than the divide-by-$n$ version},
+ylabel={extra (\%)},xlabel={sample size $n$},
+symbolic x coords={2,4,8,20,100},xtick=data,ymin=0,ymax=50,
+nodes near coords,nodes near coords style={font=\small\bfseries,FSBlue},
+every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=1}]
+\addplot[fill=FSBlue!55,draw=FSBlue,line width=1pt] table[x=n,y=extra_pct,col sep=comma]{data/fig_n1_correction.csv};
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:4,38) {small $n$: big correction};
+\node[font=\small\bfseries,FSGreen,anchor=east] at (axis cs:100,22) {large $n$: correction fades};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-19]{Why Divide by $n-1$? (Proof Preview)}
+\begin{itemize}\fsitems[0.7em]
+\item The next proposition makes the correction precise, although its full justification needs the ideas of \FSKey{Week 6}.
+\item We state it here so that you can see exactly what the \FSConcept{divisor} $n-1$ achieves.
+\end{itemize}
+\begin{proposition}[Go deeper: needs Week 6]
+Suppose that $X_1,\ldots,X_n$ are \FSConcept{independent random variables}, and suppose that each of them has mean $\mu$ and variance $\sigma^2$. Then we have $\E\big[\sum (X_i-\bar X)^2\big]=(n-1)\sigma^2$, and consequently we also have $\E[s^2]=\sigma^2$.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item In words, the proposition says that $s^2$ is \FSConcept{unbiased} for $\sigma^2$, because its average over repeated samples equals the population variance \FSGood{exactly}.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-20]{Why Divide by $n-1$? (The Argument)}
+\begin{proofup}
+We first preview the notation of Week 6: the symbol $\E[\,\cdot\,]$ denotes the \FSKey{average over repeated samples}, and we shall prove there that $\Var(\bar X)=\sigma^2/n$. We then use the \FSConcept{decomposition} that we proved for the mean, with the constant $c$ chosen to be $\mu$:
+\begin{align*}
+\textstyle\sum (X_i-\mu)^2&=\textstyle\sum (X_i-\bar X)^2+n(\bar X-\mu)^2.\\
+\text{Take expectations: } n\sigma^2&=\E\big[\textstyle\sum (X_i-\bar X)^2\big]+n\cdot\frac{\sigma^2}{n}.
+\end{align*}
+We finally rearrange this equation, and we obtain $\E\big[\sum (X_i-\bar X)^2\big]=(n-1)\sigma^2$, which is \FSGood{exactly the statement} of the proposition in the ``Why Divide by $n-1$? (Proof Preview)'' slide.
+\end{proofup}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-21]{Shifting and Scaling}
+\begin{proposition}
+Suppose that we transform every observation by \FSKey{$y_i=a+bx_i$}, where $a$ and $b$ are constants. Then the transformed data satisfy $s_y^2=b^2 s_x^2$ and $s_y=|b|\,s_x$.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item In words, \FSKey{adding a constant} to every observation does \FSGood{not change the spread} at all.
+\item \FSKey{Multiplying} every observation by $b$, by contrast, multiplies the standard deviation by \FSNum{$|b|$}.
+\end{itemize}
+\begin{proofup}
+Since the transformed mean satisfies $\bar y=a+b\bar x$, each transformed deviation satisfies $y_i-\bar y=b(x_i-\bar x)$. Squaring and averaging these deviations then gives us $s_y^2=\frac{1}{n-1}\sum b^2(x_i-\bar x)^2=b^2 s_x^2$, and taking square roots completes the proof.
+\end{proofup}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-22]{Shifting and Scaling: Temperatures}
+\begin{example}
+Suppose that we convert temperatures from degrees Celsius to degrees Fahrenheit by using the formula \FSKey{$F=32+1.8C$}. Suppose also that the standard deviation of the Celsius temperatures is \FSNum{$s_C=3$}\textdegree C. What is the standard deviation of the Fahrenheit temperatures?
+\end{example}
+\begin{solution*}
+The proposition in the ``Shifting and Scaling'' slide tells us that only the \FSKey{multiplier} $1.8$ affects the standard deviation, so we compute \FSNum{$s_F=1.8\times3=5.4$}\textdegree F. The added constant $32$ shifts every temperature by the same amount, so it has \FSGood{no effect on the spread} at all.
+\end{solution*}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-23]{Interpreting the Standard Deviation}
+\begin{itemize}\fsitems[0.45em]
+\item For bell-shaped data, about \FSNum{$68\%$} of the observations lie within \FSKey{one standard deviation} of the mean, and about \FSNum{$95\%$} of them lie within two standard deviations of the mean.
+\item This statement is only a \FSConcept{rule of thumb}, however, and it is \FSWarn{not a strict rule} that holds for every dataset.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.65cm,title={68\% within $\bar x\pm s$; 95\% within $\bar x\pm2s$},
+ymin=0,ymax=0.46,ytick=\empty,
+xtick={-2,-1,0,1,2},xticklabels={$\bar x-2s$,$\bar x-s$,$\bar x$,$\bar x+s$,$\bar x+2s$},
+xlabel={distance from the mean, in standard deviations}]
+\addplot[name path=f,FSBlue,line width=1.4pt] table[x=x,y=density,col sep=comma]{data/fig_bell.csv};
+\addplot[draw=none,name path=z] {0};
+\addplot[FSTeal!18] fill between[of=f and z,soft clip={domain=-2:2}];
+\addplot[FSTeal!42] fill between[of=f and z,soft clip={domain=-1:1}];
+\node[font=\small\bfseries,FSTeal] at (axis cs:0,0.16) {about $68\%$};
+\node[font=\small,FSTeal] at (axis cs:0,0.045) {within $\bar x\pm2s$: about $95\%$ in total};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-24]{When the Rule of Thumb Fails}
+\begin{itemize}\fsitems[0.9em]
+\item The percentages in the ``Interpreting the Standard Deviation'' slide can \FSWarn{fail badly} when the data are \FSConcept{skewed} or \FSConcept{multimodal}, because the bell shape is then a poor description of the distribution.
+\item Consider, for example, the interest rates in the \texttt{loan50} dataset, which have mean \FSNum{$11.57\%$} and standard deviation $5.05\%$.
+\item These rates are right skewed, and a few of them lie above $20\%$, so the symmetric intervals $\bar x\pm s$ and $\bar x\pm2s$ do not contain the advertised percentages.
+\item We should therefore \FSKey{always look at the shape} of the data before we interpret the standard deviation in this way.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Coefficient of Variation}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-cv]{Predict First: Coefficient of Variation}
+\FSPredict{Route A averages 24 minutes with standard deviation about 5, and Route B averages 40 minutes with standard deviation about 6. Which route is more variable? Notice that the question is ambiguous until you say ``absolute'' or ``relative''.}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-25]{Coefficient of Variation}
+\begin{itemize}\fsitems[0.7em]
+\item A given standard deviation means something very different when the mean is \FSKey{small} from what it means when the mean is \FSKey{large}.
+\item We therefore sometimes express the spread \FSConcept{relative to the size of the mean} itself.
+\end{itemize}
+\begin{definition}[Coefficient of variation]
+Suppose that we have \FSConcept{ratio-scale} data with a positive mean $\bar x$ and standard deviation $s$. The coefficient of variation is defined by $\text{CV}=\dfrac{s}{\bar x}\times100\%$.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The coefficient of variation is \FSGood{unit-free}, because the units of $s$ and $\bar x$ cancel each other out.
+\item It therefore lets us compare variability across variables that are measured in different units, or that live at very different levels.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-26]{Coefficient of Variation: Two Examples}
+\begin{itemize}\fsitems[0.9em]
+\item Consider first the eight values $1,2,3,3,5,6,7,9$ from the ``Example of Variance'' slide, which have mean \FSNum{$\bar x=4.5$} and standard deviation $s=2.73$.
+\item Their coefficient of variation is $\text{CV}=2.73/4.5=60.6\%$, so the typical deviation is \FSWarn{more than half} as large as the mean itself.
+\item Consider next the \FSKey{synthetic commute times} from the Week 2 survey file, which are based on $n=58$ observations.
+\item Their coefficient of variation is $\text{CV}=20.18/45.45=44.4\%$, and the inputs to this calculation are reproduced in the verification script.
+\item Although the commute times have a much larger standard deviation in absolute terms, they are \FSGood{relatively less variable} than the eight values, and only the \FSConcept{coefficient of variation} makes this comparison visible.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-27]{Worked Example: Which Bus Route Is More Reliable?}
+\begin{example}
+Suppose that we time ten bus trips \FSSynthetic{} to CUHK on each of two routes. The Route A times in minutes are $16,18,21,23,24,24,25,27,30,32$, and the Route B times are $30,33,36,38,40,40,42,44,47,50$. Which route is more variable?
+\end{example}
+\begin{solution*}
+Route A has mean \FSNum{$24$} minutes and standard deviation \FSNum{$s=4.94$} minutes, so its coefficient of variation is \FSNum{$\text{CV}=4.94/24=20.6\%$}. Route B has mean \FSNum{$40$} minutes and standard deviation $s=6.13$ minutes, so its coefficient of variation is $\text{CV}=6.13/40=15.3\%$.
+\end{solution*}
+\begin{itemize}\fsitems[0.35em]
+\item In absolute terms Route B is more variable, because $6.13$ minutes is larger than $4.94$ minutes.
+\item In relative terms Route A is more variable, because its typical deviation is a larger fraction of its shorter journey.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: example
+\begin{frame}[label=fs35-28]{Relative Spread Reverses the Transport Ranking}
+\begin{itemize}\fsitems[0.45em]
+\item The bars below compare the \FSConcept{coefficients of variation} that we have met in this topic, and every dataset shown here is \FSSynthetic{}.
+\item A traveller who allows the mean plus two standard deviations should allow \FSNum{$33.9$} minutes for Route A and \FSNum{$52.3$} minutes for Route B, so Route B still needs the larger absolute buffer even though Route A is relatively less \FSWarn{reliable}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.7cm,xbar,bar width=13pt,
+title={Coefficient of variation: relative spread, compared fairly},
+xlabel={CV (\%)},xmin=0,xmax=70,
+ytick={1,2,3,4},yticklabels={Route B,Route A,Commute,Eight values},ymin=0.4,ymax=4.6,
+nodes near coords,nodes near coords style={font=\small\bfseries,FSBlue},
+every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=1}]
+\addplot[fill=FSTeal!45,draw=FSTeal,line width=1pt] table[x=cv,y=pos,col sep=comma]{data/fig_cv.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs35-29]{Coefficient of Variation: Warnings}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The coefficient of variation is \FSWarn{meaningless} for \FSConcept{interval scales} such as degrees Celsius, because the zero of such a scale is \FSKey{arbitrary}.
+\item It is also \FSWarn{unstable} when the mean $\bar x$ is close to zero, because a tiny change in the mean then produces a huge change in the ratio.
+\item By the shifting and scaling proposition in the ``Shifting and Scaling'' slide, the coefficient of variation is \FSGood{unchanged} when we multiply the data by a constant $b>0$, because both $s$ and $\bar x$ are multiplied by the same factor.
+\item Adding a constant to the data, by contrast, does change the coefficient of variation, because the shift changes $\bar x$ but leaves $s$ untouched.
+\end{itemize}
+\end{remark*}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Prompt, Code, Result: Starting the Analysis with AI}
+% FS-ID: 3.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs35-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\FSPredict{Which prompt is more likely to produce checkable code --- the weak prompt below, or one that names the files, the missing-value code, the divisor and the quartile definition?}
+\begin{itemize}\fsitems[0.2em]
+\item Now we use AI to \FSConcept{start} the analysis, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} names no file, variable, missing-value code, divisor ($n$ or $n-1$) or quartile definition, so the tool must guess --- that is how a divide-by-$n$ answer gets labelled ``sample standard deviation''.
+\item An \FSGood{improved prompt} states the role, describes the data, states the questions and the methods, and asks for runnable code in both R and Python.
+\end{itemize}
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs35-prompt-full]{The Improved Prompt, in Full: Role, Data, Questions}
+\small \textbf{Improved prompt, part 1 of 2 --- copy-ready:} copy both parts together, after the five-clause contract (Topic 1.4; revisited in Topic 1.9), into Copilot (CUHK account); synthetic/approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=13]{prompts/prompt_improved.txt}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs35-prompt-full2]{The Improved Prompt, in Full (continued): Method and Output}
+\small \textbf{Improved prompt (continued), part 2 of 2 --- copy-ready:} this continues the previous block; the two halves are one prompt, so copy both parts together.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=14,lastline=25]{prompts/prompt_improved.txt}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item Diagnostics first: rows, missing count and valid $n$ are printed \FSKey{before} any statistic, and the $-99$ missing code is removed explicitly.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item \texttt{quantile()} defaults to \FSKey{type 7}; \texttt{type = 6} is also requested, because the definitions give different IQRs on small samples.
+\item In R, \texttt{var()} and \texttt{sd()} divide by \FSGood{$n-1$ by default}.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item There is no \texttt{ddof} argument in R, so the divide-by-$n$ SD is derived by multiplying by $\sqrt{(n-1)/n}$.
+\item Base R has no coefficient of variation, so $100\times\texttt{sd(x)}/\texttt{mean(x)}$ is written out --- check it uses $s$.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=31,lastline=39]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item One function handles every dataset; each route also gets its mean $+2s$ buffer and shape check. The remaining lines of the same script (lines 40--91), shown on the following slides, are figure plumbing: they write every figure's CSV data to \texttt{data/fig\_*.csv}, and no analysis line is hidden.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r5]{Generated R Code (continued): Writing the Figure Data, Part 1 of 5}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=40,lastline=51]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item The remaining lines of the same script write every plotted value to a CSV file under \texttt{data/}, so the figures cannot drift away from the numbers on the slides.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r6]{Generated R Code (continued): Writing the Figure Data, Part 2 of 5}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=52,lastline=63]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the score and range-and-IQR figure data, and they are part of the same checked script as the summaries above.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r7]{Generated R Code (continued): Writing the Figure Data, Part 3 of 5}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=64,lastline=75]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the deviation and $n-1$ correction figure data, and rerunning the script regenerates them together with the summaries.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r8]{Generated R Code (continued): Writing the Figure Data, Part 4 of 5}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=76,lastline=85]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the bell-curve and coefficient-of-variation figure data, using the same datasets as the worked examples in this topic.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-r9]{Generated R Code (continued): Writing the Figure Data, Part 5 of 5}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Rlang,firstline=86,lastline=91]{code/spread_measures.R}
+\begin{itemize}\fsitems[0.35em]
+\item The final lines write the bus-route figure data, which completes the script: every line of \texttt{code/spread\_measures.R} has now been shown.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item Versions are printed first; the $-99$ filter is explicit, or \texttt{pandas} would treat $-99$ as a real trip time.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=22]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item \texttt{numpy.quantile} (linear) matches R type 7; \texttt{statistics.quantiles(method="exclusive")} matches R type 6.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=33]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Defaults differ within Python:} \texttt{pandas} \texttt{.var()}/\texttt{.std()} divide by $n-1$ (\texttt{ddof=1}); \texttt{numpy.std} divides by $n$ (\texttt{ddof=0}) unless \texttt{ddof=1}.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=44]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item In the buffer line \texttt{x} is a \texttt{pandas} Series, so \texttt{x.std()} is the $n-1$ version. The remaining lines of the same script (lines 45--113), shown on the following slides, are figure plumbing: they write every figure's CSV data to \texttt{data/fig\_*.csv}, and no analysis line is hidden.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py5]{Generated Python Code (continued): Writing the Figure Data, Part 1 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=45,lastline=56]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item The remaining lines of the same script write every plotted value to a CSV file under \texttt{data/}, so the figures cannot drift away from the numbers on the slides.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py6]{Generated Python Code (continued): Writing the Figure Data, Part 2 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=57,lastline=68]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the score figure data, and the \texttt{q6} helper makes the exclusive-quantile convention explicit rather than a hidden default.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py7]{Generated Python Code (continued): Writing the Figure Data, Part 3 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=69,lastline=80]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the range-and-IQR and deviation figure data, and they are part of the same checked script as the summaries above.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py8]{Generated Python Code (continued): Writing the Figure Data, Part 4 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=81,lastline=92]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the $n-1$ correction and bell-curve figure data, using the same quantities as the worked examples in this topic.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py9]{Generated Python Code (continued): Writing the Figure Data, Part 5 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=93,lastline=104]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item These lines write the coefficient-of-variation and bus-route figure data, and rerunning the script regenerates them with the summaries.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-code-py10]{Generated Python Code (continued): Writing the Figure Data, Part 6 of 6}
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,language=Python,firstline=105,lastline=113]{code/spread_measures.py}
+\begin{itemize}\fsitems[0.35em]
+\item The final lines write the bus-interval and deviation figure data, which completes the script: every line of \texttt{code/spread\_measures.py} has now been shown.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/spread_measures_r.txt}
+Verbatim output of running \texttt{code/spread\_measures.R} with Rscript, shipped as \texttt{outputs/spread\_measures\_r.txt}; not typed by hand. The R version actually used is printed in the output.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{outputs/spread_measures_r.txt}
+Diagnostics and the eight values come first; groups and routes follow in the same format.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-r3]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=23,lastline=33]{outputs/spread_measures_r.txt}
+The routes show the reversal: Route B has the larger $s$, Route A the larger CV.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-python]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=11]{outputs/spread_measures_python.txt}
+Verbatim output of running \texttt{code/spread\_measures.py}, shipped as \texttt{outputs/spread\_measures\_python.txt}. The Python, numpy and pandas versions actually used are printed in the output.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-python2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=12,lastline=22]{outputs/spread_measures_python.txt}
+Diagnostics and the eight values come first; groups and routes follow in the same format.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs35-output-python3]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=23,lastline=33]{outputs/spread_measures_python.txt}
+Every number agrees with the other language, because divisor and quartile definition were stated, not defaulted.
+\FSID{3.5.1}
+\end{frame}
+
+\begin{frame}[label=fs35-plot-redraw]{Bus Trips by Route: Mean and Mean $\pm s$}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.3cm,
+title={Route B spreads wider in minutes; Route A spreads wider relative to its mean},
+ymin=0.4,ymax=2.6,ytick={1,2},yticklabels={Route B,Route A},
+xlabel={trip time (minutes, synthetic data)},xmin=10,xmax=56,xtick={15,25,35,45,55}]
+\addplot[only marks,mark=*,mark size=3.2pt,FSBlue] table[x=trip,y=y,col sep=comma]{data/fig_bus_a.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSAmber] table[x=trip,y=y,col sep=comma]{data/fig_bus_b.csv};
+\addplot[FSError,line width=2.2pt,only marks,mark=|,mark size=8pt,
+ error bars/.cd,x dir=both,x explicit]
+ table[x=mean,y=y,x error=s,col sep=comma]{data/fig_bus_intervals.csv};
+\node[font=\small\bfseries,FSBlue] at (axis cs:43,2.25) {A: mean $24$, $s=4.94$, CV $20.6\%$};
+\node[font=\small\bfseries,FSAmber] at (axis cs:22,0.72) {B: mean $40$, $s=6.13$, CV $15.3\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn in TikZ from the R/Python output above: dots are the ten valid trips per route, and the thick bars run from mean $-s$ to mean $+s$ around each mean, plotted from \texttt{data/fig\_bus\_a.csv}, \texttt{fig\_bus\_b.csv} and \texttt{fig\_bus\_intervals.csv}, written by the same R/Python scripts.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: output
+\begin{frame}[label=fs35-reading-output]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: 22 bus rows were read, 2 trip times were missing ($-99$), and the valid sample is 20 trips, 10 per route. Every later number rests on these counts.
+\item For the \FSKey{eight values}, the sample standard deviation is \FSNum{$s=2.73$} and the divide-by-$n$ version is $2.55$; the output labels both, so neither can be mistaken for the other.
+\item For the \FSKey{score groups}, both means are $65$, but the ranges are $6$ and $40$ marks, so the groups differ in spread exactly as the introduction promised.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: output
+\begin{frame}[label=fs35-reading-output2]{Reading the Output (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item For the \FSKey{bus routes}, Route B is more variable in absolute terms ($s=6.13$ against $4.94$ minutes) and needs the larger buffer ($52.3$ against $33.9$ minutes), while Route A is more variable in relative terms (CV $20.6\%$ against $15.3\%$).
+\item The \FSConcept{shape check} gives mean $-$ median $=0$ on both routes, so neither route looks skewed in these ten trips; with $n=10$ that is weak evidence, and the 68\%/95\% rule of thumb should still be used cautiously.
+\item The coefficient of variation is \FSGood{legitimate} here because trip time is a ratio-scale variable whose mean is well away from zero.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: output
+\begin{frame}[label=fs35-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.2em]
+\item Here R and Python agree on every number, because both pieces of code stated the divisor and the quartile definition. Agreement is a check, not a proof that the method suits the question.
+\item \FSWarn{The divisor differs.} R \texttt{var()}/\texttt{sd()} and \texttt{pandas} \texttt{.var()}/\texttt{.std()} divide by $n-1$ by default; \texttt{numpy} \texttt{var}/\texttt{std} divide by $n$ unless \texttt{ddof=1}. Excel makes the same distinction openly: \texttt{STDEV.S} divides by $n-1$ and \texttt{STDEV.P} divides by $n$.
+\item \FSWarn{The quartile definition differs.} R \texttt{IQR()} (type 7) and \texttt{numpy.quantile} (linear) give IQRs of $2$ and $20$ for the two score groups, while the median-of-halves values from the ``Range and Interquartile Range'' slide --- R type 6, Python \texttt{method="exclusive"} --- give $4$ and $30$. For the eight values the two definitions give $3.5$ and $4.5$. Neither is wrong; an unstated definition is.
+\item \FSWarn{The coefficient of variation has no safe default.} Neither base R nor \texttt{pandas}/\texttt{numpy} computes it for you, so the formula $100s/\bar x$ must be written out, and it silently inherits whichever $s$ you feed it.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs35-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+The output changes from a guess to an explained fix that you can re-run.
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the code) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+This is how the $2.55$ versus $2.73$ trap surfaces.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs35-followups2]{Follow-Up Prompts (continued)}
+\textbf{Follow-up prompt 3 (check assumptions) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+A good answer adds the IQR and names the shape, rather than defending $s$ alone.
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+The bus dot plot earlier in this section is that figure, redrawn in TikZ from the same numbers. \FSGood{Better prompts produce more correct, more checkable analyses.}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool reports ``the sample standard deviation is 2.55'' for our eight values, and its code ran without error. Which C.R.O.S.S. step catches the mistake --- counting, recomputing, or checking the principle?}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: ai,verify
+\begin{frame}[label=fs35-cross-handoff]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The recomputation and the divisor principle in the next slides are exactly the checks that the prompt, code and output above must survive --- and they are the checks that the weaker prompt at the start of the previous section would have failed.
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: ai,verify
+\begin{frame}[label=fs35-30]{AI and Verification}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we ask an \FSConcept{AI tool} to compute the standard deviation of our eight values, and suppose that it writes the Python code shown in the box below.
+\item The code runs \FSGood{without any error}, and it returns the number \FSNum{$2.55$}, which the tool then labels as ``the sample standard deviation''.
+\end{itemize}
+\begin{fsai}[AI-written Python]
+The command \texttt{np.std([1,2,3,3,5,6,7,9])} returns $2.55$, and the tool describes this number as ``the sample standard deviation''.
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item Our job is to \FSKey{verify this claim by hand} before we believe it, and we do so on the next page.
+\end{itemize}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: ai,verify
+\begin{frame}[label=fs35-31]{AI and Verification: Checking the Claim}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.7em]
+\item We first \FSKey{recompute} the sum of squared deviations by hand, and we obtain \FSNum{$\sum(x_i-\bar x)^2=52$}, exactly as we did in the ``Example of Variance'' slide.
+\item Dividing this sum by \FSNum{$n-1$} gives us the sample standard deviation \FSNum{$s=2.73$}, whereas dividing it by \FSNum{$n$} gives us $2.55$.
+\end{enumerate}
+\end{fsverify}
+\FSID{3.5.1}
+\end{frame}
+
+% FS-ID: 3.5.1 | FS-STAGE: ai,verify
+\begin{frame}[label=fs35-32]{AI and Verification: The Defaults Differ}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{2}
+\item NumPy's \texttt{np.std} function divides by \FSWarn{$n$ by default}, and it divides by $n-1$ only when we set the argument \FSKey{\texttt{ddof=1}}.
+\item Excel's \texttt{STDEV.S} function, R's \texttt{sd()} function and the pandas \texttt{.std()} method all divide by \FSGood{$n-1$ by default}, so the same request gives \FSWarn{different answers} in different software.
+\item The label ``sample standard deviation'' is therefore \FSWarn{wrong} for this output, even though the code itself ran perfectly. \FSHcode{H3}
+\end{enumerate}
+\end{fsverify}
+\FSID{3.5.1}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 3.5 | FS-STAGE: predict
+\begin{frame}[label=fs35-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 the data are $2,4,4,4,5,5,7,9$ --- different data from the worked examples. Before computing, guess whether $s$ or $\sigma$ will be larger, and roughly by what percentage.}
+\begin{itemize}\fsitems[0.4em]
+\item In the self-study build, each answer sits on its own frame after its exercise: \FSKey{attempt the exercise first}, and only then read the answer frame that follows it.
+\end{itemize}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5 | FS-STAGE: practice
+\begin{frame}[label=fs35-33]{Exercises}
+\begin{itemize}\fsitems[0.7em]
+\item The measures in this topic describe the \FSConcept{spread} of the data that we have \FSKey{actually observed}.
+\item Comparing the spreads of \FSKey{two populations}, by contrast, needs the sampling ideas of Weeks 2 and 7, so we postpone that question until then.
+\end{itemize}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that we observe the eight values $2,4,4,4,5,5,7,9$. Compute $s$ and $\sigma$ for these values, and use \FSGood{both formulas} for the sum of squares in your calculation.
+\item Prove that the sample standard deviation satisfies \FSNum{$s=0$} if and only if all of the observations are equal to each other.
+\end{enumerate}
+\FSID{3.5}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs35-33-answer]{Exercises: Answer (Self-Study)}
+\FSAnswer{(1) The mean is $\bar x=5$ and the sum of squares is $\sum x_i^2=232$, so the sum of squared deviations is $232-8(25)=32$; hence $s=\sqrt{32/7}=2.14$ and $\sigma=\sqrt{32/8}=2$. (2) The variance $s^2$ is a sum of non-negative squares, so it equals zero only if every observation satisfies $x_i=\bar x$.}
+\FSID{3.5}
+\end{frame}
+\fi
+
+% FS-ID: 3.5 | FS-STAGE: practice
+\begin{frame}[label=fs35-34]{Exercises, Continued}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item Suppose that examination marks are \FSKey{rescaled} by the formula $y=10+0.8x$, and suppose that the original marks have standard deviation \FSNum{$s_x=12$}. Find the new standard deviation $s_y$, and decide whether the \FSConcept{coefficient of variation} changes under this rescaling.
+\item Explain in one sentence why the range is \FSWarn{not robust}, whereas the interquartile range is \FSGood{robust}.
+\end{enumerate}
+\FSID{3.5}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs35-34-answer]{Exercises, Continued: Answer (Self-Study)}
+\FSAnswer{(3) The new standard deviation is $s_y=0.8\times12=9.6$, and the coefficient of variation does change, because of the shift by $+10$. (4) The range uses the two most extreme values in the dataset, whereas the interquartile range ignores the outer quarters of the data.}
+\FSID{3.5}
+\end{frame}
+\fi
+
+% FS-ID: 3.5 | FS-STAGE: credits
+\begin{frame}[label=fs35-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.6em]
+\item The \texttt{loan50} interest-rate summary (mean $11.57\%$, standard deviation $5.05\%$) and the discussion of squaring deviations and the 68\%/95\% rule of thumb are adapted from Çetinkaya-Rundel \& Hardin, \emph{Introduction to Modern Statistics} (OpenIntro), Section 5.4, licensed CC BY-SA 3.0. The cited summary is shipped as \texttt{data/loan50\_cited\_summary.csv}; it is not raw data.
+\item Every other example and dataset in this topic is original or synthetic teaching data, shipped in \texttt{data/}: the two score groups, the eight values, the bus routes, the Week 2 commute summary and the exercise values.
+\item All figures are drawn in TikZ/PGFPlots from the shipped data or, where captioned, redrawn from the R/Python output in \texttt{outputs/}.
+\end{itemize}
+\FSID{3.5}
+\end{frame}
+
+% FS-ID: 3.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs35-prompt-card]{Prompt Card: Measures of Spread}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{3.5}
+\end{frame}
+
+\section*{Appendix: Copy-Ready Prompts}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-weak]{Appendix: Copy-Ready Prompts}{Weak prompt (do not use)}
+\small Every prompt in this deck is repeated in this appendix, complete and copy-ready. Copy each block directly from the slide; no other file is needed. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
+\par\smallskip
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+It names no file, no variable, no missing-value code, no divisor and no quartile definition, so the tool must guess.
+\FSID{3.5}
+\end{frame}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-improved]{Appendix: Copy-Ready Prompts}{Improved prompt (use this), part 1 of 2}
+\small \textbf{Improved prompt (use this), part 1 of 2 --- copy-ready:} copy both parts together, after the five-clause contract, into Copilot (CUHK account).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=13]{prompts/prompt_improved.txt}
+\FSID{3.5}
+\end{frame}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-improved2]{Appendix: Copy-Ready Prompts}{Improved prompt (continued), part 2 of 2}
+\small \textbf{Improved prompt (continued), part 2 of 2 --- copy-ready:} copy both parts together as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=14,lastline=25]{prompts/prompt_improved.txt}
+\FSID{3.5}
+\end{frame}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-followups]{Appendix: Copy-Ready Prompts}{Follow-up prompts 1 and 2}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the code) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+\FSID{3.5}
+\end{frame}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-followups2]{Appendix: Copy-Ready Prompts}{Follow-up prompts (continued): 3 and 4}
+\textbf{Follow-up prompt 3 (check assumptions) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+\FSID{3.5}
+\end{frame}
+% FS-ID: 3.5 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs35-app-card]{Appendix: Copy-Ready Prompts}{Prompt card}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+\FSID{3.5}
+\end{frame}

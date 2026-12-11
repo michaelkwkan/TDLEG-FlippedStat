@@ -1,6 +1,6 @@
 # Topic E4.7 prompts (source files; students copy from the slides)
 
-## Five-clause prompt contract (Topic 1.9, verbatim)
+## Five-clause prompt contract (Topic 1.4, verbatim)
 
 ```text
 1. Use only the attached file. Before any analysis, report the rows and
@@ -27,9 +27,9 @@ is like and why they behave that way.
 You are helping with a FlippedStat lab on k-means clustering.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
-File: students_synthetic.csv, 12 rows, 3 columns.
+File: students_synthetic.csv (scoped: E4_7/students_synthetic.csv), 12 rows, 3 columns.
 Variables: student_id (integer label, do not cluster on it),
 study_h (numeric, study hours per week), sleep_h (numeric,
 sleep hours per night). Missing values are empty cells; there
@@ -91,7 +91,7 @@ not as a discovery, and do not name the clusters.
 You are helping with a FlippedStat lab on k-means clustering.
 Use Copilot on my CUHK account. The attached file is synthetic
 teaching data, which is the only data you may use.
-First paste and follow the five-clause contract from Topic 1.9
+First paste and follow the five-clause contract from Topic 1.4
 exactly as written; do not paraphrase it.
 File: flats_synthetic.csv, 15 rows, 3 columns.
 Variables: flat_id (integer label, do not cluster on it),
@@ -119,7 +119,7 @@ three checks I should perform by hand.
 
 ```text
 Prompt card: k-means clustering
-1. Paste the five-clause contract (Topic 1.9) word for word.
+1. Paste the five-clause contract (Topic 1.4) word for word.
 2. Name the file, n, variables, types, units, missing codes.
 3. State k (or the k range) and who chose it: you, not the
    algorithm. An elbow is a judgement, not a test.

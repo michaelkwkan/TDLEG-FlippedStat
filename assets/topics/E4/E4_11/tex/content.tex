@@ -1,0 +1,659 @@
+% Topic E4.11 Dimension-reduction plots | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. All datasets synthetic, shipped
+% in data/ and asserted by data/verify_E4_11.py. t-SNE was run with
+% scikit-learn (exact method, PCA init, seed 411); UMAP and Rtsne are
+% not installed and are never claimed as run. The scatterplot-reading
+% discipline is adapted from IMS2 (CC BY-SA 3.0); see the Credits and
+% data sources slide. The distorted map is a labelled schematic.
+\section{t-SNE and UMAP}
+% FS-ID: E4.11.1 | FS-STAGE: predict
+\begin{frame}[label=fs411-predict-map]{Predict First: t-SNE and UMAP}
+\FSPredict{a tool squashes $8$ variables into a beautiful two-dimensional map with three separate islands. Which features of that map would you trust --- the \FSKey{neighbours} inside each island, the \FSConcept{distance} between islands, or the \FSWarn{size} of each island? Keep your answer; this topic is about the difference.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: question
+\begin{frame}[label=fs411-beautiful-map]{A Beautiful Map of $90$ Students --- Can We Trust It?}
+\FSLO{E4.LO2 --- Carry out principal component analysis, choose the number of components and state what is lost. Principal component analysis itself is Topic E4.3; this topic uses it as the honest baseline against which t-SNE and UMAP maps are checked.}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a survey measures $90$ CUHK-style students on $8$ variables \FSSynthetic, and suppose that these variables are constructed on a common synthetic scale.
+\item In truth the $90$ students form $3$ groups of $30$ students each, but no ordinary plot can display all $8$ dimensions at once.
+\item The methods called t-SNE and UMAP squash the $8$ dimensions down to a two-dimensional map on which \FSKey{neighbours} are meant to stay neighbours, and on such a map the three groups can look like three separate islands.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: question
+\begin{frame}{A Beautiful Map of $90$ Students (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The question for this topic is which features of that map are genuine \FSGood{evidence} and which features are merely decoration created by the method itself.
+\item The scatterplot discipline of reading the axes and asking what one unit on each axis means applies here with a vengeance, because the axes of a t-SNE or UMAP map have \FSWarn{no units at all}.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: concept
+\begin{frame}[label=fs411-optimise]{What t-SNE and UMAP Actually Optimise}
+\begin{definition}
+Both methods place the points in two dimensions so that points which are close \FSKey{neighbours} in the original space tend to remain close to one another on the map. The method called t-SNE matches neighbour \FSConcept{probabilities}, and its \FSConcept{perplexity} setting determines the effective size of each neighbourhood, whereas UMAP matches a neighbour \FSConcept{graph}, and its number-of-neighbours setting determines the size of that graph. Neither method promises to preserve all of the distances between points.
+\end{definition}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: concept
+\begin{frame}{What t-SNE and UMAP Actually Optimise (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item By contrast, the \FSConcept{principal component analysis} of Topic E4.3 is a linear projection whose axes are interpretable combinations of the original variables, and it reports a number for the variance explained, which is $58.4\%+22.0\%=\FSNum{80.4\%}$ on our data \FSSynthetic.
+\item The axes of a t-SNE or UMAP map are \FSWarn{arbitrary}, so we may rotate, reflect or rescale the whole map without changing anything that the method has actually claimed.
+\item The only product that these methods are selling is the local \FSKey{neighbourhood structure}, and every other visual feature of the map must therefore be treated with suspicion.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs411-pca-baseline]{First Look at a Map: The Computed PCA Baseline}
+Before any t-SNE map, examine the honest \FSGood{baseline}: PCA of the shipped file, true groups shown by marker and word \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.50,0.97)},anchor=north},
+  title={PCA map: three groups separate ($n=90$, 80.4\% kept)},
+  xlabel={PC1 (58.4\% of variance)},ylabel={PC2 (22.0\%)}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=pc1,y=pc2,col sep=comma]{figures/pca_group1.csv};
+\addplot[only marks,mark=square*,mark size=2.2pt,FSTeal] table[x=pc1,y=pc2,col sep=comma]{figures/pca_group2.csv};
+\addplot[only marks,mark=triangle*,mark size=2.6pt,FSAmber] table[x=pc1,y=pc2,col sep=comma]{figures/pca_group3.csv};
+\legend{group 1, group 2, group 3}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: example
+\begin{frame}{Reading the PCA Baseline}
+\begin{itemize}\fsitems[0.8em]
+\item The first principal component explains $\FSNum{58.4\%}$ of the variance and the second principal component explains $\FSNum{22.0\%}$ of the variance, so together they keep $\FSNum{80.4\%}$ of the variance in the data \FSSynthetic.
+\item The three true groups already separate clearly on this linear map, and we know exactly what each axis means because each axis is a combination of the original variables.
+\item If principal component analysis already separates the groups, then a nonlinear map must \FSKey{earn} its extra freedom by passing a neighbourhood check, which is the subject of the next few slides.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs411-preservation-def]{Neighbourhood Preservation: A Number for ``Faithful''}
+\begin{definition}
+We define the \FSKey{$5$-nearest-neighbour preservation} of a map to be the average fraction of each point's $5$ nearest neighbours in the original $8$-dimensional space that are still among its $5$ nearest neighbours on the map. If the map were chosen purely by chance, then the expected preservation would be $5/89\approx\FSNum{0.056}$, because each point has $89$ other points that could occupy its $5$ neighbour places.
+\end{definition}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: example, verify, visual
+\begin{frame}[label=fs411-preservation-chart]{Neighbourhood Preservation on the Synthetic Data}
+The chart reports the preservation of each map that we computed for the data \FSSynthetic, together with a distorted schematic map and a random projection for comparison. The t-SNE values are from scikit-learn, run in this topic with seed $411$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,ybar,bar width=26pt,bar shift=0pt,
+  axis lines=left,grid=major,grid style={gray!15},
+  ylabel={5-NN preservation},ymin=0,ymax=0.72,xmin=0.2,xmax=6.8,xtick={1,2,3,4,5,6},
+  xticklabels={PCA, t-SNE 5, t-SNE 15, t-SNE 30, schematic, random},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title={Preservation: PCA 0.316, t-SNE 0.529--0.591 ($n=90$)},
+  title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small,/pgf/number format/fixed zerofill,/pgf/number format/precision=3},
+  point meta=y]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[x=x,y=preservation,col sep=comma]{figures/preservation.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: example, verify
+\begin{frame}{Interpreting the Preservation Numbers}
+\begin{itemize}\fsitems[0.8em]
+\item On this dataset t-SNE keeps the exact neighbours far better than principal component analysis does, because its preservation values of $\FSNum{0.529}$ to $\FSNum{0.591}$ are well above the value of $\FSNum{0.316}$ for principal component analysis \FSSynthetic.
+\item The distorted schematic, which is labelled as a schematic and is not t-SNE output, scores $\FSNum{0.307}$, and a seeded random projection scores $\FSNum{0.280}$, both far above the chance level of $\FSNum{0.056}$ because the groups are so well separated.
+\item Even so, t-SNE still loses over $40\%$ of the exact neighbours, so the \FSKey{groups} are what any such map reliably shows rather than the individual neighbour relationships.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: concept
+\begin{frame}[label=fs411-perplexity]{Perplexity and Neighbours: The Dial That Changes the Map}
+\begin{itemize}\fsitems[0.8em]
+\item A perplexity of $30$ applied to only $n=90$ points means that each point's neighbourhood is effectively a third of the whole dataset, so the local structure is smoothed away and the preservation falls from $\FSNum{0.591}$ to $\FSNum{0.529}$.
+\item A perplexity of $5$ can in general fragment one genuine group into apparent sub-islands, although on this well-separated file it does not do so and its preservation is $\FSNum{0.571}$ \FSSynthetic.
+\item The UMAP number-of-neighbours setting, usually called \texttt{n\_neighbors}, is the same kind of dial: small values emphasise fine local structure and large values emphasise broader structure.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: concept
+\begin{frame}{Perplexity and Neighbours (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The same data analysed by the same method can therefore show a different number of apparent \FSConcept{clusters} when we turn the dial to a different setting.
+\item The dial is a \FSKey{modelling choice} that we must report and vary in our analysis, and it is never a default setting that we may hide from the reader.
+\item The rule of thumb taught in this topic is that we should run at least three settings, such as perplexity values of $5$, $15$ and $30$, and we should trust only the structure that is present in all of them and in the principal component map as well.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+\section{Why Distances on Them Mislead}
+% FS-ID: E4.11.2 | FS-STAGE: predict
+\begin{frame}[label=fs411-predict-distances]{Predict First: Why Distances on Them Mislead}
+\FSPredict{two islands on a t-SNE map are twice as far apart as two other islands, and one island is much bigger and sparser than the rest. What, if anything, do those two observations tell you about the original $8$ variables?}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: concept, example
+\begin{frame}[label=fs411-four-lies]{Four Lies a Map Can Tell}
+\begin{itemize}\fsitems[0.8em]
+\item The first lie concerns the \FSWarn{distance between islands}, because two groups that lie far apart on the map need not be far apart in the original $8$-dimensional space, since the algorithm only ever promised to preserve neighbours.
+\item The second lie concerns the \FSWarn{size and density} of an island, and we can measure the spread of a group as the mean distance from its points to the group centre.
+\item On the principal component map the three groups have spreads of $\FSNum{0.84}$, $\FSNum{0.87}$ and $\FSNum{0.70}$, whereas in our distorted schematic, which is labelled as a schematic and is not t-SNE output, those spreads become $\FSNum{0.84}$, $\FSNum{0.13}$ and $\FSNum{1.76}$ \FSSynthetic.
+\item In that schematic one group has been squeezed and another group has been stretched to about $13$ times the spread of its neighbour, even though the data themselves have not changed at all.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: concept, example
+\begin{frame}{Four Lies a Map Can Tell (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The third lie concerns \FSWarn{gaps} between islands, because a visible gap can be manufactured simply by turning the dial, as the slide on perplexity showed, and a missing gap does not prove that there is only one group.
+\item The fourth lie concerns \FSWarn{position} on the map, because a description such as ``the top-left cluster'' is meaningless when the axes are arbitrary up to rotation and reflection.
+\item To state the first lie as plainly as possible: \FSWarn{inter-cluster distances in t-SNE and UMAP are not meaningful}, so the gap between two islands on either map must never be read as evidence that those two clusters are more, or less, similar than another pair of clusters; similarity between groups has to be measured in the original variables.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs411-schematic]{Schematic: Near Points Torn Apart, Far Points Merged}
+Hand-built coordinates, not algorithm output: $A$ and $B$ are $1$ unit apart originally but $6$ on the map; $C$ and $D$ are $10$ apart originally but $1.2$ on the map.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Hand-built schematic, not algorithm output},
+  xlabel={map $x$ (no units)},ylabel={map $y$ (no units)},
+  xmin=0,xmax=7.5,ymin=0,ymax=4.4]
+\addplot[only marks,mark=*,mark size=3.4pt,FSBlue] table[x=x,y=y,col sep=comma]{figures/schematic_points.csv};
+\draw[dashed,FSError,thick] (axis cs:0.5,3.4) -- (axis cs:6.5,3.4);
+\draw[dashed,FSGreen,thick] (axis cs:2,1) -- (axis cs:3.2,1);
+\node[font=\small\bfseries] at (axis cs:0.5,3.75) {$A$};
+\node[font=\small\bfseries] at (axis cs:6.5,3.75) {$B$};
+\node[font=\small] at (axis cs:3.5,3.75) {map distance 6, true 1};
+\node[font=\small\bfseries] at (axis cs:2,1.35) {$C$};
+\node[font=\small\bfseries] at (axis cs:3.2,1.35) {$D$};
+\node[font=\small] at (axis cs:2.6,0.55) {map 1.2, true 10};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: example
+\begin{frame}{Reading the Schematic Honestly}
+\begin{itemize}\fsitems[0.8em]
+\item The schematic shows that a pair of points can be torn far apart on the map even when the points are close together in the original space.
+\item The schematic also shows that a pair of points can be merged close together on the map even when the points are far apart in the original space.
+\item Neither pair of points need be neighbours of one another, so an objective that only preserves neighbours permits both of these distortions at the same time.
+\item We should therefore \FSWarn{never} read a ruler off a t-SNE or UMAP map, because the distances on the map are not measurements of anything in the original space.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: concept, proof
+\begin{frame}[label=fs411-too-many]{Why This Must Happen: Too Many Distances}
+\begin{proposition}
+No two-dimensional map can preserve all of the pairwise distances between points that lie in general position in $8$ dimensions, because those points span more than a plane and therefore no exact \FSConcept{isometric embedding} of them in two dimensions exists.
+\end{proposition}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: concept, proof
+\begin{frame}{Why This Must Happen (continued)}
+\begin{proofup}
+The $90$ points determine $\binom{90}{2}=\FSNum{4005}$ pairwise distances, whereas a two-dimensional map is specified by only $2\times90=180$ coordinates, and that number falls to $\FSNum{176}$ after we remove the $2$ coordinates for translation, the $1$ coordinate for rotation and the $1$ coordinate for scale. The $4005$ distances are not independent constraints, so this count is a heuristic rather than the proof itself, and the span argument on the previous slide is the actual proof. Either way, something must give, and t-SNE and UMAP sacrifice the long distances in order to save the short ones, whereas principal component analysis sacrifices whatever variance the dropped components carried, which is $\FSNum{19.6\%}$ here, and it tells us the price that we have paid. \qed
+\end{proofup}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: verify
+\begin{frame}[label=fs411-protocol]{Verification Protocol for Any Embedding Plot}
+\begin{enumerate}\fsitems[0.8em]
+\item The first step is a \FSKey{settings sweep}, in which we run at least three perplexity or neighbour values together with two different seeds, and we keep only the structure that persists across all of those runs.
+\item The second step is a \FSKey{principal component cross-check}, in which we ask whether the linear map, with its variance explained stated openly, shows the same groups as the nonlinear map.
+\end{enumerate}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: verify
+\begin{frame}{Verification Protocol (continued)}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item The third step is to report a \FSKey{neighbourhood number}, namely the $k$-nearest-neighbour preservation against the original space together with the random-projection baseline, and we remember that this is one metric among several, so a map that cannot beat principal component analysis on it has earned no \FSConcept{cluster} interpretation beyond what principal component analysis already shows.
+\item The fourth step is an \FSKey{original-space follow-up}, in which any claimed group is examined in the $8$ real variables through its means and spreads and through a clustering with stability checks as in Topics E4.7 to E4.9, and only then is the group given a name.
+\end{enumerate}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: verify
+\begin{frame}{The Protocol Is the Evidence}
+\begin{itemize}\fsitems[0.8em]
+\item The same plots are used in single-cell biology and in maps of Hong Kong housing listings, and in both settings the pictures can be just as beautiful and just as misleading.
+\item In every such setting the \FSKey{protocol} is the evidence, because the picture on its own cannot tell us which of its features came from the data and which features came from the dial.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: predict
+\begin{frame}[label=fs411-predict-prompt]{Predict First: Prompt, Code, Result}
+\FSPredict{you paste the $90$-student file into an AI tool and type ``make a t-SNE plot and tell me the student types''. Which decisions --- scaling, perplexity, seed, cluster naming --- do you expect the tool to make silently, and which sentence of its reply would you distrust most?}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai
+\begin{frame}[label=fs411-weak]{Prompting AI for an Embedding: Demand the Checks}
+An AI tool can produce a gorgeous t-SNE plot in seconds and can then narrate the islands as if they were discoveries. Compare the weak prompt with what a checkable prompt must pin down.
+\begin{fsai}[Weak prompt --- do not use]
+``Make a t-SNE plot of my student data, tell me how many natural types of student there are, which type is best, and why the islands are so far apart.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt delegates every decision and invites \FSWarn{names, counts and island-distance stories} in a single sentence.
+\item The improved prompt on the next three slides pins each decision down, after the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9), quoted word for word and never paraphrased.
+\item Use Copilot on your CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs411-prompt-1]{Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide). Paste the five-clause contract from Topic 1.4 first, exactly as written there.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs411-prompt-2]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=12,lastline=21]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs411-prompt-3]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=22,lastline=31]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt). The scaling decision, the perplexity sweep and the seed are pinned in the prompt itself, and cluster naming is forbidden.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai
+\begin{frame}{The Prompting Skill Behind the Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item The prompting skill in this instruction is that the deliverable is a \FSKey{comparison across settings with a numeric check} rather than one single plot.
+\item We forbid the naming of clusters in advance, because the sentence that names the clusters is exactly the sentence that the AI tool most wants to write.
+\item We also pin the \FSKey{scaling decision}: the $8$ variables already share a common synthetic scale, so we do not re-standardise, and the tool must say so in its assumptions.
+\item The method called UMAP would be run under the identical protocol, with its neighbour dial swept in place of perplexity; in this topic the UMAP package is not installed in either language, so no UMAP numbers are quoted anywhere and the code says so plainly.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-r-code-1]{R Code from the Prompt}
+AI-generated code, checked by running (R 4.3.3, base R). The code prints the row count and the missing counts before it maps anything.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=12]{code/embedding_survey.R}
+{\small Part 1 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-r-code-2]{R Code from the Prompt (continued)}
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=13,lastline=24]{code/embedding_survey.R}
+{\small Part 2 of 3 (continued on the next slide). Note \texttt{center = TRUE, scale. = FALSE}: \texttt{prcomp} centres but does not scale, which is our stated choice here.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-r-code-3]{R Code from the Prompt (continued)}
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=25,lastline=35]{code/embedding_survey.R}
+{\small Part 3 of 3. The R code checks for the \texttt{Rtsne} and \texttt{umap} packages and reports them as not run when they are absent, instead of substituting another method.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-r-output]{R Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_survey.txt}
+{\small Verbatim console output from running the R code (R 4.3.3). The PCA shares $0.584$ and $0.220$ and the preservation $0.316$ match the earlier slides; the random-projection value $0.327$ differs from Python because the two systems generate random numbers differently, even at the same seed.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-py-code-1]{Python Code from the Prompt}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, scikit-learn 1.5.2).
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=12]{code/embedding_survey.py}
+{\small Part 1 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-py-code-2]{Python Code from the Prompt (continued)}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=13,lastline=24]{code/embedding_survey.py}
+{\small Part 2 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-py-code-3]{Python Code from the Prompt (continued)}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=25,lastline=35]{code/embedding_survey.py}
+{\small Part 3 of 3. Every t-SNE call states its perplexity, its PCA initialisation, the exact method and the seed, because none of those may be left as a hidden default.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-py-output]{Python Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_survey.txt}
+{\small Verbatim console output from running the Python code (Python 3.12.3, scikit-learn 1.5.2). These are the preservation values in the earlier chart: PCA $0.316$, t-SNE $0.571$, $0.591$ and $0.529$ at perplexity $5$, $15$ and $30$.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify, visual
+\begin{frame}[label=fs411-tsne-map]{The t-SNE Map at Perplexity $15$, Redrawn}
+Redrawn from the Python output coordinates (scikit-learn, exact method, PCA init, seed $411$), with the true groups shown by marker and by word \FSSynthetic. The axes have no units: only the neighbourhoods, with preservation $\FSNum{0.591}$, are the claim.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.03,0.97)},anchor=north west},
+  title={t-SNE perplexity 15: three islands ($n=90$)},
+  xlabel={map $x$ (no units)},ylabel={map $y$ (no units)}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue] table[x=x,y=y,col sep=comma]{figures/tsne15_group1.csv};
+\addplot[only marks,mark=square*,mark size=2.2pt,FSTeal] table[x=x,y=y,col sep=comma]{figures/tsne15_group2.csv};
+\addplot[only marks,mark=triangle*,mark size=2.6pt,FSAmber] table[x=x,y=y,col sep=comma]{figures/tsne15_group3.csv};
+\legend{group 1, group 2, group 3}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fs411-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.7em]
+\item The scikit-learn \texttt{TSNE} defaults, printed by the follow-up code, are perplexity $\FSWarn{30.0}$, initialisation \texttt{"pca"}, method \texttt{"barnes\_hut"} and \texttt{random\_state = None}: left alone, the tool would have run one map at the largest perplexity we tried, with no seed at all. \FSHcode{H3}
+\item We overrode the perplexity with the sweep $5$, $15$, $30$, set the seed to $411$, and chose the exact method because $n=90$ is small enough that no approximation is needed.
+\item Neither route standardises for you: R \texttt{prcomp} centres but does not scale by default, and scikit-learn \texttt{PCA} and \texttt{TSNE} likewise leave the scales as they find them, so the scaling decision is always the analyst's.
+\item In R the \texttt{Rtsne} and \texttt{umap} packages are not installed, and in Python the \texttt{umap} package is not installed, so t-SNE in R and UMAP in both languages are reported as \FSWarn{not run}, with no substitute map and no invented output.
+\end{itemize}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup1]{Follow-Up 1: What If the Seed Changes?}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup1-output]{Follow-Up 1: Output, Verbatim}
+AI-generated code, checked by running. Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=4]{outputs/py_followups.txt}
+{\small Random initialisation at perplexity $15$ gives preservation $\FSNum{0.600}$ at seed $411$ and $\FSNum{0.604}$ at seed $412$, close to the PCA-initialised $\FSNum{0.591}$: the neighbourhood claim is stable on this well-separated file, but the map itself is still one draw from a randomised algorithm, so the seed belongs in the report.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup2]{Follow-Up 2: What If We Standardise First?}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it in both languages.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup2-output]{Follow-Up 2: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3, \texttt{scale()} divides by the sample standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=5]{outputs/r_followups.txt}
+Python output (Python 3.12.3, scikit-learn 1.5.2, \texttt{StandardScaler} divides by the population standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=5,lastline=5]{outputs/py_followups.txt}
+{\small Standardising destroys the constructed common scale: the PCA shares collapse from $0.584$ and $0.220$ to $\FSNum{0.208}$ and $\FSNum{0.165}$, and PCA preservation falls to $\FSNum{0.238}$. The standardised t-SNE value $\FSNum{0.618}$ is measured against the standardised space, so it may not be compared with $\FSNum{0.591}$.}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup3]{Follow-Up 3: Defaults and the UMAP Dial}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+{\small Copy-ready plain text. The defaults and the missing-package report are in the verbatim output on the next slide.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs411-followup3-output]{Follow-Up 3: Output, Verbatim}
+AI-generated code, checked by running. Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=6,lastline=8]{outputs/py_followups.txt}
+{\small The UMAP neighbour dial \texttt{n\_neighbors} plays the role of perplexity, so it would be swept and reported in exactly the same way. Here UMAP was not run in either language, and an honest report says that instead of describing an uncomputed map.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs411-ai-claim]{AI and Verification: ``Four Natural Student Types''}
+The box shows illustrative AI output that we invented for diagnosis, and the output concerns the $90$ students \FSSynthetic.
+\begin{fsai}
+The tool shows one t-SNE plot at the default perplexity, and it narrates the four islands in that plot as ``four natural student types''. The tool then compares the sizes of the islands with one another, and it calls the top-left island ``the high achievers'', which commits the errors labelled H2, H4 and H6.
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The picture in the box may be perfectly pretty, because prettiness is what the algorithm optimises for.
+\item The problems lie in what the output claims that the picture means, and the next two slides check those claims one by one with C.R.O.S.S.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 1--3}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{count} check we ask whether the output states the $90$ rows, the $8$ variables and their common scale.
+\item For the \FSKey{recompute} check we build the principal component baseline, whose preservation is $\FSNum{0.316}$, and we sweep the perplexity and the seeds, which give $\FSNum{0.529}$ to $\FSNum{0.591}$ here \FSSynthetic.
+\item For the \FSKey{other tools} check we re-run the analysis in a fresh chat or a second tool, remembering that agreement is not proof when both runs used the defaults.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 4--5}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{statistical principles} check we recall that only \FSKey{neighbours} are preserved, so distances, sizes, gaps and positions are not evidence. \FSHcode{H2}
+\item Naming the top-left island ``the high achievers'' adds a \FSWarn{causal and evaluative story} that no embedding can support. \FSHcode{H4}
+\item For the \FSKey{sources and scope} check we recall that this synthetic survey needs evidence from the original variables for any claim about student types. \FSHcode{H6}
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs411-card]{Prompt Card: Dimension-Reduction Plots}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+{\small Copy-ready plain text; paste the Topic 1.4 contract before it.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.11.1 | FS-STAGE: practice
+\begin{frame}[label=fs411-ex1]{Exercises (1 of 2)}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a perplexity of $30$ is used on a dataset of $n=60$ points, and explain in one sentence why this choice is suspicious.
+\item Suppose that a map has a $5$-nearest-neighbour preservation of $0.29$, whereas principal component analysis gives $0.316$ and a random projection gives $0.280$, and state what you conclude from these numbers.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.2 | FS-STAGE: practice
+\begin{frame}{Exercises (2 of 2): Refusals and Scope}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Refuse or repair the following claim, which says that the two islands are far apart and therefore these customer groups want completely different products.
+\item Suppose that a UMAP of MTR station usage patterns shows one island split in two when the number of neighbours is $5$ but not when the number of neighbours is $15$, and state what should be reported.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs411-transfer]{Method-Transfer Exercise: Mapping MTR Stations}
+\begin{itemize}\fsitems[0.7em]
+\item A new file, \texttt{stations\_synthetic.csv} (scoped: \texttt{E4\_11/stations\_synthetic.csv}), contains $60$ stations with morning entries, evening exits and midday entries in passengers per day, and a weekend ratio with no unit \FSSynthetic.
+\item Adapt the improved prompt from this topic to the new file: change the variables, units and scaling decision, and justify every change.
+\item Run the adapted prompt's code in both R and Python: PCA baseline, t-SNE at perplexity $5$ and $15$ where the package exists, seed $411$, and a plain not-run report where it does not.
+\item Explain any difference between the two languages, including the standard-deviation convention, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+{\small The copy-ready transfer prompt is collected in the appendix. The worked answer is in the self-study build.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: practice, transfer
+% FS-ID: E4.11 | FS-STAGE: stop gate
+\begin{frame}[label=fse411-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.11}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.11.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse411-answer-1]{Answer: Exercises (1 of 2)}
+\FSAnswer{For the first exercise, the effective neighbourhood is about half the data, so local structure, which is the only thing t-SNE preserves, is smoothed away, and islands then reflect the dial rather than the data. For the second exercise, the fancy map barely beats the random projection and loses to principal component analysis on neighbourhoods, so it has earned no cluster interpretation beyond what principal component analysis already shows.}
+\FSID{E4.11.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.11.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse411-answer-2]{Answer: Exercises (2 of 2): Refusals and Scope}
+\FSAnswer{For the third exercise, inter-island distance is not preserved, so the groups must be compared in the original variables and product response must be tested directly before any such claim. For the fourth exercise, the instability itself should be reported: the structure depends on the setting, so no two-type claim follows, and principal component analysis and the original variables should be checked.}
+\FSID{E4.11.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs411-transfer-answer]{Method-Transfer Answer: R}
+AI-generated code, checked by running. R output (R 4.3.3, \texttt{scale()} divides by the sample standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_transfer.txt}
+{\small Standardising is now the right stated choice, because passenger counts and a ratio are incommensurable. The PCA baseline already keeps $\FSNum{0.700}$ of the exact neighbours, with shares $0.798$ and $0.168$.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+\fi
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs411-transfer-answer-2]{Method-Transfer Answer: Python and Audit}
+Python output (Python 3.12.3, scikit-learn 1.5.2, \texttt{StandardScaler} divides by the population standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_transfer.txt}
+{\small PCA agrees with R: the sd convention rescales every variable by one common factor. t-SNE reaches $\FSNum{0.730}$ and $\FSNum{0.787}$ (chance $\FSNum{0.085}$), but the strong PCA baseline means it adds less here. C.R.O.S.S. audit: counted $60$ rows, recomputed PCA in both languages, named standardising and the sweep as our decisions, scoped claims to these synthetic stations.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+\fi
+
+% FS-ID: E4.11.2 | FS-STAGE: practice
+\begin{frame}{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item This topic has covered what t-SNE and UMAP optimise, why the distances, sizes, gaps and positions on their maps mislead, and how a verification protocol can separate evidence from decoration.
+\item The internal workings of the algorithms and any statistical inference based on the embedding itself lie beyond the scope of this topic.
+\end{itemize}
+\FSID{E4.11.2}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[label=fs411-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, exactly as written in Topic 1.4, then the improved prompt. Synthetic or approved open data only.
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small The contract is quoted word for word from Topic 1.4; do not paraphrase it.}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-weak]{Copy-Ready: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_weak.txt}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-improved-1]{Copy-Ready: Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-improved-2]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=12,lastline=21]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-improved-3]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=22,lastline=31]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-followups]{Copy-Ready: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+\FSID{E4.11.1}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-followup3]{Copy-Ready: Follow-Up Prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-transfer-1]{Copy-Ready: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-transfer-2]{Copy-Ready: Method-Transfer Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-transfer-3]{Copy-Ready: Method-Transfer Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=29]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs411-copy-card]{Copy-Ready: Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}
+
+% FS-ID: E4.11.1, E4.11.2 | FS-STAGE: credits
+\begin{frame}[label=fs411-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The scatterplot-reading discipline used for reading map axes is adapted from \emph{Introduction to Modern Statistics} (IMS2) by \c{C}etinkaya-Rundel and Hardin, OpenIntro, licensed CC BY-SA 3.0; all rows, numbers and examples in this topic are original synthetic teaching constructions.
+\item The five-clause prompt contract is FlippedStat's own course material from Topic 1.4, quoted word for word.
+\item Datasets shipped with this topic: \texttt{survey\_synthetic.csv} (scoped: \texttt{E4\_11/survey\_synthetic.csv}) ($n=90$) and \texttt{stations\_synthetic.csv} (scoped: \texttt{E4\_11/stations\_synthetic.csv}) ($n=60$), both synthetic.
+\item Code was run in R 4.3.3 (base R) and Python 3.12.3 (pandas 2.1.4, scikit-learn 1.5.2); outputs on the slides are verbatim console output. The UMAP and Rtsne packages were not installed and were not run.
+\end{itemize}
+\FSID{E4.11.1, E4.11.2}
+\end{frame}

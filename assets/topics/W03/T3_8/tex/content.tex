@@ -1,0 +1,1667 @@
+% Topic 3.8 Copilot lab: summaries from three tools | outcome W3.5 | style v1.4 (Kan 2026-12-10)
+% Part A + Part B Prompt-Code-Result adapted to the lab: prompt before the tools,
+% code/output as a labelled reveal/debrief after outputs are saved, before C.R.O.S.S.
+% Data: data/w02_survey_synthetic.csv (exact copy of the W02 60-row synthetic survey;
+% see data/DATA_NOTES.md). Any AI output shown is ILLUSTRATIVE and labelled as such,
+% never presented as real Copilot output; code outputs are verbatim from execution.
+% Numbers asserted by data/verify_T3_8_v14.py with data/T3_8_v14_expected_values.txt.
+\section{Summaries and Charts Across Tools}
+% FS-ID: 3.8.1 | FS-STAGE: predict
+\begin{frame}[label=fs38-predict-lab]{Predict First: Summaries and Charts Across Tools}
+\FSPredict{Copilot, Excel and R all summarise the same 60-row file. Will they agree on every number --- and if two of them disagree on a quartile, is one of them necessarily wrong? Keep your answer; the lab tests it.}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: question
+\begin{frame}[label=fs38-the-lab-in-one-sentence]{The Lab in One Sentence}
+\FSLO{W3.5 --- Find and classify discrepancies between AI-produced summaries and independently verified values.}
+\begin{itemize}\fsitems[0.45em]
+\item Throughout Week 3, we have summarised one variable at a time,
+studying its \FSConcept{centre} (Topic 3.3), its position (Topic 3.4),
+its spread (Topic 3.5), its shape (Topic 3.6), and its
+\FSWarn{missing rows} (Topic 3.7).
+\item This lab asks a different question, namely whether three tools
+working on the same file actually \FSKey{agree} with one another.
+\item You will obtain summaries and charts from Copilot, and you
+will then recompute the same summaries yourself in Excel.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: question
+\begin{frame}[label=fs38-the-lab-in-one-sentence-2]{The Lab in One Sentence (continued)}
+\begin{itemize}\fsitems[0.45em]
+\item You will finally recompute them in R or Python, and you will
+explain every disagreement that you find.
+\item The file is the synthetic Week 2 survey of $60$ rows \FSSynthetic{}, so it may be
+uploaded under the course rule.
+\item Because the data are synthetic, every correct answer is known before
+you start, and this is what makes the disagreements instructive.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: question
+\begin{frame}[label=fs38-three-routes-to-the-same]{Three Routes to the Same Numbers}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows the three routes that you will take to the
+same set of numbers, and every route must be \FSKey{independent}.
+\item Each route feeds into a single \FSConcept{discrepancy log}, in which you
+will classify every disagreement with the codes \FSNum{H1 to H6}.
+\item The disagreements are not a nuisance in this lab, because the
+\FSKey{disagreement itself is the lesson}.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsai,text width=32mm,minimum height=8.5mm,font=\small] (a) {Copilot\\(fresh chat)};
+\node[fsver,text width=32mm,minimum height=8.5mm,font=\small,right=of a] (b) {Excel\\(your formulas)};
+\node[fsver,text width=32mm,minimum height=8.5mm,font=\small,right=of b] (c) {R or Python\\(your script)};
+\node[fswarn,text width=44mm,minimum height=8mm,font=\small,below=4mm of b] (d) {Discrepancy log\\H1--H6};
+\draw[fsarrow,line width=1pt] (a.south) -- (d.north west);
+\draw[fsarrow,line width=1pt] (b.south) -- (d.north);
+\draw[fsarrow,line width=1pt] (c.south) -- (d.north east);
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs38-prompt-first-weak-versus-improved]{Prompt First: Weak Versus Improved}
+\begin{itemize}\fsitems[0.45em]
+\item The lab starts with the prompt, \FSKey{before} any tool is run, because the prompt decides which conventions are stated and which are left for the tool to guess.
+\item A \FSWarn{weak prompt} names no file, no variables, no missing-value codes, no method and no bins, so every convention is guessed and nothing can be checked:
+\end{itemize}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Summarise my survey data and draw some histograms. What do the results
+say about CUHK students?
+\end{lstlisting}
+\begin{itemize}\fsitems[0.45em]
+\item Worse, that weak prompt invites a claim about CUHK students that $60$ synthetic rows \FSWarn{cannot support}.
+\item The \FSGood{improved prompt} on the next slides is the lab prompt: you will give Copilot \FSKey{exactly this prompt}, so that every student in the class is auditing the \FSKey{same request}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-the-lab-prompt-in-full]{The Lab Prompt, in Full (Improved Prompt)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major in a CUHK lab auditing summaries across
+tools. I am using my CUHK Copilot account with synthetic teaching data
+only. The file w02_survey_synthetic.csv has 60 rows and 6 columns: id
+(integer), faculty (nominal), year (integer), sleep_hours (numeric,
+hours; missing = blank or the text unknown), commute_min (numeric,
+minutes; missing = code -99) and satisfaction_1to5 (ordinal, 1-5). My
+question is: what are the centre, spread, quartiles and shape of
+sleep_hours and commute_min, and do the tools agree?
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-the-lab-prompt-in-full2]{The Lab Prompt, in Full (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (pandas and numpy) that:
+(1) prints the rows read and the missing values by code first; (2) then
+reports n used, mean, median, sample SD, Q1, Q3, minimum, maximum and
+range for both variables, stating the quartile method and the SD
+divisor; (3) draws histograms with exactly these bins -- sleep in 1-hour
+bins [5,6), [6,7), [7,8), [8,9), [9,10); commute in 20-minute bins
+[0,20), [20,40), [40,60), [60,80), [80,100) -- and prints the bin
+counts; (4) checks the conventions: which quartile type and SD divisor
+each function uses by default, and what the alternative conventions
+give.
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-the-lab-prompt-in-full2b]{The Lab Prompt, in Full (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+There is no randomness, so no seed is needed; say so. Present computed
+results, interpretation and assumptions in separate sections, with no
+causal language and no claims beyond this file. Follow the five-clause
+prompt contract pasted above, show the code or formula for every number,
+and say whether you executed it.
+\end{lstlisting}
+
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs38-running-the-three-tools-independently]{Running the Three Tools Independently}
+\begin{itemize}\fsitems[0.1em]
+\item You should run the prompt in a \FSKey{fresh chat}, so that no earlier
+conversation can supply or contaminate the answers.
+\item You should save the full transcript, because the transcript is
+evidence for your log rather than clutter.
+\item In Excel and in R or Python, you should do your own work
+\FSWarn{before} you read Copilot's numbers in detail.
+\item An independent check that has already seen the answer is no longer
+independent.
+\item Notice that the prompt names the conventions that tools usually
+hide, namely the \FSConcept{quartile method} (Topic 3.4), the SD divisor (Topic 3.5), and the histogram bins.
+\item You must use the \FSKey{same bins} in every tool, because unstated
+conventions manufacture \FSWarn{fake errors}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: ai
+\begin{frame}[label=fs38-running-the-three-tools-cont]{Running the Three Tools Independently (continued)}
+\begin{itemize}\fsitems[0.55em]
+\item A verified reference version of the code and output appears later, in the reveal/debrief section. Do not read it until all three outputs are saved, or the comparison stops being independent.
+\item In the self-study build, the verified answers and the quartile, SD and histogram reveals likewise sit after the exercises, behind a Stop divider, for exactly the same reason.
+\item In the teaching build, the instructor reveals those same frames in place, after the class attempt, so the order in which you meet them differs between the builds but the independence requirement does not.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% Self-study gate replacing the early reveal frames (Copilot Stage 5, W3-B):
+% in the teaching build the instructor reveals those frames in place; in the
+% self-study build they appear after the exercises, behind a Stop divider.
+\ifFSselfstudy
+\begin{frame}[label=fs38-selfstudy-stop-gate]{Stop Here: Run the Three Tools Before Reading On (Self-Study)}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Stop here} and run the lab first: Copilot in a fresh chat, then your own Excel formulas, then your own R or Python script, saving every output before you read on.
+\item In this self-study build, the verified answers and the quartile, SD and histogram reveals are deliberately \FSWarn{not} on the following pages. They appear after the exercises, behind a \FSKey{Stop divider}, so that your three routes stay independent.
+\item Resume at the next frame, \emph{Counts First: The Order in Which You Judge}, only once all three outputs are saved; your discrepancy log is then built from your own runs, not from answers you have already seen.
+\item In the teaching build, by contrast, the instructor reveals those same frames in place, after the class attempt.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\else
+% FS-ID: 3.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs38-the-correct-answers-known-in]{The Correct Answers, Known in Advance}
+\begin{itemize}\fsitems[0em]
+\item The instructor should reveal this frame \FSWarn{only after} all three runs
+have been saved.
+\item Students should not use this frame, or the later reveal frames, until all outputs are saved, because independence is tested.
+\item Every tool will be scored against the \FSGood{verified values} below.
+\end{itemize}
+\relax{\centering
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Variable & $n$ used & Mean & Median & SD ($n-1$) & $Q_1$ & $Q_3$\\\midrule
+\texttt{sleep\_hours} (h) & 56 & 6.91 & 7.00 & 0.83 & 6.40 & 7.43\\
+\texttt{commute\_min} (min) & 58 & 45.45 & 45.50 & 20.18 & 32.50 & 59.75\\\bottomrule
+\end{tabular}\par}
+\vspace{-1mm}
+\begin{itemize}\fsitems[0em]
+\item The quartiles use the \FSConcept{inclusive} rule, which is Excel's
+\texttt{QUARTILE.INC} and R's type 7 rule.
+\item Sleep ranges from $5.2$ to $9.0$ hours (range $3.8$), and commute ranges from $5$ to $91$ minutes (range $86$).
+\item The synthetic survey has \FSNum{$60$ rows}, and sleep is missing in $4$ of
+them ($3$ blank and $1$ \texttt{unknown}), while commute is missing in
+$2$ rows, both coded \FSWarn{$-99$}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs38-counts-first-the-order-in]{Counts First: The Order in Which You Judge}
+\begin{itemize}\fsitems[0.4em]
+\item The takeaway is that you should score every tool in a
+\FSKey{fixed order}, whether you are comparing it against the verified table or against your own recomputation, and this order puts the \FSKey{counts} and the missing codes first,
+the summaries second, and the stated conventions throughout.
+\item The right mean together with the wrong $n$ verifies nothing at all,
+because $n$ is itself part of the answer, as Topics 1.7 and 3.7 explained.
+\item \FSGood{Agreement} among all three tools is reassuring, but it is \FSWarn{not proof},
+because the three tools could still share a convention or a blind spot.
+\item Your own \FSGood{recomputation} is therefore the standard against which the
+other outputs are judged.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[fsver,text width=20mm,minimum height=9mm,font=\small] (j1) {\textbf{1 Rows}\\read};
+\node[fsver,text width=20mm,minimum height=9mm,font=\small,right=of j1] (j2) {\textbf{2 Missing}\\codes};
+\node[fsver,text width=20mm,minimum height=9mm,font=\small,right=of j2] (j3) {\textbf{3 $n$}\\used};
+\node[fsai,text width=20mm,minimum height=9mm,font=\small,right=of j3] (j4) {\textbf{4 Method}\\stated?};
+\node[fsai,text width=20mm,minimum height=9mm,font=\small,right=of j4] (j5) {\textbf{5 Number}\\and claim};
+\foreach \a/\b in {j1/j2,j2/j3,j3/j4,j4/j5} \draw[fsarrow,line width=1pt] (\a) -- (\b);
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: concept
+\begin{frame}[label=fs38-what-counts-as-a-discrepancy]{What Counts as a Discrepancy?}
+\begin{definition}[Discrepancy]
+A \FSConcept{discrepancy} is a difference between a tool's output and your
+\FSGood{verified value} that is larger than rounding at the reported precision. A
+discrepancy is also any difference in $n$, in the missing count, in the
+method, or in the \FSKey{claim}, however small the numbers themselves may look.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The definition deliberately includes differences of \FSKey{method}
+and of \FSKey{claim}, and not only differences between numbers.
+\item This breadth matters because a tool can report a correct number for
+the wrong rows, or it can attach an \FSWarn{unsupported claim} to a correct number.
+\item On the next page, we separate the three situations that students
+most often confuse with one another.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: concept
+\begin{frame}[label=fs38-rounding-counts-and-conventions]{Rounding, Counts and Conventions}
+\begin{itemize}\fsitems[0.4em]
+\item \FSGood{Rounding is not error.} A reported mean sleep of $6.91$
+hours differs from your $6.9071$ hours by $0.003$ hours, which lies inside
+half a unit of the second decimal place, so you log agreement.
+\item \FSWarn{Counts are exact.} A report of $n=60$ where $56$ values were
+recorded is a discrepancy even if the mean matches, because the rows
+behind the two means differ.
+\item \FSKey{Conventions must match before numbers are compared.} A
+quartile from a different rule (worked through in the quartile reveal) is a different statistic, not
+a wrong one, provided the rule is stated. If it is unstated, detecting it
+becomes your job.
+\item Judge every output in \FSKey{one order}, namely rows read, missing codes,
+$n$ used, method, number and claim. Most ``calculation errors'' are
+decided in the \FSNum{first three steps}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% Reveal frames: teaching build only here; self-study copies sit after
+% the exercises behind the Stop divider (keep the two copies in sync).
+\ifFSselfstudy\else
+% FS-ID: 3.8.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs38-teaching-case-three-quartiles-all]{Teaching Case: Three Quartiles, All ``Correct''}
+\begin{itemize}\fsitems[0.15em]
+\item Topic 3.4 warned us that \FSConcept{quartile conventions} differ from tool to
+tool.
+\item The figure below shows the resulting discrepancy, and this
+discrepancy is \FSGood{not an error}, provided that the \FSKey{method is named}.
+\item The instructor should reveal this frame after the attempt, just as
+with the table in \emph{The Correct Answers, Known in Advance}.
+\end{itemize}
+\vspace{-4mm}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={$Q_3$ for sleep: 7.43, 7.45 or 7.48 hours, depending on the rule ($n=56$)},
+  xlabel={sleep (hours)},ylabel={convention},
+  xmin=7.30,xmax=7.60,ymin=0.4,ymax=3.6,
+  ytick={1,2,3},yticklabels={inclusive,median of halves,exclusive},
+  xtick={7.35,7.40,7.45,7.50,7.55}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,nodes near coords,
+  nodes near coords style={font=\small\bfseries,anchor=west},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_q3.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{-4mm}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs38-reading-the-three-quartiles]{Reading the Three Quartiles}
+\begin{itemize}\fsitems[0.7em]
+\item The data in the figure come from the synthetic survey, and the first
+quartile is \FSNum{$Q_1=6.40$ hours} under all three rules.
+\item For commute, the same three rules give a first quartile of $32.50$,
+$32.00$ or $31.75$ minutes, so the convention matters there as well.
+\item Excel's \texttt{QUARTILE.INC} function, R's type 7 rule, and the
+linear interpolation in NumPy and pandas are all \FSConcept{inclusive} rules.
+\item These three tools should therefore \FSGood{agree exactly} with one another,
+and any disagreement among them would need a different explanation.
+\item The takeaway is that a gap of $0.05$ hours in $Q_3$ is a
+\FSConcept{convention difference} that you record in the log, and it is not an
+H-code, unless a tool claims a method that it did not actually use.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\fi
+
+% Reveal frames: teaching build only here; self-study copies sit after
+% the exercises behind the Stop divider (keep the two copies in sync).
+\ifFSselfstudy\else
+% FS-ID: 3.8.1 | FS-STAGE: example
+\begin{frame}[label=fs38-two-sd-discrepancies-that-are]{Two SD Discrepancies That Are Real Errors}
+\begin{example}
+Suppose that the illustrative outputs for the sleep standard deviation
+disagree, so that one tool says $0.82$ hours and another tool says \FSNum{$0.80$}
+hours. Suppose also that your \FSGood{verified} sample standard deviation is \FSNum{$0.83$}
+hours, based on $n=56$ recorded values. Which tool made which mistake?
+\end{example}
+\begin{proposition}[Mean-filling shrinks spread]
+Suppose that $m$ missing values are filled with the observed mean
+$\bar x$. Then the mean is unchanged, and the sample variance is
+multiplied by $(n-1)/(n+m-1)$, which is less than $1$.
+\end{proposition}
+\begin{itemize}\fsitems[0.4em]
+\item The proposition hints at one mistake, because filling at the mean
+can only \FSWarn{shrink the spread}.
+\item We prove it next, and we then recompute each variant.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example
+\begin{frame}[label=fs38-proof-that-meanfilling-shrinks-the]{Proof That Mean-Filling Shrinks the Variance}
+\begin{proofup}
+Each filled value sits \FSKey{exactly at the mean}, so each filled value
+contributes \FSNum{$0$} to the sum of squared deviations. The sum
+$S=\sum (x_i-\bar x)^2$ is therefore unchanged by the filling, and only
+the divisor grows. We consequently obtain
+\[
+s_{\text{filled}}^2=\frac{S}{n+m-1}
+=\frac{n-1}{n+m-1}\cdot\frac{S}{n-1}=\frac{n-1}{n+m-1}s_{n-1}^2,
+\]
+which is exactly the shrinkage factor that the proposition claimed. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The proof shows why the mean can stay correct while the standard
+deviation goes \FSWarn{wrong}, because the filling changes the \FSKey{divisor} and the
+count, but it changes neither the mean nor the sum of squares.
+\item We now put numbers into this argument for the sleep variable.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-only-one-sd-is-the]{Only One SD Is the Statistic You Asked For}
+\begin{itemize}\fsitems[0.6em]
+\item We recompute each variant of the sleep standard deviation in turn,
+and the figure below collects the three results.
+\item The correct sample standard deviation is $s_{n-1}=0.831$ hours, the
+population divisor gives \FSNum{$s_n=0.823$ hours}, and mean-filling to \FSNum{$n=60$}
+gives \FSNum{$s_{\text{filled}}=0.802$ hours}, exactly as the proposition
+predicted.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,
+  title={Only $0.831$ h is the requested sample SD},
+  xlabel={sleep SD (hours)},ylabel={variant},
+  xmin=0.79,xmax=0.875,ymin=0.4,ymax=3.6,
+  ytick={1,2,3},yticklabels={mean-filled $n=60$,population $n=56$,sample $n=56$},
+  xtick={0.80,0.81,0.82,0.83,0.84}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,nodes near coords,
+  nodes near coords style={font=\small\bfseries,anchor=west},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_sd_variants.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-same-symptom-different-diagnosis]{Same Symptom, Different Diagnosis}
+\begin{itemize}\fsitems[0.9em]
+\item The reported value of \FSNum{$0.82$ hours} is a \FSConcept{divisor issue} that you
+should clarify with the tool, because the tool divided by $n$ where the
+prompt asked for the sample divisor $n-1$.
+\item The reported value of \FSNum{$0.80$ hours} is a \FSWarn{more serious} matter, because
+the tool \FSWarn{manufactured four data values} at the mean, as Topic 3.7 warned
+against.
+\item The two outputs therefore show the same symptom, namely a standard
+deviation that is too small, but they have different diagnoses.
+\item You should log the cause that you \FSGood{demonstrated by recomputation}, and
+you should not log the first explanation that merely sounds plausible.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\fi
+
+% Reveal frames: teaching build only here; self-study copies sit after
+% the exercises behind the Stop divider (keep the two copies in sync).
+\ifFSselfstudy\else
+% FS-ID: 3.8.1 | FS-STAGE: visual, verify
+\begin{frame}[label=fs38-charts-are-outputs-too-check]{Charts Are Outputs Too: Check Them Against Counts}
+\begin{itemize}\fsitems[0.5em]
+\item Each tool draws its \FSConcept{histogram} with the \FSKey{specified bins} in the lab prompt.
+\item You should \FSKey{verify the picture} against your own \FSConcept{frequency table}
+\FSWarn{before} you believe the tool's description of the picture.
+\item The instructor should reveal this frame after the attempt, as with
+the earlier reveal frames.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,
+  title={Sleep histogram to verify: bin counts 7, 19, 25, 4, 1 must sum to $n=56$},
+  ybar,bar width=50pt,ymin=0,ymax=34,ytick={0,10,20,30},
+  xmin=4.8,xmax=10.2,xtick={5.5,6.5,7.5,8.5,9.5},
+  xticklabels={{[5,6)},{[6,7)},{[7,8)},{[8,9)},{[9,10)}},
+  xlabel={sleep (hours)},ylabel={students},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_hist.csv};
+\addplot[FSTeal,line width=1.4pt,dashed,mark=none,sharp plot,nodes near coords,
+  nodes near coords style={font=\small\bfseries,text=FSTeal,anchor=west,xshift=14mm},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_median_line.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: visual, verify
+\begin{frame}[label=fs38-reading-the-histogram-against-the]{Reading the Histogram Against the Counts}
+\begin{itemize}\fsitems[0.8em]
+\item The histogram comes from the synthetic survey, and the $4$ missing
+sleep values are excluded from it, which is why the bars sum to \FSNum{$n=56$}.
+\item The commute histogram uses bins of $20$ minutes starting from $0$,
+and its bin counts are \FSNum{$6$, $16$, $21$, $13$ and $2$}, which sum to
+$n=58$.
+\item The takeaway is that the bin width, the boundary rule and the bin
+counts are all \FSGood{checkable numbers}, and you should check them as numbers.
+\item A chart whose bars \FSWarn{do not sum} to the $n$ used has already failed
+the Count step of the \FSConcept{C.R.O.S.S.} checklist, whatever its
+description may claim.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-transfer-reading-a-chart-is]{Transfer: Reading a Chart Is a Separate Skill}
+\begin{fsexample}[An illustrative AI chart misreading, invented for this slide]
+Suppose an AI tool is shown the commute histogram from this lab and
+describes it as follows: ``most students commute for 60 to 80 minutes,
+and very few commute for under 40 minutes.'' The bin counts, however,
+are $6$, $16$, $21$, $13$ and $2$, so the densest bin is $[40,60)$
+minutes and $22$ of the $58$ recorded commutes are under $40$ minutes.
+The description is fluent, confident and wrong about the chart in
+front of it.
+\end{fsexample}
+\begin{itemize}\fsitems[0.8em]
+\item The failure in this example was \FSWarn{not an arithmetic failure}, because
+the tool was \FSKey{reading positions off axes} and then describing those
+positions fluently.
+\item Your own histogram check has the same two layers, because you must
+first read the chart \FSGood{correctly} and only then judge its description.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-questions-to-ask-of-every]{Questions to Ask of Every Chart}
+\begin{itemize}\fsitems[0.25em]
+\item For each chart, you should first ask whether the bin width and the
+bin boundaries are stated.
+\item You should next ask whether the \FSKey{bar counts} match your own frequency
+table.
+\item You should then ask whether the \FSKey{written description} matches the
+chart itself, or whether the description merely sounds plausible.
+\item You should finally rerun the tool, and you should ask whether the
+rerun produces the same chart and the same description.
+\item If a description \FSWarn{cannot be tied} to a labelled axis value, then you
+should treat the description as \FSWarn{unverified text}, as Topic 1.5 advised,
+however confident the description may sound.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[fsver,text width=26mm,minimum height=7mm,font=\small] (c1) {\textbf{Bins}\\stated?};
+\node[fsver,text width=26mm,minimum height=8mm,font=\small,right=of c1] (c2) {\textbf{Counts}\\match table?};
+\node[fsai,text width=26mm,minimum height=8mm,font=\small,right=of c2] (c3) {\textbf{Words}\\match chart?};
+\node[fswarn,text width=26mm,minimum height=8mm,font=\small,right=of c3] (c4) {\textbf{Rerun}\\same result?};
+\foreach \a/\b in {c1/c2,c2/c3,c3/c4} \draw[fsarrow,line width=1pt] (\a) -- (\b);
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, visual, verify
+\begin{frame}[label=fs38-transfer-to-medicine-a-missing]{Transfer to Medicine: A Missing Code in a Clinic File}
+\begin{itemize}\fsitems[0.35em]
+\item Suppose that a synthetic Hong Kong clinic file \FSSynthetic{} records
+waiting times, in minutes, for \FSNum{$10$} patients as
+$18,22,25,27,30,32,35,38,42,51$, and suppose that two further rows are
+coded \FSWarn{$-1$} because no waiting time was recorded.
+\item An illustrative tool reports ``$n=12$, mean $26.5$ minutes, minimum
+$-1$ minute'', so you must decide whether it summarised patients or codes.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+\begin{frame}[label=fs38-transfer-to-medicine-a-missing-cont]{Transfer to Medicine: A Missing Code in a Clinic File (continued)}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  title={Keeping $-1$ as data: mean $32.0 \to 26.5$ min (synthetic data)},
+  xlabel={waiting time (minutes)},ylabel={summary},
+  xmin=-4,xmax=56,ymin=0.4,ymax=2.6,ytick={1,2},
+  yticklabels={tool keeps $-1$,recorded only},xtick={0,10,20,30,40,50}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,nodes near coords,
+  nodes near coords style={font=\small\bfseries,anchor=west},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_clinic_means.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.35em]
+\item The recorded values alone (median $31.0$ minutes) give a mean of
+\FSNum{$32.0$ minutes}, so keeping the code shifts the mean by
+\FSWarn{$-5.5$ minutes} and the row is \FSHcode{H1}, as with $-99$.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, visual, verify
+\begin{frame}[label=fs38-transfer-to-transport-two-quartiles]{Transfer to Transport: Two Quartiles for Bus Headways}
+\begin{itemize}\fsitems[0.35em]
+\item Suppose that a synthetic file \FSSynthetic{} records \FSNum{$12$} Sha Tin
+bus headways, in minutes, as $3,4,4,5,5,6,6,7,8,9,11,14$, with mean
+\FSNum{$6.83$ minutes} and median $6.0$ minutes.
+\item Tool A reports $Q_1=4.75$, $Q_3=8.25$ minutes, while tool B reports
+$Q_1=4.25$, $Q_3=8.75$ minutes, and each accuses the other of an error.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+\begin{frame}[label=fs38-transfer-to-transport-two-quartiles-cont]{Transfer to Transport: Two Quartiles for Bus Headways (continued)}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  title={IQR $3.50$ min inclusive, $4.50$ min exclusive (synthetic data)},
+  xlabel={headway (minutes)},ylabel={rule},
+  xmin=3.6,xmax=9.4,ymin=0.4,ymax=2.6,ytick={1,2},
+  yticklabels={exclusive,inclusive},xtick={4,5,6,7,8,9}]
+\addplot[FSAmber,line width=2.5pt,mark=*,mark size=3pt]
+  table[x=x,y=y,col sep=comma]{data/fig_bus_iqr_exclusive.csv};
+\addplot[FSBlue,line width=2.5pt,mark=*,mark size=3pt]
+  table[x=x,y=y,col sep=comma]{data/fig_bus_iqr_inclusive.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.35em]
+\item Tool A used the \FSConcept{inclusive} rule and tool B the
+\FSConcept{exclusive} rule, so you log a convention difference and compare
+spreads only within one named rule.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+\section{The Discrepancy Log, H1 to H6}
+% FS-ID: 3.8.2 | FS-STAGE: predict
+\begin{frame}[label=fs38-predict-log]{Predict First: The Discrepancy Log, H1 to H6}
+\FSPredict{a tool reports the commute mean as $40.63$ minutes with a minimum of $-99$. Before we classify anything, predict the H-code --- and say which single check exposes the mistake fastest.}
+\FSID{3.8.2}
+\end{frame}
+% FS-ID: 3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs38-the-discrepancy-log-one-row]{The Discrepancy Log: One Row per Disagreement}
+\begin{definition}[Discrepancy log]
+A \FSConcept{discrepancy log} is a table with one row for each discrepancy.
+Each row records the tool and run, what the tool said, the
+\FSGood{verified value}, the \FSConcept{H-code}, and \FSKey{how you checked} the
+output. Rows for agreements and for convention differences are kept in
+the log as well, and they are marked as such.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The log is the \FSKey{main deliverable} of this lab, because the log is
+where your auditing work becomes visible to the marker.
+\item The next page shows three illustrative rows, so that you can see
+the expected level of detail before you write your own rows.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs38-illustrative-rows-of-a-discrepancy]{Illustrative Rows of a Discrepancy Log}
+\begin{itemize}\fsitems[0.6em]
+\item The rows in the table below are \FSWarn{illustrative}, and they are built
+from the verified values in \emph{The Correct Answers, Known in Advance}.
+\item Your own log will instead use the outputs from \FSKey{your own runs}, and
+your rows will therefore differ in detail from these examples.
+\end{itemize}
+\relax{\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{25mm}p{10mm}p{30mm}@{}}\toprule
+Tool / run & What it said & Verified value & Code & How checked\\\midrule
+Copilot, fresh & commute mean 40.63 & 45.45 ($n=58$) & H1 & $-99$ kept; Excel\\
+Copilot, rerun & sleep SD 0.80 & 0.83 ($n=56$) & H1 & mean-filled; script\\
+Excel (yours) & $Q_3$ sleep 7.425 & 7.425 inclusive & --- & convention stated\\\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.6em]
+\item Notice that the third row records an \FSGood{agreement} about a convention,
+and the row is kept in the log even though nothing went wrong.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs38-anatomy-of-a-complete-log]{Anatomy of a Complete Log Row}
+\begin{itemize}\fsitems[0.45em]
+\item A complete row answers \FSNum{five questions}, and the diagram below
+shows those questions in the order in which the columns appear.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=2.5mm]
+\node[fsai,text width=21mm,minimum height=11mm,font=\small] (l1) {\textbf{Tool}\\and run};
+\node[fsai,text width=21mm,minimum height=11mm,font=\small,right=of l1] (l2) {\textbf{What it}\\said};
+\node[fsver,text width=21mm,minimum height=11mm,font=\small,right=of l2] (l3) {\textbf{Verified}\\value};
+\node[fswarn,text width=21mm,minimum height=11mm,font=\small,right=of l3] (l4) {\textbf{H-code}\\or convention};
+\node[fsver,text width=21mm,minimum height=11mm,font=\small,right=of l4] (l5) {\textbf{How you}\\checked};
+\foreach \a/\b in {l1/l2,l2/l3,l3/l4,l4/l5} \draw[fsarrow,line width=1pt] (\a) -- (\b);
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.45em]
+\item The last entry must name a \FSGood{recomputation} that another person could
+repeat, such as a formula, a script line, or a count, and it must not
+merely say that the output \FSWarn{looked wrong}.
+\item You should keep the rows for \FSGood{agreements} and convention differences
+as well, marked as such, because those rows show which checks were
+actually run.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: concept
+\begin{frame}[label=fs38-an-hcoding-ruling-for-this]{An H-Coding Ruling for This Lab}
+\begin{fscaution}[H-coding ruling for this lab]
+\FSWarn{Manufacturing values} for missing rows, whether by mean-filling or by
+zero-filling, is coded as \FSHcode{H1}, because the blanks have been
+treated as values. The wrong standard deviation or mean that follows is
+the numerical consequence of that single mistake, and it is not a
+separate \FSHcode{H3}.
+\end{fscaution}
+\begin{itemize}\fsitems[0.8em]
+\item This ruling settles the mean-filling case worked through in \emph{Only One SD Is the Statistic You Asked For} and \emph{Same Symptom, Different Diagnosis}, where the
+sleep standard deviation of $0.80$ hours came from mean-filling.
+\item You should apply the same ruling whenever a tool \FSWarn{invents values} for
+rows that were never recorded.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example
+\begin{frame}[label=fs38-worked-log-entries-numbers-first]{Worked Log Entries: Numbers First}
+\begin{itemize}\fsitems[0.7em]
+\item We now classify \FSNum{three illustrative outputs}, and we begin with the
+outputs that concern numbers.
+\item In case (a), the tool reports the commute summary as ``$n=60$, mean
+$40.63$, minimum $-99$''.
+\item In case (b), the tool reports the sleep third quartile as
+``$Q_3=7.48$ by the exclusive method''.
+\item In case (c), the tool reports the sleep standard deviation as
+``$0.82$, computed with the population formula''.
+\item You should decide your own \FSKey{classification} for each case \FSWarn{before} you
+read the solutions on the next two pages.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example
+\begin{frame}[label=fs38-solution-to-case-a-a]{Solution to Case (a): A Missing Code Kept as Data}
+\begin{solution*}
+Case (a) is \FSHcode{H1}, because the tool has \FSWarn{misread the data}. The value
+\FSWarn{$-99$} is a \FSConcept{missing code} rather than a commute time, so the correct summary
+uses $n=58$ recorded values and gives a mean of $45.45$ minutes. Keeping
+the code as data shifts the mean by \FSWarn{$-4.81$ minutes}, which is exactly the
+gap that the tool reported. The reported minimum of \FSWarn{$-99$} was the \FSKey{tell} in
+this output, so you should always check the reported range against the
+data dictionary.
+\end{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item This case shows why the judging order starts with the counts and
+the missing codes, because the error was visible before any mean was
+compared.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example
+\begin{frame}[label=fs38-solutions-to-cases-b-and]{Solutions to Cases (b) and (c): Conventions}
+\begin{solution*}
+\begin{itemize}\fsitems[0.35em]
+\item Case (b) involves \FSGood{no error} at all, because the value
+\FSNum{$7.475$ hours} is the third quartile under the \FSConcept{exclusive} rule, as \emph{Teaching Case: Three Quartiles, All ``Correct''} works through, and the tool stated its method. You should log the row as a
+convention difference, and you should compare interquartile ranges only
+within one rule, since the inclusive IQR is $1.025$ hours while the
+exclusive IQR is $1.075$ hours.
+\item Case (c) is a \FSConcept{convention that has been clarified}, because
+the value \FSNum{$0.823$ hours} is $s_n$, whereas the prompt requested the sample
+standard deviation \FSNum{$s_{n-1}=0.831$ hours}. The row becomes \FSHcode{H2},
+a wrong method choice rather than an arithmetic slip, only if the tool claims that it used the $n-1$ divisor that it was asked
+for.
+\end{itemize}
+\end{solution*}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs38-compare-iqrs-only-within-one]{Compare IQRs Only Within One Rule}
+\begin{itemize}\fsitems[0.3em]
+\item The two bars below start at the same first quartile, because
+$Q_1=6.40$ hours under both rules for the sleep variable.
+\item The bars end at different third quartiles, so the \FSConcept{IQR}
+itself changes when the convention changes.
+\item You should therefore state the rule beside every IQR that you
+report, and you should \FSWarn{never} compare an inclusive IQR with an
+exclusive IQR as if the two were one statistic.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+\begin{frame}[label=fs38-compare-iqrs-only-within-one-cont]{Compare IQRs Only Within One Rule (continued)}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={Sleep IQR: $1.025$ h inclusive versus $1.075$ h exclusive --- compare within one rule},
+  xlabel={sleep (hours)},ylabel={rule},xmin=6.25,xmax=7.65,ymin=0.4,ymax=2.6,
+  ytick={1,2},yticklabels={exclusive,inclusive},xtick={6.4,6.8,7.2,7.6}]
+\addplot[FSAmber,line width=2.5pt,mark=*,mark size=3pt]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_iqr_exclusive.csv};
+\addplot[FSBlue,line width=2.5pt,mark=*,mark size=3pt]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_iqr_inclusive.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs38-worked-log-entries-claims-are]{Worked Log Entries: Claims Are Outputs Too}
+\begin{itemize}\fsitems[0.8em]
+\item We next classify \FSNum{two illustrative sentences}, because \FSConcept{claims} are
+outputs of a tool just as much as numbers are.
+\item In case (a), the tool writes the following sentence. ``CUHK students
+sleep too little, at only $6.91$ hours.''
+\item In case (b), the tool writes a different sentence. ``According to a
+2024 CUHK sleep survey, the campus average is $7.4$ hours.''
+\item Neither sentence contains an \FSKey{arithmetic mistake}, so you should look
+for the problem in what each sentence \FSWarn{claims}.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs38-solutions-overreach-and-a-fabricated]{Solutions: Over-Reach and a Fabricated Source}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Case (a) is \FSHcode{H4}, because the sentence \FSWarn{over-reaches} the
+data. The $56$ synthetic respondents \FSWarn{cannot describe} CUHK students, and
+the phrase ``too little'' imports a threshold that appears in neither the
+file nor the prompt. The \FSGood{supported claim} therefore stops at these rows of
+the file.
+\item Case (b) is \FSHcode{H5}, because the sentence cites a \FSWarn{fabricated}
+source. No such survey appears in the file or in the course materials, so
+you should \FSKey{open every cited source}, as the \FSConcept{Sources} step of
+C.R.O.S.S. requires. A citation that cannot be opened is deleted, and it
+is never averaged with real sources.
+\end{itemize}
+\end{solution*}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs38-worked-log-entries-claims-continued]{Worked Log Entries: Claims, Continued}
+\begin{itemize}\fsitems[0.8em]
+\item We continue with \FSNum{two further} illustrative sentences, and these
+sentences complete the set of \FSNum{six H-codes}.
+\item In case (c), the tool writes the following sentence. ``The low-sleep
+group is clearly the lazy faculty.''
+\item In case (d), the tool reports the following summary. ``The mean
+faculty code is $2.9$, and the margin of error is $\pm4\%$.''
+\item As before, you should decide your own classification before you read
+the solution on the next page.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs38-solutions-biased-framing-and-a]{Solutions: Biased Framing and a Wrong Method}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Case (c) is \FSHcode{H6}, because the sentence uses \FSWarn{biased framing}.
+The sentence attaches a \FSWarn{character judgement} to a group label, and no such
+variable exists in the data. You should rewrite the sentence as counts by
+faculty, or you should delete the sentence altogether.
+\item Case (d) is \FSHcode{H2}, because the tool has used the \FSWarn{wrong}
+method for the data type, and it has done so \FSNum{twice}. Faculty is a \FSConcept{nominal}
+variable, so its codes have \FSWarn{no mean}, as Topic 1.3 explained. A margin of
+error also prices the sampling error under a probability design, and this
+convenience sample has no such design, as Topic 2.6 explained.
+\end{itemize}
+\end{solution*}
+\FSID{3.8.2}
+\end{frame}
+
+\section{Prompt, Code, Result: The Reveal}
+% FS-ID: 3.8.1 | FS-STAGE: predict
+\begin{frame}[label=fs38-predict-reveal]{Predict First: Prompt, Code, Result: The Reveal}
+\FSPredict{the reference R and Python code is about to be revealed. Which numbers do you predict will differ between the two languages --- the means, the quartiles, the standard deviations, or none of them? Commit to an answer before the reveal.}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs38-reveal-gate]{Reveal Gate: Only After Your Outputs Are Saved}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Stop here} until your Copilot transcript, your Excel formulas and your own R or Python output are all saved. This section is the lab's \FSKey{debrief}, not a shortcut to the answers.
+\item What follows is one verified reference route to the same numbers: the code that the improved prompt asks for, actually run, with its verbatim output.
+\item The code is labelled \FSConcept{AI-generated code, checked by running}: it was produced for this deck and verified by executing it on the shipped data file, and it is \FSWarn{not} a transcript of any student's or tool's live session.
+\item Compare it line by line with your own script. Every difference in counts, conventions or bin edges belongs in your discrepancy log.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-r]{Reference R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/lab_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item The counts come \FSKey{first}: rows read, then missing values by code, before any summary is computed.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-r2]{Reference R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/lab_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item Because \texttt{unknown} is text, the sleep column is read as text; the explicit \texttt{as.numeric} coercion is where the missing codes become \texttt{NA}, and the $-99$ commute code is dropped explicitly.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-r3]{Reference R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=24]{code/lab_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R \texttt{quantile} defaults to \FSConcept{type 7} (inclusive); \texttt{type = 6} is exclusive, and median-of-halves is computed explicitly. Base R \texttt{sd} divides by $n-1$; the $n$ divisor is derived explicitly.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-r4]{Reference R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=32]{code/lab_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item In \texttt{hist}, \texttt{right = FALSE} makes the bins $[a,b)$ as the prompt requires; a value on the last edge would fall outside, so counts are checked against $n$ used.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-py]{Reference Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/lab_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the file; blanks arrive as \texttt{NaN} while \texttt{unknown} stays text, and both are counted before any summary.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-py2]{Reference Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=19]{code/lab_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{to\_numeric} coerces the sleep codes, and the $-99$ commute code is filtered explicitly; \texttt{pandas} would otherwise average it in as a real commute.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-py3]{Reference Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=20,lastline=28]{code/lab_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{numpy.quantile} defaults to \texttt{method="linear"} (inclusive); \texttt{method="weibull"} is exclusive. \texttt{pandas} \texttt{.std()} uses \texttt{ddof=1}, \texttt{numpy.std} \texttt{ddof=0}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs38-code-py4]{Reference Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=29,lastline=37]{code/lab_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{numpy.histogram} bins are $[a,b)$ except the last bin, which also includes its right edge --- unlike the R code. Same bins, different edge rule: log it.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs38-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/lab_summaries_r.txt}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs38-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=14]{outputs/lab_summaries_r.txt}
+Verbatim console output of running \texttt{code/lab\_summaries.R} with Rscript from this topic folder, shipped as \texttt{outputs/lab\_summaries\_r.txt}; not typed by hand. The R version used is printed in the output.
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs38-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/lab_summaries_python.txt}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs38-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=16]{outputs/lab_summaries_python.txt}
+Verbatim console output of running \texttt{code/lab\_summaries.py}, shipped as \texttt{outputs/lab\_summaries\_python.txt}. The Python, numpy and pandas versions used are printed in the output.
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: output, visual
+\begin{frame}[label=fs38-commute-histogram-redrawn]{The Commute Histogram, Redrawn From the Output}
+\begin{itemize}\fsitems[0.45em]
+\item The chart below is redrawn in TikZ from the bin counts printed by both the R and the Python output: $6$, $16$, $21$, $13$ and $2$.
+\item The bars sum to $6+16+21+13+2=58$, the $n$ used for commute, so the picture passes the Count step before its shape is described at all.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,
+  title={Commute histogram redrawn from R/Python output ($n=58$)},
+  ybar,bar width=50pt,ymin=0,ymax=28,ytick={0,10,20},
+  xmin=-8,xmax=108,xtick={10,30,50,70,90},
+  xticklabels={{[0,20)},{[20,40)},{[40,60)},{[60,80)},{[80,100)}},
+  xlabel={commute (minutes)},ylabel={students},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSTeal!50,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[x=x,y=y,col sep=comma]{data/fig_commute_hist.csv};
+\addplot[FSError,line width=1.4pt,dashed,mark=none,sharp plot,nodes near coords,
+  nodes near coords style={font=\small\bfseries,text=FSError,anchor=west,xshift=10mm},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_commute_median_line.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.2 | FS-STAGE: output
+\begin{frame}[label=fs38-reading-the-reference-output]{Reading the Reference Output}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{diagnostics} come first in both outputs: $60$ rows read, sleep missing $3$ blank and $1$ \texttt{unknown}, commute missing $2$ coded $-99$. Every later number rests on these counts.
+\item The headline summaries then match the verified reveal table exactly: sleep $n=56$, mean $6.9071$, median $7.00$, sample SD $0.8307$; commute $n=58$, mean $45.4483$, median $45.50$, sample SD $20.1783$.
+\item The alternative conventions are printed beside the headline values, so a tool reporting sleep $Q_3=7.475$ or SD $0.8233$ can be matched to the exclusive rule or the $n$ divisor immediately, instead of being guessed at.
+\item The histogram counts close the loop: sleep $7,19,25,4,1$ sums to $56$ and commute $6,16,21,13,2$ sums to $58$, so no recorded value was lost at a bin edge.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+% FS-ID: 3.8.2 | FS-STAGE: output
+\begin{frame}[label=fs38-r-versus-python-defaults]{R Versus Python: Where the Defaults Differ}
+\begin{itemize}\fsitems[0.4em]
+\item Here R and Python \FSGood{agree on every headline number}, because both default to the inclusive quartile rule --- R \texttt{quantile} type 7, numpy \texttt{method="linear"}, pandas linear interpolation --- and both reference scripts ask for the $n-1$ SD explicitly.
+\item \FSWarn{The SD default differs inside Python.} \texttt{numpy.std} divides by $n$ (\texttt{ddof=0}) and would report sleep SD $0.8233$, while \texttt{pandas} \texttt{.std()} and R \texttt{sd} divide by $n-1$ and report $0.8307$. An AI that writes \texttt{np.std} without \texttt{ddof=1} has silently changed the statistic.
+\item \FSWarn{The last histogram bin differs.} R \texttt{hist} with \texttt{right = FALSE} excludes a value on the last edge, while \texttt{numpy.histogram} includes it in the last bin. On this file nothing sits on an outer edge, so the counts agree --- on another file they might not.
+\item Agreement between the two reference outputs is a check, not a proof: both could still share a wrong reading of the missing codes, which is why the counts are printed first and audited first.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-follow-up-prompts]{Follow-Up Prompts: Making the Output More Checkable}
+\FSKey{Debugging:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Here is the error message I got: [paste it]. The sleep_hours column
+contains blanks and the text unknown. Explain the error and give me
+corrected code, showing what changed.
+\end{lstlisting}
+The output changes from a crash, or silently dropped rows, to an explicit missing-by-code count before any summary.
+
+\FSKey{Explain the code:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Explain each line of this code, and tell me what every default argument
+does -- especially the quartile type in R, the quantile method in numpy,
+and ddof in the SD functions.
+\end{lstlisting}
+Hidden conventions become stated ones that you can log.
+\FSID{3.8.1}
+\end{frame}
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-follow-up-prompts-continued]{Follow-Up Prompts (continued)}
+\FSKey{Check conventions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Recompute Q1 and Q3 with the exclusive quartile rule and the SD with the
+other divisor, and tell me which numbers change and by how much.
+\end{lstlisting}
+A suspected error becomes a named convention difference with a size attached.
+
+\FSKey{Cross-check the plot:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Draw the commute histogram with the same bins in both R and Python and
+print the bin counts from each. Do the counts sum to the n used?
+\end{lstlisting}
+The picture is tied to checkable counts --- $6$, $16$, $21$, $13$, $2$, summing to $58$ --- in both tools.
+
+Notice what each follow-up does to the output: it forces the tool to \FSKey{expose} something the first answer hid, whether that is an error, a default, an alternative convention or a bin count. The lesson of the lab is that \FSGood{better prompts produce more checkable analyses}, and checkable analyses are the ones whose discrepancies can be found and classified.
+\FSID{3.8.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 3.8.2 | FS-STAGE: predict
+\begin{frame}[label=fs38-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{an AI summary of this file gets the sleep mean right but claims all 60 students reported sleep and that students sleep ``too little''. Which C.R.O.S.S. steps will it fail --- and will the correct mean save it?}
+\FSID{3.8.2}
+\end{frame}
+% FS-ID: 3.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs38-cross-handoff]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced and revealed, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The reference output is the standard; the illustrative summary on the next slide is audited against it, and every failure becomes a row of the discrepancy log with its H-code.
+\FSID{3.8.2}
+\end{frame}
+% FS-ID: 3.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs38-ai-and-verification-the-full]{AI and Verification: The Full C.R.O.S.S. Check}
+\begin{itemize}\fsitems[0.6em]
+\item We now audit one illustrative AI summary, which is \FSWarn{unverified} and
+which was invented for this slide.
+\item The summary reads as follows. ``All 60 students reported sleep, with
+mean $6.91$ h and SD $0.80$, and commute, with mean $40.63$ min. Students
+therefore sleep too little and commute too long.''
+\item \FSConcept{Count.} The recorded sleep values number $n=56$ rather than
+$60$, because $3$ rows are blank and $1$ row is coded \texttt{unknown},
+and the recorded commute values number $n=58$ rather than $60$, because
+$2$ rows carry the code $-99$. This step already exposes \FSHcode{H1}.
+\item \FSConcept{Recompute.} The commute mean is $45.45$ minutes, and the
+sleep standard deviation is $0.83$ hours with the $n-1$ divisor. The
+quoted commute mean of $40.63$ minutes kept $-99$ as data, and the quoted
+sleep SD of $0.80$ hours mean-filled the blanks, so both numbers are
+\FSHcode{H1} under the ruling in \emph{An H-Coding Ruling for This Lab}.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs38-the-cross-check-continued]{The C.R.O.S.S. Check, Continued}
+\relax{\centering
+\begin{tikzpicture}[node distance=2.5mm]
+\node[fswarn,text width=21mm,minimum height=7mm,font=\small] (x1) {\textbf{C}ount\\H1 found};
+\node[fsver,text width=21mm,minimum height=8mm,font=\small,right=of x1] (x2) {\textbf{R}ecompute\\values};
+\node[fsver,text width=21mm,minimum height=8mm,font=\small,right=of x2] (x3) {\textbf{O}ther\\tools};
+\node[fsai,text width=21mm,minimum height=8mm,font=\small,right=of x3] (x4) {\textbf{S}tatistical\\principles};
+\node[fswarn,text width=21mm,minimum height=8mm,font=\small,right=of x4] (x5) {\textbf{S}ources\\H4 found};
+\foreach \a/\b in {x1/x2,x2/x3,x3/x4,x4/x5} \draw[fsarrow,line width=1pt] (\a) -- (\b);
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.2em]
+\item \FSConcept{Other tools.} Your Excel work and your script both agree
+with the verified values in \emph{The Correct Answers, Known in Advance}. A fresh chat that repeated the value
+$40.63$ would still be wrong, because agreement is not proof.
+\item \FSConcept{Statistical principles.} The summaries describe the recorded
+values only, and the missing rows are excluded and reported. The missing
+rows are never silently filled, as Topic 3.7 established.
+\item \FSConcept{Sources and scope.} No source supports the claims that the
+students sleep ``too little'' or commute ``too long'', and $60$ synthetic
+respondents support no claim about CUHK at all. This final step exposes
+\FSHcode{H4}.
+\item The summary therefore \FSWarn{fails} at the first step of the checklist, and
+it fails again at the last step, even though one of its numbers, the sleep
+mean, was \FSGood{correct}.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs38-scoring-the-lab-a-tenmark]{Scoring the Lab: A Ten-Mark Rubric}
+\begin{itemize}\fsitems[0.4em]
+\item The marks reward the \FSConcept{audit trail}, namely the counts, the
+conventions and the log, rather than merely landing on the \FSGood{right mean}
+once.
+\item The \FSNum{first four checks} carry \FSNum{six of the ten marks}.
+\end{itemize}
+\relax{\centering
+\begin{tabular}{@{}p{105mm}r@{}}\toprule
+Check & Marks\\\midrule
+You report the rows read and the missing values by code, for both variables. & 2\\
+You report $n$ used, the mean, the median and the sample SD, for both variables. & 2\\
+You name the quartile method, and you recognise convention differences. & 1\\
+Your histogram uses the bins from the lab prompt, its counts sum to $n$ used, and its description matches the chart. & 1\\\bottomrule
+\end{tabular}\par}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs38-scoring-the-lab-the-rubric]{Scoring the Lab: The Rubric, Continued}
+\begin{itemize}\fsitems[0.6em]
+\item The remaining checks carry \FSNum{four marks}, and they concern the
+discrepancy log and the claim that you finally make.
+\item Notice that the log alone carries \FSNum{three of these four marks}, which
+is why the log is the main deliverable of the lab.
+\end{itemize}
+\relax{\centering
+\begin{tabular}{@{}p{105mm}r@{}}\toprule
+Check & Marks\\\midrule
+Every row of your discrepancy log carries a code from H1 to H6, or the label ``convention''. & 2\\
+Each log row names a repeatable check, such as a formula, a script or a count. & 1\\
+Your final claim is scoped, and your transcript and files are saved. & 1\\\midrule
+Total & 10\\\bottomrule
+\end{tabular}\par}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: verify
+\begin{frame}[label=fs38-scoring-the-lab-protocol-and]{Scoring the Lab: Protocol and Partial Credit}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSConcept{protocol gate} requires three things, namely a fresh chat,
+independent Excel and R or Python work before you read Copilot's numbers,
+and a saved transcript together with your files.
+\item Without the transcript, the two log-classification marks are
+\FSWarn{withheld}, however neat the log itself may be.
+\item The quartile mark is awarded for naming the method and for
+recognising a convention difference, so this mark is a matter of
+\FSConcept{partial credit} rather than of arithmetic.
+\item You \FSWarn{lose} that mark if you call a stated convention an ``error'', and
+you also lose it if you call a genuine error a convention.
+\item A log that finds no discrepancies earns \FSGood{full marks} only if the log
+shows the checks that \FSKey{would} have found discrepancies, had any been
+present.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fs38-scope-the-scoped-claim-for]{Scope: The Scoped Claim for This Lab}
+\begin{fsinterpret}[Scoped claim, five-line memo style]
+``In this synthetic file of 60 respondents, recorded sleep averaged $6.91$
+hours ($n=56$, median $7.00$, SD $0.83$) and recorded commute averaged
+$45.45$ minutes ($n=58$, median $45.50$, SD $20.18$). Quartiles use the
+inclusive rule. Discrepancies across tools were traced to missing codes,
+SD divisor and quartile convention. These summaries describe this file
+only.''
+\end{fsinterpret}
+\begin{itemize}\fsitems[0.8em]
+\item Notice how the memo names the \FSKey{file}, the \FSKey{counts} and the \FSKey{convention}
+before it reports any number.
+\item The final sentence of the memo then \FSKey{limits the claim} to this file,
+and this limitation is part of the claim rather than an apology for it.
+\end{itemize}
+\FSID{3.8.2}
+\end{frame}
+
+% FS-ID: 3.8.2 | FS-STAGE: interpret
+\begin{frame}[label=fs38-what-this-lab-does-and]{What This Lab Does and Does Not Show}
+\begin{itemize}\fsitems[0.25em]
+\item The lab \FSGood{supports} statements about these recorded values,
+about the behaviour of these tools on this file, and about which
+conventions each tool used.
+\item The lab does \FSWarn{not support} claims about CUHK students, about
+Copilot in general, or about what sleep and commute ``should'' be.
+\item \FSNum{One file, one prompt and three runs} cannot carry those wider
+conclusions, as Topics 2.5 and 2.8 explained.
+\item In Week 4, we shall compare groups and relate two variables to one
+another.
+\item The discipline will remain the same in Week 4, because we shall
+still \FSKey{count first}, state our conventions, and scope our claims.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[fsver,text width=30mm,minimum height=7.5mm,font=\small] (s1) {\textbf{Supported}\\this file, these tools};
+\node[fswarn,text width=34mm,minimum height=9mm,font=\small,right=of s1] (s2) {\textbf{Not supported}\\CUHK students in general};
+\node[fswarn,text width=34mm,minimum height=9mm,font=\small,right=of s2] (s3) {\textbf{Not supported}\\what sleep ``should'' be};
+\draw[fsarrow,line width=1pt] (s1) -- (s2);
+\draw[fsarrow,line width=1pt] (s2) -- (s3);
+\end{tikzpicture}\par}
+\FSID{3.8.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 3.8.1, 3.8.2 | FS-STAGE: predict
+\begin{frame}[label=fs38-predict-exercises]{Predict First: Exercises}
+\FSPredict{the exercises use fresh data, not the lab file. In Exercise I two tools report different third quartiles for the same 12 values; predict whether one must be wrong, and what you will ask each tool before judging.}
+\begin{itemize}\fsitems[0.4em]
+\item In the self-study build, each answer sits on its own frame after its exercise: \FSKey{attempt the exercise first}, and only then read the answer frame that follows it.
+\end{itemize}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+% FS-ID: 3.8.1, 3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fs38-exercises-i]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item A synthetic file \FSSynthetic{} records weekly library hours for $12$ students as $2,3,4,4,5,6,7,8,9,10,12,15$. Tool A reports $Q_1=4.00$ and $Q_3=9.25$ hours, while tool B reports $Q_1=4.00$ and $Q_3=9.75$ hours and calls tool A's value ``an error''. Adjudicate this dispute, name the rule behind each value, and give the interquartile range under each rule.
+\end{enumerate}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs38-exercises-i-answer]{Exercises I: Answer (Self-Study)}
+\FSAnswer{\FSGood{Neither tool is in error}, because tool A used the \FSConcept{inclusive} rule (R type 7, numpy linear), under which $Q_3=9.25$ hours, while tool B used the \FSConcept{exclusive} rule (R type 6, numpy weibull), under which $Q_3=9.75$ hours; $Q_1=4.00$ hours under both rules. The inclusive IQR is $9.25-4.00=5.25$ hours, and the exclusive IQR is $9.75-4.00=5.75$ hours. You should log the row as a convention difference, and you should compare interquartile ranges only within one rule.}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1, 3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fs38-exercises-ii]{Exercises II}
+\begin{enumerate}\setcounter{enumi}{1}\fsitems[0.9em]
+\item A synthetic file \FSSynthetic{} records daily steps, in thousands, for $8$ students as $4.2,5.1,5.8,6.4,7.0,7.6,8.3,9.5$, and $2$ further rows are blank. An illustrative tool reports a mean of $6.74$ thousand steps on $n=10$ rows, together with a standard deviation of $1.53$ thousand steps. Explain how the mean can be right while both $n$ and the standard deviation are wrong, give the correct summaries, and classify the mistake with an H-code.
+\end{enumerate}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs38-exercises-ii-answer]{Exercises II: Answer (Self-Study)}
+\FSAnswer{The tool \FSWarn{filled} the \FSNum{$2$} blank rows with the mean value of $6.7375$ thousand steps. Filling at the mean leaves the mean unchanged, but the filling inflates $n$ to $10$ and shrinks the standard deviation from the correct $s_{n-1}=1.732$ thousand steps (on $n=8$ recorded values, median $6.7$) to $1.527$ thousand steps. The mistake is \FSHcode{H1} under the ruling in \emph{An H-Coding Ruling for This Lab}, because the tool manufactured values for the missing rows and the wrong standard deviation is the consequence. The \emph{Count} step catches this mistake before the \emph{Recompute} step is even needed.}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1, 3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fs38-exercises-iii]{Exercises III}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.9em]
+\item Consider a synthetic file \FSSynthetic{} that records the following waiting times,
+in minutes: $4,5,5,6,7,7,8,9,10,12$. Tool A reports $Q_1=5.25$ and
+$Q_3=8.75$, while tool B reports $Q_1=5.00$ and $Q_3=9.25$. Both tools
+report a mean of $7.30$, a median of $7.00$ and a standard deviation of
+$2.50$. Which tool is wrong?
+\end{enumerate}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+
+\begin{frame}[label=fs38-exercises-iii-cont]{Exercises III (continued)}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+  title={Waiting times (synthetic data, $n=10$): one dataset, two quartile rules},
+  xlabel={waiting time (minutes)},ylabel={records},xmin=3,xmax=13,ymin=0,ymax=3.4,
+  ytick={0,1,2,3},xtick={4,6,8,10,12}]
+\addplot[ybar,bar width=14pt,fill=FSBlue!50,draw=FSNavy,line width=1pt]
+  table[x=x,y=y,col sep=comma]{data/fig_exercise_waiting_hist.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs38-exercises-iii-cont-answer]{Exercises III (continued): Answer (Self-Study)}
+\FSAnswer{\FSGood{Neither tool is wrong}, because tool A used the \FSConcept{inclusive} rule
+while tool B used the \FSConcept{exclusive} rule. The mean, the median and the sample
+standard deviation of $2.4967$ minutes all agree between the two tools.
+The log entry is therefore a ``convention difference'', provided that each
+tool states its rule when it is asked.}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1, 3.8.2 | FS-STAGE: practice
+\begin{frame}[label=fs38-exercises-iv]{Exercises IV}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.9em]
+\item Write the one-sentence scoped claim that the waiting-time file of
+the previous exercise supports. Then write one sentence that the file
+does not support, and say why the file cannot support it.
+\end{enumerate}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs38-exercises-iv-answer]{Exercises IV: Answer (Self-Study)}
+\FSAnswer{The \FSGood{supported claim} is the following sentence. ``In these 10
+synthetic records, waiting time averaged $7.30$ min (median $7.00$, SD
+$2.50$, $n=10$).'' The file does \FSWarn{not support} any claim about the clinic's
+patients in general, and it does not support the claim that the waits are
+``too long''. No sampling design is given for these records, and no
+threshold for an acceptable wait is given either.}
+\FSID{3.8.1, 3.8.2}
+\end{frame}
+\fi
+% Verified answers/reveals appendix: self-study build only, after the exercises
+% (Copilot Stage 5, W3-B). Teaching build reveals these frames in place earlier
+% in the deck, so this appendix is not duplicated there. Keep copies in sync.
+\ifFSselfstudy
+\begin{frame}[label=fs38-stop-verified-reveals]{Stop: Verified Answers and Reveals (Self-Study)}
+\begin{itemize}\fsitems[0.55em]
+\item \FSWarn{Stop.} Read beyond this divider only after all three tool outputs are saved, your discrepancy log is drafted, and you have attempted the exercises.
+\item The frames that follow are the verified answers and the quartile, SD and histogram reveals. In the teaching build the instructor reveals them in place after the class attempt; in this self-study build they were moved here, after the exercises, so that they could not leak into your independent runs.
+\item Compare each reveal against your own log first, and only then amend the log: every difference you now find is itself a row, with its H-code or its convention note.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: verify
+\begin{frame}[label=fs38-the-correct-answers-known-in]{The Correct Answers, Known in Advance}
+\begin{itemize}\fsitems[0em]
+\item Read this frame \FSWarn{only after} all three runs have been saved, as the Stop divider before this appendix required.
+\item You should not have used this frame, or the reveal frames that follow it, until all outputs were saved, because independence is what the lab tests.
+\item Every tool will be scored against the \FSGood{verified values} below.
+\end{itemize}
+\relax{\centering
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Variable & $n$ used & Mean & Median & SD ($n-1$) & $Q_1$ & $Q_3$\\\midrule
+\texttt{sleep\_hours} (h) & 56 & 6.91 & 7.00 & 0.83 & 6.40 & 7.43\\
+\texttt{commute\_min} (min) & 58 & 45.45 & 45.50 & 20.18 & 32.50 & 59.75\\\bottomrule
+\end{tabular}\par}
+\vspace{-1mm}
+\begin{itemize}\fsitems[0em]
+\item The quartiles use the \FSConcept{inclusive} rule, which is Excel's
+\texttt{QUARTILE.INC} and R's type 7 rule.
+\item Sleep ranges from $5.2$ to $9.0$ hours (range $3.8$), and commute ranges from $5$ to $91$ minutes (range $86$).
+\item The synthetic survey has \FSNum{$60$ rows}, and sleep is missing in $4$ of
+them ($3$ blank and $1$ \texttt{unknown}), while commute is missing in
+$2$ rows, both coded \FSWarn{$-99$}.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs38-teaching-case-three-quartiles-all]{Teaching Case: Three Quartiles, All ``Correct''}
+\begin{itemize}\fsitems[0.15em]
+\item Topic 3.4 warned us that \FSConcept{quartile conventions} differ from tool to
+tool.
+\item The figure below shows the resulting discrepancy, and this
+discrepancy is \FSGood{not an error}, provided that the \FSKey{method is named}.
+\item This is a reveal frame, to be read only after the attempt, just as
+with the table in \emph{The Correct Answers, Known in Advance}.
+\end{itemize}
+\vspace{-4mm}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+  title={$Q_3$ for sleep: 7.43, 7.45 or 7.48 hours, depending on the rule ($n=56$)},
+  xlabel={sleep (hours)},ylabel={convention},
+  xmin=7.30,xmax=7.60,ymin=0.4,ymax=3.6,
+  ytick={1,2,3},yticklabels={inclusive,median of halves,exclusive},
+  xtick={7.35,7.40,7.45,7.50,7.55}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,nodes near coords,
+  nodes near coords style={font=\small\bfseries,anchor=west},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_q3.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{-4mm}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs38-reading-the-three-quartiles]{Reading the Three Quartiles}
+\begin{itemize}\fsitems[0.7em]
+\item The data in the figure come from the synthetic survey, and the first
+quartile is \FSNum{$Q_1=6.40$ hours} under all three rules.
+\item For commute, the same three rules give a first quartile of $32.50$,
+$32.00$ or $31.75$ minutes, so the convention matters there as well.
+\item Excel's \texttt{QUARTILE.INC} function, R's type 7 rule, and the
+linear interpolation in NumPy and pandas are all \FSConcept{inclusive} rules.
+\item These three tools should therefore \FSGood{agree exactly} with one another,
+and any disagreement among them would need a different explanation.
+\item The takeaway is that a gap of $0.05$ hours in $Q_3$ is a
+\FSConcept{convention difference} that you record in the log, and it is not an
+H-code, unless a tool claims a method that it did not actually use.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example
+\begin{frame}[label=fs38-two-sd-discrepancies-that-are]{Two SD Discrepancies That Are Real Errors}
+\begin{example}
+Suppose that the illustrative outputs for the sleep standard deviation
+disagree, so that one tool says $0.82$ hours and another tool says \FSNum{$0.80$}
+hours. Suppose also that your \FSGood{verified} sample standard deviation is \FSNum{$0.83$}
+hours, based on $n=56$ recorded values. Which tool made which mistake?
+\end{example}
+\begin{proposition}[Mean-filling shrinks spread]
+Suppose that $m$ missing values are filled with the observed mean
+$\bar x$. Then the mean is unchanged, and the sample variance is
+multiplied by $(n-1)/(n+m-1)$, which is less than $1$.
+\end{proposition}
+\begin{itemize}\fsitems[0.4em]
+\item The proposition hints at one mistake, because filling at the mean
+can only \FSWarn{shrink the spread}.
+\item We prove it next, and we then recompute each variant.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example
+\begin{frame}[label=fs38-proof-that-meanfilling-shrinks-the]{Proof That Mean-Filling Shrinks the Variance}
+\begin{proofup}
+Each filled value sits \FSKey{exactly at the mean}, so each filled value
+contributes \FSNum{$0$} to the sum of squared deviations. The sum
+$S=\sum (x_i-\bar x)^2$ is therefore unchanged by the filling, and only
+the divisor grows. We consequently obtain
+\[
+s_{\text{filled}}^2=\frac{S}{n+m-1}
+=\frac{n-1}{n+m-1}\cdot\frac{S}{n-1}=\frac{n-1}{n+m-1}s_{n-1}^2,
+\]
+which is exactly the shrinkage factor that the proposition claimed. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item The proof shows why the mean can stay correct while the standard
+deviation goes \FSWarn{wrong}, because the filling changes the \FSKey{divisor} and the
+count, but it changes neither the mean nor the sum of squares.
+\item We now put numbers into this argument for the sleep variable.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-only-one-sd-is-the]{Only One SD Is the Statistic You Asked For}
+\begin{itemize}\fsitems[0.6em]
+\item We recompute each variant of the sleep standard deviation in turn,
+and the figure below collects the three results.
+\item The correct sample standard deviation is $s_{n-1}=0.831$ hours, the
+population divisor gives \FSNum{$s_n=0.823$ hours}, and mean-filling to \FSNum{$n=60$}
+gives \FSNum{$s_{\text{filled}}=0.802$ hours}, exactly as the proposition
+predicted.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,
+  title={Only $0.831$ h is the requested sample SD},
+  xlabel={sleep SD (hours)},ylabel={variant},
+  xmin=0.79,xmax=0.875,ymin=0.4,ymax=3.6,
+  ytick={1,2,3},yticklabels={mean-filled $n=60$,population $n=56$,sample $n=56$},
+  xtick={0.80,0.81,0.82,0.83,0.84}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,nodes near coords,
+  nodes near coords style={font=\small\bfseries,anchor=west},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_sd_variants.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-same-symptom-different-diagnosis]{Same Symptom, Different Diagnosis}
+\begin{itemize}\fsitems[0.9em]
+\item The reported value of \FSNum{$0.82$ hours} is a \FSConcept{divisor issue} that you
+should clarify with the tool, because the tool divided by $n$ where the
+prompt asked for the sample divisor $n-1$.
+\item The reported value of \FSNum{$0.80$ hours} is a \FSWarn{more serious} matter, because
+the tool \FSWarn{manufactured four data values} at the mean, as Topic 3.7 warned
+against.
+\item The two outputs therefore show the same symptom, namely a standard
+deviation that is too small, but they have different diagnoses.
+\item You should log the cause that you \FSGood{demonstrated by recomputation}, and
+you should not log the first explanation that merely sounds plausible.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: visual, verify
+\begin{frame}[label=fs38-charts-are-outputs-too-check]{Charts Are Outputs Too: Check Them Against Counts}
+\begin{itemize}\fsitems[0.5em]
+\item Each tool draws its \FSConcept{histogram} with the \FSKey{specified bins} in the lab prompt.
+\item You should \FSKey{verify the picture} against your own \FSConcept{frequency table}
+\FSWarn{before} you believe the tool's description of the picture.
+\item This is a reveal frame, to be read only after the attempt, as with
+the earlier reveal frames in this appendix.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,
+  title={Sleep histogram to verify: bin counts 7, 19, 25, 4, 1 must sum to $n=56$},
+  ybar,bar width=50pt,ymin=0,ymax=34,ytick={0,10,20,30},
+  xmin=4.8,xmax=10.2,xtick={5.5,6.5,7.5,8.5,9.5},
+  xticklabels={{[5,6)},{[6,7)},{[7,8)},{[8,9)},{[9,10)}},
+  xlabel={sleep (hours)},ylabel={students},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[x=x,y=y,col sep=comma]{data/fig_sleep_hist.csv};
+\addplot[FSTeal,line width=1.4pt,dashed,mark=none,sharp plot,nodes near coords,
+  nodes near coords style={font=\small\bfseries,text=FSTeal,anchor=west,xshift=14mm},
+  point meta=explicit symbolic]
+  table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_median_line.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: visual, verify
+\begin{frame}[label=fs38-reading-the-histogram-against-the]{Reading the Histogram Against the Counts}
+\begin{itemize}\fsitems[0.8em]
+\item The histogram comes from the synthetic survey, and the $4$ missing
+sleep values are excluded from it, which is why the bars sum to \FSNum{$n=56$}.
+\item The commute histogram uses bins of $20$ minutes starting from $0$,
+and its bin counts are \FSNum{$6$, $16$, $21$, $13$ and $2$}, which sum to
+$n=58$.
+\item The takeaway is that the bin width, the boundary rule and the bin
+counts are all \FSGood{checkable numbers}, and you should check them as numbers.
+\item A chart whose bars \FSWarn{do not sum} to the $n$ used has already failed
+the Count step of the \FSConcept{C.R.O.S.S.} checklist, whatever its
+description may claim.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: example, verify
+\begin{frame}[label=fs38-transfer-reading-a-chart-is]{Transfer: Reading a Chart Is a Separate Skill}
+\begin{fsexample}[An illustrative AI chart misreading, invented for this slide]
+Suppose an AI tool is shown the commute histogram from this lab and
+describes it as follows: ``most students commute for 60 to 80 minutes,
+and very few commute for under 40 minutes.'' The bin counts, however,
+are $6$, $16$, $21$, $13$ and $2$, so the densest bin is $[40,60)$
+minutes and $22$ of the $58$ recorded commutes are under $40$ minutes.
+The description is fluent, confident and wrong about the chart in
+front of it.
+\end{fsexample}
+\begin{itemize}\fsitems[0.8em]
+\item The failure in this example was \FSWarn{not an arithmetic failure}, because
+the tool was \FSKey{reading positions off axes} and then describing those
+positions fluently.
+\item Your own histogram check has the same two layers, because you must
+first read the chart \FSGood{correctly} and only then judge its description.
+\end{itemize}
+\FSID{3.8.1}
+\end{frame}
+\fi
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs38-prompt-card]{Prompt Card: Summaries Across Tools}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [context] with synthetic or
+approved open data on my CUHK Copilot account. The file [file] has [n]
+rows; [var1] is [type, unit, missing codes] and [var2] is [type, unit,
+missing codes]. My question is [centre / spread / quartiles / shape, and
+whether tools agree]. Please write R (base R) and Python (pandas, numpy)
+code that prints rows read and missing values by code first, then
+reports n used, mean, median, sample SD, Q1, Q3, minimum, maximum and
+range, stating the quartile method and SD divisor, draws histograms with
+exactly these bins [bins] and prints the bin counts, and checks what the
+alternative conventions give. No randomness, so no seed is needed; say
+so. Separate results, interpretation and assumptions; no causal
+language; no claims beyond this file. Follow the five-clause prompt
+contract.
+\end{lstlisting}
+
+Ship this card with your work: the prompt, the transcript, the code files, the verbatim outputs, the data and the discrepancy log together make the lab reproducible.
+\FSID{3.8.1}
+\end{frame}
+
+% AI-ERROR-CASEBOOK W3-4 G4
+\section{Authentic AI Error Case}
+\begin{frame}[label=fs38-case-w34]{Authentic Case W3-4: H-Code Activity Reference}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item This is a \FSKey{Type L} case, a labelling drift: the draft Topic 3.4 said to record H3 when a tool claims a single ``correct'' quartile, and a draft ruling in this topic coded a wrong-divisor claim as H3 as well.
+\item Add both rows to the Topic 1.5 H-code re-coding activity and to your discrepancy log in this topic.
+\end{itemize}
+\FSPredict{Using the definitions from Topics 1.5 and 1.6, what code belongs to a certainty claim, and what code belongs to choosing the wrong divisor?}
+\FSID{3.8}
+\end{frame}
+\begin{frame}[label=fs38-case-w34-answer]{Authentic Case W3-4: The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item A claim that one quartile is the single correct answer is a \FSKey{certainty claim}, so it is \FSHcode{H4} by Topic 1.5's own definition, not H3.
+\item Choosing the wrong standard-deviation divisor is a \FSKey{method choice}, so it is \FSHcode{H2} as Topic 1.6 states, whereas H3 is reserved for the right method carried out with wrong arithmetic.
+\item The classification scheme itself had drifted as the author wrote, which is exactly why the Topic 1.5 activity asks independent coders to compare codes and expose ambiguous decision rules.
+\item In your log, code by the \FSConcept{decision rule} and cite the definition you used, rather than copying the nearest earlier example.
+\end{itemize}
+\FSID{3.8}
+\end{frame}
+\begin{frame}[label=fs38-case-g4]{What Good Looks Like (G4): Same Symptom, Different Diagnosis}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Positive exemplar} --- material produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because it models good practice rather than an error.
+\item A sleep standard deviation of $0.82$ hours comes from the population divisor, while $0.80$ hours comes from four manufactured values filled in at the mean.
+\item The two wrong numbers look almost identical, but the second is more serious because it \FSWarn{invents data} rather than merely choosing a convention.
+\item \FSGood{Fingerprinting which mistake produces a number} tells you how serious it is, where simply noting that it is wrong does not.
+\end{itemize}
+\FSID{3.8}
+\end{frame}
+
+\section{Copy-Ready Prompts Appendix}
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Copy each prompt in this appendix exactly as shown, as plain text.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Summarise my survey data and draw some histograms. What do the results
+say about CUHK students?
+\end{lstlisting}
+
+This weak prompt is shown only so that you can recognise and avoid it.
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-improved]{Copy-Ready Prompts: Improved Prompt}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major in a CUHK lab auditing summaries across
+tools. I am using my CUHK Copilot account with synthetic teaching data
+only. The file w02_survey_synthetic.csv has 60 rows and 6 columns: id
+(integer), faculty (nominal), year (integer), sleep_hours (numeric,
+hours; missing = blank or the text unknown), commute_min (numeric,
+minutes; missing = code -99) and satisfaction_1to5 (ordinal, 1-5). My
+question is: what are the centre, spread, quartiles and shape of
+sleep_hours and commute_min, and do the tools agree?
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-improved2]{Copy-Ready Prompts: Improved Prompt (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (pandas and numpy) that:
+(1) prints the rows read and the missing values by code first; (2) then
+reports n used, mean, median, sample SD, Q1, Q3, minimum, maximum and
+range for both variables, stating the quartile method and the SD
+divisor; (3) draws histograms with exactly these bins -- sleep in 1-hour
+bins [5,6), [6,7), [7,8), [8,9), [9,10); commute in 20-minute bins
+[0,20), [20,40), [40,60), [60,80), [80,100) -- and prints the bin
+counts; (4) checks the conventions: which quartile type and SD divisor
+each function uses by default, and what the alternative conventions
+give.
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-improved2b]{Copy-Ready Prompts: Improved Prompt (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+There is no randomness, so no seed is needed; say so. Present computed
+results, interpretation and assumptions in separate sections, with no
+causal language and no claims beyond this file. Follow the five-clause
+prompt contract pasted above, show the code or formula for every number,
+and say whether you executed it.
+\end{lstlisting}
+
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-followups]{Copy-Ready Prompts: Follow-Up Prompts}
+\FSKey{Debugging:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Here is the error message I got: [paste it]. The sleep_hours column
+contains blanks and the text unknown. Explain the error and give me
+corrected code, showing what changed.
+\end{lstlisting}
+
+\FSKey{Explain the code:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Explain each line of this code, and tell me what every default argument
+does -- especially the quartile type in R, the quantile method in numpy,
+and ddof in the SD functions.
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs38-appendix-followups2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+\FSKey{Check conventions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Recompute Q1 and Q3 with the exclusive quartile rule and the SD with the
+other divisor, and tell me which numbers change and by how much.
+\end{lstlisting}
+
+\FSKey{Cross-check the plot:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Draw the commute histogram with the same bins in both R and Python and
+print the bin counts from each. Do the counts sum to the n used?
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}
+
+% FS-ID: 3.8.1 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs38-appendix-card]{Copy-Ready Prompts: Prompt Card}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [context] with synthetic or
+approved open data on my CUHK Copilot account. The file [file] has [n]
+rows; [var1] is [type, unit, missing codes] and [var2] is [type, unit,
+missing codes]. My question is [centre / spread / quartiles / shape, and
+whether tools agree]. Please write R (base R) and Python (pandas, numpy)
+code that prints rows read and missing values by code first, then
+reports n used, mean, median, sample SD, Q1, Q3, minimum, maximum and
+range, stating the quartile method and SD divisor, draws histograms with
+exactly these bins [bins] and prints the bin counts, and checks what the
+alternative conventions give. No randomness, so no seed is needed; say
+so. Separate results, interpretation and assumptions; no causal
+language; no claims beyond this file. Follow the five-clause prompt
+contract.
+\end{lstlisting}
+\FSID{3.8.1}
+\end{frame}

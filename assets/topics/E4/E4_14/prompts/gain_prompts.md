@@ -3,13 +3,13 @@
 ## Weak prompt (do not use; never before the submission gate)
 
 ```
-Scores went up. Analyse gain_summary_synthetic.csv and tell me if the elective works.
+Scores went up. Analyse gain_summary_synthetic.csv (scoped: E4_14/gain_summary_synthetic.csv) and tell me if the elective works.
 ```
 
-## Improved prompt (paste after the five-clause contract, Topic 1.9; post-gate only)
+## Improved prompt (paste after the five-clause contract, Topic 1.4; post-gate only)
 
 ```
-I am a student debriefing a synthetic teaching illustration after submitting a post-check. The file 'gain_summary_synthetic.csv' has 1 row and 5 columns: cohort, enrolled, completers, mean_gain_pp and sd_gain_pp. The values are enrolled 45 students, completers 38 students, mean gain 9.5 percentage points and standard deviation of individual gains 8.0 percentage points. There are no missing-value codes. My question is: what are the attrition rate, the standard error of the mean gain and the 95 percent t interval for the mean gain among completers, and what may that interval not be used to claim?
+I am a student debriefing a synthetic teaching illustration after submitting a post-check. The file 'gain_summary_synthetic.csv' (scoped: E4_14/gain_summary_synthetic.csv) has 1 row and 5 columns: cohort, enrolled, completers, mean_gain_pp and sd_gain_pp. The values are enrolled 45 students, completers 38 students, mean gain 9.5 percentage points and standard deviation of individual gains 8.0 percentage points. There are no missing-value codes. My question is: what are the attrition rate, the standard error of the mean gain and the 95 percent t interval for the mean gain among completers, and what may that interval not be used to claim?
 Please write R code (base R only) and Python code (pandas, numpy and scipy) that: (1) prints the number of rows and missing cells first; (2) prints enrolled, completers and the attrition percent; (3) computes the standard error as the standard deviation divided by the square root of completers; (4) uses the t critical value with completers minus 1 degrees of freedom and prints the interval; (5) checks item 1 as 18.0 divided by 4.0 times 6.0 and item 3 as 58 minus 42, all divided by 8. Name the interval method and its degrees of freedom. Do not claim that the gain proves the elective caused improvement, and do not generalise beyond completers. State the assumptions and the attrition, equating and practice-effect limits. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 ```
 

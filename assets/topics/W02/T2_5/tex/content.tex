@@ -1,0 +1,1143 @@
+% Topic 2.5 Bias | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Sources: IMS2 (CC BY-SA 3.0) examples attributed on frames; Literary Digest/Gallup
+% account from Squire (1988), Lusinchi (2012), Stephan (1938) (credits frame);
+% synthetic scenarios labelled; numbers verified in
+% data/verify_T2_5_v14.py; dataset data/survey_frame_synthetic.csv
+\section{Introduction}
+% FS-ID: 2.5 | FS-STAGE: predict
+\begin{frame}[label=fs25-predict-intro]{Predict First: Introduction}
+\FSPredict{Before we define anything, predict: one poll mails about ten million ballots and another polls tens of thousands of people, and they disagree about an election. Which one would you trust, and what else would you want to know before deciding? Keep your answer; we test it in this topic.}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: question
+\begin{frame}[label=fs25-intro]{Introduction}
+\FSLO{W2.3 --- Identify selection, non-response, response and measurement bias in a data-collection plan.}
+\begin{itemize}\fsitems[0.7em]
+\item In this topic we study \FSConcept{bias}: the systematic error that a flawed data-collection process repeats every time it runs.
+\item We first name five biases --- selection, undercoverage, non-response, response and measurement --- and locate each one in the data pipeline.
+\item We then study \FSKey{question wording}, where the words themselves act as the measuring instrument.
+\item Finally we measure two biases numerically in a synthetic survey file, using AI to generate code that we run and audit ourselves.
+\end{itemize}
+\FSID{2.5}
+\end{frame}
+
+\section{Selection, undercoverage, non-response, response and measurement bias}
+% FS-ID: 2.5.1 | FS-STAGE: predict
+\begin{frame}[label=fs25-predict-bias-types]{Predict First: Selection, undercoverage, non-response, response and measurement bias}
+\FSPredict{if a survey reaches only students who live in halls, will surveying ten times as many hall students fix the problem? What exactly would the larger sample estimate well?}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: question
+\begin{frame}[label=fs25-01]{Bigger Is Not Better: Two Polls, One Election}
+\begin{itemize}\fsitems[0.55em]
+\item In the year $1936$, the \emph{Literary Digest} mailed about \FSNum{$10$ million} ballots to its subscribers and to people on telephone and car-owner lists, and it predicted a landslide victory for Landon.
+\item Only about \FSNum{$2.4$ million} ballots were returned --- a response rate of roughly \FSNum{$24\%$} --- so the published result describes the minority who chose to reply, not everyone who was mailed a ballot.
+\item Gallup used a \FSKey{far smaller} sample of \FSKey{tens of thousands} of people, selected to mirror the electorate, and Gallup predicted that Roosevelt would win the election.
+\item \FSGood{Roosevelt did win} the election, so we should ask what went wrong with the \FSWarn{much larger poll}.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: question, visual
+\begin{frame}[label=fs25-02]{Two Polls, One Election: The Sizes Compared}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=2.9cm,xbar,bar shift=0pt,bar width=20pt,xmode=log,log basis x=10,
+  xmin=1000,xmax=3e7,ymin=0.35,ymax=2.65,ytick={1,2},yticklabels={Gallup (right),Literary Digest (wrong)},
+  xlabel={people polled or ballots mailed (log scale)},title={Far larger, still wrong}]
+\addplot[fill=FSGreen!55,draw=FSGreen] table[col sep=comma,x=gallup,y=cat]{data/fig_polls.csv};
+\addplot[fill=FSError!55,draw=FSError] table[col sep=comma,x=digest,y=cat]{data/fig_polls.csv};
+\node[font=\small\bfseries,anchor=west] at (axis cs:65000,1) {tens of thousands};
+\node[font=\small\bfseries,anchor=east] at (axis cs:9000000,2) {about 10 million mailed};
+\end{axis}
+\end{tikzpicture}\par}
+The Gallup bar is drawn at $50{,}000$ only to show the order of magnitude: secondary sources put Gallup's final sample at about $50{,}000$, whereas Stephan (1938), writing at the time, put the number reached at about $200{,}000$, so the sources conflict and we claim no precise Gallup size. Of the \emph{Digest}'s roughly $10$ million mailed ballots, only about $2.4$ million (roughly $24\%$) came back.
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-02b]{What Actually Went Wrong in 1936}
+\begin{itemize}\fsitems[0.45em]
+\item The conventional story blames the frame alone: telephone and car owners in $1936$ were better off and leaned towards Landon. That bias was real, but on its own it is \FSWarn{not sufficient} to explain the failure.
+\item Re-analyses using Gallup's own $1937$ data (Squire, 1988; Lusinchi, 2012) show that \FSKey{non-response did most of the damage}: with only about $24\%$ of ballots returned, the people who replied differed systematically from those who did not, and had everyone mailed a ballot replied, the \emph{Digest} would at least have picked Roosevelt. Telephone and car owners, after all, also favoured Roosevelt.
+\item So the $1936$ failure combines \FSConcept{undercoverage} (the lists) with \FSConcept{non-response bias} (who replied), and mailing more ballots through the same process would have repeated both.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+\begin{frame}[label=fs25-02c]{What Actually Went Wrong in 1936 (continued)}
+\begin{itemize}\fsitems[0.45em]
+\item Nor is ``small and carefully selected'' the moral: Gallup's quota-style selection itself failed in $1948$, wrongly favouring Dewey over Truman. The durable lesson is \FSKey{probability sampling} with known inclusion chances, plus serious attention to non-response.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-03]{Bias Is Systematic Error}
+\begin{definition}[Bias of an estimator]
+Suppose that $\hat\theta$ estimates a population quantity $\theta$, and suppose that the samples come from a given data-collection process. The \FSConcept{bias} of the process is defined by the equation
+\begin{align*}
+\textcolor{FSError}{\text{Bias}(\hat\theta)}=\E(\hat\theta)-\theta.
+\end{align*}
+In this definition, the population quantity $\theta$ is fixed. The expectation $\E(\hat\theta)$ averages $\hat\theta$ over hypothetical repetitions of the \emph{whole} process, and those repetitions include the sampling stage, the response stage and the measurement stage. We call the process \FSConcept{unbiased} when $\text{Bias}(\hat\theta)=0$.
+\end{definition}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-04]{Reading the Definition of Bias}
+\begin{itemize}\fsitems[0.9em]
+\item Bias is a property of the \FSKey{process} that produces the data, and it is not a property of one unlucky sample.
+\item If we repeat the same flawed process many times, then the \FSWarn{same wrong centre} will reappear in the repeated estimates.
+\item By contrast, \FSConcept{random} sampling error changes its sign from sample to sample, and it averages towards zero over repetitions.
+\item In this topic, we shall name five ways in which a process can be systematically wrong.
+\item We shall also explain why collecting more data through the same flawed process \FSWarn{repairs none of those five problems}.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs25-05]{Where Each Bias Enters the Pipeline}
+The data pass through several stages, and each bias is a \FSWarn{leak} at one stage, so a \FSGood{genuine repair must act at that stage}.\par
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm,
+  stage/.style={draw=FSNavy,rounded corners=3pt,fill=FSBlue!10,align=center,
+    minimum width=42mm,minimum height=7mm,font=\small\bfseries},
+  leak/.style={draw=FSError,rounded corners=3pt,fill=FSError!10,align=center,
+    minimum width=46mm,minimum height=7mm,font=\small}]
+\node[stage] (pop) {Target population};
+\node[stage,below=of pop] (frame) {Sampling frame};
+\node[stage,below=of frame] (samp) {Sampled units};
+\node[stage,below=of samp] (resp) {Respondents};
+\node[stage,below=of resp] (rec) {Recorded values};
+\draw[fsarrow] (pop) -- (frame); \draw[fsarrow] (frame) -- (samp);
+\draw[fsarrow] (samp) -- (resp); \draw[fsarrow] (resp) -- (rec);
+\node[leak,right=10mm of frame] (l1) {\textbf{undercoverage}: part of population absent};
+\node[leak,right=10mm of samp] (l2) {\textbf{selection}: process favours some units};
+\node[leak,right=10mm of resp] (l3) {\textbf{non-response}: respondents differ};
+\node[leak,right=10mm of rec] (l4) {\textbf{response + measurement}: values shifted};
+\draw[fsdash] (frame) -- (l1); \draw[fsdash] (samp) -- (l2);
+\draw[fsdash] (resp) -- (l3); \draw[fsdash] (rec) -- (l4);
+\end{tikzpicture}\par}
+We should first ask at which stage the data stopped representing the population.
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-06]{Whose Data? Selection and Undercoverage}
+\begin{itemize}\fsitems[0.9em]
+\item The first three biases in this topic decide \emph{whose} data we obtain.
+\item We call the first bias \FSConcept{selection bias}, and it arises when the selection process favours some units over other units.
+\item For example, an investigator creates selection bias when the investigator hand-picks graduates who look ``typical''.
+\item We call the second bias \FSConcept{undercoverage}, and it arises when part of the population is missing from the sampling frame.
+\item The people who are missing from the frame \FSWarn{can never be sampled}, so a poll based on a telephone list never reaches people who have no telephone.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-07]{Whose Data? Non-Response}
+\begin{itemize}\fsitems[0.9em]
+\item We call the third bias \FSConcept{non-response bias}, and it arises when the people who respond differ systematically from the people who do not respond.
+\item For example, suppose that only \FSNum{30\%} of the sampled people respond to a survey.
+\item The low response rate is a \FSWarn{warning sign}, but the bias itself comes from the \FSKey{difference between respondents and non-respondents}.
+\item \FSWarn{No repair at the analysis stage} can create data from people who never entered the data file.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-08]{What Values? Response Bias}
+\begin{itemize}\fsitems[0.8em]
+\item The last two biases decide \emph{what values} we record for the people whom we do reach.
+\item We call the fourth bias \FSConcept{response bias}, and it arises when respondents give answers that \FSWarn{differ systematically from the truth}.
+\item For example, students may under-report their smoking when a teacher asks them about it.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-09]{What Values? Measurement Bias}
+\begin{itemize}\fsitems[0.8em]
+\item We call the fifth bias \FSConcept{measurement bias}, and it arises when the instrument or the procedure records values that are systematically wrong.
+\item For example, a scale that reads \FSNum{1\,kg} light shifts every recorded weight in the same direction.
+\item The sample can therefore be \FSGood{perfectly representative} while the recorded values are \FSWarn{still shifted}.
+\item Question wording, which we study later in this topic, is measurement bias in which the words act as the instrument.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-10]{Scenario: A Sensor That Reads High (Engineering)}
+\begin{itemize}\fsitems[0.4em]
+\item Suppose that a \FSKey{synthetic} low-cost roadside air-quality sensor in Hong Kong has the hypothetical calibration $\text{recorded}=1.2\times\text{true}+5$, in $\mu$g/m$^3$. \FSSynthetic{}
+\item The sensor is a \FSConcept{measurement instrument}, so we should ask what its readings do to an average.
+\end{itemize}
+
+Every reading is \FSWarn{shifted upwards}, so averaging more readings averages the same shift.
+\FSID{2.5.1}
+\end{frame}
+
+\begin{frame}{Scenario: A Sensor That Reads High (Engineering) --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,
+  xlabel={true concentration ($\mu$g/m$^3$)},ylabel={recorded ($\mu$g/m$^3$)},
+  title={Calibration: recorded $=1.2\times$ true $+5$},
+  xmin=0,xmax=40,ymin=0,ymax=55,legend pos=north west]
+\addplot[FSGreen,dashed,line width=1.3pt] table[col sep=comma,x=true,y=perfect]{data/fig_sensor.csv};
+\addlegendentry{perfect calibration}
+\addplot[FSError,line width=1.5pt] table[col sep=comma,x=true,y=sensor]{data/fig_sensor.csv};
+\addlegendentry{this sensor (reads high)}
+\addplot[only marks,mark=*,mark size=3pt,FSError] table[col sep=comma,x=mark_true,y=mark_sensor]{data/fig_sensor.csv};
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:21,15) {true 20 $\to$ recorded 29};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-11]{Solution: Averaging Does Not Recalibrate}
+\begin{solution*}
+\relax{\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+True concentration & \FSNum{10} & \FSNum{20} & \FSNum{30}\\
+Recorded value & 17 & 29 & 41\\
+Bias at that level & \FSWarn{$+7$} & \FSWarn{$+9$} & \FSWarn{$+11$}\\
+\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The three true values average $20$, and the three recorded values average $(17+29+41)/3=29$, so the mean inherits a bias of \FSNum{$+9$} $\mu$g/m$^3$.
+\item Even $10{,}000$ readings taken when the true level is $20$ would average close to $29$, because the variance shrinks while the bias stays.
+\item The repair is therefore \FSGood{recalibration against a reference instrument}, and it is not a larger sample from the same sensor.
+\end{itemize}
+\end{solution*}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-naming-leak]{Example: Naming the Leak}
+\begin{example}
+In each of the following three designs, \FSKey{classify the flaw} and name the stage of the pipeline at which the flaw enters.
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that a commuting survey is sent only to students who live in halls.
+\item Suppose that a lecturer asks her own class how many hours each student studied during the previous week.
+\item Suppose that a clinic uses a miscalibrated blood-pressure cuff, and suppose that the cuff reads every patient $8$ units too high. The value of \FSNum{8 units} is a synthetic value.
+\end{enumerate}
+\end{example}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-13]{Solution: Naming the Leak}
+\begin{solution*}
+\begin{enumerate}\fsitems[0.8em]
+\item The commuting survey suffers from \FSGood{undercoverage} at the frame stage, because the commuters are not in the frame and \FSWarn{no sample size can include them}.
+\item The lecturer's question suffers from \FSGood{response bias} at the values stage, because \FSWarn{social desirability} pushes the reported study hours upwards.
+\item The clinic's cuff suffers from \FSGood{measurement bias} at the values stage, because \FSWarn{every reading shifts} by the same amount and the sample mean inherits that shift.
+\end{enumerate}
+\end{solution*}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: remark
+\begin{frame}[label=fs25-14]{Remark: One Symptom, Three Causes}
+\begin{itemize}\fsitems[0.9em]
+\item The three designs on the slide ``Example: Naming the Leak'' can all produce estimates that are systematically wrong.
+\item The same symptom nevertheless has \FSWarn{three different causes} in those three designs.
+\item Each cause needs a different repair, because each leak enters the pipeline at a different stage.
+\item We must therefore \FSKey{diagnose the stage of the leak} before we choose a remedy.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs25-15]{Bias versus Sampling Variability}
+Each estimate is one shot at $\theta$, and the \FSConcept{variability} is the scatter, whereas the \FSConcept{bias} is the displacement of the cluster.\par
+\relax{\centering
+\begin{tikzpicture}
+\foreach \r in {1.9,1.3,0.7}{\draw[FSGrey,line width=0.9pt] (0,0) circle (\r);}
+\fill[FSError] (0,0) circle (3pt);
+\node[font=\small\bfseries,FSError] at (0.6,0.3) {$\theta$};
+\foreach \x/\y in {0.4/0.3,-0.5/0.2,0.2/-0.6,-0.3/0.7,0.6/-0.4,-0.7/-0.5,0.3/0.85,-0.2/-0.2}
+  {\fill[FSBlue] (\x,\y) circle (3pt);}
+\node[font=\small\bfseries,align=center,FSGreen] at (0,-2.4) {unbiased: scatter centred on $\theta$};
+\begin{scope}[xshift=6.2cm]
+\foreach \r in {1.9,1.3,0.7}{\draw[FSGrey,line width=0.9pt] (0,0) circle (\r);}
+\fill[FSError] (0,0) circle (3pt);
+\node[font=\small\bfseries,FSError] at (0.6,0.3) {$\theta$};
+\foreach \x/\y in {0.4/0.3,-0.5/0.2,0.2/-0.6,-0.3/0.7,0.6/-0.4,-0.7/-0.5,0.3/0.85,-0.2/-0.2}
+  {\fill[FSAmber] (\x+0.95,\y+0.85) circle (3pt);}
+\node[font=\small\bfseries,align=center,FSError] at (0,-2.4) {biased: same scatter, shifted centre};
+\end{scope}
+\end{tikzpicture}\par}
+More shots tighten the cluster \FSWarn{without moving it back} to $\theta$, and the schematic distances are in estimator units rather than to scale.
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-mse]{Mean Squared Error: Variance plus Bias Squared}
+\begin{proposition}
+Suppose that $\hat\theta$ is any estimator of the population quantity $\theta$. The \FSConcept{mean squared error} of $\hat\theta$ then satisfies the identity
+\begin{align*}
+\E\bigl[(\hat\theta-\theta)^2\bigr]=\textcolor{FSBlue}{\Var(\hat\theta)}+\textcolor{FSError}{\bigl[\text{Bias}(\hat\theta)\bigr]^2} .
+\end{align*}
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The left-hand side of the identity measures the total squared error of the estimator.
+\item The right-hand side separates that total error into a \FSKey{variance term} and a \FSWarn{squared-bias term}.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs25-17]{Proof of the Mean Squared Error Identity}
+\begin{proofup}
+We write the error as $\hat\theta-\theta=(\hat\theta-\E\hat\theta)+(\E\hat\theta-\theta)$, and we then \FSKey{expand the square} of that sum. The expansion gives
+\begin{align*}
+\E\bigl[(\hat\theta-\theta)^2\bigr]
+&=\E\bigl[(\hat\theta-\E\hat\theta)^2\bigr]
+   +2(\E\hat\theta-\theta)\,\E\bigl[\hat\theta-\E\hat\theta\bigr]
+   +(\E\hat\theta-\theta)^2\\
+&=\Var(\hat\theta)+0+\bigl[\text{Bias}(\hat\theta)\bigr]^2.
+\end{align*}
+The middle term \FSGood{vanishes} because $\E[\hat\theta-\E\hat\theta]=0$ by the definition of expectation.
+\end{proofup}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: remark
+\begin{frame}[label=fs25-18]{Remark: Two Separate Error Budgets}
+\begin{itemize}\fsitems[0.9em]
+\item The identity on the slide ``Mean Squared Error: Variance plus Bias Squared'' shows that the total error has two separate budgets.
+\item The first budget is the \FSKey{variance}, and a larger sample size can \FSGood{buy this budget down}.
+\item The second budget is the \FSWarn{squared bias}, and a larger sample from the same process \FSWarn{does not reduce it}.
+\item We must therefore \FSGood{repair the process itself} when bias is the dominant part of the error.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-19]{Example: A Million Biased Observations}
+\begin{itemize}\fsitems[0.4em]
+\item Suppose that we estimate a proportion in the worst case $p=0.5$, so the variance is $p(1-p)/n=0.25/n$, and suppose that the process has a fixed bias of $b=0.03$, which is \FSNum{3 percentage points}. \FSSynthetic{}
+\item The scenario is \FSKey{synthetic}, and the figure shows how the root mean squared error changes as the sample size grows.
+\end{itemize}
+
+\FSID{2.5.1}
+\end{frame}
+
+\begin{frame}{Example: A Million Biased Observations --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,xmode=log,log basis x=10,
+  xlabel={sample size $n$ (log scale)},ylabel={RMSE},
+  title={Error floor = bias, however large $n$},
+  legend pos=north east,xmin=100,xmax=1000000,ymin=0,ymax=0.065,ytick={0,0.02,0.04,0.06},scaled y ticks=false]
+\addplot[FSError,line width=1.5pt] table[col sep=comma,x=n,y=biased]{data/fig_mse_curve.csv};
+\addlegendentry{biased, $b=0.03$}
+\addplot[FSGreen,line width=1.5pt] table[col sep=comma,x=n,y=unbiased]{data/fig_mse_curve.csv};
+\addlegendentry{unbiased}
+\addplot[FSError,dashed,line width=1.1pt] table[col sep=comma,x=n,y=floor]{data/fig_mse_curve.csv};
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:4000,0.018) {bias floor $0.03$};
+\addplot[only marks,mark=*,mark size=3pt,FSError] table[col sep=comma,x=mark_n,y=mark_rmse]{data/fig_mse_curve.csv};
+\node[font=\small\bfseries,anchor=west] at (axis cs:180,0.058) {$n=100$: 0.058};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, remark
+\begin{frame}[label=fs25-20]{Remark: The Bias Floor}
+\begin{itemize}\fsitems[0.9em]
+\item The biased process has a root mean squared error of \FSNum{0.058} when the sample size is $n=100$, and it still has a root mean squared error of \FSNum{0.030} when the sample size is $n=1{,}000{,}000$.
+\item The unbiased process reaches a root mean squared error of \FSNum{0.005} by the time the sample size reaches $n=10{,}000$.
+\item The biased process never falls below a root mean squared error of $0.03$, however large the sample becomes.
+\item The value $0.03$ is therefore an \FSWarn{error floor}, and the floor is set entirely by the bias.
+\item A very precise estimate can consequently be \FSWarn{precisely wrong}.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-21]{Worked Example: Non-Response in Numbers}
+\begin{example}
+Suppose that a simple random sample of \FSNum{1,000} students is invited to take part in a survey. Suppose that \FSNum{300} of those students respond, so the response rate is \FSNum{0.30}. Suppose also that \FSNum{60\%} of the respondents support a proposal. What can we say about support among all $1{,}000$ sampled students? The scenario is \FSKey{synthetic}. \FSSynthetic{}
+\end{example}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-22]{Solution: Counting the Supporters}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The respondents contribute $0.60\times300=\FSNum{180}$ supporters.
+\item Suppose that a fraction $q$ of the $700$ non-respondents support the proposal.
+\item The overall support among the $1{,}000$ sampled students is then
+\begin{align*}
+\frac{180+700q}{1000}.
+\end{align*}
+\item If the non-respondent support is $q=0.40$, then the overall support is $(180+280)/1000=\FSNum{0.46}$.
+\item The respondent-only figure of $0.60$ therefore \FSWarn{overstates} the overall support by \FSNum{14 percentage points} in that case.
+\end{itemize}
+\end{solution*}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, remark
+\begin{frame}[label=fs25-23]{Remark: What the Data Alone Cannot Tell Us}
+\begin{itemize}\fsitems[0.55em]
+\item If we make no assumption about $q$, then the data are consistent with overall support anywhere from $180/1000=\FSNum{0.18}$ to $880/1000=\FSNum{0.88}$.
+\item A response rate of $30\%$ \FSKey{does not automatically create bias}.
+\item Bias appears when the respondents and the non-respondents \FSWarn{differ} from each other.
+\item The burden of evidence therefore rests on whoever claims that the two groups do not differ.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=2.6cm,xmin=0,xmax=1,ymin=0.6,ymax=1.45,
+  ytick=\empty,xlabel={overall support},title={Assumption-free range 0.18--0.88}]
+\addplot[FSAmber,line width=5pt] table[col sep=comma,x=seg_x,y=seg_y]{data/fig_bounds.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSBlue] table[col sep=comma,x=blue_x,y=blue_y]{data/fig_bounds.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,FSError] table[col sep=comma,x=red_x,y=red_y]{data/fig_bounds.csv};
+\node[font=\small\bfseries,FSBlue,anchor=south east] at (axis cs:0.44,1.06) {$q=0.40$: 0.46};
+\node[font=\small\bfseries,FSError,anchor=south west] at (axis cs:0.62,1.06) {reported 0.60};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-24]{Sensitivity: What the Missing 700 Could Do}
+The reported figure of \FSNum{0.60} \FSWarn{silently assumes} that $q=0.60$, so it assumes that the non-respondents match the respondents. \FSSynthetic{}\par
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.3cm,
+  xlabel={support among 700 non-respondents, $q$},
+  ylabel={overall support in sampled 1,000},
+  title={Overall $=(180+700q)/1000$},
+  xmin=0,xmax=1,ymin=0.1,ymax=0.95]
+\addplot[FSBlue,line width=1.5pt] table[col sep=comma,x=q,y=overall]{data/fig_sensitivity.csv};
+\addplot[only marks,mark=*,mark size=3pt,FSError] table[col sep=comma,x=mark_q,y=mark_overall]{data/fig_sensitivity.csv};
+\addplot[FSError,dashed,line width=1.1pt] table[col sep=comma,x=q,y=reported]{data/fig_sensitivity.csv};
+\node[font=\small\bfseries,FSError,anchor=south west] at (axis cs:0.02,0.615) {reported 0.60};
+\node[font=\footnotesize\bfseries,anchor=north west] at (axis cs:0.41,0.53) {$q=0.40$: overall 0.46};
+\node[font=\footnotesize\bfseries,anchor=south east] at (axis cs:0.98,0.105) {assumption-free bounds 0.18--0.88};
+\end{axis}
+\end{tikzpicture}\par}
+We should \FSGood{report the respondent figure, the response rate and a sensitivity range} rather than one number alone.
+\FSID{2.5.1}
+\end{frame}
+
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-25]{Scenario: Dropout in a Clinical Trial (Medicine)}
+\begin{example}
+Suppose that a \FSKey{synthetic}, hypothetical trial at a Hong Kong hospital randomly assigns \FSNum{200} patients to a treatment arm and another $200$ patients to a control arm. Improvement is measured in synthetic points, and some patients drop out before the final measurement. \FSSynthetic{}
+\begin{itemize}\fsitems[0.7em]
+\item In the treatment arm, \FSNum{160} patients complete the trial with mean improvement $8$ points, and $40$ patients drop out.
+\item In the control arm, \FSNum{180} patients complete the trial with mean improvement $5$ points, and $20$ patients drop out.
+\item A completer-only analysis reports a difference of $8-5=3.0$ points. Whom does that analysis silently drop?
+\end{itemize}
+\end{example}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-26]{Solution: Dropout Is Non-Response after Randomisation}
+\begin{itemize}\fsitems[0.35em]
+\item Dropout is \FSConcept{non-response} that occurs after randomisation, and here it is \FSWarn{differential}: $40/200=20\%$ in the treatment arm against $20/200=10\%$ in the control arm.
+\item If the dropouts in both arms would have averaged $2$ points, which is an explicit assumption rather than data, then the all-randomised means are $(160\times8+40\times2)/200=\FSNum{6.8}$ and $(180\times5+20\times2)/200=\FSNum{4.7}$.
+\item The estimated difference therefore falls from $3.0$ to $2.1$ points, so the completer-only figure \FSWarn{overstates} it by \FSNum{0.9} points under that assumption.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+\begin{frame}[label=fs25-26b]{Solution: Dropout (continued)}
+\begin{itemize}\fsitems[0.35em]
+\item Analysing every randomised patient in the arm to which they were assigned is the \FSConcept{intention-to-treat} principle; note that intention-to-treat keeps the randomised groups intact but does not invent the missing outcomes, so an intention-to-treat estimate here still needs an explicit assumption --- such as the imputed $2$ points above --- or a sensitivity range over assumptions about the dropouts.
+\item The honest report gives the dropout rates in both arms and that sensitivity range, exactly as in the non-response example.
+\end{itemize}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-27]{Dropout: The Two Analyses Compared}
+Red bars drop the non-respondents; green bars are the all-randomised (intention-to-treat) means under the assumption that dropouts in both arms average an \FSKey{imputed} $2$ points --- an assumption, not observed data. \FSSynthetic{}\par
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=3.9cm,ybar,bar shift=0pt,bar width=16pt,ymin=0,ymax=10.5,legend pos=north east,
+  xmin=0.3,xmax=2.7,xtick={1,2},xticklabels={treatment,control},
+  ylabel={mean improvement},
+  title={Trial: completer-only vs all-randomised},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSError!50,draw=FSError] table[col sep=comma,x=x,y=completer]{data/fig_dropout.csv};
+\addlegendentry{completer-only}
+\addplot[fill=FSGreen!50,draw=FSGreen] table[col sep=comma,x=x,y=allrand]{data/fig_dropout.csv};
+\addlegendentry{all-randomised (dropouts imputed at 2)}
+\end{axis}
+\end{tikzpicture}\par}
+But \FSWarn{differential dropout can unbalance} arms that randomisation balanced, and the green bars move if the imputed value for dropouts changes.
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example
+\begin{frame}[label=fs25-28]{Scenario: Selection Bias in AI Training Data}
+\begin{example}
+Suppose that a \FSKey{synthetic} Cantonese speech-recognition system is trained and tested on recordings of two kinds. Group A recordings are made in quiet rooms, and group B recordings are made on noisy Hong Kong streets. \FSSynthetic{}
+\begin{itemize}\fsitems[0.7em]
+\item The test set is \FSWarn{90\% group A and 10\% group B}, because quiet recordings were far easier to collect.
+\item The system is \FSNum{95\%} accurate on group A and \FSNum{70\%} accurate on group B.
+\item The reported test accuracy is therefore $0.9\times95+0.1\times70=92.5\%$. What happens when the system is deployed where the two kinds are equally common?
+\end{itemize}
+\end{example}
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-29]{Solution: The Test Set Is the Sampling Frame}
+\begin{itemize}\fsitems[0.4em]
+\item In a hypothetical deployment mix of $50\%$ group A and $50\%$ group B, the accuracy is $0.5\times95+0.5\times70=\FSNum{82.5\%}$, which is \FSNum{10 percentage points} below the reported figure. \FSSynthetic{}
+\item This is \FSConcept{selection bias} in the evaluation data: the test set over-represents the easy cases, just as a telephone list over-represented better-off voters in 1936.
+\end{itemize}
+
+More test data from the same pipeline would pin down $92.5\%$ ever more precisely, so the repair is a \FSGood{representative test set} or explicit reweighting.
+\FSID{2.5.1}
+\end{frame}
+
+\begin{frame}{Solution: The Test Set Is the Sampling Frame --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,ybar,bar shift=0pt,bar width=36pt,
+  ymin=0,ymax=105,xmin=0.35,xmax=2.65,xtick={1,2},
+  xticklabels={reported test set (90/10),deployment mix (50/50)},
+  ylabel={accuracy (\%)},title={92.5\% reported vs 82.5\% deployed},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSError!50,draw=FSError] table[col sep=comma,x=x,y=reported]{data/fig_ai_accuracy.csv};
+\addplot[fill=FSGreen!50,draw=FSGreen] table[col sep=comma,x=x,y=deployed]{data/fig_ai_accuracy.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.1}
+\end{frame}
+
+\section{Question wording}
+% FS-ID: 2.5.2 | FS-STAGE: predict
+\begin{frame}[label=fs25-predict-wording]{Predict First: Question wording}
+\FSPredict{version A asks about more library funding with no cost named, and version B names a HK\$2,000 tuition rise to pay for it. Predict which version gets more support, and by roughly how much.}
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: question
+\begin{frame}[label=fs25-30]{The Question Is Part of the Instrument}
+\begin{itemize}\fsitems[0.4em]
+\item Suppose that version A asks students whether they support more funding for the library, and suppose that version B asks students whether they support raising tuition fees by HK\$2,000 in order to fund the library. \FSSynthetic{}
+\item Version B \FSKey{names the cost} of the proposal, whereas version A \FSWarn{hides that cost}.
+\end{itemize}
+
+The two wordings \FSKey{measure different things}, so the different answers are not a contradiction. The split-ballot figures in the figure are \FSKey{synthetic}.
+\FSID{2.5.2}
+\end{frame}
+
+\begin{frame}{The Question Is Part of the Instrument --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,ybar,bar shift=0pt,bar width=34pt,ymin=0,ymax=85,xmin=0.35,xmax=2.65,
+  xtick={1,2},xticklabels={A: no cost named,B: HK\$2{,}000 named},
+  ylabel={support (\%)},title={Split-ballot: 72\% vs 41\%},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=x,y=a]{data/fig_wording.csv};
+\addplot[fill=FSAmber!65,draw=FSAmber] table[col sep=comma,x=x,y=b]{data/fig_wording.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: concept
+\begin{frame}[label=fs25-wording-faults]{How Wording Biases Answers}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{leading question} signals the answer that the questioner expects, as the question ``Don't you agree that the library is underfunded?'' does.
+\item A \FSConcept{loaded term} smuggles a judgement into the question, as the phrase ``wasteful spending'' does when we compare it with the neutral word ``spending''.
+\item A \FSConcept{double-barrelled question} asks about two things at once, so a ``no'' answer to ``Is the course useful and well taught?'' is uninterpretable.
+\end{itemize}
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: concept, remark
+\begin{frame}[label=fs25-32]{More Ways in Which Wording Biases Answers}
+\begin{itemize}\fsitems[0.8em]
+\item A question with \FSConcept{missing options} \FSWarn{manufactures opinions} when it offers no ``don't know'' option to respondents who have no view.
+\item \FSConcept{Order effects} arise when earlier questions prime the answers that respondents give to later questions.
+\item \FSConcept{Mode effects} arise when face-to-face, telephone and online administration produce systematically different answers. We treat mode effects at awareness level in this topic.
+\item Wording bias is therefore measurement bias in which the \FSKey{words act as the instrument}.
+\end{itemize}
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: example
+\begin{frame}[label=fs25-33]{Example: Measuring the Wording Effect Itself}
+\begin{example}
+Suppose that a \FSKey{synthetic} split-ballot experiment randomly assigns $400$ students to wording A and another $400$ students to wording B. Suppose that support is \FSNum{72\%} under wording A and \FSNum{41\%} under wording B. Is the gap of \FSNum{31 percentage points} plausibly just sampling noise? \FSSynthetic{}
+\end{example}
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: example
+\begin{frame}[label=fs25-34]{Solution: The Standard Error of the Gap}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item Random assignment makes the two groups differ only in the wording that they receive, so the observed gap estimates the \FSConcept{wording effect}.
+\item The \FSConcept{unpooled Wald} standard error of the gap (each arm's variance estimated separately, no pooling and no continuity correction) is
+\begin{align*}
+\text{SE}(\hat p_A-\hat p_B)
+&=\sqrt{\frac{0.72(0.28)}{400}+\frac{0.41(0.59)}{400}}
+=\sqrt{0.000504+0.000605}\approx0.033.
+\end{align*}
+\item The observed gap is \FSNum{0.31}, and it is therefore about $0.31/0.033\approx\FSNum{9.3}$ standard errors in size.
+\item A gap of that size lies \FSGood{far beyond ordinary sampling noise}.
+\end{itemize}
+\end{solution*}
+\FSID{2.5.2}
+\end{frame}
+
+
+% FS-ID: 2.5.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-35]{The Wording Gap, with Its Uncertainty}
+The estimated gap is \FSNum{0.31} with standard error about $0.033$, so an approximate $95\%$ \FSConcept{unpooled Wald} interval for the wording effect is $0.31\pm1.96\times0.033\approx(0.245,\,0.375)$. \FSSynthetic{}\par
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.1cm,
+  xlabel={wording effect $\hat p_A-\hat p_B$ (proportion)},ytick={1},
+  yticklabels={synthetic split-ballot},
+  title={Gap 0.31, interval (0.245, 0.375)},
+  xmin=-0.08,xmax=0.48,ymin=0.55,ymax=1.45]
+\addplot[FSError,dashed,line width=1.2pt] table[col sep=comma,x=zero_x,y=zero_y]{data/fig_gap.csv};
+\node[font=\small\bfseries,FSError,anchor=north west] at (axis cs:0.008,0.90) {no wording effect};
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,
+  error bars/.cd,x dir=both,x explicit,
+  error bar style={FSBlue,line width=1.4pt}]
+  table[col sep=comma,x=est,y=y,x error=err]{data/fig_gap.csv};
+\node[font=\small\bfseries,FSBlue,anchor=south] at (axis cs:0.31,1.08) {0.31 $\pm$ 0.065};
+\end{axis}
+\end{tikzpicture}\par}
+The interval sits \FSGood{far from zero}, so the wording gap is \FSKey{too large to be sampling noise} in this synthetic experiment, but \FSWarn{neither wording is automatically ``the truth''}.
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: remark
+\begin{frame}[label=fs25-36]{Remark: Randomisation Can Measure Wording Bias}
+\begin{itemize}\fsitems[0.9em]
+\item The calculation on the previous frame uses independent arms and a normal approximation, and we derive standard errors properly in Topic 2.6.
+\item Randomisation \FSWarn{cannot remove} wording bias from a single question that everyone receives.
+\item Randomisation can nevertheless \FSGood{measure} the wording effect when we randomly assign different wordings to different respondents.
+\item That measurement idea is the idea behind a \FSConcept{split-ballot} experiment.
+\end{itemize}
+\FSID{2.5.2}
+\end{frame}
+
+
+
+
+
+
+\section{Prompt, Code, Result: Measuring Bias in a Survey File}
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fs25-prompt]{Prompt First: Ask for a Diagnosis, Not Just a Percentage}
+\FSPredict{which prompt is more likely to expose bias --- ``Analyse my survey and tell me the support level.'' or a prompt that names the frame, the groups, the missing code and the wording arms?}
+\begin{itemize}\fsitems[0.6em]
+\item A \FSWarn{weak prompt} --- ``Analyse my survey and tell me the support level.'' --- names no file, no frame, no groups and no missing-value code, so the tool will probably average the respondents and hide the very bias we want to measure.
+\item An \FSGood{improved prompt} states the role, describes the frame and the respondents separately, names the method, and asks for runnable code in both R and Python.
+\item Bias is a property of the \FSKey{process}, so the prompt must describe the process, not only the final column of answers.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs25-dataset]{The Dataset: Frame, Respondents and Two Wordings}
+A Hong Kong university invites \FSNum{1,000} students to a survey about extending library opening hours: \FSNum{400} hall residents and \FSNum{600} commuters. Wording A (no cost named) and wording B (a HK\$200 fee named) are randomly assigned at invitation, half in each residence group. The file is \texttt{data/survey\_frame\_synthetic.csv}. \FSSynthetic{}\par
+
+Hall residents are \FSNum{40\%} of the frame but \FSNum{57.1\%} of respondents, so a respondent-only percentage \FSWarn{over-weights} hall views. Because support depends on the wording, there is no single ``support'' number to weight: we report frame-weighted support \FSKey{separately for each wording arm}. Figure redrawn in TikZ from the R/Python output below.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+\begin{frame}{The Dataset: Frame, Respondents and Two Wordings --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,ybar,bar shift=0pt,bar width=22pt,ymin=0,ymax=72,
+  xmin=0.3,xmax=2.7,xtick={1,2},xticklabels={hall share (\%),support under wording A (\%)},
+  ylabel={per cent},
+  nodes near coords,nodes near coords style={font=\small\bfseries},legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\footnotesize,draw=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=x,y=frame_or_resp]{data/fig_dataset.csv};
+\addlegendentry{frame / respondent-only}
+\addplot[fill=FSGreen!55,draw=FSGreen] table[col sep=comma,x=x,y=resp_or_weighted]{data/fig_dataset.csv};
+\addlegendentry{respondents / frame-weighted}
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready, part 1 of 2: copy both parts together after the five-clause contract (Topic 1.4; revisited in Topic 1.9), into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data about bias in a student survey. The file "survey_frame_synthetic.csv" has 1,000 rows (one per invited student) and 5 columns: "student_id" (integer), "residence" (categorical: hall, commuter), "wording" (categorical: A = no cost named, B = HK$200 fee named, randomly assigned at invitation), "responded" (0/1) and "support" (0/1 for respondents, -99 = missing for non-respondents). My questions are: (1) do respondents differ from the frame, and how large is the resulting non-response bias in the support estimate? (2) how large is the wording effect among respondents?
+\end{lstlisting}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-prompt-full2]{The Improved Prompt (Copy-Ready, Part 2 of 2, Continued)}
+Copy-ready, part 2 of 2 (continued): copy both parts together after the five-clause contract (Topic 1.4; revisited in Topic 1.9).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: prints the row count and missing count first; computes response rates by residence and by wording, the hall share of the frame and of respondents, respondent-only support overall and by residence, the frame-weighted (post-stratified by residence) support computed separately for each wording arm (support is wording-specific, so do not pool the arms into one weighted figure), and support by wording with the difference, its unpooled Wald standard error and 95% unpooled Wald interval.
+\end{lstlisting}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\begin{frame}[fragile,label=fs25-prompt-full3]{The Improved Prompt (Copy-Ready, Part 2 Continued)}
+Copy-ready, part 2 continued: copy all parts together.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Please also check assumptions (cell counts for the normal approximation, response by wording). There is no randomness in the analysis, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections. Do not use causal language except for the wording comparison, and even there state that it is among respondents. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Rlang,firstline=1,lastline=13]{code/bias_survey.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the invited count and the $-99$ missing count \FSKey{before} any percentage, so the $580$ non-respondents cannot vanish.
+\item \texttt{mean(sub\$responded)} is a proportion because \texttt{responded} is coded $0/1$; the same trick gives every rate in this analysis.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Rlang,firstline=14,lastline=26]{code/bias_survey.R}
+\begin{itemize}\fsitems[0.15em]
+\item The frame-weighted estimate is computed \FSKey{separately within each wording arm} as $0.4\,p_{\text{hall, arm}}+0.6\,p_{\text{commuter, arm}}$, using the \FSKey{frame} shares $0.4/0.6$, not the respondent shares; swapping them is the silent error this topic warns about, and pooling the arms would average two different questions into one meaningless ``support''.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\begin{frame}[label=fs25-code-r2b]{Generated R Code: Reading the Weighting (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item It assumes respondents represent non-respondents \FSWarn{within} each residence-by-wording cell --- an assumption, not a fact in the file.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Rlang,firstline=27,lastline=40]{code/bias_survey.R}
+\begin{itemize}\fsitems[0.4em]
+\item The SE is \FSConcept{unpooled Wald}: each arm contributes its own $p(1-p)/n$, no pooling, no continuity correction.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\begin{frame}[label=fs25-code-r3b]{Generated R Code: Reading the Output (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{table()} prints every wording-by-support cell count, the normal-approximation check.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Python,firstline=1,lastline=13]{code/bias_survey.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the file and \texttt{numpy} supplies the square root; both were named in the prompt.
+\item The $-99$ filter is explicit in the missing count, because \texttt{pandas} would otherwise treat $-99$ as a real support value in a careless \texttt{.mean()}.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Python,firstline=14,lastline=26]{code/bias_survey.py}
+\begin{itemize}\fsitems[0.4em]
+\item Boolean masks such as \texttt{r["residence"] == "hall"} select the group before \texttt{.mean()} averages its $0/1$ support values.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\begin{frame}[label=fs25-code-py2b]{Generated Python Code: Reading the Weighting (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item The weights $0.4$ and $0.6$ are typed from the frame composition and applied within each wording arm separately; a careful analyst recomputes them from the file rather than trusting the prompt.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs25-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,language=Python,firstline=27,lastline=41]{code/bias_survey.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pd.crosstab} is the Python counterpart of R's \texttt{table()} for the cell-count check.
+\item The interval is again \FSConcept{unpooled Wald}, computed by hand from the formula, so no hidden default chooses a different method for us.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs25-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,firstline=1,lastline=11]{outputs/bias_survey_r.txt}
+The diagnostics and composition lines come first: $1{,}000$ invited, $580$ missing, response $60\%$ (hall) against $30\%$ (commuter). Verbatim output of \texttt{code/bias\_survey.R} under Rscript (R 4.3.3), shipped as \texttt{outputs/bias\_survey\_r.txt}; not typed by hand.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs25-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,firstline=12,lastline=21]{outputs/bias_survey_r.txt}
+The second half gives the frame-weighted support \FSKey{per wording arm} ($0.680$ under wording A and $0.480$ under wording B), the wording difference ($0.200$, unpooled Wald SE $0.0465$) and the cell-count check (minimum $60$).
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs25-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,firstline=1,lastline=11]{outputs/bias_survey_python.txt}
+The same diagnostics in Python (3.12.3): identical counts and rates, as they must be. Verbatim output of \texttt{code/bias\_survey.py}, shipped as \texttt{outputs/bias\_survey\_python.txt}; versions are printed in the outputs themselves.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs25-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8pt}{9.5pt}\selectfont,firstline=12,lastline=21]{outputs/bias_survey_python.txt}
+Only the table layout differs from R (labelled axes); every number, including the unpooled Wald interval $(0.109,\,0.291)$, is the same.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[label=fs25-reading-output]{Reading the Output: Where the Bias Sits}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $1{,}000$ invited, $580$ missing support values, $420$ respondents. Every later percentage rests on knowing which denominator it uses.
+\item Response is \FSNum{60\%} for hall residents but only \FSNum{30\%} for commuters, so hall residents rise from $40\%$ of the frame to $57.1\%$ of respondents --- the \FSConcept{non-response} leak, measured rather than asserted.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[label=fs25-reading-output2]{Reading the Output: Weighted Support per Wording}
+\begin{itemize}\fsitems[0.5em]
+\item Respondent-only support pooled over both wordings is $258/420=\FSNum{61.4\%}$, but ``support'' depends on the wording, so we weight \FSKey{within each arm}: under wording A, hall respondents support at $80\%$ ($96/120$) and commuter respondents at $60\%$ ($54/90$), giving frame-weighted support $0.4(0.80)+0.6(0.60)=\FSNum{68.0\%}$; under wording B the cell rates are $60\%$ ($72/120$) and $40\%$ ($36/90$), giving $0.4(0.60)+0.6(0.40)=\FSNum{48.0\%}$. Each weighted figure sits $3.4$ points below its respondent-only counterpart ($71.4\%$ and $51.4\%$), the estimated bias from unequal response under the within-cell assumption.
+\item The wording difference is \FSNum{20.0 points} either way, with unpooled Wald SE $0.0465$ and $95\%$ unpooled Wald interval $(0.109,\,0.291)$ for the respondent difference --- far from zero, so the \FSConcept{wording effect} among respondents is \FSKey{too large to be sampling noise} in this synthetic experiment.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output, visual
+\begin{frame}[label=fs25-output-figure]{The Two Biases, Side by Side}
+Response rates differ by residence, and support differs by wording; both are properties of the process, not of the arithmetic. \FSSynthetic{}\par
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.0cm,ybar,bar shift=0pt,bar width=22pt,ymin=0,ymax=85,
+  xmin=0.3,xmax=2.7,xtick={1,2},xticklabels={response rate by residence,support by wording (respondents)},
+  ylabel={per cent},
+  nodes near coords,nodes near coords style={font=\small\bfseries},legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\footnotesize,draw=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=x,y=first]{data/fig_two_biases.csv};
+\addlegendentry{hall / wording A}
+\addplot[fill=FSAmber!65,draw=FSAmber] table[col sep=comma,x=x,y=second]{data/fig_two_biases.csv};
+\addlegendentry{commuter / wording B}
+\end{axis}
+\end{tikzpicture}\par}
+Figure redrawn in TikZ from the R/Python output. Weighting repairs the first gap only under an assumption; only a split-ballot design measures the second.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: output
+\begin{frame}[label=fs25-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.4em]
+\item Here R and Python agree on every number, because both compute the same proportions and the same hand-written unpooled Wald formula. Agreement checks the arithmetic, not the design.
+\item \FSWarn{Test defaults differ.} R's \texttt{prop.test()} applies a Yates continuity correction by default (\texttt{correct = TRUE}) and uses a pooled variance for its test statistic, whereas \texttt{statsmodels} proportions functions in Python do not apply Yates by default. An AI that quietly calls either one reports a different interval from ours --- which is why the prompt named the method.
+\item \FSWarn{Missing values differ.} R propagates \texttt{NA} unless \texttt{na.rm = TRUE}, while \texttt{pandas} skips \texttt{NaN} in \texttt{.mean()} by default; neither knows that $-99$ means missing until we say so.
+\item \FSWarn{Table layout differs} (R prints a bare matrix, \texttt{pandas} labels the axes), but the cell counts $60, 150, 102, 108$ are identical, and the minimum of $60$ comfortably supports the normal approximation.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-followups]{Follow-Up Prompts: Critique the Plan, Rewrite the Question}
+Copy-ready follow-ups: paste one at a time after the first answer.
+\textbf{Critique the sampling plan:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Here is my plan: email all hall residents and post the link in a commuter chat group. Name every bias in this plan, say which stage of the pipeline each enters at, and suggest a repair for each.
+\end{lstlisting}
+\textbf{Rewrite the leading question:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Rewrite "Don't you agree the library is underfunded and should stay open longer?" as two neutral questions with balanced options and a "don't know" option, and explain what you changed.
+\end{lstlisting}
+The first turns a percentage into a design audit; compare the rewrite against the wording faults on the slide ``How Wording Biases Answers'' before accepting it. Neither needs new data: AI generates alternatives, while the judgement stays with us.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-followups2]{Follow-Up Prompts: Check the Assumptions (Continued)}
+Copy-ready follow-ups (continued): paste one at a time after the first answer.
+\textbf{Check assumptions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+What must be true for the frame-weighted estimates (68.0% under wording A and 48.0% under wording B) to be unbiased for all 1,000 invited students under each wording? What could still be wrong even after weighting?
+\end{lstlisting}
+\textbf{Cross-check:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Recompute the wording difference and its unpooled Wald interval in the other language, printing every count you use.
+\end{lstlisting}
+A good answer to the first names the within-residence assumption; in the second, the counts $150/210$ and $108/210$ must reappear. The lesson is that \FSGood{better prompts produce more checkable analyses}.
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: predict
+\begin{frame}[label=fs25-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{an AI summary of our output says ``61.4\% of students support longer library hours, and the wording made little difference.'' How many distinct errors can you spot before we audit it?}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs25-cross-claim]{AI and Verification: Claiming More Than Was Asked}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that an AI tool summarises the output we have just produced as follows. ``61.4\% of students support longer library hours, so the HK\$200 fee would be welcome. The wording made little difference.''
+\item The figure $61.4\%$ describes \FSWarn{respondents only}, who over-represent hall residents, and it pools two different wordings; the frame-weighted estimates are $68.0\%$ under wording A and $48.0\%$ under wording B, and even those rest on an assumption. \FSHcode{H4}
+\item The fee was named only in wording B, where frame-weighted support was $48.0\%$ --- not a majority at all --- so the claim about the fee \FSWarn{over-reaches} the question half the respondents answered, and ``little difference'' contradicts a $20$-point gap. \FSHcode{H4}
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs25-cross]{Human Verification with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.45em]
+\item \FSKey{Count.} We ask how many were invited ($1{,}000$), how many responded ($420$), and which denominator each percentage uses.
+\item \FSKey{Recompute.} We recompute the response rates ($60\%$ vs $30\%$), the frame-weighted support per wording arm ($68.0\%$ for A and $48.0\%$ for B) and the wording gap ($0.200$, unpooled Wald SE $0.0465$) from the shipped code and data.
+\item \FSKey{Other tools.} Agreement between R and Python checks arithmetic only; it cannot certify that respondents represent non-respondents.
+\item \FSKey{Statistical principles.} We require the claim to match the frame, the respondents and the exact wording that produced each figure.
+\item \FSKey{Sources and scope.} This illustration is synthetic, so we must not present it as a real student survey, and the wording effect is estimated among respondents only.
+\end{itemize}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 2.5 | FS-STAGE: predict
+\begin{frame}[label=fs25-predict-exercises]{Predict First: Exercises}
+\FSPredict{in the numerical exercises, an estimator has bias $0.04$. Before computing, predict whether increasing $n$ from $400$ to $10{,}000$ can bring its root mean squared error below $0.04$.}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fs25-37]{Exercises: Name the Bias I (Outcome W2.3)}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a survey on sports-facility opening hours is sent only to members of university sports teams. \FSKey{Name the bias} that this design creates, and explain your answer in a complete sentence.
+\item Suppose that $800$ students are randomly sampled, and suppose that $320$ of them reply. Suppose also that the students who reply are mostly students who are unhappy with the library opening hours. \FSKey{Name the bias} that this pattern creates, and explain your answer in a complete sentence.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans1]{Exercises: Name the Bias I (Outcome W2.3): Answers (Self-Study)}
+\FSAnswer{The first design creates \FSGood{undercoverage}, because students who are not in sports teams are outside the sampling frame. The second pattern creates \FSGood{non-response bias}, because the response rate is $320/800=0.40$ and the respondents differ systematically from the non-respondents.}
+\FSID{2.5.1}
+\end{frame}
+\fi
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fs25-38]{Exercises: Name the Bias II}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.9em]
+\item Suppose that a hall warden asks residents, face to face, how often they follow the hall quiet-hours rule. \FSKey{Name the bias} that this arrangement may create, and explain your answer in a complete sentence.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans2]{Exercises: Name the Bias II: Answers (Self-Study)}
+\FSAnswer{The arrangement may create \FSGood{response bias}, because social desirability may push reported compliance upwards when the warden asks the question face to face.}
+\FSID{2.5.1}
+\end{frame}
+\fi
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\begin{frame}[label=fs25-39]{Exercises: Name the Bias III}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.8em]
+\item Suppose that the General Social Survey asks a random sample of $1{,}155$ Americans how many hours they have to relax or to pursue activities that they enjoy after an average work day. Suppose that the average answer is $1.65$ hours. Which parts of this design could still be \FSWarn{biased}?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.1}
+\end{frame}
+
+% FS-ID: 2.5.1 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans3]{Exercises: Name the Bias III: Answers (Self-Study)}
+\FSAnswer{The sampling is \FSGood{random}, but the self-reported recall can still carry \FSWarn{response bias} or \FSWarn{measurement bias}. The value of \FSNum{1.65 hours} is a sample statistic, and it is not the population parameter.}
+\FSID{2.5.1}
+\end{frame}
+\fi
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: practice
+\begin{frame}[label=fs25-40]{Exercises: Numbers, Not Slogans I}
+\begin{enumerate}\fsitems[0.5em]
+\item Suppose that an estimator has bias $0.04$ and variance $0.16/n$. Compute its root mean squared error when the sample size is $n=400$, and compute it again when the sample size is $n=10{,}000$. Explain in one complete sentence why the improvement is \FSWarn{so small}.
+\end{enumerate}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=2.28cm,xbar stacked,bar width=14pt,
+  xmin=0,xmax=0.0024,ymin=0.35,ymax=2.65,ytick={1,2},
+  yticklabels={$n$=10k,$n$=400},xlabel={mean squared error},
+  title={MSE budget: variance shrinks, bias$^2$ does not},
+  scaled x ticks=false,
+  xtick={0,0.001,0.002},xticklabels={0,0.001,0.002}]
+\addplot[fill=FSBlue!55,draw=FSNavy] table[col sep=comma,x=var,y=y]{data/fig_exercise_mse.csv};
+\addplot[fill=FSError!55,draw=FSError] table[col sep=comma,x=bias2,y=y]{data/fig_exercise_mse.csv};
+\end{axis}
+\end{tikzpicture}\par}
+Blue segment: variance $0.16/n$. Red segment: bias$^2=0.0016$ in both bars.\par
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans4]{Exercises: Numbers, Not Slogans I: Answers (Self-Study)}
+\FSAnswer{When the sample size is $n=400$, the root mean squared error is $\sqrt{0.0004+0.0016}\approx0.045$. When the sample size is $n=10{,}000$, the root mean squared error is $\sqrt{0.000016+0.0016}\approx0.040$. The improvement is small because the variance is already small next to the squared bias of $0.0016$.}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: practice
+\begin{frame}[label=fs25-41]{Exercises: Numbers, Not Slogans II}
+\begin{enumerate}\setcounter{enumi}{1}\fsitems[0.8em]
+\item Suppose that $320$ of $800$ sampled students respond to a synthetic non-response survey, and suppose that $55\%$ of the respondents support the proposal. What value of the non-respondent support $q$ would make the overall support exactly $50\%$?
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.1, 2.5.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans5]{Exercises: Numbers, Not Slogans II: Answers (Self-Study)}
+\FSAnswer{The respondents contribute $0.55\times320=176$ supporters, and the equation $(176+480q)/800=0.50$ gives $480q=224$, so the required value is $q\approx\FSNum{0.467}$.}
+\FSID{2.5.1, 2.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 2.5.2 | FS-STAGE: practice
+\begin{frame}[label=fs25-42]{Exercises: Numbers, Not Slogans III}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.8em]
+\item Suppose that a questionnaire contains the \FSWarn{double-barrelled and leading} item ``Don't you agree the canteen is overpriced and badly run?'' Rewrite that item as two \FSGood{neutral} questions.
+\end{enumerate}
+{\small\color{FSGrey}Answers appear on the next frame in the self-study build; attempt the exercise before reading them.}\par
+\FSID{2.5.2}
+\end{frame}
+
+% FS-ID: 2.5.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs25-ans6]{Exercises: Numbers, Not Slogans III: Answers (Self-Study)}
+\FSAnswer{One neutral question asks respondents how they would rate the canteen prices. A second neutral question asks respondents how they would rate the way in which the canteen is run. Each question should offer balanced options, and each question should include a ``don't know'' option.}
+\FSID{2.5.2}
+\end{frame}
+\fi
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-prompt-card]{Prompt Card: Diagnosing Bias in a Survey File (Copy-Ready)}
+Copy-ready card: fill in the blanks and reuse.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+I am a non-statistics major analysing [context]. The file [file] has [n] rows (one per invited unit); [group] is [categorical levels], [wording/arm] is [levels, how assigned], [responded] is 0/1 and [outcome] is [type, unit, missing code]. My questions are: do respondents differ from the frame, and how large is the wording/arm effect? Please write R (base R) and Python (pandas, numpy) code that prints n and missing counts first, then response rates by group and arm, frame versus respondent composition, respondent-only estimates and frame-weighted estimates computed separately for each arm (never pooled across arms when the outcome depends on the arm), and the arm difference with its [named method] standard error and interval, and checks assumptions (cell counts, response by arm).
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+\begin{frame}[fragile,label=fs25-prompt-card2]{Prompt Card (Copy-Ready, Continued)}
+Copy-ready card continued: copy both parts together.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+State whether a seed is needed. Separate results, interpretation and assumptions; no causal language unless the design supports it, and say among whom. Follow the five-clause prompt contract.
+\end{lstlisting}
+Ship this card with the prompt, code, verbatim outputs and data.
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: credits
+\begin{frame}[label=fs25-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item Some examples in this deck are adapted from \emph{Introduction to Modern Statistics} (IMS2) by \c{C}etinkaya-Rundel and Hardin (OpenIntro), licensed under CC BY-SA 3.0: the graduate-selection and $30\%$ non-response illustrations in \S2.1 and the ``Relaxing after work'' exercise in Chapter 2. Adaptations are likewise available under CC BY-SA 3.0.
+\item The 1936 \emph{Literary Digest} and Gallup account follows Squire, P. (1988), ``Why the 1936 Literary Digest poll failed'', \emph{Public Opinion Quarterly} 52(1), 125--133, and Lusinchi, D. (2012), \emph{Social Science History}, on the roles of the frame and of non-response (about $10$ million ballots mailed, about $2.4$ million returned); Gallup's sample size is reported inconsistently --- about $50{,}000$ in secondary sources against about $200{,}000$ reached in Stephan, F.~F. (1938), \emph{Journal of the American Statistical Association} --- so this deck says ``tens of thousands'' and claims no precise figure. The target analogy for bias versus variability is standard teaching material, paraphrased in our own words, with figures redrawn in TikZ.
+\end{itemize}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: credits
+\begin{frame}[label=fs25-credits2]{Credits and Data Sources (Continued)}
+\begin{itemize}\fsitems[0.7em]
+\item All other scenarios, datasets and numbers in this deck are original synthetic teaching material created for FlippedStat, generated and verified by the scripts shipped with this topic.
+\item The library survey file (\texttt{data/survey\_frame\_synthetic.csv}) and its figure data are generated by the shipped Python scripts; the R code mirrors them, and frame-weighted support is reported separately for each wording arm throughout.
+\end{itemize}
+\FSID{2.5}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-weak]{Appendix: Weak Prompt (Do Not Use)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Analyse my survey and tell me the support level.
+\end{lstlisting}
+This prompt is shown only as a contrast: it names no file, no frame, no groups and no missing-value code, so the tool will probably average the respondents and hide the very bias we want to measure.
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-prompt-full]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Copy-ready, part 1 of 2: copy both parts together after the five-clause contract (Topic 1.4; revisited in Topic 1.9), into Copilot (CUHK account); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+I am a non-statistics major analysing synthetic teaching data about bias in a student survey. The file "survey_frame_synthetic.csv" has 1,000 rows (one per invited student) and 5 columns: "student_id" (integer), "residence" (categorical: hall, commuter), "wording" (categorical: A = no cost named, B = HK$200 fee named, randomly assigned at invitation), "responded" (0/1) and "support" (0/1 for respondents, -99 = missing for non-respondents). My questions are: (1) do respondents differ from the frame, and how large is the resulting non-response bias in the support estimate? (2) how large is the wording effect among respondents?
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-prompt-full2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2, Continued)}
+Copy-ready, part 2 of 2 (continued): copy both parts together after the five-clause contract (Topic 1.4; revisited in Topic 1.9).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (pandas, numpy) that: prints the row count and missing count first; computes response rates by residence and by wording, the hall share of the frame and of respondents, respondent-only support overall and by residence, the frame-weighted (post-stratified by residence) support computed separately for each wording arm (support is wording-specific, so do not pool the arms into one weighted figure), and support by wording with the difference, its unpooled Wald standard error and 95% unpooled Wald interval.
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+\begin{frame}[fragile,label=fs25-app-prompt-full3]{Appendix: Improved Prompt (Copy-Ready, Part 2 Continued)}
+Copy-ready, part 2 continued: copy all parts together.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Please also check assumptions (cell counts for the normal approximation, response by wording). There is no randomness in the analysis, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections. Do not use causal language except for the wording comparison, and even there state that it is among respondents. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-followups1]{Appendix: Follow-Up Prompts (Copy-Ready)}
+Copy-ready follow-ups: paste one at a time after the first answer.
+\textbf{Critique the sampling plan:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Here is my plan: email all hall residents and post the link in a commuter chat group. Name every bias in this plan, say which stage of the pipeline each enters at, and suggest a repair for each.
+\end{lstlisting}
+\textbf{Rewrite the leading question:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Rewrite "Don't you agree the library is underfunded and should stay open longer?" as two neutral questions with balanced options and a "don't know" option, and explain what you changed.
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-followups2]{Appendix: Follow-Up Prompts (Copy-Ready) (Continued)}
+Copy-ready follow-ups: paste one at a time after the first answer.
+\textbf{Check assumptions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+What must be true for the frame-weighted estimates (68.0% under wording A and 48.0% under wording B) to be unbiased for all 1,000 invited students under each wording? What could still be wrong even after weighting?
+\end{lstlisting}
+\textbf{Cross-check:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+Recompute the wording difference and its unpooled Wald interval in the other language, printing every count you use.
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}
+
+% FS-ID: 2.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs25-app-card]{Appendix: Prompt Card (Copy-Ready)}
+Copy-ready card: fill in the blanks and reuse.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,upquote=true,frame=single]
+I am a non-statistics major analysing [context]. The file [file] has [n] rows (one per invited unit); [group] is [categorical levels], [wording/arm] is [levels, how assigned], [responded] is 0/1 and [outcome] is [type, unit, missing code]. My questions are: do respondents differ from the frame, and how large is the wording/arm effect? Please write R (base R) and Python (pandas, numpy) code that prints n and missing counts first, then response rates by group and arm, frame versus respondent composition, respondent-only estimates and frame-weighted estimates computed separately for each arm (never pooled across arms when the outcome depends on the arm), and the arm difference with its [named method] standard error and interval, and checks assumptions (cell counts, response by arm). State whether a seed is needed. Separate results, interpretation and assumptions; no causal language unless the design supports it, and say among whom. Follow the five-clause prompt contract.
+\end{lstlisting}
+\FSID{2.5}
+\end{frame}

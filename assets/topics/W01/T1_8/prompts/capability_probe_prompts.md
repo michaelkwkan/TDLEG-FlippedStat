@@ -1,7 +1,7 @@
 # Topic 1.8 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Ground truth (Excel, known in advance): 20 rows, 2 missing, 18 used,
 sum 1083, mean 60.17, median 61.0, sample SD 10.46, histogram counts
 1, 1, 6, 7, 2, 1. The blanks-as-zero fingerprints are mean 54.15, median 59.0 and sample

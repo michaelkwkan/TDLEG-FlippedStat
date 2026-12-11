@@ -3,7 +3,7 @@
 <!-- Source only: the student-facing copy-ready text is in the slide appendix. -->
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 Independence protocol: run the improved prompt in a fresh chat, save
 the full transcript and your own Excel and R/Python outputs, and only
 then compare with the reveal/debrief reference code and outputs.

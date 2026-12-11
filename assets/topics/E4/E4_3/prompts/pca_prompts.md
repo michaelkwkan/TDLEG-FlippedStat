@@ -1,6 +1,6 @@
 # Topic E4.3 prompts (source copies; students copy from the slides)
 
-Paste the five-clause prompt contract (Topic 1.9) first, then the prompt.
+Paste the five-clause prompt contract (Topic 1.4) first, then the prompt.
 Copilot (CUHK account); synthetic or approved open data only.
 
 ## Weak prompt (do not use)

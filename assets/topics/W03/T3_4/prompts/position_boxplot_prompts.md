@@ -4,7 +4,7 @@ SOURCE ONLY: students copy every prompt directly from the slides (main flow
 and the Copy-ready prompts appendix at the end of the deck); do not refer
 students to this file. Keep this file in sync with the slide listing blocks.
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -12,7 +12,7 @@ five-clause prompt contract (Topic 1.9) at the start of the lab first.
 
 ## Improved prompt (use this; Parts 1 and 2 on the slides, pasted together)
 
-> I am a non-statistics major analysing synthetic teaching data. File 1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id (integer), mode (categorical: MTR, bus) and time_min (numeric, door-to-door minutes, no missing values). File 2, sleep_synthetic.csv, has 60 rows: student_id (integer) and sleep_hours (numeric, hours, with blank and "unknown" meaning missing). My question is: which mode is typically faster and more predictable, and is any sleep value unusual? Please write R code (base R) and Python code (pandas, numpy, matplotlib) that: (1) prints the number of rows, the missing count and the valid n first, for each file and each mode; (2) computes the 25th, 50th, 75th and 90th percentiles, the five-number summary, the IQR and the 1.5 IQR fences, stating the quantile convention used (R type 7 / numpy linear, inclusive) and also reporting the exclusive convention (R type 6 / numpy weibull) for comparison; (3) reports each package's boxplot quartiles, whiskers and outliers, naming the function used. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+> I am a non-statistics major analysing synthetic teaching data. File 1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id (integer), mode (categorical: MTR, bus) and time_min (numeric, door-to-door minutes, no missing values). File 2, sleep_synthetic.csv (scoped: T3_4/sleep_synthetic.csv), has 60 rows: student_id (integer) and sleep_hours (numeric, hours, with blank and "unknown" meaning missing). My question is: which mode is typically faster and more predictable, and is any sleep value unusual? Please write R code (base R) and Python code (pandas, numpy, matplotlib) that: (1) prints the number of rows, the missing count and the valid n first, for each file and each mode; (2) computes the 25th, 50th, 75th and 90th percentiles, the five-number summary, the IQR and the 1.5 IQR fences, stating the quantile convention used (R type 7 / numpy linear, inclusive) and also reporting the exclusive convention (R type 6 / numpy weibull) for comparison; (3) reports each package's boxplot quartiles, whiskers and outliers, naming the function used. There is no randomness, so no seed is needed; say so. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
 
 ## Follow-up prompts
 

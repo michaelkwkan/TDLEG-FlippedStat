@@ -1,0 +1,1098 @@
+% v1.4 (Part A + Part B Prompt->Code->Result) | Topic 1.5 How a language
+% model produces a number | outcome W1.4
+% Sources: Curriculum Specification v3.5 Sec.3.2-3.3 (learning loop, prompt
+% contract, C.R.O.S.S., H1-H6). Idea that exact counting/calculation should
+% be delegated to external tools, and temperature/run variation, paraphrased
+% from the course reference texts; no sentences copied. All datasets are
+% synthetic teaching data shipped in data/ (quiz, glucose, Sha Tin PM2.5,
+% exercise queue); every number is asserted by data/verify_T1_5_v14.py
+% against data/T1_5_v14_expected_values.txt. Part B code in code/ was run
+% to produce outputs/ verbatim. Illustrative probabilities and illustrative
+% reruns are labelled as such and are not measurements of any product.
+
+\section{Text generation versus code execution}
+\begin{frame}[label=fs15-predict-first]{Predict First: Text Generation versus Code Execution}
+\FSLO{W1.4 --- Distinguish a number produced by executed code from a number generated as text, using evidence from the chat.}
+\FSPredict{one chat replies ``the mean quiz score is 60.17'' with no code shown, and another shows code whose output is 60.1667. Which number would you quote in your own work, and what \FSKey{evidence} makes the difference? Keep your answer; we test it in this section.}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: question
+\begin{frame}[label=fs15-two-chats-the-same-sentence]{Two chats, the same sentence}
+\begin{fsquestion}
+Suppose that two chats both reply with the sentence ``The mean quiz score is \FSNum{60.17}.'' Is one of these answers more trustworthy than the other, and how could you tell from the chat itself?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.7em]
+\item In the first chat, that sentence is all you see, because the chat shows \FSWarn{no code, no formula}, and no statement of how many scores were used.
+\item In the second chat, you see \FSGood{code that reads the file}, prints the number of scores and the number of blanks, and then prints the mean.
+\item The two sentences look identical, but the \FSKey{evidence} behind them is completely different.
+\item This topic teaches you to see that difference, which is the skill named in outcome W1.4.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs15-what-a-language-model-actually-does]{What a language model actually does}
+\begin{definition}[Next-token generation]
+A language model builds its reply one \FSConcept{token} at a time, where a token is a word, part of a word, or part of a number. At each step, the model assigns a \FSKey{probability} $P(\text{next token}\mid\text{context})$ to each candidate token, and we read this symbol as ``the probability of the next token, given the context''. The model then selects one token, and that selected token joins the context for the next step.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The context grows by one token at every step, because each selected
+token is appended to the context, and that enlarged context is the input
+for the next step.
+\item The loop therefore explains how fluent text is produced, and it \FSWarn{does not by itself explain} how any number in that text was obtained.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fs15-the-next-token-loop-in-a-diagram]{The next-token loop in a diagram}
+The diagram shows the same loop that the definition described, and you should read it from \FSKey{left to right} before you follow the dashed arrow back to the start.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[fsbox,text width=34mm,minimum height=19mm] (a) {\textbf{Context so far}\\[1mm]``the mean is''};
+\node[fsai,text width=42mm,minimum height=19mm,right=of a] (b) {\textbf{Probabilities over next tokens}\\[1mm]$P(\text{next token}\mid\text{context})$};
+\node[fsbox,text width=34mm,minimum height=19mm,right=of b] (c) {\textbf{One token selected}\\[1mm]e.g.\ ``60.17''};
+\draw[fsarrow,line width=1.1pt] (a) -- node[above,font=\small]{assign} (b);
+\draw[fsarrow,line width=1.1pt] (b) -- node[above,font=\small]{select} (c);
+\draw[fsdash,line width=1.1pt] (c.south) -- ++(0,-8mm) -| (a.south)
+  node[pos=0.25,below,font=\small]{selected token joins the context --- then repeat};
+\end{tikzpicture}\par}
+\vspace{1mm}
+The takeaway is that \FSWarn{nothing in this loop}, by itself, \FSKey{opens your file or adds up your numbers}.
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: concept
+\begin{frame}[label=fs15-arithmetic-in-text-is-pattern-completion]{Arithmetic in text is pattern completion}
+\begin{fsconcept}[Principle: a generated numeral is unverifiable, not necessarily wrong]
+A numeral produced as generated text is a \FSWarn{plausible continuation} of the sentence rather than the \FSGood{output of a calculation}. Such a numeral therefore carries \FSWarn{no guarantee} that it equals the statistic computed from your data.
+\end{fsconcept}
+\begin{itemize}\fsitems[0.7em]
+\item This is a principle about \FSKey{auditability}, not a mathematical
+proposition, because it asks where the numeral came from rather than
+whether the numeral happens to be correct.
+\item A modern model may often get arithmetic right, so the honest claim
+is \FSKey{unverifiable} rather than ``unreliable'': a generated numeral can
+be correct and still give you \FSWarn{no evidence} that anyone calculated
+anything, because there is no procedure for you to inspect or rerun.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: concept, verify
+\begin{frame}[label=fs15-why-generated-arithmetic-carries-no-guarantee]{Why generated arithmetic carries no guarantee}
+\begin{proofup}[Why this principle holds]
+\begin{itemize}\fsitems[0.7em]
+\item If no program has executed arithmetic on the data, then no \FSKey{inspectable} step has formed the sum of the scores or divided that sum by the count.
+\item If the generated numeral nevertheless equals the true statistic, then that equality is a \FSWarn{coincidence} rather than an auditable result.
+\item You should therefore \FSGood{delegate exact counting and exact calculation} to \FSKey{code}, to a \FSKey{spreadsheet}, or to a calculator, because each of those tools leaves a procedure that you can inspect and rerun.
+\end{itemize}
+\end{proofup}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: visual, concept
+\begin{frame}[label=fs15-two-paths-to-the-same-looking-number]{Two paths to the same-looking number}
+\begin{itemize}\fsitems[0.7em]
+\item The first path produces the numeral as \FSWarn{text only}, so there is nothing that you can rerun or check.
+\item The second path \FSGood{executes code on the data}, so you can rerun the same procedure and confirm that it returns the same value.
+\end{itemize}
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[fsbad,text width=50mm,minimum height=11mm] (t) {\textbf{Path A: text only}\\[1mm]``the mean is 60.17''};
+\node[fsbad,text width=50mm,minimum height=11mm,right=of t] (tn) {\textcolor{FSError}{\textbf{$\times$ Looks computed}}\\[1mm]nothing to rerun};
+\node[fsver,text width=50mm,minimum height=11mm,below=6mm of t] (c) {\textbf{Path B: code executed}\\[1mm]\texttt{mean(scores)} $\to$ 60.17};
+\node[fsok,text width=50mm,minimum height=11mm,right=of c] (cn) {\textcolor{FSGreen}{\textbf{$\checkmark$ Reproducible}}\\[1mm]checkable};
+\begin{scope}[on background layer]
+\node[draw=FSError!60,fill=FSError!5,rounded corners=3pt,line width=1pt,fit=(t)(tn),inner sep=2mm] {};
+\node[draw=FSTeal!70,fill=FSTeal!5,rounded corners=3pt,line width=1pt,fit=(c)(cn),inner sep=2mm] {};
+\end{scope}
+\draw[fsarrow,line width=1.1pt] (t) -- (tn);
+\draw[fsarrow,line width=1.1pt] (c) -- (cn);
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that you should trust the path that leaves an \FSGood{inspectable procedure}, and not the path that \FSWarn{merely looks computed}.
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: example
+\begin{frame}[fragile,label=fs15-example-reading-the-evidence-in-a-chat]{Example: reading the evidence in a chat}
+\begin{example}
+Suppose that Chat A replies with the sentence ``The mean quiz score is \FSNum{60.17}, based on your \FSWarn{20 students}.'' Suppose instead that Chat B \FSGood{shows you the following code} together with its output.
+\end{example}
+\small
+\begin{verbatim}
+> sum(!is.na(scores)); sum(is.na(scores))
+[1] 18
+[1] 2
+> mean(scores, na.rm = TRUE)
+[1] 60.16667
+\end{verbatim}
+\normalsize
+Which of the two chats gives you \FSKey{evidence} that a calculation actually took place? This snippet is illustrative; later in this topic you will run shipped code yourself and compare its verbatim output (the slide ``Actual R Output (Verbatim)'').
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-solution-only-one-chat-evidences-a-calculation]{Solution: only one chat evidences a calculation}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Chat B evidences a calculation, because it shows an \FSGood{inspectable procedure} that counts the scores, counts the blanks, and then averages the scores with \mbox{\textup{\texttt{na.rm = TRUE}}}.
+\item The output of that procedure is internally consistent, because it reports a sample size of \FSNum{$n=18$}, a blank count of $2$, and a mean of \FSNum{$60.16667$}, which rounds to $60.17$.
+\item You can also \FSGood{reproduce that result yourself by rerunning} the same code on the same file.
+\item Chat A \FSWarn{misstates the basis} of its number, because the file contains $20$ rows but only $18$ scores, and we record that kind of misreading with error code \FSHcode{H1}.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: verify, concept
+\begin{frame}[label=fs15-what-the-prompt-contract-requires]{What the prompt contract requires}
+\begin{remark*}
+Clause 2 of the \FSConcept{prompt contract} asks you to require the \FSKey{code or formula for every number}, and it also asks the assistant to say so explicitly if it \FSWarn{did not execute code}.
+\end{remark*}
+\begin{itemize}\fsitems[0.7em]
+\item The clause turns a private suspicion into a \FSKey{public requirement}, because the assistant must either show its procedure or admit that it has none to show.
+\item You should include the clause in the prompt itself rather than asking afterwards, because a requirement stated in advance shapes the whole reply.
+\item The clause also protects you when the number happens to be correct, because you still need the procedure before you can \FSGood{defend the number} as your own claim.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+\section{Run-to-run variation}
+\begin{frame}[label=fs15-predict-first-2]{Predict First: Run-to-Run Variation}
+\FSPredict{you run the same prompt three times and receive three different means. Would you settle the value by \FSWarn{voting} among the replies, by trusting the most fluent reply, or by \FSGood{recomputing} from the data?}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs15-the-same-prompt-can-give-different-numbers]{The same prompt can give different numbers}
+\begin{definition}[Sampling and temperature]
+Many systems \FSConcept{sample} the next token from its probability distribution instead of always choosing the most probable token. The \FSConcept{temperature} of the system controls how flat that distribution is, and a higher temperature makes the distribution flatter. We call decoding \FSConcept{greedy} when the system always takes the most probable token, which is what happens at temperature zero.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item Under sampling, two runs of the same prompt can select different tokens, so the two runs can report different numerals.
+\item Under greedy decoding, the system can repeat identical text on every run, so the reply is deterministic even though \FSWarn{nothing has been computed} from your data.
+\item Neither behaviour turns generated text into a calculation, because \FSWarn{repetition is not} the same thing as computation.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: visual, concept
+\begin{frame}[label=fs15-higher-temperature-flattens-the-distribution]{Higher temperature flattens the distribution}
+The bars in this figure are \FSWarn{illustrative}, because they show the shape of the idea rather than measurements of any real product. As the temperature rises, the probability \FSKey{spreads} away from the most likely candidate and towards the less likely candidates.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=3.65cm,ybar,bar width=13pt,ymin=0,ymax=0.95,xmin=0.4,xmax=4.6,area legend,
+  xtick={1,2,3,4},xticklabels={60.17,60.2,61.0,59.8},
+  xlabel={candidate after ``the mean is''},ylabel={probability (illustrative)},
+  title={Higher temperature flattens the distribution},
+  legend pos=north east,legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+  nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table [x=x,y=low,col sep=comma] {data/fig_temperature.csv};
+\addplot[fill=FSAmber!60,draw=FSAmber,line width=1pt] table [x=x,y=high,col sep=comma] {data/fig_temperature.csv};
+\legend{low temperature,high temperature}
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that \FSWarn{sampled numerals can change} from run to run while \FSKey{greedy numerals repeat}, and \FSWarn{neither behaviour amounts to calculating}.
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs15-example-three-reruns-three-answers]{Example: three reruns, three answers}
+\begin{example}
+Suppose, purely as an illustration, that you run the same prompt on the synthetic quiz file three times and that the three replies report means of \FSNum{$60.17$}, $61.0$, and \FSNum{$54.15$}. What can you conclude from those three replies, and what should you do next?
+\end{example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{At most one} of the three values can be the mean of the $18$ scores, so at least two of the replies are \FSWarn{wrong} however confident they sound.
+\item The variation itself is \FSKey{diagnostic}, because deterministic code run on the same file does not change its answer, although randomness, dates, or software versions can change an answer legitimately.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-solution-recompute-rather-than-vote]{Solution: recompute rather than vote}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item You should not settle the question by \FSWarn{voting} among the replies, because a majority of generated sentences is still generated text.
+\item You should instead \FSGood{recompute the mean yourself}, for example in Excel as Topic 1.6 will show, where the total of $1083$ divided by the count of $18$ gives \FSNum{$1083/18 = 60.17$}.
+\item That single recomputation settles which reply was correct, and it also gives you a procedure that you can show to anyone who asks.
+\end{itemize}
+\end{solution*}
+\begin{remark*}
+These rerun values are \FSWarn{invented} to illustrate the phenomenon, and they are not a record of any real product.
+\end{remark*}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fs15-agreement-is-not-proof]{Agreement is not proof}
+\begin{itemize}\fsitems[0.7em]
+\item A fresh chat that gives you the same number is a useful check, but that agreement is \FSWarn{not proof} that the number is correct.
+\item Two chats can sample the same plausible token, and they can also repeat the same \FSWarn{misreading of the file}.
+\item The C.R.O.S.S.\ checklist captures this warning in its \FSConcept{Other tools} step, where we remind ourselves that agreement does not equal proof.
+\item An \FSGood{independent recomputation from the data} is what settles the question, because that recomputation starts from the scores themselves rather than from another generated sentence.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: visual, verify
+\begin{frame}[label=fs15-only-recomputation-settles-the-value]{Only recomputation settles the value}
+The figure places the illustrative candidate values from the reruns on a number line, and it marks the one value that recomputation has \FSGood{verified}. The other candidates remain \FSWarn{unsettled} until you check them against the data.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=3.9cm,xmin=53,xmax=62.3,ymin=0,ymax=1.85,
+  xtick={54,56,58,60,62},ytick=\empty,axis y line=none,
+  xlabel={illustrative candidate values from reruns},grid=none]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table [x=value,y=level,col sep=comma] {data/fig_candidates.csv};
+\draw[FSTeal,line width=1.4pt] (axis cs:60.17,0) -- (axis cs:60.17,1.55);
+\node[font=\small\bfseries,text=FSTeal,anchor=south east] at (axis cs:60.05,1.55) {verified 60.17};
+\node[font=\small,above=1mm] at (axis cs:54.15,0.55) {54.15};
+\node[font=\small,anchor=east] at (axis cs:59.62,0.95) {59.8};
+\node[font=\small,anchor=west] at (axis cs:61.18,0.95) {61.0};
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that you should record each rerun in your \FSConcept{reproducibility log}, together with the prompt, the date, the values returned, and a note of which value you \FSGood{verified} and how you verified it.
+\FSID{1.5.2}
+\end{frame}
+
+\section{Why fluent output is not evidence}
+\begin{frame}[label=fs15-predict-first-3]{Predict First: Why Fluent Output Is Not Evidence}
+\FSPredict{a polished paragraph reports a mean, a standard deviation and a confident conclusion, but shows no code, no count and no source. Which parts of that paragraph, if any, count as \FSConcept{evidence}?}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: question, concept, visual
+\begin{frame}[label=fs15-fluency-is-a-style-not-a-source]{Fluency is a style, not a source}
+Fluent output has the surface features of a good answer, and next-token generation produces those features readily whether or not any calculation has happened. \FSConcept{Evidence} is different in kind, because evidence is \FSKey{provenance} that you can inspect.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[fsbad,text width=57mm,minimum height=30mm,align=left] (a)
+  {\textcolor{FSError}{\textbf{Fluency cues are style}}\\[2mm]
+   $\bullet$ The sentences are complete and the tone is confident.\\
+   $\bullet$ The formatting is tidy and the decimals look precise.\\
+   $\bullet$ The reply looks like a finished answer.};
+\node[fsok,text width=57mm,minimum height=30mm,align=left,right=of a] (b)
+  {\textcolor{FSGreen}{\textbf{Evidence is provenance}}\\[2mm]
+   $\bullet$ The code or formula can be seen.\\
+   $\bullet$ The value of $n$ and the missing-value count are stated.\\
+   $\bullet$ The source is one that you can open.};
+\draw[fsarrow,line width=1.2pt] (a) -- (b);
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that only the evidence panel can be checked, so you should judge an answer by its \FSGood{provenance} and not by \FSWarn{how finished it looks}.
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: ai, example
+\begin{frame}[label=fs15-a-plausible-but-wrong-answer]{A plausible but wrong answer}
+\begin{example}
+The quiz file \texttt{data/quiz\_synthetic.csv} (scoped: \texttt{T1\_5/quiz\_synthetic.csv}) \FSSynthetic{} has $20$ rows, of which \FSNum{$18$} rows contain a quiz score and \FSNum{$2$} rows are blank. An AI assistant replies as follows, and your task is to audit that reply.
+\end{example}
+\begin{fsai}[Illustrative AI output --- plausible, not a real transcript]
+``Based on the 20 students in your file, the mean quiz score is 54.15 (SD 21.0). Scores improved markedly with study hours, showing that studying causes higher marks.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The reply is fluent, specific, and formatted like a result, which is precisely why it \FSWarn{needs auditing rather than trusting}.
+\item Before you read the next frame, decide which claims you can \FSKey{check} and what you would check them against.
+\end{itemize}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-solution-auditing-the-plausible-answer]{Solution: auditing the plausible answer}
+\begin{solution*}
+The $18$ scores sum to a total of \FSNum{$1083$}, so the reported mean depends entirely on what the assistant has done with the two blanks.
+\begin{align*}
+\text{mean of recorded scores} &= \frac{1083}{18} = 60.17,\\
+\text{blanks treated as }0 &= \frac{1083}{20} = 54.15.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item The reported value of \FSNum{$54.15$} is exactly the value that you obtain when you \FSWarn{treat the blanks as zeros}, so the assistant has \FSWarn{manufactured values} for the missing rows, which is error \FSHcode{H1}; the wrong mean and standard deviation that follow are the \FSKey{consequence} of that one mistake, not a second code.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-scope-of-repair]{Solution: auditing the plausible answer (continued)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.6em]
+\item Note the scope of the repair: $60.17$ is the mean of the $18$ \FSKey{recorded} scores. Averaging recorded cases only is a \FSKey{choice}, and if the two blank-score students differ from the rest it can bias a claim about all $20$ in \FSWarn{either direction}; Topic 3.7, \emph{Missing data as a decision}, develops this.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-solution-how-large-the-error-is]{Solution: how large the error is}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The reported standard deviation of $21.0$ is also \FSWarn{wrong}, because the correct sample standard deviation is \FSNum{$10.46$}.
+\item The next frame shows that $21.0$ is not a random wrong number: it
+is exactly the standard deviation that the blanks-as-zero misreading
+produces.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-sd-fingerprint]{Solution: the SD of $21.0$ Has the Same Fingerprint}
+\begin{solution*}
+\begin{itemize}\fsitems[0.6em]
+\item The value $21.0$ carries the same fingerprint as the mean: if you
+treat the two blanks as zeros, you have $20$ values with mean $54.15$, and
+their sample standard deviation (with the $n-1$ denominator) is
+\FSNum{$20.997\approx21.0$}. Both reported numbers are therefore exactly
+what the blanks-as-zero misreading produces, which is a useful audit
+lesson: a wrong summary often reveals \FSKey{which} mistake made it.
+\item The error in the mean is not small, because the recorded-score mean exceeds the reported mean by \FSNum{$60.17-54.15 = 6.02$} marks.
+\item A reader who trusted the reply would therefore describe the recorded scores as noticeably worse than they are.
+\item You should \FSKey{report the size of an error} whenever you find one, because the size tells your reader whether the mistake changes any conclusion.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-the-causal-claim-fails-as-well]{The causal claim fails as well}
+\begin{remark*}
+\begin{itemize}\fsitems[0.7em]
+\item The word ``causes'' \FSWarn{over-reaches} what observational data can support, and we record that kind of over-reach with error code \FSHcode{H4}.
+\item The data do not even support the weaker claim that scores improved markedly, because the correlation between study hours and score is \FSNum{$r=-0.24$} on a sample of \FSNum{$n=18$} students.
+\item A single fluent paragraph can therefore contain a misread file, with a wrong mean and standard deviation as its consequences, and an unsupported causal claim at the same time.
+\item You should \FSKey{audit each claim} in the paragraph separately, because correcting the mean \FSWarn{does not rescue} the causal sentence.
+\end{itemize}
+\end{remark*}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fs15-the-evidence-checklist]{The evidence checklist}
+\begin{fsverify}[Ask these four questions of any AI-produced number]
+\begin{enumerate}\fsitems[0.7em]
+\item Did the assistant show you the \FSKey{code or formula} behind this number, and did that code actually run?
+\item Does the assistant state the \FSKey{count} $n$, and does that count match the file, where the quiz file contains $18$ scores rather than $20$ rows?
+\item Does the assistant report how many values are \FSKey{blank or missing}, where the quiz file contains $2$ blanks, and does it explain how those blanks were handled?
+\item Can you \FSGood{rerun} the procedure yourself and obtain the same value?
+\end{enumerate}
+\end{fsverify}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fs15-using-the-evidence-checklist]{Using the evidence checklist}
+\begin{itemize}\fsitems[0.7em]
+\item If the answer to any one of the four questions is no, then you should treat the number as \FSWarn{unverified text}, however fluent the surrounding sentences are.
+\item The checklist works because each question asks about \FSKey{provenance}, and provenance is exactly what generated text cannot supply on its own.
+\item The \FSConcept{prompt contract} forces these items into the open, because it requires you to ask for them in every lab prompt.
+\item You should apply the checklist before you copy any number into your own work, because \FSWarn{copying the number makes the claim yours}.
+\end{itemize}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: visual, verify
+\begin{frame}[label=fs15-four-questions-one-gate]{Four questions, one gate}
+The \FSConcept{evidence checklist} works as a gate, because a number must pass \FSKey{every} question before you may treat it as verified. A single \FSWarn{``no''} is enough to send the number back for recomputation.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[fsver,text width=28mm,minimum height=18mm,font=\small] (q1) {\textbf{1. Code shown}\\[1mm]and did it run?};
+\node[fsver,text width=28mm,minimum height=18mm,font=\small,right=of q1] (q2) {\textbf{2. Count $n$}\\[1mm]matches the file?};
+\node[fsver,text width=28mm,minimum height=18mm,font=\small,right=of q2] (q3) {\textbf{3. Blanks}\\[1mm]reported and handled?};
+\node[fsver,text width=28mm,minimum height=18mm,font=\small,right=of q3] (q4) {\textbf{4. Rerun}\\[1mm]same value for you?};
+\draw[fsarrow,line width=1.1pt] (q1) -- (q2);
+\draw[fsarrow,line width=1.1pt] (q2) -- (q3);
+\draw[fsarrow,line width=1.1pt] (q3) -- (q4);
+\node[fsok,text width=50mm,minimum height=12mm,font=\small,below=10mm of q2,xshift=-15mm] (yes) {\textcolor{FSGreen}{\textbf{$\checkmark$ All four yes}}\\[1mm]verified: you may cite it};
+\node[fsbad,text width=50mm,minimum height=12mm,font=\small,below=10mm of q3,xshift=15mm] (no) {\textcolor{FSError}{\textbf{$\times$ Any one no}}\\[1mm]unverified text: recompute};
+\draw[fsarrow,line width=1.1pt] (q2.south) -- (yes.north);
+\draw[fsarrow,line width=1.1pt] (q3.south) -- (no.north);
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that fluency never opens this gate, because only \FSGood{provenance} does.
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: example, ai
+\begin{frame}[label=fs15-transfer-a-clinic-laboratory-audit]{Transfer: a clinic laboratory audit}
+\begin{example}
+Suppose that we invent a clinic dataset \FSSynthetic{} for this slide (shipped as \texttt{data/glucose\_synthetic.csv}), and suppose that the dataset contains $10$ samples of which $8$ samples have recorded glucose readings in mmol/L. Suppose further that those eight readings are $5.2$, $5.6$, $6.0$, $5.4$, $5.8$, $6.2$, $5.0$, and $5.6$, and that the remaining $2$ samples are missing. An AI reply states a mean without showing any code, and your task is to \FSKey{audit} that reply.
+\end{example}
+\begin{fsai}[Illustrative AI output --- plausible, not a real transcript]
+``The mean glucose level is \FSNum{5.90 mmol/L} across your \FSWarn{10 samples}.''
+\end{fsai}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify
+\begin{frame}[label=fs15-solution-the-same-checklist-in-a-new-discipline]{Solution: the same checklist in a new discipline}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item \FSGood{Executed code} settles the question, because the command \mbox{\textup{\texttt{mean(glucose, na.rm = TRUE)}}} divides the total of $44.8$ by the count of $8$ recorded readings and returns \FSNum{$44.8/8 = 5.60$} mmol/L.
+\item The recorded-readings summary therefore reports a mean of \FSNum{$5.60$} mmol/L from a sample of $n=8$ readings with $2$ values missing, and not a mean of $5.90$ mmol/L across \FSWarn{$10$} samples, so the reply has misread the data and we record error \FSHcode{H1}.
+\item \FSWarn{No defensible denominator} produces the reported value of $5.90$, because treating the missing values as zeros would pull the mean \emph{below} $5.60$ rather than above it, so $5.90$ is an \FSWarn{invented statistic}, a distinct error that we record as \FSHcode{H5}.
+\item The discipline has changed from education to medicine, but the checklist that exposes the failure is exactly the same.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: example, ai
+\begin{frame}[label=fs15-transfer-air-quality-readings-in-sha-tin]{Transfer: air-quality readings in Sha Tin}
+\begin{example}
+Suppose that we invent an environmental dataset \FSSynthetic{} for this slide (shipped as \texttt{data/pm25\_shatin\_synthetic.csv}), and suppose that a sensor in Sha Tin was meant to record $12$ hourly PM2.5 readings, measured in $\mu$g/m$^3$. Suppose further that only \FSNum{$10$} readings were recorded, namely $20$, $24$, $27$, $22$, $25$, $29$, $21$, $24$, $26$, and $22$ $\mu$g/m$^3$, and that the remaining $2$ hourly records are missing. An AI reply states a mean without showing any code, and your task is to audit that reply.
+\end{example}
+\begin{fsai}[Illustrative AI output --- plausible, not a real transcript]
+``The mean PM2.5 level is \FSNum{20.0 $\mu$g/m$^3$} across your 12 hours, so the air was clean and safe for outdoor exercise all morning.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item Before you read the next frame, decide what the \FSKey{denominator} should be and whether a mean by itself can support a safety claim.
+\end{itemize}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: solution, verify, visual
+\begin{frame}[label=fs15-solution-the-denominator-is-the-whole-story]{Solution: the denominator is the whole story}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item Executed code divides the total of $240$ $\mu$g/m$^3$ by the \FSNum{$10$} recorded readings, so the mean of the recorded readings is \FSNum{$240/10 = 24.0$} $\mu$g/m$^3$ with $n=10$ and $2$ records missing.
+\item The reported value comes from $240/12 = 20.0$ $\mu$g/m$^3$, so the reply has manufactured \FSWarn{zero-pollution values} for the missing hours, which is error \FSHcode{H1} only; the understated mean, $4.0$ $\mu$g/m$^3$ too low, is its consequence, not a second code.
+\item The safety claim also \FSWarn{does not follow} from this mean alone, because no threshold, source, or averaging period has been stated or opened, so that step over-reaches and carries error \FSHcode{H4}.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3 | FS-STAGE: visual, verify
+\begin{frame}[label=fs15-the-readings-and-the-two-means]{The readings and the two means}
+The dot plot shows every recorded reading, and the two vertical lines show why the \FSKey{denominator} matters. The claimed mean is no higher than the \FSWarn{lowest recorded reading}, which should already make you suspicious.
+\par\vspace{3mm}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=3.55cm,xmin=18.6,xmax=30.4,ymin=0,ymax=1.65,
+  xtick={19,21,23,25,27,29},ytick=\empty,axis y line=none,grid=none,
+  xlabel={PM2.5 ($\mu$g/m$^3$)},title={PM2.5 readings: $n=10$ recorded, $2$ missing}]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table [x=pm25,y=level,col sep=comma] {data/fig_pm25_dots.csv};
+\draw[FSError,dashed,line width=1.3pt] (axis cs:20.0,0) -- (axis cs:20.0,1.35);
+\node[font=\small\bfseries,text=FSError,anchor=south west] at (axis cs:20.15,1.35) {claimed 20.0};
+\draw[FSTeal,line width=1.4pt] (axis cs:24.0,0) -- (axis cs:24.0,1.35);
+\node[font=\small\bfseries,text=FSTeal,anchor=south west] at (axis cs:24.1,1.35) {verified 24.0};
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{1mm}
+The takeaway is that a \FSWarn{missing record is not a zero}, whether the missing value is a quiz score, a glucose reading, or an air-quality reading.
+\FSID{1.5.3}
+\end{frame}
+
+\section{Error codes H1 to H6}
+\begin{frame}[label=fs15-predict-first-4]{Predict First: Error Codes H1 to H6}
+\FSPredict{an AI reply says ``the median faculty in the survey is Science''. Is that failure about the \FSKey{data}, the \FSKey{method}, the \FSKey{calculation}, the \FSKey{claim}, the \FSKey{source}, or the \FSKey{framing}? We name all six kinds in this section.}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs15-error-codes-h1-and-h2-data-and-method]{Error codes H1 and H2: data and method}
+\begin{itemize}\fsitems[0.7em]
+\item Error \FSHcode{H1} means that the assistant has \FSWarn{misread the data}, for example by using the wrong value of $n$, by dropping or inventing rows, or by \FSWarn{manufacturing values} for missing rows, whether by zero-filling or by mean-filling. A mini-example is the claim that a mean is ``based on your 20 students'' when only $18$ scores exist in the file.
+\item Error \FSHcode{H2} means that the assistant has chosen the \FSWarn{wrong method} or has applied a summary that does not fit the type of the variable. A mini-example is a reported ``mean faculty'' for a categorical variable, where only \FSGood{counts or a mode} make sense; choosing the wrong standard-deviation \FSKey{divisor} is likewise H2, because it is a method choice.
+\end{itemize}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs15-error-code-h3-calculation]{Error code H3: calculation}
+\begin{itemize}\fsitems[0.7em]
+\item Error \FSHcode{H3} means that the method is right but the \FSWarn{arithmetic} or a rule has been applied incorrectly.
+\item A mini-example is reporting $1083/18$ as $61.17$ through a digit slip, when the input and the method were both right. By contrast, dividing by $20$ because the blanks were treated as zeros is \FSHcode{H1}, not H3: the arithmetic $1083/20=54.15$ is correct for that misread input.
+\end{itemize}
+\begin{remark*}
+The codes name the \FSKey{kind} of failure that has occurred, so your log can say precisely what went wrong instead of recording only that the AI was wrong. That precision matters because each kind of failure needs a different remedy, and a vague log entry cannot tell you which remedy to apply next time.
+\end{remark*}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs15-error-codes-h4-and-h5-claims-and-sources]{Error codes H4 and H5: claims and sources}
+\begin{itemize}\fsitems[0.7em]
+\item Error \FSHcode{H4} means that the assistant has \FSWarn{over-reached}, because it has made a \FSWarn{causal claim}, a \FSWarn{population claim}, or a \FSWarn{certainty claim} that the evidence does not support. A mini-example is the sentence ``studying causes higher marks'' when that sentence rests on one observational file of $18$ students.
+\item Error \FSHcode{H5} means that the assistant has \FSWarn{fabricated} a source, a statistic, or a quotation, so the cited item does not exist. A mini-example is a citation of ``a 2023 CUHK report'' that you cannot find when you search for it.
+\end{itemize}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: concept
+\begin{frame}[label=fs15-error-code-h6-framing]{Error code H6: framing}
+\begin{itemize}\fsitems[0.7em]
+\item Error \FSHcode{H6} means that the assistant has used \FSWarn{biased or stigmatising framing}, because its language stereotypes a group of people.
+\item A mini-example is the sentence ``female students are naturally worse at statistics'' when that sentence is presented as if it were a finding.
+\end{itemize}
+\begin{remark*}
+One reply can carry \FSKey{several codes at once}, and the plausible quiz answer earlier in this topic carried errors \FSHcode{H1} and \FSHcode{H4} together, for its manufactured zeros and its causal claim. You should \FSKey{record every code} that applies, because recording only the first failure that you notice would hide the others from your later review.
+\end{remark*}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: visual, concept
+\begin{frame}[label=fs15-the-six-codes-on-one-map]{The six codes on one map}
+The map groups the codes by \FSKey{where the failure sits}, so you can locate a new failure quickly before you log it. A single reply can light up \FSWarn{several boxes at once}, as the quiz audit did.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbad,text width=38mm,minimum height=17mm,font=\small] (h1) {\textbf{H1 Data}\\[1mm]misread $n$, blanks as zeros};
+\node[fswarn,text width=38mm,minimum height=17mm,font=\small,right=of h1] (h2) {\textbf{H2 Method}\\[1mm]summary does not fit the type};
+\node[fsbad,text width=38mm,minimum height=17mm,font=\small,right=of h2] (h3) {\textbf{H3 Calculation}\\[1mm]right method, wrong arithmetic};
+\node[fsai,text width=38mm,minimum height=17mm,font=\small,below=of h1] (h4) {\textbf{H4 Claim}\\[1mm]over-reaching claim};
+\node[fsai,text width=38mm,minimum height=17mm,font=\small,below=of h2] (h5) {\textbf{H5 Source}\\[1mm]fabricated source};
+\node[fsai,text width=38mm,minimum height=17mm,font=\small,below=of h3] (h6) {\textbf{H6 Framing}\\[1mm]biased language};
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that the top row is about \FSKey{getting the number} and the bottom row is about \FSKey{what the reply does with it}, so you should check both rows every time.
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: example
+\begin{frame}[label=fs15-example-classify-the-failure]{Example: classify the failure}
+\begin{example}
+Classify each of the following statements with an \FSKey{error code}, and \FSKey{justify} each classification in a complete sentence.
+\begin{enumerate}\fsitems[0.7em]
+\item The first statement says that ``the median faculty in the survey is Science''.
+\item The second statement says that ``our 18 volunteers prove that all CUHK students prefer morning lectures''.
+\item The third statement begins with the words ``as the well-known 2019 survey of 50{,}000 Hong Kong students showed\ldots'', and no such survey can be found.
+\item The fourth statement says that ``the mean is 54.15'' for the quiz file that contains two blanks.
+\end{enumerate}
+\end{example}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: solution
+\begin{frame}[label=fs15-solution-classifying-the-four-failures]{Solution: classifying the four failures}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The first statement carries error \FSHcode{H2}, because a median \FSWarn{does not apply} to a nominal variable such as faculty.
+\item The second statement carries error \FSHcode{H4}, because a small sample of volunteers \FSWarn{cannot support} a claim about all students.
+\item The third statement carries error \FSHcode{H5}, because the cited source appears to be \FSWarn{fabricated}, and you should \FSGood{open every cited source} before you repeat it.
+\item The fourth statement carries error \FSHcode{H1} only, because the blanks were \FSWarn{manufactured as zeros} and the wrong mean is the consequence of that single misreading.
+\end{itemize}
+\end{solution*}
+\FSID{1.5.4}
+\end{frame}
+
+
+\section{Prompt, Code, Result: Recomputing the Quiz Mean with AI}
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fs15-prompt-first-ask-for-code-not-just-a-number]{Prompt First: Ask for Code, Not Just a Number}
+\FSPredict{which prompt is more likely to produce checkable work --- ``What is the mean quiz score? Analyse my data and tell me if studying helps.'' or a prompt that names the file, the variables, the missing-value code and the method, and asks for runnable code?}
+\begin{itemize}\fsitems[0.4em]
+\item The first prompt is \FSWarn{weak}, because it names no file, no variable, no missing-value code and no method, and the word ``helps'' invites a \FSWarn{causal claim} that observational data cannot support.
+\item An \FSGood{improved prompt} states your role, describes the data, states the question and the method, and asks for runnable code in both R and Python, so the reply leaves an \FSKey{inspectable procedure}.
+\end{itemize}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fs15-prompt-first-2]{Prompt First: Ask for Code, Not Just a Number (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item We use Copilot (CUHK account) with synthetic data only
+\FSSynthetic{}, pasting the five numbered items of the
+\FSConcept{prompt contract} first (taught in Topic 1.4 and revisited in
+Topic 1.9). Item 2 is the heart of this topic: ``Show the code or formula
+for every number. If you did not execute code, say so.''
+\item No seed belongs in this prompt, because a mean of fixed data is
+\FSGood{deterministic}. A seed enters later in this topic only for the
+bootstrap resampling, which is a \FSKey{preview}: sampling distributions
+(Topic 7.2) and the bootstrap interval for a mean (Topic 7.7) give the
+full Week 7 treatment, and here the bootstrap serves only to contrast
+inspectable, seeded variation with chat variation.
+\end{itemize}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs15-the-improved-prompt-in-full]{The Improved Prompt, in Full}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only. Copy the prompt directly from the listing block above; all prompts are also collected in the appendix at the end of this deck.}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs15-the-improved-prompt-in-full-2]{The Improved Prompt, in Full (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-r-code]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/quiz_recompute.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing count \FSKey{before} any statistic, exactly as the prompt required, and blanks in the file become \texttt{NA} when R reads it.
+\item No seed is needed yet, because counting rows is \FSGood{deterministic}.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-r-code-continued]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=19]{code/quiz_recompute.R}
+\begin{itemize}\fsitems[0.4em]
+\item The recorded scores are kept in \texttt{x}, so every statistic is computed from \FSNum{$n=18$} values and never from the 20 rows.
+\item The printed labels state the \FSKey{denominator} and the \FSKey{quantile type}, so the output carries its conventions with its numbers.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-r-code-the-bootstrap]{Generated R Code (continued: the Bootstrap)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=20,lastline=27]{code/quiz_recompute.R}
+\begin{itemize}\fsitems[0.4em]
+\item Everything above the comment is \FSGood{deterministic}. The bootstrap is \FSConcept{stochastic by design}, because each resample draws scores with replacement.
+\item The seed is set \FSKey{before} the resampling, so rerunning this file in R reproduces the same 1000 resample means exactly.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-r-code-bootstrap-summaries]{Generated R Code (continued: Bootstrap Summaries)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=28,lastline=34]{code/quiz_recompute.R}
+\begin{itemize}\fsitems[0.4em]
+\item The resample means are summarised by their own mean, standard deviation and percentiles, and the first 8 are printed so that run-to-run variation is \FSKey{visible}, not hidden.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-python-code]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/quiz_recompute.py}
+\begin{itemize}\fsitems[0.4em]
+\item The version line matters, because defaults and random streams can change between versions, so the output records exactly what produced it.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-python-code-continued]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=19]{code/quiz_recompute.py}
+\begin{itemize}\fsitems[0.4em]
+\item The Python code mirrors the R code in intent: \texttt{pandas} reads the file, blanks become \texttt{NaN}, and the counts are printed \FSKey{first}.
+\item No seed is needed for these summaries, because nothing in them is random.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-python-code-defaults]{Generated Python Code (continued: Defaults on Show)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=20,lastline=29]{code/quiz_recompute.py}
+\begin{itemize}\fsitems[0.4em]
+\item Two standard deviations are printed on purpose, because \texttt{pandas} and \texttt{numpy} use \FSWarn{different default denominators}, and we compare them after the outputs.
+\item The generator is created with seed 2026, the same seed value as in R, and we will see that the resamples still \FSWarn{differ} between the languages.
+\end{itemize}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs15-generated-python-code-the-bootstrap]{Generated Python Code (continued: the Bootstrap)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=30,lastline=38]{code/quiz_recompute.py}
+\begin{itemize}\fsitems[0.4em]
+\item The bootstrap summaries mirror the R ones line for line, so any difference between the outputs must come from the \FSConcept{random stream} or a \FSWarn{default}, and we will separate those two causes.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs15-actual-r-output-verbatim]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/quiz_recompute_r.txt}
+\small Verbatim output of \texttt{Rscript code/quiz\_recompute.R} from the topic folder, shipped as \texttt{outputs/quiz\_recompute\_r.txt}; not typed by hand. The deterministic summaries come first.
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs15-actual-r-output-verbatim-continued]{Actual R Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{outputs/quiz_recompute_r.txt}
+\small The bootstrap part of the same verbatim output. The seed, the number of repetitions and the resample size are printed with the results, so the variation can be reproduced exactly in R.
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs15-actual-python-output-verbatim]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=9]{outputs/quiz_recompute_python.txt}
+\small Verbatim output of \texttt{python3 code/quiz\_recompute.py} from the topic folder, shipped as \texttt{outputs/quiz\_recompute\_python.txt}. Versions are printed in the output itself.
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fs15-actual-python-output-verbatim-continued]{Actual Python Output (Verbatim, continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=10,lastline=17]{outputs/quiz_recompute_python.txt}
+\small The bootstrap part of the same verbatim output. Compare it with the R output: the deterministic lines agree, and the bootstrap lines differ.
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-reading-the-output-the-deterministic-part]{Reading the Output: the Deterministic Part}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: 20 rows were read, 2 scores were missing, and the valid sample size is \FSNum{$n=18$}. Every later number rests on these counts, and they already refute the ``20 students'' claim from earlier in this topic.
+\item The deterministic summaries need \FSKey{no seed}, because nothing
+in them is random, and they \FSGood{agree exactly} in R and Python.
+\end{itemize}
+\FSID{1.5.1, 1.5.3}
+\end{frame}
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-reading-deterministic-2]{Reading the Output: the Deterministic Part (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSKey{Centre and total:} the sum is $1083$, the mean is
+\FSNum{$60.1667$} and the median is $61$, so the centre is near $60$ marks
+on either summary.
+\item \FSKey{Spread:} the standard deviation is $10.4614$ with the $n-1$
+denominator, the 10\% trimmed mean is $60.5$, and the quartiles are
+$Q_1=54.5$ and $Q_3=65.75$.
+\item The correlation between study hours and score is $r=-0.2394$ on
+$n=18$ students, which is a weak negative \FSConcept{association} in this
+synthetic file and supports \FSWarn{no causal claim} in either direction.
+\end{itemize}
+\FSID{1.5.1, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.2, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-reading-the-output-the-bootstrap-part]{Reading the Output: the Bootstrap Part}
+\begin{itemize}\fsitems[0.5em]
+\item The bootstrap means centre near the sample mean (about $60.24$ in R and $60.18$ in Python), and their standard deviation is about $2.37$ to $2.39$ marks, close to the theoretical scale $10.1667/\sqrt{18}=2.3963$.
+\item That spread is \FSKey{real sampling variation}, not an error: a sample mean based on 18 scores would move by roughly this much from sample to sample, which is why the 2.5\% and 97.5\% percentiles span roughly $55.3$ to $64.7$.
+\item The seed belongs only to this stochastic part, because the deterministic summaries above need \FSKey{no seed} and cannot vary between correct reruns.
+\end{itemize}
+\FSID{1.5.2, 1.5.3}
+\end{frame}
+% FS-ID: 1.5.2, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-bootstrap-se-two-numbers]{Reading the Output: Why $2.40$ Here and $2.47$ in Topic 1.2?}
+\begin{itemize}\fsitems[0.5em]
+\item Do not confuse that $2.40$ with the $2.47$ you met in Topic 1.2.
+There, $s/\sqrt{n}=10.4614/\sqrt{18}=2.47$ used the sample standard
+deviation $s$ with the $n-1$ denominator to estimate how much a sample
+mean fluctuates. Here the bootstrap resamples the \FSKey{empirical
+distribution} of the $18$ observed scores, and that distribution's own
+standard deviation is the plug-in value $10.1667$ with the $n$ denominator,
+giving $10.1667/\sqrt{18}=2.40$. Both numbers are defensible because they
+answer slightly different questions, so state which denominator you used.
+\end{itemize}
+\begin{fsconcept}[The two denominators, side by side]
+$\dfrac{s}{\sqrt{n}}=\dfrac{10.4614}{\sqrt{18}}\approx2.47$ (Topic 1.2,
+$n-1$ denominator) \quad versus \quad
+$\dfrac{10.1667}{\sqrt{18}}\approx2.40$ (bootstrap plug-in, $n$ denominator).
+\end{fsconcept}
+\FSID{1.5.2, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: output, visual
+\begin{frame}[label=fs15-run-to-run-variation-you-can-inspect]{Run-to-Run Variation You Can Inspect}
+The strip plot shows the first 8 bootstrap means from each output, drawn by pgfplots from \texttt{data/fig\_bootstrap\_r.csv} and \texttt{data/fig\_bootstrap\_python.csv}, which \texttt{data/make\_figure\_data.py} generates from the shipped \texttt{outputs/} files. Each dot is the mean of one resample of 18 scores drawn with replacement, and the vertical line marks the verified sample mean of \FSNum{$60.17$}.
+\par\vspace{3mm}
+\FSID{1.5.2}
+\end{frame}
+
+\begin{frame}{Run-to-Run Variation You Can Inspect: Bootstrap Means Plotted}
+{\centering
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.8cm,height=4.5cm,xmin=52,xmax=66.4,ymin=0,ymax=2.65,
+  xtick={54,56,58,60,62,64,66},ytick={0.75,1.55},yticklabels={Python,R},
+  xlabel={bootstrap resample mean (marks)},grid=none]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table [x=value,y=level,col sep=comma] {data/fig_bootstrap_r.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSPurple] table [x=value,y=level,col sep=comma] {data/fig_bootstrap_python.csv};
+\draw[FSTeal,line width=1.4pt] (axis cs:60.17,0) -- (axis cs:60.17,2.05);
+\node[font=\small\bfseries,text=FSTeal,anchor=south west] at (axis cs:60.3,2.05) {verified mean 60.17};
+\end{axis}
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that these dots \FSKey{vary from run to run} just as sampled tokens do, but here the variation has a \FSGood{seed, code and data} that you can inspect and rerun.
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-comparing-r-and-python-where-defaults-differ]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Standard-deviation denominator.} R \texttt{sd()} and \texttt{pandas} \texttt{.std()} divide by $n-1$ by default and give \FSNum{$10.4614$}, while \texttt{numpy.std} divides by $n$ unless you pass \texttt{ddof=1} and gives \FSNum{$10.1667$}. Neither value is wrong, but AI code that silently chooses one has made a choice you must state.
+\item \FSWarn{Trimming.} R \texttt{mean(x, trim = 0.1)} and \texttt{scipy.stats.trim\_mean(x, 0.1)} both remove $\lfloor 0.1\times18\rfloor=1$ observation from each end, here 33 and 82, so both give $60.5$. Other tools round the count removed differently, so always state the convention.
+\end{itemize}
+\FSID{1.5.1, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: output
+\begin{frame}[label=fs15-comparing-r-and-python-quantiles-and-missing]{Comparing R and Python: Quantiles and Missing Values}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Quantile definition.} R's default \texttt{quantile} type 7 is the same linear-interpolation rule as the \texttt{numpy} and \texttt{pandas} default, so $Q_1=54.5$ and $Q_3=65.75$ agree here. Other quantile types exist in both languages and can give different quartiles on the same data.
+\item \FSWarn{Missing values.} Blanks become \texttt{NA} in R and \texttt{NaN} in \texttt{pandas}; R needs \texttt{na.rm = TRUE} in functions such as \texttt{mean()}, \texttt{pandas} skips missing values by default, and \texttt{numpy} propagates \texttt{NaN}. A code such as $-99$ is \FSWarn{not} recognised as missing by any of them, so it must be recoded explicitly or it enters the mean as a real value.
+\end{itemize}
+\FSID{1.5.1, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.2 | FS-STAGE: output
+\begin{frame}[label=fs15-same-seed-different-streams]{Same Seed, Different Streams}
+\begin{itemize}\fsitems[0.35em]
+\item The deterministic summaries agree to every printed digit, but the bootstrap summaries \FSWarn{differ}: the mean of the 1000 resample means is $60.2395$ in R and $60.1816$ in Python, and the first resample mean is $57.61$ in R but $61.22$ in Python.
+\item A seed fixes the random stream \FSKey{within} one language, version and algorithm. R and Python use different random-number generators and different resampling algorithms, so the same seed value 2026 does \FSWarn{not} make their streams identical.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+% FS-ID: 1.5.2 | FS-STAGE: output
+\begin{frame}[label=fs15-same-seed-different-streams-2]{Same Seed, Different Streams (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item Rerunning the same file in the same language reproduces its output \FSGood{exactly}, while changing the seed changes the resamples and moves the bootstrap summaries slightly. Both behaviours are expected, and neither is an error.
+\item Contrast this with temperature sampling in a chat, where you are shown \FSWarn{no seed, no code and no data}: variation there tells you nothing about sampling variation, because no procedure was exposed.
+\item This bootstrap is a preview only: Week 7 develops sampling
+distributions (Topic 7.2) and the bootstrap interval for a mean (Topic
+7.7) properly, and nothing in this topic requires you to use a bootstrap
+interval yet.
+\end{itemize}
+\FSID{1.5.2}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: prompt
+\begin{frame}[label=fs15-follow-up-prompts-making-the-output-more-checkab]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing exactly what changed.'' What changes is that a guess becomes an explained fix that you can re-run and compare line by line.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and tell me what every default argument does --- especially \texttt{na.rm} and \texttt{trim} in R, and \texttt{ddof} in \texttt{numpy} versus \texttt{pandas}.'' This is how the standard-deviation denominator difference above would surface before it reached your report.
+\item \FSKey{Check assumptions:} ``Is the mean a fair summary of these scores? What else should I report, and what would change if the two blanks were not missing at random?'' A good answer discusses the median, the spread and the missing-data assumption instead of defending one number.
+\end{itemize}
+\FSID{1.5.1, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[label=fs15-follow-up-prompts-continued]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Publication-quality plot:} ``Produce a dot plot of \texttt{quiz\_score} with the mean and median marked, in both R and Python so I can cross-check, and save the plotting code.'' What changes is that the figure becomes reproducible code rather than a pasted image of unknown origin.
+\item \FSKey{Cross-language check:} ``Run the same calculation in the other language and list any numbers that differ, with the reason for each difference.'' The deterministic numbers should agree exactly, and the bootstrap numbers will differ because the random streams differ.
+\item The lesson is that \FSGood{better prompts produce more checkable analyses}, because every follow-up forces the tool to expose something that the first answer hid. Ship the prompt, the code, the verbatim outputs and the data together.
+\end{itemize}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 1.5.3, 1.5.4 | FS-STAGE: predict
+\begin{frame}[label=fs15-predict-first-5]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{which C.R.O.S.S.\ step first catches the fluent claim ``the mean quiz score is 54.15, based on the 20 students in your file'' --- Count, Recompute, Other tools, Principles, or Sources?}
+\FSID{1.5.3, 1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2, 1.5.3 | FS-STAGE: verify
+\begin{frame}[label=fs15-hand-off-to-c-r-o-s-s-on-our-own-output]{Hand-Off to C.R.O.S.S.\ on Our Own Output}
+We now run the \FSConcept{C.R.O.S.S.} audit on the output that we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\begin{itemize}\fsitems[0.35em]
+\item \FSConcept{Count:} the outputs print 20 rows, 2 missing scores and \FSNum{$n=18$} before any statistic, and those counts match the shipped file.
+\item \FSConcept{Recompute:} dividing the printed sum of $1083$ by the printed count of $18$ gives \FSNum{$60.1667$}, so the deterministic mean is settled by recomputation and not by agreement between chats.
+\item \FSConcept{Other tools:} R and Python agree on every deterministic number, which is a useful check but \FSWarn{not proof} that the method suits the question. Their bootstrap numbers differ for an explained reason, namely different random streams at the same seed value.
+\end{itemize}
+\FSID{1.5.1, 1.5.2, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.3 | FS-STAGE: verify
+\begin{frame}[label=fs15-hand-off-to-c-r-o-s-s-continued]{Hand-Off to C.R.O.S.S.\ (continued)}
+\begin{itemize}\fsitems[0.5em]
+\item \FSConcept{Principles:} the standard-deviation denominator, the trimming convention and the quantile definition are all stated, and the correlation is reported as association with \FSWarn{no causal language}.
+\item \FSConcept{Sources:} the data are synthetic data \FSSynthetic{}
+shipped in \texttt{data/quiz\_synthetic.csv} (scoped: \texttt{T1\_5/quiz\_synthetic.csv}), the code is shipped in \texttt{code/}, and the verbatim outputs are shipped in \texttt{outputs/}, so anyone can rerun the whole cycle.
+\end{itemize}
+\FSID{1.5.1, 1.5.2, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs15-ai-and-verification-auditing-with-c-r-o-s-s]{AI and verification: auditing with C.R.O.S.S.}
+\begin{fsai}[Illustrative AI output --- plausible, not a real transcript]
+``The mean quiz score is 54.15 (SD 21.0), based on the 20 students in your file.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{Count} step catches this reply immediately, because the file contains $18$ scores and $2$ blanks rather than $20$ students, so the reply carries error \FSHcode{H1}.
+\item The \FSConcept{Recompute} step then replaces the reported values, because dividing the total of $1083$ by the count of $18$ recorded scores gives \FSNum{$1083/18=60.17$} and because the sample standard deviation is \FSNum{$10.46$}; the wrong mean and standard deviation are consequences of the same H1 misreading, not a second code.
+\item The remaining steps guard against subtler failures, because agreement between chats is \FSWarn{not proof}, because the principles must match the design, and because every source must be opened.
+\end{itemize}
+\FSID{1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.4 | FS-STAGE: visual, verify
+\begin{frame}[label=fs15-the-five-c-r-o-s-s-steps]{The five C.R.O.S.S.\ steps}
+The diagram summarises the five C.R.O.S.S.\ steps in the \FSKey{order} in which you should apply them. You should work through the steps in that order, because an early failure often explains the failures that follow it.
+\par\vspace{2mm}
+{\centering
+\begin{tikzpicture}[node distance=1mm]
+\node[fsver,text width=22mm,minimum height=18mm,inner sep=2pt,font=\small,fill=FSTeal!30,line width=1.4pt] (k1)
+  {{\large\bfseries C}\\\textbf{Count}\\n, blanks};
+\node[fsver,text width=22mm,minimum height=18mm,inner sep=2pt,font=\small,right=of k1] (k2)
+  {{\large\bfseries R}\\\textbf{Recompute}\\key numbers};
+\node[fsver,text width=22mm,minimum height=18mm,inner sep=2pt,font=\small,right=of k2] (k3)
+  {{\large\bfseries O}\\\textbf{Other tools}\\$\neq$ proof};
+\node[fsver,text width=22mm,minimum height=18mm,inner sep=2pt,font=\small,right=of k3] (k4)
+  {{\large\bfseries S}\\\textbf{Principles}\\type, design};
+\node[fsver,text width=22mm,minimum height=18mm,inner sep=2pt,font=\small,right=of k4] (k5)
+  {{\large\bfseries S}\\\textbf{Sources}\\open; scope};
+\end{tikzpicture}\par}
+\vspace{2mm}
+The takeaway is that the \FSConcept{Count} step \FSGood{catches} this particular reply, because $18$ scores and $2$ blanks give a mean of \FSNum{$60.17$} and not a mean of \FSNum{$54.15$}.
+\FSID{1.5.4}
+\end{frame}
+
+\section{Exercises}
+\begin{frame}[label=fs15-predict-first-6]{Predict First: Exercises}
+\FSPredict{in Exercise 5, an AI reply reports a mean queueing time of 8.14 minutes ``across 14 students'', but only 11 times were recorded. Before computing, predict whether the recorded-times mean is \FSKey{above} or \FSKey{below} 8.14 minutes, and say which denominator you would use.}
+\FSID{1.5.3, 1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.1, 1.5.2, 1.5.3 | FS-STAGE: practice
+\begin{frame}[label=fs15-exercises-1-of-3]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.7em]
+\item Suppose that a chat replies with the sentence ``the median score is 61'' and shows you no code. What \FSKey{evidence} would you ask for before you used that number, and which clause of the prompt contract supports your request?
+\item Explain, using the symbol $P(\text{next token}\mid\text{context})$, why the same prompt can return different means on different runs under sampling. Explain also why greedy decoding may return the same text every time, and why deterministic executed code run on the same file should not change its answer.
+\end{enumerate}
+\FSID{1.5.1, 1.5.2, 1.5.3}
+\end{frame}
+
+% FS-ID: 1.5.3, 1.5.4 | FS-STAGE: practice
+\begin{frame}[label=fs15-exercises-2-of-3]{Exercises (2 of 3)}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.7em]
+\item Suppose that an AI reply says that ``students from poorer districts are simply less able, as shown by the mean of 54.15 in your file''. Assign error codes to that reply, and justify each code that you assign.
+\item Use the \FSConcept{evidence checklist} to write the four questions that you would put to the reply in Exercise 3, and give the correct values for the quiz file wherever a question needs one.
+\end{enumerate}
+\FSID{1.5.3, 1.5.4}
+\end{frame}
+
+% FS-ID: 1.5.3, 1.5.4 | FS-STAGE: practice
+\begin{frame}[label=fs15-exercises-3-of-3]{Exercises (3 of 3)}
+\begin{enumerate}\setcounter{enumi}{4}\fsitems[0.7em]
+\item A new file \texttt{data/exercise\_queue\_synthetic.csv} (scoped: \texttt{T1\_5/exercise\_queue\_synthetic.csv}) \FSSynthetic{} records canteen queueing times in minutes for 14 students, in order: $6, 9, 12, 8$, blank, $15, 11, -99, 7, 13, 10$, blank, $9, 14$, where a blank and the code $-99$ both mean missing. An AI reply with no code shown states: ``The mean queueing time is 8.14 minutes across your 14 students.'' Audit that reply: give the correct count, missing count, sum, mean, median and standard deviation (state the denominator), assign error codes, and name the prompt-contract clauses that would have exposed the problem.
+\end{enumerate}
+\begin{itemize}\fsitems[0.9em]
+\item The answers appear on the next frames in the self-study build, and you
+should \FSKey{attempt} all five exercises before you read those answers.
+\end{itemize}
+\FSID{1.5.3, 1.5.4}
+\end{frame}
+
+% FS-ID: 1.5 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercises 1--2 (Self-Study)}
+\FSAnswer{For the first exercise, you should ask for the code or formula, for a stated count of $n=18$, for the blank count of $2$, and for a rerun that you can reproduce, and clause 2 of the prompt contract supports that request. For the second exercise, the numerals are \FSConcept{sampled tokens} under sampling, so different runs can select different plausible values. Greedy decoding always takes the most probable token, so it can repeat the same text without computing anything. Deterministic code computes a fixed function of fixed data, so its answer should not change.}
+\FSID{1.5}
+\end{frame}
+\fi
+
+% FS-ID: 1.5 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercises 3--4 (Self-Study)}
+\FSAnswer{For the third exercise, the reply carries error H6 for its \FSWarn{stigmatising framing}, error H4 for its unsupported general claim, and error H1 only for the numbers, because the mean of $54.15$ comes from manufacturing zeros for the blanks and the wrong mean is its consequence. For the fourth exercise, you should ask whether the code was shown, whether the stated count equals $18$, whether the missing count of $2$ was reported and handled correctly, and whether a rerun gives the mean of $60.17$.}
+\FSID{1.5}
+\end{frame}
+\fi
+
+% FS-ID: 1.5 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercise 5 (Self-Study)}
+\FSAnswer{For the fifth exercise, 11 times were recorded and 3 values are missing (2 blanks and one $-99$ code, which is not a queueing time). The recorded times sum to $114$ minutes, so the mean of the recorded times is $114/11=10.36$ minutes, the median is $10$ minutes, and the sample standard deviation with the $n-1$ denominator is $2.91$ minutes. The reported $8.14$ is $114/14$, so the reply treated the missing values as zero-minute queues: error H1 only, because manufacturing zero-minute queues is the misreading and the wrong mean is its consequence. Clauses 1 and 2 of the prompt contract would have exposed both failures.}
+\FSID{1.5}
+\end{frame}
+\fi
+
+% FS-ID: 1.5.1, 1.5.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs15-prompt-card-recompute-then-simulate]{Prompt Card: Recompute, Then Simulate}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+{\small Copy this card from the listing block above; fill in every bracket before pasting. All prompts in this topic are also collected in the appendix at the end of this deck.}
+\FSID{1.5.1, 1.5.2}
+\end{frame}
+
+
+% AI-ERROR-CASEBOOK C1
+\section{Authentic AI Error Case}
+\begin{frame}[label=fs15-case-c1]{Authentic Case C1: Re-Code the Course's Own H-Codes}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item This is a \FSKey{Type L} case, a label and consistency problem: the facts were mostly right, but the course applied its own H-codes inconsistently.
+\end{itemize}
+\FSPredict{Code each slip before the reveal: blanks treated as zero; a wrong standard-deviation divisor; an invented threshold; an invented statistic; a duplicated H4 badge; exercise numbering $3,4,3,4$.}
+\begin{itemize}\fsitems[0.7em]
+\item Write your codes down first, because disagreement between coders is itself the data in this activity.
+\end{itemize}
+\FSID{1.5}
+\end{frame}
+\begin{frame}[label=fs15-case-c1-answer]{Authentic Case C1: The Reveal and Decision Rules}
+\begin{itemize}\fsitems[0.7em]
+\item Blanks-as-zero is \FSKey{H1} (misread data) every time, so coding it once as ``H1 + H3'' was inconsistent; manufacturing values by mean-filling is likewise H1, with the wrong mean or standard deviation as its consequence, not a second code (the ruling stated in Topic 3.8). A wrong divisor is a method choice, \FSKey{H2}, not an arithmetic slip, H3.
+\item An invented statistic is \FSKey{H5} by definition, so an invented threshold presented as fact belongs with H5 rather than with the over-reach code H4, unless the threshold is real and only its reach is exaggerated.
+\item The duplicated badge and restarted numbering are production defects, not H-code cases at all, and forcing them into the scheme would corrupt the counts.
+\item Classification schemes need explicit \FSConcept{decision rules} before coding begins; comparing independent coders, as you just did, is how a course (or a research team) finds where its rules are ambiguous.
+\end{itemize}
+\FSID{1.5}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[label=fs-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the prompt contract (five numbered items, taught in Topic 1.4) first, then the improved prompt. Synthetic or approved open data only.
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-contract]{Copy-Ready: Five-clause prompt contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-weak]{Copy-Ready: Weak prompt (do not use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/copy_weak.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved]{Copy-Ready: Improved prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved-2]{Copy-Ready: Improved prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup1]{Copy-Ready: Follow-up prompt 1}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup1.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup2]{Copy-Ready: Follow-up prompt 2}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup2.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup3]{Copy-Ready: Follow-up prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup3.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup4]{Copy-Ready: Follow-up prompt 4}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup4.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup5]{Copy-Ready: Follow-up prompt 5}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup5.txt}
+\FSID{1.5.1}
+\end{frame}
+
+% FS-ID: 1.5.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-card]{Copy-Ready: Prompt card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+\FSID{1.5.1}
+\end{frame}

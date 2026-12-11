@@ -1,0 +1,1095 @@
+% Topic E4.4 Interpreting and misusing PCA | v1.4 (Kan 2026-12-10).
+% Own explanations and original synthetic examples throughout; no IMS2
+% material is adapted (IMS2 has no PCA chapter) and no Bruce et al.
+% example is used. All numbers reproduced by data/verify_E4_4_v14.py;
+% figures plotted from its CSVs. Code checked by running (R 4.3.3,
+% Python 3.12.3); outputs verbatim in outputs/.
+\section{Naming components}
+% FS-ID: E4.4.1 | FS-STAGE: predict
+\begin{frame}[label=fse44-predict-naming]{Predict First: Naming components}
+\FSPredict{An AI summary names PC1 ``overall student wellbeing'' from the
+loadings alone. Predict: which two checks would you run on that name
+before repeating it --- and what evidence would make you refuse it?}
+\FSLO{E4.LO2 --- Carry out principal component analysis, choose the
+number of components and state what is lost.}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: question, example
+\begin{frame}[label=fse44-name-claim]{A Name Is a Claim: What Does PC1 Measure?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a survey records $n=180$ CUHK students. \FSSynthetic
+\item The survey records four variables for each student, and these
+variables are weekly study hours, sleep, exercise and social time.
+\item We \FSKey{standardised} all four variables before we ran the
+principal component analysis, exactly as we learned to do in Topic E4.3.
+\item We now have to interpret the first two components, and
+interpretation begins with the \FSConcept{loadings} of each component.
+\item A loading is the correlation between one variable and one
+component, so each loading tells us how strongly that variable moves
+with that component.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: question, example
+\begin{frame}[label=fse44-loadings-table]{The Loadings, and Two Tempting Names}
+The table below shows the loadings of the first two components, and it
+also shows the share of the total variance that each component
+explains. \FSSynthetic
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & Study & Sleep & Exercise & Social\\\midrule
+PC1 (40.9\% of variance) & 0.57 & 0.80 & 0.77 & 0.28\\
+PC2 (27.8\% of variance) & $-0.59$ & $-0.07$ & 0.21 & 0.85\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item An AI summary calls the first component ``overall student
+wellbeing''.
+\item The same summary calls the second component ``sociability''.
+\item Both names sound plausible, but neither name survives a careful
+reading of the numbers in the table.
+\item This topic explains why those names fail, and it also explains
+what we should write instead.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: visual, example
+\begin{frame}[label=fse44-fig-loadings]{The Loading Pattern, Drawn}
+Loadings of PC1 and PC2 (correlations, so between $-1$ and $1$).
+\FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={PC1 is sleep--exercise with study; PC2 is social versus study},
+ xlabel={variable},ylabel={loading},xtick={1,2,3,4},
+ xticklabels={Study,Sleep,Exercise,Social},
+ ymin=-0.75,ymax=1.0,xmin=0.4,xmax=4.6,ybar,bar width=13pt,
+ legend style={font=\small,at={(0.98,0.02)},anchor=south east}]
+\addplot[fill=FSBlue!45,draw=FSNavy] table[col sep=comma,x=variable,y=pc1]
+ {data/fig_loadings.csv};
+\addlegendentry{PC1 (40.9\%)}
+\addplot[fill=FSAmber!45,draw=FSAmber!70!black]
+ table[col sep=comma,x=variable,y=pc2] {data/fig_loadings.csv};
+\addlegendentry{PC2 (27.8\%)}
+\addplot[black,line width=0.8pt,sharp plot] coordinates {(0.4,0) (4.6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The \FSKey{whole pattern} matters: PC2's negative pole at study
+($-0.59$) is what ``sociability'' hides.
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: concept
+\begin{frame}[label=fse44-weights-loadings]{Weights and Loadings Are Different Quantities}
+\begin{definition}[Weights and loadings]
+For standardised variables, component $j$ has \FSKey{weights}
+$v_{1j},\ldots,v_{pj}$, and these weights form the eigenvector, so they
+satisfy $\sum_i v_{ij}^2=1$. The weights define the \FSConcept{score}
+$s_j=\sum_i v_{ij}z_i$ of each observation. Component $j$ also has
+\FSKey{loadings} $\ell_{ij}=v_{ij}\sqrt{\lambda_j}$, and each loading
+equals the correlation $\Corr(z_i,s_j)$ between variable $i$ and the
+component score.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item In our example, the weights of the first component are $0.45$,
+$0.62$, $0.60$ and $0.22$ for study, sleep, exercise and social time
+respectively.
+\item We obtain the loadings in the table when we multiply the
+unrounded weights by $\sqrt{1.636}\approx1.28$.
+\item If we multiply the rounded weights instead, then we obtain the
+slightly different values $0.58$, $0.79$, $0.77$ and $0.28$, and this
+small difference is only a \FSNum{rounding} effect.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: concept
+\begin{frame}[label=fse44-naming-rules]{The Rules for Naming a Component}
+\begin{itemize}\fsitems[0.9em]
+\item We should always name a component from its whole
+\FSKey{loading pattern}, and we should never name it from its largest
+loading alone.
+\item In particular, we should ask which variables load strongly, which
+variables load weakly, and which signs the loadings carry.
+\item A name must not claim a variable that barely loads on the
+component, because such a variable contributes almost nothing to the
+component.
+\item A name must also not claim a \FSWarn{construct} such as
+wellbeing, intelligence or quality when we never measured that
+construct.
+\item Finally, we should always report the name together with its
+loadings, so that every reader can inspect the evidence and disagree
+with us.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: example, solution, interpret
+\begin{frame}[label=fse44-worked-pc1]{Worked Example: Naming the First Component Honestly}
+\begin{example}
+Name the two components in the loadings table, and grade the AI's two
+names.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item PC1 loads most strongly on sleep, whose loading is \FSNum{0.80},
+and on exercise, whose loading is \FSNum{0.77}.
+\item It loads moderately on study, whose loading is $0.57$, and only
+weakly on social time, whose loading is $0.28$.
+\item A defensible name is ``\FSGood{sleep--exercise routine, with
+study}''.
+\item ``Overall wellbeing'' fails twice over.
+\item Social time barely enters, so ``overall'' already overclaims.
+\item No wellbeing outcome was measured, so the name invents a
+construct \FSHcode{H4}.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: example, solution, interpret
+\begin{frame}[label=fse44-worked-pc2]{Worked Example: The Second Component Is a Contrast}
+\begin{itemize}\fsitems[0.8em]
+\item PC2 is a \FSConcept{contrast}, because its loadings carry mixed
+signs.
+\item Social time loads positively, with a loading of \FSNum{0.85},
+whereas study loads negatively, with a loading of \FSNum{$-0.59$}.
+\item Sleep has a loading of $-0.07$, so it is almost unrelated to PC2.
+\item ``Sociability'' hides the negative pole and therefore misleads.
+\item We should write ``\FSGood{social time versus study time}''
+instead.
+\item A mixed-sign component is a \FSKey{trade-off axis}, not a level
+of anything.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: interpret
+\begin{frame}[label=fse44-name-scope]{A Name Belongs to One Sample and One Variable Set}
+\begin{itemize}\fsitems[0.9em]
+\item We should remember that a component name is only a shorthand for
+a \FSKey{loading pattern}.
+\item That pattern belongs to \emph{this} sample, and it also belongs
+to \emph{this} set of variables.
+\item If we add one more variable to the analysis, then the component
+that we call by the same name can change its meaning completely.
+\item We should therefore treat every component name as a
+\FSWarn{claim about a particular analysis}, and we should never treat
+it as a discovery about the world.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse44-transfer-districts]{Transfer: Naming Components of Hong Kong Districts}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a file describes Hong Kong districts.
+\FSSynthetic
+\item Its variables are median rent, MTR station density, school places
+and elderly share.
+\item Suppose that PC1 loads \FSNum{0.85} on rent and \FSNum{0.78} on
+station density.
+\item It loads $0.30$ on school places and $-0.55$ on elderly share.
+\item These stipulated illustrative loadings have squared norm $1.72$,
+the implied $\lambda_1$.
+\item ``District quality'' would repeat the ``wellbeing'' error, with
+higher stakes.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse44-district-quality]{Why ``District Quality'' Would Mislead a Policy Reader}
+\begin{itemize}\fsitems[0.9em]
+\item The loading pattern actually describes ``expensive,
+well-connected, younger districts'', and this phrase is a
+\FSGood{description} rather than a verdict \FSHcode{H6}.
+\item A policy reader who hears the word ``quality'' may decide to fund
+the districts with the highest scores.
+\item However, the loadings never said that anyone is better off in
+those districts, so the funding decision would rest on a name rather
+than on evidence.
+\item We can protect ourselves with one simple check before we publish
+any name.
+\item We should ask whether we could defend the name to a reader who
+sees only the loadings table, and if we could not defend it, then we
+should rename the component until we could.
+\end{itemize}
+\FSID{E4.4.1}
+\end{frame}
+
+\section{Sign indeterminacy}
+% FS-ID: E4.4.2 | FS-STAGE: predict
+\begin{frame}[label=fse44-predict-sign]{Predict First: Sign indeterminacy}
+\FSPredict{Two packages run the same PCA on the same file, and every
+PC2 loading from package B is the negative of package A's. Predict:
+has one package made an error --- and what happens to each student's
+PC2 score?}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse44-sign-prop]{The Sign of a Component Is Arbitrary}
+\begin{proposition}
+If $v$ is an eigenvector of a covariance matrix or a correlation
+matrix $R$ with eigenvalue $\lambda$, then $-v$ is also an eigenvector
+of $R$, and it has the same eigenvalue $\lambda$. Flipping the sign
+therefore negates every weight, every loading and every score, but it
+changes nothing about the fit, about the variance explained, or about
+the distances between observations.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item This result is called \FSConcept{sign indeterminacy}, and it
+means that the sign of a component carries no information at all.
+\item Two analysts can therefore report opposite signs for the same
+component, and both analysts can be completely correct.
+\end{itemize}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse44-sign-proof]{Proof, and a Warning About Software Conventions}
+\begin{proofup}
+We compute the product for the flipped vector in displayed steps:
+\[
+R(-v)=-(Rv)=-\lambda v=\lambda(-v),
+\]
+so $-v$ is an eigenvector with eigenvalue $\lambda$. The scores satisfy
+$s_i'=(-v)^\top z_i=-s_i$, so the distances satisfy
+$|s_i'-s_k'|=|s_i-s_k|$, and the variance satisfies
+$\Var(s')=\Var(s)=\lambda$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.8em]
+\item In practice, the software chooses the sign by an internal
+\FSKey{convention}, and these conventions differ between packages and
+even between versions.
+\item Two correct outputs can therefore be exact mirror images of each
+other, and we must not mistake this mirroring for a disagreement about
+the data.
+\end{itemize}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: visual, example
+\begin{frame}[label=fse44-fig-mirror]{Same Students, Mirrored Axis}
+Package A reports PC2 loadings $(-0.59,-0.07,0.21,0.85)$; package B
+reports the negatives, so every score flips sign. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={PC2 scores: package B is package A reflected in zero},
+ xlabel={PC2 score (students, $n=180$, bins of width 0.5)},
+ ylabel={students},ymin=0,ymax=42,
+ legend style={font=\small,at={(0.98,0.98)},anchor=north east}]
+\addplot[ybar,bar width=11pt,fill=FSBlue!45,draw=FSNavy,bar shift=0pt]
+ table[col sep=comma,x=centre,y=count_a] {data/fig_pc2_hist.csv};
+\addlegendentry{bars: package A}
+\addplot[FSError,line width=1.4pt,mark=triangle*,mark size=3pt]
+ table[col sep=comma,x=centre,y=count_b] {data/fig_pc2_hist.csv};
+\addlegendentry{triangles: B (mirrored)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: visual, example, interpret
+\begin{frame}[label=fse44-reading-mirror]{Reading the Mirrored Histogram}
+\begin{itemize}\fsitems[0.9em]
+\item The counts in the figure are the actual scores on the second
+component in the shipped file
+\texttt{data/pca\_survey\_synthetic.csv}. \FSSynthetic
+\item We grouped the scores into bins of width $0.5$, and we folded the
+tails of the distribution into the two end bins.
+\item The mean of the scores is $0$, and the variance of the scores is
+\FSNum{1.11}, which equals the eigenvalue $\lambda_2$.
+\item The bars and the triangles describe exactly the same students,
+and they differ only because the two packages chose opposite signs.
+\item The phrase ``high PC2'' therefore means opposite things in the
+two outputs.
+\item \textbf{Only the \FSKey{loadings} tell us which meaning a
+particular output is using, so we must always read the loadings before
+we read the scores.}
+\end{itemize}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse44-sign-convention]{Reporting So the Sign Cannot Bite: State the Convention}
+\begin{itemize}\fsitems[0.8em]
+\item We should fix a \FSKey{sign convention} and state it explicitly.
+\item For example, we might choose signs so that social time loads
+positively on PC2.
+\item Then ``high PC2'' is checkable, because readers know which pole
+is positive.
+\item Correlations with outside variables flip when the sign flips.
+\item If PC2 correlates $0.40$ with life satisfaction under A's sign,
+then it correlates $-0.40$ under B's sign.
+\item The finding is the magnitude together with the loading pattern,
+never the sign alone.
+\end{itemize}
+\FSID{E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse44-sign-regression]{Regression Coefficients Flip, and Runs Must Be Aligned}
+\begin{itemize}\fsitems[0.9em]
+\item Regression coefficients on component scores flip in exactly the
+same way when the sign flips.
+\item A reported ``negative effect of PC2'' may therefore be nothing
+more than a software convention wearing the clothes of a result
+\FSHcode{H3}.
+\item The same danger arises whenever we compare two runs of the
+analysis.
+\item Such comparisons include bootstrap runs, subgroup analyses, and
+the comparison of AI output with our own code.
+\item In every such comparison, we should \FSGood{align the signs}
+before we compare the loadings.
+\item Alternatively, we may compare the absolute values of the
+loadings, but then we must say explicitly that we have done so.
+\end{itemize}
+\FSID{E4.4.2}
+\end{frame}
+
+\section{Information lost}
+% FS-ID: E4.4.3 | FS-STAGE: predict
+\begin{frame}[label=fse44-predict-loss]{Predict First: Information lost}
+\FSPredict{Keeping two components retains $68.7\%$ of the variance.
+Predict: does that license the sentence ``two components capture most
+of the information, so we can drop the other variables'' --- and what
+exactly is the $31.3\%$ that was discarded?}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse44-variance-prop]{What ``68.7\% of Variance'' Does and Does Not Say}
+\begin{proposition}
+For principal component analysis on a $p\times p$ correlation matrix,
+the total variance equals $p$. Keeping $k$ components therefore retains
+the share $\sum_{j\le k}\lambda_j/p$ of that total. The discarded share
+is exactly the variance of the reconstruction error, and this error is
+spread over the remaining $p-k$ directions.
+\end{proposition}
+\begin{itemize}\fsitems[0.8em]
+\item The retained share is a statement about \FSKey{variance}, and it
+is only a statement about variance.
+\item In particular, the retained share is not a statement about
+information, about importance, or about truth.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse44-variance-proof]{Proof Idea, and the Numbers for Our Survey}
+\begin{proofup}[Proof idea]
+Eigenvalues of a correlation matrix sum to its trace, which is $p$
+here. The reconstruction error lives in the discarded eigenspace, with
+total variance $\sum_{j>k}\lambda_j$. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item Here the eigenvalues are $1.636$, $1.110$, $0.674$ and $0.580$,
+and they sum to $4$.
+\item Keeping two components retains $(1.636+1.110)/4=68.7\%$ and
+discards $31.3\%$, which is $1.254$ units of variance.
+\item That percentage describes variance in these four standardised
+variables only. \FSSynthetic
+\item A low-variance direction can still carry the exact contrast that
+a decision depends on.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: visual
+\begin{frame}[label=fse44-fig-scree]{Scree and Cumulative Share: No Cliff to Hide Behind}
+Eigenvalues as bars; the dashed line is $1$, one standardised
+variable's variance. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},title style={font=\small\bfseries},
+ title={Eigenvalues 1.64, 1.11, 0.67, 0.58: keeping 2 retains 68.7\%},
+ xlabel={component},ylabel={eigenvalue},xtick={1,2,3,4},
+ ymin=0,ymax=1.95,xmin=0.6,xmax=4.4]
+\addplot[ybar,bar width=22pt,fill=FSBlue!45,draw=FSNavy,bar shift=0pt]
+ table[col sep=comma,x=component,y=eigenvalue] {data/fig_scree.csv};
+\addplot[dashed,FSError,line width=1.1pt] coordinates {(0.6,1) (4.4,1)};
+\node[font=\small,anchor=east] at (axis cs:4.35,0.80)
+ {eigenvalue $=1$ (one variable's worth)};
+\node[font=\small] at (axis cs:1,1.78) {40.9\%};
+\node[font=\small] at (axis cs:2,1.28) {68.7\% cum.};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Bar labels give PC1's share ($40.9\%$) and the cumulative share at
+$k=2$ ($68.7\%$).
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: visual, interpret
+\begin{frame}[label=fse44-no-elbow]{There Is No Elbow and No Magic Threshold Here}
+\begin{itemize}\fsitems[0.9em]
+\item The scree plot shows no \FSConcept{elbow}, because the
+eigenvalues decline gradually from $1.636$ to $0.580$.
+\item The plot also offers no magic threshold, because no eigenvalue
+stands clearly apart from its neighbours.
+\item Choosing $k=2$ is therefore a \FSKey{judgement}, and we must
+defend that judgement explicitly.
+\item We defend it by stating the purpose of the analysis, and we also
+defend it by stating what the discarded components contain, as the next
+two slides will show.
+\item The picture alone can never defend the choice for us.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse44-worked-pricing]{Worked Example: Pricing the Loss, Variable by Variable}
+\begin{example}
+Suppose that we keep $k=2$ components. What exactly have we lost?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We answer this question variable by variable, and for each
+variable we compute its \FSConcept{communality} under $k=2$.
+\item The communality of a variable is the sum of its squared loadings
+on the kept components, and it equals the retained share of that
+variable's variance.
+\item The communality of study is \FSNum{0.67}, and the communality of
+sleep is \FSNum{0.64}.
+\item The communality of exercise is $0.64$, and the communality of
+social time is $0.79$.
+\item About a third of the variation in study, in sleep and in exercise
+therefore lives in the discarded directions.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: example, solution, interpret
+\begin{frame}[label=fse44-discarded-answer]{The Discarded Directions Can Contain the Answer}
+\begin{itemize}\fsitems[0.7em]
+\item Reconstructing the correlation matrix from two components leaves
+a worst off-diagonal residual of \FSNum{0.24}.
+\item Some pairwise relationships are therefore badly misstated.
+\item Suppose that we ask who trades sleep against exercise.
+\item That contrast may sit precisely in PC3 or PC4, which we
+discarded.
+\item Keeping $68.7\%$ of variance can thus discard \FSWarn{100\% of
+the answer}.
+\item We should choose $k$ by purpose, report the discarded share and
+the worst-reconstructed variables, and check conclusions at $k\pm1$.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+\section{Prompt, Code, Result: PCA with AI}
+% FS-ID: E4.4.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse44-prompt-weak]{Prompt First: Forbid the Name, Demand the Convention}
+\FSPredict{Which prompt is more likely to produce checkable work ---
+``Run PCA on my student data and tell me what the components mean'' or
+a prompt that names the file, the standardisation, the sign convention
+and forbids naming?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Run PCA on my student data and tell
+me what the components mean and whether two components are enough'' ---
+invites exactly the two failures of this topic: an invented name and
+an unpriced loss.
+\item An \FSGood{improved prompt} states the role, describes the data,
+fixes the method and the sign convention, forbids naming, and asks for
+runnable code in both R and Python whose output we can audit.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: ai, concept
+\begin{frame}[label=fse44-prompt-skill]{The Prompting Skill Behind the Task Clauses}
+\begin{itemize}\fsitems[0.9em]
+\item The prompting skill in this task is to \FSKey{forbid the name},
+because naming is exactly where the AI output went wrong in the worked
+examples.
+\item We also demand that the AI state its \FSKey{sign convention},
+because an unstated convention reverses the meaning of every score.
+\item We further demand the \FSKey{discarded share} and the
+communalities, because a retained share alone can hide the loss of the
+whole answer.
+\item These three demands target the three places where this topic has
+shown that AI output goes wrong.
+\item We should write such demands into the prompt before we run it,
+rather than repairing the output afterwards.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse44-contract]{The Five-Clause Contract (Paste Verbatim, Topic 1.4)}
+\begin{fsconcept}[Prompt contract, pasted at the start of every lab (course design)]
+\begin{enumerate}\fsitems[0.7em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}
+\end{fsconcept}
+This contract is first taught in Topic 1.4 and revisited in Topic 1.9.
+The next two slides show the task-specific prompt that we paste after
+this contract, using our CUHK Copilot account on synthetic or approved
+open data only.
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse44-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into
+Copilot (CUHK account) after the five-clause contract (Topic 1.4);
+synthetic or approved open data only. Copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a survey of 180 CUHK students. The file 'data/pca_survey_synthetic.csv' has 180 rows and 4 columns: 'study' (study hours per week), 'sleep' (sleep hours per night), 'exercise' (exercise hours per week) and 'social' (social hours per week); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
+\end{lstlisting}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse44-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts as one prompt. The \FSKey{sign
+convention} and the ban on naming do the work.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) prints rows, columns and missing values per column first; (2) standardises all four variables and runs PCA on the correlation matrix; (3) prints all four eigenvalues, variance and cumulative shares; (4) prints PC1 and PC2 loadings with study positive on PC1 and social positive on PC2, stating that sign convention; (5) prints communalities at k = 2. There is no randomness, so no seed is needed. State the assumptions: variables standardised, relationships summarised linearly, no outcome measured. Separate computed results, interpretation and assumptions. Do not name the components, use causal language, or claim they measure wellbeing or any unmeasured construct. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/pca_survey_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing counts
+\FSKey{before} any component exists, exactly as the prompt required.
+\item In R, \texttt{prcomp} centres by default but does
+\FSWarn{not} scale, so \texttt{scale.=TRUE} is the argument that makes
+this a correlation-matrix PCA.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/pca_survey_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The shares and cumulative shares are printed before any
+loadings, so the price of keeping $k=2$ is visible first.
+\item The \FSKey{sign convention} is then applied to the rotation and
+the scores together, so they cannot disagree.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=26]{code/pca_survey_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item Loadings are computed as weights times $\sqrt{\lambda}$, never
+read off the \FSConcept{rotation} matrix by mistake.
+\item The last line prints the R version that produced the output.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=11]{code/pca_survey_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Counts come first, then standardisation we perform ourselves.
+\item \texttt{ddof=1} matches R's \texttt{sd}; numpy defaults to
+\texttt{ddof=0}.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=12,lastline=23]{code/pca_survey_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{np.linalg.eigh} returns eigenvalues in
+\FSWarn{ascending} order, so the code reverses them explicitly;
+forgetting this silently labels the smallest component as PC1.
+\item The same sign convention as in R is then applied by hand.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse44-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=24,lastline=35]{code/pca_survey_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Communalities and $\Var(s_2)=\lambda_2$ are printed for
+checking.
+\item The final line records the Python, pandas and numpy versions.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse44-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/pca_survey_r.txt}
+This is the verbatim console output of running
+\texttt{code/pca\_survey\_analysis.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/pca\_survey\_r.txt} and
+was not typed by hand. \FSSynthetic
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse44-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/pca_survey_python.txt}
+This is the verbatim console output of running
+\texttt{code/pca\_survey\_analysis.py} with Python 3.12.3 (pandas
+2.1.4, numpy 1.26.4); it is shipped as
+\texttt{outputs/pca\_survey\_python.txt} and was not typed by hand.
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: output
+\begin{frame}[label=fse44-reading-output]{Reading the Output: The Fingerprints}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSKey{diagnostics} come first: $180$ rows and $4$ columns
+were read and no cell was missing, so every later number rests on the
+stated $n$.
+\item The four eigenvalues are $1.636$, $1.110$, $0.674$ and $0.580$,
+and these eigenvalues sum to $4$, as they must for a correlation
+matrix.
+\item Keeping two components retains $68.7\%$ of the total variance,
+and it discards the remaining $31.3\%$.
+\item The loadings reproduce the table exactly, under the stated sign
+convention, in both languages to every printed digit.
+\item These numbers are the \FSConcept{fingerprints} of the correct
+analysis, and your own rerun must match them, up to sign flips, before
+we discuss any interpretation at all.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: output
+\begin{frame}[label=fse44-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Scaling default.} R \texttt{prcomp} centres by default
+(\texttt{center=TRUE}) but does not scale (\texttt{scale.=FALSE}), so
+forgetting \texttt{scale.=TRUE} silently runs a covariance PCA; in
+Python we standardise by hand, so the choice is visible in the code.
+\item \FSWarn{Eigenvalue order.} \texttt{prcomp} returns components in
+descending order, whereas \texttt{np.linalg.eigh} returns ascending
+order and must be reversed.
+\item \FSWarn{Standard-deviation divisor.} R \texttt{sd} and pandas
+\texttt{.std()} divide by $n-1$; numpy \texttt{.std()} divides by $n$
+unless \texttt{ddof=1} is set, which would rescale every score.
+\item \FSWarn{Sign.} Neither language promises our convention; both
+outputs above agree only because the code flips signs explicitly, and
+an unflipped rerun is a mirror image, not an error.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: prompt
+\begin{frame}[label=fse44-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Drop the standardisation:} ``Rerun the same PCA without
+standardising the variables and show me how the eigenvalues and
+variance shares change. Explain which variable dominates and why.''
+The output changes sharply: PC1 now takes $74.1\%$ of the variance,
+because study hours (SD $5$) swamp sleep (SD $1.1$) on the raw scale.
+\item \FSKey{Flip the convention:} ``Flip the sign convention so
+social loads negatively on PC2. Show the new PC2 loadings and state
+what happens to every student PC2 score and to the variance
+explained.'' The loadings become $(0.59,0.07,-0.21,-0.85)$, every
+score negates, and the variance explained is unchanged.
+\item \FSKey{Price $k=3$:} ``Keep $k=3$ components instead of $k=2$.
+Print the cumulative share and the communalities, and state in one
+sentence what the extra component buys and what is still discarded.''
+The cumulative share rises to $85.5\%$ and the communalities become
+$0.98$, $0.69$, $0.76$ and $1.00$.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E4.4.3 | FS-STAGE: predict
+\begin{frame}[label=fse44-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI summary of this PCA has correct arithmetic but calls
+PC1 ``overall wellbeing'' and says sociable students study less.
+Predict: which C.R.O.S.S. checks catch the name, which catch the verb,
+and which pass without complaint?}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: ai, verify, interpret
+\begin{frame}[label=fse44-sample-output]{Sample Output, Audited Line by Line}
+\begin{itemize}\fsitems[0.8em]
+\item Consider the following illustrative AI output, which we have
+invented for this slide.
+\item The output says that the first component explains $40.9\%$ of the
+variance and that this component is overall wellbeing.
+\item The output also says that the second component shows that
+sociable students study less.
+\item The output finally says that two components capture most of the
+information, so we can drop the other variables.
+\item We now audit these three claims one by one against the loadings
+table.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: ai, verify, interpret
+\begin{frame}[label=fse44-audit]{The Audit: Right Arithmetic, Wrong Interpretation}
+\begin{itemize}\fsitems[0.7em]
+\item The $40.9\%$ share and the PC2 contrast check out against the
+loadings table.
+\item The arithmetic is right, but the interpretation is wrong.
+\item ``Overall wellbeing'' fails because social time loads only
+$0.28$ and wellbeing was never measured \FSHcode{H4}.
+\item ``Sociable students study less'' turns a loading contrast in
+cross-sectional data into a behavioural claim. \FSSynthetic
+\item Its sign convention is unstated, so even the direction is
+unanchored.
+\item ``Drop the other variables'' confuses components with variables
+and ignores the $31.3\%$ discarded.
+\item We repair it by keeping the numbers and replacing every name and
+verb with the loading pattern and its scope.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: verify
+\begin{frame}[label=fse44-cross-1]{C.R.O.S.S. on a PCA Summary: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.45em]
+\item For the \FSKey{count} check, we confirm that the file has
+$n=180$ rows and $4$ variables, and we report the missing values in
+each column before any component exists.
+\item For the \FSKey{recompute} check, we confirm that the eigenvalues
+sum to $4$.
+\item We also confirm that the variance shares satisfy
+$40.9+27.8+16.9+14.5\approx100\%$, where each number in this sum is a
+percentage share and the small excess is rounding.
+\item We further confirm that each loading equals the corresponding
+weight multiplied by $\sqrt\lambda$, as the definition requires.
+\item For the \FSKey{other tools} check, we rerun the analysis in a
+fresh chat or in a second package.
+\item In that rerun, we expect a possible sign flip, so we require
+agreement after we align the signs rather than agreement before we
+align them.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: verify
+\begin{frame}[label=fse44-cross-2]{C.R.O.S.S. on a PCA Summary: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For the \FSKey{statistical principles} check, we confirm that
+the report states whether the variables were standardised.
+\item We also confirm that every component name matches its loading
+pattern, as the naming rules require.
+\item We further confirm that the choice of $k$ is defended by the
+purpose of the analysis and by the loss that the discarded components
+represent.
+\item For the \FSKey{sources and scope} check, we remember that these
+data come from a survey of these four variables only. \FSSynthetic
+\item The data therefore license no claim about wellbeing, no causal
+claim, and no claim about any wider population.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.4.1 | FS-STAGE: predict
+\begin{frame}[label=fse44-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 a component loads $0.82$ on income and $0.79$
+on rent but almost nothing on green space or school places. Predict a
+defensible name --- and the indefensible name an AI summary would
+probably offer.}
+\FSID{E4.4.1}
+\end{frame}
+
+% FS-ID: E4.4.1 | FS-STAGE: practice
+\begin{frame}[label=fse44-exercises-1]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.8em]
+\item A component loads $0.82$ on income, $0.79$ on rent, $0.10$ on
+green space and $-0.05$ on school places. Give one defensible name for
+this component and one indefensible name, and explain your reasons for
+both names.
+\item Package A gives the loadings $(0.6,-0.8)$ for the first component
+of the variables study and social time, whereas package B gives the
+loadings $(-0.6,0.8)$ for the same component. A student concludes that
+the two packages disagree about the data. Correct this conclusion in
+two sentences.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.4.1, E4.4.2}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: practice
+\begin{frame}[label=fse44-exercises-2]{Exercises (2 of 3)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{3}
+\item The eigenvalues of an analysis with $p=4$ variables are $2.4$,
+$1.2$, $0.8$ and $0.6$. What share of the total variance do two
+components retain, and what else must you report before you recommend
+keeping $k=2$ components?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: practice
+\begin{frame}[label=fse44-exercises-3]{Exercises (3 of 3)}
+\begin{enumerate}\fsitems[0.8em]\setitemnumber{4}
+\item In this transfer exercise, a hospital analysis of waiting time,
+staffing, bed occupancy and complaints gives the first component the
+loadings $(0.85,0.80,0.75,0.15)$ in that order. An AI summary calls
+this component ``care quality''. Write the repair of this summary.
+\item In this refusal exercise, a summary claims that the first
+component explains $68.7\%$ of the students, so $31.3\%$ of the
+students are unrepresented. Refuse this claim or repair it, and be
+precise about the error.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4.3 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse44-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setitemnumber{6}
+\item \textbf{Method transfer.} A new file describes $120$ Hong Kong
+districts by median rent (HK\$000 per month), MTR station density
+(stations per square kilometre), school places (thousands) and elderly
+share (percent). \FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_districts\_synthetic.csv} (scoped: \texttt{E4\_4/transfer\_districts\_synthetic.csv}) (no missing values).
+Modify the improved prompt for this dataset, run the resulting code in
+both R and Python, and report the eigenvalues, the variance shares, the
+PC1 and PC2 loadings under a stated sign convention, and the
+communalities at $k=2$. Explain one default or assumption difference
+between the two languages, name PC1 from its loading pattern without
+calling it ``district quality'', and finish with a one-sentence
+C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: stop gate
+\begin{frame}[label=fse44-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.4.1, E4.4.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse44-answer-1]{Answer: Exercises (1 of 3)}
+\FSAnswer{(1) A defensible name is ``income--rent level'', because
+income and rent carry the two large loadings. An indefensible name is
+``liveability'', because green space and school places barely load on
+the component and because we never measured liveability. (2) Package B
+is package A with the sign flipped, so the two packages report the
+same fit with mirrored scores. We must align the signs before we
+compare the two outputs.}
+\FSID{E4.4.1, E4.4.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.4.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse44-answer-2]{Answer: Exercises (2 of 3)}
+\FSAnswer{(3) Two components retain the share $(2.4+1.2)/4=90\%$ of
+the total variance. We must still report the per-variable
+communalities and the worst reconstructed correlations. We must also
+state the purpose of the analysis, and we must check the sensitivity
+of our conclusions at $k=1$ and at $k=3$.}
+\FSID{E4.4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.4.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse44-answer-3]{Answer: Exercises (3 of 3)}
+\FSAnswer{(4) We name the loading pattern instead, and we call the
+component ``busy, well-staffed periods'', because waiting time,
+staffing and bed occupancy carry the large loadings. We also note that
+complaints barely load on the component, with a loading of $0.15$, and
+that we never measured the quality of care. (5) The variance share is
+a share of the variance of the standardised variables, and it is not a
+share of the students. Every student has a score on every component,
+so no student is unrepresented. What we lose when we keep two
+components is $31.3\%$ of the variance, and that lost variance lies in
+the discarded directions.}
+\FSID{E4.4.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse44-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $120$ rows, $4$ columns, no missing
+values. The eigenvalues are $1.848$, $0.974$, $0.733$ and $0.444$, so
+the shares are $46.2\%$, $24.3\%$, $18.3\%$ and $11.1\%$ and keeping
+$k=2$ retains $70.6\%$ and discards $29.4\%$. With rent positive on PC1
+and school places positive on PC2, the PC1 loadings are $0.83$ (rent),
+$0.82$ (MTR density), $0.28$ (school places) and $-0.65$ (elderly
+share), so an honest name is ``expensive, well-connected, younger
+districts'', never ``district quality''. The PC2 loadings are $-0.12$,
+$0.00$, $0.94$ and $0.26$, so PC2 is essentially school places alone.
+The communalities at $k=2$ are $0.70$, $0.67$, $0.97$ and $0.49$, so
+about half of the elderly-share variance is discarded. The default
+difference to name is that R \texttt{prcomp} does not scale unless
+\texttt{scale.=TRUE} is set, whereas in Python we standardise by hand
+with \texttt{ddof=1} (and \texttt{eigh} returns ascending order).
+C.R.O.S.S. audit: counts were printed first, eigenvalues and loadings
+were recomputed in both languages and agreed after sign alignment,
+standardisation and the sign convention were stated, and the synthetic
+districts support no claim about real districts or their quality.
+\FSID{E4.4}
+\end{frame}
+\fi
+
+% FS-ID: E4.4.3 | FS-STAGE: concept
+\begin{frame}[label=fse44-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item You can now name components from their \FSKey{loading patterns}.
+\item You can handle sign indeterminacy by stating a convention and
+aligning runs before comparing them.
+\item You can price the information that discarded components
+contained.
+\item You have practised all three skills on data of this kind.
+\FSSynthetic
+\item Choosing $k$ was Topic E4.3, so this topic took that choice as
+given.
+\item PCA inference, including uncertainty for loadings, is beyond E4.
+\end{itemize}
+\FSID{E4.4.3}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse44-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy
+from the PDF. Copy both parts, in order, as one prompt, after the
+five-clause contract (Topic 1.4).
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from [context]. The file '[file]' has [rows] rows and [columns] columns: '[variable 1]' ([definition and units]), '[variable 2]' ([definition and units]), '[variable 3]' ([definition and units]) and '[variable 4]' ([definition and units]); all are continuous and missing codes are [codes/none]. My question is: what do the first two principal components of these variables look like, and how much variance would I discard if I kept only those two?
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse44-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one
+prompt. Keep the \FSKey{sign convention} clause and the ban on naming
+after an unmeasured construct.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) prints rows, columns and missing values per column first; (2) standardises all four variables and runs PCA on the correlation matrix; (3) prints all four eigenvalues, variance and cumulative shares; (4) prints PC1 and PC2 loadings with study positive on PC1 and social positive on PC2, stating that sign convention; (5) prints communalities at k = 2. There is no randomness, so no seed is needed. State the assumptions: variables standardised, relationships summarised linearly, no outcome measured. Separate computed results, interpretation and assumptions. Do not name the components, use causal language, or claim they measure wellbeing or any unmeasured construct. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: credits
+\begin{frame}[label=fse44-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item No IMS2 material is adapted in this topic, because IMS2 has no
+PCA chapter, and no Bruce et al.\ example is used; the explanations,
+the student-survey and district scenarios and every number are our
+own.
+\item The survey and district datasets are synthetic teaching data
+invented for FlippedStat, shipped in the topic \texttt{data/} folder
+with the verification script and expected values; every statistical
+figure is plotted from a script-generated CSV in that folder.
+\FSSynthetic
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3, pandas 2.1.4, numpy 1.26.4), and its verbatim
+outputs are shipped in \texttt{outputs/}; the illustrative AI claims
+in this topic were invented for diagnosis and are labelled as such.
+\end{itemize}
+\FSID{E4.4}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this
+into Copilot. It names no file, no standardisation, no sign convention
+and no scope, and it asks for a name instead of checkable work.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Run PCA on my student data and tell me what the components mean and whether two components are enough.
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract
+(Topic 1.4); synthetic or approved open data only. Copy both parts, in
+order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from a survey of 180 CUHK students. The file 'data/pca_survey_synthetic.csv' has 180 rows and 4 columns: 'study' (study hours per week), 'sleep' (sleep hours per night), 'exercise' (exercise hours per week) and 'social' (social hours per week); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) prints rows, columns and missing values per column first; (2) standardises all four variables and runs PCA on the correlation matrix; (3) prints all four eigenvalues, variance and cumulative shares; (4) prints PC1 and PC2 loadings with study positive on PC1 and social positive on PC2, stating that sign convention; (5) prints communalities at k = 2. There is no randomness, so no seed is needed. State the assumptions: variables standardised, relationships summarised linearly, no outcome measured. Separate computed results, interpretation and assumptions. Do not name the components, use causal language, or claim they measure wellbeing or any unmeasured construct. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Rerun the same PCA without standardising the variables and show me how the eigenvalues and variance shares change. Explain which variable dominates and why.'
+2. 'Flip the sign convention so social loads negatively on PC2. Show the new PC2 loadings and state what happens to every student PC2 score and to the variance explained.'
+3. 'Keep k = 3 components instead of k = 2. Print the cumulative share and the communalities, and state in one sentence what the extra component buys and what is still discarded.'
+\end{lstlisting}
+Each follow-up forces the tool to expose something the first answer
+hid: the scaling choice, the sign convention, or the price of $k$.
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-transfer]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the district exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of 120 Hong Kong districts. The file 'data/transfer_districts_synthetic.csv' (scoped: E4_4/transfer_districts_synthetic.csv) has 120 rows and 4 columns: 'rent' (median rent, HK$000 per month), 'mtr_density' (MTR stations per square kilometre), 'school_places' (school places, thousands) and 'elderly_share' (elderly share of residents, percent); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) prints rows, columns and missing values per column first; (2) standardises all four variables and runs PCA on the correlation matrix; (3) prints all four eigenvalues, variance and cumulative shares; (4) prints PC1 and PC2 loadings with study positive on PC1 and social positive on PC2, stating that sign convention; (5) prints communalities at k = 2. There is no randomness, so no seed is needed. State the assumptions: variables standardised, relationships summarised linearly, no outcome measured. Separate computed results, interpretation and assumptions. Do not name the components, use causal language, or claim they measure wellbeing or any unmeasured construct. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-card]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one
+prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset from [context]. The file '[file]' has [rows] rows and [columns] columns: '[variable 1]' ([definition and units]), '[variable 2]' ([definition and units]), '[variable 3]' ([definition and units]) and '[variable 4]' ([definition and units]); all are continuous and missing codes are [codes/none]. My question is: what do the first two principal components of these variables look like, and how much variance would I discard if I kept only those two?
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}
+
+% FS-ID: E4.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse44-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) prints rows, columns and missing values per column first; (2) standardises all four variables and runs PCA on the correlation matrix; (3) prints all four eigenvalues, variance and cumulative shares; (4) prints PC1 and PC2 loadings with study positive on PC1 and social positive on PC2, stating that sign convention; (5) prints communalities at k = 2. There is no randomness, so no seed is needed. State the assumptions: variables standardised, relationships summarised linearly, no outcome measured. Separate computed results, interpretation and assumptions. Do not name the components, use causal language, or claim they measure wellbeing or any unmeasured construct. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.4}
+\end{frame}

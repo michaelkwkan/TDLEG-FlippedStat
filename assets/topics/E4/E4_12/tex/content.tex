@@ -1,0 +1,1200 @@
+% Topic E4.12 Copilot lab: segmentation | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result for both subtopics. Original synthetic
+% Hong Kong retail file (seed 412, rows shuffled, planted truth withheld
+% until debrief), shipped in data/ and asserted by
+% data/verify_E4_12_v14.py; figures plotted from its CSVs via addplot table.
+% R/Python code in code/ was checked by running (best-of-20 starts);
+% outputs/ holds verbatim console output. Illustrative AI output invented.
+% Proposed rubric labelled as such; see docs/INSTRUCTOR_LOG.md.
+\section{Copilot Segments a File}
+% FS-ID: E4.12.1 | FS-STAGE: predict
+\begin{frame}[label=fse412-predict-main]{Predict First: Copilot Segments a File}
+\FSPredict{Copilot is handed $120$ unlabelled customers described by spend in Hong Kong dollars, visits per month and items per basket, and it returns three named ``customer types'' from one unscaled run. Predict: which decisions has it made silently for you, and which of them could change the segments completely? Keep your answer; this lab prices each one.}
+\FSLO{E4.LO4 --- Apply k-means and hierarchical clustering and assess cluster stability. (This lab covers the k-means and stability parts; hierarchical clustering is Topic~E4.8.)}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: question
+\begin{frame}[label=fse412-brief]{Lab Brief: Segment $120$ Customers, Then Break It}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we are given a file of $120$ Hong Kong retail customers
+whose rows have been shuffled, and suppose that each customer is
+described by monthly spend in Hong Kong dollars, visits per month and
+items per basket, with no labels provided. \FSSynthetic
+\item Your task is to let Copilot segment the file first, and then to
+vary the seeds, the scaling and the number of clusters $k$ yourself
+and report which parts of the segmentation survive those changes.
+\item The diagnosis and the model answers are debrief material, and
+they are withheld until you have submitted your own audit.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: question
+\begin{frame}[label=fse412-ground-rules]{Lab Brief: Prerequisites and Ground Rules}
+\begin{itemize}\fsitems[0.9em]
+\item We assume the prerequisites from Topics E4.7--E4.9, namely that
+\FSConcept{k-means} minimises the within-cluster sum of squares, that the
+\FSConcept{silhouette} compares a customer's distance to their own cluster
+with the distance to the nearest other cluster, and that scaling
+decides what ``near'' means.
+\item You should paste the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9) before
+you ask Copilot for anything, because the contract fixes the decisions
+that would otherwise be made silently on your behalf.
+\item You must recompute every number that Copilot reports in R or
+Python, and you must describe the segments in raw units, namely Hong
+Kong dollars, visits and items, and never by cluster number alone.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: concept
+\begin{frame}[label=fse412-why-clauses]{Why Each Clause of the Prompt Is There}
+\begin{itemize}\fsitems[0.9em]
+\item The prompt states the \FSKey{scaling} explicitly, because spend
+measured in Hong Kong dollars would otherwise crush visits and items
+in every distance calculation.
+\item The prompt asks for many starts with best-of selection, because
+a single start can land in a \FSWarn{local optimum}, as the seed
+variation later in this lab will show.
+\item The prompt forbids \FSWarn{naming} the segments, because names
+smuggle in the suggestion of customer ``types'' before any stability
+has been shown.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: concept
+\begin{frame}[label=fse412-random-starts]{Why the Prompt Uses Random Starts}
+\begin{itemize}\fsitems[0.9em]
+\item The prompt does not allow hand-picked initial rows, because
+nobody can defend rows that they chose precisely because they already
+knew the answer.
+\item Random starts are honest provided that they are reported, and
+the prompt therefore fixes the seed and asks for the lowest-WCSS run
+to be kept.
+\item ``Best of $20$ starts'' is a claim about a search, not about the
+truth, so the number of starts, the algorithm and the seed are all
+part of the result and must be reported with it.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: example, verify
+\begin{frame}[label=fse412-reference]{The Reference Output and an Excel Check}
+\begin{itemize}\fsitems[0.9em]
+\item The reference optimum comes from the verification script, which
+uses multi-start Lloyd, and either the R or the Python route, each
+keeping the best of $20$ random starts, should find the same optimum;
+both routes were run for this deck and did.
+\item The reference solution has segment sizes of \FSNum{$41$, $39$ and
+$40$} customers, a within-cluster sum of squares of \FSNum{$44.9$} on the
+standardised scale, and a mean silhouette of \FSNum{$0.670$}.
+\item As an Excel check, you can standardise one column by hand with
+the formula \texttt{=(A2-AVERAGE(A:A))/STDEV.S(A:A)}, and you should
+confirm Copilot's $z$-values in this way before you trust its
+clusters.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse412-centres]{Reading the Centres in Raw Units --- With Spread}
+The table below shows the main run that you were asked to produce,
+and varying that run comes next. Segments are ordered by mean spend.
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Segment & $n$ & spend & SD & visits (SD) & items (SD)\\
+\midrule
+A (provisional) & $41$ & $1498$ & $262$ & $3.0$ ($1.4$) & $3.8$ ($1.4$)\\
+B (provisional) & $39$ & $1616$ & $251$ & $8.9$ ($1.1$) & $6.1$ ($1.5$)\\
+C (provisional) & $40$ & $4242$ & $208$ & $5.0$ ($1.2$) & $11.9$ ($1.4$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Spend is in Hong Kong dollars per month; the file is synthetic
+teaching data. \FSSynthetic
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse412-centres-reading]{What the Centres Tell Us}
+\begin{itemize}\fsitems[0.9em]
+\item Segments A and B spend almost the same amount, at about HKD
+$1500$ to HKD $1600$ per month, but segment B visits three times as
+often, so \FSKey{frequency} rather than spend is what separates them.
+\item The provisional names ``occasional'', ``frequent'' and
+``big-basket'' are hypotheses about behaviour that still have to be
+tested, and they are not findings in themselves.
+\item A centre is only a \FSConcept{mean}, and the standard deviations in
+the table are part of the description rather than decoration, because
+two segments with the same centre and different spreads are different
+segments to act on.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse412-scatter]{Plot the Segments: Spend Against Visits}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=5.0cm,axis lines=left,grid=major,
+  grid style={gray!15},
+  xlabel={spend (HKD/month)},ylabel={visits/month},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title={A/B split by frequency at similar spend ($n=120$)},
+  title style={font=\small\bfseries},
+  legend style={font=\small,at={(0.52,0.98)},anchor=north,fill=white}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[x=spend_hkd,y=visits,col sep=comma]{data/fig_scatter_A.csv};
+\addlegendentry{A occasional}
+\addplot[only marks,mark=square*,mark size=2.2pt,FSTeal]
+  table[x=spend_hkd,y=visits,col sep=comma]{data/fig_scatter_B.csv};
+\addlegendentry{B frequent}
+\addplot[only marks,mark=triangle*,mark size=2.6pt,FSAmber]
+  table[x=spend_hkd,y=visits,col sep=comma]{data/fig_scatter_C.csv};
+\addlegendentry{C big-basket}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn in TikZ from the shipped data and the main-run labels; the
+customers are synthetic. \FSSynthetic
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse412-plot-reading]{Reading the Plot of the Segments}
+\begin{itemize}\fsitems[0.9em]
+\item The picture matches the centres, because segments A and B sit at
+similar levels of spend but at very different visit frequencies, while
+segment C stands apart at a much higher level of spend.
+\item However, a plot of \FSWarn{your own partition} always looks
+structured, because the colours were assigned by the very algorithm
+whose answer you are trying to judge.
+\item The real test is therefore \FSKey{stability}, and we turn to that
+test after the prompt, code and result for this main run.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+\section{Prompt, Code, Result: The Main Run}
+% FS-ID: E4.12.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse412-prompt-weak]{Prompt First: Name the Decisions Copilot Would Hide}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Segment this file into customer types and tell me what each type is like'' or a prompt that names the file, the scaling, the starts, the seed and what the AI must not decide?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} names no scaling, no starts and no scope,
+so the reply can cluster in raw Hong Kong dollars, from one start,
+and still sound confident.
+\item An \FSGood{improved prompt} states the role, describes the data,
+fixes the scaling, the algorithm, the starts and the seed, and asks
+for runnable code in both R and Python.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-weak-listing]{The Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this
+into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Segment customers_synthetic.csv into customer types and tell me what each type is like.
+\end{lstlisting}
+It names no scaling, no number of clusters, no starts, no seed and no
+scope, so every consequential decision is made silently.
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[label=fse412-contract]{The Five-Clause Contract (Paste Verbatim, Topic 1.4)}
+\begin{fsconcept}[Prompt contract, pasted at the start of every lab]
+\begin{enumerate}\fsitems[0.35em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}
+\end{fsconcept}
+Paste this contract first, in Copilot on your CUHK account with
+synthetic or approved open data only, then the improved prompt on the
+next two slides. It appears once in this deck; appendix prompts point
+back to it.
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-prompt-main-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student segmenting a synthetic teaching dataset of Hong Kong retail customers. The file 'customers_synthetic.csv' has 120 rows and 3 columns, spend_hkd (monthly spend in Hong Kong dollars), visits (visits per month) and items (items per basket), one row per customer, with rows shuffled and no labels. There are no missing-value codes. My question is: what segments does k-means with k = 3 find when the three variables are weighted equally, and how separated are they?
+\end{lstlisting}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-prompt-main-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) standardises all three columns using the mean and SD (n minus 1 divisor); (3) runs k-means, k = 3, 20 random starts, Lloyd algorithm, seed 412, keeping the lowest within-cluster sum of squares (WCSS); (4) orders segments by mean spend and reports sizes, centres in Hong Kong dollars, visits and items with within-segment SDs, WCSS and mean silhouette. Do not name the segments, do not claim natural customer types, and use no causal language. State assumptions (equal weighting, Euclidean distance, roughly spherical clusters) and limits. Separate results, interpretation and assumptions. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/segmentation_main.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing-cell count
+\FSKey{before} any clustering, and \texttt{scale} centres each column
+and divides by its standard deviation with the $n-1$ divisor.
+\item \texttt{algorithm = "Lloyd"} and \texttt{iter.max = 100} are
+pinned explicitly, because R's defaults are Hartigan--Wong and only
+$10$ iterations.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=13]{code/segmentation_main.R}
+\begin{itemize}\fsitems[0.4em]
+\item Segments are reordered by mean spend before printing, because
+the raw cluster labels are arbitrary and would otherwise differ
+between runs and languages.
+\item Centres are reported in raw units with within-segment standard
+deviations, and the final line records the R and package versions.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=14,lastline=17]{code/segmentation_main.R}
+\begin{itemize}\fsitems[0.4em]
+\item The silhouette is computed on the standardised distances, and
+the final line records the R and package versions.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/segmentation_main.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, then
+standardisation with \texttt{ddof=1} stated explicitly so that it
+matches R's \texttt{scale}.
+\item \texttt{init="random"} is pinned, because scikit-learn's default
+initialisation is k-means++, not random rows.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=15]{code/segmentation_main.py}
+\begin{itemize}\fsitems[0.4em]
+\item The same ordering by mean spend makes the two outputs directly
+comparable, segment by segment.
+\item \texttt{fit.inertia\_} is scikit-learn's name for the
+within-cluster sum of squares, on the standardised scale.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-main-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=16,lastline=20]{code/segmentation_main.py}
+\begin{itemize}\fsitems[0.4em]
+\item The final line records the Python, pandas and scikit-learn
+versions that produced the output.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse412-output-main-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/segmentation_main_r.txt}
+This is the verbatim console output of running the R code with
+Rscript (R version 4.3.3, cluster 2.1.6); it was not typed by hand.
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse412-output-main-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/segmentation_main_python.txt}
+This is the verbatim console output of running the Python code
+(Python 3.12.3, pandas 2.1.4, scikit-learn 1.5.2); it was not typed
+by hand.
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: output
+\begin{frame}[label=fse412-reading-output]{Reading the Output: Fingerprints to Match}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $120$ rows were read and no
+cell was missing, so every later number rests on the stated sample.
+\item The fingerprints are segment sizes \FSNum{$41$, $39$, $40$}, WCSS
+\FSNum{$44.9$} and mean silhouette \FSNum{$0.670$}, identical in R and
+Python to every printed digit.
+\item Centres match the table on the slide titled ``Reading the
+Centres in Raw Units --- With Spread'', because both routes found the
+same best-of-$20$ optimum.
+\item Match these fingerprints first, and only then debate the
+interpretation.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: output
+\begin{frame}[label=fse412-defaults-main]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Algorithm.} R's \texttt{kmeans} defaults to
+Hartigan--Wong, a different optimiser, whereas scikit-learn defaults
+to Lloyd; pin \texttt{algorithm} in both before comparing routes.
+\item \FSWarn{Starts.} R defaults to \texttt{nstart = 1}, a single
+start, whereas scikit-learn's \texttt{n\_init} defaults to $10$ in
+version 1.5.2; the prompt's $20$ starts must be set explicitly in both.
+\item \FSWarn{Initialisation.} R with a numeric \texttt{centers}
+chooses random rows, whereas scikit-learn defaults to k-means++;
+\texttt{init="random"} makes the searches comparable in kind.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: output
+\begin{frame}[label=fse412-defaults-main-2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Iteration cap.} R defaults to \texttt{iter.max = 10} and
+warns if a start has not converged, whereas scikit-learn allows $300$
+iterations; our R code raises the cap to $100$.
+\item \FSWarn{Scaling divisor.} R \texttt{scale}, pandas
+\texttt{.std()} and Excel \texttt{STDEV.S} divide by $n-1$, whereas
+numpy \texttt{.std()} divides by $n$ unless \texttt{ddof=1} is set;
+here the divisor is a common factor, so the partition is unchanged
+but every $z$-value and the WCSS rescale.
+\item \FSWarn{Seeds.} \texttt{set.seed(412)} and
+\texttt{random\_state=412} seed different generators, so the same
+number does not mean the same starts; agreement of the optimum, not
+of the seed, is the check.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[label=fse412-followups-main]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Show the search:} ``Also print the WCSS of all 20 starts,
+not only the best, and say how many starts reached the best value.''
+The output changes from one number to a distribution, and a best
+value reached by many starts is harder to dismiss as luck.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default does --- especially the algorithm, the
+number of starts, the initialisation and the scaling divisor.'' This
+is how the defaults above would surface.
+\item \FSKey{Check assumptions:} ``K-means with Euclidean distance
+after standardisation weights the three variables equally and favours
+roughly spherical clusters. What can this output not establish, and
+what would stability and external behavioural evidence each add?'' A
+good answer refuses to let one run name customer types.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: prompt
+\begin{frame}[label=fse412-followups-main-2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Recompute the segment centres from the
+printed labels by hand in the reply, showing the sums for segment A.''
+The output changes from a package number to a checkable calculation
+that must land on HKD $1498$, $3.0$ visits and $3.8$ items.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+one sentence that a sceptical reader would accept, stating the
+scaling, the starts, the seed and that the data are synthetic.'' The
+output changes from a verdict to a claim the evidence can support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up above forces the tool to expose something
+the first answer hid.
+\end{itemize}
+\FSID{E4.12.1}
+\end{frame}
+
+\section{Learner Varies Seeds, Scaling and $k$}
+% FS-ID: E4.12.2 | FS-STAGE: predict
+\begin{frame}[label=fse412-predict-vary]{Predict First: Learner Varies Seeds, Scaling and $k$}
+\FSPredict{The main run found three well-separated segments. Predict which change is most likely to break it: new random seeds, dropping the standardisation, or moving from $k=3$ to $k=4$ --- and what number would you report to prove that it broke, or that it did not?}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fse412-ari-def]{Agreement Between Partitions: The Adjusted Rand Index}
+\begin{definition}
+The \FSConcept{adjusted Rand index}, or ARI, compares two partitions pair
+by pair, so that over all pairs of customers we count how often the
+two partitions agree on ``same segment'' or on ``different segment'',
+and we then correct that agreement for the agreement that would be
+expected by chance. An ARI of $1$ means that the two partitions are
+identical, whereas an ARI near $0$ means that the agreement is only at
+chance level. The cluster labels themselves are arbitrary, and that is
+why matching labels between runs is meaningless.
+\end{definition}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: concept, verify
+\begin{frame}[label=fse412-vary-seeds]{Vary the Seeds: The Optimum Does Not Move}
+\begin{itemize}\fsitems[0.9em]
+\item When we run the best of $20$ starts under five different seed
+sets, every run returns the \FSGood{same} optimum, with an ARI of
+\FSNum{$1.000$} against the main run.
+\item Even $10$ single random starts agree strongly with one another,
+with a median pairwise ARI of \FSNum{$0.975$}, so this file really does
+contain structure.
+\item Topic E4.13 shows the opposite situation, where single starts
+disagree with a median ARI of only $0.47$.
+\item You should therefore report the ARI, rather than claiming that
+two partitions ``look similar''.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify, concept
+\begin{frame}[label=fse412-vary-scaling]{Vary the Scaling: Spend Swallows the Signal}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose we now skip the standardisation and fit k-means in raw
+units, still keeping the best of many starts, and suppose we compare
+the result with the standardised partition.
+\item The unscaled run gives segment sizes of $42$, $38$ and $40$
+customers, and its ARI against the standardised partition is only
+\FSNum{$0.517$}.
+\item The big-spend segment survives intact, with a centre of HKD
+$4242$, but the other two clusters split the low-spend customers
+\FSWarn{by spend}, with centres of HKD $1358$ and HKD $1774$, and they
+mix occasional customers with frequent ones.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify, concept
+\begin{frame}[label=fse412-scaling-why]{Why the Unscaled Run Behaves This Way}
+\begin{itemize}\fsitems[0.9em]
+\item The mechanism is one of units rather than malice, because raw
+Euclidean distance adds squared Hong Kong dollars to squared visits,
+so differences in spend outweigh differences in visits and spend
+decides who counts as a neighbour.
+\item Neither partition is ``the truth'' before the debrief, and the
+scaled partition is defended by an explicit decision to weight the
+three variables equally.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify, visual
+\begin{frame}[label=fse412-ari-fig]{Scaling, Priced: Agreement With the Standardised Run}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar width=34pt,bar shift=0pt,
+  axis lines=left,grid=major,grid style={gray!15},
+  ylabel={ARI vs standardised run},ymin=0,ymax=1.15,xmin=0.3,xmax=2.7,xtick={1,2},
+  xticklabels={standardised (itself), raw units},
+  tick label style={font=\footnotesize},label style={font=\small},
+  title={Scaling decides the answer: ARI 1.000 vs 0.517 ($n=120$)},
+  title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small,/pgf/number format/.cd,fixed,zerofill,precision=3}]
+\addplot[fill=FSBlue!55,draw=FSNavy]
+  table[x=x,y=ari,col sep=comma]{data/fig_ari.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The takeaway is that scaling is a modelling decision, so you should
+state it in the prompt and defend it in the memo. The customers are
+synthetic. \FSSynthetic
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify
+\begin{frame}[label=fse412-vary-k]{Vary $k$: Elbow and Silhouette Agree Here}
+In the table below, each value of $k$ has been fitted with the best of
+many starts, exactly as the lab itself teaches.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+$k$ & within-cluster SS & mean silhouette\\
+\midrule
+$2$ & $145.3$ & $0.578$\\
+$3$ & $44.9$ & $0.670$\\
+$4$ & $37.6$ & $0.552$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify, visual
+\begin{frame}[label=fse412-k-fig]{Vary $k$: The Sweep as a Picture}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,axis lines=left,grid=major,
+  grid style={gray!15},xlabel={$k$},ylabel={within-cluster SS},
+  xtick={2,3,4},xmin=1.8,xmax=4.2,ymin=0,ymax=175,
+  tick label style={font=\footnotesize},label style={font=\small},
+  title={WCSS falls steeply to $k=3$, then flattens ($n=120$)},
+  title style={font=\small\bfseries},
+  nodes near coords,nodes near coords style={font=\small}]
+\addplot[FSBlue,thick,mark=*]
+  table[x=k,y=wcss,col sep=comma]{data/fig_k_sweep.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn in TikZ from the verification script's sweep; the mean
+silhouette ($0.578$, $0.670$, $0.552$) peaks at the same $k=3$.
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: verify, interpret
+\begin{frame}[label=fse412-k-reading]{Reading the Evidence for $k=3$}
+\begin{itemize}\fsitems[0.9em]
+\item The within-cluster sum of squares falls steeply as $k$ rises to
+$3$ and then flattens, while the mean silhouette reaches its peak at
+$k=3$, so the \FSConcept{elbow} and the \FSConcept{silhouette} point to the
+same answer.
+\item Two criteria agreeing with each other is genuine evidence,
+whereas either criterion on its own is only a suggestion.
+\item The within-cluster sum of squares always falls as $k$ grows, so
+quoting that fall without a penalty or a silhouette is how AI output
+``proves'' whatever value of $k$ it happened to choose.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: stop gate
+\begin{frame}[label=fse412-debrief-gate]{Stop: Commit to Your Partition Before the Debrief}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} until you have committed, in writing, to your chosen value of $k$, your scaling decision, and the segments you believe the file contains, with the evidence for each.
+\item The frames that follow are the \FSKey{debrief}: they reveal what the file actually contained, so reading them first would turn your clustering into hindsight.
+\item When you do read on, compare your partition with the truth segment by segment, and note which check would have caught any difference.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: interpret
+\begin{frame}[label=fse412-debrief-truth]{Debrief: What the File Actually Contained}
+\begin{itemize}\fsitems[0.9em]
+\item The truth, which was withheld until this debrief, is that the
+file contained three synthetic segments of $40$ customers each, with
+centres at HKD $1500$ with $3$ visits and $4$ items, at HKD $1600$
+with $9$ visits and $6$ items, and at HKD $4200$ with $5$ visits and
+$12$ items, and the rows were shuffled before the file was shipped.
+\item The scaled run with $k=3$ recovers those segments with an ARI of
+\FSNum{$0.975$} \FSKey{against the truth}.
+\item That comparison is different from the ARI of $1.000$ on the
+slide titled ``Vary the Seeds: The Optimum Does Not Move'', which was
+measured \FSKey{against the main run}, and you should not conflate the
+two comparisons just because the numbers look alike.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: interpret
+\begin{frame}[label=fse412-debrief-unscaled]{Debrief: What the Unscaled Run Did to the Truth}
+\begin{itemize}\fsitems[0.9em]
+\item We can now reveal the composition of the unscaled partition, in
+which the big-spend segment is intact with $40$ of its $40$ customers
+recovered.
+\item The other two clusters hold $25$ customers from segment A with
+$17$ from segment B, and $15$ from segment A with $23$ from segment
+B, so segments A and B are mixed across two spend-split clusters
+rather than merged into one.
+\item The unscaled partition therefore achieves an ARI of only
+\FSNum{$0.512$} against the truth.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: interpret
+\begin{frame}[label=fse412-debrief-earned]{Debrief: Recovery Was Earned by the Checks}
+\begin{itemize}\fsitems[0.9em]
+\item The recovery was \FSGood{earned} by the checks, because the seeds
+were shown to be stable, the scaling was justified explicitly, and
+the value of $k$ was supported by two separate criteria.
+\item In real work there is no truth column waiting for you, so
+stability and a description in the original variables are all that
+you ever get.
+\item That is exactly the point of this lab.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+\section{Prompt, Code, Result: Varying the Run}
+% FS-ID: E4.12.2 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse412-prompt-vary-weak]{Prompt First: Ask for the Breakage, Not Just the Answer}
+\FSPredict{Which prompt is more likely to reveal a fragile segmentation --- ``Check whether my three segments are right'' or a prompt that orders specific seed, scaling and $k$ variations with an agreement index for each?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} invites reassurance, because ``check
+whether I am right'' names no variation, no comparison and no
+criterion.
+\item An \FSGood{improved prompt} orders the three variations, fixes
+the starts and seeds for each, and demands the ARI against the main
+run rather than an impression of similarity.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-weak-vary-listing]{The Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this
+into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Check whether my three customer segments are right and tell me if k = 3 is the best choice.
+\end{lstlisting}
+It names no seeds, no scaling comparison, no agreement index and no
+criterion for $k$, so a falling WCSS can be quoted as proof.
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-prompt-vary-1]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student stress-testing a k-means segmentation of a synthetic teaching dataset of Hong Kong retail customers. The file 'customers_synthetic.csv' has 120 rows and 3 columns, spend_hkd (monthly spend in Hong Kong dollars), visits (visits per month) and items (items per basket), one row per customer, with rows shuffled and no labels. There are no missing-value codes. My main run standardised all three columns, used k = 3, 20 random starts, the Lloyd algorithm and seed 412. My question is: which parts of that segmentation survive changes of seed, scaling and k?
+\end{lstlisting}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse412-prompt-vary-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) refits the main run exactly as described, standardising with the n minus 1 divisor; (3) repeats best-of-20 starts under seeds 412, 1, 2, 3, 4, reporting the adjusted Rand index (ARI) vs the main run; (4) refits in raw units, best of 20 starts, seed 412, reporting sizes and ARI vs the main run; (5) fits k = 2, 3, 4 standardised, best of 20 starts, seed 412, reporting WCSS and mean silhouette for each k. Do not choose k from WCSS alone, do not name the segments, and use no causal language. State what each comparison can and cannot prove. Separate results, interpretation and assumptions. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/segmentation_vary.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R has no ARI function, so the code applies the
+\FSKey{pair-count definition} directly; the same definition is what
+the slide titled ``Agreement Between Partitions'' states.
+\item Every refit pins Lloyd, $20$ starts and its seed, so the only
+thing that changes between runs is the thing being tested.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-r15]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/segmentation_vary.R}
+\begin{itemize}\fsitems[0.4em]
+\item The main run is refitted first, exactly as specified, so every
+ARI has a stated reference partition.
+\item Each seed refit changes only the seed; the raw-units fit then
+changes only the scaling.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=22]{code/segmentation_vary.R}
+\begin{itemize}\fsitems[0.4em]
+\item The raw-units fit passes \texttt{d}, not \texttt{z}, and nothing
+else changes, which is what makes the ARI of $0.517$ a price tag on
+the scaling decision alone.
+\item The $k$ sweep reports WCSS and silhouette together, never WCSS
+on its own.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/segmentation_vary.py}
+\begin{itemize}\fsitems[0.4em]
+\item A small \texttt{run} helper fixes \texttt{n\_init=20},
+\texttt{algorithm="lloyd"} and \texttt{init="random"} in one place,
+so no refit can silently drift to a default.
+\item \texttt{adjusted\_rand\_score} is scikit-learn's ARI; it must
+agree with the hand-coded R version.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-py15]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=16]{code/segmentation_vary.py}
+\begin{itemize}\fsitems[0.4em]
+\item The seed loop and the raw-units fit mirror the R code line for
+line in intent, so any disagreement would localise the fault.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fse412-code-vary-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=17,lastline=23]{code/segmentation_vary.py}
+\begin{itemize}\fsitems[0.4em]
+\item Sizes are sorted before printing, because raw label order is
+arbitrary; the ARI needs no such ordering, which is its point.
+\item The final line records the Python, pandas and scikit-learn
+versions that produced the output.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse412-output-vary-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/segmentation_vary_r.txt}
+This is the verbatim console output of running the R code with
+Rscript (R version 4.3.3, cluster 2.1.6); it was not typed by hand.
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: output
+\begin{frame}[fragile,label=fse412-output-vary-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/segmentation_vary_python.txt}
+This is the verbatim console output of running the Python code
+(Python 3.12.3, pandas 2.1.4, scikit-learn 1.5.2); it was not typed
+by hand.
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: output
+\begin{frame}[label=fse412-reading-vary-output]{Reading the Output: Fingerprints to Match}
+\begin{itemize}\fsitems[0.45em]
+\item All five seed sets return ARI \FSNum{$1.000$} against the main
+run, in both languages, so the optimum is not a seed artefact.
+\item The raw-units run returns sizes $38$, $40$, $42$ with ARI
+\FSNum{$0.517$} against the standardised partition, pricing the
+scaling decision exactly as the bar chart showed.
+\item The sweep returns WCSS $145.3$, $44.9$, $37.6$ with silhouettes
+$0.578$, $0.670$, $0.552$ at $k=2,3,4$, matching the $k$ table to
+every printed digit.
+\item Agreement between a hand-coded ARI and scikit-learn's is itself
+a check, because the two implementations share no code.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: output
+\begin{frame}[label=fse412-defaults-vary]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{ARI availability.} scikit-learn provides
+\texttt{adjusted\_rand\_score}, whereas base R provides no ARI, so
+generated R code must implement the definition or call a package;
+ask which, and check it returns $1$ for identical partitions.
+\item \FSWarn{Silhouette availability.} Both routes need an extra
+package or module for the silhouette (R's \texttt{cluster},
+scikit-learn's metrics), and both compute it on the standardised
+distances only if you pass the standardised data.
+\item \FSWarn{Label order.} Neither language promises that cluster $1$
+means the same segment across runs, so compare partitions with the
+ARI and order centres by a stated rule before printing.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: prompt
+\begin{frame}[label=fse412-followups-vary]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Single starts:} ``Also run 10 single random starts and
+report the median pairwise ARI between them.'' The output changes
+from best-of-$20$ stability to single-start stability, which is the
+harsher and more honest test.
+\item \FSKey{Explain the code:} ``Explain the adjusted Rand index
+code line by line, and verify it returns 1 for a partition compared
+with itself and about 0 for random labels.'' This tests the checker
+itself.
+\item \FSKey{Check assumptions:} ``The elbow and the silhouette agree
+at k = 3 here. What would you conclude if they disagreed, and what
+evidence beyond this file could settle the number of segments?'' A
+good answer treats disagreement as information, not as a tie to break
+by confidence.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: prompt
+\begin{frame}[label=fse412-followups-vary-2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Recompute the raw-units segment centres
+and show which standardised segments each raw cluster mixes.'' The
+output changes from an ARI alone to a composition table that shows
+the spend split directly.
+\item \FSKey{Scope the conclusion:} ``Rewrite your stability claim in
+one sentence, naming which variations were tried, the ARI for each,
+and that no truth column exists in real work.'' The output changes
+from ``the segments are real'' to a claim the checks can support.
+\item The lesson is that \FSGood{stability is a property of a
+procedure}, not of a single run: vary everything the first answer
+fixed silently.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E4.12.2 | FS-STAGE: predict
+\begin{frame}[label=fse412-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this segmentation in two confident sentences, naming four customer types from an unscaled run. Predict which words will do the most damage --- and which C.R.O.S.S. check would catch each one.}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse412-cross-1]{AI and Verification: The Full C.R.O.S.S. Audit}
+\begin{fsai}
+The following illustrative AI output is invented for this lab, and it
+reports an unscaled run with $k=4$ ``because WCSS kept falling'', with
+segments named from ``bargain hunters'' to ``luxury loyalists'' and
+with no centres reported (H2, H4, H6).
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item For \textbf{C}ount, we check that the file has $120$ rows and
+$3$ variables, and we report the missing values first.
+\item For \textbf{R}ecompute, we refit the scaled model with $k=3$
+ourselves and obtain segment sizes of $41$, $39$ and $40$, a WCSS of
+$44.9$ and a mean silhouette of $0.670$.
+\item For \textbf{O}ther tools, we try a fresh chat or a second tool,
+while remembering that agreement is not proof if both tools skip the
+scaling.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fse412-cross-2]{AI and Verification: Principles, Sources and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For \textbf{S}tatistical principles, we check the scaling, the
+seed stability measured by the ARI, and the choice of $k$ by the elbow
+\FSKey{and} the silhouette together.
+\item For \textbf{S}ources and scope, we remember that these are
+synthetic customers, and that the segment names remain provisional
+until real behaviour has been observed. \FSSynthetic
+\item The invented output fails this audit, because it never scaled
+the variables, it justified $k=4$ by a quantity that always falls,
+and it named the segments before showing any stability.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse412-rubric]{Proposed Rubric (Debrief)}
+\begin{itemize}\fsitems[0.9em]
+\item The rubric awards $10$ marks in total, with
+$2$ marks for the prompt contract and the stated decisions and $3$
+marks for the recomputation in R or Python.
+\item A further $3$ marks are awarded for varying the seeds, the
+scaling and $k$ and reporting the ARI, while $1$ mark is awarded for
+the scoped interpretation and $1$ mark for the five-line memo.
+\item Your mark is capped at $5$ out of $10$ if you name the segments
+without providing any stability evidence.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse412-memo]{Model Memo (Debrief)}
+\begin{itemize}\fsitems[0.8em]
+\item We measured monthly spend, visits per month and items per basket
+for $120$ synthetic customers.
+\item No observations were missing or dropped, so all $120$ rows were
+analysed.
+\item We compared the scaled k-means solution with $k=3$ against
+variants that changed the seeds, the scaling and the value of $k$.
+\item The evidence supports three stable segments, two of which differ
+in visit frequency and basket size while spending similar amounts.
+\item The evidence does not support the claim that these are natural
+customer types, nor the claim that targeting them will raise revenue.
+\end{itemize}
+\FSID{E4.12.2}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.12.1 | FS-STAGE: predict
+\begin{frame}[label=fse412-predict-exercises]{Predict First: Exercises}
+\FSPredict{Before you compute anything: a segmentation reports a mean silhouette of $0.67$ from one unscaled run with named segments. Predict which single additional number would most change your trust in it --- and why the silhouette alone cannot supply it.}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.1 | FS-STAGE: practice
+\begin{frame}[label=fse412-exercises-1]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item Your Copilot run, which was unscaled, mixes segments A and B
+across two spend-split clusters, so explain in two sentences, using
+units, why this happens, and state the fix.
+\item Why should you report the ARI, rather than reporting that
+``$95\%$ of customers kept their label''?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.12.1}
+\end{frame}
+
+% FS-ID: E4.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse412-exercises-2]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item For a transfer task, suppose you segment CUHK library users by
+loans, visits and e-resource sessions, and decide which variable
+dominates the unscaled analysis and which prompt clauses prevent that
+domination.
+\item Refuse or repair the following claim, which states that a
+silhouette of $0.67$ proves that there are three natural types.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12.1, E4.12.2 | FS-STAGE: practice
+\begin{frame}[label=fse412-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{4}
+\item \textbf{Method transfer.} A file of $90$ CUHK library users
+records loans, visits and e-resource sessions per term, with rows
+shuffled and no labels. \FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_library\_synthetic.csv} (scoped: \texttt{E4\_12/transfer\_library\_synthetic.csv}) ($90$ rows, $3$
+columns, no missing values). Modify the improved prompts for this
+dataset, run the resulting code in both R and Python, and report the
+row and missing counts, the scaled $k=3$ segment sizes, centres in
+raw units, WCSS and mean silhouette, the seed stability and the
+raw-units ARI against the scaled run, and the $k=2,3,4$ sweep.
+Explain one default or assumption difference between the two
+languages, and finish with a one-sentence C.R.O.S.S. audit of your
+own output.
+\end{enumerate}
+\FSID{E4.12.1, E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12 | FS-STAGE: stop gate
+\begin{frame}[label=fse412-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.12}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.12.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse412-answer-1]{Answer: Exercises I}
+\FSAnswer{For Exercise~1, segments A and B differ by about HKD $118$ in
+spend but by $5.9$ visits, and in raw Euclidean distance the spend
+differences dominate, so frequency cannot separate the two segments
+and the low-spend customers are split by spend instead. You should
+standardise the variables, or weight them deliberately, and you
+should state that choice in the prompt. For Exercise~2, the labels
+permute between runs, so matching labels is arbitrary, whereas the
+ARI compares the two partitions pair by pair and corrects the
+agreement for chance.}
+\FSID{E4.12.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.12.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse412-answer-2]{Answer: Exercises II}
+\FSAnswer{For Exercise~3, loans dominate the unscaled analysis because
+they have the largest numeric range, so the prompt must state the
+standardisation, the many starts with best-of selection, and the
+sweep over $k$ with the silhouette, and it must forbid naming the
+segments until stability has been shown. For Exercise~4, the
+silhouette measures the separation of \emph{this} partition under
+\emph{this} scaling, whereas natural types would need stability
+across seeds and scaling together with external behavioural evidence,
+as Topic E4.13 will show.}
+\FSID{E4.12.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.12 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse412-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $90$ rows, $3$ variables, no missing
+values. The scaled run with $k=3$, best of $20$ starts, returns three
+segments of $30$ users each, with WCSS $37.2$ and mean silhouette
+$0.611$; ordered by mean loans, the centres are about $6.0$ loans,
+$1.8$ visits and $7.8$ e-sessions, then $14.7$ loans, $3.9$ visits
+and $14.3$ e-sessions, then $30.0$ loans, $7.6$ visits and $4.3$
+e-sessions. The sweep gives WCSS $87.1$, $37.2$, $31.0$ with
+silhouettes $0.616$, $0.611$, $0.520$ at $k=2,3,4$, so here the
+silhouette is essentially tied between $k=2$ and $k=3$ and must not
+be quoted as decisive. Loans dominate the unscaled analysis (column
+SD about $10.5$, against $2.6$ for visits and $4.6$ for e-sessions),
+and the raw-units partition agrees with the scaled one at ARI
+$0.966$, so the scaling matters less here than in the retail file ---
+which is itself a finding to report, not to assume.
+\FSID{E4.12}
+\end{frame}
+
+\begin{frame}[label=fse412-method-transfer-answer-2]{Answer: Method-Transfer Exercise (continued)}
+\textbf{Answer (continued).} A default difference to name is that
+R's \texttt{kmeans} defaults to
+Hartigan--Wong with one start and $10$ iterations, whereas
+scikit-learn defaults to Lloyd with k-means++ initialisation
+(equivalently, numpy's SD needs \texttt{ddof=1} to match R).
+C.R.O.S.S. audit: counts were printed first, the segmentation was
+recomputed in both languages with matching fingerprints, seed and
+scaling variations were priced with the ARI, the $k$ criteria were
+reported together including their near-tie, and the synthetic data
+support no claim about real library users or natural types.
+\FSID{E4.12}
+\end{frame}
+\fi
+
+% FS-ID: E4.12.1, E4.12.2 | FS-STAGE: concept
+\begin{frame}[label=fse412-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item This topic is a complete segmentation lab covering the prompt,
+the code, the variation of seeds, scaling and $k$, the ARI stability
+check and the debrief.
+\item You can prompt for the whole analysis, run it in two languages,
+and audit the reply before believing a word of it.
+\item Mixture models and the effects of targeting a segment lie
+beyond its scope, and Topic E4.13 shows what happens when there is no
+structure to find.
+\end{itemize}
+\FSID{E4.12.1, E4.12.2}
+\end{frame}
+
+% FS-ID: E4.12 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse412-prompt-card-1]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student segmenting synthetic teaching data about [who/what]. File '[file]': [rows] rows, [columns] columns, [variables with units], one row per [unit], rows shuffled, no labels. Missing codes: [codes/none]. Question: what segments does k-means (k = [k], weighting [equal/stated]) find, and how stable are they?
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+
+\begin{frame}[fragile,label=fse412-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) standardises the stated columns using the mean and SD (n minus 1 divisor); (3) runs k-means (20 random starts, Lloyd, seed [seed], lowest WCSS kept), reporting sizes, raw-unit centres with SDs, WCSS and silhouette; (4) repeats best-of-20 under five seeds and (5) refits raw-units, each reporting ARI vs the main run; (6) sweeps k over [values], WCSS and silhouette together. Do not name the segments, do not choose k from the within-cluster sum of squares alone, and use no causal language. State assumptions and limits. Separate results, interpretation and assumptions; finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-1]{Appendix: Weak Prompt, Main (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Segment customers_synthetic.csv into customer types and tell me what each type is like.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-2]{Appendix: Improved Prompt, Main (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4, shown once earlier in this deck); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student segmenting a synthetic teaching dataset of Hong Kong retail customers. The file 'customers_synthetic.csv' has 120 rows and 3 columns, spend_hkd (monthly spend in Hong Kong dollars), visits (visits per month) and items (items per basket), one row per customer, with rows shuffled and no labels. There are no missing-value codes. My question is: what segments does k-means with k = 3 find when the three variables are weighted equally, and how separated are they?
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-3]{Appendix: Improved Prompt, Main (Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) standardises all three columns using the mean and SD (n minus 1 divisor); (3) runs k-means, k = 3, 20 random starts, Lloyd algorithm, seed 412, keeping the lowest within-cluster sum of squares (WCSS); (4) orders segments by mean spend and reports sizes, centres in Hong Kong dollars, visits and items with within-segment SDs, WCSS and mean silhouette. Do not name the segments, do not claim natural customer types, and use no causal language. State assumptions (equal weighting, Euclidean distance, roughly spherical clusters) and limits. Separate results, interpretation and assumptions. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-4]{Appendix: Weak Prompt, Varying (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Check whether my three customer segments are right and tell me if k = 3 is the best choice.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-5]{Appendix: Improved Prompt, Varying (Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4, shown once earlier in this deck); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student stress-testing a k-means segmentation of a synthetic teaching dataset of Hong Kong retail customers. The file 'customers_synthetic.csv' has 120 rows and 3 columns, spend_hkd (monthly spend in Hong Kong dollars), visits (visits per month) and items (items per basket), one row per customer, with rows shuffled and no labels. There are no missing-value codes. My main run standardised all three columns, used k = 3, 20 random starts, the Lloyd algorithm and seed 412. My question is: which parts of that segmentation survive changes of seed, scaling and k?
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-6]{Appendix: Improved Prompt, Varying (Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) refits the main run exactly as described, standardising with the n minus 1 divisor; (3) repeats best-of-20 starts under seeds 412, 1, 2, 3, 4, reporting the adjusted Rand index (ARI) vs the main run; (4) refits in raw units, best of 20 starts, seed 412, reporting sizes and ARI vs the main run; (5) fits k = 2, 3, 4 standardised, best of 20 starts, seed 412, reporting WCSS and mean silhouette for each k. Do not choose k from WCSS alone, do not name the segments, and use no causal language. State what each comparison can and cannot prove. Separate results, interpretation and assumptions. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-followups-1]{Appendix: Follow-Up Prompts (Copy-Ready, Part 1 of 2)}
+Copy one at a time, after the improved prompt it follows.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Also print the WCSS of all 20 starts, not only the best, and say how many starts reached the best value.'
+2. 'Explain each line of this code, and tell me what every default does, especially the algorithm, the number of starts, the initialisation and the scaling divisor.'
+3. 'K-means with Euclidean distance after standardisation weights the three variables equally and favours roughly spherical clusters. What can this output not establish, and what would stability and external behavioural evidence each add?'
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-followups-2]{Appendix: Follow-Up Prompts (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy one at a time.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+4. 'Also run 10 single random starts and report the median pairwise ARI between them.'
+5. 'Explain the adjusted Rand index code line by line, and verify it returns 1 for a partition compared with itself and about 0 for random labels.'
+6. 'Rewrite your stability claim in one sentence, naming which variations were tried, the ARI for each, and that no truth column exists in real work.'
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-8]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the library-users exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student segmenting a synthetic teaching dataset of CUHK library users. The file 'transfer_library_synthetic.csv' (scoped: E4_12/transfer_library_synthetic.csv) has 90 rows and 3 columns, loans (loans per term), visits (visits per term) and e_sessions (e-resource sessions per term), one row per user, rows shuffled, no labels, no missing-value codes. Question: what segments does k-means (k = 3, equal weighting) find, and how stable are they to seed, scaling and k?
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-9]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) standardises all three columns using the mean and SD (n minus 1 divisor); (3) runs k-means, k = 3, 20 random starts, Lloyd algorithm, seed 4127, keeping the lowest WCSS, and reports sizes, centres in loans, visits and e-sessions with within-segment SDs, WCSS and mean silhouette; (4) repeats best-of-20 under five seeds and (5) refits raw-units (seed 4127), each reporting ARI vs the main run; (6) sweeps k = 2, 3, 4, WCSS and silhouette together, and names one R/Python default difference. Do not name segments, choose k from WCSS alone, or use causal language. State assumptions and limits. Separate results, interpretation and assumptions; finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-10]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student segmenting synthetic teaching data about [who/what]. File '[file]': [rows] rows, [columns] columns, [variables with units], one row per [unit], rows shuffled, no labels. Missing codes: [codes/none]. Question: what segments does k-means (k = [k], weighting [equal/stated]) find, and how stable are they?
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+% FS-ID: E4.12 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse412-appendix-11]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-learn) that: (1) prints the number of rows and missing cells first; (2) standardises the stated columns using the mean and SD (n minus 1 divisor); (3) runs k-means (20 random starts, Lloyd, seed [seed], lowest WCSS kept), reporting sizes, raw-unit centres with SDs, WCSS and silhouette; (4) repeats best-of-20 under five seeds and (5) refits raw-units, each reporting ARI vs the main run; (6) sweeps k over [values], WCSS and silhouette together. Do not name the segments, do not choose k from the within-cluster sum of squares alone, and use no causal language. State assumptions and limits. Separate results, interpretation and assumptions; finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.12}
+\end{frame}
+
+% FS-ID: E4.12 | FS-STAGE: credits
+\begin{frame}[label=fse412-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.35em]
+\item All scenarios, wording, figures and numbers in this topic are
+original FlippedStat teaching constructions. No adapted textbook
+material is used, so no external credit is required.
+\item The retail-customer and library-user datasets are synthetic
+teaching data invented for FlippedStat, shipped in the topic
+\texttt{data/} folder with the verification script and expected
+values; every statistical figure is plotted from a script-generated
+CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R
+4.3.3 with cluster 2.1.6 and Python 3.12.3 with pandas 2.1.4 and
+scikit-learn 1.5.2), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification
+section was invented for diagnosis and is labelled as such.
+\item The five-clause prompt contract is FlippedStat's own Topic~1.4
+contract, quoted verbatim once here. The rubric is proposed
+course design, labelled as such.
+\end{itemize}
+\FSID{E4.12}
+\end{frame}
+

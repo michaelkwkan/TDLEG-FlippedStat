@@ -1,0 +1,1012 @@
+% Topic E4.13 Audit lab: three customer types | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. Audit integrity: the task, plot,
+% verdict criteria, proposed rubric and submission gate come first; the
+% debrief, Part B sequence and model memo are after the gate. Original
+% synthetic continuum (seed 413, no true clusters), contrasted with the
+% structured file of Topic E4.12; data shipped in data/ and asserted by
+% data/verify_E4_13_v14.py; figures plotted from its CSVs via addplot table.
+% The vendor claim is invented for audit, not a real vendor or Copilot run.
+\section{The Audit Task}
+% FS-ID: E4.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse413-predict-task]{Predict First: The Audit Task}
+\FSPredict{A vendor says an AI tool found three natural customer types in loyalty data, ready for targeted campaigns. Predict: what would you demand to see before anyone spends money --- and what could the algorithm have done even if there were no types at all? Keep your answer; this lab prices it.}
+\FSLO{E4.LO4 --- Apply k-means and hierarchical clustering and assess cluster stability. (This lab covers the stability half; Topics~E4.7 and E4.8 cover the algorithms.)}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: question
+\begin{frame}[label=fse413-claim]{The Claim Under Audit}
+\begin{fsai}[Illustrative vendor claim --- invented for this audit]
+``Our AI found three natural customer types in your loyalty data ---
+Savers, Regulars and Big Spenders --- ready for targeted campaigns.''
+\end{fsai}
+\begin{itemize}\fsitems[0.9em]
+\item Your job in this audit lab is to test the vendor's claim before
+anyone spends money on campaigns that are targeted by the supposed
+\FSKey{customer types}.
+\item The claim was invented for this audit exercise, and you should
+treat it exactly as you would treat a real vendor's claim.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: question
+\begin{frame}[label=fse413-file]{The File You Are Given}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that the file describes \FSNum{$150$} Hong Kong mall loyalty
+members, and suppose that the file is a teaching construction rather
+than data collected from real customers. \FSSynthetic
+\item For each member the file records the \FSKey{monthly spend} in
+Hong Kong dollars and the number of \FSKey{visits per month}, and both
+variables are recorded in their raw units.
+\item The vendor has not stated the value of $k$, the scaling that was
+applied to the variables, or the random seed that was used, and this
+omission is already your first audit finding.
+\item The debrief is withheld until you have completed your own audit,
+so you should record your verdict before you read the later frames.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: question
+\begin{frame}[label=fse413-questions]{The Audit Questions, in Order}
+\begin{itemize}\fsitems[0.9em]
+\item The first audit question asks whether the data contain
+\FSConcept{groups} at all, because a partition of data without groups
+cannot reveal natural types.
+\item The second audit question asks whether the partition survives
+changes of \FSKey{seed} and changes of \FSKey{scaling}, because genuine
+types should not move when an arbitrary computational choice changes.
+\item The third audit question asks what sentence the evidence
+supports, if it supports any sentence at all, because the audit must
+end with a claim that the evidence can carry.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse413-plot]{Plot First: The File Before Any Verdict}
+The scatterplot shows spend against visits for all $150$ members, and
+the points are coloured by one standardised partition with $k=3$,
+which is the vendor's kind of run. You should judge the shape of the
+point cloud before you read any statistic. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,
+  xlabel={spend (HKD/month)},ylabel={visits/month},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\small},legend pos=north west]
+\addplot[scatter,only marks,mark size=2.2pt,scatter src=explicit symbolic,
+  scatter/classes={1={mark=*,FSBlue},2={mark=square*,FSTeal},
+  3={mark=triangle*,FSAmber}}]
+  table[x=spend_hkd,y=visits_per_month,meta=cluster,col sep=comma]
+  {data/fig_scatter.csv};
+\addlegendentry{slice 1 ($n=59$)}
+\addlegendentry{slice 2 ($n=52$)}
+\addlegendentry{slice 3 ($n=39$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The figure is redrawn in TikZ from the shipped data and the standardised
+$k=3$ partition.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: example
+\begin{frame}[label=fse413-reading-plot]{Reading the Plot Before the Statistics}
+\begin{itemize}\fsitems[0.9em]
+\item You should ask yourself where the \FSKey{gaps} between the
+supposed types are, because separated types would usually leave
+visible gaps in the scatterplot.
+\item If you cannot see any gaps, then you should ask what evidence the
+vendor could offer beyond the algorithm's obedience to the requested
+value of $k$.
+\item You should also notice that the colours change gradually along
+one rising cloud, and this pattern is exactly what slicing a continuum
+would produce.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: verify
+\begin{frame}[label=fse413-criteria]{Decide Your Verdict Criteria Before Reading Results}
+\begin{itemize}\fsitems[0.9em]
+\item Before you read the results, you should write down your
+\FSKey{verdict criteria}, because deciding the criteria after seeing
+the numbers is how audits go soft.
+\item Your criteria should state what pairwise adjusted Rand index,
+what silhouette value and what plot shape would persuade you to accept
+the word \FSConcept{types}.
+\item You should record the scaling and the starting values of every
+run in the appendix of your memo, because an unrecorded partition
+cannot be audited by anyone, including by you.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-rubric]{Proposed Rubric for the Audit Memo}
+\begin{itemize}\fsitems[0.8em]
+\item The rubric allocates $10$ marks in total, and
+it awards $2$ marks for counting the data and identifying the unstated
+decisions.
+\item The rubric awards $2$ marks for the recomputation, and it awards
+$3$ marks for the seed and scaling stability analysis that is reported
+with adjusted Rand index values.
+\item The rubric awards $2$ marks for the repaired claim, and it awards
+the final $1$ mark for the five-line memo.
+\item The rubric caps the total at \FSWarn{$5$ marks out of $10$} for any
+memo that repeats the phrase ``three types'' without stability
+evidence, because that repetition is exactly the failure that the audit
+exists to catch.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-gate]{Submission Gate: Audit First, Debrief After}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Stop here} and complete your own audit: run the checks,
+apply the verdict criteria you wrote down, and draft your five-line
+memo with a repaired claim.
+\item Submit or record that memo before you read on, because everything
+after this gate is debrief material: the prompting sequence, the
+reference results, what the file actually contained, and a model memo.
+\item Reading the debrief first would turn an audit into copying, and
+the skill being assessed is precisely the judgement you exercise
+before you know the answer.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+\section{Why a Partition Is Not a Type}
+% FS-ID: E4.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse413-predict-partition]{Predict First: Why a Partition Is Not a Type}
+\FSPredict{Suppose the $150$ members really formed one smooth continuum with no groups at all. Predict: if you order k-means to find three clusters in such data, what will it return --- an error, one cluster, or three clusters with respectable-looking sizes?}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse413-always]{k-Means Always Returns Clusters --- Even From a Continuum}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSConcept{k-means} algorithm minimises the within-cluster sum
+of squares for the value of $k$ that you order, and it always returns a
+partition into exactly $k$ clusters.
+\item The algorithm has no output that says that there are no clusters,
+so if you feed it one elongated cloud of points, then it slices the
+cloud into $k$ pieces every single time.
+\item The statement that the algorithm found three clusters is therefore
+evidence of exactly one thing, namely that the value $k=3$ was
+requested.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse413-proof]{Why ``It Found Three Clusters'' Proves Nothing}
+\begin{proposition}
+For any dataset and any requested $k$ between $1$ and $n$, k-means
+returns a partition into $k$ clusters, whether or not the data contain
+any group structure.
+\end{proposition}
+\begin{proofup}
+The objective is the within-cluster sum of squares,
+\[
+\mathrm{WCSS}=\sum_{j=1}^{k}\sum_{i\in C_j}\lVert x_i-\bar{x}_{C_j}\rVert^2,
+\]
+which is defined for every partition into $k$ labelled groups, so a
+minimum always exists and the algorithm searches for it. Nothing in the
+objective compares $k$ against ``no groups'', so an optimal partition
+cannot be evidence that groups exist.
+\end{proofup}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse413-require]{What a Claim of Types Would Require}
+\begin{itemize}\fsitems[0.9em]
+\item A claim of \FSConcept{natural types} requires evidence of
+\FSKey{stability} and evidence of \FSKey{separation}, and both kinds of
+evidence must go beyond the algorithm's obedience to the requested
+value of $k$.
+\item The first habit of the auditor is to \FSGood{plot the data first},
+because a scatterplot of a continuum shows a smear rather than separate
+islands.
+\item No summary statistic should be allowed to overrule the picture
+without an explicit argument, and the auditor should always ask what
+that argument is.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.13.1 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse413-prompt-weak]{Prompt First: Ask for Refutation, Not Decoration}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Find the three customer types and name them for our campaign'' or a prompt that names the file, the unstated decisions, the exact stability checks and what the AI must not do?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} accepts the vendor's framing, so the reply
+will slice the data at $k=3$, invent names for the slices, and present
+the names as discoveries.
+\item An \FSGood{improved prompt} assigns the sceptical role, describes
+the data, names the refutation attempts, and forbids cluster names
+until stability has been shown.
+\item The improved prompt is on the slides titled ``The Improved Prompt,
+in Full'' after the five-clause contract; the weak prompt is kept only
+in the appendix, labelled do not use.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: ai
+\begin{frame}[label=fse413-skill]{The Prompting Skill Behind the Audit}
+\begin{itemize}\fsitems[0.8em]
+\item The essential prompting skill is to ask for the
+\FSKey{refutation attempts} by name, because an AI tool that is not
+asked to refute the claim will usually decorate the claim instead.
+\item The prompt therefore names a \FSKey{seed sweep}, a
+\FSKey{scaling change}, a sweep over the values of $k$, and a
+\FSKey{plot} of the data, and each of these checks could embarrass the
+vendor's story.
+\item The prompt also forbids the AI tool from naming any cluster,
+because a catchy name makes an arbitrary slice feel like a discovered
+type.
+\item An unprompted AI tool reproduces the vendor's story with better
+graphics, and better graphics are not better evidence.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse413-contract]{The Five-Clause Contract (Paste Verbatim, Topic 1.4)}
+\begin{fsconcept}[Prompt contract, pasted at the start of every lab]
+\begin{enumerate}\fsitems[0.35em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}
+\end{fsconcept}
+This contract is first taught in Topic 1.4 and revisited in Topic 1.9.
+Paste this contract first, in Copilot on your CUHK account with
+synthetic or approved open data only, then the improved prompt on the
+next three slides. It appears once in this deck; appendix prompts point
+back to it.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a vendor claim about a synthetic teaching dataset of Hong Kong mall loyalty members. The file 'loyalty_synthetic.csv' has 150 rows and 2 columns, spend_hkd (monthly spend in Hong Kong dollars) and visits_per_month (visits per month), one row per member, both in raw units. There are no missing-value codes. The vendor claims that k-means found 3 natural customer types, but does not state the value of k that was requested, the scaling, or the random seed. My question is: does this file contain evidence of natural types, or only a partition that k-means was ordered to produce?
+\end{lstlisting}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R plus the cluster package) and Python code (pandas, numpy and scikit-learn) that: (1) prints the number of rows, missing cells, column means, standard deviations and the spend-visits correlation first; (2) standardises both columns using the standard deviation with divisor n minus 1, then runs k-means with k equal to 3 from many starts with seed 413 and reports cluster sizes, within-cluster sum of squares and mean silhouette; (3) re-runs k equal to 3 from 10 single starts at random initial rows with seed 413 and reports the minimum, median and maximum pairwise adjusted Rand index and the range of within-cluster sums of squares.
+\end{lstlisting}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) re-runs on the raw units and reports the adjusted Rand index against the standardised run; (5) reports within-cluster sum of squares and mean silhouette for k from 1 to 5; and (6) plots spend against visits coloured by the standardised partition. Do not name any cluster. State what would have to be true for 'types' to be the right word. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/loyalty_audit.R}
+Counts come \FSKey{before} any clustering, and \texttt{scale()} standardises with the $n-1$ divisor.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=16]{code/loyalty_audit.R}
+Base R has no adjusted Rand index, so the code applies its \FSKey{definition} to the contingency table.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=17,lastline=24]{code/loyalty_audit.R}
+\texttt{nstart = 50} keeps the best of fifty starts; \texttt{iter.max = 100} overrides R's default cap of $10$ Lloyd iterations.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=31]{code/loyalty_audit.R}
+The single-start loop sets \texttt{nstart = 1} at random initial rows, so the \FSKey{seed sweep} is explicit code.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-r5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=32,lastline=38]{code/loyalty_audit.R}
+The raw-units run repeats the identical protocol without standardising, isolating the \FSKey{scaling choice}; the last line prints the R version.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-python1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=7]{code/loyalty_audit.py}
+Python mirrors the R structure: counts, means, standard deviations and correlation all come before any clustering.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-python2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=8,lastline=14]{code/loyalty_audit.py}
+\texttt{std(ddof=1)} states the divisor explicitly, matching R's \texttt{scale()}; numpy's default divisor would be $n$.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-python3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=15,lastline=21]{code/loyalty_audit.py}
+\texttt{n\_init=50} is scikit-learn's spelling of R's \texttt{nstart = 50}, with the seed stated in code.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-python4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=22,lastline=28]{code/loyalty_audit.py}
+\texttt{init=z[rows]} with \texttt{n\_init=1} forces the single random-row starts that the audit needs.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fse413-code-python5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=29,lastline=35]{code/loyalty_audit.py}
+The $k$ sweep reports WCSS and silhouette side by side; the last line prints the software versions.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse413-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/loyalty_r.txt}
+Verbatim output of \texttt{code/loyalty\_audit.R} run with Rscript (R 4.3.3), shipped as \texttt{outputs/loyalty\_r.txt}; not typed by hand.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fse413-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/loyalty_python.txt}
+Verbatim output of \texttt{code/loyalty\_audit.py} run with Python 3.12.3 (pandas 2.1.4, numpy 1.26.4, scikit-learn 1.5.2), shipped as \texttt{outputs/loyalty\_python.txt}; not typed by hand.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: output
+\begin{frame}[label=fse413-reading-output]{Reading the Output: Fingerprints to Match}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $150$ rows were read, no cell
+was missing, the means are $1535.86$ HKD and $5.58$ visits, and the
+spend--visits correlation is \FSNum{$0.954$}.
+\item Both languages agree on the best standardised partition: sizes
+\FSNum{$59/52/39$}, within-cluster sum of squares $45.9$, mean
+silhouette \FSNum{$0.509$}, and a raw-versus-standardised adjusted Rand
+index of \FSNum{$0.712$}.
+\item The single-start medians differ ($0.470$ in Python, $0.593$ in R)
+because the two languages draw different random initial rows from seed
+$413$; the minimum ($0.393$ in both) and the near-tied within-cluster
+sums of squares ($45.9$ to $48.9$) tell the same story.
+\item Match these fingerprints first, and only then debate the
+interpretation.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: output
+\begin{frame}[label=fse413-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Starts.} R's \texttt{kmeans} defaults to
+\texttt{nstart = 1}, a single start, whereas scikit-learn's
+\texttt{KMeans} defaults to \texttt{n\_init=10} with k-means++ seeding;
+the same prompt can therefore return a local optimum in R and the best
+optimum in Python unless both are stated, as our code states them.
+\item \FSWarn{Algorithm.} R defaults to the Hartigan--Wong algorithm,
+whereas scikit-learn runs Lloyd's algorithm; our code sets
+\texttt{algorithm = "Lloyd"} in R so that both languages optimise the
+same way.
+\item \FSWarn{Iteration cap.} R stops after \texttt{iter.max = 10}
+iterations by default and warns that some starts did not converge,
+whereas scikit-learn allows \texttt{max\_iter=300}; our code raises
+R's cap to $100$.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: output
+\begin{frame}[label=fse413-defaults2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.45em]
+\item \FSWarn{Scaling.} Neither language standardises for you: R's
+\texttt{scale()} and pandas \texttt{std(ddof=1)} both divide by $n-1$,
+but numpy's \texttt{std} divides by $n$ unless \texttt{ddof=1} is set,
+and clustering on raw units lets spend in hundreds of dollars swamp
+visits in single digits.
+\item \FSWarn{Seeds.} \texttt{set.seed(413)} in R and
+\texttt{random\_state=413} in Python do not draw the same starts, so
+single-start summaries differ in detail between languages even at the
+same seed; stability conclusions must survive that difference.
+\item \FSWarn{Missing pieces.} Base R has neither an adjusted Rand
+index nor a silhouette, so generated R code must define one and call
+the \texttt{cluster} package for the other; check that it does not
+quietly assume a package you do not have.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: prompt
+\begin{frame}[label=fse413-followups]{Follow-Up Prompts: Pressing the Audit Further}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Explain the defaults:} ``Explain each line of this code,
+and tell me what every default does --- especially the number of
+starts, the algorithm, the iteration cap, the seeding and the
+standard-deviation divisor.'' This is how the defaults above would
+surface before they bite.
+\item \FSKey{Optimiser or types:} ``Re-run the best-of-many protocol
+from five different seeds and report the adjusted Rand index of each
+run against the first.'' The output changes from one partition to a
+stability statement: here the values range from $0.96$ to $1.00$,
+which shows a stable optimum, not yet types.
+\item \FSKey{Scaling sensitivity:} ``Repeat the audit with spend
+log-transformed before standardising, and report how the partition and
+the silhouette change.'' A type that exists only under one scaling is
+a scaling artefact until argued otherwise.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: prompt
+\begin{frame}[label=fse413-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Refutation:} ``State the strongest evidence against the
+three-types claim in this output, and what additional result would
+change your verdict.'' A good answer names the single-start instability
+and asks for a visible gap, bimodality or external validation.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in
+one sentence that a sceptical reader would accept, stating $k$, the
+scaling, the seed protocol and that the data are synthetic.'' The
+output changes from a verdict to a claim the evidence can actually
+support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+audits}: every follow-up above forces the tool to expose something the
+first answer hid.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+\section{Audit Results and Debrief}
+% FS-ID: E4.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse413-predict-results]{Predict First: Audit Results and Debrief}
+\FSPredict{Before the reference results: predict which check will separate this file from the structured file of Topic~E4.12 most clearly --- the silhouette, the within-cluster sum of squares ratio, or the single-start stability. Compare with the verdict criteria you submitted.}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: verify
+\begin{frame}[label=fse413-results]{Audit Results (Debrief)}
+The table compares this file with the structured file of Topic~E4.12.
+You should already have attempted the audit yourself, before the
+submission gate, and you can now compare your numbers with these
+reference values.
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+Check & this file & E4.12 (structured)\\
+\midrule
+$k=3$ sizes (best run) & $59/52/39$ & $41/40/39$\\
+mean silhouette & $0.509$ & $0.670$\\
+ARI, $10$ single starts (median pairwise) & $0.47$ & $0.975$\\
+ARI, raw units vs standardised & $0.712$ & $0.517$\\
+WCSS$_{k=3}$/WCSS$_{k=1}$ & $0.154$ & $0.126$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: verify, visual
+\begin{frame}[label=fse413-fig-ari]{Single Starts Disagree With Each Other}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,
+  xlabel={pairwise adjusted Rand index, 10 single starts (45 pairs)},
+  ylabel={pairs (jittered)},
+  tick label style={font=\footnotesize},label style={font=\small},
+  xmin=0.3,xmax=1.05,ymin=0.6,ymax=1.4,ytick=\empty]
+\addplot[only marks,mark=*,mark size=2.4pt,FSBlue]
+  table[x=ari,y=jitter,col sep=comma]{data/fig_pairwise_ari.csv};
+\draw[dashed,FSError,thick] (axis cs:0.470,0.6) -- (axis cs:0.470,1.4);
+\node[font=\small,text=FSError] at (axis cs:0.50,1.32)
+  {median $0.470$};
+\node[font=\small] at (axis cs:0.80,0.72)
+  {structured file (E4.12): median $0.975$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Each point is one pair of single-start partitions of this file. Genuine
+types would pile the points near $1$, as the structured file does.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: verify
+\begin{frame}[label=fse413-interp-stability]{Interpreting the Results: Stability}
+\begin{itemize}\fsitems[0.9em]
+\item The single starts rearrange the supposed types substantially,
+because the pairwise adjusted Rand index ranges from \FSNum{$0.393$} to
+$1.000$ and its median is only \FSNum{$0.47$}.
+\item The competing partitions have nearly tied within-cluster sums of
+squares, which range from $45.9$ to $48.9$, so the data admit many
+almost equally good slicings.
+\item In Topic~E4.12 the single starts agreed with each other at a
+median pairwise adjusted Rand index of \FSNum{$0.975$}, and this
+contrast is the clearest sign that the present file behaves
+differently.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: verify
+\begin{frame}[label=fse413-interp-sil]{Interpreting the Results: Silhouette and WCSS}
+\begin{itemize}\fsitems[0.9em]
+\item The mean silhouette of \FSNum{$0.509$} and the WCSS ratio of
+\FSNum{$0.154$} look respectable, but they barely differ from the
+corresponding values for the structured data, so neither statistic
+certifies types.
+\item An honest complication is that the best-of-many optimisation
+\emph{is} stable on this file, because its adjusted Rand index values
+across seed sets range from $0.96$ to $1.00$.
+\item A stable optimum of a slicing objective is still only a slicing,
+because \FSConcept{optimiser stability} is not the same thing as the
+existence of natural types.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse413-debrief-truth]{Debrief: What the File Actually Contained}
+\begin{itemize}\fsitems[0.8em]
+\item The truth, which was withheld until this debrief, is that the
+points lie along a rising spend--visits line with noise, and the
+correlation between spend and visits is \FSNum{$0.954$}.
+\item The file therefore contains a \FSConcept{continuum} that runs from
+low-spend and infrequent members to high-spend and frequent members,
+and it contains no groups at all by construction. \FSSynthetic
+\item Nevertheless, the run with $k=3$ returned cluster sizes of
+$59$, $52$ and $39$ together with a mean silhouette of $0.509$, so
+respectable-looking numbers arose from structureless data.
+\item Any silhouette threshold that certifies this file as containing
+types is a \FSWarn{broken threshold}, and the auditor should say so
+plainly.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: interpret, visual
+\begin{frame}[label=fse413-debrief-k]{Debrief: The Sweep Over $k$}
+\begin{itemize}\fsitems[0.6em]
+\item In the sweep over $k$ on the standardised data with the best of
+many starts, the mean silhouette is $0.583$ when $k=2$, it is $0.509$
+when $k=3$, it is $0.519$ when $k=4$, and it is $0.500$ when $k=5$.
+\item The silhouette therefore shows \FSWarn{no peak} at the vendor's
+value of $k=3$, and the neighbouring values of $k$ perform about as
+well as the vendor's choice.
+\item The vendor's number of types was ordered in advance rather than
+discovered in the data, and the audit has now shown this from several
+independent directions.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: interpret, visual
+\begin{frame}[label=fse413-fig-silhouette]{The Silhouette Shows No Peak at the Vendor's $k$}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=4.6cm,ybar,bar width=22pt,bar shift=0pt,
+  xlabel={$k$},ylabel={mean silhouette},
+  tick label style={font=\footnotesize},label style={font=\small},
+  xtick={2,3,4,5},ymin=0,ymax=0.7,nodes near coords,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=3]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small}]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+  table[x=k,y=silhouette,col sep=comma]{data/fig_silhouette_k.csv};
+\node[font=\small,text=FSError] at (axis cs:3,0.63) {vendor $k=3$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Mean silhouette by $k$ on the standardised data, best of many starts;
+the vendor's $k=3$ is not even the largest bar.
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse413-repaired]{The Repaired Claim}
+\begin{itemize}\fsitems[0.9em]
+\item The evidence supports the following sentence, namely that
+``members vary along a spend--frequency continuum, and a split with
+$k=3$ is a convenient slicing for reporting whose boundaries move
+under re-seeding, with a median pairwise adjusted Rand index of
+$0.47$''.
+\item This repaired sentence keeps everything that the data genuinely
+show, and it removes the suggestion that the algorithm discovered
+natural kinds of customer.
+\item A convenient slicing may still be useful for reporting, provided
+that everyone understands that the boundaries are a reporting choice
+rather than a discovery.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: interpret
+\begin{frame}[label=fse413-not-supported]{What Is Not Supported, and What Would Change the Verdict}
+\begin{itemize}\fsitems[0.8em]
+\item The evidence does not support the phrase ``three natural
+types'', it does not support campaign targeting by type, and it does
+not support type names in board documents.
+\item This over-reach is an instance of harm category H4, and it would
+become an instance of harm category H6 only if a genuinely
+stigmatising label were attached to the artefact. \FSHcode{H4}
+\item The verdict would change if single-start partitions agreed with
+each other, if the plot showed a gap or a bimodality, and if the types
+predicted behaviour that was not used to form them, which is
+\FSConcept{external validation}.
+\item The same audit applies when a school claims that clustering quiz
+scores has revealed ``three learner types'', and that claim deserves
+the identical audit before any streaming decision is made.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse413-cross1]{AI and Verification: C.R.O.S.S. Audit (1 of 2)}
+\begin{itemize}\fsitems[0.8em]
+\item \textbf{C}ount: you should count $150$ rows and $2$ variables in
+raw units, and you should record that the vendor's value of $k$, the
+scaling and the seed are all unstated, which is your first finding.
+\item \textbf{R}ecompute: you should recompute the cluster sizes of
+$59$, $52$ and $39$ and the mean silhouette of $0.509$, together with
+the single-start median pairwise adjusted Rand index of $0.47$ and the
+scaling adjusted Rand index of $0.712$.
+\item \textbf{O}ther tools: you should let a fresh chat or a second
+tool audit the claim independently, but you should remember that
+agreement between tools is not proof if both tools accept $k=3$
+uncritically.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: ai, verify
+\begin{frame}[label=fse413-cross2]{AI and Verification: C.R.O.S.S. Audit (2 of 2)}
+\begin{itemize}\fsitems[0.9em]
+\item \textbf{S}tatistical principles: you should remember that k-means
+always returns a partition, and that \FSKey{partition stability},
+rather than the silhouette alone, is the evidence that bears on types.
+\item \textbf{S}ources and scope: you should remember that the file is
+a synthetic continuum, so the verdict concerns the evidence for this
+claim and not the merits of loyalty segmentation in general.
+\item When you apply all five checks together, you obtain an audit
+that a vendor's graphics cannot answer, because each check attacks a
+different way in which the claim could be empty.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-model-memo]{Model Memo (Debrief)}
+\begin{itemize}\fsitems[0.8em]
+\item We measured monthly spend in Hong Kong dollars and visits per
+month for $150$ synthetic loyalty members.
+\item No observations were missing or dropped, but the vendor's
+preprocessing decisions were unstated.
+\item We compared the partition with $k=3$ against its seed and scaling
+variants, and we summarised each comparison with the adjusted Rand
+index.
+\item The evidence supports a continuum that is conveniently sliced
+with $k=3$ for reporting purposes.
+\item The evidence does not support three natural customer types that
+could be used for campaign targeting.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.13.1 | FS-STAGE: predict
+\begin{frame}[label=fse413-predict-exercises]{Predict First: Exercises}
+\FSPredict{Before you compute anything: a colleague proposes that a mean silhouette above $0.45$ proves that types exist. Predict whether this lab's file passes that test --- and what that would do to the proposal.}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-exercises1]{Exercises (1 of 2)}
+\begin{enumerate}\fsitems[0.9em]
+\item The mean silhouette is $0.509$ in this topic and $0.670$ in
+Topic~E4.12, and a classmate proposes that a silhouette above $0.45$
+proves that types exist. How does this topic refute the classmate's
+proposal?
+
+\item Why does the ratio $\mathrm{WCSS}_{k=3}/\mathrm{WCSS}_{k=1}$,
+which is $0.154$ here and $0.126$ in Topic~E4.12, fail to separate a
+continuum from structured data?
+
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-exercises2]{Exercises (2 of 2): Transfer}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item A school clusters its students into ``three learner types'' on
+the basis of one quiz, and you are asked to audit the claim. What are
+the first three checks that your audit should perform?
+
+\item What single additional result would most strengthen a claim of
+types on this file?
+
+\end{enumerate}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13.1 | FS-STAGE: practice
+\begin{frame}[label=fse413-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{4}
+\item \textbf{Method transfer.} A study-app vendor claims three natural
+user types among $90$ students, from minutes per day on the app and
+quizzes per week. \FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_studyapp\_synthetic.csv} ($90$ rows, $2$
+columns, no missing values). Modify the improved prompt for this
+dataset, run the resulting code in both R and Python with seed $714$,
+and report the row and missing counts, the best $k=3$ sizes and mean
+silhouette, the single-start pairwise adjusted Rand index summary, the
+raw-versus-standardised adjusted Rand index, and the silhouette sweep
+over $k$. Explain one default or assumption difference between the two
+languages, state your verdict on the types claim, and finish with a
+one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: stop gate
+\begin{frame}[label=fse413-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.13}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse413-answer-1]{Answer: Exercises (1 of 2)}
+\FSAnswer{This file contains no types by construction and yet it
+scores a mean silhouette of $0.509$, so any threshold that certifies
+this file is broken. The discriminating evidence is the single-start
+stability, whose median pairwise adjusted Rand index is $0.47$ here
+and $0.975$ in Topic~E4.12.}
+\FSAnswer{Slicing an elongated cloud also removes most of the
+within-cluster sum of squares, because the variance reduction measures
+the spread along the slicing direction rather than the group
+structure of the data.}
+\FSID{E4.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.13.1 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse413-answer-2]{Answer: Exercises (2 of 2): Transfer}
+\FSAnswer{You should first plot the score distribution so that you can
+see whether it is a continuum or whether it has separate modes. You
+should then check the seed and scaling stability with the adjusted
+Rand index, and you should finally seek external validation on
+behaviour that was not used to form the clusters, all before any label
+reaches a student.}
+\FSAnswer{The strongest additional result would be single-start
+partitions that agree with each other at an adjusted Rand index near
+$1$ together with a visible gap or bimodality in the plot, because
+either piece of evidence alone is weaker than both pieces together. A
+stable best-of-many optimum alone does not suffice, as the slide titled
+``Interpreting the Results: Silhouette and WCSS'' showed.}
+\FSID{E4.13.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.13 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse413-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $90$ rows, $2$ columns, no missing
+values. The best standardised $k=3$ partition has sizes $30/30/30$ and
+mean silhouette $0.748$; the $10$ single starts give pairwise adjusted
+Rand indices from $0.431$ to $1.000$ with median $1.000$ (the low
+minimum is a bad start that merges two groups and splits the third);
+the raw-versus-standardised adjusted Rand index is $1.000$; and the
+silhouette sweep peaks at $k=3$ ($0.684$, $0.748$, $0.603$, $0.476$ for
+$k=2$ to $5$). Unlike the loyalty file, every check points the same
+way, so a three-group description is supported for this synthetic file
+--- still not proof of natural kinds in real students. A default
+difference to name is that R's \texttt{kmeans} defaults to a single
+Hartigan--Wong start capped at $10$ iterations, whereas scikit-learn
+defaults to $10$ k-means++ Lloyd starts, so starts, algorithm and
+iteration cap must all be stated. C.R.O.S.S. audit: counts were printed
+first, both languages recomputed the same fingerprints, the tools
+cross-checked each other, stability rather than silhouette carried the
+verdict, and the synthetic data support no claim about real app users.
+\FSID{E4.13}
+\end{frame}
+\fi
+
+% FS-ID: E4.13.1 | FS-STAGE: concept
+\begin{frame}[label=fse413-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item The scope of this topic is the auditing of cluster claims, and
+that audit includes the recognition of continuum slicing, the limits
+of the silhouette, and the measurement of stability with the adjusted
+Rand index.
+\item The audit also includes the writing of repaired claims, because
+an audit that only destroys a claim leaves the decision-maker with
+nothing that the evidence can support.
+\item Formal tests of clusterability lie beyond this topic, and you
+should not claim their authority for the verdicts that you reach here.
+\end{itemize}
+\FSID{E4.13.1}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse413-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a claim about a synthetic teaching dataset of [who or what]. The file '[file]' has [rows] rows and [columns] columns, [variable names with units], one row per [unit], in raw units. Missing codes are [codes/none]. The claim is that k-means found [number] natural types, but the value of k that was requested, the scaling and the random seed are [stated as follows / not stated]. My question is: does this file contain evidence of natural types, or only a partition that k-means was ordered to produce?
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+\begin{frame}[fragile,label=fse413-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R plus the cluster package) and Python code (pandas, numpy and scikit-learn) that: (1) prints the number of rows, missing cells, column means, standard deviations and correlations first; (2) standardises every column using the standard deviation with divisor n minus 1, then runs k-means with the claimed k from many starts with seed [seed] and reports cluster sizes, within-cluster sum of squares and mean silhouette; (3) re-runs from 10 single starts at random initial rows with the same seed and reports the minimum, median and maximum pairwise adjusted Rand index and the range of within-cluster sums of squares.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) re-runs on the raw units and reports the adjusted Rand index against the standardised run; (5) reports within-cluster sum of squares and mean silhouette for a sweep of k values around the claim; and (6) plots the data coloured by the standardised partition. Do not name any cluster. State what would have to be true for 'types' to be the right word. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Find the three customer types in loyalty_synthetic.csv and name them for our campaign.
+\end{lstlisting}
+It accepts the vendor's framing, names no scaling, seed, stability check or scope, so the reply will slice the data, invent names, and present the names as discoveries.
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4, shown once earlier in this deck); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a vendor claim about a synthetic teaching dataset of Hong Kong mall loyalty members. The file 'loyalty_synthetic.csv' has 150 rows and 2 columns, spend_hkd (monthly spend in Hong Kong dollars) and visits_per_month (visits per month), one row per member, both in raw units. There are no missing-value codes. The vendor claims that k-means found 3 natural customer types, but does not state the value of k that was requested, the scaling, or the random seed. My question is: does this file contain evidence of natural types, or only a partition that k-means was ordered to produce?
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R plus the cluster package) and Python code (pandas, numpy and scikit-learn) that: (1) prints the number of rows, missing cells, column means, standard deviations and the spend-visits correlation first; (2) standardises both columns using the standard deviation with divisor n minus 1, then runs k-means with k equal to 3 from many starts with seed 413 and reports cluster sizes, within-cluster sum of squares and mean silhouette; (3) re-runs k equal to 3 from 10 single starts at random initial rows with seed 413 and reports the minimum, median and maximum pairwise adjusted Rand index and the range of within-cluster sums of squares.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) re-runs on the raw units and reports the adjusted Rand index against the standardised run; (5) reports within-cluster sum of squares and mean silhouette for k from 1 to 5; and (6) plots spend against visits coloured by the standardised partition. Do not name any cluster. State what would have to be true for 'types' to be the right word. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Explain each line of this code, and tell me what every default does, especially the number of starts, the algorithm, the iteration cap, the seeding and the standard-deviation divisor.'
+2. 'Re-run the best-of-many protocol from five different seeds and report the adjusted Rand index of each run against the first.'
+3. 'Repeat the audit with spend log-transformed before standardising, and report how the partition and the silhouette change.'
+4. 'State the strongest evidence against the three-types claim in this output, and what additional result would change your verdict.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating k, the scaling, the seed protocol and that the data are synthetic.'
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the study-app exercise; paste after the five-clause contract (Topic 1.4). Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a vendor claim about a synthetic teaching dataset of study-app users. The file 'transfer_studyapp_synthetic.csv' has 90 rows and 2 columns, minutes_per_day (minutes per day on the app) and quizzes_per_week (quizzes per week), one row per student, both in raw units. There are no missing-value codes. The vendor claims that k-means found 3 natural user types, but does not state the value of k that was requested, the scaling, or the random seed. My question is: does this file contain evidence of natural types, or only a partition that k-means was ordered to produce?
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R plus the cluster package) and Python code (pandas, numpy and scikit-learn) that: (1) prints the number of rows, missing cells, column means, standard deviations and the correlation first; (2) standardises both columns using the standard deviation with divisor n minus 1, then runs k-means with k equal to 3 from many starts with seed 714 and reports cluster sizes, within-cluster sum of squares and mean silhouette; (3) re-runs k equal to 3 from 10 single starts at random initial rows with seed 714 and reports the minimum, median and maximum pairwise adjusted Rand index and the range of within-cluster sums of squares.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) re-runs on the raw units and reports the adjusted Rand index against the standardised run; (5) reports within-cluster sum of squares and mean silhouette for k from 1 to 5; and (6) plots the data coloured by the standardised partition. Do not name any cluster. State what would have to be true for 'types' to be the right word, name one default that differs between R and Python, and finish with a one-sentence C.R.O.S.S. audit. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student auditing a claim about a synthetic teaching dataset of [who or what]. The file '[file]' has [rows] rows and [columns] columns, [variable names with units], one row per [unit], in raw units. Missing codes are [codes/none]. The claim is that k-means found [number] natural types, but the value of k that was requested, the scaling and the random seed are [stated as follows / not stated]. My question is: does this file contain evidence of natural types, or only a partition that k-means was ordered to produce?
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse413-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R plus the cluster package) and Python code (pandas, numpy and scikit-learn) that: (1) prints the number of rows, missing cells, column means, standard deviations and correlations first; (2) standardises every column using the standard deviation with divisor n minus 1, then runs k-means with the claimed k from many starts with seed [seed] and reports cluster sizes, within-cluster sum of squares and mean silhouette; (3) re-runs from 10 single starts at random initial rows with the same seed and reports the minimum, median and maximum pairwise adjusted Rand index and the range of within-cluster sums of squares.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse413-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) re-runs on the raw units and reports the adjusted Rand index against the standardised run; (5) reports within-cluster sum of squares and mean silhouette for a sweep of k values around the claim; and (6) plots the data coloured by the standardised partition. Do not name any cluster. State what would have to be true for 'types' to be the right word. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.13}
+\end{frame}
+
+% FS-ID: E4.13 | FS-STAGE: credits
+\begin{frame}[label=fse413-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The plot-first discipline and the z-score standardisation idea are
+adapted from Introduction to Modern Statistics (Cetinkaya-Rundel and
+Hardin, OpenIntro, CC BY-SA 3.0); all wording, scenarios, numbers and
+figures here are original FlippedStat teaching constructions.
+\item The loyalty and study-app datasets are synthetic teaching data
+invented for FlippedStat, shipped in the topic \texttt{data/} folder
+with the verification script and expected values; every statistical
+figure is plotted from a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the vendor claim was invented for this audit and is
+labelled as such.
+\item The five-clause prompt contract is FlippedStat's own Topic~1.4
+contract, quoted verbatim once in this deck.
+\end{itemize}
+\FSID{E4.13}
+\end{frame}

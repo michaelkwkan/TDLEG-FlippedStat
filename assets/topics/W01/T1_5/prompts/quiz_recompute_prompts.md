@@ -30,7 +30,7 @@ not evidence that anything was calculated.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing synthetic teaching data. The
-> file `data/quiz_synthetic.csv` has 20 rows and 3 columns: `id`
+> file `data/quiz_synthetic.csv (scoped: T1_5/quiz_synthetic.csv)` has 20 rows and 3 columns: `id`
 > (integer), `quiz_score` (numeric, marks out of 100, blank means
 > missing) and `study_hours` (numeric, hours). My questions are: how
 > many scores are missing, what are the mean, median and standard

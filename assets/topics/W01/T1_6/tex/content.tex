@@ -1,0 +1,1248 @@
+% Topic 1.6 Excel verification workbench | outcome W1.5 | style v1.4 (Kan 2026-12-10):
+% Part A (Excel core functions, ToolPak, pivot tables, hand-calculable subset)
+% + Part B Prompt-Code-Result (AI prompting to start the same checks in R/Python,
+% cross-checked in Excel). All datasets are synthetic teaching data
+% shipped in data/ (w01_quiz_synthetic.csv: 20 rows, 18 scores, 2 blanks;
+% clinic_waits_synthetic.csv; minibus_headways_synthetic.csv). Every number is
+% asserted by data/verify_T1_6_v14.py against data/T1_6_v14_expected_values.txt.
+% Scores are assumed in B2:B21 with a header in B1. Code in code/, verbatim
+% Statistical figures read script-generated data/fig_*.csv via addplot table
+% (same verify script; bars sum to n, density integrates to 1, points match data).
+
+\section{Core functions}
+
+% FS-ID: 1.6.1 | FS-STAGE: predict
+\begin{frame}[label=fs16-predict-core]{Opening Question: Core Functions}
+\FSPredict{A file has twenty rows but only eighteen scores, because two cells are blank. Before computing anything, predict the \FSKey{denominator} of the mean --- $18$ or $20$ --- and predict whether typing \FSWarn{$0$} into the blanks would raise or lower the mean. Keep both answers; this section settles them.}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=30mm,minimum height=12mm,font=\small] (a) {\textbf{20 rows}\\in the file};
+\node[fswarn,text width=30mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{2 blanks}\\missing, not zero};
+\node[fsok,text width=30mm,minimum height=12mm,font=\small,right=of b] (c) {\textbf{$n=?$ scores}\\your prediction};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+% FS-ID: 1.6.1 | FS-STAGE: question, visual
+\begin{frame}[label=fs16-1]{Recompute before you trust}
+\FSLO{W1.5 --- Recompute basic statistics in Excel and run AI-written code in R or Python, recording the work in a reproducibility log.}
+\begin{fsquestion}
+Suppose a quiz file contains twenty rows \FSSynthetic{}, and suppose that two scores in the range \texttt{B2:B21} are \FSWarn{blank and must stay blank}. What are the \FSKey{sample size} $n$, the \FSKey{mean}, the median and the \FSKey{standard deviation}, and how would you check the answers that an AI tool gives you? You should always \FSGood{count first and summarise second}.
+\end{fsquestion}
+\par
+\FSID{1.6.1}
+\end{frame}
+
+\begin{frame}{Recompute before you trust: The Quiz Scores Plotted}
+The previous slide asked for $n$, the mean, the median and the standard deviation, and this chart is the shape those summaries must describe: the eighteen recorded scores \FSSynthetic{} cluster in the 50s and 60s, while the two blanks are absent from the chart rather than plotted as zeros.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.2cm,height=3.3cm,ybar,bar width=40pt,ymin=0,ymax=11,xmin=27,xmax=93,xtick={35,45,55,65,75,85},xticklabels={{[30,40)},{[40,50)},{[50,60)},{[60,70)},{[70,80)},{[80,90)}},xlabel={Quiz score band (marks)},ylabel={Count of scores},title={Most scores in the 50s--60s: $n=18$ scores, 2 blanks},nodes near coords,nodes near coords style={font=\small\bfseries},legend pos=north east,legend style={font=\footnotesize,fill=white,draw=none}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt,bar shift=0pt] table[x=band_mid,y=count,col sep=comma] {data/fig_quiz_bands.csv};
+\addplot[sharp plot,FSError,line width=1.4pt,dashed] table[x=mean_x,y=y,col sep=comma] {data/fig_quiz_annotations.csv};
+\addlegendentry{mean 60.17}
+\addplot[sharp plot,FSTeal,line width=1.4pt] table[x=median_x,y=y,col sep=comma] {data/fig_quiz_annotations.csv};
+\addlegendentry{median 61}
+\end{axis}\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.5em]
+\item The takeaway is that any summary claiming $n=20$ scores contradicts this picture, because only eighteen scores were ever recorded.
+\end{itemize}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs16-2]{Counting first: COUNT, COUNTA, COUNTBLANK}
+\begin{definition}[Three different counts]
+For a range of cells, the function \FSKey{\texttt{COUNT}} counts the cells that contain numbers. The function \FSKey{\texttt{COUNTA}} counts the cells that are not empty, whether they contain numbers or text. The function \FSKey{\texttt{COUNTBLANK}} counts the cells that are empty.
+\end{definition}
+\par
+\relax{\centering
+\begin{tabular}{@{}lll@{}}\toprule
+Formula & Meaning & Result here\\\midrule
+\texttt{=COUNT(B2:B21)} & number of scores, $n$ & 18\\
+\texttt{=COUNTA(B2:B21)} & non-empty cells & 18\\
+\texttt{=COUNTBLANK(B2:B21)} & blank cells & 2\\
+\texttt{=COUNTA(A2:A21)} & rows with an \texttt{id} & 20\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item The table shows that this file contains eighteen scores and \FSNum{two blank cells} among its twenty rows, and you should establish these \FSKey{counts} before computing any summary.
+\end{itemize}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-3]{Checking the counts against each other}
+\begin{itemize}\fsitems[0.7em]
+\item The counts must \FSGood{reconcile} with each other, because the \FSNum{eighteen scores} and the two blanks together account for all twenty rows, as the identity $18+2=20$ confirms.
+\item If a summary claims that the sample size for the scores is $n=20$, then the data have been \FSWarn{misread}, and this is the error coded as \FSHcode{H1}.
+\end{itemize}
+\par\vspace{2mm}
+\relax{\centering
+{\small\bfseries Eighteen scores plus two blanks account for all twenty rows} \FSSynthetic{}\\[2mm]
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=2.9cm,xbar stacked,bar width=22pt,xmin=0,xmax=20,ytick={0},yticklabels={{rows}},xlabel={Cells in \texttt{B2:B21}},title={$18+2=20$, so $n=18$, not 20},legend style={font=\footnotesize,at={(0.5,-0.32)},anchor=north,legend columns=2,draw=none,fill=none},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1.2pt] table[x=scores,y=x,col sep=comma] {data/fig_count_reconciliation.csv};
+\addlegendentry{18 scores}
+\addplot[fill=FSError!35,draw=FSError,line width=1.2pt] table[x=blanks,y=x,col sep=comma] {data/fig_count_reconciliation.csv};
+\addlegendentry{2 blanks}
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-4]{Edge cases: what is inside the cell?}
+\begin{itemize}\fsitems[0.7em]
+\item One edge case deserves care, because a formula that returns the \FSWarn{empty text} \texttt{""} is counted by \emph{both} \texttt{COUNTA} and \texttt{COUNTBLANK}.
+\item A second edge case is that \texttt{COUNT} ignores both \FSKey{logical values} and numbers that have been stored as text.
+\item These edge cases explain why the three counts can disagree, and they are exactly why you should \FSGood{report all three} of them.
+\end{itemize}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsok,text width=34mm,minimum height=13mm,font=\small] (a) {\textbf{Number in cell}\\\texttt{COUNT} yes\\\texttt{COUNTA} yes};
+\node[fswarn,text width=38mm,minimum height=13mm,font=\small,right=of a] (b) {\textbf{Text, or formula \texttt{""}}\\\texttt{COUNT} no; \texttt{COUNTA} yes\\\texttt{""} also \texttt{COUNTBLANK} yes};
+\node[fsbad,text width=34mm,minimum height=13mm,font=\small,right=of b] (c) {\textbf{Truly empty cell}\\\texttt{COUNTBLANK} yes\\\texttt{COUNT} no};
+\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs16-5]{What AVERAGE actually does}
+The function \FSKey{\texttt{AVERAGE}} divides by the count of the numbers rather than by the number of rows, and that single design choice is what protects the mean from the blank cells. In this file the sum of the scores is $1083$ and the count of the scores is \FSNum{$18$}, so the mean satisfies $\texttt{AVERAGE}=\texttt{SUM}/\texttt{COUNT}=1083/18=60.17$, while the companion functions \texttt{MEDIAN}, \texttt{MIN} and \texttt{MAX} summarise the same eighteen scores.
+\begin{itemize}\fsitems[0.8em]
+\item Because the sample size is $n=18$, the two middle scores are $60$ and $62$, and therefore the \FSKey{median} returned by \texttt{MEDIAN} is $61$.
+\item The smallest score is \FSNum{$33$}, so \texttt{MIN} returns $33$, and the largest score is $82$, so \texttt{MAX} returns $82$.
+\item Excel skips the blank cells in all of these calculations, and it \FSGood{never treats a blank cell as a score of zero}.
+\end{itemize}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-6]{The scores themselves, one dot at a time}
+\begin{itemize}\fsitems[0.7em]
+\item The dot plot below shows every one of the \FSNum{eighteen} scores \FSSynthetic{}, so you can see the shape of the data before you trust any summary of it.
+\item The \FSKey{mean} of \FSNum{$60.17$} and the \FSKey{median} of $61$ nearly coincide, while one \FSWarn{low score} sits apart from the rest at $33$.
+\end{itemize}
+\vspace{1mm}
+
+{\centering
+{\small\bfseries Mean and median nearly coincide; one low score at 33}\\[2mm]
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.2cm,height=3.4cm,xmin=28,xmax=88,ymin=0,ymax=2.9,xtick={30,40,50,60,70,80},ytick={1,2},xlabel={18 scores (marks); range 33--82},ylabel={Stack},title={Mean and median nearly coincide; one low score at 33},legend pos=north west]
+\addplot[only marks,mark=*,mark size=2.6pt,FSBlue] table[x=score,y=stack,col sep=comma] {data/fig_quiz_scores.csv};
+\addplot[FSError,line width=1.4pt,dashed] table[x=mean_x,y expr=\thisrow{y}*0.28,col sep=comma] {data/fig_quiz_annotations.csv};
+\addlegendentry{mean 60.17}
+\addplot[FSTeal,line width=1.4pt] table[x=median_x,y expr=\thisrow{y}*0.28,col sep=comma] {data/fig_quiz_annotations.csv};
+\addlegendentry{median 61}
+\end{axis}\end{tikzpicture}\par}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs16-7]{Spread: STDEV.S versus STDEV.P}
+\begin{definition}[Two standard deviations]
+Let $\bar x$ denote the mean of the observations $x_1,\ldots,x_n$. Excel offers \FSKey{two standard deviations}, and the two functions differ only in the \FSConcept{divisor} that they use. In this file the sum of the squared deviations from the mean is \FSNum{$1860.50$}, and the two calculations therefore run as follows.
+\begin{align*}
+\texttt{STDEV.S}&=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar x)^2}{\,n-1\,}}
+=\sqrt{\frac{1860.50}{17}}=\sqrt{109.44}=10.46,\\[1mm]
+\texttt{STDEV.P}&=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar x)^2}{\,n\,}}
+=\sqrt{\frac{1860.50}{18}}=\sqrt{103.36}=10.17.
+\end{align*}
+\end{definition}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs16-8]{Choosing between the two standard deviations}
+\begin{itemize}\fsitems[0.7em]
+\item The two values differ only because their divisors differ, since \FSKey{\texttt{STDEV.S}} divides by $17$ and gives \FSNum{$10.46$}, whereas \texttt{STDEV.P} divides by \FSNum{$18$} and gives $10.17$.
+\item You should use \texttt{STDEV.S} when the eighteen scores are treated as a sample from a larger target, and in this course that target should be named explicitly: for example, future cohorts taking a quiz like this one, or the process that generates scores for students like these. If instead your only claim is a description of this one class, with no generalisation beyond it, then these eighteen scores are the whole \FSConcept{population} of interest and \texttt{STDEV.P} is the defensible choice. We report \texttt{STDEV.S} in this topic by that stated convention --- the class stands in for future cohorts --- rather than because one class is automatically a sample.
+\item You should also state which function you used, because the statement ``the standard deviation is $10.46$, computed by \texttt{STDEV.S} from $n=18$ scores'' can be checked, whereas a bare ``SD'' \FSWarn{cannot}.
+\end{itemize}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-8b]{Two Standard Deviations, Side by Side}
+The bars below plot the two values from the same \FSNum{eighteen} scores, and the only difference between them is the \FSConcept{divisor}: $17$ for \texttt{STDEV.S} and $18$ for \texttt{STDEV.P}. Reporting the function name is what makes the number \FSGood{checkable}.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.5cm,height=3.6cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=13,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{\texttt{STDEV.S} (divisor 17)},{\texttt{STDEV.P} (divisor 18)}},ylabel={Standard deviation (marks)},title={Sample SD 10.46 versus population SD 10.17},nodes near coords,nodes near coords style={font=\small\bfseries},unbounded coords=jump,legend pos=north east]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=x,y=stdev_s,col sep=comma] {data/fig_sd_compare.csv};
+\addplot[fill=FSAmber!55,draw=FSAmber,line width=1pt] table[x=x,y=stdev_p,col sep=comma] {data/fig_sd_compare.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-9]{Sample or population? A decision diagram}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below turns the choice into one question, because you only need to decide whether the eighteen scores are a \FSConcept{sample} or the whole \FSConcept{population}.
+\item The usual answer in this topic is the sample branch, because we name future cohorts, or the process generating scores like these, as the target, so \FSGood{\texttt{STDEV.S}} with its divisor of $17$ is the value to report here. Describing only this class, with no claim beyond it, would take the population branch instead.
+\end{itemize}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm and 12mm]
+\node[fsbox,text width=38mm,minimum height=13mm,font=\small] (q) {\textbf{What are the 18 scores?}};
+\node[fsok,text width=46mm,minimum height=13mm,font=\small,right=of q] (a) {\textbf{Sample} for future cohorts / process (usual here)\\$\to$ \texttt{STDEV.S}, divisor 17: \textbf{10.46}};
+\node[fswarn,text width=46mm,minimum height=13mm,font=\small,below=of a] (b) {\textbf{Whole population}: only this class\\$\to$ \texttt{STDEV.P}, divisor 18: \textbf{10.17}};
+\draw[fsarrow,line width=1.2pt] (q)--(a);
+\draw[fsarrow,line width=1.2pt] (q)|-(b);
+\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: example, solution
+\begin{frame}[label=fs16-10]{Example: what if a blank becomes text or zero?}
+\textbf{Example.} Suppose that one blank cell is filled with the word \texttt{absent}, and suppose instead that another student types the number \FSWarn{$0$} into both blank cells. What happens to the counts and to the mean in each of these two cases?
+
+\textbf{Solution.} The two cases behave very differently, and the difference is the whole point of the example.
+\begin{itemize}\fsitems[0.8em]
+\item When the word \texttt{absent} is typed into one blank cell, the count of numbers stays at $18$, the count of non-empty cells rises to \FSNum{$19$}, the count of blank cells falls to $1$, and the mean \FSGood{stays at $60.17$}, because Excel ignores text when it averages.
+\item When zeros are typed into both blank cells, the count of numbers rises to \FSWarn{$20$} and the mean falls to $54.15$, which is the error coded as \FSHcode{H1}.
+\item Excel can verify your arithmetic, but it cannot verify your data entry, so you must \FSGood{keep the blank cells blank}.
+\end{itemize}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-11]{Typing zeros drags the mean down}
+\begin{itemize}\fsitems[0.2em]
+\item The chart below compares the mean of \FSNum{$60.17$ marks}, which is computed from the eighteen \FSKey{observed} scores, with the mean of \FSWarn{$54.15$ marks}, which is computed after zeros have been typed into the two blank cells.
+\item Nothing about the students has changed between the two bars, and only the \FSWarn{treatment of the missing scores} has changed.
+\end{itemize}
+\par
+\vspace{-2mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.8cm,height=4.5cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=70,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{blank / absent ($n=18$)},{zeros typed in ($n=20$)}},ylabel={Mean quiz score (marks)},title={Typing zeros drags the mean down by 6.02 marks},nodes near coords,nodes near coords style={font=\small\bfseries},xticklabel style={font=\small},unbounded coords=jump]
+\addplot[fill=FSGreen!55,draw=FSGreen,line width=1pt] table[x=x,y=correct,col sep=comma] {data/fig_blank_vs_zero.csv};
+\addplot[fill=FSError!55,draw=FSError,line width=1pt] table[x=x,y=zeros,col sep=comma] {data/fig_blank_vs_zero.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.1}
+\end{frame}
+
+\section{Analysis ToolPak}
+
+% FS-ID: 1.6.2 | FS-STAGE: predict
+\begin{frame}[label=fs16-predict-toolpak]{Opening Question: Analysis ToolPak}
+\FSPredict{Suppose a tool writes a finished summary table into your workbook, and you then correct one mistyped score. Predict which numbers \FSGood{change by themselves} --- the \FSWarn{table}, your own formula cells, both, or neither --- and say why.}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsver,text width=38mm,minimum height=12mm,font=\small] (a) {\textbf{Formula cell}\\ \texttt{=AVERAGE(B2:B21)}};
+\node[fswarn,text width=38mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{ToolPak table}\\pasted values};
+\node[fsbox,text width=30mm,minimum height=12mm,font=\small,right=of b] (c) {\textbf{One score}\\is corrected};
+\draw[fsarrow,line width=1.2pt] (c) to[bend left=18] (a);
+\draw[fsdash,line width=1.2pt] (c) to[bend right=18] (b);
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.5em]
+\item Before we start, note the fallback: the ToolPak is a desktop add-in that must be enabled in Excel for Windows or Mac, and it is \FSWarn{not available in Excel for the web}. If you are on the web, or the add-in is not enabled, use the \FSGood{core functions} from the previous section instead, because they give every number in this section.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+% FS-ID: 1.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs16-12]{What the Analysis ToolPak adds}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSConcept{Analysis ToolPak} is reached through Data $\to$ Data Analysis, and its \FSConcept{Descriptive Statistics} tool writes a table that reports the mean, the median, the standard deviation, the minimum, the maximum, the sum and the count.
+\item The ToolPak is an add-in for desktop Excel on Windows and Mac --- on a Mac it is enabled through Tools $\to$ Excel Add-ins --- and it is \FSWarn{not available in Excel for the web}, so the \FSGood{core functions} remain your fallback on the web or whenever the add-in is missing or not yet enabled.
+\item The table that the ToolPak writes is a useful cross-check on your own formulas, but it is stored in a fundamentally different way from a \FSKey{formula cell}.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=20mm,minimum height=11mm,font=\small] (a) {\textbf{Data} menu};
+\node[fsbox,text width=26mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Data Analysis}};
+\node[fsver,text width=34mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Descriptive Statistics}\\input \texttt{B2:B21}};
+\node[fswarn,text width=26mm,minimum height=11mm,font=\small,right=of c] (d) {\textbf{Output table}\\pasted values};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item The next slide makes the storage difference explicit, because it determines how much you can trust the table after the data change.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-13]{A live formula and a static snapshot}
+\begin{itemize}\fsitems[0.7em]
+\item A formula cell such as \texttt{=AVERAGE(B2:B21)} is \FSGood{live}, because it points at the data and \FSGood{updates itself} whenever the data change.
+\item A ToolPak table is \FSWarn{static}, because it holds pasted values that describe the data only as they were when the tool was run.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm and 14mm]
+\node[fsbox,text width=34mm,minimum height=11mm,font=\small] (a) {\textbf{Data}\\ \texttt{B2:B21}\\18 scores, 2 blanks};
+\node[fsver,text width=42mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Formula cell: LIVE}\\ \texttt{=AVERAGE(B2:B21)}\\updates when data change};
+\node[fswarn,text width=42mm,minimum height=11mm,font=\small,below=of b] (c) {\textbf{ToolPak table: STATIC}\\pasted values\\does \emph{not} update};
+\draw[fsarrow,line width=1.2pt] (a)--node[above,font=\small,fill=white,inner sep=1pt]{live}(b);
+\draw[fsdash,line width=1.2pt] (a)--node[below left,font=\small,fill=white,inner sep=1pt]{snapshot}(c);
+
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item You should therefore \FSGood{rerun the ToolPak after every edit} to the data, because otherwise the table \FSWarn{silently describes data that no longer exist}.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs16-14]{Example: ToolPak output is static}
+\begin{example}
+Suppose that Descriptive Statistics is run on the range \texttt{B2:B21}, and suppose that it reports a count of \FSNum{$18$}, a mean of \FSNum{$60.17$} and a standard deviation of \FSNum{$10.46$}. You then correct one score that had been mistyped. Which numbers in your workbook change when you make that correction?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item You should think about where each number is stored, because a \FSGood{formula cell} and a \FSWarn{pasted table} react very differently when their shared input changes.
+\item You should also decide how you would detect the problem if nobody told you that a score had been corrected.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.2 | FS-STAGE: example, solution
+\begin{frame}[label=fs16-15]{Example: ToolPak output is static (solution)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item The formula cells \FSGood{change at once}, because a formula such as \texttt{=AVERAGE(B2:B21)} points directly at the data.
+\item The ToolPak table does not change at all, because its pasted values continue to describe the \FSWarn{old data} until you rerun the tool.
+\item You should check the count in the table against \texttt{=COUNT(B2:B21)}, which must give $18$ scores rather than \FSWarn{$20$ rows}, and you should rerun the tool after any edit.
+\end{itemize}
+\end{solution*}
+\textbf{Remark.} \FSWarn{Static output} is not wrong in itself, but you should date it and rerun it when the data change, whereas a \FSGood{live formula} documents itself.
+\FSID{1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.2 | FS-STAGE: verify
+\begin{frame}[label=fs16-16]{Checking ToolPak output against the core functions}
+\begin{fsverify}[A two-minute cross-check]
+\begin{enumerate}\fsitems[0.7em]
+\item The \FSKey{count} check requires the ToolPak count of $18$ to equal the value of \texttt{COUNT}, and it also requires the eighteen scores and the two blanks to add up to the twenty rows.
+\item The mean check requires the ToolPak mean to equal both \texttt{AVERAGE} and the ratio $\texttt{SUM}/\texttt{COUNT}=1083/18=60.17$.
+\item The \FSKey{standard deviation} check recognises that the ToolPak value of $10.46$ is the sample standard deviation, so it must match \FSGood{\texttt{STDEV.S}} and not \texttt{STDEV.P}, whose value is $10.17$, and confusing them is error \FSHcode{H2}, because choosing the wrong divisor is a wrong method choice, whereas error H3 is reserved for correct method and input with wrong arithmetic.
+\end{enumerate}
+\end{fsverify}
+\begin{itemize}\fsitems[0.5em]
+\item The fourth check, on the range, follows on the next slide, because it asks a different question: whether the extremes themselves are plausible.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.2 | FS-STAGE: verify
+\begin{frame}[label=fs16-16b]{Checking ToolPak output: the range check}
+\begin{fsverify}[A two-minute cross-check, continued]
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.7em]
+\item The range check requires the minimum of \FSNum{$33$} and the maximum of $82$ to match \texttt{MIN} and \texttt{MAX}, because an impossible extreme usually signals a mistyped value.
+\end{enumerate}
+\end{fsverify}
+\begin{itemize}\fsitems[0.7em]
+\item If any pair disagrees, you should find out why before reporting either number, because a \FSWarn{disagreement is information}.
+\item Together, the four checks cover the count, the centre, the spread and the extremes, so a table that passes all four has earned provisional trust.
+\end{itemize}
+\FSID{1.6.2}
+\end{frame}
+
+\section{Pivot tables}
+
+% FS-ID: 1.6.3 | FS-STAGE: predict
+\begin{frame}[label=fs16-predict-pivot]{Opening Question: Pivot Tables}
+\FSPredict{One score band contains a single score of $33$, and another contains seven scores averaging $64$. If you average the band means, predict whether the result will equal the \FSKey{overall mean}, fall below it, or rise above it --- and which band is being \FSWarn{over-weighted}.}
+\par
+\vspace{-2mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=9.5cm,height=4.5cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=8.5,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{[30,40)},{[60,70)}},ylabel={Scores in band},title={Equal weight in a plain average?},nodes near coords,nodes near coords style={font=\small\bfseries},unbounded coords=jump]
+\addplot[fill=FSError!45,draw=FSError,line width=1pt] table[x=x,y=low_band,col sep=comma] {data/fig_predict_bands.csv};
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt] table[x=x,y=high_band,col sep=comma] {data/fig_predict_bands.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.3}
+\end{frame}
+% FS-ID: 1.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs16-17]{Pivot tables: group counts and group means}
+\begin{definition}[Pivot table]
+A \FSConcept{pivot table} groups the rows of a dataset by a category, and it summarises a numerical variable separately within each group.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item To form score bands, you can add a \FSKey{helper column} containing the formula \texttt{=IF(B2="","",FLOOR(B2,10))}, or you can use the pivot table's Group command with bands that start at $30$ and increase by \FSNum{$10$}.
+\item The summarisation called Count counts the non-empty cells and therefore \FSWarn{includes text}, whereas the summarisations called Count Numbers and Average ignore both blanks and text.
+\item The helper formula returns the empty text \texttt{""} for a blank score, so a missing score \FSGood{never becomes a band of zero}, but that cell is not truly empty: it contains text that merely looks blank.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs16-17c]{What the pivot shows for the blank rows}
+\begin{itemize}\fsitems[0.8em]
+\item In the pivot table, those two \texttt{""} helper cells form their own group whose row label \FSWarn{looks empty}, with nothing printed in the label cell.
+\item That empty-looking label is different from the label \texttt{(blank)}, which Excel prints for a group of genuinely empty source cells, so an empty-looking label and a \texttt{(blank)} label are two different groups and must not be confused.
+\item Either way, you should account for those two rows explicitly and keep them out of every band count and band mean, for example by filtering that group out of the pivot display.
+\item The check that settles the matter is the grand count: the six band counts must add back to the \FSNum{eighteen} recorded scores, with the two blank rows accounted for separately.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-17b]{Pivot Tables: Rows, Groups, Summaries}
+The diagram below shows the three moves in order, because a pivot table is only a grouping followed by a summary within each \FSConcept{group}. The \FSKey{helper column} decides the group, and the \FSWarn{blank rows} must be decided explicitly rather than left to a default.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=28mm,minimum height=11mm,font=\small] (a) {\textbf{Rows}\\one per student};
+\node[fsver,text width=32mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Group by band}\\helper column};
+\node[fsok,text width=38mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Summarise each group}\\count and mean per band};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.6em]
+\item If the group counts do not add back to the \FSNum{eighteen} recorded scores, the grouping --- not the arithmetic --- is where the error lives.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-18]{The pivot workflow, step by step}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below shows the safe order of work, because the \FSKey{helper column} must handle the blanks before the pivot table ever sees the data.
+\item The final check is the one that catches silent errors, because the \FSGood{grand count} must come back to the eighteen recorded scores.
+\end{itemize}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=22mm,minimum height=13mm,font=\small] (a) {\textbf{20 rows}\\18 scores, 2 blanks};
+\node[fsver,text width=30mm,minimum height=13mm,font=\small,right=of a] (b) {\textbf{Helper band column}\\blank stays blank};
+\node[fsver,text width=34mm,minimum height=13mm,font=\small,right=of b] (c) {\textbf{Pivot by band}\\\texttt{Count Numbers}, \texttt{Average}};
+\node[fsok,text width=24mm,minimum height=13mm,font=\small,right=of c] (d) {\textbf{Check}\\grand count $=18$};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item If the grand count comes back as twenty, then blanks or text have been counted as scores, and you should fix the helper column before reading any band mean.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs16-19]{Pivot counts by band match the histogram}
+\begin{itemize}\fsitems[0.7em]
+\item The chart below shows the counts that the pivot table reports for the six score bands, and the counts are \FSNum{$1$, $1$, $6$, $7$, $2$ and $1$} from the lowest band to the highest.
+\item These counts \FSGood{agree with the opening histogram} and add up to the \FSNum{eighteen} observed scores, and the same pivot table can also display the mean within each band.
+\end{itemize}
+\vspace{1mm}
+
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.2cm,height=3.6cm,ybar,bar width=42pt,ymin=0,ymax=8.8,xmin=27,xmax=93,xtick={35,45,55,65,75,85},xticklabels={{[30,40)},{[40,50)},{[50,60)},{[60,70)},{[70,80)},{[80,90)}},xlabel={Score band (marks)},ylabel={Count},title={Pivot counts by band match the histogram: 1, 1, 6, 7, 2, 1 ($n=18$)},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSTeal!50,draw=FSTeal,line width=1pt] table[x=band_mid,y=count,col sep=comma] {data/fig_quiz_bands.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs16-20]{The grand total is a weighted mean}
+\begin{proposition}[Pooling group means]
+Suppose that group $j$ contains $n_j$ observations and that the mean of those observations is $\bar x_j$. The \FSKey{combined mean} of all the groups \FSConcept{weights} each group mean by the \FSKey{size of its group}, and it is given by the formula
+\begin{align*}
+\bar x_{\text{all}}=\frac{\sum_j n_j\bar x_j}{\sum_j n_j}.
+\end{align*}
+\end{proposition}
+\begin{proofup}
+The total of the observations in group $j$ is $n_j\bar x_j$, so dividing the sum of the group totals by the total number of observations $\sum_j n_j$ gives the formula. Larger groups therefore pull the combined mean towards themselves.
+\end{proofup}
+
+\textbf{Remark.} A pivot \FSGood{grand-total average} already applies these weights, whereas averaging the displayed group means by hand weights every group equally, and that is \FSWarn{the trap}.
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: example, solution
+\begin{frame}[label=fs16-21]{Example: the grand-total weighting trap}
+\textbf{Example.} Suppose that the six band means are $33$, $48$, $55.333\ldots$, $64$, $70$ and $82$, and suppose that the corresponding band counts are \FSNum{$1$, $1$, $6$, $7$, $2$ and $1$}. Averaging the six band means gives \FSWarn{$58.72$}. What has gone wrong in that calculation?
+
+\textbf{Solution.} A band containing a \FSWarn{single score} has been given the same weight as a band containing seven scores. The band $[50,60)$ contains six scores with a total of $332$ marks, so its mean is $332/6$, and weighting every band mean by its count gives
+\begin{align*}
+\bar x_{\text{all}}
+&=\frac{1(33)+1(48)+6(332/6)+7(64)+2(70)+1(82)}{18}
+=\frac{1083}{18}=60.17,
+\end{align*}
+which agrees with the value of \texttt{=AVERAGE(B2:B21)}. The \FSWarn{unweighted} value of $58.72$ understates the mean by \FSNum{$1.44$ marks}, and this is the error coded as \FSHcode{H2}: the arithmetic that produced $58.72$ is correct for an unweighted average, but weighting every band equally is the wrong method for a grand mean, so the failure is a method error rather than the arithmetic error coded H3.
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-22]{Weights are band counts}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below draws each band with a height equal to the \FSKey{number of scores} that the band contains, so the weights in the weighted mean become visible.
+\item A band that contains \FSNum{one score} must not outweigh a band that contains seven scores, and the \FSWarn{unweighted average} makes exactly that mistake.
+\end{itemize}
+\vspace{1mm}
+
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=12.2cm,height=3.1cm,ybar,bar width=42pt,ymin=0,ymax=8.8,xmin=27,xmax=93,xtick={35,45,55,65,75,85},xticklabels={{[30,40)},{[40,50)},{[50,60)},{[60,70)},{[70,80)},{[80,90)}},xlabel={Score band (marks)},ylabel={Weight (scores)},title={Weights are band counts: unweighted 58.72 (wrong) vs weighted 60.17},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt] table[x=band_mid,y=count,col sep=comma] {data/fig_quiz_bands.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSGood{weighted mean} of $60.17$ marks is therefore the correct grand mean, while the \FSWarn{unweighted} value of $58.72$ marks is not.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: verify
+\begin{frame}[label=fs16-23]{Pivot-table habits that prevent silent errors}
+\begin{fsverify}[Before reading anything off a pivot table]
+\begin{enumerate}\fsitems[0.7em]
+\item The \FSKey{grand count} check requires the grand-total count to equal \texttt{COUNT}, which is $18$ scores here, and any empty-looking \texttt{} group from the helper column, or any 	exttt{(blank)} group from genuinely empty cells, must be accounted for separately, including what your helper column does with those $2$ blank rows.
+\item The \FSKey{refresh} check recognises that a pivot table does not update itself when the data change, so you must refresh it after every edit and note the date.
+\item The \FSKey{value type} check requires you to confirm whether each value field is a count, a sum or an \FSKey{average}, because the same layout with a different summarisation tells a different story.
+\item The cross-check requires you to compare one pivot number against a \FSGood{core function}, such as comparing the grand mean against \texttt{AVERAGE}.
+\end{enumerate}
+\end{fsverify}
+\FSID{1.6.3}
+\end{frame}
+
+\section{Checking on a hand-calculable subset}
+
+% FS-ID: 1.6.4 | FS-STAGE: predict
+\begin{frame}[label=fs16-predict-hand]{Opening Question: A Hand-Calculable Subset}
+\FSPredict{The first five scores are $82$, $68$, $56$, $66$ and $53$. Before touching Excel, predict whether their \FSKey{mean} sits above or below their \FSKey{median}, and guess both values to the nearest mark. We then check the guesses by hand and in Excel.}
+\par\vspace{2mm}
+\FSID{1.6.4}
+\end{frame}
+
+\begin{frame}{A Hand-Calculable Subset: The Five Scores Plotted}
+The previous slide asked you to predict the mean and the median of these five scores, and this chart shows the five values themselves, labelled, before any formula is applied to them.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=3.8cm,xmin=48,xmax=88,ymin=0,ymax=2.2,xtick={50,60,70,80},ytick={1},xlabel={First five scores (marks), $n=5$},ylabel={Stack},title={Five scores you can check by hand},legend pos=north west]
+\addplot[only marks,mark=*,mark size=2.8pt,FSBlue,nodes near coords,nodes near coords style={font=\small\bfseries},point meta=explicit] table[x=score,y=stack,meta=score,col sep=comma] {data/fig_first5_scores.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.5em]
+\item The takeaway is that five labelled scores can be added, ordered and checked entirely by hand, which is exactly why this subset is used to audit the formulas next.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: example
+\begin{frame}[label=fs16-24]{First by hand: the first five scores}
+\textbf{Example.} Suppose that the first five scores in the file are \FSNum{$82$, $68$, $56$, $66$ and $53$}. Compute the mean and the median of these five scores \FSGood{by hand}, and then check your answers in Excel.
+
+\textbf{Solution.} The five scores add up to $325$, so their mean is $325/5=65.0$ marks.
+\begin{itemize}\fsitems[0.8em]
+\item When the five scores are placed in increasing order they become $53$, $56$, $\mathbf{66}$, $68$ and $82$, so the \FSKey{middle value}, and therefore the median, is $66$ marks.
+\item Excel must agree with both hand calculations, because \texttt{AVERAGE(B2:B6)} must return \FSNum{$65.0$} and \texttt{MEDIAN(B2:B6)} must return $66$.
+\item You should look for range errors and \FSWarn{entry errors} on five rows that you can check by hand, rather than searching for them among twenty rows that you cannot.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-25]{Five scores that you can check by hand}
+\begin{itemize}\fsitems[0.7em]
+\item The dot plot below shows the first \FSNum{five} synthetic scores, and each dot is labelled with the score that it represents.
+\item The \FSKey{mean} of \FSNum{$65$ marks} sits just to the left of the median of \FSNum{$66$ marks}, because the \FSWarn{low score} of $53$ pulls the mean downwards.
+\end{itemize}
+\par\vspace{1mm}
+{\centering
+{\small\bfseries Five scores: mean 65 sits just left of median 66}\\[2mm]
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=3.6cm,xmin=48,xmax=88,ymin=0,ymax=2.6,xtick={50,60,70,80},ytick={1},xlabel={First five scores (marks), $n=5$},ylabel={Stack},title={Five scores: mean 65 sits just left of median 66},legend pos=north west]
+\addplot[only marks,mark=*,mark size=2.8pt,FSBlue,nodes near coords,nodes near coords style={font=\small\bfseries},point meta=explicit] table[x=score,y=stack,meta=score,col sep=comma] {data/fig_first5_scores.csv};
+\addplot[FSGreen,line width=1.4pt] table[x=mean_x,y=y,col sep=comma] {data/fig_first5_annotations.csv};
+\addlegendentry{mean 65}
+\addplot[FSTeal,line width=1.4pt,dashed] table[x=median_x,y=y,col sep=comma] {data/fig_first5_annotations.csv};
+\addlegendentry{median 66}
+\end{axis}\end{tikzpicture}\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, verify
+\begin{frame}[label=fs16-26]{Hand-checking the standard deviation}
+\textbf{Solution, continued.} The mean of the first five scores is \FSNum{$65$ marks}, so the deviations of the five scores from their mean are \FSNum{$17$, $3$, $-9$, $1$ and $-12$ marks}. Squaring and adding them gives
+\begin{align*}
+\sum (x_i-\bar x)^2 &= 289+9+81+1+144 = 524,\\
+\texttt{STDEV.S} &= \sqrt{\frac{524}{5-1}}=\sqrt{131}=11.45,\\
+\texttt{STDEV.P} &= \sqrt{\frac{524}{5}}=\sqrt{104.8}=10.24.
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item When \texttt{=STDEV.S(B2:B6)} returns \FSNum{$11.45$}, you have \FSGood{confirmed the function and the range}.
+\item Only then should you trust the $10.46$ that \texttt{=STDEV.S(B2:B21)} returns for all \FSNum{eighteen} scores.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-26b]{Squared Deviations for the First Five Scores}
+The bars below show the five \FSKey{squared deviations} from the mean of $65$ marks, and the largest bar belongs to the score of $82$, whose deviation of $17$ marks squares to \FSNum{$289$}. Squaring is why one far-away score inflates the \FSConcept{standard deviation} so much.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=3.6cm,ybar,bar width=38pt,ymin=0,ymax=340,xmin=-0.6,xmax=4.6,xtick={0,1,2,3,4},xticklabels={{82},{68},{56},{66},{53}},xlabel={Score (marks)},ylabel={Squared deviation},title={Squared deviations sum to 524},nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt] table[x=x,y=sq_dev,col sep=comma] {data/fig_squared_deviations.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.6em]
+\item The five bars add to \FSNum{$524$}, which is the numerator that both \texttt{STDEV.S} and \texttt{STDEV.P} then divide --- by $4$ and by $5$ respectively.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: verify
+\begin{frame}[label=fs16-27]{Auditing the formulas behind the results}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{Show Formulas} command displays every formula at once, and the \FSKey{Trace Precedents} command draws arrows from the cells that a result depends on.
+\item Together, these two commands let you \FSGood{audit a workbook} that someone else built, including a workbook that an AI tool helped to build.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=24mm,minimum height=11mm,font=\small] (a) {\textbf{Result cell}\\e.g.\ mean 60.17};
+\node[fsver,text width=30mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Show Formulas}\\read the calculation};
+\node[fsver,text width=34mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Trace Precedents}\\arrows to input cells};
+\node[fsok,text width=24mm,minimum height=11mm,font=\small,right=of c] (d) {\textbf{Defend it}\\or reject it};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item A result that you \FSWarn{cannot trace back to its inputs} is a result that you \FSWarn{cannot defend}, however plausible the number itself may look.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, solution, verify
+\begin{frame}[label=fs16-28]{Transfer: clinic waiting times in Excel}
+\begin{example}
+The following clinic waiting times \FSSynthetic{} are shipped as \texttt{data/clinic\_waits\_synthetic.csv} (scoped: \texttt{T1\_6/clinic\_waits\_synthetic.csv}). Suppose a clinic has ten appointments, with waiting times in minutes recorded in \texttt{B2:B11}. The recorded waiting times are $12$, $18$, $25$, $9$, $31$, $14$, $22$ and $17$ minutes, and \FSNum{two cells are blank} because those patients have \FSKey{not yet been seen}. An illustrative AI reply claims that the mean wait is \FSWarn{$14.8$ minutes} over ten patients. Check that claim in Excel.
+\end{example}
+\begin{itemize}\fsitems[0.35em]
+\item This is the \FSWarn{same missing-value trap} as the quiz file, with \FSKey{count reconciliation} first: recorded waits plus patients not yet seen must add back to ten appointments, fixing the denominator.
+\item You should decide what the denominator of the mean ought to be \FSGood{before you compute anything}.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, solution, verify
+\begin{frame}[label=fs16-29]{Transfer: clinic waiting times (solution)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.7em]
+\item You should count first, and the counts show that \texttt{COUNT} returns \FSNum{$8$} while \texttt{COUNTBLANK} returns $2$, so the eight \FSKey{recorded} waits and the two blanks together account for the ten rows.
+\item The recorded waiting times add up to $148$ minutes, so \texttt{AVERAGE} returns $148/8=18.5$ minutes, and because the sample size is $n=8$, the function \texttt{MEDIAN} returns \FSNum{$17.5$ minutes}.
+\end{itemize}
+\end{solution*}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, solution, verify
+\begin{frame}[label=fs16-29c]{Transfer: clinic waiting times (what to report)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The claimed value of $14.8$ minutes comes from the calculation $148/10$, so it treats the two blanks as waits of zero minutes, which is the error coded as \FSHcode{H1}.
+\item This is exactly the trap from the quiz file, transplanted into a clinic, and the new habit to take away is the reconciliation $8+2=10$ stated beside the result, so you should report a mean of \FSGood{$18.5$ minutes} and a median of $17.5$ minutes based on \FSNum{$n=8$} of the ten patients, with two patients not yet seen.
+\end{itemize}
+\end{solution*}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-29b]{Clinic Waits: Recorded Mean versus Claimed Mean}
+The bars below compare the \FSGood{recorded mean} wait of $18.5$ minutes over the eight recorded waits with the claimed $14.8$ minutes, which quietly counted the two patients not yet seen as waits of \FSWarn{zero minutes}. Nothing about the clinic changed between the bars; only the \FSKey{denominator} did.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.5cm,height=3.6cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=22,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{recorded ($n=8$)},{claimed (blanks as zero)}},ylabel={Mean wait (minutes)},title={Recorded mean 18.5 min versus claimed 14.8 min},nodes near coords,nodes near coords style={font=\small\bfseries},unbounded coords=jump]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=x,y=correct,col sep=comma] {data/fig_clinic_means.csv};
+\addplot[fill=FSError!45,draw=FSError,line width=1pt] table[x=x,y=claimed,col sep=comma] {data/fig_clinic_means.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-30]{Transfer: Hong Kong minibus headways}
+\begin{example}
+The following minibus headways \FSSynthetic{} were invented for this slide and are shipped as \texttt{data/minibus\_headways\_synthetic.csv}. Suppose that a Hong Kong minibus route has eighteen scheduled departures, and suppose that the headway in minutes is recorded for \FSNum{twelve morning} departures and \FSNum{four evening} departures, while two cells are blank because those departures were cancelled. A pivot table reports a morning mean headway of $6.0$ minutes and an evening mean headway of $10.0$ minutes. An illustrative AI reply averages those two displayed means and claims an overall mean headway of $8.0$ minutes. Check that claim.
+\end{example}
+\vspace{-3mm}
+\begin{itemize}\fsitems[0.2em]
+\item This transfer is the \FSConcept{weighting} model for the topic, so you should decide how much weight each displayed mean deserves before you average anything, because here the group sizes, not only the blanks, determine the correct grand mean.
+\item You should also decide what the two blank cells mean, because a cancelled departure is not a headway of zero minutes.
+\end{itemize}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-31]{Minibus headways: two means, unequal weights}
+\begin{itemize}\fsitems[0.7em]
+\item The chart below compares the two group means, and the dashed line marks the \FSGood{weighted grand mean} of $7.0$ minutes over the sixteen recorded headways.
+\item The evening bar is taller, but it rests on only \FSNum{four} departures, so it must not pull the overall mean halfway towards itself.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.8cm,height=3.8cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=12,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{morning ($n=12$)},{evening ($n=4$)}},ylabel={Mean headway (minutes)},title={Evening headways are longer, but only 4 of 16 recorded},nodes near coords,nodes near coords style={font=\small\bfseries,yshift=2.2mm},xticklabel style={font=\small},unbounded coords=jump,legend pos=north west,legend style={font=\footnotesize,fill=white,draw=none}]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt,forget plot] table[x=x,y=morning,col sep=comma] {data/fig_minibus_groups.csv};
+\addplot[fill=FSAmber!65,draw=FSAmber,line width=1pt,forget plot] table[x=x,y=evening,col sep=comma] {data/fig_minibus_groups.csv};
+\addplot[sharp plot,FSError,line width=1.4pt,dashed,nodes near coords={}] table[x=x,y=weighted,col sep=comma] {data/fig_minibus_weighted.csv};
+\addlegendentry{weighted grand mean 7.0}
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: example, solution, verify
+\begin{frame}[label=fs16-32]{Transfer: minibus headways (solution)}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item You should \FSGood{count first}, and the counts show that \texttt{COUNT} returns \FSNum{$16$} while \texttt{COUNTBLANK} returns \FSNum{$2$}, so the sixteen recorded headways and the two cancelled departures together account for the eighteen scheduled rows.
+\item The morning headways add up to $72$ minutes and the evening headways add up to $40$ minutes, so the \FSGood{weighted grand mean} is $(72+40)/16=112/16=7.0$ minutes, and the median headway is $6.5$ minutes.
+\end{itemize}
+\end{solution*}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: example, solution, verify
+\begin{frame}[label=fs16-33]{Minibus headways: the two traps}
+\begin{itemize}\fsitems[0.8em]
+\item The claimed value of $8.0$ minutes is the \FSWarn{unweighted} average $(6.0+10.0)/2$, so it gives the four evening departures the same weight as the twelve morning departures.
+\item You should also keep the cancelled departures blank, because typing zeros for them would give $112/18=6.22$ minutes and would pretend that a cancelled minibus arrived instantly.
+\item The pivot table's own \FSGood{grand-total average} already applies the \FSConcept{weights}, so the safe habit in transport data, as in quiz data, is to read the grand total and then cross-check it against \texttt{AVERAGE} over the recorded cells.
+\item You should therefore report a mean headway of \FSGood{$7.0$ minutes} and a median of $6.5$ minutes based on \FSNum{$n=16$} recorded departures, with two departures cancelled.
+\end{itemize}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs16-33b]{Minibus Headways: Three Candidate Means}
+The bars below place the three candidate means side by side, and only the \FSGood{weighted} value of $7.0$ minutes respects both the group sizes and the cancelled departures. The \FSWarn{unweighted} value over-weights the evening, while the zeros-typed value pretends a cancelled minibus arrived instantly.
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=3.6cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=9.5,xmin=-0.6,xmax=2.6,xtick={0,1,2},xticklabels={{weighted},{unweighted},{zeros typed}},ylabel={Mean headway (minutes)},title={Only the weighted value is correct},nodes near coords,nodes near coords style={font=\small\bfseries},unbounded coords=jump]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=x,y=weighted,col sep=comma] {data/fig_minibus_candidates.csv};
+\addplot[fill=FSError!45,draw=FSError,line width=1pt] table[x=x,y=unweighted,col sep=comma] {data/fig_minibus_candidates.csv};
+\addplot[fill=FSAmber!60,draw=FSAmber,line width=1pt] table[x=x,y=zeros,col sep=comma] {data/fig_minibus_candidates.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Starting the Analysis with AI}
+% FS-ID: 1.6.4 | FS-STAGE: predict, prompt
+\begin{frame}[label=fs16-prompt-intro]{Ask AI for Code, Then Verify It}
+\FSPredict{Which request is more likely to produce checkable work --- ``analyse my quiz data'' or a prompt that names the file, the variables, the blank-cell rule and every Excel check to replicate?}
+\begin{itemize}\fsitems[0.6em]
+\item So far, Excel has been our \FSConcept{verification workbench}: we counted, recomputed and cross-checked numbers that someone else produced.
+\item Now we use AI to \FSConcept{start} the analysis instead, by prompting Copilot (CUHK account, synthetic data only) to write \FSKey{R and Python code} that replicates the Excel checks, and we then audit what it gives us.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=24mm,minimum height=11mm,font=\small] (a) {\textbf{Prompt}\\file, rules, method};
+\node[fsver,text width=24mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Code}\\base R, Python};
+\node[fsver,text width=24mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Result}\\run it, read output};
+\node[fsok,text width=28mm,minimum height=11mm,font=\small,right=of c] (d) {\textbf{Verify}\\Excel + C.R.O.S.S.};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs16-prompt-full]{The Improved Prompt, in Full}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/copy_improved.txt}
+{\small Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only. Copy the prompt directly from the listing block above; all prompts are also collected in the appendix at the end of this deck.}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs16-prompt-full-2]{The Improved Prompt, in Full (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.6.4}
+\end{frame}
+
+
+% FS-ID: 1.6.4 | FS-STAGE: verify
+\begin{frame}[label=fs16-excel-targets]{The Excel Formulas the Code Must Reproduce}
+The code is not believed on its own: every line of its output must match a \FSGood{live Excel formula} on the same file, with the scores in \texttt{B2:B21}.
+\par\vspace{2mm}
+\relax{\centering
+\begin{tabular}{@{}lll@{}}\toprule
+Check & Excel formula & Expected\\\midrule
+Counts & \texttt{=COUNT / =COUNTA / =COUNTBLANK(B2:B21)} & 18 / 18 / 2\\
+Centre & \texttt{=SUM, =AVERAGE, =MEDIAN(B2:B21)} & 1083, 60.17, 61\\
+Extremes & \texttt{=MIN(B2:B21)}, \texttt{=MAX(B2:B21)} & 33, 82\\
+Spread & \texttt{=STDEV.S(B2:B21)}, \texttt{=STDEV.P(B2:B21)} & 10.46, 10.17\\
+Pivot bands & helper \texttt{=IF(B2="","",FLOOR(B2,10))}, then pivot & 1, 1, 6, 7, 2, 1\\
+Hand-check & \texttt{=AVERAGE / =MEDIAN / =STDEV.S(B2:B6)} & 65.0, 66, 11.45\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.6em]
+\item These \FSKey{target values} were fixed in Excel and by hand before any code was run, so the code has something independent to be checked against.
+\item A disagreement between code and spreadsheet is \FSWarn{information}, not a nuisance: one of the two has handled a blank, a divisor or a weight differently.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-r]{Generated R Code (AI-Generated, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=1,lastline=11]{code/excel_checks.R}
+\begin{itemize}\fsitems[0.4em]
+\item The file is read as \FSKey{text first}, so blank cells, text and numbers stay distinct and the counts can be printed \FSGood{before} any statistic.
+\item The conversion \texttt{as.numeric} turns text into \texttt{NA}, which mirrors Excel: \texttt{COUNT} ignores text, while \texttt{COUNTA} counts it.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=12,lastline=22]{code/excel_checks.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R \texttt{sd()} already divides by $n-1$, so it matches \FSGood{\texttt{STDEV.S}}; the population version is written out with divisor $n$ to match \texttt{STDEV.P}.
+\item The band loop is the \FSConcept{pivot table} in code, one count and one mean per band.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=23,lastline=33]{code/excel_checks.R}
+\begin{itemize}\fsitems[0.4em]
+\item Averaging the band means with \texttt{tapply} exposes the \FSWarn{unweighted trap} beside the weighted grand mean.
+\item The last lines repeat the \FSKey{hand-check} on the first five rows and state the quantile convention, type 7.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-py]{Generated Python Code (AI-Generated, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=1,lastline=11]{code/excel_checks.py}
+\begin{itemize}\fsitems[0.4em]
+\item The arguments \texttt{dtype=str} and \texttt{keep\_default\_na=False} stop pandas from silently converting blanks, so the \FSKey{three counts} stay separate.
+\item The function \texttt{pd.to\_numeric} with \texttt{errors="coerce"} turns blanks and text into missing values, leaving \FSNum{eighteen} scores.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=12,lastline=22]{code/excel_checks.py}
+\begin{itemize}\fsitems[0.4em]
+\item Pandas \texttt{.std()} divides by $n-1$ and matches \texttt{STDEV.S}, whereas numpy \texttt{np.std} divides by $n$ unless \texttt{ddof=1} --- the classic \FSWarn{silent default}.
+\item The \texttt{groupby} band means are the \FSConcept{pivot table} again, in code.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs16-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=23,lastline=32]{code/excel_checks.py}
+\begin{itemize}\fsitems[0.4em]
+\item Averaging the band means without their counts reproduces the \FSWarn{wrong grand mean} of $58.72$, printed only to expose it.
+\item The \FSKey{hand-check} subset and the linear-interpolation quartiles close the script, matching Excel \texttt{QUARTILE.INC}.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs16-output-r]{Actual R Output (Verbatim, 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=1,lastline=10]{outputs/excel_checks_r.txt}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{counts} print first --- $20$ rows, $18$ scores, $2$ blanks --- before the mean of \FSNum{$60.1667$} and the two labelled standard deviations.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs16-output-r2]{Actual R Output (Verbatim, 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=11,lastline=19]{outputs/excel_checks_r.txt}
+This is the verbatim output of running \texttt{code/excel\_checks.R} with Rscript from the topic folder, shipped as \texttt{outputs/excel\_checks\_r.txt} and \FSGood{not typed by hand}; the \FSKey{R version} is printed in the output itself.
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs16-output-py]{Actual Python Output (Verbatim, 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=1,lastline=10]{outputs/excel_checks_python.txt}
+\begin{itemize}\fsitems[0.4em]
+\item Python prints the same \FSKey{counts} first, and its \texttt{STDEV.S} line names the pandas and numpy \FSWarn{defaults} that produce \FSNum{$10.4614$}.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs16-output-py2]{Actual Python Output (Verbatim, 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,firstline=11,lastline=19]{outputs/excel_checks_python.txt}
+This is the verbatim output of running \texttt{code/excel\_checks.py} with python3 from the topic folder, shipped as \texttt{outputs/excel\_checks\_python.txt} and \FSGood{not typed by hand}; the \FSKey{Python, pandas and numpy versions} are printed in the output itself.
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-reading-output]{Reading the Output: Counts, Centre, Spread}
+\begin{itemize}\fsitems[0.6em]
+\item The \FSKey{diagnostics} come first in both outputs: $20$ rows were read, \texttt{COUNT} and \texttt{COUNTA} both give $18$, and \texttt{COUNTBLANK} gives $2$, so every later number rests on $n=18$ scores --- exactly the reconciliation from the slide ``Checking the counts against each other''.
+\item The centre and extremes match Excel: \FSNum{mean $60.1667$}, median $61$, minimum $33$ and maximum $82$.
+\item The hand-check on the first five rows returns mean $65.0$, median $66$ and \texttt{STDEV.S} $11.4455$, exactly as computed by hand earlier in this topic.
+\item The two standard deviations are both present and labelled by divisor: \FSGood{$10.4614$ for \texttt{STDEV.S}} and $10.1667$ for \texttt{STDEV.P}, so nobody has to guess which one a bare ``SD'' meant.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-reading-output2]{Reading the Output: Bands and Agreement}
+\begin{itemize}\fsitems[0.6em]
+\item The band counts $1,1,6,7,2,1$ and the band means match the pivot table, and the \FSConcept{weighted grand mean} is $60.1667$.
+\item The unweighted band-mean average $58.7222$ is printed only to expose the \FSWarn{weighting trap}, never as a candidate answer.
+\item Agreement across Excel, R and Python is a \FSGood{check, not a proof}, because all three could still share a wrong assumption about the blanks.
+\item That is why the assumptions were stated in the prompt and why the \FSKey{counts} were printed before any statistic.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=26mm,minimum height=11mm,font=\small] (a) {\textbf{Excel}\\60.17, SD 10.46};
+\node[fsver,text width=26mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{R}\\60.1667, 10.4614};
+\node[fsver,text width=26mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Python}\\60.1667, 10.4614};
+\node[fsok,text width=26mm,minimum height=11mm,font=\small,right=of c] (d) {\textbf{Agree}\\$n=18$ throughout};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-defaults-sd]{Where Defaults Differ: Divisors}
+\begin{itemize}\fsitems[0.2em]
+\item \FSWarn{The standard-deviation divisor differs by tool.} Excel \texttt{STDEV.S} and R \texttt{sd()} and pandas \texttt{.std()} all divide by $n-1$ and give $10.46$ here, while Excel \texttt{STDEV.P} and numpy \texttt{np.std} with its default \texttt{ddof=0} divide by $n$ and give $10.17$; setting \texttt{ddof=1} makes numpy match \texttt{STDEV.S}.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsok,text width=42mm,minimum height=12mm,font=\small] (a) {\textbf{Divisor $n-1$: 10.46}\\\texttt{STDEV.S}, R \texttt{sd()}, pandas \texttt{.std()}};
+\node[fswarn,text width=42mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{Divisor $n$: 10.17}\\\texttt{STDEV.P}, numpy \texttt{np.std} (\texttt{ddof=0})};
+\draw[fsarrow,line width=1.2pt] (a)--node[above=4mm,font=\small,fill=white,inner sep=1pt]{state the divisor}(b);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-defaults-counts]{Where Defaults Differ: Counts and Blanks}
+\begin{itemize}\fsitems[0.6em]
+\item \FSWarn{Counts differ by cell content.} Excel \texttt{COUNT} counts numbers only, \texttt{COUNTA} counts every non-empty cell including text such as \texttt{absent}, and \texttt{COUNTBLANK} counts empty cells; the code reproduces this by reading the file as text before converting to numbers.
+\item In R and Python a blank becomes a missing value (\texttt{NA} or \texttt{NaN}) and is dropped explicitly, whereas in Excel it is skipped by the functions --- the \FSGood{same result}, reached by different mechanisms that must each be checked.
+\end{itemize}
+\begin{itemize}\fsitems[0.6em]
+\item The divisor diagram on the previous slide and the count rules on this slide are the two defaults most likely to change a number silently, so both should be stated whenever results are reported.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-defaults-median]{Where Defaults Differ: Even-$n$ Median and Quantiles}
+\begin{itemize}\fsitems[0.35em]
+\item With an even sample size the \FSKey{median} averages the two middle values: here the middle scores are $60$ and $62$, so Excel, R and Python all return $61$, not $60$ or $62$.
+\item \FSWarn{Quantile conventions differ} between tools, so the convention must be named whenever quartiles are reported.
+\item The outputs report $Q_1=54.50$ and $Q_3=65.75$ by linear interpolation (R type 7, numpy/pandas linear, Excel \texttt{QUARTILE.INC}).
+\item The exclusive convention --- R type 6 and Excel \texttt{QUARTILE.EXC} --- would give $Q_1=54$ and $Q_3=66.5$ on exactly the same scores.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.5cm,height=2.15cm,xmin=54,xmax=68,ymin=0,ymax=1.9,xtick={54,60,61,62,66},ytick={1},yticklabels={{scores}},xlabel={Middle two scores 60 and 62, averaged},title={Median 61},legend pos=north west]
+\addplot[only marks,mark=*,mark size=3pt,FSTeal,nodes near coords,nodes near coords style={font=\small\bfseries},point meta=explicit] table[x=score,y=y,meta=score,col sep=comma] {data/fig_median_middle.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+% FS-ID: 1.6.4 | FS-STAGE: output
+\begin{frame}[label=fs16-defaults-snapshot]{Where Defaults Differ: Grand Totals and Snapshots}
+\begin{itemize}\fsitems[0.6em]
+\item A pivot \FSGood{grand-total average} weights band means by band counts in every tool, while averaging the displayed band means does not, and the code prints both so the difference is visible.
+\item A ToolPak table remains a \FSWarn{static snapshot} even when the code beside it is rerun, because pasted values do not know that the data changed.
+\item You should therefore refresh or date every snapshot, and you should treat a \FSKey{live formula} or a rerun script as the record of how a number was produced.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsok,text width=38mm,minimum height=12mm,font=\small] (a) {\textbf{Live}\\formula cell, rerun code};
+\node[fswarn,text width=38mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{Static}\\ToolPak table, pasted values};
+\draw[fsarrow,line width=1.2pt] (a)--node[above,font=\small,fill=white,inner sep=1pt]{refresh after edits}(b);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: prompt
+\begin{frame}[label=fs16-weak-improved]{Weak Prompt versus Improved Prompt}
+\begin{itemize}\fsitems[0.6em]
+\item A \FSWarn{weak prompt} --- ``Analyse my quiz data and tell me the average and standard deviation'' --- names no file, no variables, no blank-cell rule and no divisor, so the tool must guess, and its guess cannot be checked.
+\item The \FSGood{improved prompt} names the file and its $20$ rows, states that a blank means missing with no $-99$ code, lists every Excel check to replicate, and demands counts first, labelled divisors, a hand-check subset and separated results, interpretation and assumptions.
+\item What changes is not politeness but \FSConcept{checkability}: the weak prompt can silently return $54.15$ or $10.17$ with no trace of the choice, while the improved prompt forces both choices into the open where Excel can settle them.
+\end{itemize}
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbad,text width=38mm,minimum height=12mm,font=\small] (a) {\textbf{Weak prompt}\\guesses stay hidden};
+\node[fsok,text width=38mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{Improved prompt}\\choices stated, code checkable};
+\draw[fsarrow,line width=1.2pt] (a)--(b);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: prompt
+\begin{frame}[label=fs16-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.6em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing exactly what changed.'' The output changes from a guess to an explained fix that you can re-run.
+\item \FSKey{Explain the defaults:} ``Explain each line and every default argument --- especially \texttt{sd()} in R, \texttt{.std()} in pandas and \texttt{ddof} in numpy --- and say which Excel function each matches.'' This surfaces the divisor choice before it bites.
+\item \FSKey{Check assumptions:} ``What could make these summaries misleading --- blanks, text in numeric cells, the low score of $33$, or the divisor --- and what else should I report?'' A good answer names the two blanks rather than defending one number.
+\item \FSKey{Publication plot, cross-language:} ``Produce a publication-quality dot plot of \texttt{quiz\_score} with mean and median marked, in both R and Python, so I can cross-check.'' The dot plot on the slide ``The scores themselves, one dot at a time'' is that figure, redrawn in TikZ from the same numbers.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs16-cross-handoff]{Hand-Off to Verification}
+This is a \FSConcept{consolidation} step rather than a new method: we now run the existing \FSConcept{C.R.O.S.S.} audit on the very output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the blank-is-not-zero principle in the next slides are exactly the checks that this prompt, code and output must survive, and the \FSKey{same numbers} --- $n=18$, mean $60.17$, \texttt{STDEV.S} $10.46$ --- are the ones being audited.
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=24mm,minimum height=11mm,font=\small] (a) {\textbf{Prompt}\\contract + file};
+\node[fsver,text width=24mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Code}\\R and Python};
+\node[fsver,text width=24mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Result}\\verbatim output};
+\node[fsok,text width=28mm,minimum height=11mm,font=\small,right=of c] (d) {\textbf{C.R.O.S.S.}\\audit the result};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 1.6.4 | FS-STAGE: predict, verify
+\begin{frame}[label=fs16-predict-cross]{Opening Question: Verification with C.R.O.S.S.}
+\FSPredict{An AI reply claims a mean of $54.15$ over $20$ students for the file you have just analysed in Excel, R and Python. Predict which C.R.O.S.S. step exposes the \FSWarn{error} first, and what \FSNum{value} that step returns.}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm]
+\foreach \k/\w [count=\i] in {C/Count,R/Recompute,O/Other tools,S/Principles,S/Scope}{
+ \node[draw=FSTeal,fill=FSTeal!10,rounded corners=3pt,line width=1pt,text width=24mm,minimum height=12mm,align=center,font=\small] (k\i) at ({(\i-1)*2.75},0) {\textbf{\k: \w}};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (k\the\numexpr\i-1\relax)--(k\i);\fi}
+\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs16-34]{AI and verification: Excel settles it}
+\begin{fsai}[Illustrative AI output, which is plausible but is not a real transcript]
+``The mean quiz score is 54.15 (SD 21.0), based on the 20 students in your file.''
+\end{fsai}
+\begin{itemize}\fsitems[0.3em]
+\item The \FSKey{count} check settles the matter immediately, because \texttt{COUNT} returns \FSNum{$18$} and \texttt{COUNTBLANK} returns $2$, so the claim rests on twenty students when only eighteen scores exist, which is the error coded as \FSHcode{H1}.
+\item The \FSConcept{recompute} check then gives the recorded-score values, because \texttt{AVERAGE} returns $60.17$ and \texttt{STDEV.S} returns \FSNum{$10.46$}, whereas the values in the AI reply arise when zero values are \FSWarn{manufactured} for the blanks. That manufacturing is error \FSHcode{H1}, and the wrong mean and the wrong standard deviation of $21.0$ are its \FSKey{consequences}, not a second code: the arithmetic $1083/20=54.15$ is itself correct, and only the input was misread.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs16-34c]{AI and verification: fingerprints of one error}
+\begin{itemize}\fsitems[0.6em]
+\item The new angle in this consolidation is that one misreading leaves a \FSKey{fingerprint} on every statistic, each in a different way: treating the blanks as zeros moves the mean from $60.17$ to $54.15$, the median from $61$ to $59.0$, and the standard deviation from $10.46$ to $21.0$. Recognising any one of those fingerprint values is therefore enough to suspect that the blanks were counted as zeros.
+\item Error codes can co-occur only when there are genuinely distinct errors to name, such as a misread input together with a separately wrong method, and a single blanks-as-zero misreading should be coded once, as H1, however many statistics it distorts.
+\item You should \FSGood{log the formulas} that you used together with the results that they returned, so that the check itself can be checked by someone else.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: ai, visual
+\begin{frame}[label=fs16-34b]{Claimed versus Recorded Mean}
+The bars below compare the \FSGood{recorded-score mean} of $60.17$ marks over the eighteen recorded scores with the claimed $54.15$, which counted the two blanks as \FSWarn{zeros}, so this chart is a fingerprint check. Averaging the recorded scores only is a \FSKey{choice}: if the blank-score students differ, that complete-case mean can bias a claim about all $20$ rows in \FSWarn{either direction} (Topic 3.7).
+\par\vspace{1mm}
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.5cm,height=3.6cm,ybar,bar width=42pt,bar shift=0pt,ymin=0,ymax=70,xmin=-0.6,xmax=1.6,xtick={0,1},xticklabels={{recorded ($n=18$)},{claimed (blanks as zero)}},ylabel={Mean quiz score (marks)},title={Recorded 60.17 versus claimed 54.15},nodes near coords,nodes near coords style={font=\small\bfseries},unbounded coords=jump]
+\addplot[fill=FSGreen!50,draw=FSGreen,line width=1pt] table[x=x,y=correct,col sep=comma] {data/fig_blank_vs_zero.csv};
+\addplot[fill=FSError!45,draw=FSError,line width=1pt] table[x=x,y=zeros,col sep=comma] {data/fig_blank_vs_zero.csv};
+\end{axis}\end{tikzpicture}
+\par}
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: ai, verify, visual
+\begin{frame}[label=fs16-35]{The C.R.O.S.S. check, with Recompute highlighted}
+\begin{itemize}\fsitems[0.7em]
+\item The diagram below sets this verification inside the wider C.R.O.S.S. routine, and the highlighted step is the \FSConcept{Recompute} step.
+\item Recomputing the summaries in Excel settles this particular claim, because the \FSKey{counts} and the \FSKey{formulas} leave no room for the claimed values to survive.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm]
+\foreach \k/\w/\d [count=\i] in {C/Count/{18 + 2 blanks = 20},R/Recompute/{60.17, SD 10.46},O/Other tools/{fresh chat $\neq$ proof},S/Principles/{blank $\neq$ zero},S/Scope/{synthetic rows only}}{
+ \ifnum\i=2 \def\fc{FSTeal!35}\else\def\fc{FSTeal!10}\fi
+ \node[draw=FSTeal,fill=\fc,rounded corners=3pt,line width=1pt,text width=24mm,minimum height=15mm,align=center,font=\small] (k\i) at ({(\i-1)*2.75},0) {\textbf{\k: \w}\\\d};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (k\the\numexpr\i-1\relax)--(k\i);\fi}
+\node[font=\small\bfseries,FSTeal] at (5.5,1.25) {C.R.O.S.S. --- highlighted: Recompute settles this claim};
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.7em]
+\item The remaining steps still matter, because a fresh chat is \FSWarn{not a proof}, a blank is not a zero, and the \FSConcept{scope} of the conclusion extends only to these synthetic rows.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+\section{Data Appendix}
+% FS-ID: 1.6.4 | FS-STAGE: verify
+\begin{frame}[label=fs16-data-appendix]{Data Appendix: Shipped Files}
+Every dataset in this topic is supplied as a data file in the topic \texttt{data/} folder \FSSynthetic{}, and every number on the slides can be recomputed by you from those files: the table below gives each file, its number of rows, its variables and its missing values, and the charts in this topic are plotted from the same supplied data. Nothing in this topic rests on data that you cannot inspect.
+\par\vspace{2mm}
+\relax{\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}\toprule
+File & Rows & Variables & Missing\\\midrule
+\texttt{w01\_quiz\_synthetic.csv} & 20 & \texttt{id}, \texttt{quiz\_score}, \texttt{study\_hours} & 2 blank scores\\
+\texttt{clinic\_waits\_synthetic.csv} & 10 & \texttt{appointment}, \texttt{wait\_min} (minutes) & 2 blank waits\\
+\texttt{minibus\_headways\_synthetic.csv} & 18 & \texttt{period}, \texttt{headway\_min}, \texttt{status} & 2 cancelled\\\bottomrule
+\end{tabular}
+\par}
+\begin{itemize}\fsitems[0.6em]
+\item The quiz scores in file order are $82, 68, 56, 66, 53, 58$, blank, $70, 54, 64, 48, 54, 33$, blank, $60, 62, 65, 70, 57, 63$, so the \FSKey{blank cells} can be seen rather than inferred.
+\item A blank always means \FSWarn{missing} in these files: there is no $-99$ code anywhere, and no blank may be typed over with a zero.
+\end{itemize}
+\FSID{1.6.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 1.6 | FS-STAGE: predict
+\begin{frame}[label=fs16-predict-exercises]{Opening Question: Exercises}
+\FSPredict{In Exercise 1 you will recompute eight Excel values for the quiz file. Before opening the file, write down the \FSKey{sample size} you expect beside each value, and predict which two values would change most if the blanks were typed as \FSWarn{zeros}.}
+\par\vspace{2mm}
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=30mm,minimum height=11mm,font=\small] (a) {\textbf{Predict}\\$n$ and the values};
+\node[fsver,text width=30mm,minimum height=11mm,font=\small,right=of a] (b) {\textbf{Compute}\\Excel, then code};
+\node[fsok,text width=30mm,minimum height=11mm,font=\small,right=of b] (c) {\textbf{Compare}\\explain any gap};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}
+\par}
+\FSID{1.6}
+\end{frame}
+% FS-ID: 1.6.1, 1.6.2 | FS-STAGE: practice
+\begin{frame}[label=fs16-36]{Exercises (1 of 3)}
+\begin{enumerate}\fsitems[0.8em]
+\item {[1.6.1]} Open the shipped file \texttt{data/w01\_quiz\_synthetic.csv} in Excel with the scores in the range \texttt{B2:B21}. Reproduce the values of \FSKey{COUNT}, COUNTBLANK, AVERAGE, MEDIAN, \FSKey{STDEV.S}, STDEV.P, MIN and MAX, and state the \FSKey{sample size} $n$ beside every value that you report.
+\item {[1.6.2]} A classmate's ToolPak table shows a count of \FSWarn{$20$} and a mean of \FSWarn{$54.15$}. Diagnose the likely cause of those values, name the error code that applies, and describe the \FSGood{two-minute cross-check} that would expose the problem. What should your classmate do if the ToolPak is unavailable on their machine?
+\end{enumerate}
+\FSID{1.6.1, 1.6.2}
+\end{frame}
+
+% FS-ID: 1.6.3 | FS-STAGE: practice
+\begin{frame}[label=fs16-37]{Exercises (2 of 3)}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.8em]
+\item {[1.6.3]} Add a helper column that assigns each score to a ten-point band from $[30,40)$ up to $[80,90)$, deciding explicitly what the blank cells become in that column, including whether the pivot table will show them as an empty-looking label or as \texttt{(blank)}. Build a pivot table that shows the count and the mean within each band, and use the weighting formula to show why averaging the band means gives the \FSWarn{wrong grand mean}.
+\end{enumerate}
+\begin{itemize}\fsitems[0.7em]
+\item The grand count in your pivot table must return to the eighteen recorded scores, and that reconciliation should be stated beside your band means.
+\end{itemize}
+\FSID{1.6.3}
+\end{frame}
+
+% FS-ID: 1.6.4 | FS-STAGE: practice
+\begin{frame}[label=fs16-38]{Exercises (3 of 3)}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.8em]
+\item {[1.6.4]} Verify the values of \texttt{=AVERAGE(B2:B6)}, \texttt{=MEDIAN(B2:B6)} and \texttt{=STDEV.S(B2:B6)} by hand. Then use \FSKey{Show Formulas} and Trace Precedents on one result cell, and describe what you see when you do so.
+\end{enumerate}
+\begin{itemize}\fsitems[0.7em]
+\item The answers appear on the next frames in the self-study build, and you should \FSKey{attempt} all four exercises before you read those answers.
+\end{itemize}
+\vspace{1mm}
+
+\textbf{Scope.} This topic has made Excel your \FSConcept{verification workbench}, where you \FSGood{count}, recompute and \FSGood{cross-check} before you trust a number, and it has shown how a careful prompt starts the same analysis in R or Python. Deeper work in those tools, which bring their own traps, continues in Topic 1.7.
+\FSID{1.6.4}
+\end{frame}
+
+% FS-ID: 1.6.1, 1.6.2 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs16-36-answers]{Exercises: Answers (1) (Self-Study)}
+\FSAnswer{\textbf{(1)} The eight values are $18$, $2$, $60.17$, $61$, $10.46$, $10.17$, $33$ and $82$, and they are all based on $n=18$ scores out of twenty rows, so the sample size stated beside each value should be $n=18$ rather than the twenty rows in the file.\\[2mm]
+\textbf{(2)} The blanks were filled with zeros or counted as values, which is error H1 only, because manufacturing zeros for the blanks is the misreading and the wrong mean and standard deviation are its consequences, so there is no second, distinct error to code. The count should therefore be compared with \texttt{COUNT}, which must give $18$, and the mean should be compared with \texttt{SUM} divided by \texttt{COUNT}, which must give $60.17$. If the ToolPak is unavailable, as it is in Excel for the web, or if it has not been enabled in desktop Excel on Windows or Mac, the core functions provide the same check.}
+\FSID{1.6.1, 1.6.2}
+\end{frame}
+\fi
+
+% FS-ID: 1.6.3, 1.6.4 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs16-37-answers]{Exercises: Answers (2) (Self-Study)}
+\FSAnswer{\textbf{(3)} The band counts are $1$, $1$, $6$, $7$, $2$ and $1$, and they add back to the eighteen recorded scores, while the two blank rows form a separate empty-looking \texttt{""} group from the helper column rather than a \texttt{(blank)} group of genuinely empty cells. The weighted mean is $1083/18=60.17$, and the unweighted average of the band means is $58.72$, which understates the grand mean by $1.44$ marks because it gives a band containing one score the same weight as a band containing seven scores.\\[2mm]
+\textbf{(4)} The three values are $65.0$, $66$ and $11.45$, the formulas replace the results on screen when Show Formulas is used, and arrows point from the input cells to the result when Trace Precedents is used.}
+\FSID{1.6.3, 1.6.4}
+\end{frame}
+\fi
+
+% FS-ID: 1.6 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs16-prompt-card]{Prompt Card: Excel Verification Checks}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+{\small Copy this card from the listing block above; fill in every bracket before pasting. All prompts in this topic are also collected in the appendix at the end of this deck.}
+\FSID{1.6}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[label=fs-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-contract]{Copy-Ready: Five-clause prompt contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-weak]{Copy-Ready: Weak prompt (do not use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/copy_weak.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved]{Copy-Ready: Improved prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved-2]{Copy-Ready: Improved prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup1]{Copy-Ready: Follow-up prompt 1}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup1.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup2]{Copy-Ready: Follow-up prompt 2}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=3]{prompts/copy_followup2.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup3]{Copy-Ready: Follow-up prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup3.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup4]{Copy-Ready: Follow-up prompt 4}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup4.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup5]{Copy-Ready: Follow-up prompt 5}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup5.txt}
+\FSID{1.6.1}
+\end{frame}
+
+% FS-ID: 1.6.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-card]{Copy-Ready: Prompt card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+\FSID{1.6.1}
+\end{frame}

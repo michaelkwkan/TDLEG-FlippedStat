@@ -1,0 +1,869 @@
+% Topic E4.7 k-means clustering | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result. All datasets synthetic, shipped in data/ and asserted by
+% data/verify_E4_7.py. The z-score idea is adapted from IMS2 (CC BY-SA 3.0);
+% see the Credits and data sources slide. No other third-party material.
+\section{Algorithm}
+% FS-ID: E4.7.1 | FS-STAGE: predict
+\begin{frame}[label=fs47-predict-algorithm]{Predict First: Algorithm}
+\FSPredict{suppose that twelve students report study hours and sleep hours, and nobody has labelled them into types. If a computer returns three groups, has it \FSKey{discovered} three types of student, or has it \FSConcept{imposed} a partition? Keep your answer; this topic is about the difference.}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: question
+\begin{frame}[label=fs47-grouping]{Grouping Students Without Labels}
+\FSLO{E4.LO4 --- Apply $k$-means and hierarchical clustering and assess cluster stability. This topic covers the $k$-means half; hierarchical clustering and stability follow in Topics E4.8 and E4.9.}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that twelve CUHK students each report their study hours per week and their sleep hours per night \FSSynthetic.
+\item Nobody has labelled these students as belonging to particular ``types''.
+\item We therefore ask whether the data themselves can suggest groups.
+\item We also ask what would make a proposed grouping a \FSGood{good} grouping.
+\item The method that we study in this topic is called \FSConcept{$k$-means clustering}.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-objective]{The $k$-Means Objective}
+\begin{definition}[$k$-means objective]
+Suppose that we are given points $x_1,\ldots,x_n$ in $\mathbb{R}^d$, and suppose that we have chosen a number of clusters $k$. We assign each point to one of the $k$ clusters $C_1,\ldots,C_k$, whose centres are $\mu_1,\ldots,\mu_k$, and we choose the assignment and the centres to minimise the \FSKey{within-cluster sum of squares}, which is
+\[
+\mathrm{WCSS}=\sum_{c=1}^{k}\sum_{i\in C_c}\lVert x_i-\mu_c\rVert^2 .
+\]
+The \FSConcept{centroid} $\mu_c$ is the mean of the points in $C_c$.
+\end{definition}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: concept
+\begin{frame}{What the Objective Does and Does Not Do}
+\begin{itemize}\fsitems[0.8em]
+\item There is no \FSKey{outcome variable} in this problem, and there is no ``correct'' label waiting to be recovered.
+\item The $k$-means method optimises the criterion in the definition, and it does \FSWarn{nothing more} than that.
+\item Every later caution in this topic --- about choosing $k$, about scaling, and about naming clusters --- comes back to this one sentence.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs47-lloyd]{Lloyd's Algorithm: Assign, Update, Repeat}
+\begin{itemize}\fsitems[0.7em]
+\item The standard algorithm for $k$-means clustering is called \FSConcept{Lloyd's algorithm}.
+\item We first \FSKey{initialise} the algorithm by choosing $k$ starting centres, and these starting centres are often $k$ randomly chosen points.
+\item We then \FSKey{assign} each point to its nearest centre, where nearness is measured by Euclidean distance.
+\item Next, we \FSKey{update} each centre by replacing it with the mean of the points that are currently assigned to it.
+\item We repeat the assignment step and the update step until the assignments stop changing.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: proof
+\begin{frame}[label=fs47-converge]{Why Lloyd's Algorithm Converges}
+\begin{proposition}
+Each assignment step and each update step of Lloyd's algorithm cannot increase the within-cluster sum of squares. The algorithm therefore converges, but it converges to a \FSWarn{local} optimum, which is not necessarily the global optimum, as the rectangle trap later in this topic will show.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item In the assignment step, each point chooses the centre that minimises its own squared distance, so the total sum \FSGood{cannot rise}.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: proof
+\begin{frame}{Why Lloyd's Algorithm Converges: The Update Step}
+\begin{itemize}\fsitems[0.7em]
+\item In the update step, the assignments are held fixed, and for each cluster the quantity $\sum_{i\in C_c}\lVert x_i-\mu\rVert^2$ is minimised at the cluster mean $\mu=\bar x_{C_c}$.
+\item We can see this last claim by expanding the squared distances around $\bar x_{C_c}$, because the cross-term in that expansion vanishes.
+\item The within-cluster sum of squares is always at least $0$, and there are only finitely many possible assignments.
+\item It follows that, with fixed tie-breaking and with empty clusters relocated or reported, the algorithm \FSKey{must stop}. \qed
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: example
+\begin{frame}[label=fs47-six]{Worked Example: Six Students, $k=2$}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that we have six students, and suppose that each student is described by the pair (study, sleep) \FSSynthetic.
+\item The six students are $A(4,6.0)$, $B(5,6.5)$, $C(10,7.0)$, $D(11,7.5)$, $E(18,8.0)$ and $F(19,8.5)$.
+\item We set the number of clusters to $k=2$, and we start the two centres at the points $A$ and $E$.
+\item Our task is to run Lloyd's algorithm from these starting centres and to follow every reassignment that it makes.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: solution
+\begin{frame}{Solution: The First Assignment}
+\begin{itemize}\fsitems[0.7em]
+\item In the first assignment step, the student $C$ is nearer to $A$, at a distance of $\sqrt{37}\approx\FSNum{6.08}$, than to $E$, at a distance of $\sqrt{65}\approx\FSNum{8.06}$.
+\item The student $B$ also joins the cluster centred at $A$, and the student $F$ joins the cluster centred at $E$.
+\item The student $D$, however, is nearer to $E$, at a distance of $\sqrt{49.25}\approx\FSNum{7.02}$, than to $A$, at a distance of $\sqrt{51.25}\approx\FSNum{7.16}$.
+\item The first assignment therefore produces the clusters $\{A,B,C\}$ and $\{D,E,F\}$.
+\item The update step then moves the two centres to $(6.33,6.50)$ and $(16,8.00)$.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: solution
+\begin{frame}[label=fs47-d-changes]{Solution: One Student Changes Sides}
+\begin{itemize}\fsitems[0.7em]
+\item At the next assignment step, the student $D$ is nearer to the left centre than to the right centre, so $D$ \FSWarn{changes sides}.
+\item The clusters are now $\{A,B,C,D\}$ and $\{E,F\}$.
+\item The new centres are $\big(\tfrac{4+5+10+11}{4},\tfrac{6+6.5+7+7.5}{4}\big)=(7.5,6.75)$ and $(18.5,8.25)$.
+\item A further reassignment changes nothing, so the algorithm stops, and the final within-cluster sum of squares is $\mathrm{WCSS}=\FSNum{38.875}$.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: visual, example
+\begin{frame}[label=fs47-six-figure]{Six Students and the Moving Centres}
+The crosses trace the two centres of the worked example: the left centre moves from $A$ through $(6.33,6.50)$ to $(7.5,6.75)$ as $D$ changes sides.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.03,0.97)},anchor=north west},
+  title={Final WCSS $=38.875$ at $k=2$ ($n=6$)},
+  xlabel={Study hours per week},ylabel={Sleep hours per night},
+  xmin=2,xmax=21,ymin=5.4,ymax=9.1]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue] table[x=study_h,y=sleep_h,col sep=comma]{figures/six_students.csv};
+\addplot[only marks,mark=x,mark size=5pt,line width=1.2pt,FSError] table[x=study_h,y=sleep_h,col sep=comma]{figures/six_centres_path.csv};
+\node[font=\small\bfseries] at (axis cs:4,6.35) {A};
+\node[font=\small\bfseries] at (axis cs:5,6.85) {B};
+\node[font=\small\bfseries] at (axis cs:10,7.35) {C};
+\node[font=\small\bfseries] at (axis cs:11,7.85) {D};
+\node[font=\small\bfseries] at (axis cs:18,8.35) {E};
+\node[font=\small\bfseries] at (axis cs:19,8.85) {F};
+\legend{students, centres visited}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: interpret
+\begin{frame}[label=fs47-labels]{Labels Are Arbitrary, and $k$ Is a Decision}
+\begin{itemize}\fsitems[0.8em]
+\item The labels ``1'' and ``2'' that software attaches to the clusters are \FSWarn{arbitrary}, and swapping them gives the same partition, which is the phenomenon called \FSConcept{label switching}.
+\item We remark that $C$ and $D$ ended up in the left cluster, after $D$ changed sides, because the choice $k=2$ forced every student into one of two clusters.
+\item The value of $k$ is therefore a \FSKey{modelling decision}, and it is not a discovery, as the next section will explain.
+\end{itemize}
+\FSID{E4.7.1}
+\end{frame}
+
+% FS-ID: E4.7.1 | FS-STAGE: visual, example
+\begin{frame}[label=fs47-twelve]{Twelve Students, Three Apparent Groups}
+Colour shows the $k=3$ solution ($n=12$, raw hours, centres as crosses); it is not a known label \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.03,0.97)},anchor=north west},
+  title={WCSS $=13.500$ at $k=3$ ($n=12$, raw hours)},
+  xlabel={Study hours per week},ylabel={Sleep hours per night},
+  xmin=2,xmax=22,ymin=5,ymax=9.6]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue] table[x=study_h,y=sleep_h,col sep=comma]{figures/students_cluster1.csv};
+\addplot[only marks,mark=square*,mark size=3pt,FSTeal] table[x=study_h,y=sleep_h,col sep=comma]{figures/students_cluster2.csv};
+\addplot[only marks,mark=triangle*,mark size=3.4pt,FSAmber] table[x=study_h,y=sleep_h,col sep=comma]{figures/students_cluster3.csv};
+\addplot[only marks,mark=x,mark size=5.5pt,line width=1.2pt,FSError] table[x=study_h,y=sleep_h,col sep=comma]{figures/students_centres.csv};
+\legend{cluster 1, cluster 2, cluster 3, centres}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Study hours separate the groups far more than sleep hours do --- why?
+\FSID{E4.7.1}
+\end{frame}
+
+\section{Choosing $k$}
+% FS-ID: E4.7.2 | FS-STAGE: predict
+\begin{frame}[label=fs47-predict-k]{Predict First: Choosing $k$}
+\FSPredict{if $k=3$ gives a smaller WCSS than $k=2$, and $k=4$ gives a smaller WCSS still, why not simply keep increasing $k$ until the WCSS stops falling? What do you expect happens at $k=n$?}
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs47-objective-k]{How Many Clusters? The Objective Cannot Say}
+\begin{proposition}
+The optimal within-cluster sum of squares never increases as $k$ grows, and when $k=n$ this optimal value is $0$.
+\end{proposition}
+\begin{proofup}
+Suppose that $k<n$, and take an optimal solution with $k$ clusters. If we split a cluster that contains at least two points, then we obtain a solution with $k+1$ clusters, so the minimum over the larger set of solutions can be no larger than the original minimum. When $k=n$, each point is its own centre, so every distance is $0$. \qed
+\end{proofup}
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: concept
+\begin{frame}{Choosing $k$ Needs Something Beyond WCSS}
+\begin{itemize}\fsitems[0.7em]
+\item It follows from the proposition that a lower within-cluster sum of squares always favours more clusters, exactly as a higher $R^2$ always favours more predictors in Topic 11.5.
+\item Choosing the value of $k$ therefore needs a \FSKey{penalty}, a \FSKey{stability check}, or a \FSKey{purpose}.
+\item One common heuristic is the \FSConcept{elbow} heuristic, which the next slide introduces.
+\item Another tool is the silhouette width, which Topic E4.9 develops.
+\item A purpose can also settle the question, as when we can act on three segments but not on seven segments.
+\item If we choose $k$ because a plot ``looked right'', then we must report that choice as a \FSWarn{judgement}, and not as a finding.
+\end{itemize}
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: visual, example
+\begin{frame}[label=fs47-elbow]{The Elbow: Diminishing Returns After $k=3$}
+Optimal WCSS for the twelve students in raw hours; the $k=2$ and $k=3$ optima were checked against every possible partition.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Elbow at $k=3$: gains $68.125$ then $4.250$ ($n=12$)},
+  xlabel={$k$},ylabel={WCSS},xtick={1,2,3,4,5,6},ymin=0,ymax=430]
+\addplot[FSBlue,line width=1.2pt,mark=*,mark size=3pt] table[x=k,y=wcss,col sep=comma]{figures/elbow.csv};
+\node[font=\small\bfseries,FSError] at (axis cs:3.55,120) {elbow};
+\draw[FSError,dashed,line width=1pt] (axis cs:3,13.5) -- (axis cs:3,95);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+From $k=2$ to $k=3$ saves $\FSNum{68.125}$; from $k=3$ to $k=4$ saves only $\FSNum{4.250}$. The elbow is a reading of this curve, not a test, and on noisier data it may not exist.
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: interpret, example
+\begin{frame}{Transfer: Segmenting MTR Stations}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that a planner clusters MTR stations by their morning entries, their evening exits and their interchange status \FSSynthetic.
+\item The planner tries the values $k=2,\ldots,8$, because the purpose of the clustering is to target staffing at different kinds of station.
+\item Our task is to decide what value of $k$ the planner should report, and how she should describe that decision.
+\end{itemize}
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: solution
+\begin{frame}{Solution: A Decision Under Constraints}
+\begin{itemize}\fsitems[0.7em]
+\item In this example, the elbow is ambiguous between $k=3$ and $k=5$ \FSSynthetic.
+\item The silhouette criterion of Topic E4.9 slightly prefers the value $k=3$.
+\item The roster team can staff three station types, but it cannot staff five station types.
+\item The planner therefore reports $k=3$ \FSGood{as a decision under constraints}, and she shows the $k=5$ split in an appendix.
+\item She never writes that the data contain three natural types of station, because the clusters are a compression that supports action, and the purpose is part of the method.
+\end{itemize}
+\FSID{E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.2 | FS-STAGE: interpret
+\begin{frame}{Naming Clusters Is Interpretation}
+\begin{itemize}\fsitems[0.8em]
+\item We remark that, as in Topic 12.1, the estimand here is a \FSKey{useful partition}, and it is not a truth about stations.
+\item Naming the clusters, for example as ``commuter'' stations or ``leisure'' stations, is interpretation layered on top of arithmetic, and we should label it as interpretation.
+\item An AI tool that names clusters for you has quietly crossed this line, which is why our prompt later in this topic forbids it.
+\end{itemize}
+\FSID{E4.7.2}
+\end{frame}
+
+\section{Scaling}
+% FS-ID: E4.7.3 | FS-STAGE: predict
+\begin{frame}[label=fs47-predict-scaling]{Predict First: Scaling}
+\FSPredict{two households differ by HKD 1{,}000 in monthly income and by 3 persons in household size. In a raw Euclidean distance, which difference do you expect to matter, and by roughly how much?}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: question, concept
+\begin{frame}[label=fs47-units]{Distance Is a Choice of Units}
+\begin{itemize}\fsitems[0.7em]
+\item Euclidean distance adds squared differences across the variables.
+\item Suppose that one variable is measured in tens of thousands, as monthly income in Hong Kong dollars is, and suppose that another variable is measured in single digits, as household size is.
+\item In that situation, income decides every assignment, and household size is mere decoration.
+\item The same effect appears in the twelve-student plot, where study hours, with a standard deviation of $\FSNum{5.85}$, outweigh sleep hours, with a standard deviation of $\FSNum{1.03}$.
+\item The units in which we measure the variables are therefore \FSKey{part of the method}, and we must choose them deliberately.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-standardise]{Standardisation Repairs the Units}
+\begin{definition}[Standardisation]
+We \FSKey{standardise} a variable by replacing it with its \FSConcept{$z$-score}, which is $z=(x-\bar x)/s$, so that every variable has mean $0$ and standard deviation $1$ before any distances are computed.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item A $z$-score tells us how many standard deviations a value lies from the mean.
+\item We use the idea here as a repair for incompatible units, and we make no claim that the variables are normally distributed.
+\item For example, the first student, whose raw values are $(4,6.0)$, becomes $z\approx(\FSNum{-1.27},\FSNum{-1.21})$ when we use the sample standard deviations $5.85$ and $1.03$ \FSSynthetic.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept
+\begin{frame}{A Software Trap in Standardisation}
+\begin{itemize}\fsitems[0.8em]
+\item There is a trap in the way software standardises variables, and the trap concerns \FSWarn{which standard deviation} the software divides by.
+\item The R function \texttt{scale()} uses the \FSKey{sample} standard deviation, with denominator $n-1$.
+\item The scikit-learn function \texttt{StandardScaler} uses the \FSKey{population} standard deviation instead, with denominator $n$.
+\item Neither choice is wrong, but they are different conventions, and the difference is visible in every reported WCSS.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs47-convention]{Why the Convention Must Be Named}
+\begin{itemize}\fsitems[0.8em]
+\item In our twelve-student example, the two conventions give the same partition of the students \FSSynthetic.
+\item The within-cluster sum of squares in $z$-units nevertheless differs between the conventions, and it is $\FSNum{3.80}$ under the sample convention and $\FSNum{4.14}$ under the population convention when $k=3$.
+\item The ratio of the two values is exactly $n/(n-1)=12/11$, because every $z$-score is scaled by the same factor.
+\item We must therefore \FSKey{name the convention} that we used whenever we report a value in $z$-units, and we must never compare a $z$-unit WCSS with a raw-unit WCSS.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: example
+\begin{frame}[label=fs47-households]{Worked Example: Nearest Neighbour Flips}
+\begin{example}
+Suppose that we have three households, and suppose that each household is described by the pair (income in HKD per month, household size) \FSSynthetic. The three households are $A(20000,2)$, $B(21000,5)$ and $C(30000,2)$, and the stipulated standard deviations are $5000$ HKD for income and $1.5$ persons for household size. Which household is the nearest neighbour of household $A$?
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item We shall answer the question twice, and the two answers will differ.
+\item We first compute the distances in the raw units, and we then compute the distances after standardisation.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: solution
+\begin{frame}{Solution: The Raw Distances}
+\begin{itemize}\fsitems[0.7em]
+\item In raw units, the distance from $A$ to $B$ is $d(A,B)=\sqrt{1000^2+3^2}\approx\FSNum{1000.00}$.
+\item In raw units, the distance from $A$ to $C$ is $d(A,C)=\FSNum{10000}$.
+\item Household $B$ is therefore the nearest neighbour of $A$, and it wins overwhelmingly.
+\item The reason is that the size difference of $3$ persons contributes only $9$ to a sum that is dominated by $1000^2$.
+\item In raw units, the income difference has effectively decided the answer on its own.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: solution, visual
+\begin{frame}[label=fs47-flip]{Solution: The Standardised Distances}
+Standardised distances from $A$: $B$ is $\sqrt{0.04+4}\approx\FSNum{2.01}$ away and $C$ is $\FSNum{2.00}$ away, so $C$ is now the nearest neighbour, although only just.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.6cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  title={Households in $z$-units, relative to $A$ at the origin},
+  xlabel={Income difference (standard deviations)},
+  ylabel={Size difference (standard deviations)},
+  xmin=-0.4,xmax=2.6,ymin=-0.5,ymax=2.7]
+\addplot[only marks,mark=*,mark size=3.4pt,FSBlue] table[x=z_income,y=z_size,col sep=comma]{figures/households_std.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0,0) -- (axis cs:0.2,2.0);
+\draw[FSTeal,dashed,line width=1pt] (axis cs:0,0) -- (axis cs:2.0,0);
+\node[font=\small\bfseries] at (axis cs:0.12,-0.32) {A};
+\node[font=\small\bfseries] at (axis cs:0.42,2.0) {B: $2.01$};
+\node[font=\small\bfseries] at (axis cs:2.0,0.32) {C: $2.00$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: interpret
+\begin{frame}{Neither Answer Is ``Correct''}
+\begin{itemize}\fsitems[0.8em]
+\item Neither the raw answer nor the standardised answer is the ``correct'' answer, because the two answers rest on different weightings of the variables.
+\item Standardising declares that $1$ standard deviation of income is equivalent to $1$ standard deviation of household size.
+\item That declaration is a \FSKey{substantive weighting}, and the analyst must own it explicitly rather than letting software choose it silently.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept, interpret
+\begin{frame}{Scaling Decisions to Report: The Default}
+\begin{itemize}\fsitems[0.7em]
+\item We should \FSGood{standardise by default} when the units of the variables are incommensurable, as Hong Kong dollars and persons are.
+\item We should keep the raw scales only when the units already encode the relative importance of the variables, and only when we defend that encoding.
+\item The twelve-student analysis is such a case, because both variables there are measured in hours, and the choice to keep raw hours is stated openly.
+\item In that analysis, the standardised values are quoted as a sensitivity check, and they are never mixed with the raw values.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept, interpret
+\begin{frame}{Outliers Bend Every Distance}
+\begin{itemize}\fsitems[0.8em]
+\item Outliers inflate the standard deviation $s$, and an inflated $s$ shrinks the $z$-score of everyone else.
+\item We should therefore check the ranges of the variables first, as in Topic 4.7, and we should say which scaling we used.
+\item For example, one student reporting $60$ study hours would bend every distance in the twelve-student plot \FSSynthetic.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+% FS-ID: E4.7.3 | FS-STAGE: concept, interpret
+\begin{frame}{Scaling Decisions to Report: Categories and Records}
+\begin{itemize}\fsitems[0.7em]
+\item Categorical variables have no Euclidean distance, because their categories do not sit on a number line.
+\item Dummy coding a categorical variable smuggles in a weighting of that variable, as Topic 11.2 discusses.
+\item Mixed-type data therefore need a different notion of dissimilarity.
+\item This is a reason to refuse an AI pipeline that one-hot encodes categorical variables silently. \FSHcode{H2}
+\item A reproducible report states the variables that were used, the scaling that was applied, the value of $k$ and how it was chosen, the number of starts, and the random seed.
+\item Without those details, a cluster label is \FSWarn{unreproducible}.
+\end{itemize}
+\FSID{E4.7.3}
+\end{frame}
+
+\section{Random starts}
+% FS-ID: E4.7.4 | FS-STAGE: predict
+\begin{frame}[label=fs47-predict-starts]{Predict First: Random starts}
+\FSPredict{Lloyd's algorithm always converges, and the WCSS never rises along the way. Does that guarantee that the partition it stops at is the best partition for that $k$? What could still go wrong?}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs47-rectangle]{Local Optima: The Rectangle Trap}
+Four points at $(0,0)$, $(0,2)$, $(3,0)$, $(3,2)$, with $k=2$: the vertical split has $\mathrm{WCSS}=\FSNum{4}$, the horizontal split $\mathrm{WCSS}=\FSNum{9}$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.6cm,height=4.5cm,axis lines=left,grid=major,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.5,0.97)},anchor=north},
+  title={Rectangle trap: vertical split WCSS $=4$, horizontal split WCSS $=9$},
+  xlabel={$x$},ylabel={$y$},xmin=-0.7,xmax=3.7,ymin=-0.7,ymax=2.9,
+  xtick={0,3},ytick={0,2}]
+\addplot[only marks,mark=*,mark size=3.6pt,FSBlue] table[x=x,y=y,col sep=comma]{figures/rectangle.csv};
+\draw[FSGreen,line width=1.4pt] (axis cs:0,-0.45) -- (axis cs:0,2.45);
+\draw[FSGreen,line width=1.4pt] (axis cs:3,-0.45) -- (axis cs:3,2.45);
+\draw[FSError,dashed,line width=1.4pt] (axis cs:-0.45,0) -- (axis cs:3.45,0);
+\draw[FSError,dashed,line width=1.4pt] (axis cs:-0.45,2) -- (axis cs:3.45,2);
+\addlegendentry{points}
+\addlegendimage{FSGreen,line width=1.4pt}\addlegendentry{vertical split (better)}
+\addlegendimage{FSError,dashed,line width=1.4pt}\addlegendentry{horizontal split (trap)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Yet Lloyd's algorithm started from $(0,0)$ and $(0,2)$ stops at the horizontal split: convergence is no guarantee of a good partition.
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: proposition
+\begin{frame}[label=fs47-many-starts]{Many Random Starts Are the Defence}
+\begin{proposition}
+The output of $k$-means clustering depends on the starting centres, so a single run reports a local optimum whose quality is unknown.
+\end{proposition}
+\begin{itemize}\fsitems[0.7em]
+\item Our defence is to use \FSGood{many random starts}, for example $50$ starts, and to keep the run with the lowest within-cluster sum of squares.
+\item We should report the random seed that we used, and we should also report the spread of the within-cluster sum of squares across the starts.
+\item The $k$-means++ seeding scheme spreads the initial centres apart, and this reduces the risk of a poor local optimum.
+\item The scheme does not remove the risk, so many starts remain necessary.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.7.4 | FS-STAGE: predict
+\begin{frame}[label=fs47-predict-prompt]{Predict First: Prompt, Code, Result}
+\FSPredict{you paste the twelve-student file into an AI tool and type ``cluster these students into types''. Which decisions --- scaling, $k$, starts, seed, naming --- do you expect the tool to make silently on your behalf?}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai
+\begin{frame}[label=fs47-weak]{Prompting AI for $k$-Means: Skill Before Code}
+An AI tool writes the \texttt{kmeans} call fluently, but it will not volunteer that the scaling, the value of $k$, the number of starts and the seed are \FSKey{your} decisions. Compare the weak prompt with what a checkable prompt must pin down.
+\begin{fsai}[Weak prompt --- do not use]
+``Cluster these students into types and tell me what each type is like and why they behave that way.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt delegates every decision and invites \FSWarn{names and causes} in a single sentence.
+\item The improved prompt on the next three slides pins each decision down, after the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9), quoted word for word and never paraphrased.
+\item Use Copilot on your CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs47-prompt-1]{Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide). Paste the five-clause contract from Topic 1.4 first, exactly as written there.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs47-prompt-2]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs47-prompt-3]{Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=28]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt). The scaling decision, the starts and the seed are pinned in the prompt itself, and cluster naming is forbidden.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai
+\begin{frame}{The Prompting Skill Behind the Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item The prompting skill is to pin down the \FSKey{scaling decision} in the prompt itself, and in this example we pin the raw hours and defend that choice.
+\item We also pin the \FSKey{number of starts} and the \FSKey{random seed}, because the rectangle trap showed why a single start cannot be trusted.
+\item We demand that the centres be reported in the \FSGood{original units}, sorted by study centre, so that we can check them against the twelve-student plot by hand and compare R with Python despite label switching.
+\item We forbid the tool from naming the clusters, because naming is where the failure modes H4 and H6 enter the analysis.
+\item The same numeric seed does not produce the same starts in R and in Python, because the two systems generate random numbers differently; with $50$ starts, both should nevertheless find the optimum.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-r-code-1]{R Code from the Prompt}
+AI-generated code, checked by running (R 4.3.3, base R). The code prints the row count and the missing counts before it clusters anything.
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=12]{code/kmeans_students.R}
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-r-code-2]{R Code from the Prompt (continued)}
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=13,lastline=22]{code/kmeans_students.R}
+{\small Part 2 of 2. Note the sorting of centres by study hours, and the standardised sensitivity check with \texttt{scale()}, which divides by the sample standard deviation.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-r-output]{R Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=11]{outputs/r_students.txt}
+{\small Verbatim console output from running the R code (R 4.3.3): part 1 of 2 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-r-output-2]{R Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=12,lastline=18]{outputs/r_students.txt}
+{\small Part 2 of 2. The sizes $4$, $4$, $4$, the centres and $\mathrm{WCSS}=13.5$ match the hand-checked slides; the standardised value is $3.7952$ in sample-$sd$ units.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-py-code-1]{Python Code from the Prompt}
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, scikit-learn 1.5.2).
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=12]{code/kmeans_students.py}
+{\small Part 1 of 3 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-py-code-2]{Python Code from the Prompt (continued)}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=13,lastline=23]{code/kmeans_students.py}
+{\small Part 2 of 3 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-py-code-3]{Python Code from the Prompt (continued)}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=24,lastline=29]{code/kmeans_students.py}
+{\small Part 3 of 3. The sensitivity check uses \texttt{StandardScaler}, which divides by the population standard deviation.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-py-output]{Python Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=9]{outputs/py_students.txt}
+{\small Verbatim console output from running the Python code (Python 3.12.3, scikit-learn 1.5.2): part 1 of 2 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-py-output-2]{Python Output, Verbatim (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=10,lastline=15]{outputs/py_students.txt}
+{\small Part 2 of 2. Every raw-hours number agrees with R; only the standardised WCSS differs, for the reason named earlier.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.7em]
+\item Both routes reproduce $\mathrm{WCSS}=\FSNum{13.500}$ at $k=3$ with cluster sizes $4$, $4$ and $4$, and an Excel \texttt{SUMPRODUCT} of the squared distances to the centres in the twelve-student plot also gives $13.50$.
+\item The defaults we overrode differ: R \texttt{kmeans} defaults to \FSWarn{\texttt{nstart = 1}} and \texttt{iter.max = 10} with the Hartigan--Wong algorithm, whereas scikit-learn \texttt{KMeans} defaults to \texttt{n\_init = "auto"} --- one $k$-means++ start in version 1.5.2 --- with \texttt{max\_iter = 300}.
+\item The standardised WCSS is $\FSNum{3.7952}$ in R and $\FSNum{4.1402}$ in Python, a ratio of exactly $12/11$, because \texttt{scale()} divides by the sample standard deviation and \texttt{StandardScaler} by the population standard deviation. \FSHcode{H3}
+\item The partition is identical; only the $z$-unit ruler differs, and neither value may be compared with $13.500$.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-followup1]{Follow-Up 1: What If We Trust One Start?}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-followup1-output]{Follow-Up 1: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_followups.txt}
+Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_followups.txt}
+{\small A single random start sometimes stops at $\mathrm{WCSS}\approx\FSNum{77.4}$ instead of $13.500$. The $k$-means++ seeding rescued every seed here --- a property of this well-separated example, not a guarantee.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-followup2]{Follow-Up 2: The Standard-Deviation Convention}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+{\small Copy-ready plain text. The answer is on the defaults slide: the ratio is $12/11$, and neither $z$-unit value compares with $13.500$.}
+\FSID{E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs47-followup3]{Follow-Up 3: What Changes at $k=4$?}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+{\small Copy-ready plain text. Run in the Python follow-up code, this gives $\mathrm{WCSS}=\FSNum{9.250}$ with sizes $4$, $4$, $2$, $2$: the high-study cluster splits into centres $(17.5,8.5)$ and $(19.5,8.0)$, a gain of only $4.250$ for the extra cluster.}
+\FSID{E4.7.2, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs47-ai-claim]{AI and Verification: ``Three Natural Types Found''}
+The box shows illustrative AI output that we invented for diagnosis, and the output concerns the twelve students \FSSynthetic.
+\begin{fsai}
+``$k$-means discovered three natural student types. Cluster 3 students study hardest because they sleep best. Run once, $k=3$ chosen by the algorithm; WCSS $=13.5$ proves the grouping is correct.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The arithmetic in the box is not the main problem, because the value $13.5$ is correct.
+\item The problems lie in what the output claims that the arithmetic means, and the next two slides check those claims one by one with C.R.O.S.S.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 1--3}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{count} check, we note that the data contain only $n=12$ rows, and we note that the output never reports the cluster sizes $4$, $4$ and $4$. \FSHcode{H1}
+\item For the \FSKey{recompute} check, we confirm from our own R and Python runs that the within-cluster sum of squares of $13.500$ is correct, so the arithmetic is not the problem.
+\item For the \FSKey{other tools} check, we observe that a fresh chat agreeing with the output would add nothing, because agreement is not proof, as Topic 13.2 explains.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: ai, verify
+\begin{frame}{C.R.O.S.S. Audit, Steps 4--5}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{statistical principles} check, we note that the analyst chose $k$ from the elbow, so the algorithm did not choose $k$.
+\item A single run also risks the local-optimum trap of the rectangle, and the output declares no scaling decision at all.
+\item The phrase ``because they sleep best'' is \FSWarn{causal language}, and a partition of twelve rows cannot support a causal claim. \FSHcode{H4}
+\item For the \FSKey{sources and scope} check, we remember that the rows are synthetic, so claims about natural types of real CUHK students do not follow.
+\end{itemize}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: ai
+\begin{frame}[fragile,label=fs47-card]{Prompt Card: $k$-Means Clustering}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+{\small Copy-ready plain text; paste the Topic 1.4 contract before it.}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.7.1, E4.7.2 | FS-STAGE: practice
+\begin{frame}[label=fs47-ex1]{Exercises I: Compute and Choose}
+\begin{enumerate}\fsitems[0.8em]
+\item Suppose that we have the one-dimensional points $0$, $1$, $10$ and $11$, and suppose that we set $k=2$ \FSSynthetic. Find the optimal partition, its centres and its within-cluster sum of squares, and then state the within-cluster sum of squares when $k=4$ and explain why that value does not make $k=4$ the ``best'' choice.
+\item Use the elbow values to compute the gains in the within-cluster sum of squares from $k=1$ to $k=2$ and from $k=4$ to $k=5$. A classmate says that ``the elbow proves $k=3$'', so repair that sentence into a defensible one.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.7.1, E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.1, E4.7.2 | FS-STAGE: practice
+\begin{frame}{Exercises I (continued): Labels}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{2}
+\item Suppose that Lloyd's algorithm is run twice on the twelve students, and suppose that the two runs return different labels for the same students with identical within-cluster sums of squares. Is one of the runs wrong, and what should you check before you conclude that the partitions differ?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.7.1, E4.7.2}
+\end{frame}
+
+% FS-ID: E4.7.3, E4.7.4 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II: Transfer and Refusal}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{3}
+\item In this transfer exercise, flats are clustered on their rent in HKD per month, which has mean $25000$ and standard deviation $5000$, and on their floor area \FSSynthetic. Verify that a flat with rent $30000$ has a rent $z$-score of $1$, and state what standardising declares about the relative importance of rent and floor area.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.3, E4.7.4 | FS-STAGE: practice, interpret
+\begin{frame}{Exercises II (continued): Refusal}
+\begin{enumerate}\fsitems[0.8em]
+\setcounter{enumi}{4}
+\item In this refusal exercise, a report says that ``we clustered customers on age and annual spending in HKD without scaling, in one run, and found that the premium segment spends most''. Name every problem with that report.
+\end{enumerate}
+
+The scope of this topic is that you can run $k$-means clustering, choose and defend a value of $k$, scale the variables deliberately, and use many random starts. The next topic is E4.8.
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs47-transfer]{Method-Transfer Exercise: Clustering Flats}
+\begin{itemize}\fsitems[0.7em]
+\item A new file, \texttt{flats\_synthetic.csv}, contains $15$ flats with rent in HKD per month and floor area in square feet \FSSynthetic.
+\item Adapt the improved prompt from this topic to the new file: change the variables, units and scaling decision, and justify every change.
+\item Run the adapted prompt's code in both R and Python with $k=3$, $50$ starts and seed $20261210$.
+\item Explain any difference between the two standardised WCSS values, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+{\small The copy-ready transfer prompt is collected in the appendix. The worked answer is in the self-study build.}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: practice, transfer
+% FS-ID: E4.7 | FS-STAGE: stop gate
+\begin{frame}[label=fse47-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.7}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.7.1, E4.7.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse47-answer-1]{Answer: Exercises I: Compute and Choose}
+\FSAnswer{For the first exercise, the optimal partition is $\{0,1\}\,|\,\{10,11\}$ with centres $0.5$ and $10.5$, and its within-cluster sum of squares is $0.5+0.5=1.0$, whereas $k=4$ gives the value $0$ trivially, because the objective always rewards more clusters. For the second exercise, the gains are $388.667-81.625=307.042$ and $9.250-6.417=2.833$, and a defensible repair says that the elbow at $k=3$ is consistent with three groups while $k$ remains a judgement that silhouette or stability checks can support, as in Topic E4.9.}
+\FSID{E4.7.1, E4.7.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.7.1, E4.7.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse47-answer-2]{Answer: Exercises I (continued): Labels}
+\FSAnswer{For the third exercise, neither run need be wrong, because the difference may be label switching, so we should compare co-membership, which asks which pairs of students share a cluster, rather than comparing the label names.}
+\FSID{E4.7.1, E4.7.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.7.3, E4.7.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse47-answer-3]{Answer: Exercises II: Transfer and Refusal}
+\FSAnswer{For the fourth exercise, the rent $z$-score is $(30000-25000)/5000=1$, and standardising declares that $1$ standard deviation of rent is equivalent to $1$ standard deviation of floor area, which is a weighting choice and not a fact.}
+\FSID{E4.7.3, E4.7.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.7.3, E4.7.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse47-answer-4]{Answer: Exercises II (continued): Refusal}
+\FSAnswer{For the fifth exercise, the unscaled spending in HKD swamps age, as the household example showed, and a single start risks a local optimum, as the rectangle trap showed, while the value of $k$ and the seed go unreported, and the claim that the premium segment spends most is circular naming of a partition that was built from spending itself.}
+\FSID{E4.7.3, E4.7.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs47-transfer-answer]{Method-Transfer Answer: R}
+AI-generated code, checked by running. R output (R 4.3.3, \texttt{scale()} divides by the sample standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_transfer.txt}
+{\small Sizes $5$, $5$, $5$; centres $(12860,338)$, $(21460,578)$, $(39600,996)$ in HKD and square feet; standardised $\mathrm{WCSS}=0.7441$.}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+\fi
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs47-transfer-answer-2]{Method-Transfer Answer: Python and Audit}
+Python output (Python 3.12.3, scikit-learn 1.5.2, \texttt{StandardScaler} divides by the population standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_transfer.txt}
+{\small The partition agrees with R; the WCSS ratio $0.7972/0.7441=15/14=n/(n-1)$ is only the $z$-unit ruler. C.R.O.S.S. audit: counted $15$ rows, recomputed centres, cross-checked languages, named scaling and $k$ as our decisions, scoped claims to these synthetic flats.}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+\fi
+
+\begin{frame}{What Good Looks Like: Output Is Not Evidence}
+\FSKey{Predict first:} k-means is run with $k=3$ on data with no
+cluster structure at all. How many clusters will it return?
+
+\pause
+\textbf{What this deck does well (kept after independent review).}
+It states the answer before interpreting anything: \FSKey{k-means
+always returns $k$ clusters}. The within-cluster sums of squares
+here (8.04, 4.14 and 3.09 for $k=2,3,4$) describe the partition the
+algorithm chose; they do not prove that types exist.
+
+An algorithm's output is not evidence that the structure exists.
+Stability and validity checks, as in Topic E4.9, carry that burden.
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[label=fs47-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, exactly as written in Topic 1.4, then the improved prompt. Synthetic or approved open data only.
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small The contract is quoted word for word from Topic 1.4; do not paraphrase it.}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-weak]{Copy-Ready: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_weak.txt}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-improved-1]{Copy-Ready: Improved Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 3 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-improved-2]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=20]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 3 (continued on the next slide).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-improved-3]{Copy-Ready: Improved Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=21,lastline=28]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 3 of 3 (end of this prompt).}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-followups]{Copy-Ready: Follow-Up Prompts}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-followup3]{Copy-Ready: Follow-Up Prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+\FSID{E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-transfer-1]{Copy-Ready: Method-Transfer Prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=13]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-transfer-2]{Copy-Ready: Method-Transfer Prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=14,lastline=25]{prompts/copy_transfer.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs47-copy-card]{Copy-Ready: Prompt Card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_card.txt}
+\FSID{E4.7.2, E4.7.3, E4.7.4}
+\end{frame}
+
+% FS-ID: E4.7.1, E4.7.2, E4.7.3, E4.7.4 | FS-STAGE: credits
+\begin{frame}[label=fs47-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item The $z$-score idea used for standardisation is adapted from \emph{Introduction to Modern Statistics} (IMS2) by \c{C}etinkaya-Rundel and Hardin, OpenIntro, licensed CC BY-SA 3.0; all rows, numbers and examples in this topic are original synthetic teaching constructions.
+\item The five-clause prompt contract is FlippedStat's own course material from Topic 1.4, quoted word for word.
+\item Datasets shipped with this topic: \texttt{students\_synthetic.csv} (scoped: \texttt{E4\_7/students\_synthetic.csv}) ($n=12$) and \texttt{flats\_synthetic.csv} ($n=15$), both synthetic.
+\item Code was run in R 4.3.3 (base R) and Python 3.12.3 (pandas 2.1.4, scikit-learn 1.5.2); outputs on the slides are verbatim console output.
+\end{itemize}
+\FSID{E4.7.1, E4.7.2, E4.7.3, E4.7.4}
+\end{frame}

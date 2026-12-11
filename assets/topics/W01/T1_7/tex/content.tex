@@ -1,0 +1,1152 @@
+% Topic 1.7 Running code in R or Python | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Full wording kept; allotted-hours metadata removed; reference-texts quota neglected.
+% Data in data/; every number asserted by data/verify_T1_7_v14.py
+% (expected values in data/T1_7_v14_expected_values.txt).
+% Code in code/, verbatim outputs in outputs/ (Rscript + python3 actually run), prompts in prompts/.
+\section{Browser notebooks}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-1]{Predict First: Browser Notebooks}
+\FSPredict{a notebook page shows a mean of $60$, but the data cell was edited and re-run afterwards. Is $60$ still the mean of the data now in memory? Keep your answer; we test it in this section.}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: question, concept
+\begin{frame}[label=fs17-2]{Why Run Code at All?}
+\FSLO{W1.5 --- Recompute basic statistics in Excel and run AI-written code in R or Python, recording the work in a reproducibility log.}
+\begin{itemize}\fsitems[0.55em]
+\item In Topic 1.6, you recomputed a mean in Excel, and that approach works well for \FSNum{$20$} rows.
+\item The same approach does not work well for $20{,}000$ rows, and a spreadsheet formula is also hard to \FSKey{audit} cell by cell.
+\item Code is the same calculation written as text, so another person can read it, share it, re-run it, and check it line by line.
+\item A \FSConcept{browser notebook} lets you run R or \FSKey{Python} in a web page with nothing to install, so the first barrier is removed.
+\item The question for this topic is not ``can the computer compute?'' but ``can you tell what it computed, on which rows, and \FSGood{reproduce} it tomorrow?''
+\end{itemize}
+\FSID{1.7.1}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs17-3]{Cells, Kernel and State}
+\begin{definition}[Notebook, cell, kernel]
+A \FSConcept{notebook} is made of cells, and each cell contains either code or text. Behind the page, the \FSConcept{kernel} executes the cells and remembers every object that the code creates. That memory is called the state of the kernel. The output under a cell is what the kernel returned \FSWarn{at that moment}, and the objects themselves persist between cells.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The page therefore shows a \FSWarn{history} of past runs.
+\item The kernel, by contrast, holds the present values of your objects.
+\item These two things can \FSWarn{disagree}, and the next two pages show how that disagreement happens.
+\end{itemize}
+\FSID{1.7.1}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs17-4]{Cells, Kernel and State: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item Read the picture from left to right as a story in time: a text cell states the intention, and then two Python code cells act on the file.
+\item Both code cells talk to the \FSConcept{same kernel}, and the kernel remembers the object \texttt{d} with the values that were \FSKey{last assigned} to it.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbox,text width=36mm,minimum height=15mm,font=\small] (a) {\textbf{Text cell}\\``Quiz scores, Week 1''};
+\node[fsver,text width=42mm,minimum height=15mm,font=\small,right=of a] (b) {\textbf{Code cell 1 (Python): read file}\\\texttt{d = pd.read\_csv(...)}};
+\node[fsver,text width=42mm,minimum height=15mm,font=\small,right=of b] (c) {\textbf{Code cell 2 (Python): summarise}\\\texttt{d.quiz\_score.mean()}};
+\node[fsai,text width=52mm,minimum height=13mm,font=\small,below=8mm of b] (d) {\textbf{Kernel state:} \texttt{d} exists with the values \emph{last assigned}};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsdash,line width=1.2pt] (b)--(d); \draw[fsdash,line width=1.2pt] (c)--(d);
+\node[font=\small\bfseries,FSPurple] at (5.6,-3.35) {Takeaway: cells are history; the kernel is the present};
+\end{tikzpicture}
+\par}
+\FSID{1.7.1}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: example, caution
+\begin{frame}[label=fs17-5]{The Run-Order Trap: The Setup}
+\begin{example}
+Suppose that a notebook contains three cells, and suppose that you run them in the \FSKey{order} described below. What does the page show at the end, and what does the \FSConcept{kernel} hold?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item In cell 1, you create the object with the code \texttt{scores = [50, 60, 70]}.
+\item In cell 2, you run the code \texttt{print(mean(scores))}, and the page shows the value \FSNum{$60$}.
+\item You then edit cell 1 so that it reads \texttt{[50, 60, 70, 100]}, and you re-run only cell 1.
+\item You do \FSWarn{not} re-run cell 2, so cell 2 \FSWarn{never} sees the edited object.
+\end{itemize}
+\FSID{1.7.1}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: example, caution
+\begin{frame}[label=fs17-6]{The Run-Order Trap: The Solution}
+\begin{solution*}
+The page still displays the value ``\FSNum{$60$}'', because that output came from the old state of the kernel. The kernel now holds the edited object \texttt{scores} $=[50,60,70,100]$, so the number of scores is now \FSNum{$n=4$}. However, \FSWarn{no mean has been recomputed}, because cell 2 has not run again. If you did re-run cell 2, it would show $280/4=70$. Nothing on the page warns you about this disagreement.
+\end{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item The displayed output is therefore \FSWarn{stale}, even though it looks perfectly plausible.
+\item The cure is a \FSGood{discipline} rather than a setting, and the next page states that discipline explicitly.
+\end{itemize}
+\FSID{1.7.1}
+\end{frame}
+
+% FS-ID: 1.7.1 | FS-STAGE: caution, visual
+\begin{frame}[label=fs17-7]{The Run-Order Trap: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item The stale output and the current kernel state are placed side by side here, because the disagreement between them is invisible when you look at either one alone.
+\item The two boxes \FSWarn{disagree}, and the page gives you \FSWarn{no warning} that they disagree.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=10mm]
+\node[fswarn,text width=52mm,minimum height=16mm,font=\small] (a) {\textbf{Displayed output (stale)}\\mean $60$, $n=3$\\from the earlier run};
+\node[fsbad,text width=52mm,minimum height=16mm,font=\small,right=of a] (b) {\textbf{Kernel state (current)}\\\texttt{scores} $=[50,60,70,100]$, $n=4$\\mean not yet recomputed};
+\draw[fsarrow,line width=1.4pt,draw=FSError] (a)--node[above,font=\small\bfseries,FSError]{disagree!}(b);
+\node[font=\small\bfseries] at (3.1,-1.7) {Cure: restart kernel, run every cell top-to-bottom before trusting any number};
+\end{tikzpicture}
+\par}
+\FSID{1.7.1}
+\end{frame}
+
+\section{Running a script}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-8]{Predict First: Running a Script}
+\FSPredict{R and Python summarise the same quiz file with 2 blank scores. Will both print a mean straight away, or will one refuse?}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs17-9]{From Notebook to Script}
+\begin{definition}[Script]
+A \FSConcept{script} is code stored in a plain-text file, such as \texttt{analysis.R} or \texttt{analysis.py}. You run a script from its \FSKey{first line to its last line}, in order, in a \FSGood{fresh session}. There is \FSGood{no hidden state} in a script, because everything that the code uses is created or read in the order written. The notebook command ``restart and run all'' imposes exactly the same discipline inside a notebook.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item A script therefore records the whole computation, and not merely the last cell that you happened to run.
+\item If a result cannot be obtained by running the file from top to bottom, then that result is \FSWarn{not yet reproducible}, however correct it looks.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fs17-10]{From Notebook to Script: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSGood{trustworthy run} has \FSNum{five} steps, and the steps proceed \FSKey{strictly from left to right}, with no step reaching back into an earlier session.
+\item Each step uses only what the steps above it created, so no step depends on a \FSWarn{forgotten} earlier session.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\foreach \lab/\sub [count=\i] in {Restart kernel/{empty state},Run cell 1/{read file},Run cell 2/{summarise},$\ldots$/{in order},Read output/{reproducible}}{
+ \node[fsver,text width=24mm,minimum height=15mm,font=\small] (s\i) at ({(\i-1)*2.75},0) {\textbf{\lab}\\\sub};
+ \ifnum\i>1 \draw[fsarrow,line width=1.2pt] (s\the\numexpr\i-1\relax)--(s\i);\fi}
+\node[font=\small\bfseries,FSTeal] at (5.5,1.3) {Each step uses only what the steps above it created};
+\end{tikzpicture}
+\par}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example
+\begin{frame}[fragile,label=fs17-11]{The Same Summary in R}
+\begin{itemize}\fsitems[0.7em]
+\item We now summarise the quiz file \FSSynthetic, and we write the R version first.
+\item The R code prints the \FSKey{counts} \FSGood{first}, and it computes the summaries only after those counts are known.
+\end{itemize}
+\begin{fsexample}[R --- counts first, then summaries]
+\small
+\begin{verbatim}
+d <- read.csv("w01_quiz_synthetic.csv"); s <- d$quiz_score
+c(rows = nrow(d), blanks = sum(is.na(s)))
+c(mean = mean(s, na.rm = TRUE), median = median(s, na.rm = TRUE))
+sd(s, na.rm = TRUE)
+\end{verbatim}
+\end{fsexample}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example
+\begin{frame}[fragile,label=fs17-12]{The Same Summary in Python}
+\begin{itemize}\fsitems[0.1em]
+\item The Python version below follows exactly the \FSKey{same order} as the R version on the previous slide.
+\item Both programs print the counts \FSGood{before} any statistic, as the slide ``Three Different $n$'s'' will explain in detail.
+\end{itemize}
+\begin{fsexample}[Python (pandas) --- same order]
+\footnotesize
+\begin{verbatim}
+import pandas as pd
+d = pd.read_csv("w01_quiz_synthetic.csv"); s = d.quiz_score
+print(len(d), s.isna().sum())      # rows read, blanks
+print(s.mean(), s.median(), s.std())
+\end{verbatim}
+\end{fsexample}
+\begin{itemize}\fsitems[0.1em]
+\item Both programs give a mean of $60.17$, a median of \FSNum{$61.0$}, and a sample standard deviation of \FSNum{$10.46$}, and all three statistics use the $18$ non-blank scores.
+\item The visible difference is that R needs the argument \texttt{na.rm = TRUE}, whereas pandas \FSWarn{skips the blanks by default}, as the slide ``R and Python Disagree About Blanks'' will show.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example
+\begin{frame}[label=fs17-13]{Checking the Machine by Hand, Once}
+\begin{example}
+Before you trust code on $18$ scores, you should test the same code on \FSNum{five} scores that you can check by hand. Suppose that the five scores are $48, 54, 60, 62, 70$. What are their \FSKey{mean}, their \FSKey{median}, and their \FSKey{sample standard deviation}?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The hand calculation gives you an independent answer, and that \FSConcept{independence} is the whole point of the exercise.
+\item The next page shows that calculation in full, so that you can compare it line by line with the output of your code.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbox,text width=26mm,minimum height=12mm,font=\small] (a) {\textbf{5 scores}\\ $48,54,60,62,70$};
+\node[fsver,text width=28mm,minimum height=12mm,font=\small,right=of a] (b) {\textbf{Hand answer}\\ mean, median, $s$};
+\node[fsai,text width=26mm,minimum height=12mm,font=\small,right=of b] (c) {\textbf{Run code}\\ same 5 scores};
+\node[fsok,text width=26mm,minimum height=12mm,font=\small,right=of c] (d) {\textbf{Compare}\\ agree, then scale up};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example, remark
+\begin{frame}[label=fs17-13b]{Checking the Machine by Hand: Why Again?}
+\begin{itemize}\fsitems[0.7em]
+\item This hand-check has a different job from the hand-calculable subset in Topic 1.6, because there you were testing Excel ranges and cell entries, whereas here you are testing \FSKey{code}: its syntax, its blank rule and its standard-deviation denominator, before you scale the same code up to the full file.
+\item The repetition is therefore deliberate consolidation with a new target, because a spreadsheet range error and a code default error can produce the same wrong mean for completely different reasons, and only an independent hand answer can tell you that something is wrong before you ask which thing it is.
+\item Keep the five scores and their hand answers beside you for the rest of this topic, because you will meet the same denominator and blank-rule choices again in the generated code, and the hand-check is your reference point for judging them.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example
+\begin{frame}[label=fs17-14]{Checking the Machine by Hand: The Solution}
+\begin{solution*}
+We compute the three summaries directly from the definitions, and the calculation is
+\begin{align*}
+\bar x&=\frac{48+54+60+62+70}{5}=\frac{294}{5}=\FSNum{58.8},\\
+\text{median}&=\FSNum{60}\quad\text{(the middle value)},\\
+s&=\sqrt{\frac{\sum (x_i-58.8)^2}{5-1}}
+=\sqrt{\frac{276.8}{4}}\approx \FSNum{8.32},\\
+&\text{since }\sum (x_i-58.8)^2
+=116.64+23.04+1.44+10.24+125.44=276.8.
+\end{align*}
+\end{solution*}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example, remark
+\begin{frame}[label=fs17-15]{Checking the Machine by Hand: The Lesson}
+\begin{itemize}\fsitems[0.9em]
+\item You should now run the same five numbers in R or in Python, and you should compare the output with the values \FSNum{$58.8$}, $60$, and \FSNum{$8.32$} that you computed by hand.
+\item If the code disagrees with those three values, then you should debug the code first, and \FSWarn{not} the arithmetic.
+\item The denominator in the standard deviation is $n-1=4$, and this choice is the \FSConcept{sample} standard deviation convention.
+\item The function \texttt{sd} in R and the method \texttt{std} in pandas both use that denominator by default, and that is why the two programs \FSGood{agree} here.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs17-16]{Checking the Machine by Hand: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item On a number line, the \FSNum{five} hand-checked scores can be seen at a glance, and the mean and the \FSKey{median} are marked on that same line so that their small separation is visible.
+\item The \FSGood{mean} of \FSNum{$58.8$} sits slightly left of the median of \FSNum{$60$}, because the low score of $48$ pulls the mean towards it.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11cm,height=3.6cm,xlabel={Quiz score},ylabel={},ytick=\empty,xmin=44,xmax=74,ymin=0.55,ymax=1.55,xtick={45,50,55,60,65,70},title={Five hand-checked scores: mean 58.8, median 60, $s=8.32$}]
+\addplot[only marks,mark=*,FSBlue,mark size=3.2pt] table[x=score,y=y,col sep=comma] {data/fig_hand_check.csv};
+\addplot[FSGreen,line width=1.4pt,dashed] table[x=x,y=y,col sep=comma] {data/fig_hand_mean_line.csv};
+\node[font=\small\bfseries,FSGreen,anchor=east] at (axis cs:58.4,1.38) {mean 58.8};
+\addplot[FSPurple,line width=1.4pt] table[x=x,y=y,col sep=comma] {data/fig_hand_median_line.csv};
+\node[font=\small\bfseries,FSPurple,anchor=west] at (axis cs:60.4,1.38) {median 60};
+\end{axis}\end{tikzpicture}
+\par\small\textbf{Takeaway: your code must reproduce 58.8, 60 and 8.32 before you scale up.}
+\par}
+\FSID{1.7.2}
+\end{frame}
+
+
+\section{Reading error messages}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-17]{Predict First: Reading Error Messages}
+\FSPredict{you mistype a column name in R and in Python. Which program stops loudly, and which might quietly return \texttt{NULL} or \texttt{NA}?}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: concept
+\begin{frame}[fragile,label=fs17-18]{Anatomy of a Python Traceback}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that your Python script asks for a column called \texttt{quizscore}, even though the file contains a column called \texttt{quiz\_score}, so one \FSWarn{missing underscore} is the whole problem.
+\item Python then \FSWarn{stops} and prints a \FSConcept{traceback}, and the schematic traceback below is wrapped by hand so that it fits on the slide.
+\end{itemize}
+\small
+\begin{verbatim}
+Traceback (most recent
+  call last):
+  File "analysis.py", line 3
+    print(d.quizscore.mean())
+AttributeError: 'DataFrame'
+  object has no attribute
+  'quizscore'. Did you mean:
+  'quiz_score'?
+\end{verbatim}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: concept
+\begin{frame}[label=fs17-19]{Reading a Traceback Bottom-Up}
+\begin{itemize}\fsitems[0.45em]
+\item You should read a traceback \FSGood{bottom-up}, and not top-down, because the \FSKey{last line} tells you what actually went wrong.
+\item In that traceback, the column is called \texttt{quiz\_score}, so the problem is a typo and \FSWarn{not} a statistical problem at all.
+\item The middle of the traceback tells you \FSKey{where} the failure happened, and in that example the failure happened on line 3.
+\item The \FSGood{helpful suggestion} ``Did you mean: \texttt{quiz\_score}?'' is added by the \FSKey{Python interpreter} itself when it prints the traceback, and it is not added by pandas, which merely reports that the attribute does not exist.
+\item That suggestion is a feature of Python 3.10 and later, so on an older Python you may see the same \texttt{AttributeError} with \FSWarn{no suggestion at all}, and the bottom-up reading habit matters even more there.
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs17-20]{Reading a Traceback Bottom-Up: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item A traceback has \FSNum{three} parts, and the diagram lists them in the \FSKey{order} in which you should read them, which is the reverse of the order in which they are printed.
+\item You should start with the \FSKey{last line}, because that line names the \FSWarn{error} that actually stopped your program.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbad,text width=72mm,minimum height=10mm,font=\small] (a) {\textbf{1. Last line: what went wrong} --- \texttt{AttributeError: quizscore}};
+\node[fswarn,text width=72mm,minimum height=10mm,font=\small,below=of a] (b) {\textbf{2. Middle: where} --- line 3 of \texttt{analysis.py}};
+\node[fsbox,text width=72mm,minimum height=10mm,font=\small,below=of b] (c) {\textbf{3. First line: the path} the code took to get there};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\node[font=\small\bfseries,FSError] at (0,-3.6) {Takeaway: read bottom-up --- what, where, then the path};
+\end{tikzpicture}
+\par}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: concept, example
+\begin{frame}[fragile,label=fs17-21]{Anatomy of an R Error}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that you ask R for the mean of an object called \texttt{scores}, even though that object was \FSWarn{never created} in this session.
+\item R then prints the shorter \FSConcept{error message} below, and R \FSWarn{stops} without computing anything.
+\end{itemize}
+\small
+\begin{verbatim}
+> mean(scores)     # scores was never created in this session
+Error in mean(scores) : object 'scores' not found
+\end{verbatim}
+\begin{itemize}\fsitems[0.7em]
+\item The anatomy is the same as the anatomy of a Python traceback, but the R message is shorter.
+\item The message first names the call that failed, and it then gives the \FSKey{reason} for the failure.
+\item In this example, the reason is that the object \texttt{scores} \FSWarn{does not exist}.
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: concept, caution
+\begin{frame}[label=fs17-22]{Warnings, and ``First Error First''}
+\begin{itemize}\fsitems[0.5em]
+\item A \FSConcept{warning} is different from an error, because R \FSGood{finished} the computation but something may still be wrong.
+\item You should read \FSKey{every} warning carefully, and you should neither ignore it nor treat it as a failure.
+\item When several errors appear together, you should fix the first error first, because the later errors are usually \FSWarn{consequences} of the first one.
+\item After you fix that first error, you should re-run the script and then read the \FSKey{new first error}.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[fsbad,text width=34mm,minimum height=13mm,font=\small] (a) {\textbf{Error 1}\\file not loaded};
+\node[fswarn,text width=34mm,minimum height=13mm,font=\small,right=of a] (b) {\textbf{Errors 2--5}\\consequences};
+\node[fsver,text width=44mm,minimum height=13mm,font=\small,right=of b] (c) {\textbf{Fix first error, re-run}\\then read new first error};
+\draw[fsarrow,line width=1.2pt] (a)--node[above,font=\small]{causes}(b);
+\draw[fsarrow,line width=1.2pt] (b)--(c);
+\node[font=\small\bfseries,FSTeal] at (4.6,-1.35) {Takeaway: one fix at the source can clear errors 2--5};
+\end{tikzpicture}
+\par}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, example
+\begin{frame}[fragile,label=fs17-23]{The Silent Trap: A Typo That Returns \texttt{NULL}}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that you make the same typo in R, so that you ask for the column \texttt{quizscore} even though the column is called \texttt{quiz\_score}, so the same \FSWarn{missing underscore} appears again.
+\item R does \FSWarn{not} raise an error in this case, and the session below shows what R returns instead.
+\end{itemize}
+\small
+\begin{verbatim}
+> d$quizscore            # column is quiz_score
+NULL
+> mean(d$quizscore)
+[1] NA
+Warning message: In mean.default(d$quizscore) :
+  argument is not numeric or logical: returning NA
+\end{verbatim}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, example
+\begin{frame}[label=fs17-24]{The Silent Trap, Explained}
+\begin{itemize}\fsitems[0.8em]
+\item There is \FSWarn{no error} in that session, because the operator \texttt{\$} returns \texttt{NULL} for a column that \FSWarn{does not exist}.
+\item The operator \texttt{\$} does allow partial matching, but partial matching rescues only a \FSKey{unique prefix}, and the name \texttt{quizscore} is not a prefix of \texttt{quiz\_score}.
+\item The mean of \texttt{NULL} is then \texttt{NA}, and R reports that result with a \FSConcept{warning} rather than with an \FSWarn{error}.
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, example
+\begin{frame}[label=fs17-25]{The Silent Trap, Explained, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item This behaviour is \FSKey{documented} R behaviour, whereas Python raises an \texttt{AttributeError} for exactly the same typo, as the traceback slide showed.
+\item This particular \texttt{NA} therefore means ``\FSWarn{no such column}'', and it does \FSWarn{not} mean ``missing data'', as the next page will contrast.
+\item You can \FSGood{diagnose} the problem by running \texttt{names(d)}, by checking that \texttt{is.null(d\$quizscore)} returns \texttt{TRUE}, and by checking that \texttt{length(d\$quizscore)} returns $0$.
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, visual
+\begin{frame}[label=fs17-26]{The Silent Trap: The Picture}
+\begin{itemize}\fsitems[0.2em]
+\item Follow the same \FSWarn{missing underscore} through both programs, because the contrast between a loud stop and a silent path is the lesson of this section.
+\item Python \FSGood{stops loudly}, whereas R returns \texttt{NULL} and then \texttt{NA} with only a \FSConcept{warning}, so the R path is the one that can slip past you.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fswarn,text width=34mm,minimum height=11mm,font=\small] (a) {\textbf{Same typo}\\ \texttt{quizscore} for\\ \texttt{quiz\_score}};
+\node[fsok,text width=44mm,minimum height=11mm,font=\small,above right=0mm and 10mm of a] (b) {\textbf{Python: loud stop}\\ \texttt{AttributeError}\\ + ``Did you mean?''};
+\node[fsbad,text width=44mm,minimum height=11mm,font=\small,below right=0mm and 10mm of a] (c) {\textbf{R: silent path}\\ \texttt{d\$quizscore} $\to$ \texttt{NULL}\\ $\to$ mean \texttt{NA} + warning};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt,draw=FSError] (a)--(c);
+\node[font=\small\bfseries,FSError] at (4.2,-2.5) {Takeaway: no error does not mean no mistake --- check \texttt{names(d)}};
+\end{tikzpicture}
+\par}
+\FSID{1.7.3}
+\end{frame}
+
+
+% FS-ID: 1.7.3 | FS-STAGE: example, verify
+\begin{frame}[fragile,label=fs17-27]{When \texttt{NA} Is the Correct Answer}
+\begin{example}
+Suppose that \FSConcept{AI-written} R code runs \FSGood{without any error}, but suppose that it returns a \FSWarn{missing value} instead of a mean. The session is
+\small
+\begin{verbatim}
+> mean(d$quiz_score)
+[1] NA
+\end{verbatim}
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The code looks correct, and yet it returns \FSWarn{no mean at all}.
+\item The next page explains why that missing value is in fact the \FSGood{correct} answer to the question that the code asked.
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: example, verify
+\begin{frame}[label=fs17-28]{When \texttt{NA} Is the Correct Answer: The Solution}
+\begin{solution*}
+This result is \FSGood{not a bug}, and it is not the \texttt{NULL} trap either, because the column \texttt{quiz\_score} \FSGood{does exist}. Two of the scores are \FSWarn{blank}, so those two entries are \texttt{NA}, and a mean that contains an \texttt{NA} is itself \texttt{NA}. In other words, R refuses to guess what you want to do with the blanks. You must therefore decide deliberately, and you must \FSKey{state} that decision in the code:
+\begin{align*}
+\texttt{mean(d\$quiz\_score, na.rm = TRUE)}=\frac{1083}{18}=60.17,\qquad \FSNum{n=18} .
+\end{align*}
+\end{solution*}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, verify
+\begin{frame}[label=fs17-29]{Three Different Signals}
+\begin{itemize}\fsitems[0.9em]
+\item An \FSWarn{error}, a warning, and an \texttt{NA} are three different signals, and each signal asks you to do something different.
+\item An \FSWarn{error} tells you that the computation stopped, so you must fix the cause before anything else can run.
+\item A \FSConcept{warning} tells you that the computation finished, so you must decide whether the result is still trustworthy.
+\item An \texttt{NA} tells you that a value is \FSWarn{missing}, so you must decide explicitly how the blanks should be handled.
+\item If you simply delete lines until a number appears, then the blanks can quietly become zeros, and the mean becomes $54.15$ instead of \FSGood{$60.17$}, as Topic 1.8 will show. \FSHcode{H1}
+\end{itemize}
+\FSID{1.7.3}
+\end{frame}
+
+% FS-ID: 1.7.3 | FS-STAGE: caution, visual
+\begin{frame}[label=fs17-30]{Three Different Signals: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item Each of the three signals becomes a different \FSKey{action} in the diagram, because an error, a warning and an \texttt{NA} each ask something different of you.
+\item You should name the signal \FSGood{before} you touch the code, because the correct action follows from the name.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fsbad,text width=36mm,minimum height=18mm,font=\small] (a) {\textbf{ERROR}\\ computation \textbf{stopped}\\ $\to$ fix the cause,\\ first error first};
+\node[fswarn,text width=36mm,minimum height=18mm,font=\small,right=of a] (b) {\textbf{WARNING}\\ computation \textbf{finished}\\ $\to$ decide whether the\\ result is trustworthy};
+\node[fsbox,text width=36mm,minimum height=18mm,font=\small,right=of b] (c) {\textbf{\texttt{NA}}\\ a value is \textbf{missing}\\ $\to$ state the blank rule\\ and print $n_{\text{used}}$};
+\node[font=\small\bfseries,FSPurple] at (6.3,-1.85) {Takeaway: error stops, warning questions, \texttt{NA} asks for a decision};
+\end{tikzpicture}
+\par}
+\FSID{1.7.3}
+\end{frame}
+
+
+\section{Seeds}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-31]{Predict First: Seeds}
+\FSPredict{two students both set seed $42$, one in R and one in Python. Will they get the same five pseudo-random numbers?}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: concept
+\begin{frame}[label=fs17-32]{Pseudo-Random Numbers and Seeds}
+\begin{itemize}\fsitems[0.55em]
+\item A \FSConcept{pseudo-random generator} is a deterministic algorithm, and it produces numbers that \FSWarn{behave} like random draws.
+\item The seed is the \FSKey{starting value} of that algorithm, and the seed selects which sequence of numbers the algorithm will produce.
+\item The word pseudo is therefore doing real work in the name, because \FSWarn{nothing} in the algorithm is genuinely random.
+\item The numbers only look random to a reader who does not know the \FSKey{seed}.
+\item You met a seed once already in Topic 1.5, where it made a bootstrap reproducible \FSKey{within} one language, and that part of this section is consolidation. What is new here is everything around the seed: different implementations give different \FSConcept{streams} from the same seed value, one extra call shifts every later draw, and choosing a seed after seeing its output is a form of selection.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: concept, proposition
+\begin{frame}[label=fs17-33]{Determinism Given the Seed}
+\begin{itemize}\fsitems[0.35em]
+\item If you fix the \FSKey{generator}, the seed, and the sequence of calls, then every run gives the \FSGood{same numbers} in the same order, provided that you use the same implementation and the same version.
+\item A different language, a different generator, or a different version may give a different \FSConcept{stream} of numbers for exactly the same seed, because the seed only selects a starting point inside one particular generator.
+\item A \FSKey{new seed} gives a different sequence, and that new sequence looks just as ``random'' as the old one.
+\item The same seed in R, set with \texttt{set.seed(42)}, and the same seed in Python therefore do not give the same numbers, because determinism holds \FSKey{within one implementation}.
+\item One extra random call early in the script shifts every later draw, so the seed and the calls \FSKey{together} pin down the results.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs17-34]{A Computed Demonstration}
+\begin{itemize}\fsitems[0.7em]
+\item We computed the Python values below with \texttt{random.Random(seed)}, and we took \FSNum{five} draws for each seed.
+\item With seed \FSNum{$42$}, the five draws are $0.6394, 0.0250, 0.2750, 0.2232, 0.7365$, and running seed $42$ twice gives exactly the same five values.
+\item With seed \FSNum{$7$}, the five draws are $0.3238, 0.1508, 0.6509, 0.0724, 0.5359$, so the new seed gives a genuinely different sequence.
+\item The R command \texttt{set.seed(42)} gives a \FSWarn{different} sequence again, because determinism holds \FSKey{within one implementation}.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs17-35]{A Computed Demonstration: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item Plotting the \FSNum{five} draws for seed \FSNum{$42$} against those for seed \FSNum{$7$} makes the point visually: the values are comparable, but the sequence is not.
+\item The two sequences occupy the \FSKey{same range} of values, but they visit that range in a completely \FSWarn{different order}.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.4cm,height=3.7cm,xlabel={Draw number},ylabel={Value},xtick={1,2,3,4,5},ymin=0,ymax=1,legend pos=north west,legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},title={Python: same seed, same sequence; new seed, new sequence}]
+\addplot[only marks,mark=*,FSTeal,mark size=3pt] table[x=draw_number,y=seed_42,col sep=comma] {data/fig_seed_draws.csv};
+\addlegendentry{seed 42 (twice, identical)}
+\addplot[only marks,mark=square*,FSError,mark size=3pt] table[x=draw_number,y=seed_7,col sep=comma] {data/fig_seed_draws.csv};
+\addlegendentry{seed 7 (different)}
+\end{axis}\end{tikzpicture}
+\par\small\textbf{Takeaway: the seed selects the sequence; it does not make the sequence more random.}
+\par}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: caution, interpret
+\begin{frame}[label=fs17-36]{A Seed Makes Work Reproducible, Not Right}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{seed} answers the question ``can someone else obtain these numbers?'', and it does not answer the question of whether those numbers answer the \FSKey{right question}.
+\item If you seed a simulation that treats the blanks as zeros, then the value $54.15$ becomes perfectly reproducible, and it is still \FSWarn{wrong}.
+\item The correct value is $60.17$, and that value is computed on the $18$ scores that are \FSGood{actually present}.
+\item You should record the seed, the software, and the number of runs in your reproducibility log in Topic 1.9, exactly as you record the sample size \FSNum{$n$}.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: caution, interpret
+\begin{frame}[label=fs17-37]{A Seed Makes Work Reproducible, Not Right, Continued}
+\begin{itemize}\fsitems[0.9em]
+\item If a conclusion \FSWarn{flips} when the seed changes, then the simulation is too small or the effect is too fragile.
+\item That fragility is a \FSGood{finding} about your simulation, and it is not an inconvenience that you should hide by shopping for a nicer seed.
+\item You must \FSWarn{never} try seeds until the answer looks nice, because choosing a seed by its output destroys \FSConcept{reproducibility}.
+\item Choosing a seed in that way also overstates the evidence, and that overstatement is an example of \FSWarn{certainty over-reach}. \FSHcode{H4}
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, transfer
+\begin{frame}[label=fs17-38]{Transfer: A Seeded Randomisation List in Medicine}
+\begin{example}
+Suppose that a Hong Kong clinic trial \FSSynthetic{} must assign $12$ patients to treatment \textbf{A} or treatment \textbf{B}, and suppose that the team draws one pseudo-random number per patient with the Python seed \FSNum{$20261210$}. A draw below $0.5$ assigns the patient to A, and a draw of $0.5$ or above assigns the patient to B. What assignment list does the seed produce, and why must the seed be recorded?
+\end{example}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSConcept{randomisation list} must be \FSGood{reproducible} for audit, because an auditor must be able to regenerate exactly the list that was used.
+\item The list must also be fixed before outcomes are seen, because choosing a seed afterwards would be the \FSWarn{seed shopping} that the previous slide forbids.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, transfer, visual
+\begin{frame}[label=fs17-39]{Transfer: The Randomisation Solution}
+\begin{solution*}
+The first draw is \FSNum{$0.8321$}, so patient 1 is assigned to B, and applying the same rule to all $12$ draws gives the sequence in the diagram below. The list assigns \FSNum{$6$} patients to A and \FSNum{$6$} patients to B, and re-running the script with seed \FSNum{$20261210$} regenerates exactly this list.
+\end{solution*}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=2.2mm]
+\input{data/fig_randomisation.tex}
+\node[font=\small] at (5.6,-1.42) {Patient number (synthetic list, seed 20261210)};
+\node[font=\small\bfseries,FSTeal] at (5.6,1.02) {Takeaway: 6 on A, 6 on B --- the recorded seed makes the list auditable};
+\end{tikzpicture}
+\par}
+\begin{itemize}\fsitems[0.2em]
+\item The seed makes the list reproducible, and it does not by itself make the trial \FSKey{well designed}, because balance and concealment are separate questions, as the next slide explains.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, transfer, caution
+\begin{frame}[label=fs17-39b]{Transfer: What a Real Trial Adds to the Seed}
+\begin{itemize}\fsitems[0.55em]
+\item Notice what kind of randomisation the rule in the example describes: each patient is assigned independently with probability one half, and that design is called \FSConcept{simple randomisation}, which is the simplest design and, in a small trial, also the least controlled.
+\item Simple randomisation does not promise balance in a small trial, because with $12$ patients assigned independently with probability one half, the probability of a split at least as unbalanced as $9$ to $3$ is about \FSNum{$14.6\%$}, even though this particular seed happened to give $6$ to $6$.
+\item Real trials therefore usually use \FSConcept{block randomisation}, in which assignments are shuffled within small blocks that each contain equal numbers of A and B, so that balance is restored at the end of every completed block rather than only hoped for at the end of the trial.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.4 | FS-STAGE: example, transfer, caution
+\begin{frame}[label=fs17-39c]{Transfer: Concealment, and Who May Know the Seed}
+\begin{itemize}\fsitems[0.55em]
+\item Balance alone is still not enough, because the people recruiting patients must not be able to foresee the next assignment, and that protection is called \FSConcept{allocation concealment}; varying the block sizes and allocating centrally are standard ways to preserve it.
+\item The seed still has to be \FSKey{recorded}, together with the generator and the code, in the trial documentation where an auditor can regenerate the list, but it must be kept \FSWarn{from} the recruiters, because a recruiter who knows the seed can reconstruct the whole list in advance.
+\item Recording the seed and concealing the seed are therefore not contradictory instructions, because they are addressed to different people: the auditor must be able to reproduce the list afterwards, and the recruiter must not be able to predict it beforehand.
+\end{itemize}
+\FSID{1.7.4}
+\end{frame}
+
+
+\section{Printing $n$ before any result}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-40]{Predict First: Printing n Before Any Result}
+\FSPredict{a file has $20$ rows and $2$ blanks, and the mean of the rest is $60.17$. What extra numbers must be printed before $60.17$ can be checked?}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept
+\begin{frame}[label=fs17-41]{Three Different $n$'s}
+\begin{definition}[Rows, used, missing]
+We write \FSNum{$n_{\text{rows}}$} for the number of rows that the program read, $n_{\text{used}}$ for the number of values that entered the calculation, and $n_{\text{missing}}$ for the number of \FSWarn{blank} values. These three counts always satisfy the identity $n_{\text{rows}} = n_{\text{used}} + n_{\text{missing}}$, and in the quiz file that identity reads $20 = 18 + 2$.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The bare statement ``the mean is $60.17$'' cannot be checked, because it does not say which rows entered the calculation.
+\item The statement ``the mean is \FSNum{$60.17$} on $n=18$ of $20$ rows, with $2$ blanks'' \FSGood{can be checked} in seconds.
+\item You should print the count for the variable that you summarised, because different variables in one file can have \FSWarn{different counts}.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept, visual
+\begin{frame}[label=fs17-42]{Three Different $n$'s: The Picture}
+\begin{itemize}\fsitems[0.7em]
+\item All \FSNum{$20$} rows of the synthetic quiz file are accounted for in one bar, split into the \FSNum{$18$} scores that were used and the \FSNum{$2$} scores that were \FSWarn{blank}, so that no row can quietly disappear.
+\item The two blank scores are blank, and they are \FSWarn{not zeros}, so they must not enter the mean as zeros.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=11.5cm,height=3.4cm,xbar stacked,bar width=16pt,xlabel={Rows},ytick=\empty,xmin=0,xmax=20,xtick={0,5,10,15,20},legend pos=north east,legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},title={20 rows read = 18 used + 2 missing (synthetic quiz file)}]
+\addplot[fill=FSGreen!55,draw=FSGreen,line width=1pt] table[x=used,y=row,col sep=comma] {data/fig_n_counts.csv};
+\addlegendentry{used: 18 scores, mean 60.17}
+\addplot[fill=FSAmber!55,draw=FSAmber,line width=1pt] table[x=missing,y=row,col sep=comma] {data/fig_n_counts.csv};
+\addlegendentry{missing: 2 blank, not zero}
+\end{axis}\end{tikzpicture}
+\par\small\textbf{Takeaway: print all three counts, so that $20 = 18 + 2$ can be checked at a glance.}
+\par}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept, example
+\begin{frame}[fragile,label=fs17-43]{R and Python Disagree About Blanks---by Design}
+\begin{itemize}\fsitems[0.7em]
+\item Suppose that the object $s$ contains the \FSNum{three} values \FSNum{$60$}, \FSNum{$70$}, and \FSWarn{one blank}.
+\item In R, you would create that object with the code \texttt{s <- c(60, 70, NA)}, and in pandas you would create it with the code \texttt{s = pd.Series([60, 70, None])}.
+\item The table below compares the \FSKey{default blank rule} of each program on exactly those three values.
+\end{itemize}
+\par
+\relax{\centering
+\small
+\begin{tabular}{@{}p{22mm}p{36mm}p{38mm}p{26mm}@{}}\toprule
+ & Blank rule (default) & Mean / median / SD of $s$ & Count used\\\midrule
+\textbf{R} (documented) & \texttt{NA} propagates; ask with \texttt{na.rm = TRUE} & \texttt{NA}; with \texttt{na.rm}: $65.0$ / $65.0$ / $7.07$ & \texttt{sum(!is.na(s))} $=2$\\
+\textbf{pandas} (computed) & blanks skipped (\texttt{skipna=True}); \texttt{skipna=False} gives \texttt{NaN} & $65.0$ / $65.0$ / $7.07$ & \texttt{s.count()} $=2$\\\bottomrule
+\end{tabular}
+\par}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept, example
+\begin{frame}[label=fs17-44]{Reading the Blank-Rule Table}
+\begin{itemize}\fsitems[0.45em]
+\item Neither program is ``wrong'' here, because the two programs simply make \FSKey{different default decisions} about blanks.
+\item R \FSGood{forces you to notice} the blank, because the \texttt{NA} propagates until you ask for it to be removed.
+\item The library pandas \FSWarn{assumes} that you want the blank skipped, because it \FSWarn{skips blanks} unless you tell it not to.
+\item Plain Python itself has two different behaviours that are easy to confuse, because arithmetic with the floating-point value \texttt{float('nan')} propagates quietly, so that \texttt{60 + float('nan')} is \texttt{nan}, in the same spirit as R propagating \texttt{NA}.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept, example
+\begin{frame}[label=fs17-44b]{Reading the Blank-Rule Table: \texttt{None} Is Not \texttt{NaN}}
+\begin{itemize}\fsitems[0.55em]
+\item Arithmetic with \texttt{None}, by contrast, does not propagate at all in plain Python, because \texttt{60 + None} raises a \texttt{TypeError} and the program stops, so \texttt{None} is a loud failure rather than a missing-value code.
+\item It is pandas that converts the \texttt{None} in \texttt{pd.Series([60, 70, None])} into \texttt{NaN} and then skips that \texttt{NaN} by default, so the skipping you saw in the table is a pandas decision, and pandas is the \FSWarn{exception} rather than the rule.
+\item When you read AI-written Python, you should therefore ask which of the three objects you are looking at --- \texttt{None}, \texttt{float('nan')} or a pandas \texttt{NaN} --- because each one behaves differently, and the code will rarely tell you which one it intended.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: concept, example
+\begin{frame}[label=fs17-45]{Reading the Blank-Rule Table, Continued}
+\begin{itemize}\fsitems[0.3em]
+\item The real danger is a \FSWarn{silent} disagreement, because the same AI-written logic gives \texttt{NA} in R and \FSNum{$65.0$} in pandas.
+\item A careless ``fix'' in R can therefore change the method before anyone has decided which method is \FSKey{right}.
+\item You should print \FSNum{$n_{\text{used}}$} and state the blank rule in either program, so that the decision is \FSGood{visible}.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[fswarn,text width=34mm,minimum height=10mm,font=\small] (a) {\textbf{Same values}\\ $60$, $70$, one blank};
+\node[fsbox,text width=44mm,minimum height=10mm,font=\small,above right=0mm and 8mm of a] (b) {\textbf{R default:} \texttt{NA} propagates\\ until \texttt{na.rm = TRUE}};
+\node[fsai,text width=44mm,minimum height=10mm,font=\small,below right=0mm and 8mm of a] (c) {\textbf{pandas default:} blank skipped, mean $65.0$ on $n=2$};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (a)--(c);
+\node[font=\small\bfseries,FSPurple] at (4.4,-1.85) {Takeaway: same logic, different default --- print $n_{\text{used}}$};
+\end{tikzpicture}
+\par}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer
+\begin{frame}[label=fs17-46]{Transfer: A Survey Income Script}
+\begin{example}
+Suppose that a household survey \FSSynthetic contains $8$ households, and suppose that their monthly incomes in Hong Kong dollars are $18{,}000$; $22{,}000$; $25{,}000$; $30{,}000$; $34{,}000$; $41{,}000$; $55{,}000$; and \FSWarn{one blank}, because one household refused to answer. Your script must print the \FSKey{counts} before it prints the mean. What should the script print?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item The blank income is a \FSWarn{refusal}, and a refusal is missing information rather than an income of zero.
+\item The \FSKey{counts} therefore matter here as they did in the quiz file, but this transfer adds a second question that the quiz file did not raise, because a refusal can be related to the very income that is missing.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer
+\begin{frame}[fragile,label=fs17-47]{Transfer: The Survey Solution}
+\begin{solution*}
+The pandas script below prints the \FSNum{three} counts first, and it prints the summaries only after those counts.
+\small
+\begin{verbatim}
+s = d.income                 # pandas; R: s <- d$income
+print(len(d), s.isna().sum(), s.count())   # 8 rows, 1 blank, 7 used
+print(s.mean(), s.median())  # 32142.86, 30000
+\end{verbatim}
+\end{solution*}
+\begin{itemize}\fsitems[0.45em]
+\item The mean is $225{,}000/7 = \FSNum{32{,}142.86}$ on $n=7$ of $8$ households, and the median income is \FSNum{$30{,}000$} Hong Kong dollars.
+\item If you treated the refusal as a zero income, then the mean would fall to \FSWarn{$28{,}125$}, and that is exactly the blank-as-zero error from the quiz file appearing in a new discipline.
+\item In R, the unguarded mean is \texttt{NA} until you state the argument \texttt{na.rm = TRUE} \FSKey{explicitly}.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer, caution
+\begin{frame}[label=fs17-47b]{Transfer: The Denominator Is Not the Whole Problem}
+\begin{itemize}\fsitems[0.6em]
+\item Printing the counts fixes the \FSKey{denominator}, but it does not fix \FSConcept{bias}, because non-response is rarely random: if higher-income households refuse more often, then the mean of the seven respondents understates the mean of all eight households, and no choice of denominator can repair that.
+\item The honest report therefore names both things separately, saying that the mean is \FSNum{$32{,}142.86$} Hong Kong dollars among the $7$ responding households out of $8$, and that the one refusal may not resemble the respondents.
+\item This is the point at which counting stops and judgement begins, because the script can tell you exactly how many households are missing, but only knowledge of the survey --- who was approached, who refused, and what is known about them --- can tell you how much that missingness matters.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer
+\begin{frame}[label=fs17-48]{Transfer: A Sha Tin Air-Quality Sensor}
+\begin{example}
+Suppose that a PM2.5 sensor \FSSynthetic in Sha Tin records one reading per hour for \FSNum{$10$} hours, and suppose that the eight recorded readings in micrograms per cubic metre are $18, 22, 25, 31, 28, 35, 40, 33$, while the sensor was offline for the other \FSNum{$2$} hours. Your script must print the counts before it prints the mean. What should the script print?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item An offline hour is \FSWarn{missing information}, and it is not a reading of \FSWarn{zero} pollution, so the denominator trap is the same trap that you met in the quiz file and in the income survey.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer, caution
+\begin{frame}[label=fs17-48b]{Same Trap, Different Check}
+\begin{itemize}\fsitems[0.6em]
+\item The check that follows is different, however, because a sensor has no motives: instead of asking who refused, you ask \FSKey{when} the sensor was offline, since outages that coincide with pollution episodes, storms or power failures would make the eight recorded hours unrepresentative in a way that the counts alone cannot reveal.
+\item Same trap, different check: for the survey you interrogate the \FSKey{people} who are missing, and for the sensor you interrogate the \FSKey{times} that are missing.
+\item In both cases the counts are necessary and neither case is settled by the counts, because a correct denominator tells you what you averaged, while the missingness mechanism tells you whether that average describes the households or the hours that you actually care about.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: example, transfer, visual
+\begin{frame}[label=fs17-49]{Transfer: The Sensor Solution}
+\begin{solution*}
+The script should print \FSNum{$10$} hours read, $2$ hours missing, and \FSNum{$8$} readings used, and it should then print a mean of $232/8=\FSNum{29.0}$ and a median of \FSNum{$29.5$} micrograms per cubic metre. Treating the offline hours as zeros would give $23.2$ instead, and that value understates the recorded pollution by \FSNum{$5.8$}.
+\end{solution*}
+\par
+\relax{\centering
+\begin{tikzpicture}\begin{axis}[fsplot,width=10.6cm,height=2.85cm,ybar,bar width=11pt,xlabel={Hour (synthetic Sha Tin sensor)},ylabel={PM2.5 ($\mu$g/m$^3$)},xtick={1,2,3,4,5,6,7,8},xmin=0.2,xmax=8.8,ymin=0,ymax=46,clip=false,title={8 readings used of 10 hours: mean 29.0, not 23.2}]
+\addplot[fill=FSGreen!55,draw=FSGreen,line width=1pt] table[x=hour,y=pm25_ug_m3,col sep=comma] {data/fig_sensor.csv};
+\draw[FSBlue,line width=1.4pt,dashed] (axis cs:0.4,29) -- (axis cs:8.6,29);
+\node[font=\small\bfseries,FSBlue,anchor=west] at (axis cs:0.5,43.5) {mean 29.0 ($n=8$)};
+\node[font=\small\bfseries,FSError,anchor=east] at (axis cs:8.6,43.5) {2 blank, not zero};
+\end{axis}\end{tikzpicture}
+\par\small\textbf{Takeaway: the denominator check is the same trap as the income survey, but what you check next differs between a sensor and a survey.}
+\par}
+\FSID{1.7.5}
+\end{frame}
+
+
+
+\section{Prompt, Code, Result: Asking AI for Runnable Code}
+% FS-ID: 1.7.2, 1.7.5 | FS-STAGE: prompt
+\begin{frame}[label=fs17-50]{Prompt First: Weak Prompt, Improved Prompt}
+\FSPredict{which prompt is more likely to produce checkable code --- ``Analyse my quiz data and give me the average'' or one that names the file, variables, blank rule and counts to print first?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} --- ``Analyse my quiz data and give me the average.'' --- names no file, no variable, no blank rule and no $n$, so the tool must \FSWarn{guess}, and its guess cannot be checked.
+\item An \FSGood{improved prompt} states the role, describes the data, states the question and the method, and asks for \FSKey{runnable code} in both R and Python.
+\item The next slide gives that improved prompt in full, and the slides after it show the code and the \FSGood{actual output} of running it.
+\end{itemize}
+\FSID{1.7.2, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.2, 1.7.5 | FS-STAGE: prompt
+\begin{frame}[label=fs17-50b]{Two Requests in One Prompt}
+\begin{itemize}\fsitems[0.6em]
+\item Read the improved prompt carefully and you will see that it asks for two separate things: the summaries of the quiz scores, and, as an explicitly requested seed check, five pseudo-random draws with seed $42$ in each language. Keeping those two requests separate in your mind is what prevents the confusion that the verification slides will audit.
+\item The summaries answer a question about the data, and they are checked by counts, by the blank rule and by recomputation, whereas the seed check answers a question about the software, and it is checked by re-running the same code and by comparing the two languages.
+\item Whenever a prompt or a piece of AI-written code contains randomness, you should be able to say who requested it and what question it answers; if you cannot say either, then the randomness is decoration and should be questioned or removed.
+\end{itemize}
+\FSID{1.7.2, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.2, 1.7.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs17-51]{The Improved Prompt, in Full}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=7]{prompts/copy_improved.txt}
+{\small Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only. Copy the prompt directly from the listing block above; all prompts are also collected in the appendix at the end of this deck.}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.7.2, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.2, 1.7.5 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs17-51-2]{The Improved Prompt, in Full (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=8,lastline=14]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.7.2, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs17-52]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/run_code_summary.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the column names and the \FSKey{counts first}, exactly as the prompt required, so a mistyped column would be caught before any statistic.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs17-53]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=12]{code/run_code_summary.R}
+\begin{itemize}\fsitems[0.15em]
+\item The argument \texttt{na.rm = TRUE} is stated \FSKey{explicitly}, because base R would otherwise propagate the blanks and return \texttt{NA}.
+\item The seed is set only because the prompt explicitly requested a seed check with pseudo-random draws after the summaries; the draws demonstrate determinism within R, and they contribute nothing to the mean, which would need \FSGood{no seed} on its own.
+\item If a seed or a simulation ever appears in AI-written code when you did \FSWarn{not} ask for one, you should question it rather than praise it, because unrequested randomness is decoration at best and a distraction from the question you actually asked at worst.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs17-54]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=8]{code/run_code_summary.py}
+\begin{itemize}\fsitems[0.4em]
+\item The Python code follows the \FSKey{same order}: names, counts, then summaries, then the seeded draws.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs17-55]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=9,lastline=14]{code/run_code_summary.py}
+\begin{itemize}\fsitems[0.4em]
+\item No blank argument appears, because pandas \FSWarn{skips blanks by default} (\texttt{skipna=True}); the printed counts are what make that default visible.
+\item The seeded draws at the end are the same requested seed check as in the R code, kept after the summaries so that the two jobs of the script never blur into one another.
+\end{itemize}
+\FSID{1.7.2}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: output
+\begin{frame}[fragile,label=fs17-56]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/run_code_summary_r.txt}
+This is the verbatim console output of running \texttt{code/run\_code\_summary.R} with Rscript; it is shipped as \texttt{outputs/run\_code\_summary\_r.txt} and was not typed by hand.
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: output
+\begin{frame}[fragile,label=fs17-57]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/run_code_summary_python.txt}
+This is the verbatim console output of running \texttt{code/run\_code\_summary.py} with python3; it is shipped as \texttt{outputs/run\_code\_summary\_python.txt}. The R and Python versions used are printed in the outputs themselves.
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: output
+\begin{frame}[label=fs17-58]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{diagnostics} come first: $20$ rows were read, $2$ scores were blank, and $n_{\text{used}}=18$. Every later number rests on these counts.
+\item The \FSKey{mean} of \FSNum{$60.17$} marks and the median of \FSNum{$61$} marks describe the $18$ recorded scores, and the sample SD of \FSNum{$10.46$} marks uses the denominator $n-1=17$.
+\item The two programs \FSGood{agree} on every summary, because both excluded the same $2$ blanks --- one by an explicit argument, one by a default.
+\item The seeded draws \FSWarn{disagree}: R gives $0.9148, 0.9371, \ldots$ while Python gives $0.6394, 0.0250, \ldots$, even though both used seed $42$.
+\item Those draws answer only the seed-check question that the prompt asked separately, so their disagreement neither confirms nor undermines the mean; the evidence for the mean is the counts, the blank rule and the recomputation.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.4, 1.7.5 | FS-STAGE: output
+\begin{frame}[label=fs17-59]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.5em]
+\item \FSWarn{Blank rule.} R propagates \texttt{NA} until you state \texttt{na.rm = TRUE}; pandas skips blanks unless you state \texttt{skipna=False}. Same logic, different default --- which is why the counts must be printed first.
+\item \FSWarn{Standard deviation.} R \texttt{sd()} and pandas \texttt{.std()} both divide by $n-1$ here, but \texttt{numpy.std()} divides by $n$ unless you state \texttt{ddof=1}, so ``the SD'' is ambiguous until the denominator is named.
+\item \FSWarn{Seeds.} Seed $42$ pins down a sequence \FSKey{within one implementation} only: R's \texttt{runif} and Python's \texttt{random} are different generators, so different draws are expected, not an error.
+\item \FSWarn{Missing columns.} Python raises an \texttt{AttributeError} for a mistyped column, whereas R's \texttt{\$} can return \texttt{NULL} silently, so printing the column names first protects the R script in particular.
+\end{itemize}
+\FSID{1.7.4, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.3, 1.7.5 | FS-STAGE: prompt
+\begin{frame}[label=fs17-60]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error or warning I got: [paste it]. Explain it bottom-up and give me corrected code, showing what changed.'' The output changes from a guess to an explained fix that you can re-run.
+\item \FSKey{Explain the defaults:} ``Explain each line of this code and every default argument --- especially \texttt{na.rm}, \texttt{skipna}, \texttt{ddof}, and why seed 42 differs between R and Python.'' This is how a silent default would surface.
+\item \FSKey{Cross-check:} ``Recompute the mean by hand from the 18 scores and confirm $n$ used; what would blanks-as-zero give, and why is that wrong?'' A good answer returns $1083/18=60.17$, names $54.15$ as the blank-as-zero error, and refuses it.
+\end{itemize}
+\FSID{1.7.3, 1.7.5}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 1.7.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fs17-61]{Hand-Off to Verification}
+\FSPredict{the prompt above requested summaries and, separately, a seed check, and both were printed. If instead a seed appears unrequested beside a mean, with a claim that it makes the mean reproducible, should you praise it or question it?}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the kind of AI-written code and output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the blank-rule principle in the next slides are exactly the checks that the prompt, code and output above must survive.
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs17-62]{AI and Verification}
+\begin{fsai}[Illustrative AI-written code---plausible, not a real transcript]
+``Here is R code for your file: \texttt{mean(d\$quiz\_score)} gives the average score, and \texttt{set.seed(1)} makes it reproducible.''
+\end{fsai}
+\begin{itemize}\fsitems[0.4em]
+\item We now \FSKey{audit} this claim as a human verifier, and we begin by \FSKey{counting} and by recomputing.
+\item \FSKey{Count.} The code prints no value of $n$ at all, so you should add the rows read, the blanks, and the value of $n$ used before any result, because without those counts the blanks are invisible and the input has effectively been misread. \FSHcode{H1}
+\item \FSKey{Recompute.} If you run the code, then it returns \texttt{NA}, because the blanks were never handled, so the method as written cannot produce a mean at all; this is a method error rather than an arithmetic error, because no arithmetic ever took place. \FSHcode{H2}
+\item The claim that the code ``gives the average'' is therefore \FSWarn{false as written}.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fs17-63]{AI and Verification, Continued}
+\begin{itemize}\fsitems[0.55em]
+\item \FSKey{Statistical principles.} A seed is irrelevant here, because nothing in a mean is random, and nobody asked this code for a seed check or a simulation.
+\item The call to \texttt{set.seed(1)} is therefore unrequested \FSWarn{decoration}, and decoration is not verification; claiming that it ``makes it reproducible'' overstates what the code does, because the mean was already deterministic and is still not even computed. \FSHcode{H4}
+\item Other tools. The library pandas returns \FSNum{$60.17$} silently for the same file, because pandas skips the blanks by default.
+\item That agreement between the tools counts as evidence only after you understand the \FSKey{blank rule} that produced it.
+\item The AI-written code is thus wrong in \FSNum{two} distinct ways, and each of the checks above catches at least one of those ways.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: ai, verify
+\begin{frame}[label=fs17-63b]{Requested Check Versus Unrequested Decoration}
+\begin{itemize}\fsitems[0.6em]
+\item Contrast the decoration you have just audited with the seed check in the prompt, code and output slides, where the draws were requested explicitly, labelled as a check, and kept separate from the summaries: a requested, labelled seed check is teaching material, whereas an unrequested seed attached to a mean is a claim to be questioned.
+\item The difference is not the seed itself, because the same command can be honest in one script and misleading in another; the difference is whether somebody asked for randomness, whether its purpose is stated, and whether it is being used as evidence for a claim that it cannot support.
+\item Your audit question is therefore always the same, and it is short enough to memorise: who requested this randomness, and what would change if it were deleted? If nothing would change, then it was decoration.
+\end{itemize}
+\FSID{1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.5 | FS-STAGE: ai, verify, visual
+\begin{frame}[label=fs17-64]{AI and Verification: The Audit Checklist}
+\begin{itemize}\fsitems[0.7em]
+\item The checklist below collects the audit on the two ``AI and Verification'' slides into the order in which you should apply it to any \FSConcept{AI-written} code.
+\item The illustrative code failed at the \FSWarn{first two} steps, and the remaining steps explain why its seed claim added nothing.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[fsbad,text width=27mm,minimum height=16mm,font=\small] (a) {\textbf{1. Count}\\ print $n$ first\\ \textbf{failed: no $n$}};
+\node[fsbad,text width=27mm,minimum height=16mm,font=\small,right=of a] (b) {\textbf{2. Recompute}\\ run it yourself\\ \textbf{failed: \texttt{NA}}};
+\node[fswarn,text width=27mm,minimum height=16mm,font=\small,right=of b] (c) {\textbf{3. Principles}\\ seed only if random\\ \textbf{decoration}};
+\node[fsver,text width=27mm,minimum height=16mm,font=\small,right=of c] (d) {\textbf{4. Other tools}\\ compare blank rules\\ \textbf{then agree}};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c); \draw[fsarrow,line width=1.2pt] (c)--(d);
+\node[font=\small\bfseries,FSTeal] at (5.0,-1.8) {Takeaway: count, recompute, principles, other tools --- in that order};
+\end{tikzpicture}
+\par}
+\FSID{1.7.5}
+\end{frame}
+
+
+\section{Exercises}
+% FS-ID: 1.7 | FS-STAGE: predict
+\begin{frame}[label=fs17-65]{Predict First: Exercises}
+\FSPredict{in Exercise 1 the notebook shows $55$ but the data were edited afterwards. Before reading on, say what you would do to make the page trustworthy again.}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7.1, 1.7.5 | FS-STAGE: practice
+\begin{frame}[label=fs17-66]{Exercises (1 of 4)}
+\begin{enumerate}\fsitems[0.9em]
+\item A notebook shows a mean of \FSNum{$55$} under cell 2, but cell 1 was edited and re-run afterwards to add a score of \FSNum{$95$} to $[40,55,70]$. What does the \FSConcept{kernel} now hold, what mean would re-running cell 2 show, and what \FSKey{single action} makes the page \FSGood{trustworthy} again?
+\end{enumerate}
+{\small\color{FSGrey}(Attempt this exercise before reading its answer, which is on a separate frame in the self-study build.)}
+\FSID{1.7.1, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.1, 1.7.5 | FS-STAGE: practice
+\begin{frame}[label=fs17-67]{Exercises (2 of 4)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item In R, the expression \texttt{mean(c(45, 75, NA))} returns \texttt{NA}, whereas pandas gives \FSNum{$60.0$} for the same three values. Explain both \FSKey{defaults} in one sentence each, and state the value of \FSNum{$n$} that must accompany the value $60.0$.
+\end{enumerate}
+{\small\color{FSGrey}(Attempt this exercise before reading its answer, which is on a separate frame in the self-study build.)}
+\FSID{1.7.1, 1.7.5}
+\end{frame}
+
+% FS-ID: 1.7.3, 1.7.4 | FS-STAGE: practice
+\begin{frame}[label=fs17-68]{Exercises (3 of 4)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item A script errors on \FSNum{line 3} because the file was \FSWarn{not found}, and it then errors on lines 5, 7 and 9 because the object \texttt{d} was not found. Which error do you fix \FSGood{first}, and why? Separately, the expression \texttt{mean(d\$quizscore)} in R returns \texttt{NA} with a warning and no error, so what happened there, and how do you check it?
+\end{enumerate}
+{\small\color{FSGrey}(Attempt this exercise before reading its answer, which is on a separate frame in the self-study build.)}
+\FSID{1.7.3, 1.7.4}
+\end{frame}
+
+% FS-ID: 1.7.3, 1.7.4 | FS-STAGE: practice
+\begin{frame}[label=fs17-69]{Exercises (4 of 4)}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item Your simulation gives a ``significant'' result with seed \FSNum{42}, but it does \FSWarn{not} give a significant result with seed \FSNum{7}. A classmate suggests that you report seed 42 only. Give \FSNum{two} reasons to \FSGood{refuse} that suggestion.
+\end{enumerate}
+{\small\color{FSGrey}(Attempt this exercise before reading its answer, which is on a separate frame in the self-study build.)}
+\FSID{1.7.3, 1.7.4}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs17-answers-1]{Exercises: Answers (1--2) (Self-Study)}
+\FSAnswer{\textbf{(1)} The kernel holds the edited object \texttt{scores} $=[40,55,70,95]$, so the number of scores is $n=4$, and no mean has yet been recomputed, because cell 2 has not run again since the edit. Re-running cell 2 would show a mean of $260/4=65$, and the displayed $55$ is stale output from the earlier state of the kernel. You should restart the kernel and run all of the cells from top to bottom, because that single action makes the page trustworthy again.\\[2mm]
+\textbf{(2)} R propagates the \texttt{NA} unless you state the argument \texttt{na.rm=TRUE}, so R forces you to notice the blank before any mean is produced. The library pandas skips blanks by default, because its default is \texttt{skipna=True}, so pandas assumes that you want the blank skipped and proceeds silently. You must therefore report the result as a mean of $60.0$ on $n=2$ of $3$ values, so that a reader can see which values actually entered the calculation.}
+\FSID{1.7}
+\end{frame}
+\fi
+
+% FS-ID: 1.7 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}[label=fs17-answers-2]{Exercises: Answers (3--4) (Self-Study)}
+\FSAnswer{\textbf{(3)} You should fix the error on line 3 first, because the later errors on lines 5, 7 and 9 are consequences of the object \texttt{d} never being created, and they will usually disappear once the file is found and read. The misspelled column \texttt{d\$quizscore} returned \texttt{NULL} rather than raising an error, so the mean of \texttt{NULL} was \texttt{NA} and R issued a warning instead of an error. You can check that diagnosis with \texttt{names(d)}, with \texttt{is.null(d\$quizscore)}, and with \texttt{length(d\$quizscore)}, which returns $0$ for a column that does not exist.\\[2mm]
+\textbf{(4)} Choosing a seed after you have seen the output is selection rather than reproducibility, because you would be reporting the seed precisely because its answer pleased you, and that selection overstates the evidence. A conclusion that flips when the seed changes is also fragile, which is itself a finding about the simulation, so you should report both seeds, increase the number of runs, and investigate the fragility instead of hiding it behind the nicer seed.}
+\FSID{1.7}
+\end{frame}
+\fi
+
+% FS-ID: 1.7.3, 1.7.4 | FS-STAGE: concept
+\begin{frame}[label=fs17-70]{Scope of This Topic}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSNum{five} \FSKey{habits} of this topic are collected here in the order in which you would use them, and each habit protects you against a different way for code to \FSWarn{mislead} you.
+\item Choosing methods and interpreting them come in later weeks, and those topics build on the habits that you practised here.
+\end{itemize}
+\par
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[fsver,text width=22mm,minimum height=16mm,font=\small] (a) {\textbf{Run}\\ top to bottom,\\ fresh session};
+\node[fsbox,text width=22mm,minimum height=16mm,font=\small,right=of a] (b) {\textbf{Read}\\ errors and\\ warnings};
+\node[fswarn,text width=22mm,minimum height=16mm,font=\small,right=of b] (c) {\textbf{Tell apart}\\ error, warning\\ and \texttt{NA}};
+\node[fsai,text width=22mm,minimum height=16mm,font=\small,right=of c] (d) {\textbf{Seed}\\ honestly: reproducible,\\ not thereby right};
+\node[fsok,text width=22mm,minimum height=16mm,font=\small,right=of d] (e) {\textbf{Print $n$}\\ before any result,\\ state blank rule};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d); \draw[fsarrow,line width=1.2pt] (d)--(e);
+\node[font=\small\bfseries,FSPurple] at (6.0,-1.75) {Takeaway: five habits before choosing any method};
+\end{tikzpicture}
+\par}
+\FSID{1.7.3, 1.7.4}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs17-71]{Prompt Card: Running Code in R or Python}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=6]{prompts/copy_card.txt}
+{\small Copy this card from the listing block above; fill in every bracket before pasting. All prompts in this topic are also collected in the appendix at the end of this deck.}
+\FSID{1.7}
+\end{frame}
+
+
+% AI-ERROR-CASEBOOK B1 B4
+\section{Authentic AI Error Cases}
+\begin{frame}[label=fs17-case-b1b4]{Authentic Cases B1 and B4: Predict, Then Run It}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item Case B1 said: ``The library pandas adds the helpful suggestion `Did you mean\ldots'\,''.
+\item Case B4 illustrated ``plain Python arithmetic propagates NaN'' using the value \texttt{None}.
+\end{itemize}
+\FSPredict{Before running anything, predict what plain Python does with \texttt{None + 1}, with \texttt{float('nan') + 1}, and where a `Did you mean' suggestion comes from.}
+\begin{itemize}\fsitems[0.7em]
+\item Both are \FSKey{Type F} cases, false facts stated fluently, and both can be settled by a ten-second experiment.
+\end{itemize}
+\FSID{1.7}
+\end{frame}
+\begin{frame}[label=fs17-case-b1b4-answer]{Authentic Cases B1 and B4: The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item The `Did you mean' suggestion comes from the \FSKey{Python interpreter} (version 3.10 and later), not from pandas, so B1 was a misattribution that would also disappear on older Python.
+\item In plain Python, \texttt{None + 1} raises a \FSWarn{TypeError}, whereas \texttt{float('nan') + 1} returns \texttt{nan}, so only NaN propagates and \texttt{None} is not a substitute for it.
+\item The C.R.O.S.S. step is \FSGood{O: Other tools} in its simplest form: run the two lines yourself instead of trusting a fluent description of software behaviour.
+\item Software claims are empirical claims, and the cheapest verification in this course is often to execute the smallest possible example.
+\end{itemize}
+\FSID{1.7}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[label=fs-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-contract]{Copy-Ready: Five-clause prompt contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-weak]{Copy-Ready: Weak prompt (do not use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/copy_weak.txt}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved]{Copy-Ready: Improved prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=7]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved-2]{Copy-Ready: Improved prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=8,lastline=14]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup1]{Copy-Ready: Follow-up prompt 1}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup1.txt}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup2]{Copy-Ready: Follow-up prompt 2}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup2.txt}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup3]{Copy-Ready: Follow-up prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup3.txt}
+\FSID{1.7}
+\end{frame}
+
+% FS-ID: 1.7 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-card]{Copy-Ready: Prompt card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=6]{prompts/copy_card.txt}
+\FSID{1.7}
+\end{frame}

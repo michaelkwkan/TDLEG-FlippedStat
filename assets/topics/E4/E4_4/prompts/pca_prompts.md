@@ -1,7 +1,7 @@
 # Topic E4.4 prompts (source file; students copy from the slides)
 
 Paste into Copilot (CUHK account) after the five-clause contract
-(Topic 1.9); synthetic or approved open data only.
+(Topic 1.4); synthetic or approved open data only.
 
 ## Weak prompt (do not use)
 
@@ -30,7 +30,7 @@ Please write R code (base R, prcomp) and Python code (pandas, numpy) that: (1) p
 ## Method-transfer prompt (copy both parts, in order, as one prompt)
 
 ```text
-I am a non-statistics major analysing a synthetic teaching dataset of 120 Hong Kong districts. The file 'data/transfer_districts_synthetic.csv' has 120 rows and 4 columns: 'rent' (median rent, HK$000 per month), 'mtr_density' (MTR stations per square kilometre), 'school_places' (school places, thousands) and 'elderly_share' (elderly share of residents, percent); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
+I am a non-statistics major analysing a synthetic teaching dataset of 120 Hong Kong districts. The file 'data/transfer_districts_synthetic.csv' (scoped: E4_4/transfer_districts_synthetic.csv) has 120 rows and 4 columns: 'rent' (median rent, HK$000 per month), 'mtr_density' (MTR stations per square kilometre), 'school_places' (school places, thousands) and 'elderly_share' (elderly share of residents, percent); all four are continuous and there are no missing-value codes. My question is: what do the first two principal components of these four variables look like, and how much variance would I discard if I kept only those two?
 ```
 
 ```text

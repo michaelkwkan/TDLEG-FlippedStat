@@ -1,0 +1,1130 @@
+% Topic 2.2 Importing and checking | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Data in data/ (w02_survey_synthetic.csv 60x6, hospital, air-quality and exercise files, all synthetic).
+% Every number asserted by data/verify_T2_2_v14.py; expected values in data/T2_2_v14_expected_values.txt.
+% Figure protocol: every statistical figure plots data/fig_*.csv (written by code/make_figures.py
+% from the shipped CSVs) via \addplot table; no hand-typed densities/bar heights/coordinates.
+\section{Row and Column Counts}
+% FS-ID: 2.2.1 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-counts]{Before We Count}
+\FSLO{W2.1 --- Organise data as a tidy rectangle and check rows, types and missing-value codes immediately after import.}
+\FSPredict{A file has 61 lines and 6 columns, and one column contains the word \texttt{unknown}. Before importing anything, predict the dimensions of the table, and say which column is most likely to be stored as text rather than as numbers. Keep your answer; we test it in this topic.}
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: question
+\begin{frame}[label=fs22-1]{The First Statistic Is a Count}
+\begin{fsquestion}
+Suppose you have just imported the synthetic survey file (\FSSynthetic{}). Before you compute any
+mean or draw any graph, you should ask how many rows and columns you actually
+received, and whether those counts match what you were promised.
+\end{fsquestion}
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] (t) {Importing is a claim, and counting is the check};
+\node[fsbox,text width=35mm,below=of t] (a) {\textbf{The file arrives}\\It contains \FSNum{$61$} lines.};
+\node[fsver,text width=35mm,right=of a] (b) {\textbf{You count it}\\It holds \FSNum{$60$} rows and \FSNum{$6$} columns.};
+\node[fsok,text width=35mm,right=of b] (c) {\textbf{You compare it}\\The codebook promises $60$ students.};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}
+\par}
+The lesson of this frame is that every later number describes the wrong dataset
+when the \FSKey{dimensions} of the imported table are \FSWarn{wrong}.
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept
+\begin{frame}[label=fs22-2]{Dimensions, Headers and the Meaning of $n$}
+\begin{definition}[Dimensions]
+The \FSConcept{dimensions} of an imported table are its numbers of rows and columns.
+We write the dimensions as $r\times c$, where $r$ counts the observations in the
+rows and $c$ counts the variables in the columns. We reserve the symbol $n$ for
+the \FSKey{sample size}. The \FSKey{header line} of variable names is not an observation,
+so it never counts towards $r$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Our file contains $61$ lines in total, because one header line stands above
+the $60$ student rows.
+\item The file also contains $6$ columns, so the imported rectangle measures
+\FSNum{$60\times 6$} and contains \FSNum{$360$} cells altogether.
+\end{itemize}
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept
+\begin{frame}[label=fs22-3]{Three Different Quantities Are All Called $n$}
+Analysts casually call three different quantities by the single name $n$, and
+confusing them is a \FSWarn{common source of error}.
+\begin{itemize}\fsitems[0.9em]
+\item The first quantity is the number of rows in the file, and in our survey
+that number is \FSNum{$60$} students.
+\item The second quantity is the number of values recorded for one variable, and
+for sleep that number is \FSNum{$56$} recorded values.
+\item The third quantity is the number of rows that are usable for a two-variable
+analysis, and \FSNum{$54$} rows have both sleep and commute recorded.
+\end{itemize}
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept
+\begin{frame}[label=fs22-4]{Every Statistic Must Say Which $n$ It Used}
+\begin{itemize}\fsitems[0.9em]
+\item Every reported statistic must state which \FSKey{usable sample size} it was
+computed from, because the three meanings of $n$ give three different answers.
+\item The statement that mean sleep is $6.91$ is \FSWarn{incomplete}, because the reader
+cannot tell how many students contributed to the mean.
+\item The statement that mean sleep is \FSNum{$6.91$} hours with \FSNum{$n=56$} out of $60$
+students is a \FSGood{checkable claim}, because the reader can verify both numbers.
+\end{itemize}
+\FSID{2.2.1}
+\end{frame}
+
+
+% FS-ID: 2.2.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs22-5]{The Three Meanings of $n$, in One Picture}
+The three quantities called $n$ shrink as the question becomes more specific,
+because each step keeps only the rows that the next calculation can actually use (\FSSynthetic{}).
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=11.9cm,height=4.5cm,xbar,bar width=16pt,xmin=0,xmax=70,
+  title={Usable $n$ shrinks: $60\to56\to54$},
+  xlabel={students},ytick={1,2,3},
+  yticklabels={both sleep and commute,sleep recorded,rows in file},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,col sep=comma]{data/fig_usable_n.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+A statistic that reports only \FSWarn{$n=60$} hides which of these \FSNum{three bars} it
+really used, so you should always name the \FSKey{usable $n$} beside the number.
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: example
+\begin{frame}[label=fs22-6]{Example: Counting What Is Actually There}
+\begin{example}
+Suppose we count the usable values in each column of the synthetic survey. We
+then reconcile each column count with the \FSNum{$60$} rows that the file contains.
+\end{example}
+\relax{\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Column & Recorded & Missing or coded & Total\\\midrule
+\texttt{id}, \texttt{faculty}, \texttt{year}, \texttt{satisfaction\_1to5} & 60 & 0 & 60\\
+\texttt{sleep\_hours} & 56 & 3 blank $+$ 1 \texttt{unknown} & 60\\
+\texttt{commute\_min} & 58 & 2 codes of $-99$ & 60\\\bottomrule
+\end{tabular}
+\par}
+The table shows that four columns are \FSGood{complete}, while the sleep and commute
+columns each contain cells that \FSWarn{need attention}.
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: example
+\begin{frame}[label=fs22-7]{Solution: The Counts Reconcile with the Rows}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The recorded values and the missing values together return the row count,
+because sleep gives \FSNum{$56+3+1=60$} and commute gives \FSNum{$58+2=60$}.
+\item The file contains \FSWarn{$6$ problem cells} among its $360$ cells, so most of the
+rectangle is usable as it stands.
+\item Only \FSNum{$54$} rows have both sleep and commute recorded, so any analysis that
+uses both variables together rests on those $54$ students.
+\end{itemize}
+\end{solution*}
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept, proof, visual
+\begin{frame}[label=fs22-8]{Category Counts Must Partition the Rows}
+The counts of a categorical variable are not decoration, because they must
+account for every one of the \FSNum{$60$} synthetic students \FSKey{exactly once} (\FSSynthetic{}).
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=12.4cm,height=4.4cm,ybar,bar width=18pt,ymin=0,ymax=16,xmin=0.35,xmax=6.65,
+  title={Faculty counts partition the 60 students: $13+13+11+10+7+6=60$},
+  ylabel={students},xtick={1,2,3,4,5,6},
+  xticklabels={Arts,Business,Soc.\ Sci.,Engineering,Medicine,Science},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt]
+  table[x=category,y=count,col sep=comma]{data/fig_faculty_counts.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+Arts and Business \FSGood{tie as the largest} faculties with \FSNum{$13$} students each. A count
+total \FSWarn{other than $60$} would mean that a category had been split, duplicated or
+lost somewhere in the import.
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs22-9]{Why the Counts Must Sum to the Row Count}
+\begin{proposition}
+Suppose every row of a table belongs to \FSKey{exactly one category} of a categorical
+variable. Then the \FSConcept{category counts} must \FSGood{sum to the total number of rows}.
+\end{proposition}
+\begin{proofup}
+The categories are disjoint and together they cover all of the rows, so the
+counting process counts each row exactly once. For the faculty variable this
+gives \FSNum{$13+13+11+10+7+6=60$}, which is exactly the number of student rows.
+\end{proofup}
+\FSID{2.2.1}
+\end{frame}
+
+% FS-ID: 2.2.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs22-10]{Reading a Failed Partition Check}
+\begin{itemize}\fsitems[0.8em]
+\item The same check \FSGood{succeeds} for \texttt{year}, because its counts give
+\FSNum{$29+18+6+7=60$}, and it also succeeds for \texttt{satisfaction\_1to5}, because
+its counts give $4+8+15+16+17=60$.
+\item A total \FSWarn{above $60$} suggests that some rows were duplicated or that one
+label was split into two spellings, as Topic 2.1 discussed.
+\item A total \FSWarn{below $60$} suggests that a category was dropped or that a missing
+label was never counted at all.
+\item You should always include the \FSKey{missing category} in the count, so
+that the partition covers all $60$ rows rather than only the rows that were easy
+to classify.
+\end{itemize}
+\FSID{2.2.1}
+\end{frame}
+
+
+% FS-ID: 2.2.1 | FS-STAGE: concept, visual
+\begin{frame}[label=fs22-11]{Two Partitions, Drawn to the Same Length}
+Both partitions below are drawn to the same scale, so a correct partition is
+one whose segments end exactly at the \FSNum{$60$} line.
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=12.6cm,height=4.3cm,xbar stacked,bar width=17pt,
+  xmin=0,xmax=66,ymin=0.35,ymax=2.65,clip=false,
+  title={Year $29+18+6+7=60$ (top); satisfaction $4+8+15+16+17=60$ (bottom)},
+  xlabel={students},ytick={1,2},
+  yticklabels={satisfaction 1--5,year 1--4},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  nodes near coords align={center},point meta=explicit symbolic]
+\addplot[fill=FSBlue!55,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,meta=label,col sep=comma]{data/fig_partition_seg1.csv};
+\addplot[fill=FSTeal!45,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,meta=label,col sep=comma]{data/fig_partition_seg2.csv};
+\addplot[fill=FSGreen!40,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,meta=label,col sep=comma]{data/fig_partition_seg3.csv};
+\addplot[fill=FSAmber!55,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,meta=label,col sep=comma]{data/fig_partition_seg4.csv};
+\addplot[fill=FSPurple!35,draw=FSNavy,line width=1pt]
+  table[x=count,y=row,meta=label,col sep=comma]{data/fig_partition_seg5.csv};
+\addplot[FSError,line width=1.4pt,dashed,forget plot,stack plots=false,sharp plot,nodes near coords={}]
+  table[x=x,y=y,col sep=comma]{data/fig_partition_total_line.csv};
+\node[font=\small\bfseries,FSError,fill=white,anchor=west] at (axis cs:60.6,1.5) {60 rows};
+\end{axis}
+\end{tikzpicture}
+\par}
+When a bar falls short of the line or runs past it, a category has been
+\FSWarn{dropped, split or duplicated}, and the \FSKey{partition check} has done
+its job before any analysis begins.
+\FSID{2.2.1}
+\end{frame}
+
+\section{Variable Types}
+% FS-ID: 2.2.2 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-types]{Before We Classify Types}
+\FSPredict{\texttt{year} and \texttt{satisfaction\_1to5} are stored as integers, and \texttt{sleep\_hours} is stored as text. Which of these three columns, if any, should have its mean reported? Say why before reading on.}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs22-12]{Intended Type versus Stored Type}
+\begin{definition}[Intended and stored type]
+The \FSConcept{intended type} of a variable is what the variable measures, and
+Topic 1.3 classified variables as nominal, ordinal, interval or ratio, with
+identifiers as a special case. The \FSConcept{stored type} is what the software
+decided on import, and the usual possibilities are text, integer, decimal, date
+and logical.
+\end{definition}
+The two types answer different questions, so they need not agree with each
+other, and a \FSWarn{disagreement} between them is \FSKey{information that you should use}.
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs22-13]{The Software Guesses, and the Guess Is Evidence}
+\begin{itemize}\fsitems[0.9em]
+\item Import software guesses the stored type from the cells that it sees, so one
+\FSWarn{stray word} in a numeric column can flip the whole column to text.
+\item The guess is \FSKey{evidence about the file} rather than evidence about the
+variable itself.
+\item A column that is read as text when it should be numeric is a \FSWarn{warning sign}
+that you should investigate, and it is not an instruction to analyse the column
+as categories.
+\end{itemize}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs22-14]{Digits Do Not Make a Quantity}
+\begin{itemize}\fsitems[0.9em]
+\item The converse trap is just as common, because a column full of digits is \FSWarn{not
+necessarily a measured quantity}.
+\item The variables \texttt{year} and \texttt{satisfaction\_1to5} are stored as
+integers, but both of them are \FSConcept{ordinal} variables whose codes only order
+the students.
+\item The variable \texttt{id} is also stored as an integer, but it is an
+\FSConcept{identifier} that merely labels each student.
+\end{itemize}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: example
+\begin{frame}[label=fs22-15]{Example: The Survey Columns, Intended and Stored}
+The table compares the intended type and the likely stored type for each of the
+six columns in the synthetic survey.
+\relax{\centering\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}p{32mm}p{27mm}p{27mm}p{40mm}@{}}\toprule
+Column & Intended type & Likely stored type & Watch out\\\midrule
+\texttt{id} & identifier & integer & mean $30.5$ is \FSWarn{meaningless}\\
+\texttt{faculty} & nominal & text & label spellings, encoding\\
+\texttt{year} & ordinal & integer & code mean $1.85$ is \FSWarn{not a year}\\
+\texttt{sleep\_hours} & ratio (hours) & \FSWarn{text} & one cell says \texttt{unknown}\\
+\texttt{commute\_min} & ratio (minutes) & integer & \FSWarn{$-99$ codes hide as data}\\
+\texttt{satisfaction\_1to5} & ordinal & integer & \FSGood{median category $4$}, counts $4,8,15,16,17$\\
+\bottomrule
+\end{tabular}
+\par}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: example
+\begin{frame}[label=fs22-16]{Two Columns Need Repair before Any Summary}
+\begin{remark*}
+\begin{itemize}\fsitems[0.8em]
+\item The column \texttt{sleep\_hours} \FSWarn{needs repair} because its stored type is
+wrong, since one cell contains the word \texttt{unknown}.
+\item The column \texttt{commute\_min} also needs repair, even though its stored
+type is right, because its values include a \FSConcept{sentinel code} of \FSNum{$-99$}.
+\item \FSKey{Type checking} catches the first problem, while \FSKey{range checking} catches the
+second problem, so you need both checks in your routine.
+\end{itemize}
+\end{remark*}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs22-17]{Type Inference Traps}
+Three \FSWarn{traps} recur whenever software infers types for you, and each trap stores a
+number whose meaning is something else entirely.
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[font=\small\bfseries,FSNavy] (t) {These values are stored as numbers, but they mean something else};
+\node[fsbad,text width=102mm,below=of t] (a) {The \FSConcept{identifier} \texttt{id} has mean $30.5$, and that mean says nothing about any student.};
+\node[fswarn,text width=102mm,below=of a] (b) {The \FSConcept{ordinal} variable \texttt{year} has mean $1.85$, and that mean is not a study year.};
+\node[fsbox,text width=102mm,below=of b] (c) {The \FSConcept{sentinel} value \FSWarn{$-99$} is numeric, but it is not a commute that anyone travelled.};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\end{tikzpicture}
+\par}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: concept
+\begin{frame}[label=fs22-18]{The Same Trap in Other Clothing}
+\begin{itemize}\fsitems[0.9em]
+\item \FSWarn{Digits do not make a quantity}, and one stray word can flip a whole column
+to text, so neither direction of inference is \FSWarn{safe on its own}.
+\item Dates and identifiers wear disguises of their own, because both of them
+can arrive looking like ordinary numbers.
+\item Leading zeros, dates that are stored as serial numbers as in Topic 2.1, and
+$1/0$ codes are the same trap in other clothing.
+\item The stored type is only a storage decision, and only the \FSKey{codebook}
+tells you what the values \FSGood{actually mean}.
+\end{itemize}
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: example
+\begin{frame}[fragile,label=fs22-19]{Example: Repairing Both Columns, Not Just Sleep}
+\begin{example}
+Suppose \texttt{sleep\_hours} has imported as text because one cell says
+\texttt{unknown}, while \texttt{commute\_min} hides two codes of $-99$ among its
+genuine values. You should repair \FSKey{both} columns and then \FSGood{verify the
+repair}, rather than fixing only the column that complained.
+\end{example}
+The code below \FSKey{recodes every missing code first} and converts the columns only
+afterwards.
+\footnotesize\begin{verbatim}
+# R: declare text codes on read; recode the sentinel after
+d <- read.csv("w02_survey_synthetic.csv",
+              na.strings = c("", "unknown"))
+d$commute_min[d$commute_min == -99] <- NA
+# Python: declare both kinds of code on read
+d = pd.read_csv("w02_survey_synthetic.csv",
+    na_values={"sleep_hours": ["unknown"],
+               "commute_min": [-99]})
+\end{verbatim}\normalsize
+\FSID{2.2.2}
+\end{frame}
+
+% FS-ID: 2.2.2 | FS-STAGE: example
+\begin{frame}[label=fs22-20]{Solution: Verifying That the Repair Happened}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The sleep column is \FSGood{numeric after the repair}, with $56$ recorded values and
+$4$ missing values, and its mean is \FSNum{$6.91$} hours with median $7.0$ hours,
+standard deviation $0.83$ hours and range $5.2$ to $9.0$ hours.
+\item The commute column is clean after the repair, with $58$ recorded values
+and a mean of \FSNum{$45.45$} minutes, which is very different from the mean of \FSWarn{$40.63$}
+minutes that results when the $-99$ codes are kept.
+\item If your software still reports $n=60$ for either column, then the repair
+\FSWarn{did not happen}, and you should find out why before you continue.
+\end{itemize}
+\end{solution*}
+\FSID{2.2.2}
+\end{frame}
+
+\section{Missing-Value Codes}
+% FS-ID: 2.2.3 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-missing]{Before We Recode}
+\FSPredict{Two missing commutes are coded as $-99$ among 58 genuine commutes averaging about 45 minutes. Will keeping the codes move the mean by less than a minute, by about 5 minutes, or by more than 20 minutes? Commit to an answer before we compute it.}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: question, concept, visual
+\begin{frame}[label=fs22-21]{Missing Values Wear Four Costumes}
+Files mark missing values in several different ways, and only the empty cell
+\FSGood{announces itself honestly} (\FSSynthetic{}). The other costumes are a text code such as
+\texttt{NA} or \texttt{unknown}, and a \FSConcept{sentinel number} such as \FSNum{$-99$}.
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=12.2cm,height=4.05cm,xbar,bar width=15pt,xmin=0,xmax=4.45,ymin=0.35,ymax=3.65,
+  title={Problem cells in the survey: 6 of 360},
+  xlabel={cells},ytick={1,2,3},
+  yticklabels={blank (sleep),text \texttt{unknown} (sleep),$-99$ code (commute)},
+  nodes near coords,nodes near coords style={font=\small\bfseries,xshift=1.2mm}]
+\addplot[fill=FSAmber!50,draw=FSAmber,line width=1pt]
+  table[x=count,y=row,col sep=comma]{data/fig_problem_cells.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+The sentinel number is the \FSWarn{most dangerous costume} of all, because it looks
+exactly like genuine data.
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: concept
+\begin{frame}[label=fs22-22]{Blank Cells Are Not as Simple as They Look}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSConcept{blank} cell becomes a missing value in R and in pandas when the
+column is numeric, so the blank behaves as most analysts expect.
+\item In a character column, however, the function \texttt{read.csv} in R keeps
+the blank as the \FSWarn{empty string} \texttt{""} rather than as \texttt{NA}, unless you
+declare the blank as a missing code yourself.
+\item Either way, the file \FSWarn{cannot distinguish} a question that was not asked from
+a question that was not answered or a value that was not typed, because all
+three situations look identical.
+\end{itemize}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: concept
+\begin{frame}[label=fs22-23]{The Text Code \texttt{NA} Is Parsed by Default}
+\begin{itemize}\fsitems[0.9em]
+\item The text \texttt{NA} is read as missing \FSKey{by default} in R through
+\texttt{read.csv} and in pandas through \texttt{read\_csv}, so neither tool
+needs to be told about it.
+\item The pandas reader also treats several other strings as missing \FSWarn{by default},
+including \texttt{N/A} and \texttt{null}, even when you never asked it to do so.
+\item A genuine category that happened to be coded with one of those strings
+would therefore \FSWarn{silently become missing}, and no warning would tell you.
+\item Excel behaves differently again, because a typed \texttt{NA} is ordinary
+text there, and only the error value \texttt{\#N/A} \FSGood{behaves as missing}.
+\end{itemize}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: concept
+\begin{frame}[label=fs22-24]{The Word \texttt{unknown} Fails Loudly, Which Helps}
+\begin{itemize}\fsitems[0.9em]
+\item The word \texttt{unknown} is \FSWarn{not} a default missing code in R or
+in pandas, so neither tool will remove it for you automatically.
+\item When you leave the word undeclared, it \FSWarn{flips a numeric column to text}, as
+the \texttt{sleep\_hours} column showed earlier in this topic.
+\item That failure is \FSGood{loud rather than silent}, and the loudness is a virtue,
+because it forces you to notice the problem.
+\item The rule that protects you is to \FSKey{declare} the missing codes at
+import, as the previous section did, and to record them in the codebook, because
+the defaults differ by tool and by column type.
+\end{itemize}
+\FSID{2.2.3}
+\end{frame}
+
+
+% FS-ID: 2.2.3 | FS-STAGE: concept, visual
+\begin{frame}[label=fs22-25]{Missing Codes, from Loud to Silent}
+The four costumes differ mainly in how loudly they fail, and the quieter a
+costume is, the more damage it can do before anyone notices.
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\small,align=center}]
+\node[fsok,text width=30mm] (a) {\textbf{\texttt{unknown}}\\\FSGood{Loud}: it flips the column to text.};
+\node[fsbox,text width=30mm,right=of a] (b) {\textbf{Blank cell}\\It becomes missing, or an empty string.};
+\node[fswarn,text width=30mm,right=of b] (c) {\textbf{\texttt{NA} text}\\It is parsed by default, even if genuine.};
+\node[fsbad,text width=30mm,right=of c] (d) {\textbf{$-99$ sentinel}\\\FSWarn{Silent}: it looks exactly like data.};
+\draw[fsarrow,line width=1.4pt] ([yshift=-4mm]a.south west)--([yshift=-4mm]d.south east);
+\node[font=\small\bfseries,FSError,below=7mm of b] {Danger grows as the failure gets quieter};
+\end{tikzpicture}
+\par}
+Your defence is the same at every point on the scale, because you
+\FSKey{declare the missing codes at import} and then check the
+\FSKey{usable $n$} that remains.
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fs22-26]{What a Sentinel Code Does to a Mean}
+\begin{proposition}
+Suppose $n$ valid values have mean $\bar x$, and suppose $k$ missing values are
+coded as a \FSConcept{sentinel number} $c$ and \FSWarn{wrongly included} in the calculation. Then the
+reported mean is shifted away from the true mean according to the formula
+\[
+\bar x_{\text{wrong}}=\bar x+\frac{k\,(c-\bar x)}{n+k}.
+\]
+\end{proposition}
+The formula shows that the \FSWarn{damage} depends on \FSKey{how many codes slipped in} and on
+\FSKey{how far the code sits} from the genuine values.
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fs22-27]{Proof of the Sentinel Shift Formula}
+\begin{proofup}
+The valid values sum to $n\bar x$ and the sentinel codes add a further $kc$ to
+the total, and the software then divides by $n+k$ entries altogether.
+\begin{align*}
+\bar x_{\text{wrong}}
+&=\frac{n\bar x+kc}{n+k}
+=\frac{(n+k)\bar x+k(c-\bar x)}{n+k}
+=\bar x+\frac{k\,(c-\bar x)}{n+k}.
+\end{align*}
+The \FSKey{shift is proportional} to how far the code sits from the real mean. Codes
+such as \FSNum{$-99$} and \FSNum{$999$} are chosen precisely because they stand out, so they do
+the \FSWarn{most damage of all} when an analyst misses them.
+\end{proofup}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: example, visual
+\begin{frame}[label=fs22-28]{Example: The $-99$ Commutes in Numbers}
+\begin{example}
+Suppose we summarise the commute column twice, once after recoding the two
+sentinel values and once while \FSWarn{wrongly keeping} them.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item The valid values give a mean commute of \FSNum{$45.45$} minutes from $n=58$
+students, while keeping the codes gives a mean of \FSWarn{$40.63$} minutes from $n=60$
+entries.
+\item The proposition predicts the shift exactly, because
+$2(-99-45.45)/60=-4.81$ minutes.
+\item The \FSGood{median barely moves}, since it changes only from $45.5$ minutes to
+$45.0$ minutes, but the standard deviation grows from $20.18$ minutes to $32.82$
+minutes.
+\item The mean and the standard deviation therefore absorb almost all of the
+damage, while the median \FSGood{resists it}.
+\end{itemize}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: example, visual
+\begin{frame}[label=fs22-29]{Example: The $-99$ Commutes in a Picture}
+The picture shows why the two \FSWarn{sentinel codes drag the mean} so far, even though
+every genuine commute lies between \FSNum{$5$} and \FSNum{$91$} minutes (\FSSynthetic{}).
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=12.8cm,height=4.2cm,xmin=-115,xmax=105,ymin=0,ymax=3,
+  title={Two $-99$ codes drag the mean: $45.45\to40.63$ min},
+  xlabel={commute (minutes)},ytick={1,2},yticklabels={with $-99$ kept,valid strip ($n=58$)}]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[x=commute_min,y=y,col sep=comma]{data/fig_commute_valid.csv};
+\node[font=\small,FSBlue,fill=white] at (axis cs:48,2.62) {all $58$ valid values; range $5$--$91$};
+\addplot[only marks,mark=x,mark size=4pt,line width=1.2pt,FSError]
+  table[x=commute_min,y=y,col sep=comma]{data/fig_commute_sentinel.csv};
+\addplot[FSTeal,line width=1.4pt,dashed,forget plot]
+  table[x=x,y=y,col sep=comma]{data/fig_commute_mean_valid.csv};
+\node[font=\small\bfseries,FSTeal,anchor=west,fill=white] at (axis cs:48,0.55) {valid mean $45.45$};
+\addplot[FSError,line width=1.4pt,dashed,forget plot]
+  table[x=x,y=y,col sep=comma]{data/fig_commute_mean_wrong.csv};
+\node[font=\small\bfseries,FSError,anchor=east,fill=white] at (axis cs:38,0.55) {wrong mean $40.63$};
+\node[font=\small\bfseries,FSError,fill=white,anchor=west] at (axis cs:-93,1.55) {two codes at $-99$};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: example
+\begin{frame}[label=fs22-30]{Example: Missing Is Not Zero}
+\begin{example}
+Suppose a second analyst fills the four missing sleep values with $0$, arguing
+that the column is now \FSWarn{complete} with $n=60$. We compare that analyst's mean with
+the correct mean.
+\end{example}
+\begin{solution*}
+\begin{itemize}\fsitems[0.8em]
+\item The correct calculation divides the recorded total by the recorded count,
+so the mean sleep is \FSNum{$386.8/56=6.91$} hours with $n=56$.
+\item The zero-filled calculation divides the same total by all $60$ rows, so
+the mean sleep falls to \FSWarn{$386.8/60=6.45$} hours with $n=60$.
+\item Zero is a \FSWarn{false measurement} that nobody reported, so any filling of
+missing values is an assumption that you must state and defend, and it is never
+mere tidying.
+\end{itemize}
+\end{solution*}
+\FSID{2.2.3}
+\end{frame}
+
+% FS-ID: 2.2.3 | FS-STAGE: example
+\begin{frame}[label=fs22-31]{The Same Warning in Other Settings}
+\begin{remark*}
+\begin{itemize}\fsitems[0.9em]
+\item A record that says no visit was recorded does \FSWarn{not mean that zero visits}
+took place, because the absence of a record is not a measurement of zero.
+\item A \FSWarn{silent sensor} is likewise not a zero reading, because the sensor may
+have failed rather than measured a genuine zero.
+\item In every setting, you should treat \FSConcept{missing} and \FSConcept{zero} as two
+different statements about the world, because they support different conclusions.
+\end{itemize}
+\end{remark*}
+\FSID{2.2.3}
+\end{frame}
+
+
+% FS-ID: 2.2.3 | FS-STAGE: example, visual
+\begin{frame}[label=fs22-32]{Example: A Sentinel Code in a Hospital Ward}
+\begin{example}
+Suppose a synthetic Hong Kong hospital ward file records systolic blood
+pressure for $40$ patients, with $38$ genuine readings whose mean is
+$128.0$ mmHg and two missing readings coded as $999$ (\FSSynthetic{}).
+\end{example}
+
+The proposition predicts the damage exactly, because
+$2(999-128.0)/40=\FSWarn{43.55}$ mmHg. A \FSKey{range check} catches the code
+at once, since no patient has a systolic pressure of $999$ mmHg, and recoding
+restores the \FSGood{usable $n=38$} and the mean of \FSNum{$128.0$} mmHg.
+\FSID{2.2.3}
+\end{frame}
+
+\begin{frame}{Example: A Sentinel Code in a Hospital Ward --- Figure}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=11.6cm,height=4.5cm,ybar,bar shift=0pt,bar width=52pt,
+  ymin=0,ymax=205,xmin=0.3,xmax=2.7,
+  title={Two $999$ codes lift the mean by $43.55$ mmHg},
+  ylabel={mmHg},xtick={1,2},xticklabels={{correct, $n=38$},{codes kept, $n=40$}},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  point meta=explicit symbolic]
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1pt]
+  table[x=x,y=mean_mmhg,meta=label,col sep=comma]{data/fig_hospital_correct.csv};
+\addplot[fill=FSError!40,draw=FSError,line width=1pt]
+  table[x=x,y=mean_mmhg,meta=label,col sep=comma]{data/fig_hospital_kept.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+\FSID{2.2.3}
+\end{frame}
+
+\section{First-Look Checklist}
+% FS-ID: 2.2.4 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-checklist]{Before the Checklist}
+\FSPredict{You may run only one check immediately after import --- dimensions, types, missing codes, or ranges. Which check would you run first, and what could the other three still hide if you stopped there?}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: concept, visual
+\begin{frame}[label=fs22-33]{The First-Look Checklist, in Order}
+You should run the \FSConcept{first-look checklist} \FSKey{immediately after import} and before any
+analysis, because each check assumes that the previous check has \FSGood{passed}.
+\relax{\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=29mm] (a) {\textbf{1. Dimensions}\\You check the rows, the columns and the grain.};
+\node[fsbox,text width=29mm,right=of a] (b) {\textbf{2. Types}\\You compare intended and stored types.};
+\node[fswarn,text width=29mm,right=of b] (c) {\textbf{3. Missing codes}\\You hunt for blanks, \texttt{NA} and $-99$.};
+\node[fsver,text width=29mm,right=of c] (d) {\textbf{4. Ranges and labels}\\You ask whether values are plausible and consistent.};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d);
+\node[font=\small\bfseries,FSNavy,below=6mm of b] {Only then should you begin to analyse};
+\end{tikzpicture}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: concept
+\begin{frame}[label=fs22-34]{Checklist Steps One and Two}
+\begin{itemize}\fsitems[0.9em]
+\item In the \FSConcept{dimensions} step, you confirm that the rows and columns match
+the codebook, and you confirm that the identifiers are \FSGood{unique} by checking that
+the \FSKey{row count equals the unique-identifier count}.
+\item In the \FSConcept{types} step, you confirm that every column is stored as its
+intended type requires, and you \FSWarn{investigate} any column where text appears in a
+place where numbers belong.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\small,align=center}]
+\node[fsok,text width=29mm] (a) {\textbf{1 Dimensions}};
+\node[fsok,text width=29mm,right=of a] (b) {\textbf{2 Types}};
+\node[fsbox,text width=29mm,right=of b] (c) {\textbf{3 Missing codes}};
+\node[fsbox,text width=29mm,right=of c] (d) {\textbf{4 Ranges/labels}};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: concept
+\begin{frame}[label=fs22-35]{Checklist Steps Three and Four}
+\begin{itemize}\fsitems[0.9em]
+\item In the \FSConcept{missing codes} step, you find every blank, text code and
+sentinel number, you declare and recode them, and you record the \FSKey{usable $n$} for
+each column.
+\item In the \FSConcept{ranges and labels} step, you confirm that sleep lies within
+\FSNum{$0$ to $24$} hours and that satisfaction lies within \FSNum{$1$ to $5$}, and you confirm
+that the category spellings are consistent throughout the file.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\small,align=center}]
+\node[fsbox,text width=29mm] (a) {\textbf{1 Dimensions}};
+\node[fsbox,text width=29mm,right=of a] (b) {\textbf{2 Types}};
+\node[fsok,text width=29mm,right=of b] (c) {\textbf{3 Missing codes}};
+\node[fsok,text width=29mm,right=of c] (d) {\textbf{4 Ranges/labels}};
+\draw[fsarrow,line width=1.2pt] (a)--(b); \draw[fsarrow,line width=1.2pt] (b)--(c);
+\draw[fsarrow,line width=1.2pt] (c)--(d);
+\end{tikzpicture}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: example
+\begin{frame}[label=fs22-36]{Example: First-Look Report for the Survey}
+The table records what the checklist finds when we apply it to the synthetic
+survey file, together with a verdict for each check (\FSSynthetic{}).
+\relax{\centering\small
+\begin{tabular}{@{}p{28mm}p{74mm}p{20mm}@{}}\toprule
+Check & Finding (synthetic file) & Verdict\\\midrule
+Dimensions & $60$ rows $\times$ $6$ columns; unique ids $60=60$ rows, so $0$ duplicated & \FSGood{pass}\\
+Types & \texttt{sleep\_hours} read as text (\texttt{unknown}) & \FSWarn{repair}\\
+Missing codes & $3$ blank, $1$ \texttt{unknown}, $2$ codes of $-99$ & \FSWarn{recode}\\
+Usable $n$ & sleep $56$, commute $58$, both $54$ & \FSKey{record}\\
+Ranges & sleep $5.2$--$9.0$ h; commute $5$--$91$ min; satisfaction $1$--$5$ & \FSGood{pass}\\
+Labels & $6$ faculties, counts $13,13,11,10,7,6$ sum to $60$ & pass\\
+\bottomrule
+\end{tabular}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: example
+\begin{frame}[label=fs22-37]{What the Repaired File Can and Cannot Support}
+\begin{fsinterpret}
+After recoding, the file supports statements about these $60$ synthetic
+students. For example, the mean sleep is \FSNum{$6.91$} hours with $n=56$, and the mean
+commute is \FSNum{$45.45$} minutes with $n=58$. The file supports \FSWarn{no statement about
+real CUHK students}, because the data are synthetic. The \FSConcept{scope} of a
+dataset is therefore part of the first look, and it is never an afterthought.
+\end{fsinterpret}
+\FSID{2.2.4}
+\end{frame}
+
+
+% FS-ID: 2.2.4 | FS-STAGE: example, visual
+\begin{frame}[label=fs22-38]{Example: The Checklist at an Air-Quality Station}
+Suppose a synthetic hourly file from a Sha Tin air-quality station holds
+$24$ rows of PM2.5 readings, with $20$ recorded hours whose mean is
+$30.0$ $\mu$g/m$^3$ and four missing hours coded as $-999$ (\FSSynthetic{}).
+
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[fssmall,width=11.6cm,height=3.5cm,ybar,bar shift=0pt,bar width=44pt,
+  ymin=-195,ymax=70,xmin=0.3,xmax=3.7,
+  title={One file, three means: only $30.0$ is correct},
+  ylabel={$\mu$g/m$^3$},xtick={1,2,3},
+  xticklabels={codes kept,zero-filled,correct},
+  nodes near coords,nodes near coords style={font=\small\bfseries},
+  point meta=explicit symbolic]
+\addplot[fill=FSError!40,draw=FSError,line width=1pt,nodes near coords style={font=\small\bfseries,yshift=-4.5mm}]
+  table[x=x,y=mean_pm25,meta=label,col sep=comma]{data/fig_pm25_kept.csv};
+\addplot[fill=FSAmber!50,draw=FSAmber,line width=1pt]
+  table[x=x,y=mean_pm25,meta=label,col sep=comma]{data/fig_pm25_zero.csv};
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1pt]
+  table[x=x,y=mean_pm25,meta=label,col sep=comma]{data/fig_pm25_correct.csv};
+\end{axis}
+\end{tikzpicture}
+\par}
+Keeping the codes gives the impossible mean of \FSWarn{$-141.5$} $\mu$g/m$^3$,
+which the \FSKey{range check} rejects because a concentration cannot be
+negative. Filling the gaps with zero gives \FSWarn{$25.0$} $\mu$g/m$^3$, which
+quietly understates the recorded mean of \FSNum{$30.0$} $\mu$g/m$^3$ by
+$5.0$ $\mu$g/m$^3$, or about $16.7\%$.
+\FSID{2.2.4}
+\end{frame}
+
+
+\section{Prompt, Code, Result: Importing and Checking with AI}
+% FS-ID: 2.2.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs22-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\FSPredict{Which prompt is more likely to produce checkable code --- the weak prompt below, or one that names the file, variables, types, missing-value codes and the checklist?}
+\begin{itemize}\fsitems[0.4em]
+\item A \FSWarn{weak prompt} names no file, variable, missing-value code or method, so the tool must guess --- most likely keeping the $-99$ codes and reporting \FSWarn{$40.63$} minutes.
+\item An \FSGood{improved prompt} states the role, describes the messy file exactly, and asks for runnable R and Python code whose counts we can audit.
+\item We now run the full cycle on the same survey file: prompt, code, result, then C.R.O.S.S. verification.
+\end{itemize}
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs22-prompt-full]{The Improved Prompt, in Full}
+\small Copy the block below exactly as shown; no other file is needed. Paste it into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only. The prompt continues on the next slide.
+\par\smallskip
+\textbf{Improved prompt (use this) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=9]{prompts/prompt_improved.txt}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-STAGE: prompt
+\begin{frame}[fragile,label=fs22-prompt-full2]{The Improved Prompt, in Full (continued)}
+\textbf{Improved prompt (continued) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=10,lastline=17]{prompts/prompt_improved.txt}
+\small Copy both parts together as one prompt.
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=1,lastline=12]{code/import_check.R}
+\begin{itemize}\fsitems[0.4em]
+\item The naive import comes first on purpose: base R guesses types, so \texttt{sleep\_hours} is stored as \FSWarn{character} because of \texttt{unknown}, while \texttt{commute\_min} stays integer with the $-99$ codes hidden inside it.
+\item Default to know: since R 4.0, \texttt{read.csv} keeps text as character (\texttt{stringsAsFactors = FALSE} is now the default), so \texttt{faculty} is not yet a factor.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=13,lastline=22]{code/import_check.R}
+\begin{itemize}\fsitems[0.4em]
+\item The argument \texttt{na.strings = c("", "NA", "unknown")} \FSKey{declares} all three text codes at import; the $-99$ sentinel is then recoded to \texttt{NA} explicitly, because no default removes it.
+\item Converting \texttt{faculty} with \texttt{factor()} makes its levels explicit, in alphabetical order, and \texttt{colSums(is.na(d))} prints the missing count for every column at once.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Rlang,firstline=23,lastline=30]{code/import_check.R}
+\begin{itemize}\fsitems[0.4em]
+\item Defaults to know: \texttt{mean}, \texttt{median} and \texttt{sd} return \texttt{NA} unless \texttt{na.rm = TRUE}, and \texttt{sd} divides by $n-1$. The helper \texttt{sm} applies all four summaries only after the recode.
+\item The partition tables close the checklist: faculty and year counts must each total $60$, and satisfaction must stay within $1$--$5$.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=1,lastline=13]{code/import_check.py}
+\begin{itemize}\fsitems[0.4em]
+\item The naive \texttt{pandas} import guesses too: \texttt{sleep\_hours} becomes \FSWarn{object} (text) because of \texttt{unknown}, while the blanks have already become \texttt{NaN} by default.
+\item Default to know: \texttt{read\_csv} treats blank, \texttt{NA}, \texttt{N/A} and \texttt{null} as missing unless \texttt{keep\_default\_na = False} --- but \texttt{unknown} and $-99$ are \FSWarn{not} defaults.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=14,lastline=23]{code/import_check.py}
+\begin{itemize}\fsitems[0.4em]
+\item The dictionary \texttt{na\_values=\{"sleep\_hours": ["unknown"], "commute\_min": [-99]\}} declares the remaining codes column by column, so a genuine $-99$ elsewhere would survive.
+\item \texttt{astype("category")} is the pandas analogue of an R factor, and \texttt{d.isna().sum()} prints the missing count for every column at once.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fs22-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,language=Python,firstline=24,lastline=31]{code/import_check.py}
+\begin{itemize}\fsitems[0.4em]
+\item Defaults to know: pandas \texttt{.mean()}, \texttt{.median()} and \texttt{.std()} skip \texttt{NaN} automatically, and \texttt{.std()} divides by $n-1$ (\texttt{ddof = 1}), unlike \texttt{numpy.std} which divides by $n$ by default.
+\item The partition counts close the checklist: faculty and year counts must each total $60$, and satisfaction must stay within $1$--$5$.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs22-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize]{outputs/import_check_r.txt}
+\small Verbatim output of running \texttt{code/import\_check.R} with Rscript (R 4.3.3), shipped as \texttt{outputs/import\_check\_r.txt}; not typed by hand.
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs22-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize]{outputs/import_check_python.txt}
+\small Verbatim output of running \texttt{code/import\_check.py} (Python 3.12.3, pandas 2.1.4), shipped as \texttt{outputs/import\_check\_python.txt}; versions are printed in the outputs.
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: output
+\begin{frame}[label=fs22-reading-output]{Reading the Output: Before, After, and What Changed}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: both tools read \FSNum{$60\times 6$}, find $60$ unique ids with $0$ duplicates, and count $3$ blank sleep cells, $1$ \texttt{unknown} and $2$ codes of $-99$. Every later number rests on these counts.
+\item \FSWarn{Before} recoding, the commute mean is $40.63$ minutes with $n=60$, and sleep has no mean at all, because the column is still text. A fluent answer that reports only $40.63$ has skipped the checklist.
+\item \FSGood{After} recoding, sleep is numeric with usable $n=56$, mean \FSNum{$6.91$} hours, median $7.0$, standard deviation $0.83$ and range $5.2$--$9.0$; commute has usable $n=58$, mean \FSNum{$45.45$} minutes, median $45.5$, standard deviation $20.18$ and range $5$--$91$; both together give $n=54$.
+\item The \FSKey{partition checks} close the loop: faculty counts and year counts each total $60$, and satisfaction stays within $1$--$5$, exactly as the first-look report promised.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: output
+\begin{frame}[label=fs22-compare]{Comparing R and Python: Where Defaults Differ}
+\small\begin{itemize}\fsitems[0.3em]
+\item \FSKey{Missing strings.} R needs \texttt{na.strings} to declare blank, \texttt{NA} and \texttt{unknown}; pandas already treats blank, \texttt{NA}, \texttt{N/A} and \texttt{null} as \texttt{NaN} by default, so only \texttt{unknown} had to be declared. An undeclared blank stays as \texttt{""} in an R character column, while pandas shows \texttt{NaN} at once.
+\item \FSKey{Type inference.} One \texttt{unknown} flips sleep to character in R and to object in pandas. After recoding, R stores sleep as numeric but commute as integer with integer \texttt{NA}s, whereas pandas promotes commute to \texttt{float64}, because \texttt{NaN} is a floating-point value.
+\item \FSKey{The $-99$ sentinel.} Neither tool removes $-99$ by default: it is a perfectly good integer in both, which is why the before-mean of $40.63$ appears in both outputs and why the recode must be written out.
+\item \FSKey{Factor versus category.} R \texttt{factor()} lists faculty levels alphabetically (Arts to Social Science); pandas \texttt{value\_counts()} lists categories by frequency (Arts and Business first). The counts agree; only the ordering default differs.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs22-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+The output changes from a guess to an explained fix that you can re-run --- for example, when \texttt{mean} on a character column returns \texttt{NA} with a warning.
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the defaults) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+This is how the blank-versus-\texttt{NaN} difference above would surface.
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs22-followups2]{Follow-Up Prompts (continued)}
+\textbf{Follow-up prompt 3 (check the checklist) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+A good answer adds the partition totals and ranges, rather than defending the first summary.
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+Here the summaries agree to the printed decimals, and the only differences are storage types and category ordering --- agreement is a check, not a proof that the method suits the question. The lesson is that \FSGood{better prompts produce more checkable imports}: every follow-up above forces the tool to expose a count, a type or a default that the weak prompt hid.
+\FSID{2.2.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 2.2.4 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-cross]{Before We Verify}
+\FSPredict{An AI reports ``mean commute $40.63$ minutes, $n=60$'' for the file you have just checked. Which step of C.R.O.S.S. catches the error first --- Count, Recompute, Other tools, Principles, or Sources and scope?}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs22-39]{AI and Verification: A Fluent, Wrong First Look}
+\begin{fsai}[AI output (illustrative, unverified)]
+``I imported your survey ($n=60$). Mean commute is $40.63$ minutes and mean sleep
+is $6.91$ hours, so students commute about $41$ minutes and sleep just under
+$7$ hours.''
+\end{fsai}
+The answer sounds \FSWarn{fluent and confident}, but it is exactly the \FSWarn{before} number from our own output above, and the \FSConcept{C.R.O.S.S.} routine \FSGood{catches the
+error} at its first two steps. We audit the same output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret.
+\relax{\centering
+\begin{tikzpicture}[node distance=2.5mm,every node/.style={font=\small,align=center}]
+\node[fsver,text width=24mm] (c) {\textbf{C} Count};
+\node[fsver,text width=24mm,right=of c] (r) {\textbf{R} Recompute};
+\node[fsbox,text width=24mm,right=of r] (o) {\textbf{O} Other tools};
+\node[fsver,text width=24mm,right=of o] (s1) {\textbf{S} Principles};
+\node[fsver,text width=24mm,right=of s1] (s2) {\textbf{S} Sources/scope};
+\draw[fsarrow,line width=1.2pt] (c)--(r); \draw[fsarrow,line width=1.2pt] (r)--(o);
+\draw[fsarrow,line width=1.2pt] (o)--(s1); \draw[fsarrow,line width=1.2pt] (s1)--(s2);
+\node[font=\small\bfseries,FSTeal,above=2mm of r] {C.R.O.S.S. catches it at Count and Recompute};
+\end{tikzpicture}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs22-40]{Verifying the AI Answer by Counting and Recomputing}
+\begin{itemize}\fsitems[0.9em]
+\item When you \FSKey{count}, you find that the usable sample size is $58$ for
+commute and $56$ for sleep, rather than the single value of $60$ that the AI
+reported, because the $-99$ codes were kept as if they were data \FSHcode{H1}.
+\item When you \FSKey{recompute}, you find that the mean commute is
+\FSNum{$2636/58=45.45$} minutes rather than \FSWarn{$40.63$} minutes, even though the mean sleep
+of $386.8/56=6.91$ hours is correct.
+\item Checking one number is therefore not enough, because a fluent answer can
+mix a correct number with a \FSWarn{wrong one} in the same sentence.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs22-41]{Verifying the AI Answer by Principles and Scope}
+\begin{itemize}\fsitems[0.5em]
+\item The \FSKey{principles} step reminds you that a sentinel code is \FSWarn{not a
+measurement}, so it must never enter a mean. The code for this error stays
+\FSHcode{H1}, the same code as on the previous slide, because there is one distinct
+error here --- the data were misread when $-99$ was treated as a commute --- and the
+arithmetic behind $40.63$ is correct for that misread input. \FSHcode{H2} would
+instead mean a wrong method, or a summary that does not fit the variable's type,
+such as averaging faculty labels; naming the principle that exposes an error does
+not create a second error to code.
+\end{itemize}
+\FSID{2.2.4}
+\end{frame}
+
+% FS-ID: 2.2.4 | FS-STAGE: ai, verify
+\begin{frame}[label=fs22-41b]{Verifying the AI Answer by Scope (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSKey{sources and scope} step reminds you that synthetic data support
+\FSWarn{no claim about real students}, however fluent the claim sounds \FSHcode{H4}.
+\item The AI answer therefore \FSWarn{fails twice over}, because its commute mean is
+wrong for these $60$ synthetic students and its conclusion overreaches the scope
+of the data altogether.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={font=\small,align=center}]
+\node[fsbad,text width=60mm] (a) {\textbf{Wrong number}\\The commute mean kept the $-99$ codes.};
+\node[fsbad,text width=60mm,right=of a] (b) {\textbf{Overreached scope}\\Synthetic students are not real students.};
+\end{tikzpicture}
+\par}
+\FSID{2.2.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 2.2 | FS-STAGE: predict
+\begin{frame}[label=fs22-predict-exercises]{Before the Exercises}
+\FSPredict{The exercise file \texttt{exercise\_library\_synthetic.csv} has 12 rows, and its \texttt{loan\_days} column contains one blank, one \texttt{NA} and one $-99$. Before computing, predict the usable $n$ for \texttt{loan\_days}, and say whether keeping the $-99$ code raises or lowers the mean.}
+\FSID{2.2}
+\end{frame}
+
+% FS-ID: 2.2.1, 2.2.2, 2.2.3, 2.2.4 | FS-STAGE: practice
+\begin{frame}[label=fs22-42]{Exercise 1: Importing a Library File in Two Tools}
+\begin{enumerate}\fsitems[0.9em]
+\item The file \texttt{data/exercise\_library\_synthetic.csv} records 12 library members with columns \texttt{member\_id}, \texttt{branch}, \texttt{member\_type}, \texttt{loan\_days} (days; missing coded as blank, \texttt{NA} or $-99$) and \texttt{satisfaction\_1to5} (\FSSynthetic{}). Import it in Excel and also in R or Python. Report the \FSKey{numbers of rows and columns} in each tool, together with the \FSKey{usable $n$} and mean for \texttt{loan\_days}. Where do the tools disagree, and why do they disagree?
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs22-42-answer]{Answer: Exercise 1: Importing a Library File in Two Tools}
+\FSAnswer{The dimensions are \FSNum{$12\times 5$} in every tool. The usable sample size for \texttt{loan\_days} is \FSNum{$9$}, because one blank, one \texttt{NA} and one $-99$ code are all missing, and the nine recorded loans total $150$ days, giving a mean of \FSNum{$16.67$} days with median $16$ days. The Excel function \texttt{COUNT} counts numbers, so it reports $10$ for \texttt{loan\_days}, because the $-99$ code \emph{is} a number as far as Excel is concerned, and its \texttt{AVERAGE} is the \FSWarn{wrong value of $5.10$} days. In R or Python, after you declare the missing codes, the mean is $16.67$ days with $n=9$. The disagreement therefore comes from default missing-code parsing, and not from the data themselves.}
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.2.1, 2.2.2, 2.2.3, 2.2.4 | FS-STAGE: practice
+\begin{frame}[label=fs22-43]{Exercise 2: The Sentinel Shift by Hand}
+\begin{enumerate}\setcounter{enumi}{1}\fsitems[0.9em]
+\item Suppose a variable has the valid values $14$, $21$ and $28$, together with one missing value that is coded as $-99$. Compute the \FSGood{correct mean} and the \FSWarn{wrong mean} that results when the code is kept, and check the shift between them with the proposition in ``What a Sentinel Code Does to a Mean''.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs22-43-answer]{Answer: Exercise 2: The Sentinel Shift by Hand}
+\FSAnswer{The correct mean is \FSNum{$21.00$}, because the three valid values sum to $63$. The wrong mean is \FSWarn{$(63-99)/4=-9.00$}, because the code drags the total below zero. The shift is therefore $-30.00$, and the proposition predicts the same shift, since $1\times(-99-21)/4=-30.00$.}
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.2.1, 2.2.2, 2.2.3, 2.2.4 | FS-STAGE: practice
+\begin{frame}[label=fs22-44]{Exercise 3: Verifying Two Partitions}
+\begin{enumerate}\setcounter{enumi}{2}\fsitems[0.9em]
+\item Tabulate the variables \texttt{branch} and \texttt{member\_type} in the exercise library file. Verify that both sets of counts \FSGood{sum to $12$}, and state what a \FSWarn{failed sum} would have meant.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs22-44-answer]{Answer: Exercise 3: Verifying Two Partitions}
+\FSAnswer{The branch counts are $5$ for Sha Tin, $4$ for Ma On Shan and $3$ for Tai Po, and the member-type counts are $5$ adults, $4$ students and $3$ seniors, and both sets of counts sum to \FSNum{$12$}. A \FSWarn{failed sum} would have meant that a category had been split, duplicated or lost during the import.}
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.2.1, 2.2.2, 2.2.3, 2.2.4 | FS-STAGE: practice
+\begin{frame}[label=fs22-45]{Exercise 4: Two Means, Two Different Verdicts}
+\begin{enumerate}\setcounter{enumi}{3}\fsitems[0.9em]
+\item Suppose a classmate reports that the mean \texttt{member\_id} in the exercise library file is $106.5$ and that the mean satisfaction is $3.83$. Explain, using the distinction between \FSConcept{intended type} and \FSConcept{stored type}, why \FSWarn{neither number should be reported as it stands}. State what extra labelling and accompanying summaries would be needed before the satisfaction code mean could be reported at all, and why no such rescue exists for \texttt{member\_id}.
+\end{enumerate}
+(Answer in the self-study build.)
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only)
+\begin{frame}[label=fs22-45-answer]{Answer: Exercise 4: Two Means, Two Different Verdicts}
+\FSAnswer{The two means fail for different reasons, even though both variables are stored as integers, because the intended type, not the stored type, decides what a summary means. The variable \texttt{member\_id} is an identifier: its numbers are arbitrary labels, renumbering the members would change the mean of $106.5$ without changing any member, and no labelling can rescue it, so it should never be reported. The variable \texttt{satisfaction\_1to5} is ordinal: the bare value $3.83$ silently assumes that the gap from $1$ to $2$ equals the gap from $4$ to $5$, which the scale does not promise. The preferred report is therefore the distribution and the median category --- here the counts for scores $1$ to $5$ are $0$, $1$, $3$, $5$ and $3$, with median category $4$. A code mean may be reported only beside that distribution and median, and only as an explicitly labelled modelling choice, for example ``mean of the $1$--$5$ codes is $3.83$, assuming equal gaps between adjacent categories''; it must never be presented as a measured amount of satisfaction in its own units.}
+\FSID{2.2.1, 2.2.2, 2.2.3, 2.2.4}
+\end{frame}
+\fi
+
+% FS-ID: 2.2 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs22-prompt-card]{Prompt Card: Importing and Checking}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the import reproducible. Use Copilot on your CUHK account, with synthetic or approved open data only.
+\FSID{2.2}
+\end{frame}
+
+\section*{Appendix: Copy-Ready Prompts}
+% FS-ID: 2.2 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-weak]{Appendix: Copy-Ready Prompts}
+\small Every prompt in this deck is repeated in this appendix, complete and copy-ready. Copy each block directly from the slide; no other file is needed.
+\par\smallskip
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+It names no file, no variable, no missing-value code and no method, so the tool must guess --- and its most likely guess keeps the $-99$ codes and reports $40.63$ minutes with $n = 60$.
+\FSID{2.2}
+\end{frame}
+
+% FS-ID: 2.2 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-improved]{Appendix: Copy-Ready Prompts}
+\textbf{Improved prompt (use this) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=9]{prompts/prompt_improved.txt}
+\small The prompt continues on the next slide; copy both parts together as one prompt.
+\FSID{2.2}
+\end{frame}
+
+% FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-improved2]{Appendix: Copy-Ready Prompts}
+\textbf{Improved prompt (continued) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=10,lastline=17]{prompts/prompt_improved.txt}
+\small Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{2.2}
+\end{frame}
+
+% FS-ID: 2.2 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-followups12]{Appendix: Copy-Ready Prompts}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the defaults) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+\FSID{2.2}
+\end{frame}
+
+% FS-ID: 2.2 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-followups34]{Appendix: Copy-Ready Prompts}
+\textbf{Follow-up prompt 3 (check the checklist) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+\FSID{2.2}
+\end{frame}
+
+% FS-ID: 2.2 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs22-app-card]{Appendix: Copy-Ready Prompts}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+\FSID{2.2}
+\end{frame}

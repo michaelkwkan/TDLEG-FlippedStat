@@ -1,0 +1,1185 @@
+% Topic E4.3 Principal component analysis | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. All data synthetic (seed 41 main,
+% seed 43 transfer), shipped in data/ and asserted by
+% data/verify_E4_3_v14.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Variance Explained}
+% FS-ID: E4.3.1 | FS-STAGE: predict
+\begin{frame}[label=fse43-predict-variance]{Predict First: Variance Explained}
+\FSPredict{Four correlated variables describe each neighbourhood. Predict: if we replace them by the single best weighted combination, roughly what share of the total variance could that one axis keep --- a quarter, a half, or nearly all of it? Keep your answer; this section prices it.}
+\FSLO{E4.LO2 --- Carry out principal component analysis, choose the number of components and state what is lost.}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: question
+\begin{frame}[label=fse43-question]{Can Four Numbers Become Two Without Lying?}
+\begin{itemize}\fsitems[0.9em]
+\item Topic E4.2 left us with \FSKey{four correlated variables} for each
+synthetic neighbourhood. \FSSynthetic
+\item We now ask whether we can replace those four variables by a smaller
+number of new axes.
+\item Each new axis will be a \FSConcept{weighted combination} of the
+standardised variables.
+\item We shall order the new axes by how much \FSKey{variance} each axis
+captures.
+\item Our aim is to keep only two axes while losing as little variance as
+possible, and to state the loss honestly.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: question
+\begin{frame}[label=fse43-audit-refuse]{What We Shall Audit, and What We Shall Refuse}
+\begin{itemize}\fsitems[0.8em]
+\item Principal component analysis, which we shall abbreviate as
+\FSConcept{PCA}, stands on the correlation and Z-score machinery of the
+earlier topics in this unit.
+\item The warnings about outliers from those topics also apply here, and
+they apply with interest, because a single extreme profile can bend an
+axis towards itself.
+\item We shall audit three outputs, namely the \FSKey{eigenvalues}, the
+\FSKey{loadings}, and the \FSKey{scores}.
+\item We shall refuse the claim that a component is a real-world cause
+merely because it has a catchy name.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse43-definition]{Principal Components as Variance-Maximising Contrasts}
+\begin{definition}
+Suppose that $Z$ denotes the standardised data, and suppose that $R$ denotes
+the correlation matrix. The \FSConcept{first principal component} is the unit
+vector $v_1$ that maximises $\Var(Zv_1)$. The second principal component
+maximises the variance subject to the condition $v_2\perp v_1$, and the
+remaining components are defined in the same way. The maximisers are
+eigenvectors of $R$, so they satisfy $Rv_k=\lambda_kv_k$, and the variance
+of the $k$th component is $\Var(Zv_k)=\lambda_k$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The number $\lambda_k$ is called the \FSKey{eigenvalue} of the $k$th
+component.
+\item The entries of the vector $v_k$ are the weights that define that
+component.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: concept
+\begin{frame}[label=fse43-contrast]{Each Component Is a Contrast}
+\begin{itemize}\fsitems[0.9em]
+\item Each component is a \FSConcept{contrast} between the original
+variables.
+\item Loadings with opposite signs mark variables that trade off against
+each other along that axis.
+\item The quantities $Zv_k$ are called the \FSKey{scores}, and they give the
+coordinates of the cases on the new axes.
+\item The score columns are mutually \FSGood{uncorrelated}, and this
+property holds by construction.
+\item We have therefore rotated the data onto new axes without yet
+discarding any of the original information.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: proof
+\begin{frame}[label=fse43-trace]{Total Variance Is Conserved}
+\begin{proposition}
+Suppose that $R$ is a $p\times p$ correlation matrix. Then the eigenvalues
+of $R$ sum to $p$, and the $k$th principal component explains the proportion
+$\lambda_k/p$ of the total variance.
+\end{proposition}
+\begin{proofup}
+The sum of the eigenvalues equals the trace of the matrix, so we have
+\[
+\sum_k\lambda_k=\operatorname{trace}(R).
+\]
+Every diagonal entry of a correlation matrix is equal to $1$, so the trace
+is equal to $p$. Each standardised variable therefore contributes one unit
+of variance, and PCA redistributes that variance without ever creating new
+variance. \qed
+\end{proofup}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-eigenvalues]{The Eigenvalues in Our Synthetic File}
+\begin{itemize}\fsitems[0.9em]
+\item In our file, the four eigenvalues are
+$\lambda=(\FSNum{2.263},\,\FSNum{1.255},\,0.295,\,0.187)$.
+\FSSynthetic
+\item These four eigenvalues sum to $4.000$, as the proposition on the slide
+``Total Variance Is Conserved'' requires.
+\item The first component explains $2.263/4=\FSNum{56.6\%}$ of the total
+variance.
+\item The second component explains a further $\FSNum{31.4\%}$ of the total
+variance.
+\item The first two components together therefore explain $\FSNum{87.9\%}$
+of the total variance.
+\item The phrase \FSConcept{variance explained} refers only to the variance
+of these four standardised variables in this dataset, and it refers to
+nothing more.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: example, visual
+\begin{frame}[label=fse43-fig-variance]{Variance Explained, Component by Component}
+We now display the percentage of variance that each component explains, and
+the four bars sum to $100\%$ because the eigenvalues sum to $p=4$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.0cm,ybar,bar shift=0pt,
+  title={PC1 56.6\% and PC2 31.4\%: two axes keep 87.9\% of variance},
+  xlabel={component},ylabel={variance explained (\%)},
+  xmin=0.4,xmax=4.6,ymin=0,ymax=68,xtick={1,2,3,4},
+  xticklabels={PC1,PC2,PC3,PC4},
+  nodes near coords,
+  nodes near coords style={font=\small,/pgf/number format/fixed,
+  /pgf/number format/precision=1}]
+\addplot[bar width=26pt,fill=FSBlue!55,draw=FSNavy]
+  table[x=comp,y=pct,col sep=comma]{data/fig_variance.csv};
+\node[font=\small,anchor=east] at (axis cs:4.55,63) {$n=60$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-cost]{What Dropping Two Components Costs Us}
+\begin{itemize}\fsitems[0.9em]
+\item If we drop the third and fourth components, then we discard
+$\FSNum{12.1\%}$ of the total variance.
+\item If we reconstruct the standardised data from only two components,
+then the root mean squared error is $\FSNum{0.34}$ z-units for each entry.
+\item Whether this loss matters depends on the \FSKey{use} that we intend
+to make of the components.
+\item The loss might be acceptable when we are screening neighbourhoods for
+further study.
+\item The same loss would not be acceptable when we are pricing rent.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-covariance]{Correlation PCA Versus Covariance PCA}
+\begin{itemize}\fsitems[0.8em]
+\item We could instead run PCA on the \FSConcept{covariance matrix}, and
+the first component would then explain $\FSNum{62.1\%}$ of the total
+variance.
+\item Its eigenvector would be $(-0.19,-0.35,-0.75,0.52)$, and this vector
+is dominated by the density loading of $-0.75$.
+\item Density dominates simply because it has the largest variance, namely
+$98.4$, in its chosen units.
+\item Covariance PCA answers the question of where the raw spread lies.
+\item Correlation PCA answers the question of where the shared pattern lies
+when each variable receives one vote.
+\item The two percentages have different denominators, so the larger one is
+not \FSWarn{better}; it is merely answering a different question.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+% FS-ID: E4.3.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-defaults]{Units and Software Defaults Can Change the Answer}
+\begin{itemize}\fsitems[0.5em]
+\item If we rewrote density per hectare instead of per km$^2$, then
+covariance PCA would change completely.
+\item The same change of units would leave correlation PCA completely
+unchanged, as we saw in Topic E4.2.
+\item Software defaults also differ between packages, so we must never
+assume that scaling has happened.
+\item The R function \texttt{prcomp} centres the variables but does not
+scale them unless we set \texttt{scale. = TRUE}.
+\item The Python library \texttt{sklearn} likewise centres the variables
+but does not scale them, so standardisation must be done explicitly first.
+\item Our prompt must therefore state the \FSKey{scaling choice}, and our
+audit must check that the choice was followed.
+\end{itemize}
+\FSID{E4.3.1}
+\end{frame}
+
+\section{Scree Plot}
+% FS-ID: E4.3.2 | FS-STAGE: predict
+\begin{frame}[label=fse43-predict-scree]{Predict First: Scree Plot}
+\FSPredict{The eigenvalues are $2.263$, $1.255$, $0.295$ and $0.187$. Predict: where would you draw the elbow, and would a rule that keeps every eigenvalue above $1$ agree with your eye? Keep your answer; this section tests both devices.}
+\FSID{E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.2 | FS-STAGE: concept, visual
+\begin{frame}[label=fse43-fig-scree]{The Scree Plot and the Elbow That Isn't a Rule}
+We now plot each eigenvalue against its component number.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.0cm,
+  title={Eigenvalues 2.26, 1.26, 0.30, 0.19: elbow after PC2},
+  xlabel={component},ylabel={eigenvalue $\lambda$},
+  xmin=0.7,xmax=4.3,ymin=0,ymax=2.7,xtick={1,2,3,4},
+  legend pos=north east]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.6pt]
+  table[x=comp,y=eigenvalue,col sep=comma]{data/fig_scree.csv};
+\addlegendentry{eigenvalues}
+\addplot[FSError,dashed,line width=1pt,domain=0.7:4.3]{1};
+\addlegendentry{Kaiser line $\lambda=1$}
+\node[font=\small,anchor=east] at (axis cs:4.25,0.35) {$n=60$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-elbow-kaiser]{Reading the Elbow and the Kaiser Line}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{elbow} in this scree plot occurs after the second
+component.
+\item The \FSConcept{Kaiser rule} keeps every component whose eigenvalue
+exceeds $1$, so it keeps the first two components here, and the elbow and
+the Kaiser rule therefore agree in this example.
+\item Both devices are nevertheless only \FSWarn{heuristics}, and neither
+device is a proof.
+\item With $p=4$ variables and $n=60$ cases, sampling noise moves the
+eigenvalues from sample to sample.
+\item We should therefore report the rule that we used, and we should check
+how sensitive the answer is to that rule.
+\item We should not report a single number of components as though it were
+the only possible answer.
+\end{itemize}
+\FSID{E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-choose-k]{Choosing $k$ by Variance and by Use}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{variance target} criterion asks us to keep enough
+components to reach a stated share of the variance.
+\item In our example, keeping $k=2$ components gives us $\FSNum{87.9\%}$ of
+the variance, and keeping $k=3$ components gives us $\FSNum{95.3\%}$.
+\item The target is a decision, and we should state it in advance where
+possible.
+\item The \FSConcept{reconstruction and use} criterion asks what the
+components will be used for.
+\item If the components will feed a later model, then we should choose $k$
+by the validated performance of that model.
+\item In that situation, we should not choose $k$ by the scree plot alone.
+\end{itemize}
+\FSID{E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-stability]{Choosing $k$ by Stability, and Refusing a Latent Claim}
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{stability} criterion asks whether the components
+survive a resampling of the cases.
+\item We can bootstrap the cases, or we can split the cases into two halves
+and compare the two solutions.
+\item If the loadings flip or swap their order, then the components are not
+solid enough to name.
+\item With $n=60$ cases and $p=4$ variables, this check is cheap, and we
+should treat it as mandatory.
+\item We must refuse the claim that the elbow proves that two latent
+factors exist.
+\item PCA describes the geometry of the variance, whereas a latent-factor
+claim needs a factor model and evidence beyond an elbow.
+\end{itemize}
+\FSID{E4.3.2}
+\end{frame}
+
+\section{Loadings}
+% FS-ID: E4.3.3 | FS-STAGE: predict
+\begin{frame}[label=fse43-predict-loadings]{Predict First: Loadings}
+\FSPredict{Density and rent rise together, and both fall as green space rises. Predict the signs of these three variables on the first component, and say whether flipping every sign would change the component. Keep your answer; this section checks it.}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: example
+\begin{frame}[label=fse43-loadings-table]{Loadings: Reading the First Contrast}
+Eigenvector loadings, with density on PC1 and commute on PC2 positive by
+our sign convention:
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}\toprule
+variable & PC1 loading & PC2 loading\\\midrule
+rent & $0.49$ & $-0.54$\\
+commute & $0.28$ & $0.78$\\
+density & $0.59$ & $-0.19$\\
+green space & $-0.58$ & $-0.27$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The first component contrasts density and rent, which load positively,
+against green space, which loads negatively.
+\item Commute also loads positively on the first component, but its loading
+is comparatively weak.
+\item We may therefore describe the first component as an \FSConcept{urban
+intensity} axis, while remembering that the name is only a mnemonic.
+\end{itemize}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: example, visual
+\begin{frame}[label=fse43-fig-loadings]{Loadings as a Picture: Two Contrasts}
+The same loadings are easier to compare as bars, and each column of bars has
+squared length $1$ because each eigenvector is a unit vector.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=5.0cm,ybar,bar width=13pt,
+  title={Eigenvector loadings: PC1 contrasts density/rent with green space},
+  xlabel={variable},ylabel={eigenvector loading},
+  xmin=0.4,xmax=4.6,ymin=-0.95,ymax=0.95,xtick={1,2,3,4},
+  xticklabels={rent,commute,density,green},
+  legend pos=north east]
+\addplot[fill=FSBlue!55,draw=FSNavy]
+  table[x=var,y=pc1,col sep=comma]{data/fig_loadings.csv};
+\addlegendentry{PC1}
+\addplot[fill=FSTeal!55,draw=FSTeal]
+  table[x=var,y=pc2,col sep=comma]{data/fig_loadings.csv};
+\addlegendentry{PC2}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-loadings-second]{Loadings: Reading the Second Contrast}
+\begin{itemize}\fsitems[0.8em]
+\item The second component contrasts commute, whose loading is
+$\FSNum{0.78}$, against rent, whose loading is $\FSNum{-0.54}$.
+\item A high score on this axis therefore combines a long commute with
+cheaper rent.
+\item We may describe the second component as an \FSConcept{accessibility}
+axis.
+\item The signs of the loadings are nevertheless \FSWarn{arbitrary}, because
+we could replace $v$ by $-v$ throughout.
+\item If we flipped the sign of $v$, then every score would flip its sign
+as well.
+\item Only the \FSKey{contrast} between the variables is real, and the
+chosen sign convention is not real.
+\end{itemize}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: concept, proof
+\begin{frame}[label=fse43-two-loadings]{Two Kinds of ``Loading'' --- Do Not Mix Them}
+\begin{proposition}
+Suppose that $v_{jk}$ is the entry for variable $j$ in the eigenvector of
+the $k$th component. Then the correlation between variable $j$ and the
+scores of the $k$th component is $v_{jk}\sqrt{\lambda_k}$.
+\end{proposition}
+\begin{proofup}
+We first compute the covariance, and we obtain
+\[
+\operatorname{cov}(Z_j,Zv_k)=(Rv_k)_j=\lambda_kv_{jk}.
+\]
+We then divide by $\mathrm{SD}(Z_j)=1$ and by
+$\mathrm{SD}(Zv_k)=\sqrt{\lambda_k}$. The resulting correlation is
+$v_{jk}\sqrt{\lambda_k}$, as claimed. \qed
+\end{proofup}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-which-loading]{Which Loading Has the Software Printed?}
+\begin{itemize}\fsitems[0.8em]
+\item Density correlates $0.59\sqrt{2.263}=\FSNum{0.89}$ with the first
+component.
+\item Green space correlates $\FSNum{-0.87}$ with the first component.
+\item Commute correlates only $\FSNum{0.42}$ with the first component.
+\item Some software prints the \FSConcept{eigenvector entries}, and other
+software prints these \FSConcept{correlations}.
+\item Both quantities are called loadings, even though they are numerically
+different.
+\item We must therefore ask what the printed loading measures, and we must
+ask how it has been scaled.
+\item We must answer both questions before we attempt any interpretation.
+\end{itemize}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-naming]{Naming Components Without Inventing Causes}
+\begin{itemize}\fsitems[0.8em]
+\item The names \FSConcept{urban intensity} and \FSConcept{accessibility}
+are mnemonics for the loading patterns that we have just read.
+\item Our data were generated from latent urban and access factors, so the
+names happen to match the generator. \FSSynthetic
+\item Real data never guarantee such a match between a name and a generating
+mechanism.
+\item A name is therefore a \FSKey{hypothesis}, and it predicts how the
+loadings should look in new data.
+\item The name could fail that test in another year or in another city.
+\end{itemize}
+\FSID{E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-unmeasured]{A Component Cannot Measure What Was Never Measured}
+\begin{itemize}\fsitems[0.8em]
+\item Variables that are not in the file cannot load on any component.
+\item Income, school quality, and air pollution are absent from our file,
+so none of them can load here.
+\item A component therefore cannot be socioeconomic status if no such
+variable was measured.
+\item We can transfer the same caution to a profile of CUHK students.
+\item Suppose that such a profile recorded study hours, sleep, screen time,
+and commute time.
+\item A component contrasting study time with screen time would not yet be
+\FSWarn{diligence}, because it would first have to predict something
+external.
+\end{itemize}
+\FSID{E4.3.3}
+\end{frame}
+
+\section{Scores}
+% FS-ID: E4.3.4 | FS-STAGE: predict
+\begin{frame}[label=fse43-predict-scores]{Predict First: Scores}
+\FSPredict{Profile A is dense, expensive, green-poor and close to work. Predict whether its first-component score will be positive or negative, and whether it will be near zero or clearly away from zero. Keep your answer; the worked score will settle it.}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: concept, visual
+\begin{frame}[label=fse43-fig-score-sd]{Scores: Each Neighbourhood on the New Axes}
+The scores $Zv_k$ place each neighbourhood on the new axes; the
+first-component scores range from $\FSNum{-3.09}$ to $\FSNum{4.17}$, with
+standard deviation $\sqrt{2.263}=1.50$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=4.5cm,ybar,bar shift=0pt,
+  title={Score spread matches eigenvalues: SDs 1.50, 1.12, 0.54, 0.43},
+  xlabel={component},ylabel={score SD $\sqrt{\lambda}$},
+  xmin=0.4,xmax=4.6,ymin=0,ymax=1.8,xtick={1,2,3,4},
+  xticklabels={PC1,PC2,PC3,PC4},
+  nodes near coords,
+  nodes near coords style={font=\small,/pgf/number format/fixed,
+  /pgf/number format/precision=2}]
+\addplot[bar width=26pt,fill=FSTeal!55,draw=FSTeal]
+  table[x=comp,y=sd,col sep=comma]{data/fig_score_sd.csv};
+\node[font=\small,anchor=east] at (axis cs:4.55,1.62) {$n=60$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: concept, visual
+\begin{frame}[label=fse43-fig-scores]{A Score Plot Is a Map of Profiles}
+Each point is one neighbourhood, and nearby points have similar profiles in
+the standardised, variance-weighted sense of Topic E4.2. \FSSynthetic
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=11.5cm,height=5.2cm,
+  title={PC1 (urban intensity) against PC2 (accessibility), $n=60$},
+  xlabel={PC1 score},ylabel={PC2 score},
+  xmin=-3.6,xmax=4.7,ymin=-3.2,ymax=3.2]
+\addplot[only marks,mark=*,mark size=2.2pt,FSBlue]
+  table[x=pc1,y=pc2,col sep=comma]{data/fig_scores.csv};
+\draw[FSGrey,dashed] (axis cs:0,-3.2) -- (axis cs:0,3.2);
+\draw[FSGrey,dashed] (axis cs:-3.6,0) -- (axis cs:4.7,0);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse43-score-map]{Reading the Score Map Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item A score plot places the first component on one axis and the second
+component on the other axis, and such a plot is a map of \FSConcept{profiles}
+rather than a map of geography.
+\item Nearby points represent neighbourhoods that are similar to each other
+in the standardised and variance-weighted sense of Topic E4.2.
+\item The second-component scores have standard deviation
+$\sqrt{1.255}=\FSNum{1.12}$.
+\item The two score columns are exactly \FSGood{uncorrelated} in the
+sample, so the cloud has no overall tilt.
+\item A point far from the origin is unusual on the kept axes, but it may
+still be ordinary on the axes that we dropped.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: example
+\begin{frame}[label=fse43-worked-score]{Worked Score for Profile A}
+\begin{itemize}\fsitems[0.7em]
+\item Profile A from Topic E4.2 has the values $(18,30,20,15)$ for rent,
+commute, density and green space.
+\item When we standardise profile A, we obtain approximately
+$z=(1.17,-1.56,0.42,-1.73)$.
+\item We now multiply each standardised value by its first-component
+loading from the slide ``Loadings: Reading the First Contrast'', and we add
+the four products together.
+\end{itemize}
+\begin{align*}
+&0.49(1.17)+0.28(-1.56)+0.59(0.42)-0.58(-1.73)\\
+&\approx0.57-0.44+0.25+1.00=\FSNum{1.38},
+\end{align*}
+\begin{itemize}\fsitems[0.7em]
+\item Profile A therefore has above-average \FSConcept{urban intensity}.
+\item Its short commute pulls its score downwards, because commute loads
+positively on this component.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: example, interpret
+\begin{frame}[label=fse43-reconstruction]{Reconstruction States the Price of Compression}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that we reconstruct all $60$ cases from only the first two
+components.
+\item The reconstruction then leaves a root mean squared error of
+$\FSNum{0.34}$ z-units for each entry.
+\item This error is the \FSConcept{price of compression}, and we state it
+in the same units as the standardised data.
+\item Any later use of the scores inherits this loss.
+\item We should therefore report the loss whenever we report the scores.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+\section{Prompt, Code, Result: PCA with AI}
+% FS-ID: E4.3.4 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse43-prompt-weak]{Prompt First: Pin the Defaults Down}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Run PCA on this neighbourhood data and tell me what the components mean and what causes high rent'' or a prompt that names the file, the scaling, the sign convention and both kinds of loading?}
+\begin{itemize}\fsitems[0.5em]
+\item A \FSWarn{weak prompt} --- ``Run PCA on this neighbourhood data and
+tell me what the components mean and what causes high rent'' --- names no
+file, no scaling and no scope, and it asks for a cause that PCA cannot
+supply.
+\item An \FSGood{improved prompt} states the role, describes the data,
+fixes the scaling, the sign convention and both loading conventions, and
+reserves the naming of components for the human analyst.
+\item One workflow covers all four subtopics here, because the same run
+returns the eigenvalues, the scree data, the loadings and the scores.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: ai, concept
+\begin{frame}[label=fse43-prompt-skill]{The Prompting Skill Behind That Prompt}
+\begin{itemize}\fsitems[0.9em]
+\item We reserve the \FSKey{interpretation} of the components for the human
+analyst, because naming is a hypothesis rather than a computation.
+\item We demand that both loading conventions be reported, and we demand
+that each convention be labelled.
+\item We make the \FSKey{scaling choice} and the \FSKey{sign convention}
+explicit in the prompt itself.
+\item The second-tool check can then compare like with like, instead of
+comparing a correlation PCA in one tool with a covariance PCA in another.
+\item A prompt that leaves these choices implicit invites an answer that
+cannot be audited.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: ai, concept
+\begin{frame}[label=fse43-contract]{The Five-Clause Prompt Contract, Applied Here}
+This is the five-clause prompt contract first taught in Topic~1.4 (revisited in Topic~1.9) applied to PCA, and
+we state its clauses as complete instructions. Paste the contract first,
+then the improved prompt on the next three slides.
+\begin{itemize}\fsitems[0.9em]
+\item We attach the file and ask for the row counts first.
+\item We require code or a formula for every number that the reply reports.
+\item We require the reply to separate the results, the interpretation and
+the assumptions from one another.
+\item We forbid causal language beyond what the design supports, and we
+forbid the reply from introducing any figures of its own.
+\item We require the reply to end with three checks that a human can run.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.2, E4.3.3, E4.3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse43-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 3)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of neighbourhood profiles. The file 'neighbourhoods_synthetic.csv' has 60 rows and 4 numeric columns: 'rent' (thousand Hong Kong dollars per month), 'commute' (minutes), 'density' (thousand people per square kilometre) and 'green' (percent green space); there are no missing-value codes, and each row is one invented neighbourhood, so no claim about real places is allowed. My question is: can these four correlated variables be replaced by two new axes without losing much variance, and what contrasts do those axes represent?
+\end{lstlisting}
+\FSID{E4.3.1, E4.3.2, E4.3.3, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.2, E4.3.3, E4.3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse43-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, using prcomp) and Python code (pandas and numpy) that: (1) prints the number of rows, columns and missing cells first, then the mean and SD of each column; (2) runs principal component analysis on the correlation matrix, standardising each column with the sample SD (divisor n - 1), and states that scaling choice; (3) prints the eigenvalues, variance proportions and cumulative proportions;
+\end{lstlisting}
+\FSID{E4.3.1, E4.3.2, E4.3.3, E4.3.4}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-prompt-full-3]{The Improved Prompt, in Full (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints the eigenvector loadings for PC1 and PC2 and, separately and labelled, the variable-component correlation loadings; (5) applies the sign convention that the density loading on PC1 and the commute loading on PC2 are positive, and prints the score SDs, the PC1 score range and the reconstruction RMSE in z-units when only PC1 and PC2 are kept. There is no randomness, so no seed is needed. Check the assumptions and limits: report any outliers or strongly skewed columns, and state that the elbow and Kaiser rules are heuristics. Present computed results, interpretation and assumptions in separate sections. Do not name the components and do not use causal language; I will interpret. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.3.1, E4.3.2, E4.3.3, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/pca_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing-cell count
+\FSKey{before} any analysis, exactly as the prompt required.
+\item The argument \texttt{scale. = TRUE} is what makes this a
+\FSConcept{correlation PCA}; without it, R would silently run covariance
+PCA instead.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=18]{code/pca_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item R reports score standard deviations in \texttt{pc\$sdev}, so the
+eigenvalues are their squares and must sum to $4$.
+\item The two sign flips enforce the stated convention, so the loadings
+can be compared with Python line by line.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=19,lastline=26]{code/pca_analysis.R}
+\begin{itemize}\fsitems[0.4em]
+\item The correlation loadings are printed separately and labelled, so the
+value $0.89$ can never be mistaken for the eigenvector entry $0.59$.
+\item The final line prints the R version, so the output records the
+software that produced it.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/pca_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python standardises explicitly with \texttt{ddof=1}, dividing by
+$n-1$ to match R's \texttt{sd}; numpy's default \texttt{ddof=0} would
+shrink every z-score.
+\item The eigendecomposition is then taken of the correlation matrix
+itself, so no hidden scaling choice remains.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=22]{code/pca_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item NumPy returns eigenvalues in ascending order, so the code reverses
+them explicitly; forgetting this step would label the smallest axis PC1.
+\item The same sign convention as in R is then applied before anything is
+printed.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: code
+\begin{frame}[fragile,label=fse43-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=23,lastline=35]{code/pca_analysis.py}
+\begin{itemize}\fsitems[0.4em]
+\item The reconstruction error is in z-units in both languages, and the
+final line prints the Python, numpy and pandas versions.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fse43-output-r]{Actual R Output (Verbatim, Part 1 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/pca_r.txt}
+This is the verbatim console output of running
+\texttt{code/pca\_analysis.R} with Rscript (R version 4.3.3, 2024-02-29);
+it is shipped as \texttt{outputs/pca\_r.txt} and was not typed by hand.
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fse43-output-r2]{Actual R Output (Verbatim, Part 2 of 2)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/pca_r.txt}
+The loadings, score SDs and reconstruction error complete the output, and
+the final line records the R version that produced it.
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fse43-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/pca_python.txt}
+This is the verbatim console output of running
+\texttt{code/pca\_analysis.py} with Python 3.12.3; it is shipped as
+\texttt{outputs/pca\_python.txt} and was not typed by hand.
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[label=fse43-reading-output]{Reading the Output: Counts, Eigenvalues, Loadings}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $60$ rows and $4$ columns were
+read and no cell was missing, so every later number rests on the stated
+file. \FSSynthetic
+\item Both programs print the eigenvalues $\FSNum{2.263}$, $\FSNum{1.255}$,
+$0.295$ and $0.187$, which sum to $4$ and give cumulative proportions
+$0.566$, $0.879$ and $0.953$.
+\item The eigenvector loadings match the table on the slide ``Loadings:
+Reading the First Contrast'', and the separately labelled correlation
+loadings give density $0.89$ and green space $-0.87$ on PC1.
+\item The score SDs $1.50$, $1.12$, $0.54$ and $0.43$ are the square roots
+of the eigenvalues, and the $k=2$ reconstruction RMSE is $0.34$ z-units in
+both languages.
+\item In Excel, the formula \texttt{=2.263/4} gives us the value $56.6\%$,
+which checks the first proportion but none of the geometry.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[label=fse43-defaults-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Scaling default.} R \texttt{prcomp} centres but does not
+scale unless \texttt{scale. = TRUE} is set, and \texttt{sklearn} likewise
+centres without scaling; the prompt therefore names correlation PCA in
+words and the code enforces it in both languages.
+\item \FSWarn{What is printed.} R prints score SDs in \texttt{pc\$sdev},
+so eigenvalues must be squared out of them, whereas the Python code prints
+the eigenvalues of the correlation matrix directly.
+\item \FSWarn{Standard-deviation divisor.} R \texttt{sd} and pandas
+\texttt{.std()} divide by $n-1$; numpy divides by $n$ unless
+\texttt{ddof=1} is set, which would change every z-score and score.
+\item \FSWarn{Sign convention.} Either tool may return $v$ or $-v$; a sign
+flip between tools is a difference of convention, not an error, whereas a
+disagreement between the eigenvalues means the scaling or the rows differ.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: prompt
+\begin{frame}[label=fse43-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Change one default:} ``Now rerun the same code without
+standardising, so PCA uses the covariance matrix. Print the eigenvalues,
+variance proportions and the PC1 eigenvector, and explain in one sentence
+why the answer changed.'' The output changes from eigenvalues summing to
+$4$ to eigenvalues $142.6$, $64.6$, $18.0$ and $4.5$, with PC1 explaining
+$62.1\%$ and dominated by density; the verbatim R output is shown on the
+next slide.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and tell
+me what every default argument does --- especially R \texttt{prcomp}
+\texttt{center} and \texttt{scale.}, the SD divisor \texttt{ddof} in
+Python, and why the sign of a component can flip between tools.'' This is
+how the defaults above would surface.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: prompt
+\begin{frame}[label=fse43-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Check stability:} ``Bootstrap the $60$ rows $1000$ times with
+seed $7$, rerun the correlation PCA each time, and report how often the
+PC1 loadings keep their signs and order. State the seed and the sign
+convention you used.'' The output changes from one set of loadings to a
+statement about how much they move under resampling.
+\end{itemize}
+\FSID{E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fse43-followup-output]{Follow-Up Output: Forgetting to Standardise (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/followup_covariance_r.txt}
+This is the verbatim console output of running
+\texttt{code/followup\_covariance.R} with Rscript (R version 4.3.3), which
+is the first follow-up prompt carried out. The eigenvalues no longer sum
+to $4$, the first proportion rises to $\FSNum{62.1\%}$, and the PC1
+eigenvector is dominated by density, whose raw variance is $98.4$; nothing
+has gone wrong arithmetically, but a different question has been answered.
+\FSID{E4.3.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E4.3.1, E4.3.3 | FS-STAGE: predict, verify
+\begin{frame}[label=fse43-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this PCA in one confident sentence. Predict which word in that sentence will do the most damage --- and which C.R.O.S.S. check would catch it.}
+\FSID{E4.3.1, E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse43-cross-claim]{AI and Verification: ``The Urbanisation Factor''}
+We now examine an invented AI answer, and we check it claim by claim against
+the output we have just run.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``PCA discovered the urbanisation factor driving Hong Kong rents: PC1
+explains $56.6\%$ of neighbourhood quality, with density loading $0.89$
+proving density causes high rent.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item \textbf{C}ounting comes first, and we count $60$ synthetic
+neighbourhoods and $4$ variables, with no quality variable anywhere in the
+file.
+\item \textbf{R}ecalculating comes next, and we find that $2.263/4=56.6\%$
+is a share of the standardised variance of those four variables, not a
+share of any quality. \FSHcode{H3}
+\end{itemize}
+\FSID{E4.3.1, E4.3.3}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse43-cross-complete]{Completing the Verification}
+\begin{itemize}\fsitems[0.8em]
+\item The value $0.89$ is a \FSConcept{correlation loading}, whereas the
+value $0.59$ is the corresponding eigenvector entry, so the sentence has
+also mixed the two conventions.
+\item \textbf{O}ther tools should be run with the same scaling, and their
+agreement checks the arithmetic rather than the naming.
+\item \textbf{S}tatistical principles remind us that components are
+contrasts of the measured variables. \FSHcode{H4}
+\item The words \FSWarn{driving} and \FSWarn{causes} therefore over-reach
+what PCA can show.
+\item \textbf{S}ources and scope complete the check, because these are
+invented neighbourhoods. \FSSynthetic
+\item No claim about Hong Kong is licensed by this dataset.
+\end{itemize}
+\FSID{E4.3.1, E4.3.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.3.1, E4.3.2 | FS-STAGE: predict, practice
+\begin{frame}[label=fse43-predict-exercises]{Predict First: Exercises}
+\FSPredict{In Exercise 1 the eigenvalues are $2.40$, $0.90$, $0.45$ and $0.25$. Predict whether the Kaiser rule and a two-axis map will choose the same number of components --- before you compute anything.}
+\FSID{E4.3.1, E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.2 | FS-STAGE: practice
+\begin{frame}[label=fse43-exercises-1]{Exercises: Variance and Scaling}
+\begin{enumerate}\fsitems[0.9em]
+\item A different four-variable profile gives eigenvalues
+$(2.40,0.90,0.45,0.25)$. Compute the cumulative variance proportions for
+$k=1,2,3$, state what the Kaiser rule keeps, and state a defensible value
+of $k$ for a two-axis map and for inputs to a later regression.
+\item A classmate runs covariance PCA on the neighbourhood file, obtains
+$62.1\%$ for the first component, and claims that this result is better
+than the $56.6\%$ from correlation PCA. Refute this claim in two sentences.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.3.1, E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.2 | FS-STAGE: practice
+\begin{frame}[label=fse43-exercises-2]{Exercises: A Student-Profile Transfer}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item A student profile records study hours, sleep hours, screen hours and
+commute minutes. Before we run any PCA of such variables, which checks from
+Topic E4.2 must we make, and why does standardisation matter even more
+here?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.3.1, E4.3.2}
+\end{frame}
+
+% FS-ID: E4.3.3, E4.3.4 | FS-STAGE: practice
+\begin{frame}[label=fse43-exercises-3]{Exercises: Loadings and Scores}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{3}
+\item In the profile of Exercise 1, suppose that one variable has
+first-component eigenvector entry $0.62$ and that $\lambda_1=2.40$. Compute
+the correlation of that variable with the first-component scores, and say
+which of the two numbers a report must label.
+\item Suppose that a new profile standardises to $z=(0.80,-0.60,1.10,-0.90)$
+and that the first-component eigenvector is $(0.55,0.30,0.62,-0.44)$.
+Estimate its first-component score, and interpret the sign of your answer.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.3.3, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.3, E4.3.4 | FS-STAGE: practice
+\begin{frame}[label=fse43-exercises-4]{Exercises: Refuse or Repair}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{5}
+\item Consider the claim that the second component is the accessibility
+factor, and consider the further claim that building MTR stations will move
+neighbourhoods along the second component and cut rents. Refuse this claim,
+or repair it so that it becomes defensible.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.3.3, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3.1, E4.3.2, E4.3.3, E4.3.4 | FS-STAGE: practice, prompt
+\begin{frame}[label=fse43-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]\setcounter{enumi}{6}
+\item \textbf{Method transfer.} A new file profiles $48$ invented students
+on study hours, sleep hours, screen hours and commute minutes.
+\FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_student\_profile\_synthetic.csv} (no missing
+values). Modify the improved prompt for this dataset, run the resulting
+code in both R and Python, and report the eigenvalues, the cumulative
+variance proportions, the PC1 and PC2 eigenvector loadings under a stated
+sign convention, the score SDs and the $k=2$ reconstruction RMSE. Explain
+one default or assumption difference between the two languages, and finish
+with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E4.3.1, E4.3.2, E4.3.3, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: stop gate
+\begin{frame}[label=fse43-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.3.1, E4.3.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse43-answer-1]{Answer: Exercises: Variance and Scaling}
+\FSAnswer{The cumulative proportions are $60.0\%$, $82.5\%$ and $93.75\%$,
+and the Kaiser rule keeps only the first component because only $2.40$
+exceeds $1$. For a two-axis map we take $k=2$ by construction and state
+the $17.5\%$ loss, whereas for a later regression we choose $k$ by the
+validated downstream performance and might reasonably take $k=3$ or $k=4$.
+The two percentages have different denominators and different geometries,
+so they cannot be compared directly. The covariance component mostly
+restates the large raw variance of density, and rescaling density would
+change it.}
+\FSID{E4.3.1, E4.3.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.3.1, E4.3.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse43-answer-2]{Answer: Exercises: A Student-Profile Transfer}
+\FSAnswer{We must check the linearity of each pair of variables, and we
+must check each pair for outliers, because one extreme profile can bend an
+axis. Study, sleep and screen time are measured in hours whereas commute
+is measured in minutes, so the units are incomparable and the commute
+variance would dominate an unscaled PCA. An unscaled PCA of these
+variables would therefore be an accident of the chosen units.}
+\FSID{E4.3.1, E4.3.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.3.3, E4.3.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse43-answer-3]{Answer: Exercises: Loadings and Scores}
+\FSAnswer{The correlation is $0.62\sqrt{2.40}\approx0.96$, and a report
+must label which convention it prints because $0.62$ and $0.96$ would
+support very different readings. The estimated score is
+$0.55(0.80)+0.30(-0.60)+0.62(1.10)-0.44(-0.90)=0.44-0.18+0.68+0.40\approx
+1.34$, so this profile lies clearly on the positive side of the first
+contrast. Flipping the sign convention would flip the score to $-1.34$
+without changing the profile.}
+\FSID{E4.3.3, E4.3.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.3.3, E4.3.4 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse43-answer-4]{Answer: Exercises: Refuse or Repair}
+\FSAnswer{We refuse the claim as stated. The second component is a
+descriptive contrast in invented data, whereas an intervention claim needs
+a research design and a causal model. Rent also loads negatively on the
+second component in any case, so the claimed direction needs checking as
+well. A defensible repair is that, in this dataset, profiles with longer
+commutes tend to have cheaper rent along the second contrast.}
+\FSID{E4.3.3, E4.3.4}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse43-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $48$ rows, $4$ columns, no missing values;
+the means are $4.24$, $7.29$, $3.99$ hours and $38.64$ minutes. The
+eigenvalues are $2.342$, $1.019$, $0.408$ and $0.232$, so the cumulative
+proportions are $58.6\%$ for $k=1$ and $84.0\%$ for $k=2$, and the Kaiser
+rule also keeps two components. With the sign convention that study hours
+load positively on PC1 and commute loads positively on PC2, the PC1
+eigenvector loadings are $(0.60,-0.56,-0.56,0.01)$, a study-versus-sleep
+and screen contrast, and the PC2 loadings are $(0.01,0.13,-0.12,0.98)$,
+which is almost pure commute. The score SDs are $1.53$, $1.01$, $0.64$ and
+$0.48$, and the $k=2$ reconstruction RMSE is $0.40$ z-units. The default
+difference to name is that R \texttt{prcomp} needs \texttt{scale. = TRUE}
+for correlation PCA whereas the Python code standardises explicitly with
+\texttt{ddof=1} (and either tool may flip a sign). C.R.O.S.S. audit: counts
+were printed first, the eigenvalues and loadings were recomputed in both
+languages, the two tools cross-checked each other, no causal or naming
+claim was made, and the invented profiles support no claim about real
+students.
+\FSID{E4.3}
+\end{frame}
+\fi
+
+% FS-ID: E4.3.1, E4.3.4 | FS-STAGE: concept
+\begin{frame}[label=fse43-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.8em]
+\item This topic has treated PCA as \FSConcept{variance geometry}, covering
+eigenvalues, scree heuristics, loadings, scores, and an audited AI
+workflow.
+\item Choosing the number of components is a stated decision with a stated
+loss, never a discovery that the elbow makes for us.
+\item The clustering of profiles is the next topic in unit E4.
+\end{itemize}
+\FSID{E4.3.1, E4.3.4}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse43-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of [profiles]. The file '[file]' has [rows] rows and [columns] numeric columns: '[variable 1]' ([units]), '[variable 2]' ([units]), '[variable 3]' ([units]) and '[variable 4]' ([units]); missing codes are [codes/none], and each row is one [unit], so no claim beyond these rows is allowed. My question is: can these correlated variables be replaced by [k] new axes without losing much variance, and what contrasts do those axes represent?
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, using prcomp) and Python code (pandas and numpy) that: (1) prints the number of rows, columns and missing cells first, then the mean and SD of each column; (2) runs principal component analysis on the correlation matrix, standardising each column with the sample SD (divisor n - 1), and states that scaling choice; (3) prints the eigenvalues, variance proportions and cumulative proportions;
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-prompt-card-3]{Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints the eigenvector loadings and, separately and labelled, the variable-component correlation loadings; (5) states the sign convention and prints the score SDs and the reconstruction RMSE in z-units for the kept components. State whether randomness is used, and set a seed if it is. Check outliers and skewness, and state that the elbow and Kaiser rules are heuristics. Present computed results, interpretation and assumptions in separate sections. Do not name the components and do not use causal language; I will interpret. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: credits
+\begin{frame}[label=fse43-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item The explanations, examples and exercises in this topic are our own,
+written for FlippedStat; no textbook text, figure or dataset is reproduced.
+\item The neighbourhood and student-profile datasets are synthetic teaching
+data invented for FlippedStat (seeds $41$ and $43$), shipped in the topic
+\texttt{data/} folder with the verification script and expected values;
+every statistical figure is plotted from a script-generated CSV in that
+folder. \FSSynthetic
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3 and
+Python 3.12.3), and its verbatim outputs are shipped in \texttt{outputs/};
+the illustrative AI claim in the verification section was invented for
+diagnosis and is labelled as such.
+\end{itemize}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}{What Good Looks Like: Scale Is a Decision}
+\FSKey{Predict first:} if the same four neighbourhood variables are
+analysed on their raw scales instead of standardised, will the first
+component explain more or less variance, and why?
+
+\pause
+\textbf{What this deck does well (kept after independent review).}
+It reports both answers side by side: PC1 explains \FSNum{62.1\%}
+on the raw scale but \FSNum{56.6\%} after standardising, because the
+raw analysis lets the largest-variance variable dominate.
+
+Choosing the scale is therefore a \FSConcept{modelling decision},
+not a default to accept silently. Whenever you report a PCA, state
+the scaling and read the loadings as a contrast, not as importance
+scores handed down by the algorithm.
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Run PCA on this neighbourhood data and tell me what the components mean and what causes high rent.
+\end{lstlisting}
+It names no file, no scaling, no sign convention and no scope, and it asks for a cause that PCA cannot supply.
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 3)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of neighbourhood profiles. The file 'neighbourhoods_synthetic.csv' has 60 rows and 4 numeric columns: 'rent' (thousand Hong Kong dollars per month), 'commute' (minutes), 'density' (thousand people per square kilometre) and 'green' (percent green space); there are no missing-value codes, and each row is one invented neighbourhood, so no claim about real places is allowed. My question is: can these four correlated variables be replaced by two new axes without losing much variance, and what contrasts do those axes represent?
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, using prcomp) and Python code (pandas and numpy) that: (1) prints the number of rows, columns and missing cells first, then the mean and SD of each column; (2) runs principal component analysis on the correlation matrix, standardising each column with the sample SD (divisor n - 1), and states that scaling choice; (3) prints the eigenvalues, variance proportions and cumulative proportions;
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-appendix-improved-3]{Appendix: Improved Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints the eigenvector loadings for PC1 and PC2 and, separately and labelled, the variable-component correlation loadings; (5) applies the sign convention that the density loading on PC1 and the commute loading on PC2 are positive, and prints the score SDs, the PC1 score range and the reconstruction RMSE in z-units when only PC1 and PC2 are kept. There is no randomness, so no seed is needed. Check the assumptions and limits: report any outliers or strongly skewed columns, and state that the elbow and Kaiser rules are heuristics. Present computed results, interpretation and assumptions in separate sections. Do not name the components and do not use causal language; I will interpret. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Now rerun the same code without standardising, so PCA uses the covariance matrix. Print the eigenvalues, variance proportions and the PC1 eigenvector, and explain in one sentence why the answer changed.'
+2. 'Explain each line of this code, and tell me what every default argument does - especially R prcomp center and scale., the SD divisor ddof in Python, and why the sign of a component can flip between tools.'
+3. 'Check stability: bootstrap the 60 rows 1000 times with seed 7, rerun the correlation PCA each time, and report how often the PC1 loadings keep their signs and order. State the seed and the sign convention you used.'
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 3)}
+For the student-profile exercise; paste after the five-clause contract (Topic 1.4). Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of student profiles. The file 'transfer_student_profile_synthetic.csv' has 48 rows and 4 numeric columns: 'study_hours' (hours per day), 'sleep_hours' (hours per night), 'screen_hours' (hours per day) and 'commute_min' (minutes); there are no missing-value codes, and each row is one invented student, so no claim about real students is allowed. My question is: can these four correlated variables be replaced by two new axes without losing much variance, and what contrasts do those axes represent?
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, using prcomp) and Python code (pandas and numpy) that: (1) prints the number of rows, columns and missing cells first, then the mean and SD of each column; (2) runs principal component analysis on the correlation matrix, standardising each column with the sample SD (divisor n - 1), and states that scaling choice; (3) prints the eigenvalues, variance proportions and cumulative proportions;
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-appendix-transfer-3]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints the eigenvector loadings for PC1 and PC2 and, separately and labelled, the variable-component correlation loadings; (5) applies the sign convention that the study_hours loading on PC1 and the commute_min loading on PC2 are positive, and prints the score SDs and the reconstruction RMSE in z-units when only PC1 and PC2 are kept. There is no randomness, so no seed is needed. Check the assumptions and limits: report any outliers or strongly skewed columns, and state that the elbow and Kaiser rules are heuristics. Present computed results, interpretation and assumptions in separate sections. Do not name the components and do not use causal language; I will interpret. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 3)}
+Fill in the blanks and reuse. Copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a non-statistics major analysing a synthetic teaching dataset of [profiles]. The file '[file]' has [rows] rows and [columns] numeric columns: '[variable 1]' ([units]), '[variable 2]' ([units]), '[variable 3]' ([units]) and '[variable 4]' ([units]); missing codes are [codes/none], and each row is one [unit], so no claim beyond these rows is allowed. My question is: can these correlated variables be replaced by [k] new axes without losing much variance, and what contrasts do those axes represent?
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+% FS-ID: E4.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse43-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R, using prcomp) and Python code (pandas and numpy) that: (1) prints the number of rows, columns and missing cells first, then the mean and SD of each column; (2) runs principal component analysis on the correlation matrix, standardising each column with the sample SD (divisor n - 1), and states that scaling choice; (3) prints the eigenvalues, variance proportions and cumulative proportions;
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}
+
+\begin{frame}[fragile,label=fse43-appendix-card-3]{Appendix: Prompt Card (Copy-Ready, Part 3 of 3)}
+Continued from the previous slide; copy all three parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+(4) prints the eigenvector loadings and, separately and labelled, the variable-component correlation loadings; (5) states the sign convention and prints the score SDs and the reconstruction RMSE in z-units for the kept components. State whether randomness is used, and set a seed if it is. Check outliers and skewness, and state that the elbow and Kaiser rules are heuristics. Present computed results, interpretation and assumptions in separate sections. Do not name the components and do not use causal language; I will interpret. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.3}
+\end{frame}

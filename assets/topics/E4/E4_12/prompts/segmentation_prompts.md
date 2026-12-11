@@ -55,7 +55,7 @@ Please write R code (base R + cluster) and Python code (pandas, numpy, scikit-le
 ## Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)
 
 ```text
-I am a student segmenting a synthetic teaching dataset of CUHK library users. The file 'transfer_library_synthetic.csv' has 90 rows and 3 columns, loans (loans per term), visits (visits per term) and e_sessions (e-resource sessions per term), one row per user, rows shuffled, no labels, no missing-value codes. Question: what segments does k-means (k = 3, equal weighting) find, and how stable are they to seed, scaling and k?
+I am a student segmenting a synthetic teaching dataset of CUHK library users. The file 'transfer_library_synthetic.csv' (scoped: E4_12/transfer_library_synthetic.csv) has 90 rows and 3 columns, loans (loans per term), visits (visits per term) and e_sessions (e-resource sessions per term), one row per user, rows shuffled, no labels, no missing-value codes. Question: what segments does k-means (k = 3, equal weighting) find, and how stable are they to seed, scaling and k?
 ```
 
 ## Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)

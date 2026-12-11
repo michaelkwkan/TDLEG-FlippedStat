@@ -1,5 +1,5 @@
 # Topic 1.7 prompts (Prompt -> Code -> Result)
-Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.9);
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9);
 synthetic or approved open data only.
 
 ## Weak prompt
@@ -18,7 +18,7 @@ the sample SD (denominator n-1) and says so; (4) as a seed check, prints five
 pseudo-random draws with seed 42 (`set.seed(42)` / `random.Random(42)`) and
 warns that the two sequences need not match. Present computed results,
 interpretation and assumptions in separate sections, with no causal language.
-Follow the five-clause prompt contract pasted above (Topic 1.9).
+Follow the five-clause prompt contract pasted above (Topic 1.4; revisited in Topic 1.9).
 
 ## Follow-ups
 1. Debugging: "Here is the error/warning I got: [paste]. Explain it bottom-up

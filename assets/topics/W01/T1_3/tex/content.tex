@@ -1,0 +1,1454 @@
+% Topic 1.3 Variables and measurement | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Outcome W1.2. All datasets are synthetic teaching data,
+% shipped in data/ and asserted by data/verify_T1_3_v14.py; Part B code in code/, verbatim
+% outputs in outputs/, prompts in prompts/.
+\section{Nominal, Ordinal, Interval and Ratio Scales}
+% FS-ID: 1.3 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-scales]{Predict First: Measurement Scales}
+\FSPredict{faculty is coded $1=$ Arts, $2=$ Science, $3=$ Medicine, and an AI tool reports ``mean faculty $=1.85$''. If we relabel the faculties with different numbers, predict which of these will change: the proportions in each faculty, the most common faculty, or the mean of the codes. Keep your answer; we test it in this section.}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: question
+\begin{frame}{A Number in the File Is Not Always a Quantity}
+\FSLO{W1.2 --- Classify variables by type and measurement scale and state which summaries are meaningful.}
+\begin{fsquestion}
+Suppose that a survey codes faculty as $1=$ Arts, $2=$ Science and
+$3=$ Medicine. Suppose that an AI tool then reports ``\FSWarn{mean faculty $=1.85$}''. What, if anything, does that number mean?
+\end{fsquestion}
+\begin{itemize}\fsitems[0.8em]
+\item Software will happily average any column of digits that we give it.
+\item Whether the resulting average \emph{means} anything depends on what
+the \FSKey{digits represent}.
+\item The structure that the digits carry is called the
+\FSConcept{measurement scale} of the variable.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: question, visual
+\begin{frame}{Four Scales, Each Adding Structure}
+\begin{itemize}\fsitems[0.7em]
+\item We distinguish four measurement scales in this topic, and each scale
+adds one piece of structure to the scale below it.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\node[font=\small\bfseries,text=FSBlue] at (4.425,1.55)
+  {Each step adds structure $\longrightarrow$ more arithmetic is meaningful};
+\node[fsbox,fill=FSBlue!6,text width=24mm,minimum height=15mm] (n) at (0,0)
+  {\FSConcept{Nominal}\\labels only\\e.g.\ faculty};
+\node[fsbox,fill=FSBlue!14,text width=24mm,minimum height=15mm] (o) at (2.95,0)
+  {\FSConcept{Ordinal}\\\textbf{adds:} an order\\gaps not known equal};
+\node[fsbox,fill=FSBlue!24,text width=24mm,minimum height=15mm] (i) at (5.90,0)
+  {\FSConcept{Interval}\\\textbf{adds:} equal gaps\\zero is arbitrary};
+\node[fsbox,fill=FSGreen!16,text width=24mm,minimum height=15mm] (r) at (8.85,0)
+  {\FSConcept{Ratio}\\\textbf{adds:} a true zero\\ratios meaningful};
+\draw[fsarrow,line width=1.2pt] (n)--(o); \draw[fsarrow,line width=1.2pt] (o)--(i);
+\draw[fsarrow,line width=1.2pt] (i)--(r);
+\node[font=\small\bfseries,text=FSError,align=center] at (4.425,-1.55)
+  {Warning: ``mean faculty $=1.85$'' averages labels $1,2,3$ --- no quantity.};
+\end{tikzpicture}\par}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{Nominal and Ordinal Scales}
+\begin{definition}[Nominal and ordinal scales]
+Let $X$ be a variable that is observed on each unit in a dataset.
+\begin{itemize}\fsitems[0.8em]
+\item The variable $X$ is \FSConcept{nominal} if its values are category labels
+that carry no natural order.
+\item The variable $X$ is \FSConcept{ordinal} if its values are categories that
+carry a \FSKey{natural order}, but the gaps between successive categories are not
+known to be equal.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Faculty, hall of residence and blood type are examples of nominal
+variables.
+\item Satisfaction, recorded from strongly disagree to strongly agree, is
+an example of an ordinal variable, and so are letter grade and stage of a
+disease.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{What Nominal and Ordinal Data Allow Us to Say}
+\begin{itemize}\fsitems[0.9em]
+\item For nominal data, the only comparisons that make sense are ``same
+category'' and ``different category''.
+\item We therefore summarise nominal data with \FSKey{counts}, \FSKey{proportions} and the \FSKey{mode}.
+\item For ordinal data, the comparisons ``higher'' and ``lower'' also make
+sense, because the categories come with an order.
+\item Order-based summaries such as the \FSGood{median category} therefore
+become meaningful for ordinal data as well.
+\item Writing the categories as $1$, $2$ and $3$ in a file does not add
+order or equal gaps, because the digits only store the labels compactly.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept, visual
+\begin{frame}{Ordinal Codes Hide Unknown Gaps}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{codes} $1$ to $5$ sit equally spaced in the file, but
+the underlying satisfaction gaps are \FSWarn{not known} to be equal.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[x=2.35cm,y=1.3cm]
+\node[font=\small\bfseries,text=FSBlue,anchor=west] at (-0.3,2.55)
+  {Codes in the file: equally spaced by construction};
+\draw[FSGrey,line width=1pt] (0,1.95)--(4.4,1.95);
+\foreach \v in {1,2,3,4,5}{
+  \fill[FSBlue] (\v-0.8,1.95) circle (3.2pt);
+  \node[font=\footnotesize\bfseries] at (\v-0.8,1.58) {\v};}
+\node[font=\small\bfseries,text=FSError,anchor=west] at (-0.3,1.08)
+  {Underlying satisfaction: gaps unknown (one possibility shown)};
+\draw[FSGrey,line width=1pt] (0,0.35)--(4.4,0.35);
+\foreach \x/\v in {0.2/1,0.75/2,2.1/3,2.55/4,4.2/5}{
+  \fill[FSError] (\x,0.35) circle (3.2pt);
+  \node[font=\footnotesize\bfseries] at (\x,-0.02) {\v};}
+\node[font=\small\bfseries,text=FSError] at (1.42,0.68) {gap?};
+\node[font=\small\bfseries,text=FSError] at (3.38,0.68) {gap?};
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item \FSGood{Order-based} summaries respect only the order that we
+actually observe, so they do not invent gap sizes.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{Interval and Ratio Scales}
+\begin{definition}[Interval and ratio scales]
+\begin{itemize}\fsitems[0.8em]
+\item The variable $X$ is \FSConcept{interval} if differences between its values
+are meaningful and equal numerical gaps represent equal amounts, but zero
+is an arbitrary reference point.
+\item The variable $X$ is \FSConcept{ratio} if, in addition to equal gaps, zero
+means ``none of the quantity'', so that ratios of values are meaningful.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item Temperature in ${}^\circ\mathrm{C}$ is an interval variable, because
+the value $0$ does not mean ``no temperature''.
+\item Height, mass, income and time taken are ratio variables, because
+zero \FSKey{genuinely means} that none of the quantity is present.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{Equal Gaps and a True Zero, in Examples}
+\begin{itemize}\fsitems[0.9em]
+\item A difference of \FSNum{$10\,{}^\circ\mathrm{C}$} is the same warming anywhere
+on the Celsius scale, so means and standard deviations of temperature are
+meaningful.
+\item However, we cannot say that $30\,{}^\circ\mathrm{C}$ is ``\FSWarn{$1.5$ times as hot}'' as $20\,{}^\circ\mathrm{C}$, because the zero of the Celsius
+scale is only a convention.
+\item By contrast, a height of $180$ cm really is \FSGood{twice} a height of
+$90$ cm.
+\item The same conclusion holds in metres, because $1.8/0.9=2.0$.
+\item A \FSConcept{true zero} is what makes such a ratio independent of the
+unit that we happen to choose.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{The Invariance Test: What May We Change?}
+\begin{definition}[Meaningful summary]
+A summary is \FSConcept{meaningful} for a scale if its conclusion is unchanged,
+or changes in exactly the same way as the data, under every re-expression
+of the values that preserves all the information the scale carries.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item Each scale therefore comes with its own family of \FSKey{allowed re-expressions}.
+\item The next frame lists the allowed re-expressions for all four scales.
+\item A summary that survives every allowed re-expression is reporting \FSGood{something real} about the data.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept, visual
+\begin{frame}{Allowed Re-Expressions for the Four Scales}
+\begin{itemize}\fsitems[0.7em]
+\item The table below records, for each scale, the information that the
+scale carries and the re-expressions that preserve that information.
+\end{itemize}
+\relax{\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{15mm}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}p{46mm}>{\raggedright\arraybackslash}p{33mm}@{}}\toprule
+Scale & Information carried & Re-expressions allowed & Example\\\midrule
+\FSConcept{Nominal} & identity of category & \textbf{one-to-one} relabelling (a permutation of labels) & Arts $=3$ instead of $1$\\
+\FSConcept{Ordinal} & order of categories & strictly increasing $g$ & $1,2,3,4,5\to1,2,3,4,10$\\
+\FSConcept{Interval} & order and equal gaps & affine $x\mapsto a+bx$, $b>0$ & ${}^\circ\mathrm{C}\to{}^\circ\mathrm{F}$\\
+\FSConcept{Ratio} & gaps and a true zero & scaling $x\mapsto bx$, $b>0$ & cm $\to$ m, $b=0.01$\\
+\bottomrule
+\end{tabular}
+\par}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{Reading the Invariance Table Carefully}
+\begin{itemize}\fsitems[0.9em]
+\item Collapsing two nominal categories into one label is \FSWarn{not} an allowed re-expression, because it destroys the identity information that
+the nominal scale carries.
+\item For interval scales, a \FSKey{negative multiplier} $b<0$ also preserves equal
+gaps, but it reverses the orientation of the scale, so the order flips.
+\item Unit conversions in this course therefore use $b>0$, because we want
+to keep the orientation unchanged, and that is why the table states $b>0$ from the start rather than $b\neq0$.
+\end{itemize}
+\begin{remark*}
+The \FSConcept{working test} for the whole topic is the following. If an allowed
+re-expression could change the conclusion, then the summary is reporting the \FSWarn{coding} rather than the data.
+\end{remark*}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept, proof
+\begin{frame}[label=fs13-prop]{Why the Mean Suits Interval Data and the Median Suits Ordinal Data}
+\begin{proposition}
+Let $x_1,\ldots,x_n$ have mean $\bar x$ and order statistics
+$x_{(1)}\leq\cdots\leq x_{(n)}$.
+\begin{enumerate}\fsitems[0.4em]
+\item Under an \FSConcept{affine change} $y_i=a+bx_i$, the \FSKey{mean transforms} in exactly
+the same way as the data, so that $\bar y=a+b\bar x$.
+\item Under a strictly increasing recoding $y_i=g(x_i)$, the $k$th order
+statistic of the recoded data is $g(x_{(k)})$, so the odd-$n$ median and
+the \FSConcept{median category} both transform by $g$.
+\end{enumerate}
+\end{proposition}
+\begin{itemize}\fsitems[0.4em]
+\item The next slide defines the median category precisely and signposts where the main argument of this topic lives.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}{The Median Category, and Where the Argument Lives}
+\begin{itemize}\fsitems[0.9em]
+\item We define the median category as the smallest category $c$ such that
+at least half of the observations are less than or equal to $c$.
+\item We need this \FSKey{cumulative convention} because, when $n$ is even, the two
+middle observations may fall in different categories.
+\item The \FSGood{main argument} in this topic is numeric: the faculty and satisfaction demonstrations that follow show the mean moving under an allowed recoding while the median category stays put.
+\item The proof on the next slide is therefore optional, for the curious, and skipping it loses none of the main argument.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: proof
+\begin{frame}{Optional, for the Curious: Proof of the Proposition}
+\begin{fscaution}[Optional --- safe to skip on a first reading]
+This proof is for readers who want the general reason. Nothing later in the topic depends on following it: the numeric demonstrations that follow carry the main argument.
+\end{fscaution}
+\vspace{-3mm}
+\begin{proofup}
+We first prove part (1), and the calculation is
+\begin{align*}
+\bar y&=\frac{1}{n}\sum_{i=1}^{n}y_i=\frac{1}{n}\sum_{i=1}^{n}(a+bx_i)
+      =a+\frac{b}{n}\sum_{i=1}^{n}x_i=a+b\bar x .
+\end{align*}
+We now prove part (2). Because $g$ is \FSKey{strictly increasing}, we have
+$x_i\leq x_j$ if and only if $g(x_i)\leq g(x_j)$, so the sorted recoded
+values are $g(x_{(1)})\leq\cdots\leq g(x_{(n)})$. Moreover, we have
+$g(x_i)\leq g(c)$ if and only if $x_i\leq c$, so the proportions at or below each category are \FSGood{unchanged}, and the \FSConcept{median category} therefore maps
+to $g(c)$.
+\end{proofup}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example
+\begin{frame}[label=fs13-faculty-ex]{Example: Averaging Faculty Codes}
+\begin{example}
+Suppose that a survey of \FSNum{$n=100$} students \FSSynthetic{} records $40$ students
+in Arts, $35$ students in Science and $25$ students in Medicine. Suppose
+that the codes $1$, $2$ and $3$ are assigned in that order. What is the
+``mean faculty'', and what happens if the codes are relabelled so that
+Arts $=3$, Science $=1$ and Medicine $=2$?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall compute the mean under both codings and then compare the
+two answers.
+\item The relabelling is allowed for \FSConcept{nominal data}, because it is a
+\FSKey{one-to-one permutation} of the labels.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example
+\begin{frame}{Solution: The ``Mean Faculty'' Moves With the Coding}
+\begin{solution*}
+The two calculations are
+\begin{align*}
+\text{first coding:}\quad
+\bar x&=\frac{40(1)+35(2)+25(3)}{100}=\frac{185}{100}=1.85,\\
+\text{relabelling:}\quad
+\bar x&=\frac{40(3)+35(1)+25(2)}{100}=\frac{205}{100}=2.05.
+\end{align*}
+The students have not changed at all, yet the ``mean'' has moved from
+$1.85$ to $2.05$. The mean therefore fails the invariance test, and we
+conclude that it is \FSWarn{meaningless} here. The meaningful summaries
+are the proportions \FSNum{$40\%$, $35\%$ and $25\%$} together with the \FSGood{mode, which is Arts}, because these summaries are the same under either coding.
+\end{solution*}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example, visual
+\begin{frame}{The Meaningful Faculty Summary Is a Distribution}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSGood{proportions} and the \FSKey{mode} survive any relabelling.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=4.0cm,ymin=0,
+    tick label style={font=\footnotesize},label style={font=\small},
+    title style={font=\small\bfseries},axis lines*=left,
+    ymajorgrids=true,grid style={FSGrey!30},ybar,bar width=46pt,ymax=46,height=3.25cm,
+    symbolic x coords={Arts,Science,Medicine},xtick=data,
+    ylabel={Students (synthetic data, $n=100$)},
+    title={Mode is Arts: \FSNum{40} of 100 students},
+    nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt]
+  table[x=faculty,y=count,col sep=comma]{data/fig_faculty_counts.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item No bar is ``between'' two faculties, so the \FSWarn{mean faculty}
+has no counterpart in this picture.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example
+\begin{frame}[label=fs13-satisfaction-ex]{A Second Example: Satisfaction Scores in a Health Survey}
+\begin{example}
+Suppose that a patient-satisfaction survey \FSSynthetic{} has \FSNum{$n=40$}
+respondents. Suppose that the counts for categories $1$, $2$, $3$, $4$ and
+$5$ are $2$, $5$, $10$, $15$ and $8$ respectively. How should we summarise
+the centre of these responses, and what does a recoding do to the
+summaries?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall first find the \FSKey{median category} from the cumulative counts.
+\item We shall then compute the mean of the codes and test it against an \FSConcept{allowed recoding}.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example
+\begin{frame}{Solution: The Median Category and the Code Mean}
+\begin{solution*}
+The cumulative counts are $2$, $7$, $17$, $32$ and $40$, so the middle two
+observations, at positions $20$ and $21$, both lie in category $4$. By the
+cumulative definition (the slide ``Why the Mean Suits Interval Data and the Median Suits Ordinal Data''), under which $17/40$ of the responses lie
+below category $4$ and $32/40$ lie at or below it, the \FSGood{median category is $4$}, and the \FSKey{mode is also $4$}. The mean of the codes is
+\begin{align*}
+\bar x=\frac{2(1)+5(2)+10(3)+15(4)+8(5)}{40}=\frac{142}{40}=\FSNum{3.55} .
+\end{align*}
+\end{solution*}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example
+\begin{frame}{Solution Continued: What the Recoding Does}
+\begin{itemize}\fsitems[0.9em]
+\item Consider the \FSConcept{strictly increasing recoding} $1,2,3,4,10$, which
+preserves all of the ordinal information in the responses.
+\item Under this recoding, the \FSGood{median category is still $4$}, because the
+order of the categories has not changed.
+\item The mean of the codes, however, becomes \FSWarn{$182/40=4.55$}, because the
+largest code has grown.
+\item The code mean therefore reports the coding as well as the data, and
+it fails the invariance test for ordinal data.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: example, visual
+\begin{frame}{Satisfaction: Read the Centre Off the Distribution}
+\begin{itemize}\fsitems[0.7em]
+\item The full \FSKey{distribution} shows where the middle responses fall,
+and the \FSGood{median category} stays $4$ under every allowed recoding.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=4.5cm,ymin=0,
+    tick label style={font=\footnotesize},label style={font=\small},
+    title style={font=\small\bfseries},axis lines*=left,
+    ymajorgrids=true,grid style={FSGrey!30},ybar,bar width=30pt,ymax=17.5,height=4.5cm,
+    symbolic x coords={1,2,3,4,5},xtick=data,
+    xlabel={Satisfaction category},ylabel={Respondents (synthetic data, $n=40$)},
+    title={Median category and mode are both \FSNum{4}},
+    nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[x=category,y=count,col sep=comma]{data/fig_satisfaction_counts.csv};
+\addplot[fill=FSGreen!55,draw=FSGreen,line width=1.2pt,bar shift=0pt,
+  nodes near coords={}]
+  table[x=category,y=highlight,col sep=comma]{data/fig_satisfaction_counts.csv};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: remark
+\begin{frame}{Remark: Averaging Likert-Type Codes}
+\begin{itemize}\fsitems[0.9em]
+\item Averaging Likert-type codes is common practice in many fields.
+\item Such an average silently assumes that the gaps between successive categories are \FSKey{equal}.
+\item If you report such a mean, then you should state that \FSWarn{equal-gaps assumption} explicitly.
+\item You should also show the \FSGood{full distribution} of the responses, so that
+readers can judge the assumption for themselves.
+\item Finally, treat the four-scale typology itself as a \FSKey{working guide}, not as dogma: Stevens' typology is contested, and whether a summary is defensible still depends on the question, the assumptions you state, and the distribution you show.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept, visual
+\begin{frame}{Which Summaries Are Meaningful for Each Scale?}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Higher scales} generally retain the summaries of the scales below
+them and add more, so a ratio variable may still be summarised by its \FSGood{median}.
+\item The table below records which summaries are \FSConcept{meaningful} at each
+scale, subject to the caveats on the slide ``Caveats Behind the Summary Table''.
+\end{itemize}
+\relax{\centering\small
+\def\fsyes{\textcolor{FSGreen}{\textbf{yes}}}\def\fsno{\textcolor{FSError}{\textbf{no}}}
+\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \textbf{Nominal} & \textbf{Ordinal} & \textbf{Interval} & \textbf{Ratio}\\\midrule
+Counts, proportions & \fsyes & \fsyes & \fsyes & \fsyes\\
+Mode & \fsyes & \fsyes & \fsyes$^{\dagger}$ & \fsyes$^{\dagger}$\\
+Median, quartiles & \fsno & \fsyes$^{\ddagger}$ & \fsyes & \fsyes\\
+Mean, SD & \fsno & \fsno$^{*}$ & \fsyes & \fsyes\\
+Differences & \fsno & \fsno & \fsyes & \fsyes\\
+Ratios (``twice'') & \fsno & \fsno & \fsno & \fsyes\\
+\bottomrule
+\end{tabular}
+\par}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept
+\begin{frame}[label=fs13-caveats]{Caveats Behind the Summary Table}
+\begin{itemize}\fsitems[0.9em]
+\item The asterisk records that a mean or standard deviation of ordinal
+codes is defensible only under an explicit \FSWarn{equal-gaps assumption}, and it
+should then be reported together with the distribution.
+\item The dagger records that, for continuous interval or ratio data, the
+\FSKey{mode} of the raw exact values is usually \FSWarn{uninformative}, because exact
+values rarely repeat.
+\item Such a mode needs grouping, binning or a density estimate, and the
+answer then depends on that choice.
+\item The double dagger records that the median category is defined on
+the slide ``Why the Mean Suits Interval Data and the Median Suits Ordinal Data'', while quartiles of ordinal categories are \FSConcept{convention-dependent},
+because interpolation can land between categories.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: concept, visual
+\begin{frame}{Structure Accumulates: the Temperature Boundary}
+\begin{itemize}\fsitems[0.7em]
+\item The figure below restates the ladder of scales, and it shows exactly
+where temperature sits on that ladder.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\node[font=\small\bfseries,text=FSBlue] at (4.425,1.55)
+  {Each step adds structure $\longrightarrow$ more arithmetic is meaningful};
+\node[fsbox,fill=FSBlue!6,text width=24mm,minimum height=18mm] (n) at (0,0)
+  {\FSConcept{Nominal}\\count, mode\\(labels)};
+\node[fsbox,fill=FSBlue!14,text width=24mm,minimum height=18mm] (o) at (2.95,0)
+  {\FSConcept{Ordinal}\\\textbf{adds} order,\\median category};
+\node[fsbox,fill=FSBlue!24,text width=24mm,minimum height=18mm] (i) at (5.90,0)
+  {\FSConcept{Interval}\\\textbf{adds} mean,\\differences};
+\node[fsbox,fill=FSGreen!16,text width=24mm,minimum height=18mm] (r) at (8.85,0)
+  {\FSConcept{Ratio}\\\textbf{adds} ratios\\(``twice'')};
+\draw[fsarrow,line width=1.2pt] (n)--(o); \draw[fsarrow,line width=1.2pt] (o)--(i);
+\draw[fsarrow,line width=1.2pt] (i)--(r);
+\node[font=\small\bfseries,text=FSError,align=center] at (4.425,-1.55)
+  {Temperature marks the boundary: $20\,{}^\circ\mathrm{C}=68\,{}^\circ\mathrm{F}$,
+   $30\,{}^\circ\mathrm{C}=86\,{}^\circ\mathrm{F}$;\\
+   differences $10$ vs $18$ are meaningful, but the ratio changes $1.50\to1.2647$.};
+\end{tikzpicture}\par}
+\FSID{1.3.1}
+\end{frame}
+
+\section{Discrete and Continuous}
+% FS-ID: 1.3 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-discrete]{Predict First: Discrete and Continuous}
+\FSPredict{height is recorded to the nearest centimetre, so every value in the file is a whole number. Predict whether height is therefore a discrete variable, and say what a recorded $168$ cm tells us about the true height.}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: concept
+\begin{frame}{Discrete and Continuous Variables}
+\begin{definition}[Discrete and continuous]
+\begin{itemize}\fsitems[0.8em]
+\item A variable is \FSConcept{discrete} if its possible values form a \FSKey{countable set}, such as $\{0,1,2,\ldots\}$.
+\item A variable is \FSConcept{continuous} if its possible values fill an \FSKey{interval} of the real line.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The number of siblings, the number of emails received per day and
+the number of admissions per day are examples of discrete variables.
+\item Height, mass, time taken and blood pressure are examples of
+continuous variables.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: concept
+\begin{frame}{Scale and Discreteness Are Separate Questions}
+\begin{itemize}\fsitems[0.5em]
+\item The measurement scale of a variable and the discreteness of a
+variable are two \FSKey{separate questions}, and we must answer both of them.
+\item Counts are discrete and \FSGood{ratio}, because they count whole things from
+a true zero.
+\item Satisfaction categories are discrete and \FSConcept{ordinal}, because they are
+ordered labels rather than amounts.
+\item Temperature is continuous and \FSConcept{interval}, because it fills an interval
+but its zero is arbitrary.
+\item A discrete variable need not be a count of whole things in every
+context: shoe size, for example, takes separated values including half sizes, and revision time recorded only in half-hour blocks takes separated values too. A continuous variable, by contrast, is never recorded with infinite
+precision.
+\item The next frame therefore separates the quantity itself from the
+recorded value.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: concept, visual
+\begin{frame}{Two Questions, Four Combinations}
+\begin{itemize}\fsitems[0.7em]
+\item We ask about the \FSConcept{scale} and about \FSConcept{discreteness}
+separately, because neither answer determines the other.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\node[font=\small\bfseries,text=FSBlue] at (-3.3,2.55) {Labels or order};
+\node[font=\small\bfseries,text=FSBlue] at (3.3,2.55) {Amounts (equal gaps)};
+\node[font=\small\bfseries,text=FSNavy,rotate=90] at (-6.9,1.05) {Discrete};
+\node[font=\small\bfseries,text=FSNavy,rotate=90] at (-6.9,-1.35) {Continuous};
+\node[fsbox,fill=FSPurple!10,draw=FSPurple,text width=54mm,minimum height=17mm]
+  at (-3.3,1.05) {\textbf{Satisfaction $1$--$5$}\\ordinal, discrete};
+\node[fsok,text width=54mm,minimum height=17mm]
+  at (3.3,1.05) {\textbf{Previous admissions}\\ratio, discrete (a count)};
+\node[fswarn,text width=54mm,minimum height=17mm]
+  at (-3.3,-1.35) {\textbf{Temperature ${}^\circ\mathrm{C}$}\\interval, continuous};
+\node[fsok,text width=54mm,minimum height=17mm]
+  at (3.3,-1.35) {\textbf{Height}\\ratio, continuous};
+\end{tikzpicture}\par}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: concept
+\begin{frame}{Reading the Four Combinations}
+\begin{itemize}\fsitems[0.9em]
+\item A \FSGood{count} is the familiar discrete amount, but it is only one
+of the four combinations shown.
+\item Count the cells carefully: the figure collapses the four scales into \FSKey{two columns} --- ``labels or order'' (nominal and ordinal) and ``amounts'' (interval and ratio) --- and crosses them with discrete and continuous, so it shows $2\times2=4$ combinations, not $4\times2=8$.
+\item Within the left-hand column, a nominal variable such as ward and an ordinal variable such as satisfaction are both ``labels or order'', even though only the ordinal one may be summarised by a median category. Within the right-hand column, temperature and height are both amounts, even though only height supports ratios.
+\item The two questions must therefore still be answered separately for every variable: first the scale, then discreteness.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example, visual
+\begin{frame}{Recorded Values Are Rounded; the Quantity May Not Be}
+\begin{itemize}\fsitems[0.9em]
+\item Height is a \FSKey{continuous quantity}, but we record it to the nearest
+centimetre, with ties rounding up under the \FSConcept{round-half-up} rule.
+\item A true height of exactly $167.5$ cm therefore records as $168$ cm,
+and a true height of exactly $168.5$ cm records as $169$ cm.
+\item Whole numbers in a file therefore \FSWarn{do not prove} that a variable is discrete, because the recording process may have rounded a continuous
+quantity.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example, visual
+\begin{frame}{The Rounding Interval Behind a Recorded Height}
+\relax{\centering
+\begin{tikzpicture}[x=1.72cm,y=0.82cm]
+\node[font=\small\bfseries,text=FSBlue,anchor=west] at (0,3.30)
+  {Discrete: number of siblings --- separated counts only};
+\draw[FSGrey,line width=1pt] (0.2,2.75)--(5.8,2.75);
+\foreach \v in {0,1,2,3,4}{
+  \fill[FSBlue] (\v+1,2.75) circle (3pt);
+  \node[font=\footnotesize] at (\v+1,2.42) {\v};}
+\node[font=\small\bfseries,text=FSBlue,anchor=west] at (0,1.85)
+  {Continuous: a whole interval (height, cm)};
+\fill[FSAmber!35] (2.5,0.90) rectangle (3.5,1.60);
+\draw[FSError,line width=1.2pt] (2.5,0.90) rectangle (3.5,1.60);
+\draw[FSBlue,line width=3pt] (0.2,1.25)--(5.8,1.25);
+\fill[FSError] (3,1.25) circle (3.2pt);
+\draw[FSError,line width=1.2pt] (2.5,0.90)--(2.5,0.78);
+\draw[FSError,line width=1.2pt] (3.5,0.90)--(3.5,0.78);
+\node[font=\footnotesize\bfseries,text=FSError] at (2.5,0.52) {167.5};
+\node[font=\footnotesize\bfseries,text=FSError] at (3.5,0.52) {168.5};
+\node[font=\small\bfseries,text=FSError,align=center] at (3,0.02)
+  {Shaded interval: recorded $168$ cm $\Rightarrow$ true height $[167.5,\,168.5)$ cm};
+\end{tikzpicture}\par}
+\begin{remark*}
+\FSWarn{Rounding matters} at boundaries, because a \FSKey{cut-off} applied to rounded
+values classifies everyone in the rounding interval together. In the same
+way, a recorded time of \FSNum{$37$ minutes} means a true time in
+$[36.5,\,37.5)$ minutes.
+\end{remark*}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example
+\begin{frame}{Example: Classifying Variables in a Hospital Dataset}
+\begin{example}
+Suppose that a hospital file \FSSynthetic{} contains \FSKey{five variables} for each
+patient. The variables are the ward, a pain score from $0$ to $10$, the
+number of previous admissions, the systolic blood pressure in mmHg, and
+the length of stay in days recorded to the nearest day. How should we
+classify each of these variables?
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item For each variable, we shall name its \FSConcept{measurement scale} and say
+whether it is discrete or continuous.
+\item We shall also name a summary that is \FSGood{meaningful} for that variable.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example
+\begin{frame}{Solution: Ward, Pain Score and Previous Admissions}
+\begin{itemize}\fsitems[0.9em]
+\item The ward is a \FSConcept{nominal} variable, because its values are
+categories, and the discrete-or-continuous question is not the useful
+question here.
+\item We should therefore report the counts and proportions of patients in
+each ward.
+\item The pain score is an \FSConcept{ordinal} and discrete variable, because
+its categories are ordered but their gaps are not known to be equal.
+\item We should therefore report the distribution and the \FSKey{median category},
+and any mean would need an equal-gaps assumption.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example
+\begin{frame}{Solution Continued: Pain-Score Caveat and Previous Admissions}
+\begin{itemize}\fsitems[0.9em]
+\item Clinical practice often treats a $0$--$10$ numeric pain rating as interval-like and averages it; that practice is \FSWarn{debatable}, so if a mean pain score is reported, the equal-gaps assumption behind it should be stated rather than assumed silently.
+\item The number of previous admissions is a \FSConcept{ratio} and discrete
+variable, because it is a count with a true zero.
+\item Both the mean and the median are therefore meaningful summaries of
+previous admissions.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example
+\begin{frame}{Solution Continued: Blood Pressure}
+\begin{itemize}\fsitems[0.9em]
+\item Systolic blood pressure is treated in this course as a \FSConcept{ratio-like} and continuous variable, because the values fill an interval and differences in mmHg are meaningful. Strictly, the reading is a gauge pressure measured relative to atmospheric pressure, so a gauge reading of zero would not mean an absolute absence of pressure; ratios of gauge readings should therefore not be read as literal ratios of absolute pressure, and that simplification should not be stated more confidently than it deserves.
+\item The recorded values are nevertheless \FSWarn{rounded to whole mmHg}, so the
+file shows whole numbers for a continuous quantity.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+% FS-ID: 1.3.2 | FS-STAGE: example
+\begin{frame}{Solution Continued: Length of Stay}
+\begin{itemize}\fsitems[0.9em]
+\item Length of stay is ratio and continuous in reality, because a stay
+can last any length of time.
+\item The recorded values are rounded to whole days, however, so short
+stays are measured only coarsely.
+\item The \FSKey{classification} of a variable therefore describes the quantity
+itself, and we must still ask how finely the file records it.
+\end{itemize}
+\FSID{1.3.2}
+\end{frame}
+
+\section{Units}
+% FS-ID: 1.3 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-units]{Predict First: Units}
+\FSPredict{five students report study times averaging $78$ minutes. Predict the mean in hours, and predict what goes wrong if one value in the column is accidentally left in minutes while the rest are in hours.}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: concept
+\begin{frame}{Units and Operational Definitions}
+\begin{definition}[Operational definition]
+An \FSConcept{operational definition} states exactly how a variable is
+produced. It states what counts, in what unit, over what time window,
+measured by what instrument or question, and for which units of
+observation.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The phrase ``study time'' is \FSWarn{not yet a variable}, because it does not
+say what counts or how the time is measured.
+\item The phrase ``minutes of self-reported study on a weekday, excluding
+lectures, averaged over the past week'' is \FSGood{a variable}, because it answers
+all of those questions.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: concept
+\begin{frame}{The Unit Is Part of the Variable's Identity}
+\begin{itemize}\fsitems[0.9em]
+\item The \FSKey{unit} is part of the identity of a variable, and it is not a
+decoration that we can drop.
+\item A mean study time of \FSNum{$78$ minutes} and a mean study time of \FSNum{$1.30$ hours} are the same mean, expressed in two different units.
+\item The bare number $78$ without a unit is \FSWarn{uninterpretable}, because the
+reader cannot tell what quantity it measures.
+\item We therefore state the unit whenever we report a number, and we
+record the unit in the data dictionary.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: concept, visual
+\begin{frame}{One Mean, Two Number Lines}
+\begin{itemize}\fsitems[0.7em]
+\item Converting \FSKey{minutes} to \FSKey{hours} rescales the number line,
+and every value moves by the same factor.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}[x=0.096cm,y=1.18cm]
+\node[font=\small\bfseries,text=FSBlue,anchor=west] at (0,2.45)
+  {Study time in minutes};
+\draw[FSGrey,line width=1.2pt] (0,1.85)--(126,1.85);
+\foreach \v in {0,30,60,90,120}{
+  \draw[FSGrey,line width=1pt] (\v,1.72)--(\v,1.98);
+  \node[font=\footnotesize] at (\v,1.38) {\v};}
+\fill[FSError] (78,1.85) circle (3.4pt);
+\node[font=\small\bfseries,text=FSError] at (78,2.22) {mean $78$ min};
+\draw[FSError,dashed,line width=1.2pt] (78,1.72)--(78,-0.55);
+\node[font=\small\bfseries,text=FSBlue,anchor=west] at (0,0.55)
+  {The same study time in hours};
+\draw[FSGrey,line width=1.2pt] (0,-0.05)--(126,-0.05);
+\foreach \v/\lab in {0/0,30/0.5,60/1.0,90/1.5,120/2.0}{
+  \draw[FSGrey,line width=1pt] (\v,-0.18)--(\v,0.08);
+  \node[font=\footnotesize] at (\v,-0.52) {\lab};}
+\fill[FSError] (78,-0.05) circle (3.4pt);
+\node[font=\small\bfseries,text=FSError] at (78,-0.95)
+  {mean $1.30$ h $=78/60$: same point, new unit};
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The \FSGood{quantity} has not changed, so the unit must travel with
+the number whenever we report it.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: concept
+\begin{frame}{How Summaries Convert When Units Change}
+\begin{itemize}\fsitems[0.45em]
+\item Changing units is an \FSConcept{affine change} $y=a+bx$, and it is a pure
+scaling when $a=0$, as it is for minutes to hours, whereas temperature
+needs the full affine form.
+\item Each summary converts by its own rule, as the proposition on the slide ``Why the Mean Suits Interval Data and the Median Suits Ordinal Data''
+showed.
+\item The mean converts as \FSNum{$\bar y=a+b\bar x$}, because the mean transforms
+in exactly the same way as the data.
+\item Order statistics and the median category map in the same way when
+$b>0$, because a positive multiplier preserves the orientation.
+\item \FSKey{Differences} scale by $b$ only, because the constant $a$ cancels, as
+$(a+bx)-(a+by)=b(x-y)$ shows.
+\item The \FSKey{standard deviation} scales by $|b|$, because spread ignores the
+direction of the scale.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: example
+\begin{frame}{Example: Converting Units, and the Cost of Mixing Them}
+\begin{example}
+Suppose that five students \FSSynthetic{} report weekday study times of $60$,
+$90$, $120$, $45$ and $75$ minutes. What is the \FSConcept{mean study time} in minutes, and what is it in hours? Suppose that a second file records the
+same times as $1.0$, $1.5$, $120$, $0.75$ and $1.25$, with the third value \FSWarn{accidentally left in minutes}. What goes wrong if we average that column?
+\end{example}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: example
+\begin{frame}{Solution: The Mean in Minutes and in Hours}
+\begin{solution*}
+The mean study time is
+\begin{align*}
+\bar x&=\frac{60+90+120+45+75}{5}=\frac{390}{5}=\FSNum{78\text{ minutes}}
+      =\frac{78}{60}=1.30\text{ hours}.
+\end{align*}
+Averaging the mixed-unit column instead gives $(1.0+1.5+120+0.75+1.25)/5=\FSWarn{24.9}$, and that number is neither minutes nor
+hours. No statistical method can repair the mixed column afterwards, so
+we must \FSGood{fix the unit} in the data dictionary before the analysis begins.
+\end{solution*}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: remark
+\begin{frame}{Remark: How We Spot a Mixed-Unit Column}
+\begin{itemize}\fsitems[0.9em]
+\item The mixed-unit mean of $24.9$ lies inside the range of the column,
+so being ``out of line'' is not the tell.
+\item The real tell is that four values sit near $1$ while \FSKey{one value sits far away at $120$}. A single point like that is an \FSConcept{outlier}, not a second mode, so calling the column bimodal would misdescribe it.
+\item That one value is roughly $80$ to $160$ times the other recorded values, and its intended value is $120$ minutes $=2$ hours: the factor of \FSNum{$60$} between $120$ and $2$ is exactly the minutes-to-hours conversion factor.
+\item Checking each column for values that sit a conversion factor away from the rest, against its stated unit, is therefore
+what \FSGood{catches this error}.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: remark, visual
+\begin{frame}{The Mixed-Unit Column, Plotted}
+\begin{itemize}\fsitems[0.7em]
+\item A dot plot exposes the four values near $1$ and the \FSConcept{single far-away value} at $120$ that the single mean
+conceals.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=3.6cm,ymin=0.6,ymax=1.45,xmin=0,xmax=130,
+    tick label style={font=\footnotesize},label style={font=\small},
+    title style={font=\small\bfseries},axis lines*=left,ytick=\empty,
+    xlabel={Value as recorded (mixed units)},
+    title={Four values near $1$ (hours) and one value at $120$ (minutes)}]
+\addplot[only marks,mark=*,mark size=3pt,FSBlue]
+  table[x=value,y=y,col sep=comma]{data/fig_mixed_unit.csv};
+\addplot[only marks,mark=x,mark size=6pt,FSError,line width=1.4pt]
+  table[x=value,y=y,col sep=comma]{data/fig_mixed_mean.csv};
+\node[font=\small\bfseries,text=FSError] at (axis cs:24.9,1.22) {mixed mean $24.9$};
+\node[font=\small\bfseries,text=FSError] at (axis cs:120,1.22) {$120$};
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item The four hour values, written out in words because they are squeezed together on this axis, are $0.75$, $1.0$, $1.25$ and $1.5$ hours. One value sitting about a conversion factor (\FSNum{60} for minutes and hours) away from the rest $\Rightarrow$ check the unit.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: example, visual
+\begin{frame}{Operational Definitions in Another Discipline: Reaction Time}
+\begin{itemize}\fsitems[0.7em]
+\item The phrase ``reaction time'' becomes a variable only once we state
+what is timed, which trials count, and in what unit the time is recorded.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\node[fsbox,text width=30mm,minimum height=17mm] (a) at (0,0)
+  {\FSConcept{Concept}\\reaction time\\(how fast?)};
+\node[fsbox,fill=FSTeal!10,draw=FSTeal,text width=30mm,minimum height=17mm] (b) at (3.85,0)
+  {\FSConcept{Operational definition}\\stimulus onset to key press,\\averaged over correct trials only};
+\node[fsok,text width=30mm,minimum height=17mm] (c) at (7.70,0)
+  {\FSConcept{Unit and recording}\\milliseconds, rounded\\$250$ ms $=0.25$ s};
+\draw[fsarrow,line width=1.2pt] (a)--
+  node[above,font=\small,fill=white,inner sep=1pt] {defines} (b);
+\draw[fsarrow,line width=1.2pt] (b)--
+  node[above,font=\small,fill=white,inner sep=1pt] {records} (c);
+\end{tikzpicture}\par}
+\FSID{1.3.3}
+\end{frame}
+
+% FS-ID: 1.3.3 | FS-STAGE: example
+\begin{frame}{Reaction Time: Units Versus Definitions}
+\begin{itemize}\fsitems[0.9em]
+\item Changing milliseconds to seconds is only a \FSKey{scaling} by $b=0.001$, so
+ratios between conditions are unchanged by that change.
+\item Including error trials, by contrast, defines a \FSWarn{different variable}, because different trials now count.
+\item Timing from a different event also defines a different variable,
+because a different interval is now being measured.
+\item When two studies disagree, we should therefore compare their \FSGood{operational definitions} before we compare their numbers.
+\end{itemize}
+\FSID{1.3.3}
+\end{frame}
+
+\section{Variable Roles}
+% FS-ID: 1.3 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-roles]{Predict First: Variable Roles}
+\FSPredict{a quiz score is used in two studies --- one asks whether study hours explain the quiz score, and the other uses the quiz score to predict the final examination mark. Predict whether the quiz score has the same role in both studies.}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3.4 | FS-STAGE: concept
+\begin{frame}{Explanatory, Response, Identifier and Grouping Variables}
+\begin{definition}[Variable roles]
+\begin{itemize}\fsitems[0.8em]
+\item The \FSConcept{response} variable $Y$ is the outcome that we want to
+understand or predict.
+\item An \FSConcept{explanatory} variable $X$ is a variable that we use to
+explain or predict $Y$.
+\item An \FSConcept{identifier} labels a unit, as a student ID or a patient
+number does, and we use it to link records rather than averaging it or
+modelling it as a quantity.
+\item A \FSConcept{grouping} variable splits the data into subsets for
+comparison, as faculty or treatment arm does, and it is often nominal or
+ordinal.
+\end{itemize}
+\end{definition}
+\FSID{1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.4 | FS-STAGE: concept
+\begin{frame}{Roles Come From the Research Question}
+\begin{itemize}\fsitems[0.9em]
+\item The role of a variable comes from the \FSKey{research question}, and it does
+not come from the column order in the file.
+\item The same variable can therefore \FSWarn{change role} from one study to the
+next.
+\item A quiz score is the response when we study study habits, because the
+score is then the \FSGood{outcome} that we want to understand.
+\item The same quiz score is an explanatory variable when we predict the
+final examination mark, because the score is then helping us to predict
+something else.
+\end{itemize}
+\FSID{1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.4 | FS-STAGE: example, visual
+\begin{frame}{Roles in a Diagram: Explanation Is Not Yet Causation}
+\begin{itemize}\fsitems[0.7em]
+\item We let $X$ denote weekly study hours and we let $Y$ denote quiz
+score, so the arrow $X\to Y$ records the direction of our question.
+\item Prior knowledge may influence both variables, and the diagram shows
+that possibility explicitly.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\node[fswarn,text width=34mm,minimum height=12mm] (z) at (0,1.25)
+  {\FSWarn{prior knowledge}\\{\small may affect both}};
+\node[fsbox,text width=32mm,minimum height=12mm] (x) at (-3.6,-0.95)
+  {\FSConcept{study hours}\\{\small explanatory $X$}};
+\node[fsok,text width=32mm,minimum height=12mm] (y) at (3.6,-0.95)
+  {\FSConcept{quiz score}\\{\small response $Y$}};
+\draw[fsarrow,line width=1.2pt] (x)--
+  node[above,font=\small,fill=white,inner sep=1pt]
+  {explain / predict} (y);
+\draw[fsdash,line width=1.2pt] (z)--
+  node[midway,left=1mm,font=\small\bfseries,fill=white,inner sep=1pt]
+  {possible confounder} (x);
+\draw[fsdash,line width=1.2pt] (z)--
+  node[midway,right=1mm,font=\small\bfseries,fill=white,inner sep=1pt]
+  {possible confounder} (y);
+\end{tikzpicture}\par}
+\FSID{1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.4 | FS-STAGE: example
+\begin{frame}{Naming Roles Before Any Analysis}
+\begin{itemize}\fsitems[0.9em]
+\item Naming $X$ ``explanatory'' does \FSWarn{not make} its relationship with $Y$ causal, because the name only records the direction of our question.
+\item Before any analysis, we should name the response, explanatory and grouping variables and the identifier in \FSKey{one sentence}.
+\item Many AI errors begin by silently swapping these roles, so this one
+sentence is \FSGood{cheap insurance} against a confused analysis.
+\end{itemize}
+\FSID{1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.3, 1.3.4 | FS-STAGE: example
+\begin{frame}{Interdisciplinary Example: Sha Tin Morning Journeys}
+\begin{example}
+Suppose that a transport survey \FSSynthetic{} records six morning journeys
+from Sha Tin. For each journey, the file holds an ID, the \FSConcept{mode}
+(MTR, bus or minibus), the travel time in minutes, and a comfort score
+from $1$ to $5$.
+\end{example}
+\relax{\centering\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Journey & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+Mode & MTR & bus & MTR & minibus & bus & MTR\\
+Travel time (min) & 42 & 58 & 47 & 35 & 64 & 50\\
+Comfort ($1$--$5$) & 4 & 3 & 4 & 5 & 2 & 4\\
+\bottomrule
+\end{tabular}\par}
+\begin{itemize}\fsitems[0.7em]
+\item A transport planner asks how long these journeys take, which mode is
+most common, and how comfortable they feel.
+\item We shall classify each variable first, and only then choose the
+\FSKey{summaries} that each scale allows.
+\end{itemize}
+\FSID{1.3.1, 1.3.3, 1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.3, 1.3.4 | FS-STAGE: example, visual
+\begin{frame}{Solution: Travel Time Is a Ratio Quantity}
+\begin{solution*}
+Travel time is \FSConcept{ratio} and continuous, so its mean and ratios of
+times are meaningful. The six times sum to $296$ minutes, and the mean is
+$296/6=49.3$ minutes, which is $49.3/60=0.82$ hours. The longest journey
+takes $64/35=1.83$ times as long as the shortest journey.
+\end{solution*}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=4.0cm,ymin=0,
+    tick label style={font=\footnotesize},label style={font=\small},
+    title style={font=\small\bfseries},axis lines*=left,
+    ymajorgrids=true,grid style={FSGrey!30},ybar,bar width=26pt,ymax=74,height=3.55cm,
+    symbolic x coords={1,2,3,4,5,6},xtick=data,
+    xlabel={Journey (synthetic data)},ylabel={Travel time (minutes)},
+    title={Mean travel time is \FSNum{49.3} minutes},
+    nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSNavy,line width=1pt,bar shift=0pt]
+  table[x=journey,y=travel_time_min,col sep=comma]{data/fig_sha_tin_times.csv};
+\addplot[sharp plot,FSError,line width=1.4pt,dashed,nodes near coords={}]
+  table[x=journey,y=mean_min,col sep=comma]{data/fig_sha_tin_times.csv};
+\node[font=\small\bfseries,text=FSError,fill=white,inner sep=1pt]
+  at (rel axis cs:0.58,0.82) {mean $49.3$};
+\end{axis}
+\end{tikzpicture}\par}
+\FSID{1.3.1, 1.3.3, 1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.3, 1.3.4 | FS-STAGE: example
+\begin{frame}{Solution Continued: Mode, Comfort and Roles}
+\begin{itemize}\fsitems[0.9em]
+\item Mode is \FSConcept{nominal}, so we report counts rather than a mean
+mode: the MTR appears $3$ times, the bus appears $2$ times and the
+minibus appears once, so the modal mode is the \FSGood{MTR}.
+\item Comfort is \FSConcept{ordinal}, and its sorted scores are $2$, $3$,
+$4$, $4$, $4$ and $5$, so the median category and the mode are both $4$.
+\item In the planner's question, travel time is the \FSKey{response}, mode
+is a grouping variable, and the journey ID is the identifier.
+\item Six synthetic journeys cannot show that one mode \FSWarn{causes}
+shorter times, because distance and departure time may differ as well.
+\end{itemize}
+\FSID{1.3.1, 1.3.3, 1.3.4}
+\end{frame}
+
+\section{Prompt, Code, Result: Which Summaries Are Meaningful?}
+% FS-ID: 1.3.1 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-prompt]{Predict First: Prompt, Code, Result}
+\FSPredict{which prompt below is more likely to produce checkable code --- ``What is the average faculty and the average satisfaction?'' or a prompt that names the files, the variables, their measurement scales and the summaries to compute?}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: prompt
+\begin{frame}[label=fs13-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\begin{itemize}\fsitems[0.7em]
+\item So far, AI has appeared mainly as an output to audit. Now we use AI to \FSConcept{start} the analysis, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} --- ``What is the average faculty and the average satisfaction? Analyse my data.'' --- names no file, no variable, no scale and no method, so the tool must guess, and averaging the codes is exactly the trap this topic warns about.
+\item An \FSGood{improved prompt} states the role, describes the data and each variable's scale, states the question, and asks for runnable code in both R and Python that also exposes the trap.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs13-prompt-full]{The Improved Prompt, in Full}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Paste into Copilot (CUHK account) after the five-clause contract; synthetic or approved open data only. Copy the prompt directly from the listing block above; all prompts are also collected in the appendix at the end of this deck.}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.3.1}
+\end{frame}
+
+% FS-ID: 1.3.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs13-prompt-full-2]{The Improved Prompt, in Full (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=19]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=11]{code/scales_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing count for each file \FSKey{before} any statistic, exactly as the prompt required.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=12,lastline=21]{code/scales_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item Counts, proportions and the mode are reported first; the two code means are then computed only to expose the \FSWarn{relabelling trap}.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=22,lastline=32]{code/scales_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item Levels are stated explicitly: left alone, R orders them alphabetically (Arts, Medicine, Science).
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=33,lastline=42]{code/scales_summaries.R}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSGood{median category} is the first category at which the cumulative proportion reaches $1/2$, as the definition on the slide ``Why the Mean Suits Interval Data and the Median Suits Ordinal Data'' requires.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/scales_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pandas} reads the files and prints the same row and missing counts first, so the two languages start from the same diagnostics.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=23]{code/scales_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{value\_counts(sort=False)} keeps the stated category order instead of sorting by frequency, which is the Python default.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=24,lastline=33]{code/scales_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{pd.Categorical(..., ordered=True)} is the Python counterpart of R's ordered factor: the order is part of the data type.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=44]{code/scales_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSGood{median category} is read from the cumulative proportions, in the stated category order, before the code-mean trap is computed.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs13-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=45,lastline=52]{code/scales_summaries.py}
+\begin{itemize}\fsitems[0.4em]
+\item The last two lines expose the defaults we avoided: frequency ordering in \texttt{value\_counts()} and $0$-based \texttt{cat.codes}.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs13-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/scales_summaries_r.txt}
+Verbatim console output of running \texttt{code/scales\_summaries.R} with Rscript, shipped as \texttt{outputs/scales\_summaries\_r.txt}; not typed by hand.
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs13-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/scales_summaries_r.txt}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs13-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/scales_summaries_python.txt}
+Verbatim console output of running \texttt{code/scales\_summaries.py}, shipped as \texttt{outputs/scales\_summaries\_python.txt}. Versions used are printed in the outputs.
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs13-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=16]{outputs/scales_summaries_python.txt}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[label=fs13-reading-output]{Reading the Output: Which Numbers May We Report?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $100$ faculty rows and $40$ satisfaction rows were read, with no missing values in either file, so every later number rests on those counts.
+\item For the \FSConcept{nominal} faculty variable, we report the proportions \FSNum{$0.40$, $0.35$ and $0.25$} and the \FSGood{mode, Arts}. The mean code moves from $1.85$ to $2.05$ under an allowed relabelling, so the output itself shows that it reports the coding, not the students.
+\item For the \FSConcept{ordinal} satisfaction variable, the cumulative proportions $0.050$, $0.175$, $0.425$, $0.800$ and $1.000$ first reach $1/2$ at Satisfied, so the \FSGood{median category is Satisfied} (category $4$), and the mode is also category $4$.
+\item The mean satisfaction code moves from $3.55$ to $4.55$ under the allowed recoding $1,2,3,4,10$, while the median category does not move. That contrast is the invariance test, executed.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[label=fs13-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item Here R and Python agree on every count, proportion, mode and median category, because both were told the category order explicitly. Agreement is a check, not a proof that a summary suits the scale.
+\item \FSWarn{R sorts factor levels alphabetically by default.} Left alone, \texttt{factor()} orders the satisfaction labels as Dissatisfied, Neutral, Satisfied, Very dissatisfied, Very satisfied, as the last line of the R output shows; the cure is \texttt{ordered(..., levels = ...)}.
+\item \FSWarn{Python sorts by frequency by default.} Left alone, \texttt{value\_counts()} lists Satisfied first and Very dissatisfied last, as the Python output shows; the cure is an ordered \texttt{Categorical} with \texttt{sort=False}.
+\item The next slide separates out two further traps that were checked by running the code, so that each default can be read on its own.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: output
+\begin{frame}[label=fs13-compare2]{Comparing R and Python: Two Further Default Traps}
+\begin{itemize}\fsitems[0.7em]
+\item \FSWarn{In R, \texttt{median()} on an ordered factor errors} with ``need numeric data'', as checked by running it. The median category must therefore come from the cumulative proportions, which is exactly the definition we wanted.
+\item \FSWarn{In pandas, \texttt{cat.codes} are $0$-based.} The median code $3.0$ in the output therefore means the \FSKey{fourth} category, not category $3$, and reading it as category $3$ would shift the reported centre by one category.
+\item Both traps have the same moral as the ordering defaults on the previous slide: state the category order and the summary explicitly, and read the output against the definitions rather than against the code numbers.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: prompt
+\begin{frame}[label=fs13-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Debugging:} ``Here is the error message I got: [paste it]. Explain what it means and give me corrected code, showing what changed.'' For example, R's \texttt{median()} on an ordered factor errors with ``need numeric data'', and the fix --- cumulative proportions --- is exactly the definition we wanted.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and tell me what every default argument does --- especially how \texttt{factor()} in R and \texttt{value\_counts()} in pandas order the categories if I do not state the order myself.'' This is how the alphabetical and frequency orderings above would surface.
+\item \FSKey{Check assumptions:} ``Is a mean of the satisfaction codes defensible here? What would I have to assume, and what else should I report?'' A good answer names the equal-gaps assumption and adds the distribution and median category, rather than defending the mean.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+% FS-ID: 1.3.1 | FS-STAGE: prompt
+\begin{frame}[label=fs13-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Cross-check:} ``Tabulate both variables in the other language and confirm the counts, proportions, mode and median category agree; explain any difference in ordering or formatting.'' The two verbatim outputs above are that cross-check, already run.
+\item The lesson is that \FSGood{better prompts produce more correct, more checkable analyses}: every follow-up above forces the tool to expose something the first answer hid.
+\end{itemize}
+\FSID{1.3.1}
+\end{frame}
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{an AI tool reports a ``mean faculty'' of $1.85$ and says one group is $1.89$ times as satisfied as another. Predict which parts of that output are arithmetically correct and which parts are meaningless, before we audit it.}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: ai,verify
+\begin{frame}[label=fs13-cross-handoff]{Hand-Off to Verification}
+We now run the \FSConcept{C.R.O.S.S.} audit on output of exactly the kind our prompt, code and results have just exposed, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the invariance principle in the next slides are the checks that the code and outputs above must survive.
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Key, for this first use in the topic:} C.R.O.S.S. stands for \FSKey{C}ount, \FSKey{R}ecompute, \FSKey{O}ther tools, \FSKey{S}tatistical principles, and \FSKey{S}ources and scope, and it is taught in full in Topic 1.4. The badge \FSHcode{H2} below means the \FSWarn{wrong method} was used; the full error codes H1--H6 are defined in Topic 1.5.
+\end{itemize}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: ai, verify
+\begin{frame}{Human vs AI Verification: The Coding Trap}
+\begin{itemize}\fsitems[0.8em]
+\item The following AI output is \FSWarn{unverified}, and we shall audit it on the
+next two frames.
+\end{itemize}
+\begin{fsai}[AI output (unverified)]
+``The mean faculty is $1.85$, so the typical student is between Arts and
+Science. Mean satisfaction is $3.55$ in Group A versus $1.875$ in Group
+B, so Group A is nearly twice ($3.55/1.875=1.89$ times) as satisfied.''
+\end{fsai}
+\begin{itemize}\fsitems[0.8em]
+\item All of these data are synthetic teaching data, and the faculty data and Group A
+come from the slides ``Example: Averaging Faculty Codes'' and ``A Second Example: Satisfaction Scores in a Health Survey''. \FSSynthetic{}
+\item Group B has $n=40$ respondents, and its category counts for categories $1$ to $5$ are \FSNum{$20$, $10$, $6$, $3$ and $1$} respectively.
+\end{itemize}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: ai, verify
+\begin{frame}{Human vs AI Verification: Count and Recompute}
+\begin{enumerate}\fsitems[0.8em]
+\item \FSKey{Count.} The faculty survey has $n=100$ students, and Groups
+A and B have $n=40$ respondents each, so we recount the categories first.
+\item \FSKey{Recompute.} The faculty proportions are $40\%$, $35\%$ and
+$25\%$, and the \FSGood{mode is Arts}.
+\begin{itemize}\fsitems[0.6em]
+\item Group A has median category $4$ and code mean $142/40=3.55$, while
+Group B has code mean $(20+20+18+12+5)/40=1.875$.
+\item The ratio is therefore $3.55/1.875=1.89$, so the arithmetic is \FSGood{correct} even though the interpretation is not.
+\end{itemize}
+\end{enumerate}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: ai, verify
+\begin{frame}{Human vs AI Verification: Tools, Principles and Scope}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item \FSKey{Other tools.} Agreement with another tool on $1.85$ or
+$1.89$ only repeats the same method, so such agreement is not proof that
+the interpretation is sound.
+\item \FSKey{Statistical principles.} Faculty is nominal, so its code
+mean fails the invariance test, and satisfaction is ordinal, so ratios of its code means are \FSWarn{meaningless}. \FSHcode{H2}
+\item \FSKey{Sources and scope.} There is no external source here, and
+all of the data are synthetic teaching data, so we can make no claim about real
+students. \FSSynthetic{}
+\end{enumerate}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+
+% FS-ID: 1.3.1, 1.3.4 | FS-STAGE: ai, verify, visual
+\begin{frame}{Compare the Distributions, Not a Ratio of Code Means}
+\begin{itemize}\fsitems[0.7em]
+\item The grouped bars show the \FSGood{real difference} between the two
+groups, category by category.
+\end{itemize}
+\relax{\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=4.0cm,ymin=0,
+    tick label style={font=\footnotesize},label style={font=\small},
+    title style={font=\small\bfseries},axis lines*=left,
+    ymajorgrids=true,grid style={FSGrey!30},ybar,bar width=13pt,ymax=27,
+    symbolic x coords={1,2,3,4,5},xtick=data,
+    xlabel={Satisfaction category},ylabel={Respondents (synthetic data)},
+    title={Group A sits higher (synthetic data, $n=40$ each)},
+    legend style={font=\small,at={(0.50,0.98)},anchor=north},
+    nodes near coords,nodes near coords style={font=\footnotesize\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy,line width=1pt]
+  table[x=category,y=group_a,col sep=comma]{data/fig_satisfaction_groups.csv};
+\addplot[fill=FSAmber!60,draw=FSAmber,line width=1pt]
+  table[x=category,y=group_b,col sep=comma]{data/fig_satisfaction_groups.csv};
+\legend{Group A ($n=40$),Group B ($n=40$)}
+\end{axis}
+\end{tikzpicture}\par}
+\begin{itemize}\fsitems[0.7em]
+\item Group B is concentrated in category \FSNum{1}, and that shape is the
+honest summary of the contrast.
+\end{itemize}
+\FSID{1.3.1, 1.3.4}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 1.3 | FS-STAGE: predict
+\begin{frame}[label=fs13-predict-exercises]{Predict First: Exercises}
+\FSPredict{in Exercise 2, two days record $10\,{}^\circ\mathrm{C}$ and $20\,{}^\circ\mathrm{C}$, so the second day looks ``twice as warm''. Before converting, predict whether that ratio survives in Fahrenheit.}
+\FSID{1.3}
+\end{frame}
+
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\begin{frame}{Exercises (Outcome W1.2)}
+\begin{itemize}\fsitems[0.7em]
+\item Outcome W1.2 asks you to \FSKey{classify variables} by type and measurement scale and to state which summaries are \FSConcept{meaningful}.
+\end{itemize}
+\begin{enumerate}\fsitems[0.8em]
+\item Classify each of the following variables by scale and as discrete or
+continuous, and name one meaningful summary for each variable. The
+variables are hall of residence, satisfaction from \FSNum{$1$ to $5$}, temperature
+in ${}^\circ\mathrm{C}$, and monthly mobile data used in GB.
+\end{enumerate}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W1.2)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{1}
+\item Suppose that two days record temperatures of
+$10\,{}^\circ\mathrm{C}$ and $20\,{}^\circ\mathrm{C}$. Show that the
+claim ``the second day is \FSWarn{twice as warm}'' fails the \FSKey{invariance test} by
+converting both temperatures to \FSConcept{Fahrenheit}.
+\end{enumerate}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W1.2)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{2}
+\item Suppose that a file \FSWarn{mixes sleep} recorded in hours for some students
+and sleep recorded in minutes for others. Explain how you would \FSKey{detect} this problem from the column alone, and explain what you would do before computing a \FSConcept{mean}.
+\end{enumerate}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\begin{frame}{Exercises, Continued (Outcome W1.2)}
+\begin{enumerate}\fsitems[0.8em]\setcounter{enumi}{3}
+\item Suppose that a study asks whether a \FSKey{revision app} improves quiz scores. Name a plausible \FSConcept{response variable}, explanatory variable, grouping
+variable and identifier variable for this study, and name one possible \FSWarn{confounder}.
+\end{enumerate}
+\begin{itemize}\fsitems[0.9em]
+\item The answers appear on the next frames in the self-study build, and you
+should \FSKey{attempt} all four exercises before you read those answers.
+\end{itemize}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercise 1 (Self-Study)}
+\FSAnswer{The hall of residence is nominal and discrete, because its values are
+separate categories rather than points on a continuum (the discrete-or-continuous distinction adds little for labels, but it is certainly not continuous), and we summarise it with counts or the mode. Satisfaction is
+ordinal and discrete, and we summarise it with the median category and the
+distribution. Temperature is interval and continuous, and we may report
+its mean and standard deviation but not ratios of temperatures. Mobile
+data used is ratio and continuous, and we may report its mean or median
+and also ratios of amounts used.}
+\FSID{1.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercise 2 (Self-Study)}
+\FSAnswer{The conversions are $10\,{}^\circ\mathrm{C}=50\,{}^\circ\mathrm{F}$
+and $20\,{}^\circ\mathrm{C}=68\,{}^\circ\mathrm{F}$. The ratio of the two
+temperatures is $2.0$ in Celsius, but the ratio is $68/50=1.36$ in
+Fahrenheit. Because an allowed re-expression changes the ratio, the claim
+``twice as warm'' is not meaningful.}
+\FSID{1.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercise 3 (Self-Study)}
+\FSAnswer{We would look for values, or a cluster of values, sitting about a factor
+of $60$ away from the rest, and we would also look for values that are impossible in the
+stated unit. We would then return to the data dictionary, convert every
+value to one unit, and document the change before computing any mean.}
+\FSID{1.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.3 | FS-STAGE: practice
+\ifFSselfstudy
+\begin{frame}{Exercises: Answers to Exercise 4 (Self-Study)}
+\FSAnswer{The response variable is the quiz score, because it is the
+outcome that the study wants to explain. The explanatory variable depends on the design, and the two candidates must not be conflated: in a randomised study it is the \FSKey{assigned group} (app versus control), whereas in an observational study it is the students' actual app use, which they chose for themselves. The grouping variable is the tutorial group, which collects students into classes and is neither the treatment nor the assignment. The identifier is the student ID, and prior knowledge or total
+study time is a possible confounder. Because ``improves'' is a causal verb, the claim needs a design that can support causation, such as random assignment of students to the app or to a control condition (or a credible quasi-experimental alternative); an observational association between app use and scores, however carefully summarised, would not by itself show that the app improved anything.}
+\FSID{1.3}
+\end{frame}
+\fi
+
+% FS-ID: 1.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs13-prompt-card]{Prompt Card: Variables and Measurement}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+{\small Copy this card from the listing block above; fill in every bracket before pasting. All prompts in this topic are also collected in the appendix at the end of this deck.}
+\FSID{1.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[label=fs-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, then the improved prompt. Synthetic or approved open data only.
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-contract]{Copy-Ready: Five-clause prompt contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_contract.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-weak]{Copy-Ready: Weak prompt (do not use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=1]{prompts/copy_weak.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved]{Copy-Ready: Improved prompt}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 1 of 2 (continued on the next slide).}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-improved-2]{Copy-Ready: Improved prompt (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=11,lastline=19]{prompts/copy_improved.txt}
+{\small Copy-ready plain text: part 2 of 2 (end of this prompt).}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup1]{Copy-Ready: Follow-up prompt 1}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup1.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup2]{Copy-Ready: Follow-up prompt 2}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=3]{prompts/copy_followup2.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup3]{Copy-Ready: Follow-up prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=2]{prompts/copy_followup3.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-followup4]{Copy-Ready: Follow-up prompt 4}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=3]{prompts/copy_followup4.txt}
+\FSID{1.3}
+\end{frame}
+
+% FS-ID: 1.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs-copy-card]{Copy-Ready: Prompt card}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=10]{prompts/copy_card.txt}
+\FSID{1.3}
+\end{frame}

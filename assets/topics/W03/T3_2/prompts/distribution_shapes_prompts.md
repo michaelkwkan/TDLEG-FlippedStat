@@ -14,9 +14,9 @@ and its guess cannot be checked.
 ## Improved prompt (as shown on the slides)
 
 > I am a non-statistics major analysing synthetic teaching data. The file
-> `sleep_synthetic.csv` has 60 rows: `id` (integer) and `sleep_hours`
+> `sleep_synthetic.csv (scoped: T3_2/sleep_synthetic.csv)` has 60 rows: `id` (integer) and `sleep_hours`
 > (numeric, hours, recorded to 0.1 h; blank or `unknown` means missing). The
-> file `quiz_synthetic.csv` has 20 rows: `id` and `quiz_score` (numeric,
+> file `quiz_synthetic.csv (scoped: T3_2/quiz_synthetic.csv)` has 20 rows: `id` and `quiz_score` (numeric,
 > points; blank means missing). The file `counterexample_synthetic.csv` has
 > 10 rows: `id` and `value` (numeric, unitless). My question is: what are the
 > modality, skew and unusual values of sleep and quiz scores? Please write R

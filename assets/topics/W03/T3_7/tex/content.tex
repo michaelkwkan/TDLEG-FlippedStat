@@ -1,0 +1,1422 @@
+% Topic 3.7 Missing data as a decision | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% Dataset: data/survey_sleep_commute_synthetic.csv (exact copy of topics/W02/data/w02_survey_synthetic.csv);
+% every number asserted by data/verify_T3_7_v14.py with data/T3_7_v14_expected_values.txt.
+\section{Rows in the file versus rows in the analysis}
+% FS-ID: 3.7.1 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-rows]{Predict First: Rows in the file versus rows in the analysis}
+\FSPredict{a survey file has $60$ rows, sleep is missing for $4$ students and commute for $2$. Before counting, predict how many rows will enter the mean sleep, the mean commute, and a summary using both variables. Keep your answer; this section counts them.}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: question
+\begin{frame}[label=fs37-sixty-rows-in-the-file]{Sixty Rows in the File --- How Many in the Answer?}
+\FSLO{W3.4 --- Report how many rows entered a summary and explain how missing rows may change it.}
+\begin{itemize}\fsitems[0.3em]
+\item The learning outcome for this topic is Outcome W3.4, and it asks you
+to \FSKey{report how many rows entered a summary}.
+\item The outcome also asks you to explain \FSWarn{how the missing rows may change}
+that summary.
+\item Suppose that we have a survey \FSSynthetic{}, and suppose that
+the survey file contains \FSNum{$60$} rows.
+\item In this file, the sleep variable is missing for $4$ students, and
+$3$ of those values are blank while $1$ value is coded as
+\texttt{unknown}.
+\item The commute variable is missing for $2$ students, and both of those
+values are coded as $-99$.
+\item How many rows will \FSKey{actually enter} each summary that we compute from
+this file?
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: visual
+\begin{frame}[label=fs37-every-statistic-has-its-own]{Every Statistic Has Its Own Analysed $n$}
+\begin{itemize}\fsitems[0.6em]
+\item The figure below counts the rows that remain available for each
+statistic in the synthetic survey.
+\item You can see that the file contains $60$ rows, but \FSWarn{no statistic} in
+the figure uses all $60$ rows.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+\begin{frame}[label=fs37-every-statistic-has-its-own-cont]{Every Statistic Has Its Own Analysed $n$ (continued)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,xbar,bar width=13pt,xmin=0,xmax=68,ymin=0.25,ymax=4.75,
+  ytick={1,2,3,4},yticklabels={both valid,commute valid,sleep valid,file rows},
+  xlabel={rows},title={Synthetic survey: every statistic has its own analysed $n$},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=n,y=pos]{data/fig_analysed_n.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The takeaway is that the statement ``mean sleep $6.91$ h'' is incomplete,
+whereas the statement ``mean sleep \FSNum{$6.91$ h ($n=56$ of $60$)}'' is a
+\FSGood{checkable claim}.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs37-what-the-analysed-n-means]{What the Analysed $n$ Means}
+\begin{definition}[Analysed $n$]
+For a statistic using variables $X_1,\ldots,X_p$, the \FSConcept{analysed $n$}
+is the number of rows with usable values for \FSKey{all} of those
+variables, after missing-value codes have been declared.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The definition depends on the statistic that we choose, because
+different statistics use different variables.
+\item The definition also depends on the \FSConcept{missing-value codes} that
+we declare, because a code only counts as missing once we declare it.
+\item We therefore have to state the analysed $n$ \FSKey{separately for every}
+statistic that we report.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: concept
+\begin{frame}[label=fs37-missing-value-codes-in-the]{Missing-Value Codes in the Synthetic Survey}
+\begin{itemize}\fsitems[0.6em]
+\item The table below lists the missing-value codes for sleep and for
+commute, together with the analysed $n$ for each variable.
+\item The last row of the table counts the rows that are usable for both
+variables together.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+Variable & Missing code(s) & Missing & Analysed $n$\\\midrule
+sleep (h) & blank, \texttt{unknown} & 4 & 56\\
+commute (min) & $-99$ & 2 & 58\\
+both together & either of the above & 6 rows incomplete & 54\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.8em]
+\item We must \FSKey{declare the codes before we compute anything}, as Topic 2.2
+explained, because an undeclared $-99$ is \FSWarn{silently averaged} as a very
+short commute.
+\item We should report the missing count for each variable separately,
+rather than reporting a single \FSWarn{``$n=60$''} for the whole file.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: example
+\begin{frame}[label=fs37-example-three-statistics-three-denominators]{Example: Three Statistics, Three Denominators}
+\begin{example}
+Suppose that we summarise sleep, commute, and the association between
+sleep and commute in the synthetic survey. We want to report each summary
+with an \FSKey{honest denominator}.
+\end{example}
+\begin{solution*}
+The three summaries, each with its own analysed $n$, are as follows.
+\begin{align*}
+\text{sleep: }&\bar x=\FSNum{6.91}\text{ h},\ \text{median }7.0\text{ h},\ s=0.83\text{ h}\quad(n=56\text{ of }60);\\
+\text{commute: }&\bar x=\FSNum{45.45}\text{ min},\ \text{median }45.5\text{ min}\quad(n=58\text{ of }60);\\
+\text{association: }&r=\FSNum{0.25}\text{ between sleep and commute}\quad(n=54\text{ complete pairs}),
+\end{align*}
+We see that the three statistics rest on \FSConcept{three different denominators},
+even though they all come from the same file of $60$ rows.
+\end{solution*}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: example, interpret
+\begin{frame}[label=fs37-remarks-on-the-three-denominators]{Remarks on the Three Denominators}
+\begin{itemize}\fsitems[0.55em]
+\item The symbol $r$ denotes the \FSConcept{correlation}, and the correlation
+is an association measure that ranges from $-1$ to $1$.
+\item We shall define the correlation properly in Week 9, so for now you
+should read only its sign and its rough size.
+\item The correlation uses fewer rows than either mean uses, because a
+complete pair needs both values to be present.
+\item The value $r=\FSNum{0.25}$ therefore describes $54$ synthetic pairs, and it
+is \FSWarn{not evidence} that longer commutes change sleep.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=1.6cm,xmin=-1.15,xmax=1.15,ymin=-0.6,ymax=0.9,
+  xtick={-1,-0.5,0,0.5,1},ytick=\empty,grid=none,
+  xlabel={correlation $r$ (negative \quad\textbar\quad positive)},
+  title={$r=0.25$: weak positive, $n=54$ pairs}]
+\addplot[only marks,mark=*,mark size=3.2pt,color=FSError] table[col sep=comma,x=x,y=y]{data/fig_correlation.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: proposition
+\begin{frame}[label=fs37-how-small-can-the-overlap]{How Small Can the Overlap Be?}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that a file contains $N$ rows, and suppose that two
+variables are recorded in the file.
+\item Suppose that the first variable is valid on some rows and that the
+second variable is valid on some rows.
+\item How few rows could possibly be \FSKey{valid on both variables} at once?
+\item The following proposition answers this question with a \FSConcept{lower bound}
+on the overlap.
+\end{itemize}
+\begin{proposition}
+In a file of $N$ rows, if variable $X$ is valid on $n_X$ rows and $Y$ is
+valid on $n_Y$ rows, then the number of rows that are valid on both
+variables satisfies
+\begin{align*}
+n_{XY}\ \ge\ \max\big(0,\,n_X+n_Y-N\big).
+\end{align*}
+\end{proposition}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: proof
+\begin{frame}[label=fs37-proof-of-the-overlap-bound]{Proof of the Overlap Bound}
+\begin{proofup}
+The rows that are missing $X$ number $N-n_X$, and the rows that are
+missing $Y$ number $N-n_Y$. A row fails to be complete only if it belongs
+to one of these two sets, so \FSKey{at most} $(N-n_X)+(N-n_Y)$ rows are
+\FSWarn{incomplete}. It follows that the number of complete rows satisfies
+\begin{align*}
+n_{XY}&\ge N-\big[(N-n_X)+(N-n_Y)\big]=n_X+n_Y-N,
+\end{align*}
+and the count $n_{XY}$ is also at least $0$ in every case, which gives
+the $\max(0,\cdot)$ form of the bound. \qed
+\end{proofup}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: example
+\begin{frame}[label=fs37-how-small-can-the-overlap-2]{How Small Can the Overlap Be? The Survey}
+\begin{example}
+Suppose that we apply the overlap bound to sleep and commute in the
+synthetic survey. Sleep is valid on $56$ rows, commute is valid on $58$
+rows, and the file contains $60$ rows, so the bound gives
+$n_{XY}\ge56+58-60=54$.
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item \FSGood{Equality holds} in this survey, because exactly \FSNum{$54$} rows are valid
+on both variables.
+\item Equality means that no row is missing both variables.
+\item In other words, the $4$ sleep-missing rows and the $2$
+commute-missing rows are \FSConcept{disjoint} sets of rows.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: interpret
+\begin{frame}[label=fs37-reading-the-overlap-bound-no]{Reading the Overlap Bound: No Row Is Missing Both}
+\begin{itemize}\fsitems[0.4em]
+\item The bound is a \FSConcept{worst case} that we derive from the two valid
+counts alone.
+\item The overlap is smallest when the missing rows are as disjoint as
+possible, because disjoint rows spoil the largest possible number of pairs.
+\item Any row that is missing both variables raises the overlap above the
+bound, because one row then accounts for two missing values.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\small,scale=0.85]
+\draw[FSNavy,line width=1pt,rounded corners=3pt] (-4.6,-1.62) rectangle (4.6,1.72);
+\node[anchor=west,font=\small\bfseries,text=FSNavy] at (-4.5,-1.05) {file: 60 rows};
+\fill[FSBlue,opacity=0.30] (-1.2,-0.12) circle (1.42);
+\fill[FSGreen,opacity=0.30] (1.2,-0.12) circle (1.42);
+\draw[FSNavy,line width=1.1pt] (-1.2,-0.12) circle (1.42);
+\draw[FSGreen,line width=1.1pt] (1.2,-0.12) circle (1.42);
+\node[align=center,font=\small\bfseries,text=FSNavy] at (-1.85,1.45) {sleep valid: $56$};
+\node[align=center,font=\small\bfseries,text=FSGreen] at (2.1,1.42) {commute valid: $58$};
+\node[align=center] at (-3.65,0.35) {\textbf{sleep only}\\$2$ rows};
+\node[align=center,font=\small] at (3.2,0.35) {\textbf{commute only}\\$4$ rows};
+\node[align=center,font=\small\bfseries] at (0,-0.25) {both valid\\54 rows};
+\node[align=center,text=FSError,font=\small\bfseries] at (3.45,-1.25) {neither: $0$};
+\end{tikzpicture}
+\end{center}
+The analysed $n$ for a pair can fall well below either single-variable
+$n$, so we should always \FSKey{count the complete pairs themselves}.
+
+\FSID{3.7.1}
+\end{frame}
+
+\section{Complete cases}
+% FS-ID: 3.7.2 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-complete]{Predict First: Complete cases}
+\FSPredict{we drop every row with a missing value and average the rest. Will that mean describe everyone in the file, or only the people who answered --- and could the difference be in either direction?}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs37-complete-case-analysis-honest-but]{Complete-Case Analysis: Honest, but a Choice}
+\begin{definition}[Complete cases]
+\FSConcept{Complete-case analysis} keeps only the rows with no missing values
+in the variables used, and it analyses those rows as if they were the
+dataset.
+\end{definition}
+\begin{itemize}\fsitems[0.9em]
+\item The virtue of this approach is that every number comes from observed
+values, so \FSGood{nothing is invented}.
+\item The first cost is that $n$ shrinks, and a smaller $n$ means \FSWarn{less precision}.
+\item The second cost is that the kept rows may differ \FSWarn{systematically} from
+the dropped rows.
+\item Complete-case analysis is therefore a \FSKey{decision} that we record
+in the reproducibility log, and it is not a default that we sleepwalk
+into.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: concept
+\begin{frame}[label=fs37-naming-the-missingness-mechanism-what]{Naming the Missingness Mechanism: What May $R$ Depend On?}
+\begin{itemize}\fsitems[0.6em]
+\item Let $R=1$ mark the rows where the variable $Y$ is observed, so that
+$R=0$ marks the rows where $Y$ is missing.
+\item Complete cases estimate the conditional mean $\E(Y\mid R=1)$, whereas
+the target is usually the unconditional mean $\E(Y)$.
+\item We name the \FSConcept{mechanism} by what $R$ may depend on, and there
+are three standard names, which the diagram below separates.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[draw=FSGreen,rounded corners=3pt,fill=FSGreen!12,align=center,text width=36mm,minimum height=17mm] (a)
+  {\textbf{MCAR}\\$R$ depends on\\\textbf{nothing at all}};
+\node[draw=FSAmber,rounded corners=3pt,fill=FSAmber!14,align=center,text width=36mm,minimum height=17mm,right=of a] (b)
+  {\textbf{MAR}\\$R$ depends on\\\textbf{observed variables only}};
+\node[draw=FSError,rounded corners=3pt,fill=FSError!10,align=center,text width=36mm,minimum height=17mm,right=of b] (c)
+  {\textbf{MNAR}\\$R$ depends on\\\textbf{$Y$ itself}};
+\draw[fsarrow,line width=1pt] (a) -- (b);
+\draw[fsarrow,line width=1pt] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+The name matters because it states exactly what we must \FSKey{assume}
+before complete cases can speak for everyone.
+
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: proposition
+\begin{frame}[label=fs37-when-are-complete-cases-unbiased]{When Are Complete Cases Unbiased?}
+\begin{itemize}\fsitems[0.8em]
+\item We now ask when the complete-case mean can be trusted as an estimate
+of the target mean $\E(Y)$.
+\item The following proposition gives a sufficient condition, and the
+condition is weaker than many students expect.
+\end{itemize}
+\begin{proposition}
+A sufficient condition for the mean is that $R$ is \FSKey{independent of $Y$ itself}. This condition is implied by MCAR, under which $R$ is independent
+of everything, observed and unobserved, but the condition is weaker than
+MCAR. Under this condition, we have $\E(Y\mid R=1)=\E(Y)$, and the
+complete-case sample mean is \FSGood{unbiased} for $\E(Y)$ given at least one
+observed value, although it is still \FSWarn{less precise}.
+\end{proposition}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: proof, caution
+\begin{frame}[label=fs37-why-the-sufficient-condition-works]{Why the Sufficient Condition Works}
+\begin{proofup}[Idea]
+Independence means that conditioning on $R=1$ does not change the
+distribution of $Y$, so the mean of $Y$ is unchanged by the conditioning.
+Averaging the observed values therefore targets that same mean. \qed
+\end{proofup}
+\begin{itemize}\fsitems[0.9em]
+\item Notice that the proposition promises \FSGood{unbiasedness}, and it
+\FSWarn{does not promise precision}.
+\item The complete cases are fewer than the full sample would have been,
+so the estimate is still less precise than it would have been with no
+missing values.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: caution, interpret
+\begin{frame}[label=fs37-careful-claims-which-target-do]{Careful Claims: Which Target Do We Mean?}
+\begin{itemize}\fsitems[0.55em]
+\item Recall that complete cases estimate $\E(Y\mid R=1)$, and recall that
+claiming $\E(Y)$ needs a \FSWarn{mechanism assumption} rather than just a
+dropped-row count.
+\item Notice also that the target $\E(Y)$ is a \FSConcept{population mean}.
+\item The mean of these $60$ rows, had all of them answered, is a
+different target, and we call it a \FSConcept{finite-file target}.
+\item For that finite-file target, the sensitivity bounds in the slide ``Sensitivity Bounds: The Calculation'' are the
+honest answer, as we shall see shortly.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[draw=FSBlue,rounded corners=3pt,fill=FSBlue!10,align=center,text width=38mm,minimum height=15mm] (a)
+  {\textbf{Complete cases estimate}\\$\E(Y\mid R=1)$};
+\node[draw=FSPurple,rounded corners=3pt,fill=FSPurple!10,align=center,text width=38mm,minimum height=15mm,right=of a] (b)
+  {\textbf{Population target}\\$\E(Y)$: needs an assumption};
+\node[draw=FSTeal,rounded corners=3pt,fill=FSTeal!10,align=center,text width=38mm,minimum height=15mm,right=of b] (c)
+  {\textbf{Finite-file target}\\mean of these $60$ rows: bounds};
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: caution
+\begin{frame}[label=fs37-what-cannot-be-verified-from]{What Cannot Be Verified from the Data}
+\begin{fscaution}
+Independence \FSWarn{cannot be verified} from the observed data alone, because the
+missing values are exactly what we do not see. If missingness depends on
+observed variables, or on $Y$ itself, as it would if short sleepers were
+too tired to answer, then complete cases can be \FSWarn{biased in either direction}. We should therefore claim only what the mechanism, if it is
+known, supports.
+\end{fscaution}
+\begin{itemize}\fsitems[0.9em]
+\item The caution is not a counsel of despair, because we can still say
+\FSGood{honest things} about the missing rows.
+\item In particular, we can ask how far the missing rows could move our
+answer, and the slides from ``Sensitivity Bounds: Say What the Missing Rows Could Do'' to ``Recording the Missing-Data Decision'' will show how to do this.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: example, visual
+\begin{frame}[label=fs37-how-complete-cases-can-mislead]{How Complete Cases Can Mislead: A Constructed Example}
+\begin{itemize}\fsitems[0.6em]
+\item Suppose that we construct an example \FSSynthetic{} with \FSNum{$100$}
+students, of whom \FSNum{$80$} report their sleep with a mean of $7.0$ h.
+\item Suppose that the other $20$ students do not report their sleep, and
+suppose that, unknown to us, those $20$ students average \FSNum{$5.5$ h}.
+\item The figure below compares the complete-case mean with the mean for
+everyone.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.85cm,ybar,bar width=48pt,bar shift=0pt,xmin=0.35,xmax=2.65,ymin=0,ymax=8.2,
+  xtick={1,2},xticklabels={complete cases ($n=80$),everyone ($n=100$)},
+  ylabel={mean sleep (h)},
+  title={Synthetic data: complete-case mean 7.0 h overstates the full mean 6.7 h by 0.3 h},
+  nodes near coords,nodes near coords style={font=\small\bfseries,/pgf/number format/.cd,fixed,fixed zerofill,precision=1}]
+\addplot[fill=FSAmber!60,draw=FSAmber] table[col sep=comma,x=pos,y=mean]{data/fig_constructed_cc.csv};
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=pos,y=mean]{data/fig_constructed_all.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: example, interpret
+\begin{frame}[label=fs37-reading-the-constructed-example]{Reading the Constructed Example}
+\begin{itemize}\fsitems[0.9em]
+\item The full mean is $(80\times7.0+20\times5.5)/100=6.7$ h, so the
+complete-case mean of $7.0$ h \FSWarn{overstates} the full mean by \FSNum{$0.3$ h}.
+\item The bias comes from \FSWarn{who is missing}, and it does not come
+from any error in the arithmetic.
+\item The sign of the bias is \FSWarn{unknowable} without extra information,
+because we do not observe the missing values.
+\item This example is constructed, so we know the missing mean of $5.5$ h
+\FSKey{by assumption}, whereas in real data we would not know it.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: example
+\begin{frame}[label=fs37-sensitivity-bounds-say-what-the]{Sensitivity Bounds: Say What the Missing Rows Could Do}
+\begin{example}
+Suppose that the sleep total over the $56$ observed values is \FSNum{$386.8$ h},
+and suppose that the observed sleep values range from $5.2$ h to $9.0$ h.
+Suppose further that the $4$ missing values plausibly lie between $4$ h
+and $10$ h, which is the observed range widened a little. What overall
+means are then possible?
+\end{example}
+\begin{itemize}\fsitems[0.9em]
+\item We answer the question by pushing the missing values to each end of
+the assumed range in turn.
+\item The two extreme calculations give us \FSConcept{sensitivity bounds} for
+the full-file mean.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: example, verify
+\begin{frame}[label=fs37-sensitivity-bounds-the-calculation]{Sensitivity Bounds: The Calculation}
+\begin{solution*}
+The \FSKey{lowest} possible overall mean arises when all $4$ missing values equal
+$4$ h, and the \FSKey{highest} possible overall mean arises when all $4$ missing
+values equal $10$ h. The two calculations are
+\begin{align*}
+\text{lowest: }&\frac{386.8+4\times4}{60}=\frac{402.8}{60}=6.71\text{ h},\\
+\text{highest: }&\frac{386.8+4\times10}{60}=\frac{426.8}{60}=7.11\text{ h}.
+\end{align*}
+Under the stated assumption, the full-file mean therefore lies in the
+interval \FSNum{$[6.71,\,7.11]$ h}, which surrounds the available-case mean of
+$6.91$ h over the $56$ observed sleep values.
+\end{solution*}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: interpret
+\begin{frame}[label=fs37-sensitivity-bounds-how-to-read]{Sensitivity Bounds: How to Read Them}
+\begin{itemize}\fsitems[0.5em]
+\item These bounds are \FSConcept{assumption-driven}, because they rest on the
+stated assumption that the $4$ missing values lie between $4$ h and
+$10$ h.
+\item The bounds are \FSWarn{not a confidence interval}, and we must not
+report them as one.
+\item Instead, the bounds price what the missing rows could do to the
+full-file mean, and they say nothing about sampling uncertainty.
+\item A wider assumed range would give wider bounds, so the assumption
+itself is \FSKey{part of the answer} that we report.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=2.15cm,xmin=6.55,xmax=7.3,ymin=-0.9,ymax=1.5,
+  xtick=\empty,ytick=\empty,grid=none,
+  xlabel={mean sleep (h); centre point is the available-case mean},
+  title={bounds if missing values lie in $[4,10]$ h},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small\bfseries,above=4pt}]
+\addplot[FSAmber,line width=7pt,opacity=0.45] table[col sep=comma,x=x,y=y]{data/fig_bounds_sleep_interval.csv};
+\addplot[only marks,mark=*,mark size=3pt,color=FSNavy,point meta=x] table[col sep=comma,x=x,y=y]{data/fig_bounds_sleep_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.2}
+\end{frame}
+
+
+% FS-ID: 3.7.2 | FS-STAGE: example, interdisciplinary
+\begin{frame}[label=fs37-medicine-in-sha-tin-8]{Medicine in Sha Tin: 8.0 mmHg Describes Only the Returners}
+\begin{example}
+Suppose that a Sha Tin clinic \FSSynthetic{} enrols $120$ patients, and
+suppose that $96$ return for the three-month check with a mean systolic
+reduction of $8.0$ mmHg, while $24$ do not return. What does the headline
+figure describe?
+\end{example}
+\begin{solution*}
+The headline figure is a \FSConcept{complete-case mean}, because it
+describes only the \FSNum{$96$ returners}. If the $24$ non-returners had
+averaged only $2.0$ mmHg, then the mean for everyone enrolled would be
+\begin{align*}
+\frac{96\times8.0+24\times2.0}{120}=\frac{816}{120}=\FSNum{6.8}\text{ mmHg},
+\end{align*}
+so the complete-case mean would \FSWarn{overstate} the overall mean by
+$1.2$ mmHg, purely because of who came back.
+\end{solution*}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: example, visual, interpret
+\begin{frame}[label=fs37-clinic-bounds-report-the-assumption]{Clinic Bounds: Report the Assumption, Not Just 8.0}
+\begin{itemize}\fsitems[0.25em]
+\item We do not know the missing reductions, so we price them with
+\FSConcept{sensitivity bounds} instead of guessing a single value.
+\item Suppose that the missing reductions plausibly lie between $-5$ and
+$15$ mmHg, where a negative value means that blood pressure rose.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=2.0cm,xmin=4.6,xmax=10.2,ymin=-0.9,ymax=1.5,
+  xtick=\empty,ytick=\empty,grid=none,
+  xlabel={mean reduction (mmHg); 6.8 if missing mean 2.0, 8.0 complete-case ($n=96$)},
+  title={clinic sensitivity bounds},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\small\bfseries,above=4pt}]
+\addplot[FSAmber,line width=7pt,opacity=0.45] table[col sep=comma,x=x,y=y]{data/fig_bounds_clinic_interval.csv};
+\addplot[only marks,mark=*,mark size=3pt,color=FSNavy,point meta=x] table[col sep=comma,x=x,y=y]{data/fig_bounds_clinic_points.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.25em]
+\item The bounds are $\FSNum{[5.4,\,9.4]}$ mmHg, and they are wide because
+$24$ of $120$ patients, which is one patient in five, are missing.
+\item Non-return is plausibly \FSConcept{MNAR} here, because patients who
+feel much better or much worse may both skip the check, so we report the
+bounds and the assumption beside the $8.0$ mmHg figure.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: verify
+\begin{frame}[label=fs37-sensitivity-bounds-questions-before-reporting]{Sensitivity Bounds: Questions Before Reporting}
+\begin{itemize}\fsitems[0.9em]
+\item Recall that the bounds $[6.71,\,7.11]$ h around the available-case
+mean of $6.91$ h ($n=56$ observed sleep values) rest on the stated $4$--$10$ h assumption for the $4$
+missing values, and recall that they are \FSWarn{not a confidence interval}.
+\item For every missing value, we should ask whether the student was not
+asked, refused to answer, found the question not applicable, or was
+recorded with a coding error.
+\item We should also ask whether missingness could relate to the \FSWarn{variable itself}, and here we should ask whether short sleepers could be less
+likely to answer.
+\item Finally, we should ask what range assumption drives the bounds, and
+we should ask whether a wider range would change the conclusion.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: verify
+\begin{frame}[label=fs37-recording-the-missing-data-decision]{Recording the Missing-Data Decision}
+\begin{itemize}\fsitems[0.9em]
+\item We record the answers to these questions in the log, as Topic 1.9
+described.
+\item We also record the \FSKey{analysed $n$} for every statistic that we report.
+\item Finally, we record the decision itself, so that a reader can see
+exactly what we chose to do about the missing rows.
+\end{itemize}
+\begin{fsverify}
+The log entry is part of the analysis, because the decision defines the
+\FSConcept{population that our number describes}.
+\end{fsverify}
+\FSID{3.7.2}
+\end{frame}
+
+\section{Why filling blanks with the mean manufactures data}
+% FS-ID: 3.7.3 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-filling]{Predict First: Why filling blanks with the mean manufactures data}
+\FSPredict{we fill each missing sleep value with the observed mean, so the mean does not move. What happens to the standard deviation and to $n$ --- and have we learned anything new?}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: ai, question
+\begin{frame}[label=fs37-a-tempting-fix-that-invents]{A Tempting Fix That Invents Observations}
+\begin{itemize}\fsitems[0.7em]
+\item An AI tool might offer to fix the missing sleep values for us, and
+the offer can sound \FSWarn{very tidy}.
+\item The output below is illustrative, and we invented it for this
+exercise rather than taking it from a real transcript.
+\end{itemize}
+\begin{fsai}
+``To handle missing values, I replaced the 4 missing sleep values with the mean (6.91 h). The dataset is now complete with $n=60$, mean 6.91 h and SD 0.80 h.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item We now audit this output, because the tidy appearance is exactly
+what should make us \FSWarn{suspicious}.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs37-auditing-the-tempting-fix-n]{Auditing the Tempting Fix: $n$ Up, SD Down, Knowledge Flat}
+\begin{itemize}\fsitems[0.5em]
+\item The mean is indeed \FSGood{unchanged} by the filling, and that is exactly
+what makes the trick \FSWarn{seductive}.
+\item However, four values were \FSWarn{manufactured} at the centre of the
+distribution, so $n$ grew from $56$ to $60$ without any new observations.
+\item The standard deviation also shrank from $0.83$ h to $0.80$ h, even
+though we learned nothing about the four students.
+\item The following frames prove the shrinkage, and a later frame shows
+the spike that the filling creates.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[draw=FSError,rounded corners=3pt,fill=FSError!10,align=center,text width=38mm,minimum height=15mm] (a)
+  {\textbf{$n$: $56\to60$}\\grows on paper};
+\node[draw=FSError,rounded corners=3pt,fill=FSError!10,align=center,text width=38mm,minimum height=15mm,right=of a] (b)
+  {\textbf{SD: $0.83\to0.80$ h}\\shrinks on paper};
+\node[draw=FSNavy,rounded corners=3pt,fill=FSBlue!10,align=center,text width=38mm,minimum height=15mm,right=of b] (c)
+  {\textbf{New observations: $0$}\\knowledge is unchanged};
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: proposition
+\begin{frame}[label=fs37-mean-filling-shrinks-the-variance]{Mean-Filling Shrinks the Variance: The Claim}
+\begin{itemize}\fsitems[0.8em]
+\item Suppose that some values are missing, and suppose that we fill each
+missing value with the \FSConcept{observed mean}.
+\item The following proposition states exactly what this filling does to
+the mean and to the standard deviation.
+\end{itemize}
+\begin{proposition}
+Suppose that we fill $m$ missing values with the observed mean $\bar x$
+of $n_{\text{obs}}$ values, and write $n=n_{\text{obs}}+m$ for the filled
+sample size. Then the mean and the sum of squared deviations are
+unchanged, and the sample standard deviation is multiplied by
+$\sqrt{(n_{\text{obs}}-1)/(n-1)}$, which is \FSWarn{less than $1$}.
+\end{proposition}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: proof
+\begin{frame}[label=fs37-mean-filling-shrinks-the-variance-2]{Mean-Filling Shrinks the Variance: Proof}
+\begin{proofup}
+Each filled value has deviation $\bar x-\bar x=\FSNum{0}$ from the mean. Writing
+$\mathrm{SS}=\sum(x_i-\bar x)^2$ for the sum of squared deviations over
+the observed values, we obtain
+\begin{align*}
+\bar x_{\text{filled}}&=\frac{n_{\text{obs}}\bar x+m\bar x}{n}=\bar x,\\
+s_{\text{filled}}^2&=\frac{\mathrm{SS}+m\cdot0}{\,n-1\,}
+=\frac{n_{\text{obs}}-1}{n-1}\cdot\frac{\mathrm{SS}}{n_{\text{obs}}-1}
+=\frac{n_{\text{obs}}-1}{n-1}\,s_{\text{obs}}^2. \qed
+\end{align*}
+The numerator of the variance is \FSGood{unchanged}, whereas the divisor grows
+from $n_{\text{obs}}-1$ to $n-1$, and this \FSWarn{growth of the divisor} is the
+whole mechanism of the shrinkage.
+\end{proofup}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: example
+\begin{frame}[label=fs37-example-the-shrinkage-for-sleep]{Example: The Shrinkage for Sleep}
+\begin{example}
+Suppose that we apply the proposition to the sleep values in the
+synthetic survey, where the sum of squared deviations is
+$\mathrm{SS}=37.96$.
+\end{example}
+\begin{solution*}
+The observed standard deviation is
+$s_{\text{obs}}=\sqrt{37.96/55}=\FSNum{0.831}$ h, because the divisor is
+$56-1=55$. After we fill the $4$ missing values with the mean, the
+standard deviation becomes $s=\sqrt{37.96/59}=\FSNum{0.802}$ h, because the
+divisor is now $60-1=59$. The ratio of the two standard deviations is
+$0.831\times\sqrt{55/59}\approx0.831\times\FSNum{0.966}$, which matches the
+factor in the proposition.
+\end{solution*}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: visual
+\begin{frame}[label=fs37-the-spike-at-the-mean]{The Spike at the Mean Is Manufactured}
+\begin{itemize}\fsitems[0.6em]
+\item The figure below shows the observed sleep histogram in blue, and it
+stacks the four \FSWarn{invented values} in red at $6.91$ h.
+\item The four invented values fall inside the bin $[6,7)$, so that bin
+grows from \FSNum{$19$} students to \FSNum{$23$} students.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.95cm,ybar stacked,bar width=46pt,xmin=4.9,xmax=10.1,ymin=0,ymax=29,
+  xtick={5.5,6.5,7.5,8.5,9.5},xticklabels={{[5,6)},{[6,7)},{[7,8)},{[8,9)},{[9,10)}},
+  xlabel={sleep (h)},ylabel={students},
+  title={Synthetic sleep: bin [6,7) grows 19 to 23, all of it invented},
+  legend pos=north east]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=centre,y=observed]{data/fig_spike.csv};
+\addplot[fill=FSError!55,draw=FSError] table[col sep=comma,x=centre,y=invented]{data/fig_spike.csv};
+\legend{observed ($n=56$),invented at mean}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: visual, interpret
+\begin{frame}[label=fs37-reading-the-manufactured-spike]{Reading the Manufactured Spike}
+\begin{itemize}\fsitems[0.9em]
+\item The growth of the bin $[6,7)$ from $19$ to $23$ students is \FSWarn{entirely invented}, because no student reported those four values.
+\item Mean-filling therefore distorts the \FSConcept{shape} of the
+distribution, because it piles invented values at the centre.
+\item Mean-filling also distorts the \FSConcept{spread} of the distribution,
+as the proof in the slide ``Mean-Filling Shrinks the Variance: Proof'' showed.
+\item Every later standard error inherits both distortions, even though
+the filled dataset looks \FSWarn{tidier} than the original dataset.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: concept, caution
+\begin{frame}[label=fs37-false-precision-smaller-sd-bigger]{False Precision: Smaller SD, Bigger $n$, Same Knowledge}
+\begin{itemize}\fsitems[0.45em]
+\item A naive standard error $s/\sqrt{n}$ drops from a naive
+$0.831/\sqrt{56}=0.111$ h to a naive $0.802/\sqrt{60}=0.104$ h, which is
+about \FSNum{$6.7\%$} smaller, although \FSWarn{no new information} arrived.
+\item Both standard errors are naive, because each one pretends that its
+rows are a random sample.
+\item Quantiles and tail statements are corrupted as well, because four
+invented central values dilute every tail share.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+\begin{frame}[label=fs37-false-precision-smaller-sd-bigger-cont]{False Precision: Smaller SD, Bigger $n$, Same Knowledge (continued)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,ybar,bar width=52pt,bar shift=0pt,xmin=0.35,xmax=2.65,ymin=0,ymax=0.132,
+  xtick={1,2},xticklabels={honest ($n=56$),mean-filled ($n=60$)},
+  ylabel={naive SE (h)},
+  title={Synthetic sleep: naive SE falls 0.111 to 0.104 h with no new data},
+  nodes near coords,nodes near coords style={font=\small\bfseries,/pgf/number format/.cd,fixed,fixed zerofill,precision=3}]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=pos,y=se]{data/fig_naive_se_honest.csv};
+\addplot[fill=FSError!45,draw=FSError] table[col sep=comma,x=pos,y=se]{data/fig_naive_se_filled.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.45em]
+\item The knowledge has not grown at all, so the smaller standard error
+is \FSConcept{false precision}.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+
+% FS-ID: 3.7.3 | FS-STAGE: example, interdisciplinary
+\begin{frame}[label=fs37-finance-in-hong-kong-filling]{Finance in Hong Kong: Filling Suspension Days Flatters Risk}
+\begin{example}
+Suppose that a Hong Kong-listed stock \FSSynthetic{} has daily returns
+on $40$ trading days with standard deviation $1.20\%$, and suppose that
+trading was suspended on $10$ further days. An analyst fills those $10$
+returns with the observed mean and reports $n=50$. What happens to the
+reported risk?
+\end{example}
+\begin{solution*}
+The proposition applies with $n_{\text{obs}}=40$ and $n=50$, so the
+standard deviation is multiplied by
+$\sqrt{(40-1)/(50-1)}=\sqrt{39/49}\approx\FSNum{0.892}$. The reported
+standard deviation therefore falls from $1.20\%$ to
+$1.20\%\times0.892\approx\FSNum{1.07\%}$.
+\end{solution*}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: example, visual, interpret
+\begin{frame}[label=fs37-a-20-smaller-standard-error]{A 20\% Smaller Standard Error, Bought with No New Data}
+\begin{itemize}\fsitems[0.5em]
+\item The naive standard error falls from $1.20/\sqrt{40}=0.190\%$ to
+$1.07/\sqrt{50}=0.151\%$, which is about \FSNum{$20\%$} smaller.
+\item The figure below compares the honest and the mean-filled figures.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.5cm,ybar,bar width=30pt,xmin=0.35,xmax=2.65,ymin=0,ymax=1.45,
+  xtick={1,2},xticklabels={SD of daily returns (\%),naive SE (\%)},
+  ylabel={percent},
+  title={Synthetic stock: mean-filling 10 of 50 days shrinks SD and SE},
+  nodes near coords,nodes near coords style={font=\small\bfseries,/pgf/number format/.cd,fixed,fixed zerofill,precision=2},
+  legend pos=north east]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=pos,y=honest]{data/fig_finance.csv};
+\addplot[fill=FSError!45,draw=FSError] table[col sep=comma,x=pos,y=filled]{data/fig_finance.csv};
+\legend{honest ($n=40$),mean-filled ($n=50$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Suspensions often follow bad news, so the missing returns are plausibly
+\FSConcept{MNAR} and unusually large, which makes filling them with the
+mean \FSWarn{especially misleading} for a risk figure.
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: caution
+\begin{frame}[label=fs37-false-precision-correlations-and-regression]{False Precision: Correlations and Regression}
+\begin{fscaution}
+Correlations involving a mean-filled variable \FSWarn{shrink toward zero}, or they
+stay put in the special case where both variables are missing on exactly
+the same rows. Filling the \FSConcept{response} shrinks a regression slope
+toward zero, whereas filling a \FSConcept{predictor} leaves the simple slope
+unchanged but still corrupts its standard error, its $R^2$, and the
+correlation, as the verification script checked numerically. Any method
+that makes uncertainty shrink without new data is \FSWarn{manufacturing confidence}, and that is the tell, whatever the tool calls it.
+\FSHcode{H1} \FSHcode{H4}
+\end{fscaution}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs37-what-to-do-instead]{What to Do Instead}
+\begin{itemize}\fsitems[0.6em]
+\item The diagram below summarises the \FSKey{honest workflow}, and it has four
+steps.
+\item Each step is a decision that we can defend, and \FSGood{none of the steps}
+invents observations.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[draw=FSNavy,rounded corners=3pt,fill=FSBlue!10,align=center,text width=28.5mm,minimum height=13mm,font=\small] (a) {\textbf{Count}\\missing per variable, codes declared};
+\node[draw=FSTeal,rounded corners=3pt,fill=FSTeal!10,align=center,text width=28.5mm,minimum height=13mm,font=\small,right=of a] (b) {\textbf{Decide}\\complete cases; discuss mechanism};
+\node[draw=FSAmber,rounded corners=3pt,fill=FSAmber!12,align=center,text width=28.5mm,minimum height=13mm,font=\small,right=of b] (c) {\textbf{Stress-test}\\sensitivity bounds for the missing rows};
+\node[draw=FSGreen,rounded corners=3pt,fill=FSGreen!12,align=center,text width=28.5mm,minimum height=13mm,font=\small,right=of c] (d) {\textbf{Report}\\analysed $n$ beside every result};
+\draw[fsarrow,line width=1pt] (a) -- (b);
+\draw[fsarrow,line width=1pt] (b) -- (c);
+\draw[fsarrow,line width=1pt] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: verify, interpret
+\begin{frame}[label=fs37-the-honest-workflow-step-by]{The Honest Workflow, Step by Step}
+\begin{itemize}\fsitems[0.9em]
+\item We \FSKey{count} the missing values for each variable, and we declare the
+missing-value codes before we compute anything.
+\item We then \FSKey{decide} whether to use complete cases, and we discuss the
+missingness mechanism that the decision assumes.
+\item We \FSKey{stress-test} the decision with sensitivity bounds for the missing
+rows.
+\item Finally, we \FSKey{report} the analysed $n$ beside every result, so that
+every claim is checkable.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: concept, verify
+\begin{frame}[label=fs37-principled-imputation-exists-and-it]{Principled Imputation Exists, and It Is Not This}
+\begin{itemize}\fsitems[0.9em]
+\item Principled imputation does exist, and \FSConcept{multiple imputation} is
+the standard example.
+\item Multiple imputation \FSGood{propagates the imputation uncertainty} into the
+final answer, instead of pretending that the filled values were observed.
+\item That method lies beyond this topic, and it is never a licence to
+\FSWarn{``fill with the mean and forget''}.
+\item Whatever we decide, the log records the codes, the counts, the
+decision, and the sensitivity check.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+\section{Prompt, Code, Result: Starting the Analysis with AI}
+% FS-ID: 3.7.1 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-pcr]{Predict First: Prompt, Code, Result: Starting the Analysis with AI}
+\FSPredict{we ask an AI tool for the mean sleep in our synthetic survey. Will the code it writes use $60$, $56$ or $54$ rows --- and will it tell us which? Keep your answer; the code and output in this section settle it.}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-prompt-weak]{Prompt First: Ask for Code, Not Just an Answer}
+\begin{itemize}\fsitems[0.5em]
+\item So far, AI has appeared mainly as an output to audit. Now we use AI to \FSConcept{start} the analysis, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} names no file, no variable, no missing-value code and no method, so the tool must guess, and it may even \FSWarn{invent observations} by filling blanks:
+\end{itemize}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+What is the average sleep? Analyse my data and fill in any blanks.
+\end{lstlisting}
+\begin{itemize}\fsitems[0.5em]
+\item An \FSGood{improved prompt} states the role, describes the data and its missing-value codes, states the question and the method, and asks for runnable code in both R and Python. It follows in full, as copy-ready plain text.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-prompt-full]{The Improved Prompt, in Full}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing synthetic teaching data about
+student sleep and commutes. The file survey_sleep_commute_synthetic.csv
+has 60 rows and 6 columns: id (integer), faculty (categorical), year
+(integer), sleep_hours (numeric, hours, missing shown as a blank or the
+word unknown), commute_min (numeric, minutes, with -99 meaning missing)
+and satisfaction_1to5 (integer 1-5). My question is: how many rows
+actually enter each summary, and how far could the missing rows move the
+mean sleep?
+\end{lstlisting}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-prompt-full2]{The Improved Prompt, in Full (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (pandas and numpy) that:
+(1) prints the number of rows, the missing count for each variable and
+the number of complete cases first, before any statistic; (2) reports
+the analysed n for every statistic, the available-case mean, median and
+SD of sleep and of commute, and the complete-case (both variables valid)
+means; (3) computes sensitivity bounds for the full-file mean sleep
+assuming the 4 missing values lie between 4 and 10 hours, stating that
+assumption; (4) shows a mean-filling comparison (SD and naive standard
+error before and after filling) only to audit what filling does, not as
+a recommendation.
+\end{lstlisting}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-prompt-full2b]{The Improved Prompt, in Full (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+There is no randomness, so no seed is needed; say so. Check the
+assumptions: state that the missingness mechanism (MCAR/MAR/MNAR) cannot
+be verified from the observed data, and that available-case and
+complete-case means describe different sets of rows. Present computed
+results, interpretation and assumptions in separate sections, with no
+causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=8]{code/missing_data.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the version, the row count and the missing counts \FSKey{before} any statistic, exactly as the prompt required.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=9,lastline=15]{code/missing_data.R}
+\begin{itemize}\fsitems[0.4em]
+\item Both missing-value codes are declared explicitly: blank/\texttt{unknown} for sleep and $-99$ for commute.
+\item In R, \texttt{mean(sleep)} uses the default \texttt{na.rm = FALSE}, so a single \texttt{NA} makes the whole mean \texttt{NA} --- the failure is \FSGood{loud}, not silent. \texttt{complete.cases()} counts the rows valid on both variables.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=16,lastline=24]{code/missing_data.R}
+\begin{itemize}\fsitems[0.4em]
+\item Every summary prints its own analysed $n$, and the labels keep \FSConcept{available-case} and \FSConcept{complete-case} targets apart.
+\item R's \texttt{sd()} divides by $n-1$, and \texttt{na.rm = TRUE} is written out, so each analysed $n$ is a visible decision.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-r4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=25,lastline=31]{code/missing_data.R}
+\begin{itemize}\fsitems[0.4em]
+\item The bounds use the observed total plus $4\times4$ and $4\times10$, so the stated $[4,10]$ h assumption is visible in the code.
+\item The mean-filling lines are an \FSKey{audit}, not a fix: they measure how much the SD and naive standard error shrink when four values are invented at the mean.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=9]{code/missing_data.py}
+\begin{itemize}\fsitems[0.4em]
+\item The file is read as text first (\texttt{dtype=str}, \texttt{keep\_default\_na=False}) so the blank and \texttt{unknown} codes stay visible and can be counted.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=10,lastline=17]{code/missing_data.py}
+\begin{itemize}\fsitems[0.4em]
+\item In pandas, \texttt{sleep.mean()} uses \texttt{skipna=True} \FSWarn{by default}, so it silently averages the $56$ observed values; only \texttt{sleep.count()} reveals the analysed $n$.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=18,lastline=25]{code/missing_data.py}
+\begin{itemize}\fsitems[0.4em]
+\item NumPy differs again: \texttt{np.mean} of an array containing \texttt{nan} returns \texttt{nan}, so \texttt{np.nanmean} must be asked for explicitly.
+\item The mask \texttt{sleep.notna() \& commute.notna()} is the counterpart of R's \texttt{complete.cases()}, and pandas \texttt{.std()} divides by $n-1$ (ddof $=1$).
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=26,lastline=33]{code/missing_data.py}
+\begin{itemize}\fsitems[0.4em]
+\item The sensitivity bounds use the observed total plus $16$ and $40$, so the stated $[4,10]$ h assumption is visible in the code itself.
+\item The mean-filling line is an \FSKey{audit}, not a fix.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs37-code-py5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=34,lastline=41]{code/missing_data.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{np.nanstd} divides by $n$ unless \texttt{ddof=1} is set, whereas pandas \texttt{.std()} and R \texttt{sd()} divide by $n-1$.
+\item \texttt{np.nanmean} of an all-missing slice warns ``Mean of empty slice'' and returns \texttt{nan}, so an analysed $n$ of zero cannot hide.
+\end{itemize}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs37-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=7]{outputs/missing_data_r.txt}
+Verbatim output of \texttt{Rscript code/missing\_data.R} from the topic folder (first part), shipped as \texttt{outputs/missing\_data\_r.txt}; not typed by hand.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs37-output-r2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=8,lastline=12]{outputs/missing_data_r.txt}
+The R version actually used is printed in the output itself.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs37-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=8]{outputs/missing_data_python.txt}
+Verbatim output of \texttt{python3 code/missing\_data.py} from the topic folder (first part), shipped as \texttt{outputs/missing\_data\_python.txt}.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output
+\begin{frame}[fragile,label=fs37-output-py2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=9,lastline=15]{outputs/missing_data_python.txt}
+The R and Python versions actually used are printed in the outputs themselves.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output, visual
+\begin{frame}[label=fs37-output-plot]{The Analysed $n$ for Each Statistic, from the Output}
+\begin{itemize}\fsitems[0.5em]
+\item The figure below plots the four counts printed by both programs, so the denominators can be compared at a glance.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.95cm,xbar,bar width=16pt,xmin=0,xmax=68,ymin=0.25,ymax=4.75,
+  ytick={1,2,3,4},yticklabels={complete cases,commute available,sleep available,file rows},
+  xlabel={rows},title={Synthetic survey: analysed $n$ by statistic},
+  nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!50,draw=FSNavy] table[col sep=comma,x=n,y=pos]{data/fig_analysed_n.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Redrawn in TikZ from the R/Python output above; the counts are $60$, $56$, $58$ and $54$, exactly as printed.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: output
+\begin{frame}[label=fs37-reading-output]{Reading the Output: Which Rows Does Each Mean Describe?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $60$ rows were read, sleep is missing $4$ times, commute is missing $2$ times, and $54$ rows are complete. Every later number rests on these counts.
+\item The \FSConcept{available-case} sleep mean is \FSNum{$6.91$ h ($n=56$)}, whereas the \FSConcept{complete-case} sleep mean, using only rows valid on both variables, is \FSNum{$6.93$ h ($n=54$)}. The two means describe \FSKey{different sets of rows}, so neither is a correction of the other.
+\item The same distinction holds for commute: \FSNum{$45.45$ min ($n=58$)} available-case against \FSNum{$44.59$ min ($n=54$)} complete-case.
+\item The sensitivity bounds \FSNum{$[6.71,\,7.11]$ h} rest on the stated assumption that the $4$ missing sleep values lie in $[4,10]$ h; they are not a confidence interval.
+\item The mean-fill audit line shows the SD falling from $0.831$ h to $0.802$ h and the naive standard error from $0.111$ h to $0.104$ h, with \FSWarn{no new observations} --- exactly the manufactured precision we proved earlier.
+\end{itemize}
+\FSID{3.7.2}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: output
+\begin{frame}[label=fs37-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.2em]
+\item Here R and Python agree on every statistic, because both declare the same missing-value codes. Agreement is a check, not a proof that the method suits the question.
+\item \FSWarn{Missing values fail loudly in R but silently in pandas.} R's \texttt{mean()} returns \texttt{NA} unless \texttt{na.rm = TRUE} is written, whereas pandas \texttt{.mean()} skips missing values by default (\texttt{skipna=True}) and quietly changes the analysed $n$; always print \texttt{.count()} beside it.
+\item \FSWarn{NumPy needs the \texttt{nan}-aware functions.} \texttt{np.mean} and \texttt{np.std} return \texttt{nan} when missing values are present, \texttt{np.nanmean} of an all-missing slice warns ``Mean of empty slice'', and \texttt{np.nanstd} divides by $n$ unless \texttt{ddof=1}, while pandas \texttt{.std()} and R \texttt{sd()} divide by $n-1$.
+\item Neither program can tell us the mechanism: MCAR, MAR and MNAR are claims about the \FSWarn{unseen} values, so the output must state the assumption rather than pretend to test it.
+\end{itemize}
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\FSKey{Debugging:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Here is the error message I got: [paste it]. Explain what it means and
+give me corrected code, showing what changed.
+\end{lstlisting}
+The output changes from a guess to an explained fix that you can re-run; a common first error is averaging the $-99$ commute codes because they were never declared missing, which drags the mean commute far below $45.45$ min.
+
+\FSKey{Explain the code:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Explain each line of this code, and tell me what every default argument
+does -- especially na.rm in R and skipna and ddof in Python.
+\end{lstlisting}
+This is how the silent analysed-$n$ change in pandas would surface.
+\FSID{3.7.1}
+\end{frame}
+
+% FS-ID: 3.7.2 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-followups2]{Follow-Up Prompts (continued)}
+\FSKey{Check assumptions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+What are we assuming about the 4 missing sleep values when we report
+6.91 h? Recompute the sensitivity bounds if they could lie between 3 and
+11 hours instead.
+\end{lstlisting}
+The bounds widen beyond $[6.71,\,7.11]$ h, which shows that the assumed range is part of the answer.
+
+\FSKey{Cross-check:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Plot the analysed n for sleep, commute and complete cases as bars, in
+both R and Python so I can cross-check, and label each bar with its n.
+\end{lstlisting}
+The bar chart in this section is that figure, redrawn in TikZ from the same output.
+
+The lesson is that \FSGood{better prompts produce more checkable analyses}: every follow-up above forces the tool to expose a denominator, a default or an assumption that the first answer hid.
+\FSID{3.7.2}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 3.7.3 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{the code has printed $60$ file rows, analysed $n$ of $56$, $58$ and $54$, and bounds $[6.71,\,7.11]$ h. Which of these numbers would a C.R.O.S.S. audit check first, and what would it recompute?}
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: verify
+\begin{frame}[label=fs37-cross-handoff]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts ($60$ file rows; analysed $56$, $58$, $54$), the recomputed standard deviation before and after any filling ($0.831$ h to $0.802$ h), and the scope of the bounds are exactly the checks that the prompt, code and output above must survive.
+\FSID{3.7.3}
+\end{frame}
+
+% FS-ID: 3.7.3 | FS-STAGE: verify
+\begin{frame}[label=fs37-checking-the-decision-with-c]{Checking the Decision with C.R.O.S.S.}
+\begin{itemize}\fsitems[0.9em]
+\item We now check the whole missing-data decision, including the code output above, with the
+\FSConcept{C.R.O.S.S.} checklist, whose four checks here are shown below.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,font=\small]
+\node[draw=FSBlue,rounded corners=3pt,fill=FSBlue!10,align=center,text width=29mm,minimum height=22mm] (a)
+  {\textbf{Count}\\$60$ rows; analysed $56$, $58$, $54$};
+\node[draw=FSTeal,rounded corners=3pt,fill=FSTeal!10,align=center,text width=29mm,minimum height=22mm,right=of a] (b)
+  {\textbf{Recompute}\\SD before and after any filling};
+\node[draw=FSAmber,rounded corners=3pt,fill=FSAmber!12,align=center,text width=29mm,minimum height=22mm,right=of b] (c)
+  {\textbf{Statistical principles}\\invented centre values shrink spread (proof slide)};
+\node[draw=FSGreen,rounded corners=3pt,fill=FSGreen!12,align=center,text width=29mm,minimum height=22mm,right=of c] (d)
+  {\textbf{Scope}\\observed rows plus stated assumptions};
+\draw[fsarrow,line width=1pt] (a) -- (b);
+\draw[fsarrow,line width=1pt] (b) -- (c);
+\draw[fsarrow,line width=1pt] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+Each check guards a different failure, and together they keep the
+\FSKey{denominator}, the \FSKey{spread}, and the \FSKey{scope} honest.
+
+\FSID{3.7.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 3.7 | FS-STAGE: predict
+\begin{frame}[label=fs37-predict-exercises]{Predict First: Exercises}
+\FSPredict{in Exercise I, two blank quiz scores are filled with the mean of the other $18$. Before computing, predict whether the standard deviation grows, shrinks or stays the same, and by roughly what factor.}
+\begin{itemize}\fsitems[0.4em]
+\item In the self-study build, each answer sits on its own frame after its exercise: \FSKey{attempt the exercise first}, and only then read the answer frame that follows it.
+\end{itemize}
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7.1, 3.7.3 | FS-STAGE: practice
+\begin{frame}[label=fs37-exercises-i-compute-the-shrinkage]{Exercises I: Compute the Shrinkage (Outcome W3.4)}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that a synthetic quiz has $18$ observed scores with mean
+$60.17$ and standard deviation $s=10.46$, and suppose that $2$ scores are
+blank. An AI tool \FSWarn{fills the blanks with the mean} and reports $n=20$.
+Compute the filled standard deviation, and compute the shrinkage factor.
+\end{enumerate}
+\FSID{3.7.1, 3.7.3}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs37-exercises-i-compute-the-shrinkage-answer]{Exercises I: Compute the Shrinkage (Outcome W3.4): Answer (Self-Study)}
+\FSAnswer{The sum of squared deviations is unchanged, so the filled standard deviation is $s_{\text{filled}}=10.46\times\sqrt{17/19}\approx10.46\times0.946\approx\FSNum{9.89}$. The factor $\sqrt{(n_{\text{obs}}-1)/(n-1)}=\sqrt{17/19}$ is below $1$ purely because the divisor grew.}
+\FSID{3.7.1, 3.7.3}
+\end{frame}
+\fi
+
+% FS-ID: 3.7.1, 3.7.3 | FS-STAGE: practice
+\begin{frame}[label=fs37-exercises-i-continued-the-smallest]{Exercises I, Continued: The Smallest Overlap}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Suppose that a file has $N=200$ rows, and suppose that $X$ is valid
+on $180$ rows while $Y$ is valid on $170$ rows. What is the smallest
+possible number of complete pairs? What extra information would pin the
+number down exactly?
+\end{enumerate}
+\FSID{3.7.1, 3.7.3}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs37-exercises-i-continued-the-smallest-answer]{Exercises I, Continued: The Smallest Overlap: Answer (Self-Study)}
+\FSAnswer{There are at least $\max(0,180+170-200)=\FSNum{150}$ complete pairs. The \FSKey{overlap pattern}, namely how many rows are missing both variables, pins the number down exactly.}
+\FSID{3.7.1, 3.7.3}
+\end{frame}
+\fi
+
+% FS-ID: 3.7.2, 3.7.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs37-exercises-ii-judge-the-claim]{Exercises II: Judge the Claim}
+\begin{enumerate}\fsitems[0.9em]
+\item A report on weekly exercise minutes makes the following claim. ``We dropped the $5$ students with missing exercise minutes, so our mean of $142$ min over the other $43$ students is unbiased for all $48$ students.'' Judge this claim, and give sensitivity bounds if the $5$ missing values plausibly lie between $0$ and $300$ min.
+\end{enumerate}
+\FSID{3.7.2, 3.7.3}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs37-exercises-ii-judge-the-claim-answer]{Exercises II: Judge the Claim: Answer (Self-Study)}
+\FSAnswer{The claim is \FSWarn{unsupported}. The $142$ min describes the $43$ observed students, and unbiasedness for all $48$ students, which is the finite-file target of the slide ``Careful Claims: Which Target Do We Mean?'', needs missingness that is unrelated to exercise minutes, which is unverifiable from the observed data. The observed total is $43\times142=6106$ min, so the sensitivity bounds are $6106/48\approx\FSNum{127.2}$ min and $(6106+5\times300)/48\approx\FSNum{158.5}$ min under the stated $0$--$300$ min assumption, and those bounds are the \FSGood{honest supplement}.}
+\FSID{3.7.2, 3.7.3}
+\end{frame}
+\fi
+
+% FS-ID: 3.7.2, 3.7.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs37-exercises-ii-continued-write-the]{Exercises II, Continued: Write the Log Entry}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{1}
+\item Write the one-sentence \FSKey{log entry} for the missing exercise minutes in the previous exercise, and then write the \FSKey{scoped result sentence}.
+\end{enumerate}
+\FSID{3.7.2, 3.7.3}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs37-exercises-ii-continued-write-the-answer]{Exercises II, Continued: Write the Log Entry: Answer (Self-Study)}
+\FSAnswer{The log entry reads as follows. ``Exercise minutes missing for 5 of 48 students; summaries use 43 observed values, no imputation.'' The report sentence reads as follows. ``Mean weekly exercise was 142 min ($n=43$ of 48 synthetic respondents); missing values could move the full-file mean within about 127.2--158.5 min under a 0--300 min assumption.''}
+\FSID{3.7.2, 3.7.3}
+\end{frame}
+\fi
+
+\begin{frame}[label=fs37-scoped-interpretation-estimate-n-assumption]{Scoped Interpretation: Estimate, $n$, Assumption}
+\begin{itemize}\fsitems[0.55em]
+\item The missing-data decision defines the \FSConcept{population} that our number
+describes.
+\item We therefore state the \FSKey{analysed $n$} beside every result, and we
+state the \FSKey{assumption} that we make about the missing rows.
+\item If we omit either statement, then the number \FSWarn{claims more than the data contain}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[draw=FSBlue,rounded corners=3pt,fill=FSBlue!10,align=center,text width=38mm,minimum height=15mm] (a)
+  {\textbf{Estimate}\\mean sleep $6.91$ h};
+\node[draw=FSTeal,rounded corners=3pt,fill=FSTeal!10,align=center,text width=38mm,minimum height=15mm,right=of a] (b)
+  {\textbf{Denominator}\\$n=56$ of $60$ rows};
+\node[draw=FSAmber,rounded corners=3pt,fill=FSAmber!12,align=center,text width=38mm,minimum height=15mm,right=of b] (c)
+  {\textbf{Assumption}\\bounds $6.71$--$7.11$ h if missing in $[4,10]$};
+\node[font=\large\bfseries] at (2.15,0) {$+$};
+\node[font=\large\bfseries] at (6.45,0) {$+$};
+\end{tikzpicture}
+\end{center}
+A result reported in this three-part form is a \FSGood{checkable claim},
+whereas the estimate alone is only a number.
+
+\FSID{3.7.2, 3.7.3}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs37-prompt-card]{Prompt Card: Missing Data as a Decision}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [context]. The file [file] has [n]
+rows; [var1] is [type, unit, missing codes] and [var2] is [type, unit,
+missing code]. My question is [how many rows enter each summary / how
+far could missing rows move it]. Please write R (base R) and Python
+(pandas, numpy) code that prints rows, missing counts and complete cases
+first, then reports the analysed n beside every statistic,
+available-case and complete-case means, and sensitivity bounds under a
+stated range for the missing values; show any mean-filling only as an
+audit, never as a fix. State that the missingness mechanism cannot be
+verified from the observed data. Separate results, interpretation and
+assumptions; no causal language. Follow the five-clause prompt contract.
+\end{lstlisting}
+
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{3.7}
+\end{frame}
+
+% AI-ERROR-CASEBOOK W3-3 G5
+\section{Authentic AI Error Case}
+\begin{frame}[label=fs37-case-w33]{Authentic Case W3-3: Predict Which Slide Is Right}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Authentic case} --- produced by an AI drafting agent while writing this course (v1.4, Dec 2026), caught in independent review, and corrected in the live slides. The original wording appears only inside this framed case.
+\item This is a \FSKey{Type L} case, a consistency problem across weeks: the draft Week 1 slides called the complete-case mean simply ``correct'' and a suspended-day return ``error H1''.
+\item This topic instead teaches that a complete-case mean is a choice that can bias a claim in either direction, and that suspensions may be plausibly MNAR.
+\end{itemize}
+\FSPredict{One AI author wrote both stances, two weeks apart. Which stance is right, and what extra assumption does the other one hide?}
+\FSID{3.7}
+\end{frame}
+\begin{frame}[label=fs37-case-w33-answer]{Authentic Case W3-3: The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item The Week 3 stance is right: a complete-case mean describes the recorded rows, and extending it to all rows assumes the missing rows resemble the recorded ones, so the bias can run in \FSWarn{either direction}.
+\item A suspended day is likewise not automatically an error, because excluding it and carrying it at $0\%$ are both defensible under a declared rule; the fault lies in leaving the rule undeclared when suspension itself may carry information.
+\item The C.R.O.S.S. step that catches this is \FSGood{O: Observe} across documents and over time, comparing what the same author said in Week 1 with what it said in Week 3.
+\item When your own notes disagree, do not simply use the latest version: work out which claim the evidence supports, and record why the other one changed.
+\end{itemize}
+\FSID{3.7}
+\end{frame}
+\begin{frame}[label=fs37-case-g5]{What Good Looks Like (G5): Bounds, Not a Guess}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Positive exemplar} --- material produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because it models good practice rather than an error.
+\item Instead of guessing the missing sleep values, this topic bounds the full-file mean between $6.71$ and $7.11$ hours, and bounds the clinic mean reduction between $5.4$ and $9.4$ mmHg.
+\item The bounds are labelled honestly as assumption-driven and \FSWarn{not a confidence interval}, so no reader can mistake them for sampling uncertainty.
+\item \FSGood{Quantifying what missing data could do} is stronger than either deleting the blanks silently or filling them with an invented value.
+\end{itemize}
+\FSID{3.7}
+\end{frame}
+
+\section{Copy-Ready Prompts Appendix}
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Copy each prompt in this appendix exactly as shown, as plain text.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+What is the average sleep? Analyse my data and fill in any blanks.
+\end{lstlisting}
+
+This weak prompt is shown only so that you can recognise and avoid it.
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-improved]{Copy-Ready Prompts: Improved Prompt}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing synthetic teaching data about
+student sleep and commutes. The file survey_sleep_commute_synthetic.csv
+has 60 rows and 6 columns: id (integer), faculty (categorical), year
+(integer), sleep_hours (numeric, hours, missing shown as a blank or the
+word unknown), commute_min (numeric, minutes, with -99 meaning missing)
+and satisfaction_1to5 (integer 1-5). My question is: how many rows
+actually enter each summary, and how far could the missing rows move the
+mean sleep?
+\end{lstlisting}
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-improved2]{Copy-Ready Prompts: Improved Prompt (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Please write R code (base R) and Python code (pandas and numpy) that:
+(1) prints the number of rows, the missing count for each variable and
+the number of complete cases first, before any statistic; (2) reports
+the analysed n for every statistic, the available-case mean, median and
+SD of sleep and of commute, and the complete-case (both variables valid)
+means; (3) computes sensitivity bounds for the full-file mean sleep
+assuming the 4 missing values lie between 4 and 10 hours, stating that
+assumption; (4) shows a mean-filling comparison (SD and naive standard
+error before and after filling) only to audit what filling does, not as
+a recommendation.
+\end{lstlisting}
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-improved2b]{Copy-Ready Prompts: Improved Prompt (continued)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+There is no randomness, so no seed is needed; say so. Check the
+assumptions: state that the missingness mechanism (MCAR/MAR/MNAR) cannot
+be verified from the observed data, and that available-case and
+complete-case means describe different sets of rows. Present computed
+results, interpretation and assumptions in separate sections, with no
+causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-followups]{Copy-Ready Prompts: Follow-Up Prompts}
+\FSKey{Debugging:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Here is the error message I got: [paste it]. Explain what it means and
+give me corrected code, showing what changed.
+\end{lstlisting}
+
+\FSKey{Explain the code:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Explain each line of this code, and tell me what every default argument
+does -- especially na.rm in R and skipna and ddof in Python.
+\end{lstlisting}
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs37-appendix-followups2]{Copy-Ready Prompts: Follow-Up Prompts (continued)}
+\FSKey{Check assumptions:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+What are we assuming about the 4 missing sleep values when we report
+6.91 h? Recompute the sensitivity bounds if they could lie between 3 and
+11 hours instead.
+\end{lstlisting}
+
+\FSKey{Cross-check:}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+Plot the analysed n for sleep, commute and complete cases as bars, in
+both R and Python so I can cross-check, and label each bar with its n.
+\end{lstlisting}
+\FSID{3.7}
+\end{frame}
+
+% FS-ID: 3.7 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs37-appendix-card]{Copy-Ready Prompts: Prompt Card}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+I am a non-statistics major analysing [context]. The file [file] has [n]
+rows; [var1] is [type, unit, missing codes] and [var2] is [type, unit,
+missing code]. My question is [how many rows enter each summary / how
+far could missing rows move it]. Please write R (base R) and Python
+(pandas, numpy) code that prints rows, missing counts and complete cases
+first, then reports the analysed n beside every statistic,
+available-case and complete-case means, and sensitivity bounds under a
+stated range for the missing values; show any mean-filling only as an
+audit, never as a fix. State that the missingness mechanism cannot be
+verified from the observed data. Separate results, interpretation and
+assumptions; no causal language. Follow the five-clause prompt contract.
+\end{lstlisting}
+\FSID{3.7}
+\end{frame}

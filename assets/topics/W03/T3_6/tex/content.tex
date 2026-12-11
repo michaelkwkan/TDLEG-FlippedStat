@@ -1,0 +1,981 @@
+% Topic 3.6 Standardisation and shape | style v1.4 (Kan 2026-12-10):
+% Part A + Part B Prompt-Code-Result. No Read lines; allotted-hours metadata removed.
+% Every student prompt is copy-ready on the slides (and repeated in
+% the closing appendix); prompts/*.md and prompts/*.txt are source only.
+% Numbers asserted in data/verify_T3_6_v14.py; BRU moments idea paraphrased.
+% Style v1.2 (Kan, 10 Dec 2026): complete sentences, emphasised keywords,
+% itemized steps, split frames rather than compressed prose.
+% Style v1.3 (Kan, 10 Dec 2026): semantic emphasis (\FSKey/\FSConcept/\FSGood/
+% \FSWarn/\FSNum), a visual aid at least every 4--5 frames, and two Hong Kong
+% interdisciplinary worked examples (MTR reliability; synthetic rainfall),
+% with numbers asserted in W03/data/verify_T3_6_v13.py.
+\section{Introduction}
+% FS-ID: 3.6 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-intro]{Predict First: Introduction}
+\FSPredict{Before we define anything, predict: you scored $78$ in Exam A and $82$ in Exam B. Which is the \FSKey{better performance} --- or can we not tell yet? What extra information would settle it? Keep your answer; we test it in this topic. In this topic we meet the \FSKey{z-score} part of outcome W3.3, and we extend the same standardised deviations to \FSConcept{skewness} and \FSConcept{kurtosis}.}
+\FSID{3.6}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: question
+\begin{frame}[label=fs36-1]{Which Score Is Really Better?}
+\FSLO{W3.3 --- Compute and interpret percentiles, the five-number summary, boxplot fences and z-scores.}
+\begin{itemize}\fsitems[0.1em]
+\item Suppose that you scored $78$ in Exam A and that you scored
+$82$ in Exam B.
+\item Which of these two results represents the \FSKey{better performance}?
+\item The raw scores cannot be compared directly, because the two exams may
+have different means and different spreads.
+\item We therefore need a \FSConcept{common scale} on which the two results
+can be compared fairly.
+\item Measuring each score in standard deviations from its own mean
+gives us exactly such a scale, and the resulting measure is called the
+\FSConcept{z-score}.
+\item The same idea of standardised deviations, raised to the third and
+fourth powers, will also give us numerical measures of \FSKey{shape}, namely
+skewness and kurtosis.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=0.45cm,font=\small]
+\node[fsbox,minimum width=2.5cm] (a) {raw score $x_i$};
+\node[fsbox,minimum width=3.1cm,right=of a] (b) {subtract the mean\\$x_i-\bar x$};
+\node[fsbox,minimum width=3.1cm,right=of b] (c) {divide by the SD\\$(x_i-\bar x)/s$};
+\node[fsbox,draw=FSGreen,fill=FSGreen!10,minimum width=2.5cm,right=of c] (d)
+  {\textbf{z-score $z_i$}};
+\draw[fsarrow] (a)--(b); \draw[fsarrow] (b)--(c); \draw[fsarrow] (c)--(d);
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.1}
+\end{frame}
+
+\section{z-scores}
+% FS-ID: 3.6.1 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-zscores]{Predict First: z-scores}
+\FSPredict{a journey takes $45$ minutes on a route whose mean is $40$ minutes. Is that \FSKey{unusual}? What else about the route do you need before you can say?}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs36-2]{z-scores: Distance from the Mean, in SD Units}
+\begin{definition}[z-score]
+Suppose that a dataset has mean $\bar x$ and standard deviation $s$, where
+$s>0$. The \FSConcept{z-score} of an observation $x_i$ is defined by
+$z_i=(x_i-\bar x)/s$.
+\end{definition}
+\begin{itemize}\fsitems[0.45em]
+\item The sign of $z_i$ tells us which side of the mean the observation lies
+on, and the size of $z_i$ tells us \FSKey{how many standard deviations} it
+lies from the mean.
+\item The z-score itself has \FSKey{no unit}, because the units of
+$x_i-\bar x$ and the units of $s$ cancel in the ratio.
+\item For a population, we use the corresponding formula
+$z=(x-\mu)/\sigma$, in which $\mu$ is the population mean and $\sigma$ is
+the population standard deviation.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=2.45cm,y=1cm]
+\draw[->,line width=1.2pt,FSNavy] (-2.4,0)--(2.55,0) node[right,font=\small]{$z$};
+\foreach \v in {-2,-1,0,1,2}{\draw[line width=0.8pt] (\v,0)--(\v,-0.12)
+  node[below,font=\footnotesize]{\v};}
+\fill[FSError] (0,0) circle (3.5pt);
+\node[font=\small\bfseries,FSError,above] at (0,0.14) {mean: $z=0$};
+\node[font=\small\bfseries,FSBlue,above] at (-1.55,0.14) {below the mean: $z<0$};
+\node[font=\small\bfseries,FSGreen,above] at (1.55,0.14) {above the mean: $z>0$};
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs36-3]{Properties of z-scores}
+\begin{proposition}
+The z-scores $z_1,\ldots,z_n$ of any dataset have \FSKey{mean $0$} and
+\FSKey{standard deviation $1$}.
+\end{proposition}
+\begin{proofup}
+We can write each z-score as a \FSConcept{linear transformation} of the
+original observation, namely $z_i=a+bx_i$, where $a=-\bar x/s$ and $b=1/s$.
+The results of Topics 3.3 and 3.5 then give us the mean and the standard
+deviation of the transformed values directly:
+\[ \bar z=a+b\bar x=0,\qquad s_z=|b|\,s_x=\tfrac1s\cdot s=1. \]
+\end{proofup}
+\begin{itemize}\fsitems[0.7em]
+\item \FSGood{Standardising always recentres the data at $0$ and rescales
+the spread to $1$}, whatever the original units were.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs36-4]{Standardising Moves the Centre, Not the Shape}
+\begin{remark*}
+Standardising changes the \FSKey{location} and the \FSKey{scale} of the
+data, but it does \FSWarn{not change the shape} of the distribution.
+\end{remark*}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=6.05cm,height=4.5cm,title={original values $x$},
+  xmin=0,xmax=10,ymin=0,ymax=0.34,ytick=\empty,
+  xlabel={$x$},xtick={0,3,6,9}]
+\addplot[FSBlue,line width=1.6pt] table[col sep=comma,x=x,y=original]
+  {data/fig_density_standardising.csv};
+\node[font=\small\bfseries,FSBlue] at (axis cs:6.2,0.24) {right tail};
+\end{axis}
+\begin{axis}[fsplot,width=6.05cm,height=4.5cm,title={standardised values $z$},
+  at={(6.35cm,0)},xmin=-2,xmax=4.2,ymin=0,ymax=0.55,ytick=\empty,
+  xlabel={$z$},xtick={-1,0,1,2,3,4}]
+\addplot[FSGreen,line width=1.6pt] table[col sep=comma,x=z,y=standardised]
+  {data/fig_density_standardising.csv};
+\node[font=\small\bfseries,FSGreen] at (axis cs:2.4,0.40) {same right tail};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.1}
+\end{frame}
+
+\begin{frame}[label=fs36-4-cont]{Standardising Moves the Centre, Not the Shape (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item In particular, \FSWarn{skewed data do not become normal} merely
+because we have standardised them.
+\item A technical point is worth remembering: if $\sigma$ replaces $s$ in
+the denominator, then the sample standard deviation of the resulting $z$
+values is \FSWarn{not exactly $1$}.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: example
+\begin{frame}[label=fs36-5]{Example of z-scores}
+\begin{itemize}\fsitems[0.8em]
+\item We now return to the two illustrative exams, and we emphasise that
+these exams are synthetic. \FSSynthetic
+\item Suppose that Exam A has a mean of $65$ and a standard deviation
+of $8$, and suppose that your score in Exam A is $78$.
+\item Suppose that Exam B has a mean of $74$ and a standard deviation
+of $10$, and suppose that your score in Exam B is $82$.
+\item The z-score for Exam A is therefore $z_A=(78-65)/8=\FSNum{1.63}$.
+\item The z-score for Exam B is therefore $z_B=(82-74)/10=\FSNum{0.80}$.
+\item Which of these two results is \FSKey{relatively better}?
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: example
+\begin{frame}[label=fs36-6]{Exam A Wins on the Common Scale}
+\vspace{-4mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,title={Exam A is the relatively stronger result},ymin=0.35,ymax=2.65,
+xbar,bar shift=0pt,bar width=16pt,xmin=0,xmax=2.1,xtick={0,0.5,1.0,1.5,2.0},
+xlabel={z-score: standard deviations above the exam mean},
+ytick={1,2},yticklabels={Exam B (82),Exam A (78)},nodes near coords,
+nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSAmber!55,draw=FSAmber,line width=1.1pt]
+  table[col sep=comma,x=z_b,y=idx] {data/fig_exam_z.csv};
+\addplot[fill=FSGreen!45,draw=FSGreen,line width=1.1pt]
+  table[col sep=comma,x=z_a,y=idx] {data/fig_exam_z.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-4mm}
+\begin{itemize}\fsitems[0.15em]
+\item The takeaway is that a score that lies \FSNum{1.63} standard
+deviations above its mean \FSGood{beats} a score that lies \FSNum{0.80}
+standard deviations above its mean, provided that the shapes of the two
+distributions are similar.
+\item This proviso matters, because \FSWarn{skewness changes the percentile}
+that corresponds to a given z-score.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: example
+\begin{frame}[label=fs36-7]{Transport: Reliability Changes What Counts as Unusual}
+\begin{itemize}\fsitems[0.4em]
+\item Consider two synthetic MTR journeys in Hong Kong, where journey
+times are measured in minutes. \FSSynthetic
+\item Journey A took $38$ minutes on a route with mean $32$ minutes and
+standard deviation $3$ minutes, so $z_A=(38-32)/3=\FSNum{2.00}$.
+\item Journey B took $45$ minutes on a more reliable route with mean $40$
+minutes and standard deviation $2$ minutes, so
+$z_B=(45-40)/2=\FSNum{2.50}$.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+\begin{frame}[label=fs36-7-cont]{Transport: Reliability Changes What Counts as Unusual (continued)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+title={Journey B is the more unusual delay (synthetic data)},
+ymin=0.35,ymax=2.65,xbar,bar shift=0pt,bar width=15pt,xmin=0,xmax=3.1,
+xtick={0,0.5,1.0,1.5,2.0,2.5,3.0},
+xlabel={z-score: standard deviations above the route mean},
+ytick={1,2},yticklabels={Journey A (38 min),Journey B (45 min)},
+nodes near coords,nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSAmber!55,draw=FSAmber,line width=1.1pt]
+  table[col sep=comma,x=z_a,y=idx] {data/fig_transport_z.csv};
+\addplot[fill=FSError!45,draw=FSError,line width=1.1pt]
+  table[col sep=comma,x=z_b,y=idx] {data/fig_transport_z.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The takeaway is that \FSWarn{Journey B was the more unusual delay}
+on its reliable route.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs36-8]{z-scores of a Small Dataset}
+\begin{itemize}\fsitems[0.9em]
+\item Suppose that our dataset consists of the eight values
+$1,2,3,3,5,6,7,9$.
+\item We found in Topic 3.5 that this dataset has mean $\bar x=\FSNum{4.5}$
+and standard deviation $s=\FSNum{2.73}$.
+\item The corresponding z-scores are
+$-1.28,\ -0.92,\ -0.55,\ -0.55,\ 0.18,\ 0.55,\ 0.92,\ \FSNum{1.65}$.
+\item These z-scores sum to \FSNum{0}, up to rounding, exactly as the proposition on the slide
+``Properties of z-scores'' requires.
+\item Their standard deviation is \FSNum{1}, again exactly as the
+proposition requires.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: concept
+\begin{frame}[label=fs36-9]{The Standardised Values, Plotted}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.6cm,
+title={Standardised values: mean $0$, SD $1$, shape unchanged},
+xmin=-2,xmax=2.3,ymin=0,ymax=2.9,ytick=\empty,
+xlabel={$z$},xtick={-2,-1,0,1,2}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue]
+  table[col sep=comma,x=z,y=level] {data/fig_small_z.csv};
+\draw[FSError,dashed,line width=1.1pt] (axis cs:0,0.3)--(axis cs:0,2.5);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:0.08,2.55)
+  {mean of z-scores $=0$};
+\node[font=\small\bfseries,FSBlue,anchor=east] at (axis cs:2.25,1.45)
+  {largest value $9$: $z=1.65$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The takeaway is that the largest observation lies \FSNum{1.65}
+standard deviations above the mean.
+\item A deviation of this size is \FSGood{not unusual}.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+\section{Skewness}
+% FS-ID: 3.6.2 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-skewness]{Predict First: Skewness}
+\FSPredict{daily rainfall is mostly a few millimetres, with one storm day of $68$ mm. Will the mean sit \FSKey{above or below} the median, and which tail of the distribution is longer?}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs36-10]{Skewness: Cubing Keeps the Sign, Magnifies the Tail}
+\begin{itemize}\fsitems[0.4em]
+\item In Topic 3.2, we described skewness from a histogram, and we now
+measure \FSConcept{skewness} numerically by \FSKey{cubing the standardised
+deviations}, so that large deviations keep their sign and grow in
+magnitude.
+\item The average of these cubed deviations usually indicates which tail
+of the distribution is longer, although this indication is a
+\FSWarn{heuristic rather than a theorem}.
+\end{itemize}
+\FSID{3.6.2}
+\end{frame}
+
+\begin{frame}[label=fs36-10-cont]{Skewness: Cubing Keeps the Sign, Magnifies the Tail (continued)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+title={Cubing: sign kept, large deviations magnified},
+ybar,bar shift=0pt,bar width=18pt,ymin=-10,ymax=10,ytick={-8,-4,0,4,8},
+xtick={-2,-1,1,2},xlabel={deviation from the mean},
+ylabel={cubed deviation},nodes near coords,
+nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSError!45,draw=FSError,line width=1.1pt]
+  table[col sep=comma,x=deviation,y=cube_neg] {data/fig_cubing.csv};
+\addplot[fill=FSBlue!45,draw=FSBlue,line width=1.1pt]
+  table[col sep=comma,x=deviation,y=cube_pos] {data/fig_cubing.csv};
+\draw[FSNavy,line width=1pt] (axis cs:-2.6,0)--(axis cs:2.6,0);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs36-11]{Defining the Moment Coefficient of Skewness}
+\begin{definition}[Moment coefficient of skewness]
+We write $m_k=\frac1n\sum_{i=1}^n (x_i-\bar x)^k$ for the $k$-th
+\FSKey{central moment} of the data. The
+\FSConcept{moment coefficient of skewness} is then defined by
+$g_1=m_3/m_2^{3/2}$.
+\end{definition}
+\begin{itemize}\fsitems[0.8em]
+\item The denominator $m_2^{3/2}$ removes the units and the scale, so
+$g_1$ is a \FSKey{pure number} that can be compared across datasets.
+\item Software may instead report an adjusted version of the coefficient,
+namely $G_1=\dfrac{\sqrt{n(n-1)}}{n-2}\,g_1$.
+\item We should therefore always state \FSWarn{which version we are
+using} when we report a skewness value.
+\end{itemize}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: concept
+\begin{frame}[label=fs36-12]{The Sign of $g_1$ Points to the Longer Tail}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.5cm,
+title={Left skew, symmetry, and right skew},
+xmin=-6,xmax=6,ymin=0,ymax=0.46,ytick=\empty,
+xlabel={$z$ (standardised value)},xtick={-6,-3,0,3,6},
+legend pos=north east,legend style={font=\small}]
+\addplot[FSError,line width=1.4pt]
+  table[col sep=comma,x=x,y=left] {data/fig_density_skew_sign.csv};
+\addlegendentry{left skew: $g_1<0$}
+\addplot[FSBlue,line width=1.4pt]
+  table[col sep=comma,x=x,y=symmetric] {data/fig_density_skew_sign.csv};
+\addlegendentry{symmetric: $g_1\approx0$}
+\addplot[FSGreen,line width=1.4pt]
+  table[col sep=comma,x=x,y=right] {data/fig_density_skew_sign.csv};
+\addlegendentry{right skew: $g_1>0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item When $g_1>0$, the distribution usually shows \FSKey{right skew},
+which means that its right tail is the longer tail, and when $g_1<0$, it
+usually shows \FSKey{left skew} instead.
+\item When $g_1\approx0$, the distribution is roughly symmetric in this
+moment sense.
+\end{itemize}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: example
+\begin{frame}[label=fs36-13]{Example of Skewness}
+\begin{example}
+Compute the moment coefficient of skewness $g_1$ for the dataset
+$1,2,3,3,5,6,7,9$.
+\end{example}
+\begin{solution*}
+We begin by writing down the deviations from the mean, and these deviations
+are $-3.5,-2.5,-1.5,-1.5,0.5,1.5,2.5,\FSNum{4.5}$. We then average their
+squares and their cubes, and we finally form the ratio that defines $g_1$:
+\begin{align*}
+m_2&=\tfrac18(12.25+6.25+2.25+2.25+0.25+2.25+6.25+20.25)=\tfrac{52}{8}=\FSNum{6.5}\\
+m_3&=\tfrac18(-42.875-15.625-3.375-3.375\\
+&\qquad\qquad{}+0.125+3.375+15.625+\FSNum{91.125})=\tfrac{45}{8}=\FSNum{5.625}\\
+g_1&=\frac{5.625}{6.5^{3/2}}=\frac{5.625}{16.57}=\FSNum{0.34}
+\end{align*}
+\end{solution*}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: example
+\begin{frame}[label=fs36-14]{One Large Cube Dominates $g_1$}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+title={Cubed deviations: the largest deviation dominates},
+ybar,bar shift=0pt,bar width=16pt,ymin=-55,ymax=105,ytick={-40,0,40,80},
+xtick={1,2,3,4,5,6,7,8},
+xlabel={observation (in increasing order)},ylabel={cubed deviation},
+nodes near coords,nodes near coords style={font=\footnotesize\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSBlue,line width=1pt]
+  table[col sep=comma,x=idx,y=cube_neg] {data/fig_cubed_deviations.csv};
+\addplot[fill=FSBlue!45,draw=FSBlue,line width=1pt]
+  table[col sep=comma,x=idx,y=cube_pos] {data/fig_cubed_deviations.csv};
+\addplot[fill=FSError!50,draw=FSError,line width=1.2pt]
+  table[col sep=comma,x=idx,y=cube_max] {data/fig_cubed_deviations.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.2}
+\end{frame}
+
+\begin{frame}[label=fs36-14-cont]{One Large Cube Dominates $g_1$ (continued)}
+\begin{itemize}\fsitems[0.4em]
+\item The positive value of $g_1$ comes mainly from the single large
+deviation of \FSNum{4.5}, whose cube is \FSNum{91.1}.
+\item We therefore describe this dataset as showing \FSKey{mild right
+skew}, which is consistent with the fact that the mean of $4.5$ is greater
+than the median of $4$.
+\item The example also shows why cubing matters, because the
+\FSWarn{largest deviation dominates} the average of the cubes.
+\end{itemize}
+\FSID{3.6.2}
+\end{frame}
+
+% FS-ID: 3.6.2 | FS-STAGE: example
+\begin{frame}[label=fs36-15]{Environment: One Storm Day Dominates Rainfall Skewness}
+\begin{itemize}\fsitems[0.4em]
+\item Consider synthetic daily rainfall in Hong Kong, in a file of $13$
+rows of which one is missing (code $-99$), leaving $12$ valid days measured
+in millimetres: $0,0,1,2,2,3,4,5,6,8,12,68$. \FSSynthetic
+\item The mean is $9.25$ mm but the median is only $3.5$ mm, because the
+storm day of $68$ mm pulls the mean far to the right.
+\item The skewness is $g_1=\FSNum{2.84}$, which is
+\FSWarn{strong right skew}, and the storm day has z-score \FSNum{3.12}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=2.1cm,clip=false,
+title={Synthetic daily rainfall: one storm day (68 mm) dominates},
+xmin=-3,xmax=75,ymin=0,ymax=1,ytick=\empty,
+xlabel={daily rainfall (mm)},xtick={0,10,20,30,40,50,60,70}]
+\addplot[only marks,mark=*,mark size=3.2pt,FSBlue]
+  table[col sep=comma,x=rainfall_mm,y=y_dry] {data/fig_rainfall_points.csv};
+\addplot[only marks,mark=*,mark size=4pt,FSError]
+  table[col sep=comma,x=rainfall_mm,y=y_storm] {data/fig_rainfall_points.csv};
+\addplot[FSError,dashed,line width=1.2pt]
+  table[col sep=comma,x=x,y=y] {data/fig_rainfall_mean_line.csv};
+\addplot[FSGreen,dashed,line width=1.2pt]
+  table[col sep=comma,x=x,y=y] {data/fig_rainfall_median_line.csv};
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:13,0.50)
+  {mean $9.25$ mm};
+\node[font=\small\bfseries,FSGreen,anchor=west] at (axis cs:4.2,0.95)
+  {median $3.5$ mm};
+\node[font=\small\bfseries,FSError,anchor=east] at (axis cs:66,0.52)
+  {storm day: $68$ mm, $z=3.12$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.4em]
+\item The takeaway is that \FSKey{one extreme day can dominate} a moment
+measure of shape.
+\end{itemize}
+\FSID{3.6.2}
+\end{frame}
+
+\section{A Descriptive Look at Kurtosis}
+% FS-ID: 3.6.3 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-kurtosis]{Predict First: A Descriptive Look at Kurtosis}
+\FSPredict{two distributions have the same mean and standard deviation, but one occasionally produces \FSWarn{extreme values}. Which power of the deviations --- squared, cubed or fourth --- would expose that difference most strongly?}
+\FSID{3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs36-16]{Kurtosis: Fourth Powers Let Extremes Dominate}
+\begin{definition}[Moment coefficient of kurtosis]
+The \FSConcept{moment coefficient of kurtosis} is
+$b_2=m_4/m_2^{2}$, and the excess kurtosis is $b_2-3$.
+\end{definition}
+\FSID{3.6.3}
+\end{frame}
+
+\begin{frame}[label=fs36-16-cont]{Kurtosis: Fourth Powers Let Extremes Dominate (continued)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=4.5cm,
+title={Fourth powers: extremes dominate},
+ybar,bar shift=0pt,bar width=22pt,ymin=0,ymax=95,ytick={0,20,40,60,80},
+xtick={1,2,3},xlabel={standardised deviation $z$},
+ylabel={$z^4$},nodes near coords,
+nodes near coords style={font=\small\bfseries}]
+\addplot[fill=FSBlue!45,draw=FSBlue,line width=1.1pt]
+  table[col sep=comma,x=z,y=z4] {data/fig_fourth_powers.csv};
+\addplot[fill=FSError!50,draw=FSError,line width=1.2pt]
+  table[col sep=comma,x=z,y=z4_extreme] {data/fig_fourth_powers.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-4mm}
+\begin{itemize}\fsitems[0.15em]
+\item Because fourth powers are used, the
+\FSWarn{most extreme deviations dominate}, so kurtosis measures the
+\FSKey{weight of the tails}: the propensity of the data to produce
+extreme values.
+\end{itemize}
+\FSID{3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs36-17]{Excess Kurtosis Is Measured Against the Normal}
+\begin{itemize}\fsitems[0.45em]
+\item A normal distribution has $b_2=\FSNum{3}$, so its excess kurtosis is
+\FSNum{0}, and this normal value is our \FSKey{reference point}.
+\item Heavy-tailed distributions that have a finite fourth moment have
+\FSWarn{positive excess kurtosis}, and the Laplace distribution, whose
+excess kurtosis is $3$, is one example of such a distribution.
+\item Light-tailed distributions have \FSGood{negative excess kurtosis},
+and the uniform distribution, whose excess kurtosis is $-1.2$, is one
+example of such a distribution.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=2.45cm,
+title={Excess kurtosis: lighter tails left, heavier tails right},
+xmin=-2.1,xmax=3.8,ymin=-1,ymax=1,ytick=\empty,
+xlabel={excess kurtosis},xtick={-1,0,1,2,3},clip=false]
+\addplot[only marks,mark=*,mark size=3.5pt,FSNavy,
+  nodes near coords,nodes near coords align={above},
+  nodes near coords style={font=\small\bfseries},
+  point meta=explicit symbolic]
+  table[col sep=comma,x=excess,y=y,meta=label] {data/fig_kurtosis_above.csv};
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue,
+  nodes near coords,nodes near coords align={below},
+  nodes near coords style={font=\small\bfseries},
+  point meta=explicit symbolic]
+  table[col sep=comma,x=excess,y=y,meta=label] {data/fig_kurtosis_below.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.3 | FS-STAGE: concept
+\begin{frame}[label=fs36-18]{When Kurtosis Is Undefined}
+\begin{itemize}\fsitems[0.9em]
+\item Some distributions have tails that are so heavy that
+\FSWarn{no finite fourth moment exists}, and the $t_3$ distribution is one
+example of this case.
+\item For such a distribution, the kurtosis is \FSWarn{undefined}, and it
+is not merely large.
+\item Kurtosis is also \FSWarn{not a measure of how ``peaked''} the centre
+of the distribution is, despite a common misconception to that effect.
+\item The \FSKey{weight of the tails} is what kurtosis measures, and the
+centre of the distribution is a separate question.
+\end{itemize}
+\FSID{3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.3 | FS-STAGE: example
+\begin{frame}[label=fs36-19]{Example of Kurtosis}
+\begin{itemize}\fsitems[0.9em]
+\item We return once more to the dataset $1,2,3,3,5,6,7,9$, whose mean is
+$4.5$.
+\item The fourth powers of the deviations from this mean sum to
+$653.5$.
+\item The fourth central moment is therefore $m_4=81.69$.
+\item The moment coefficient of kurtosis is therefore
+$b_2=81.69/42.25=\FSNum{1.93}$.
+\item The excess kurtosis is therefore \FSNum{$-1.07$}, because we subtract
+$3$ from the value of $b_2$.
+\item For comparison, the synthetic rainfall data from the slide ``Environment: One Storm Day
+Dominates Rainfall Skewness'' have excess
+kurtosis \FSNum{6.42}, so their tails are far heavier than those of this
+small dataset.
+\end{itemize}
+\FSID{3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.3 | FS-STAGE: example
+\begin{frame}[label=fs36-20]{Comparing Tail Weight with the Normal}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.5cm,title={Excess kurtosis compares tail weight with the normal},
+xmin=-4,xmax=4,ymin=0,ymax=0.95,ytick=\empty,xlabel={$z$ (standardised value)},
+xtick={-4,-2,0,2,4},legend pos=north west]
+\addplot[FSBlue,line width=1.6pt]
+  table[col sep=comma,x=x,y=normal] {data/fig_density_tails.csv};
+\addlegendentry{normal (excess $0$)}
+\addplot[FSAmber,dashed,line width=1.6pt]
+  table[col sep=comma,x=x,y=laplace] {data/fig_density_tails.csv};
+\addlegendentry{Laplace (excess $3$)}
+\node[font=\small,FSAmber,anchor=east] at (axis cs:3.95,0.20) {Laplace: heavier tails};
+\node[font=\small,FSBlue,anchor=west] at (axis cs:-3.95,0.20) {normal: lighter tails};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The takeaway is that an excess kurtosis of \FSNum{$-1.07$} indicates
+that these data have \FSGood{no extreme tail}, so they are more
+uniform-like than normal in this respect.
+\item We must also remember that the sample size is only $n=\FSNum{8}$, so
+this number is \FSWarn{very unstable}.
+\end{itemize}
+\FSID{3.6.3}
+\end{frame}
+
+
+\section{Prompt, Code, Result: Shape Analysis with AI}
+% FS-ID: 3.6 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-pcr]{Predict First: Prompt, Code, Result: Shape Analysis with AI}
+\FSPredict{which prompt is more likely to produce checkable code --- the weak prompt below, or one that names the file, the missing-value code and the exact definitions of $g_1$ and excess kurtosis?}
+\FSID{3.6}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs36-prompt]{Prompt First: Ask for Code, Not Just an Answer}
+\begin{itemize}\fsitems[0.2em]
+\item Now we use AI to \FSConcept{start} the analysis of the synthetic rainfall data, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} (copy-ready block below) names no file, no variable, no missing-value code and no definition, so the tool must guess and its guess cannot be checked.
+\item An \FSGood{improved prompt} states the role, describes the data, states the question and the exact method, and asks for runnable code in both R and Python.
+\item Defaults bite hardest here: \FSWarn{$g_1$, $G_1$, $b_2$, $g_2$ and $G_2$ are five different numbers}, so name the one we want.
+\end{itemize}
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs36-prompt-full]{The Improved Prompt, in Full}
+\small \textbf{Improved prompt, part 1 of 2 --- copy-ready:} copy both parts together, after the five-clause contract (Topic 1.4; revisited in Topic 1.9), into Copilot (CUHK account); synthetic/approved open data only.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=11]{prompts/prompt_improved.txt}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs36-prompt-full2]{The Improved Prompt, in Full (continued)}
+\small \textbf{Improved prompt (continued), part 2 of 2 --- copy-ready:} this continues the previous block; the two halves are one prompt, so copy both parts together. Note the definitions are written in plain text (z, xbar, g1, G1, b2, g2, G2) so they paste exactly.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=12,lastline=21]{prompts/prompt_improved.txt}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-r]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=9]{code/T3_6_shape.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing count \FSKey{before} any statistic, exactly as the prompt required, and it removes the $-99$ missing code explicitly.
+\item \texttt{sd(x)} divides by $n-1$: R's spread here is the \FSConcept{sample} standard deviation $s$, matching our definition.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=10,lastline=17]{code/T3_6_shape.R}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{scale(x)} centres by the mean and divides by the \FSKey{sample} sd, so these are exactly our z-scores, with \texttt{mean(z)} $=0$ and \texttt{sd(z)} $=1$ as a check.
+\item Base R has \FSWarn{no skewness or kurtosis function}, and we do not assume the \texttt{moments} package, so the moment formulas follow by hand.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.2, 3.6.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=18,lastline=25]{code/T3_6_shape.R}
+\begin{itemize}\fsitems[0.4em]
+\item The central moments $m_k$ use divisor $n$, giving the \FSKey{moment} values $g_1$ and excess $g_2$ from this topic's definitions.
+\item The \FSKey{adjusted} values $G_1$ and $G_2$ are printed alongside, so no definition is hidden.
+\end{itemize}
+\FSID{3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-py]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/T3_6_shape.py}
+\begin{itemize}\fsitems[0.4em]
+\item The \FSKey{versions} of Python, numpy, pandas and scipy are printed first, so the run can be reproduced and checked.
+\item The row count comes \FSKey{before} any statistic, exactly as the prompt required.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=18]{code/T3_6_shape.py}
+\begin{itemize}\fsitems[0.4em]
+\item The $-99$ missing code is removed explicitly, and the valid $n$ is printed \FSKey{before} the mean and median.
+\item \FSWarn{Two standard deviations live side by side:} pandas \texttt{.std()} divides by $n-1$ ($s=18.83$ mm), while \texttt{numpy.std} divides by $n$ unless \texttt{ddof=1} ($18.03$ mm).
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=19,lastline=27]{code/T3_6_shape.py}
+\begin{itemize}\fsitems[0.4em]
+\item Our z-scores use the pandas \FSKey{sample} sd, so they match R exactly; \texttt{mean(z)} $=0$ and \texttt{sd(z)} $=1$ check the standardisation.
+\item The central moments $m_k$ use divisor $n$, as in the \FSConcept{definitions} of $g_1$ and $g_2$ in this topic.
+\end{itemize}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.2, 3.6.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fs36-code-py4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=28,lastline=36]{code/T3_6_shape.py}
+\begin{itemize}\fsitems[0.4em]
+\item In scipy, \texttt{bias=True} gives our \FSKey{moment} $g_1$ and excess $g_2$; \texttt{bias=False} gives the \FSKey{adjusted} $G_1$ and $G_2$ that pandas reports.
+\item \texttt{fisher=True} is the scipy default and subtracts $3$; with \texttt{fisher=False} it would report $b_2$ instead of excess kurtosis.
+\end{itemize}
+\FSID{3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs36-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/T3_6_shape_r.txt}
+This is the verbatim console output of running \texttt{code/T3\_6\_shape.R} with Rscript; it is shipped as \texttt{outputs/T3\_6\_shape\_r.txt} and was not typed by hand. The \FSKey{R version} actually used is printed in the output itself.
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fs36-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/T3_6_shape_python.txt}
+This is the verbatim console output of running \texttt{code/T3\_6\_shape.py}; it is shipped as \texttt{outputs/T3\_6\_shape\_python.txt}. The \FSKey{Python and package versions} actually used are printed in the output itself.
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: output
+\begin{frame}[label=fs36-z-plot]{The Rainfall z-scores, Plotted}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.6cm,
+title={Rainfall z-scores: eleven days cluster, one storm day apart},
+xmin=-1,xmax=3.7,ymin=0,ymax=3.1,ytick=\empty,
+xlabel={$z$},xtick={-1,0,1,2,3}]
+\addplot[only marks,mark=*,mark size=3.5pt,FSBlue]
+  table[col sep=comma,x=z,y=level_dry] {data/fig_rainfall_z.csv};
+\addplot[only marks,mark=*,mark size=4pt,FSError]
+  table[col sep=comma,x=z,y=level_storm] {data/fig_rainfall_z.csv};
+\draw[FSError,dashed,line width=1.1pt] (axis cs:0,0.3)--(axis cs:0,2.7);
+\node[font=\small\bfseries,FSError,anchor=west] at (axis cs:0.08,2.8)
+  {mean of z-scores $=0$};
+\node[font=\small\bfseries,FSBlue,anchor=west] at (axis cs:-0.95,2.35)
+  {eleven dry days: $z$ from $-0.49$ to $0.15$};
+\node[font=\small\bfseries,FSError,anchor=east] at (axis cs:3.65,1.55)
+  {storm day: $68$ mm, $z=3.12$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\fsitems[0.5em]
+\item TikZ redraw of the \FSKey{z-scores} printed by the R and Python code above (redrawn from R/Python output), for the synthetic rainfall data. \FSSynthetic
+\item The takeaway is that standardising has \FSWarn{not made the data symmetric}: the shape, with its one far-right point, is exactly as skewed as before.
+\end{itemize}
+\FSID{3.6.1}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: output
+\begin{frame}[label=fs36-reading-output]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.35em]
+\item The \FSKey{diagnostics} come first: $13$ rows were read, $1$ day was missing, and the valid sample size is $n=\FSNum{12}$. Every later number rests on these counts.
+\item The mean of $\FSNum{9.25}$ mm against a median of $\FSNum{3.50}$ mm, a gap of $\FSNum{5.75}$ mm, is the first sign of \FSKey{right skew}.
+\item The storm day's z-score of $\FSNum{3.12}$ (sample $s=\FSNum{18.83}$ mm in the denominator) answers ``how unusual?'', while \texttt{mean(z)} $=0$ and \texttt{sd(z)} $=1$ check the standardisation itself.
+\item The \FSConcept{moment skewness} $g_1=\FSNum{2.84}$ and \FSConcept{excess kurtosis} $g_2=\FSNum{6.42}$ answer ``what shape?'': strong right skew with far heavier tails than the normal reference value of $0$.
+\item The adjusted values $G_1=\FSNum{3.26}$ and $G_2=\FSNum{10.93}$ are not errors; they are \FSWarn{different estimators} of the same features, and we must say which we report.
+\end{itemize}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: output
+\begin{frame}[label=fs36-compare]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.22em]
+\item Here R and Python agree on every headline number, because both were told the definitions. Agreement is a \FSGood{check}, not a proof that the method suits the question.
+\item \FSWarn{The sd divisor differs.} R \texttt{sd()}/\texttt{scale()} and pandas \texttt{.std()} divide by $n-1$ ($s=18.83$ mm, storm $z=3.12$); \texttt{numpy.std} divides by $n$ by default ($\sigma$-style $18.03$ mm, storm $z=3.26$). State \texttt{ddof} explicitly.
+\item \FSWarn{Skewness and kurtosis defaults differ.} scipy \texttt{skew}/\texttt{kurtosis} with \texttt{bias=True} give our moment $g_1=2.84$ and excess $g_2=6.42$; \texttt{bias=False} --- and pandas \texttt{.skew()}/\texttt{.kurtosis()} --- give the adjusted $G_1=3.26$ and $G_2=10.93$.
+\item Base R offers neither statistic, so an AI that calls a \texttt{skewness()} function without loading a package has \FSWarn{invented it}; our hand formulas make the divisor $n$ in $m_k$ visible.
+\item Beware a coincidence: adjusted $G_1=3.26$ and the population-divisor storm $z=3.26$ are \FSWarn{unrelated quantities} agreeing to two decimals.
+\end{itemize}
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1, 3.6.2, 3.6.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs36-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+The output changes from a guess to an explained fix that you can re-run.
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the defaults) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+This is how the $g_1$ vs $G_1$ and $g_2$ vs $G_2$ differences above would surface.
+\FSID{3.6.1, 3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.1 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs36-followups2]{Follow-Up Prompts (continued)}
+\textbf{Follow-up prompt 3 (check assumptions) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+A good answer recomputes without the storm day and adds the median and a plot, rather than defending a single shape number.
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check plot) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+The rainfall z-score plot earlier in this section is that figure, redrawn in TikZ from the same numbers. \FSGood{Better prompts produce more correct, more checkable analyses.}
+\FSID{3.6.1}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 3.6 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{an AI summary of the output above reports ``skewness $3.26$ and kurtosis $9.42$, so the rainfall is approximately normal''. Which of those numbers match \FSKey{our definitions}, and is the conclusion even the right shape?}
+\FSID{3.6}
+\end{frame}
+
+% FS-ID: 3.6.2, 3.6.3 | FS-STAGE: ai,verify
+\begin{frame}[label=fs36-cross-handoff]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The counts, the recomputation and the shape principle in the next two slides are exactly the checks that the prompt, code and output above must survive --- and, as the Predict First question hinted, an AI summary can quote \FSWarn{real numbers under the wrong names}.
+\FSID{3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.2, 3.6.3 | FS-STAGE: ai,verify
+\begin{frame}[label=fs36-21]{AI and Verification}
+\begin{fsai}
+``Your rainfall data have skewness $3.26$ and kurtosis $9.42$, and the storm day has $z=3.26$, so the rainfall is approximately normal and the 68--95 rule applies.'' (Illustrative AI summary of the output above.)
+\end{fsai}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.15em]
+\item We begin the audit by counting the observations, and we find $13$
+rows with $1$ missing, so $n=\FSNum{12}$. Shape statistics computed from
+only $12$ values, one a storm day, are \FSWarn{extremely unstable}, so
+we should not rest a strong conclusion on them.
+\item We then recompute under \FSKey{our definitions} and find moment
+$g_1=\FSNum{2.84}$, excess $g_2=\FSNum{6.42}$ and storm z-score
+$\FSNum{3.12}$. The quoted $3.26$ is the \FSConcept{adjusted} $G_1$, the
+quoted $9.42$ is $b_2$ rather than excess kurtosis, and the quoted storm
+$z$ used the population divisor: \FSWarn{real numbers, wrong names}.
+\end{enumerate}
+\end{fsverify}
+\FSID{3.6.2, 3.6.3}
+\end{frame}
+
+% FS-ID: 3.6.2, 3.6.3 | FS-STAGE: ai,verify
+\begin{frame}[label=fs36-22]{AI and Verification, Continued}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.35em]\setcounter{enumi}{2}
+\item We next check the statistical principle that the claim relies on, and
+we find that even the correctly named values --- $g_1=\FSNum{2.84}$ and
+excess $g_2=\FSNum{6.42}$ --- describe \FSWarn{strong right skew with heavy
+tails}, the opposite of normal-like shape. The tool has confused $b_2$
+with excess kurtosis and then ignored what either value says.
+\FSHcode{H3}
+\item We finally check the sources and the scope of the claim, and we
+conclude that ``approximately normal'' \FSWarn{cannot be established from
+two numbers alone} --- and the z-score plot already refutes it. We should
+look at a histogram or a QQ-plot before we make such a claim. \FSHcode{H4}
+\end{enumerate}
+\end{fsverify}
+\FSID{3.6.2, 3.6.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 3.6 | FS-STAGE: predict
+\begin{frame}[label=fs36-predict-exercises]{Predict First: Exercises}
+\FSPredict{in Exercise 1 the sleep data have mean $6.91$ hours and standard deviation $0.83$ hours. Before computing, is $9.0$ hours more than \FSNum{2} standard deviations above the mean? Is $5.2$ hours more than \FSNum{2} below it?}
+\begin{itemize}\fsitems[0.4em]
+\item In the self-study build, each answer sits on its own frame after its exercise: \FSKey{attempt the exercise first}, and only then read the answer frame that follows it.
+\end{itemize}
+\FSID{3.6}
+\end{frame}
+
+% FS-ID: 3.6 | FS-STAGE: practice
+\begin{frame}[label=fs36-23]{Exercises}
+\begin{itemize}\fsitems[0.7em]
+\item The scope of these exercises is deliberately limited, because
+z-scores, skewness and kurtosis describe the \FSKey{shape of these data},
+and they do not by themselves prove normality or support claims about a
+population.
+\end{itemize}
+\begin{enumerate}\fsitems[0.9em]
+\item Suppose that synthetic sleep data have mean $\bar x=\FSNum{6.91}$
+hours and standard deviation $s=\FSNum{0.83}$ hours. Find the z-scores of
+$9.0$ hours and of $5.2$ hours.
+\item Show that $g_1$ is unchanged if every observation is transformed by
+$y=a+bx$ with $b>0$. What happens to $g_1$ if $b<0$ instead?
+\end{enumerate}
+\FSID{3.6}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs36-23-answer]{Exercises: Answer (Self-Study)}
+\FSAnswer{(1) The z-score of $9.0$ hours is $2.52$, and the z-score of $5.2$ hours is $-2.06$. (2) The deviations from the mean scale by $b$, so $m_3$ scales by $b^3$ and $m_2^{3/2}$ scales by $|b|^3$. The ratio is therefore unchanged when $b>0$, and it changes sign when $b<0$.}
+\FSID{3.6}
+\end{frame}
+\fi
+
+% FS-ID: 3.6 | FS-STAGE: practice
+\begin{frame}[label=fs36-24]{Exercises, Continued}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Compute the \FSConcept{moment coefficient of skewness} $g_1$ for the
+\FSKey{symmetric} dataset $1,2,3,4,5$.
+\end{enumerate}
+\FSID{3.6}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs36-24-answer]{Exercises, Continued: Answer (Self-Study)}
+\FSAnswer{(3) The deviations from the mean are $-2,-1,0,1,2$, and the cubes of these deviations sum to $0$. The moment coefficient of skewness is therefore $g_1=0$, exactly as symmetry requires.}
+\FSID{3.6}
+\end{frame}
+\fi
+
+% FS-ID: 3.6 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs36-prompt-card]{Prompt Card: Standardisation and Shape (1 of 2)}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready (1 of 2):}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=6]{prompts/prompt_card.txt}
+Paste both parts together; part 2 follows on the next slide.
+\FSID{3.6}
+\end{frame}
+
+\begin{frame}[fragile,label=fs36-prompt-card-2]{Prompt Card: Standardisation and Shape (2 of 2, continued)}
+\textbf{Prompt card --- copy-ready (2 of 2, continued):}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=7,lastline=12]{prompts/prompt_card.txt}
+Ship this card with your work: prompt, code, \FSKey{verbatim outputs} and data make it \FSGood{reproducible}.
+\FSID{3.6}
+\end{frame}
+
+% AI-ERROR-CASEBOOK G3 (positive exemplar)
+\section*{What Good Looks Like}
+\begin{frame}[label=fs36-case-g3]{What Good Looks Like (G3): Predict First}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Positive exemplar} --- an exercise produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because its errors were designed well.
+\item The framed AI audit in this topic reported ``skewness $3.26$, kurtosis $9.42$ and storm $z=3.26$, so the rainfall is approximately normal''.
+\end{itemize}
+\FSPredict{Which of those numbers were invented from nothing, and which are real quantities carrying the wrong name?}
+\FSID{3.6}
+\end{frame}
+\begin{frame}[label=fs36-case-g3-answer]{What Good Looks Like (G3): The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item Every wrong number traces to a plausible definitional mix-up: $3.26$ is the adjusted $G_1$ rather than the moment $g_1=2.84$, and $9.42$ is $b_2$ rather than excess kurtosis $g_2=6.42$.
+\item The storm $z=3.26$ likewise comes from the population divisor, where this topic's sample divisor gives $z=3.12$, so the audit used \FSKey{real numbers with wrong names}.
+\item That is how a realistic verification exercise should be built: \FSGood{derive the errors from confusions a tool could genuinely make}, not from random noise that no one would produce.
+\item The conclusion still fails on scope, because two shape numbers alone cannot establish approximate normality when the plot already shows a storm day.
+\end{itemize}
+\FSID{3.6}
+\end{frame}
+
+\section*{Appendix: Copy-Ready Prompts}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-weak]{Appendix: Copy-Ready Prompts}{Weak prompt (do not use)}
+\small Every prompt in this deck is repeated in this appendix, complete and copy-ready. Copy each block directly from the slide; no other file is needed. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
+\par\smallskip
+\textbf{Weak prompt (do not use) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_weak.txt}
+It names no file, no variable, no missing-value code and no definition, so the tool must guess.
+\FSID{3.6}
+\end{frame}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-improved]{Appendix: Copy-Ready Prompts}{Improved prompt (use this), part 1 of 2}
+\small \textbf{Improved prompt (use this), part 1 of 2 --- copy-ready:} copy both parts together, after the five-clause contract, into Copilot (CUHK account).
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=1,lastline=11]{prompts/prompt_improved.txt}
+\FSID{3.6}
+\end{frame}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-improved2]{Appendix: Copy-Ready Prompts}{Improved prompt (continued), part 2 of 2}
+\small \textbf{Improved prompt (continued), part 2 of 2 --- copy-ready:} copy both parts together as one prompt.
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true,firstline=12,lastline=21]{prompts/prompt_improved.txt}
+\FSID{3.6}
+\end{frame}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-followups]{Appendix: Copy-Ready Prompts}{Follow-up prompts 1 and 2}
+\textbf{Follow-up prompt 1 (debugging) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup1.txt}
+\par\smallskip
+\textbf{Follow-up prompt 2 (explain the code) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup2.txt}
+\FSID{3.6}
+\end{frame}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-followups2]{Appendix: Copy-Ready Prompts}{Follow-up prompts (continued): 3 and 4}
+\textbf{Follow-up prompt 3 (check assumptions) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup3.txt}
+\par\smallskip
+\textbf{Follow-up prompt 4 (cross-check) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_followup4.txt}
+\FSID{3.6}
+\end{frame}
+% FS-ID: 3.6 | FS-STAGE: prompt-appendix
+\begin{frame}[fragile,label=fs36-app-card]{Appendix: Copy-Ready Prompts}{Prompt card}
+\textbf{Prompt card (fill in the blanks and reuse) --- copy-ready:}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,upquote=true]{prompts/prompt_card.txt}
+\FSID{3.6}
+\end{frame}

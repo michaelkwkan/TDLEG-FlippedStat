@@ -1,7 +1,7 @@
 # Topic 2.4 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first. The
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first. The
 prompt text below is identical to the copy-ready prompt text on the slides.
 
 ## Weak prompt (do not use)

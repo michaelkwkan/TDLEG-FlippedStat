@@ -1,0 +1,1122 @@
+% Topic E4.5 Scale reliability | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result. All scenarios, data and figures are original synthetic
+% teaching constructions (no IMS2 or Bruce et al. material is used; IMS2 has
+% no reliability chapter); data shipped in data/ and asserted by
+% data/verify_E4_5_v14.py; figures plotted from its CSVs via addplot table.
+% Illustrative AI output is invented for diagnosis, not a real Copilot run.
+\section{Item analysis}
+% FS-ID: E4.5.1 | FS-STAGE: predict
+\begin{frame}[label=fse45-predict-items]{Predict First: Item analysis}
+\FSPredict{Five questionnaire items are meant to measure one thing, but one item is worded in the opposite direction and nobody recodes it. Predict: will the scale's reliability coefficient look a little worse, much worse, or unchanged --- and what wrong conclusion might a hurried analyst draw? Keep your answer; this topic prices it.}
+\FSLO{E4.LO3 --- Assess scale reliability and interpret an exploratory factor analysis with its limits. (This topic covers the reliability half; Topic~E4.6 covers factor analysis.)}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: question, example
+\begin{frame}[label=fse45-scale]{Five Questions, One Score --- Should We Add Them Up?}
+\begin{itemize}\fsitems[0.9em]
+\item We consider a CUHK \FSKey{belonging scale}, and the sample size for
+this scale is \FSNum{$n=240$} students. \FSSynthetic
+\item Each of the five items is scored from $1$ to $5$, so a higher score
+is intended to indicate a stronger sense of belonging.
+\item The first item says ``I feel part of CUHK'', and the second item
+says ``I can ask classmates for help''.
+\item The third item says ``staff know my name'', and the fourth item
+says ``I join campus activities''.
+\item The fifth item says ``I often feel like an outsider'', and this
+fifth item is \FSWarn{reverse-worded} because agreement with it indicates
+weaker belonging rather than stronger belonging.
+\end{itemize}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: question, example
+\begin{frame}[label=fse45-summaries]{The Item Summaries and the Questions They Raise}
+\begin{itemize}\fsitems[0.8em]
+\item The five item means are $3.8$, $3.6$, $3.1$, $3.4$ and $2.7$, and
+the mean of item~5 becomes \FSNum{$3.3$} after that item is recoded.
+\item The five item standard deviations are $1.20$, $1.10$, $1.00$,
+$0.90$ and $1.00$, so every item shows some variation across students.
+\item Before we average the five items into one ``belonging score'', we
+must carry out an \FSConcept{item analysis} of the individual items.
+\item The shipped file holds continuous synthetic scores that reproduce
+these means and the covariance structure of this topic exactly, so the
+scores are not literal responses on the scale from $1$ to $5$.
+\FSSynthetic
+\end{itemize}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: visual
+\begin{frame}[label=fse45-fig-means]{Item Means After Recoding, With Standard Deviations}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar width=16pt,bar shift=0pt,
+ axis lines=left,grid=major,grid style={gray!15},
+ tick label style={font=\footnotesize},label style={font=\small},
+ xlabel={item (item 5 recoded as $6-x$)},ylabel={mean score},
+ xtick={1,2,3,4,5},xticklabels={1,2,3,4,5 (recoded)},
+ ymin=0,ymax=5.4,enlarge x limits=0.12]
+\addplot[fill=FSBlue!45,draw=FSNavy,
+ error bars/.cd,y dir=both,y explicit,error bar style={FSNavy}]
+ table[x=item,y=mean_recoded,y error=sd,col sep=comma]
+ {data/fig_item_means.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The bars are the \FSKey{recoded item means} and the whiskers show one
+standard deviation on either side, so no item is piled up at the floor or
+the ceiling of the $1$--$5$ scale. The figure is redrawn in TikZ from the
+shipped data.
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: question, example
+\begin{frame}[label=fse45-three-questions]{Three Questions for the Item Analysis}
+\begin{itemize}\fsitems[0.9em]
+\item Does each item \FSKey{vary enough} to discriminate between students,
+or is everyone already at the ceiling of the scale?
+\item Does each item \FSKey{move together} with the other items, and does
+this also hold for item~5, whose wording points in the opposite
+direction?
+\item Would the total score still \FSKey{mean the same thing} if one of
+the items were dropped from the scale?
+\end{itemize}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse45-item-def]{Item Analysis: Distributions First, Correlations Second}
+\begin{definition}[Item analysis]
+In an \FSKey{item analysis}, we report the mean, the standard deviation,
+the missing count and the response distribution of each item, and we pay
+particular attention to any pile-up of responses at the floor or at the
+ceiling of the scale. We then examine the association of each item with
+the other items. We must recode every \FSWarn{reverse-worded} item before
+we form any total score, and on a scale from $1$ to $5$ this recoding
+replaces each response $x$ by $6-x$, so that a high value always means
+more of the construct.
+\end{definition}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: concept
+\begin{frame}[label=fse45-cautions]{Three Cautions Before Any Total Is Formed}
+\begin{itemize}\fsitems[0.9em]
+\item An item with almost \FSWarn{no variance} cannot correlate with
+anything, because if everyone answers $5$ then the item adds length to
+the scale without adding any information.
+\item A negative \FSConcept{item--total correlation} is first of all a
+\FSWarn{coding alarm}, and it becomes a substantive finding only after we
+have verified that the coding is correct. \FSHcode{H1}
+\item We should also remember the \FSKey{ordinal caution} that responses
+from $1$ to $5$ are ordered categories, so means and Pearson correlations
+treat the gaps between neighbouring categories as equal.
+\item This equal-gap treatment is a stated approximation rather than a
+fact, and we should check it against the response distributions.
+\end{itemize}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-worked-unrecoded]{Worked Example: The Unrecoded Item}
+\begin{example}
+The covariance matrix of this teaching scale gives a value of Cronbach's
+alpha equal to \FSNum{$0.52$} when item~5 is used exactly as it was
+recorded. \FSSynthetic{} When we recode item~5 by replacing each response
+$x$ with $6-x$, the signs of its covariances with items~1 to~4 are
+flipped, while its own variance is left unchanged. What happens to alpha
+after this recoding?
+\end{example}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-worked-recoded]{Worked Example: What the Recoding Changes}
+\begin{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item After item~5 is recoded, alpha rises to the value \FSNum{$0.81$},
+and the formula that produces this value is given on the slide titled
+``Cronbach's Alpha: Definition''.
+\item Nothing about the students themselves has changed, because the
+first number measured a \FSWarn{spreadsheet error} rather than weak
+belonging.
+\item This example shows why \FSKey{item analysis must come before} any
+reliability calculation.
+\item A low value of alpha is a symptom that can have several different
+causes, and those causes include miscoding, multidimensionality and
+genuinely weak items.
+\item The correct treatment differs for each of these causes, so we must
+diagnose the cause before we act on the number.
+\end{itemize}
+\end{solution*}
+\FSID{E4.5.1}
+\end{frame}
+
+% FS-ID: E4.5.1 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-delete-vs-recode]{Deleting an Item Is Not the Same as Recoding It}
+\begin{itemize}\fsitems[0.9em]
+\item If we deleted item~5 instead of recoding it, then alpha would also
+rise, and it would reach the value \FSNum{$0.813$}.
+\item This value is marginally above the value \FSNum{$0.809$} that
+recoding produces, and the full item table appears on the slide titled
+``Worked Example: Reading the Item Table''.
+\item Deleting the item would nevertheless change silently what the
+scale covers, because the outsider question would no longer be part of
+the belonging score.
+\item We should therefore \FSWarn{never delete an item merely because
+deletion raises alpha}, since the higher number may simply describe a
+narrower scale.
+\end{itemize}
+\FSID{E4.5.1}
+\end{frame}
+
+\section{Cronbach's alpha and its limits}
+% FS-ID: E4.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse45-predict-alpha]{Predict First: Cronbach's alpha and its limits}
+\FSPredict{A scale's items are mediocre, correlating only $0.30$ with each other on average. Predict: can the scale still reach the conventional alpha of $0.70$ --- and if so, what would you have to change, the items or something else?}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept
+\begin{frame}[label=fse45-alpha-def]{Cronbach's Alpha: Definition}
+\begin{definition}[Cronbach's alpha]
+Suppose that a scale contains $k$ items, and suppose that item $i$ has
+variance $\sigma_i^2$ while the total score has variance $\sigma_T^2$.
+We then define \FSConcept{Cronbach's alpha} by the formula
+\begin{align*}
+\alpha=\frac{k}{k-1}\left(1-\frac{\sum_{i=1}^k\sigma_i^2}{\sigma_T^2}\right),
+\qquad
+\sigma_T^2=\sum_i\sigma_i^2+2\sum_{i<j}\Cov(x_i,x_j).
+\end{align*}
+\end{definition}
+The second equation shows that the variance of the total contains both
+the \FSKey{item variances} and twice the sum of all the
+\FSKey{pairwise covariances} between distinct items, which is why alpha
+rewards items that move together.
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept
+\begin{frame}[label=fse45-alpha-belonging]{Cronbach's Alpha for the Belonging Scale}
+\begin{itemize}\fsitems[0.9em]
+\item For the recoded belonging scale, the sum of the item variances is
+$\sum\sigma_i^2=\FSNum{5.46}$ and the variance of the total score is
+$\sigma_T^2=\FSNum{15.48}$.
+\item The number of items is $k=5$, so the \FSKey{raw alpha} equals
+$\frac54(1-5.46/15.48)$, which is approximately \FSNum{$0.809$}.
+\item Alpha is large when the items covary strongly relative to their
+own variances, because strong covariances make the total variance much
+larger than the sum of the item variances.
+\item Alpha estimates the \FSConcept{reliability} of the total score
+under assumptions such as essentially tau-equivalent items and
+uncorrelated errors.
+\item The value of alpha itself does not verify those assumptions, so a
+large value cannot certify that the assumptions hold.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse45-alpha-std]{Alpha Rewards Length: The Standardised Form}
+\begin{proposition}
+Suppose that the items have been standardised, and suppose that the mean
+inter-item correlation is $\bar r$. The \FSKey{standardised alpha} is
+then $\displaystyle\alpha=\frac{k\bar r}{1+(k-1)\bar r}$, and this
+quantity increases with the number of items $k$ whenever $\bar r$ is
+fixed and positive.
+\end{proposition}
+\begin{proofup}
+After standardisation, $\sum\sigma_i^2=k$ and
+$\sigma_T^2=k+k(k-1)\bar r$. Substituting into the definition on the
+slide titled ``Cronbach's Alpha: Definition'' gives
+\[
+\alpha=\frac{k}{k-1}\left(1-\frac{k}{k+k(k-1)\bar r}\right)
+=\frac{k\bar r}{1+(k-1)\bar r}.
+\]
+Checking the successive increments shows that alpha rises towards $1$
+as $k$ grows.
+\qed
+\end{proofup}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse45-length-1]{The Same Item Quality Can Give Very Different Alphas}
+\begin{itemize}\fsitems[0.8em]
+\item For the belonging scale, the mean inter-item correlation is
+$\bar r=\FSNum{0.46}$, so the standardised alpha is
+$5(0.46)/(1+4(0.46))$, which is approximately \FSNum{$0.810$}.
+\item This standardised value is close to the raw value that we computed
+from the variances on the slide titled ``Cronbach's Alpha for the
+Belonging Scale'', and the two versions must always be named.
+\item Suppose instead that the mean inter-item correlation is only
+$\bar r=0.30$, so the individual items are of noticeably weaker quality.
+\item With this weaker correlation, alpha equals \FSNum{$0.56$} when the
+scale has $k=3$ items and it equals \FSNum{$0.68$} when the scale has
+$k=5$ items.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: proposition, proof
+\begin{frame}[label=fse45-length-2]{The Same Item Quality Can Give Very Different Alphas (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item With the same weaker correlation, alpha equals \FSNum{$0.81$} when
+the scale has $k=10$ items and it equals \FSNum{$0.90$} when the scale
+has $k=20$ items.
+\item The \FSKey{item quality} is identical in all four cases, and only
+the \FSKey{length} of the scale has changed.
+\item Comparing alphas across scales of different lengths is therefore
+meaningless unless we also report the values of $\bar r$ and $k$.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: visual
+\begin{frame}[label=fse45-fig-length]{Alpha Grows With Length, Not Just Quality}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,axis lines=left,grid=major,
+ grid style={gray!15},tick label style={font=\footnotesize},
+ label style={font=\small},
+ xlabel={number of items $k$},ylabel={standardised alpha},
+ ymin=0.4,ymax=1.0,xmin=0,xmax=22]
+\addplot[FSBlue,line width=1.4pt]
+ table[x=k,y=alpha,col sep=comma] {data/fig_alpha_length.csv};
+\addplot[only marks,mark=*,mark size=2.6pt,FSNavy]
+ table[x=k,y=alpha,col sep=comma] {data/fig_alpha_marks.csv};
+\addplot[dashed,FSError,line width=1.1pt] coordinates {(0,0.70) (22,0.70)};
+\node[font=\small,anchor=east] at (axis cs:21.8,0.74)
+ {0.70 convention --- crossed by adding items};
+\node[font=\small] at (axis cs:6.6,0.57) {$k=5$: 0.68};
+\node[font=\small] at (axis cs:9.5,0.93) {$k=10$: 0.81};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The curve is the standardised alpha at mean inter-item $r=0.30$, and the
+vertical axis starts at $0.4$ so that the shape is visible. An alpha
+above $0.70$ can be manufactured simply by repeating similar items, so
+that threshold is a \FSWarn{convention} adopted for a particular purpose
+rather than a law of nature.
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse45-limits-dim]{What Alpha Does Not Prove: Dimensions and Validity}
+\begin{itemize}\fsitems[0.9em]
+\item Alpha does not prove \FSConcept{unidimensionality}, because a scale
+can contain two distinct blocks of items and still produce a large alpha.
+\item For example, six items arranged in two blocks give a mean
+inter-item correlation of $\bar r=\FSNum{0.42}$ and an alpha of
+approximately \FSNum{$0.81$} when the within-block correlation is
+$r=0.60$ and the between-block correlation is $r=0.30$.
+\item That scale is clearly two-dimensional even though its alpha would
+usually be described as good, and dimensionality is a factor-analysis
+question that Topic~E4.6 will address.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse45-limits-validity]{What Alpha Does Not Prove: Validity}
+\begin{itemize}\fsitems[0.9em]
+\item Alpha also does not prove \FSConcept{validity}, because items can
+covary simply because they share wording, a common method or a confound.
+\item Such items can move together very reliably while still missing the
+intended construct entirely.
+\item \FSKey{Reliability} asks whether the score is internally
+consistent, whereas \FSKey{validity} asks whether the score measures what
+its name claims, and the first question cannot answer the second.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse45-limits-threshold]{What Alpha Does Not Prove: Thresholds and Redundancy}
+\begin{itemize}\fsitems[0.9em]
+\item Alpha is not a \FSWarn{pass-or-fail stamp}, because the convention
+that alpha should reach at least $0.70$ ignores the number of items, the
+purpose of the scale and the stakes of the decision.
+\item A screening scale and a high-stakes selection scale need different
+amounts of evidence, so the same threshold cannot settle both cases.
+\item A very high alpha, such as a value of \FSNum{$0.95$} or more, often
+signals \FSConcept{redundancy} rather than excellence.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fse45-limits-reporting]{What Alpha Does Not Prove: Reporting Alpha Honestly}
+\begin{itemize}\fsitems[0.9em]
+\item Near-duplicate items can drive alpha upwards while narrowing the
+\FSKey{content coverage} of the scale.
+\item We should therefore report alpha together with the number of items
+$k$, the mean inter-item correlation $\bar r$, the item analysis and the
+dimensionality evidence.
+\item If we cannot report that supporting evidence, then we should not
+report alpha at all.
+\end{itemize}
+\FSID{E4.5.2}
+\end{frame}
+
+\section{Item-total correlations}
+% FS-ID: E4.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse45-predict-itemtotal]{Predict First: Item-total correlations}
+\FSPredict{Software reports that item 5 correlates $0.64$ with the total score. Predict: is that number flattering item 5, and if so, by roughly how much --- and what should you ask the software for instead?}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse45-citc-def]{Corrected Item-Total Correlations}
+\begin{definition}[Corrected item-total correlation]
+For item $i$, the \FSKey{corrected item-total correlation} is the
+correlation $\Corr(x_i, T_{-i})$, where $T_{-i}$ denotes the total of
+the other items. The correction matters because correlating $x_i$ with
+a total that already contains $x_i$ inflates the resulting value
+mechanically.
+\end{definition}
+The \FSConcept{alpha-if-item-deleted} value is the companion diagnostic:
+it recomputes alpha for the scale with item $i$ removed, so that we can
+see whether that item is helping or hindering internal consistency.
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: concept, proposition
+\begin{frame}[label=fse45-correction]{Why the Correction Matters for Item 5}
+\begin{itemize}\fsitems[0.9em]
+\item For the recoded item~5, the \FSWarn{uncorrected} item-total
+correlation is \FSNum{$0.64$}, whereas the \FSGood{corrected} item-total
+correlation is only \FSNum{$0.45$}.
+\item Nearly $0.2$ of the first number is therefore just the item
+correlating with itself, and that part tells us nothing about how the
+item relates to the rest of the scale.
+\item We should always ask which version a tool or an AI summary has
+reported, because the corrected and uncorrected values are not
+interchangeable.
+\item Thresholds that were quoted for one version do not apply to the
+other version. \FSHcode{H3}
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-item-table]{Worked Example: Reading the Item Table}
+The table below reports the \FSKey{corrected item-total correlation} and
+the \FSKey{alpha-if-item-deleted} value for each of the five items, with
+item~5 recoded.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Item & 1 & 2 & 3 & 4 & 5 (recoded)\\\midrule
+Corrected item-total $r$ & 0.68 & 0.63 & 0.62 & 0.62 & 0.45\\
+Alpha if item deleted & 0.75 & 0.76 & 0.76 & 0.77 & 0.81\\\bottomrule
+\end{tabular}
+\end{center}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: visual
+\begin{frame}[label=fse45-fig-itemtotal]{The Item Table, Drawn}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11.8cm,height=4.6cm,ybar,bar width=16pt,bar shift=0pt,
+ axis lines=left,grid=major,grid style={gray!15},
+ tick label style={font=\footnotesize},label style={font=\small},
+ legend style={font=\small,at={(0.02,0.98)},anchor=north west},
+ xlabel={item (item 5 recoded)},ylabel={value},
+ xtick={1,2,3,4,5},xticklabels={1,2,3,4,5 (recoded)},
+ ymin=0,ymax=1.18,ytick={0,0.2,0.4,0.6,0.8,1.0},enlarge x limits=0.12]
+\addplot[fill=FSBlue!45,draw=FSNavy]
+ table[x=item,y=corrected_r,col sep=comma] {data/fig_item_total.csv};
+\addlegendentry{corrected item-total $r$}
+\addplot[only marks,mark=*,mark size=2.8pt,FSError]
+ table[x=item,y=alpha_if_deleted,col sep=comma] {data/fig_item_total.csv};
+\addlegendentry{alpha if item deleted}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Item~5 has the \FSWarn{weakest corrected correlation} with the rest of
+the scale, and it is the only item whose deletion would leave alpha
+unchanged at the reported precision. The figure is redrawn in TikZ from
+the shipped data.
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-item-table-says]{Worked Example: What the Item Table Says}
+\begin{solution*}
+\begin{itemize}\fsitems[0.9em]
+\item The alpha of the full five-item scale is \FSNum{$0.81$}, and
+deleting any one of items~1 to~4 would lower that value.
+\item Deleting item~5 would leave alpha at \FSNum{$0.813$}, which is only
+a trivial $0.004$ above the alpha of the full recoded scale.
+\item Item~5 also has the weakest corrected item-total correlation, and
+that correlation is \FSNum{$0.45$}.
+\item The numbers therefore say that item~5 contributes the least to the
+internal consistency of the scale.
+\end{itemize}
+\end{solution*}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: example, solution
+\begin{frame}[label=fse45-not-delete]{Why the Numbers Do Not Tell Us to Delete Item 5}
+\begin{itemize}\fsitems[0.9em]
+\item The numbers do not say that we should delete item~5, because alpha
+measures \FSKey{internal consistency} rather than content coverage.
+\item Item~5 is the only negatively worded item in the scale, so it
+guards against \FSConcept{acquiescence bias}, which is the tendency of
+some respondents to agree with statements regardless of their content.
+\item Item~5 is also the only item that asks about feeling like an
+outsider, so deleting it would remove that part of the construct from
+the score.
+\item Content coverage is a design judgement, and it is a judgement that
+alpha cannot make for us.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse45-transfer-clinic]{Transfer: A Patient-Experience Scale}
+\begin{itemize}\fsitems[0.55em]
+\item We now consider a Hong Kong clinic scale whose four items concern
+waiting, explanation, respect and follow-up clarity, so the number of
+items is $k=4$. \FSSynthetic
+\item This clinic scale reports an alpha of \FSNum{$0.88$}, and we should
+apply the same checks before we celebrate that number.
+\item Were any of the items reverse-worded, and were those items recoded
+before the total was formed, as the slide titled ``Worked Example: The
+Unrecoded Item'' warned us to check?
+\item Does the value $0.88$ reflect one dimension, or does it reflect
+two correlated blocks of items, as the slide titled ``What Alpha Does
+Not Prove: Dimensions and Validity'' showed can happen?
+\item Waiting time and respect may need separate scores if the clinic
+wants to take action on the results.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: example, interpret
+\begin{frame}[label=fse45-transfer-missing]{Transfer: Who Is Missing and What Is at Stake?}
+\begin{itemize}\fsitems[0.9em]
+\item We should ask who is \FSKey{missing} from the clinic survey,
+because dissatisfied patients may simply skip the questionnaire.
+\item If dissatisfied patients do skip the survey, then alpha describes
+the respondents only, and reliability cannot repair that
+\FSWarn{selection problem}.
+\item We should also ask what decision will ride on the score, because
+the required strength of evidence depends on that decision.
+\item Ranking different clinics against each other needs stronger
+evidence than monitoring one clinic over time.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: predict, prompt
+\begin{frame}[label=fse45-prompt-weak]{Prompt First: Name the Traps Before the AI Falls Into Them}
+\FSPredict{Which prompt is more likely to produce checkable work --- ``Is my belonging scale reliable? Analyse the file and tell me if alpha is good enough'' or a prompt that names the file, the reverse-worded item, the exact statistics and what the AI must not decide?}
+\begin{itemize}\fsitems[0.7em]
+\item A \FSWarn{weak prompt} names no recoding, no version of alpha and
+no scope, so the reply can compute alpha on unrecoded items, delete
+items until alpha crosses $0.70$, and still sound confident.
+\item An \FSGood{improved prompt} states the role, describes the data,
+names the reverse wording as a design fact, fixes the statistics and
+their versions, and asks for runnable code in both R and Python.
+\item One prompt sequence serves all three subtopics of this topic,
+because item analysis, alpha and item-total correlations are three
+readings of the same item table.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fse45-contract]{The Five-Clause Contract (Paste Verbatim, Topic 1.4)}
+\begin{fsconcept}[Prompt contract, pasted at the start of every lab]
+\begin{enumerate}\fsitems[0.35em]
+\item Use only the attached file. Before any analysis, report the rows and columns you read and the missing values in each column.
+\item Show the code or formula for every number. If you did not execute code, say so.
+\item Separate computed results, interpretation and assumptions.
+\item Do not use causal language unless the design assigned the treatment. Do not introduce thresholds, sources or figures that are not in the file or this prompt.
+\item End with three checks a human should perform before trusting this output.
+\end{enumerate}
+\end{fsconcept}
+This contract is first taught in Topic 1.4 and revisited in Topic 1.9.
+Paste this contract first, in Copilot on your CUHK account with
+synthetic or approved open data only, then the improved prompt on the
+next two slides. It appears once in this deck; appendix prompts point
+back to it.
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse45-prompt-full]{The Improved Prompt, in Full (Copy-Ready, Part 1 of 2)}
+Copy-ready plain text: select and copy from the PDF, then paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4); synthetic or approved open data only.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about sense of belonging at CUHK. The file 'belonging_synthetic.csv' has 240 rows and 5 columns, item1 to item5, one row per student. The values are continuous synthetic scores constructed to reproduce stated item means and covariances; they are not literal questionnaire answers, but treat them as scores on a 1 to 5 scale where higher means stronger belonging. Item5 ('I often feel like an outsider') is reverse-worded and is stored as recorded, so it must be recoded as 6 minus item5 before any total is formed. There are no missing-value codes. My question is: how internally consistent is the five-item total score, and how does each item relate to the rest of the scale?
+\end{lstlisting}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fse45-prompt-full-2]{The Improved Prompt, in Full (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas and numpy) that: (1) prints the number of rows and missing cells first; (2) prints alpha with item5 as recorded, then recodes item5 and shows the recoding in code; (3) prints item means and SDs after recoding; (4) reports raw Cronbach alpha, standardised alpha, k and mean inter-item correlation, naming which alpha is which; (5) reports corrected item-total correlations and alpha if item deleted. Do not delete any item and do not judge validity or dimensionality. State the assumptions (essentially tau-equivalent items, uncorrelated errors, equal gaps between response categories) and what alpha cannot prove. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-r1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=7]{code/belonging_reliability.R}
+\begin{itemize}\fsitems[0.4em]
+\item The code prints the row count and the missing-cell count
+\FSKey{before} any statistic, and it prints alpha as recorded first, so
+the unrecoded fingerprint $0.521$ is visible rather than hidden.
+\item The recoding line is explicit code, not a silent option, because
+the reverse wording is a design fact that lives in your head rather
+than in the file.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-r2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=8,lastline=14]{code/belonging_reliability.R}
+\begin{itemize}\fsitems[0.4em]
+\item Base R has no alpha function, so the code applies the
+\FSKey{definition} directly to the covariance matrix; R's \texttt{cov}
+and \texttt{sd} divide by $n-1$.
+\item Raw and standardised alpha are printed under their own names,
+because the two versions are close here ($0.809$ and $0.810$) but are
+not the same statistic.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-r3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=15,lastline=21]{code/belonging_reliability.R}
+\begin{itemize}\fsitems[0.4em]
+\item The corrected correlation correlates each item with the total of
+the \FSGood{other} items, which is exactly the correction defined
+earlier in this topic.
+\item The final line prints the R version, so the output records the
+software that produced it.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-py1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=10]{code/belonging_reliability.py}
+\begin{itemize}\fsitems[0.4em]
+\item Python mirrors the R structure: counts first, the unrecoded
+fingerprint second, and the explicit recoding third.
+\item The comment records that pandas \texttt{.cov()} divides by $n-1$,
+matching R; numpy's \texttt{var} would divide by $n$ unless
+\texttt{ddof=1} is set.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-py2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=11,lastline=19]{code/belonging_reliability.py}
+\begin{itemize}\fsitems[0.4em]
+\item \texttt{d.std(ddof=1)} states the divisor explicitly, so the SDs
+match R's \texttt{sd} and the item table in this topic.
+\item The standardised alpha is computed from the mean inter-item
+correlation, which makes the length effect visible in the code itself.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: code
+\begin{frame}[fragile,label=fse45-code-py3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=20,lastline=28]{code/belonging_reliability.py}
+\begin{itemize}\fsitems[0.4em]
+\item Each item is dropped by \FSKey{column name}, never by row
+position, so the corrected correlations cannot silently pair the wrong
+items.
+\item The final line prints the Python, pandas and numpy versions, so
+the output records the software that produced it.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse45-output-r]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/belonging_r.txt}
+This is the verbatim console output of running
+\texttt{code/belonging\_reliability.R} with Rscript (R version 4.3.3,
+2024-02-29); it is shipped as \texttt{outputs/belonging\_r.txt} and was
+not typed by hand.
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: output
+\begin{frame}[fragile,label=fse45-output-py]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small]{outputs/belonging_python.txt}
+This is the verbatim console output of running
+\texttt{code/belonging\_reliability.py} with Python 3.12.3 (pandas 2.1.4,
+numpy 1.26.4); it is shipped as \texttt{outputs/belonging\_python.txt}
+and was not typed by hand.
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: output
+\begin{frame}[label=fse45-reading-output]{Reading the Output: Fingerprints to Match}
+\begin{itemize}\fsitems[0.45em]
+\item The \FSKey{diagnostics} come first: $240$ rows were read and no
+cell was missing, so every later number rests on the stated sample.
+\item The unrecoded alpha of \FSNum{$0.521$} is the fingerprint of a
+skipped recode, and after recoding the raw alpha is \FSNum{$0.809$}
+with standardised alpha $0.810$, $k=5$ and $\bar r=0.460$.
+\item Item means, SDs, corrected item-total correlations and
+alpha-if-deleted values reproduce the item table of this topic exactly,
+in both languages to every printed digit.
+\item In Excel we would recode item~5 in a new column, form the total
+with \texttt{=SUM}, and compute alpha as
+\texttt{=5/4*(1-SUM(item variances)/VAR.S(total))}, because
+\texttt{VAR.S} divides by $n-1$ as R and pandas do.
+\item Match these fingerprints first, and only then debate the
+interpretation.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: output
+\begin{frame}[label=fse45-defaults]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{No built-in alpha.} Neither base R nor pandas computes
+Cronbach's alpha, so generated code must apply the definition or call a
+package; either way, ask whether the reported value is the raw or the
+standardised alpha, because packages differ in which they headline.
+\item \FSWarn{Automatic reversal.} Some reliability tools offer to
+reverse items automatically from the sign of their correlations; that
+option must never replace your own stated recoding, because it would
+also ``fix'' a genuinely negatively related item without telling you.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: output
+\begin{frame}[label=fse45-defaults2]{Comparing R and Python: Where Defaults Differ (continued)}
+\begin{itemize}\fsitems[0.35em]
+\item \FSWarn{Missing-value handling.} R's \texttt{cor} propagates
+missing values by default and needs an explicit \texttt{use} argument
+for pairwise deletion, whereas pandas \texttt{.corr()} deletes pairwise
+by default, so the same file with missing cells can give different
+correlations in the two languages.
+\item \FSWarn{Standard-deviation divisor.} R \texttt{sd}, pandas
+\texttt{.std()} and pandas \texttt{.cov()} divide by $n-1$, whereas
+numpy \texttt{.std()} and \texttt{.var()} divide by $n$ unless
+\texttt{ddof=1} is set; alpha itself is unchanged by a common divisor,
+but the reported SDs and variances are not.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: prompt
+\begin{frame}[label=fse45-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\begin{itemize}\fsitems[0.7em]
+\item \FSKey{Show the flattery:} ``Also print the uncorrected item-total
+correlation for each item beside the corrected one, and explain why they
+differ.'' The output changes from one column to two, and item~5 moves
+from $0.45$ corrected to $0.64$ uncorrected, which prices the
+self-inclusion exactly.
+\item \FSKey{Explain the code:} ``Explain each line of this code, and
+tell me what every default does --- especially the SD divisor, the
+missing-value handling in correlations, and whether any step reverses
+an item automatically.'' This is how the defaults above would surface.
+\item \FSKey{Check assumptions:} ``Alpha assumes essentially
+tau-equivalent items and uncorrelated errors, and these responses are
+ordered categories. What can this output not establish, and what
+evidence would dimensionality and validity each require?'' A good answer
+refuses to let alpha answer those questions and points to factor
+analysis and content evidence instead.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: prompt
+\begin{frame}[label=fse45-followups2]{Follow-Up Prompts (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item \FSKey{Cross-check:} ``Recompute alpha from the item variances and
+the total variance by hand in the reply, showing $5.46$, $15.48$ and the
+arithmetic.'' The output changes from a package number to a checkable
+calculation that must land on $0.809$.
+\item \FSKey{Scope the conclusion:} ``Rewrite your interpretation in one
+sentence that a sceptical reader would accept, stating $k$, $\bar r$,
+which alpha you report, and that the data are synthetic.'' The output
+changes from a verdict to a claim the evidence can actually support.
+\item The lesson is that \FSGood{better prompts produce more checkable
+analyses}: every follow-up above forces the tool to expose something the
+first answer hid.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: E4.5.3 | FS-STAGE: predict
+\begin{frame}[label=fse45-predict-cross]{Predict First: Verification with C.R.O.S.S.}
+\FSPredict{An AI tool is about to summarise this scale in two confident sentences. Predict which words will do the most damage --- and which C.R.O.S.S. check would catch each one.}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: ai, verify, interpret
+\begin{frame}[label=fse45-cross-claim]{Sample Output, Audited}
+The following illustrative AI output is invented for this audit, and it
+is not a real run. It reads as follows.
+\begin{fsai}[Illustrative AI output --- invented for this slide, not a real run]
+``Alpha is 0.52, below the 0.70 standard, so the belonging scale is
+invalid. Deleting item 5 gives alpha 0.81; the revised scale is reliable
+and unidimensional.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The reported value $0.52$ is the \FSWarn{unrecoded fingerprint}
+from the slide titled ``Worked Example: The Unrecoded Item'', so the
+output presents a coding error as though it were a finding.
+\FSHcode{H1}
+\item The word ``invalid'' confuses reliability with validity, which
+the slide titled ``What Alpha Does Not Prove: Validity'' warned
+against, and the value $0.70$ is a convention rather than a standard
+with legal force. \FSHcode{H4}
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: ai, verify, interpret
+\begin{frame}[label=fse45-cross-claim2]{Sample Output, Audited (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item Deleting item~5 gives an alpha of \FSNum{$0.813$} and recoding
+item~5 gives an alpha of \FSNum{$0.809$}, and both values round to
+$0.81$ here.
+\item The two procedures nevertheless produce different scales, and the
+output never mentions the \FSKey{content coverage} that deletion would
+lose.
+\item The claim that the revised scale is ``unidimensional'' was never
+tested, because alpha cannot test dimensionality, as the slide titled
+``What Alpha Does Not Prove: Dimensions and Validity'' showed.
+\item Testing dimensionality properly requires the factor-analysis
+methods of Topic~E4.6.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: verify
+\begin{frame}[label=fse45-cross-1]{C.R.O.S.S. on a Reliability Claim: Count, Recompute, Other Tools}
+\begin{itemize}\fsitems[0.9em]
+\item For the \FSKey{Count} step, we confirm that the sample size is
+$n=240$ respondents and that the number of items is $k=5$, and we record
+the missing count for each item.
+\item In that same step, we also confirm that the reverse-worded items
+have been identified and recoded.
+\item For the \FSKey{Recompute} step, we recompute alpha from the item
+variances and the total variance, whose values are $5.46$ and $15.48$,
+so that alpha is approximately $0.81$.
+\item In that same step, we also recompute one corrected item-total
+correlation by hand.
+\item For the \FSKey{Other tools} step, we use a fresh chat or a second
+package, and we confirm whether each tool reports the raw alpha or the
+standardised alpha.
+\item In that same step, we also confirm whether each tool reports
+corrected or uncorrected item-total correlations.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: verify
+\begin{frame}[label=fse45-cross-2]{C.R.O.S.S. on a Reliability Claim: Principles and Scope}
+\begin{itemize}\fsitems[0.9em]
+\item For the \FSKey{Statistical principles} step, we recall the length
+effect from the slide titled ``Alpha Grows With Length, Not Just
+Quality'', because a longer scale can reach a high alpha without better
+items.
+\item In that same step, we also recall the multidimensionality
+counterexample, and we state the ordinal approximation explicitly.
+\item For the \FSKey{Sources and scope} step, we remember that these
+respondents are synthetic, so the result describes this teaching data
+rather than real students. \FSSynthetic
+\item In that same step, we also remember that alpha supports only the
+internal consistency of this total score.
+\item Alpha does not by itself support claims about validity,
+unidimensionality or generalisability.
+\end{itemize}
+\FSID{E4.5.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.5.2 | FS-STAGE: predict
+\begin{frame}[label=fse45-predict-exercises]{Predict First: Exercises}
+\FSPredict{Before you compute anything: a 20-item scale reports alpha $0.96$. Predict whether that number should make you more or less suspicious than alpha $0.81$ on five items --- and name the two quantities you would demand alongside it.}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse45-exercises-1]{Exercises I}
+\begin{enumerate}\fsitems[0.9em]
+\item A scale with four items has a mean inter-item correlation of
+$\bar r=0.25$, and you should compute its \FSKey{standardised alpha}.
+How many parallel items at the same value of $\bar r$ would the scale
+need in order to reach an alpha of $0.80$?
+\item The item variances of a scale sum to $6.0$ and the total variance
+is $15.0$, and the number of items is $k=5$. You should compute the
+\FSKey{raw alpha} for this scale, and you should state two things that
+this alpha does not prove.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.2 | FS-STAGE: practice
+\begin{frame}[label=fse45-exercises-2]{Exercises I (continued)}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{2}
+\item A reverse-worded item has a \FSWarn{corrected item-total
+correlation} of $-0.30$. What should you check first, and why should you
+not delete the item immediately?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.5.2}
+\end{frame}
+
+% FS-ID: E4.5.3 | FS-STAGE: practice
+\begin{frame}[label=fse45-exercises-3]{Exercises II}
+\begin{enumerate}\fsitems[0.9em]
+\setcounter{enumi}{3}
+\item For this transfer exercise, a course-satisfaction scale with $20$
+items has an alpha of \FSNum{$0.96$} and a mean inter-item correlation
+of $\bar r=0.55$. You should give two reasons for caution before you
+call this scale excellent.
+\item For this refusal exercise, someone claims that because alpha is
+$0.81$, which exceeds $0.70$, the belonging score measures belonging and
+can therefore rank faculties. You should refuse this claim or repair it,
+and you should do so precisely.
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: practice
+\begin{frame}[label=fse45-method-transfer]{Method-Transfer Exercise: A New Dataset, the Same Audit}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{5}
+\item \textbf{Method transfer.} A study-space satisfaction scale has
+six items scored from $1$ to $5$ for $180$ students, and item~6, ``I
+avoid studying here'', is reverse-worded and stored as recorded.
+\FSSynthetic{} The data are shipped in
+\texttt{data/transfer\_studyspace\_synthetic.csv} ($180$ rows, $6$
+columns, no missing values, continuous synthetic scores as in the main
+example). Modify the improved prompt for this dataset, run the resulting
+code in both R and Python, and report the row and missing counts, alpha
+before and after recoding item~6, the raw and standardised alpha with
+$k$ and $\bar r$, and the corrected item-total correlations. Explain one
+default or assumption difference between the two languages, and finish
+with a one-sentence C.R.O.S.S. audit of your own output.
+\end{enumerate}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: stop gate
+\begin{frame}[label=fse45-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.5}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.5.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse45-answer-1]{Answer: Exercises I}
+\FSAnswer{For Exercise~1, alpha equals $4(0.25)/(1+3(0.25))$, which is
+approximately $0.57$, and solving $k(0.25)/(1+(k-1)0.25)=0.80$ gives a
+required length of $k=12$ items. For Exercise~2, alpha equals
+$\frac54(1-6/15)$, which is $0.75$, and this value proves neither
+unidimensionality nor validity.}
+\FSID{E4.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.5.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse45-answer-2]{Answer: Exercises I (continued)}
+\FSAnswer{For Exercise~3, you should check the recoding first, because
+an unrecoded reverse-worded item correlates negatively with the rest of
+the scale by construction, as the slide titled ``Worked Example: The
+Unrecoded Item'' showed. Deleting the item before you check the coding
+would throw away content in order to fix a spreadsheet error.}
+\FSID{E4.5.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.5.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse45-answer-3]{Answer: Exercises II}
+\FSAnswer{For Exercise~4, the length of the scale inflates alpha, as
+the slide titled ``Alpha Grows With Length, Not Just Quality'' showed,
+and an alpha of approximately $0.96$ suggests redundant items with
+narrow content coverage, so you should check both dimensionality and
+content. For Exercise~5, alpha supports only the internal consistency
+of the score in this synthetic sample, while validity, dimensionality,
+measurement invariance across faculties and selection into response all
+remain untested, so ranking the faculties is unlicensed.}
+\FSID{E4.5.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.5 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse45-method-transfer-answer]{Answer: Method-Transfer Exercise}
+\textbf{Answer.} Counts first: $180$ rows, $6$ items, no missing values.
+Alpha with item~6 as recorded is $0.581$, which is the unrecoded
+fingerprint; after recoding item~6 as $6-x$, its mean rises from $2.8$
+to $3.2$, the raw alpha is $0.809$, the standardised alpha is $0.811$,
+$k=6$ and $\bar r=0.417$. The corrected item-total correlations are
+about $0.59$ for items~1 to~5 and $0.47$ for item~6, and deleting
+item~6 would give alpha $0.800$, below the full-scale value, so the
+numbers give no reason to delete it and content coverage argues for
+keeping the only negatively worded item. A default difference to name
+is that R's \texttt{cor} propagates missing values unless a \texttt{use}
+argument is given, whereas pandas \texttt{.corr()} deletes pairwise by
+default (equivalently, numpy's SD needs \texttt{ddof=1} to match R).
+C.R.O.S.S. audit: counts were printed first, alpha was recomputed from
+the covariance matrix in both languages with matching fingerprints, the
+two tools cross-checked each other, the length and ordinal assumptions
+were stated, and the synthetic data support no claim about real study
+spaces, validity or dimensionality.
+\FSID{E4.5}
+\end{frame}
+\fi
+
+% FS-ID: E4.5.1, E4.5.2, E4.5.3 | FS-STAGE: concept
+\begin{frame}[label=fse45-scope]{Scope of This Topic}
+\begin{itemize}\fsitems[0.9em]
+\item You can now run an \FSKey{item analysis}, and you can compute alpha
+and bound what its value is allowed to mean.
+\item You can also read an item-total table, and you can distinguish a
+\FSWarn{coding error} from a genuinely weak item.
+\item You can prompt for the whole analysis, run it in two languages,
+and audit the reply before believing a word of it.
+\item Dimensionality itself is the subject of Topic~E4.6, so alpha alone
+should never be asked to settle that question.
+\end{itemize}
+\FSID{E4.5.1, E4.5.2, E4.5.3}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fse45-prompt-card]{Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy-ready plain text: select and copy from the PDF. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about [construct]. The file '[file]' has [rows] rows and [k] columns, [item names], one row per respondent. The values are [continuous synthetic scores / responses] on a [low] to [high] scale where higher means more of [construct]. Item [j] ('[wording]') is reverse-worded and is stored as recorded, so it must be recoded as [low plus high] minus item [j] before any total is formed. Missing codes are [codes/none]. My question is: how internally consistent is the total score, and how does each item relate to the rest of the scale?
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+\begin{frame}[fragile,label=fse45-prompt-card-2]{Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas and numpy) that: (1) prints the number of rows and missing cells first; (2) prints alpha with the reverse-worded item as recorded, then recodes it and shows the recoding in code; (3) prints item means and SDs after recoding; (4) reports raw Cronbach alpha, standardised alpha, k and mean inter-item correlation, naming which alpha is which; (5) reports corrected item-total correlations and alpha if item deleted. Do not delete any item and do not judge validity or dimensionality. State the assumptions and what alpha cannot prove. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+\section*{Copy-Ready Prompts Appendix}
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-weak]{Appendix: Weak Prompt (Do Not Use)}
+Shown only so that its missing pieces are visible; do not paste this into Copilot.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Is my belonging scale reliable? Analyse belonging_synthetic.csv and tell me if alpha is good enough.
+\end{lstlisting}
+It names no recoding, no version of alpha, no item diagnostics and no scope, so the reply can compute alpha on unrecoded items and delete items until a threshold is crossed.
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-improved-1]{Appendix: Improved Prompt (Copy-Ready, Part 1 of 2)}
+Paste into Copilot (CUHK account) after the five-clause contract (Topic 1.4, shown once earlier in this deck); synthetic or approved open data only. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about sense of belonging at CUHK. The file 'belonging_synthetic.csv' has 240 rows and 5 columns, item1 to item5, one row per student. The values are continuous synthetic scores constructed to reproduce stated item means and covariances; they are not literal questionnaire answers, but treat them as scores on a 1 to 5 scale where higher means stronger belonging. Item5 ('I often feel like an outsider') is reverse-worded and is stored as recorded, so it must be recoded as 6 minus item5 before any total is formed. There are no missing-value codes. My question is: how internally consistent is the five-item total score, and how does each item relate to the rest of the scale?
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-improved-2]{Appendix: Improved Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas and numpy) that: (1) prints the number of rows and missing cells first; (2) prints alpha with item5 as recorded, then recodes item5 and shows the recoding in code; (3) prints item means and SDs after recoding; (4) reports raw Cronbach alpha, standardised alpha, k and mean inter-item correlation, naming which alpha is which; (5) reports corrected item-total correlations and alpha if item deleted. Do not delete any item and do not judge validity or dimensionality. State the assumptions (essentially tau-equivalent items, uncorrelated errors, equal gaps between response categories) and what alpha cannot prove. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-followups]{Appendix: Follow-Up Prompts (Copy-Ready)}
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+1. 'Also print the uncorrected item-total correlation for each item beside the corrected one, and explain why they differ.'
+2. 'Explain each line of this code, and tell me what every default does, especially the SD divisor, the missing-value handling in correlations, and whether any step reverses an item automatically.'
+3. 'Alpha assumes essentially tau-equivalent items and uncorrelated errors, and these responses are ordered categories. What can this output not establish, and what evidence would dimensionality and validity each require?'
+4. 'Recompute alpha from the item variances and the total variance by hand in the reply, showing the arithmetic.'
+5. 'Rewrite your interpretation in one sentence that a sceptical reader would accept, stating k, the mean inter-item correlation, which alpha you report, and that the data are synthetic.'
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-transfer-1]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 1 of 2)}
+For the study-space exercise; paste after the five-clause contract (Topic 1.4). Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about study-space satisfaction. The file 'transfer_studyspace_synthetic.csv' has 180 rows and 6 columns, item1 to item6, one row per student. The values are continuous synthetic scores on a 1 to 5 scale where higher means greater satisfaction. Item6 ('I avoid studying here') is reverse-worded and is stored as recorded, so it must be recoded as 6 minus item6 before any total is formed. There are no missing-value codes. My question is: how internally consistent is the six-item total score, and how does each item relate to the rest of the scale?
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-transfer-2]{Appendix: Method-Transfer Prompt (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas and numpy) that: (1) prints the number of rows and missing cells first; (2) prints alpha with item6 as recorded, then recodes item6 and shows the recoding in code; (3) prints item means and SDs after recoding; (4) reports raw Cronbach alpha, standardised alpha, k and mean inter-item correlation, naming which alpha is which; (5) reports corrected item-total correlations and alpha if item deleted, and names one default that differs between R and Python. Do not delete any item and do not judge validity or dimensionality. State the assumptions and what alpha cannot prove. There is no randomness, so no seed is needed. Present computed results, interpretation and assumptions in separate sections, with no causal language, and finish with a one-sentence C.R.O.S.S. audit. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-card-1]{Appendix: Prompt Card (Copy-Ready, Part 1 of 2)}
+Fill in the blanks and reuse. Copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset about [construct]. The file '[file]' has [rows] rows and [k] columns, [item names], one row per respondent. The values are [continuous synthetic scores / responses] on a [low] to [high] scale where higher means more of [construct]. Item [j] ('[wording]') is reverse-worded and is stored as recorded, so it must be recoded as [low plus high] minus item [j] before any total is formed. Missing codes are [codes/none]. My question is: how internally consistent is the total score, and how does each item relate to the rest of the scale?
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fse45-appendix-card-2]{Appendix: Prompt Card (Copy-Ready, Part 2 of 2)}
+Continued from the previous slide; copy both parts, in order, as one prompt.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R only) and Python code (pandas and numpy) that: (1) prints the number of rows and missing cells first; (2) prints alpha with the reverse-worded item as recorded, then recodes it and shows the recoding in code; (3) prints item means and SDs after recoding; (4) reports raw Cronbach alpha, standardised alpha, k and mean inter-item correlation, naming which alpha is which; (5) reports corrected item-total correlations and alpha if item deleted. Do not delete any item and do not judge validity or dimensionality. State the assumptions and what alpha cannot prove. State whether randomness is used, and set a seed if it is. Present computed results, interpretation and assumptions in separate sections, with no causal language. Follow the five-clause prompt contract pasted above.
+\end{lstlisting}
+\FSID{E4.5}
+\end{frame}
+
+% FS-ID: E4.5 | FS-STAGE: credits
+\begin{frame}[label=fse45-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item All scenarios, wording, figures and numbers in this topic are
+original FlippedStat teaching constructions. No adapted textbook
+material is used, so no external credit is required.
+\item The belonging and study-space datasets are synthetic teaching data
+invented for FlippedStat, shipped in the topic \texttt{data/} folder
+with the verification script and expected values; every statistical
+figure is plotted from a script-generated CSV in that folder.
+\item The Prompt--Code--Result code was checked by running it (R 4.3.3
+and Python 3.12.3), and its verbatim outputs are shipped in
+\texttt{outputs/}; the illustrative AI claim in the verification section
+was invented for diagnosis and is labelled as such.
+\item The five-clause prompt contract is FlippedStat's own Topic~1.4
+contract, quoted verbatim once in this deck.
+\end{itemize}
+\FSID{E4.5}
+\end{frame}

@@ -1,7 +1,7 @@
 # Topic 1.2 — Prompts (Prompt → Code → Result)
 
 Synthetic teaching data only. Use your CUHK Copilot account. Paste the
-five-clause prompt contract (Topic 1.9) at the start of the lab first.
+five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) at the start of the lab first.
 
 ## Weak prompt (do not use)
 
@@ -16,7 +16,7 @@ population.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing synthetic teaching data. The file
-> `sleep_synthetic.csv` has 13 rows and 2 columns: `student_id` (integer)
+> `sleep_synthetic.csv (scoped: T1_2/sleep_synthetic.csv)` has 13 rows and 2 columns: `student_id` (integer)
 > and `sleep_h` (numeric, weeknight sleep in hours, with -99 meaning
 > missing). The file `pm25_synthetic.csv` has 11 rows and 2 columns:
 > `morning` (integer, recorded order) and `pm25_ug_m3` (numeric, roadside

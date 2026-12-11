@@ -1,0 +1,1119 @@
+% Topic 3.4 Position and the boxplot | style v1.4 (Kan 2026-12-10): Part A + Part B Prompt-Code-Result
+% IMS2 (CC BY-SA 3.0) attributed; BRU dataset cited; data in data/*.csv,
+% verified by data/verify_T3_4_v14.py
+% Copy-ready prompt listings (Kan 2026-12-10): plain text only, no maths,
+% straight quotes, breaklines on, at least \small; students copy from slides.
+\lstdefinestyle{fscopy}{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{FSGrey!50},xleftmargin=2mm,aboveskip=2mm,belowskip=2mm}
+\section{Introduction}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-1]{Predict First: Introduction}
+\FSPredict{Before we define anything, predict: you scored 72 in a test. What extra information would tell you whether 72 was a good score --- and is that information about the centre, or about your position?}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4.1 | FS-STAGE: question
+\begin{frame}[label=fs34-2]{Introduction}
+\FSLO{W3.3 --- Compute and interpret percentiles, the five-number summary, boxplot fences and z-scores.}
+\begin{itemize}\fsitems[0.7em]
+\item The measures of centre that we studied in Topic 3.3 describe a typical value, but they say nothing about \emph{where} a particular observation stands.
+\item Suppose that you scored 72 in a test. Was your score better than most of the class, or was it about average?
+\item To answer questions of this kind, we use \FSConcept{measures of position}, and the most common ones are the \FSKey{percentiles} and the \FSKey{quartiles}.
+\item When we combine five of these measures, we obtain the \FSConcept{five-number summary}, and we can draw that summary as a \emph{boxplot}.
+\item Finally, the boxplot gives us a simple rule for flagging unusual observations, and that rule uses the \FSWarn{1.5 IQR fences}.
+\end{itemize}
+\FSID{3.4.1}
+\end{frame}
+
+\section{Percentiles}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-3]{Predict First: Percentiles}
+\FSPredict{if your score is at the 90th percentile, what percentage of candidates scored above you? Is your mark necessarily $90\%$?}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs34-4]{Percentiles}
+\begin{definition}[Percentile]
+\begin{itemize}\fsitems[0.7em]
+\item Let $p$ be a number with $0<p<100$.
+\item The \FSKey{$p$th percentile} of a dataset is a value such that about $p\%$ of the observations lie below it and about $(100-p)\%$ of the observations lie above it.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The 25th percentile is called the \FSKey{first quartile} and is written $Q_1$.
+\item The 50th percentile is the \FSKey{median}, which we already met in Topic 3.3.
+\item The 75th percentile is called the \FSKey{third quartile} and is written $Q_3$.
+\end{itemize}
+\FSID{3.4.1}
+\end{frame}
+
+% FS-ID: 3.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs34-5]{Percentiles (continued)}
+\begin{itemize}\fsitems[1.0em]
+\item For example, suppose that we consider an admission test and we look at the 90th percentile of the scores.
+\item The \FSKey{90th percentile} is then the score that has \FSNum{$90\%$} of the candidates below it and \FSNum{$10\%$} of the candidates above it.
+\item The word ``about'' in the definition really matters, because a finite dataset usually contains no value that splits the data \FSWarn{exactly} in the ratio $p:(100-p)$.
+\item Different software packages fill this gap in different ways, and we shall compare their conventions shortly.
+\end{itemize}
+\FSID{3.4.1}
+\end{frame}
+
+% FS-ID: 3.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs34-6]{90\% Below, 10\% Above: Reading a Percentile}
+The bar below shows the whole dataset arranged from the smallest value to the largest value, and the markers show where the quartiles and the 90th percentile cut that bar.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,
+xmin=0,xmax=100,ymin=0.4,ymax=1.75,ytick=\empty,xtick={0,25,50,75,90,100},
+xlabel={percentile position (\%)},clip=false]
+\addplot[fill=FSBlue!16,draw=FSNavy,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_percentile_seg1.csv};
+\addplot[fill=FSBlue!34,draw=FSNavy,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_percentile_seg2.csv};
+\addplot[fill=FSBlue!16,draw=FSNavy,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_percentile_seg3.csv};
+\addplot[fill=FSAmber!32,draw=FSNavy,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_percentile_seg4.csv};
+\addplot[fill=FSError!28,draw=FSNavy,line width=1pt] table[x=x,y=y,col sep=comma]{data/fig_percentile_seg5.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\small\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_percentile_labels.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\small\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_percentile_marks.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{1mm}
+We must not confuse a percentile with a percentage score, because the \FSKey{90th percentile} is a \FSConcept{position} that leaves \FSNum{$90\%$} of the data below it, and it is \FSWarn{not} a mark of $90\%$.
+\FSID{3.4.1}
+\end{frame}
+
+% FS-ID: 3.4.1 | FS-STAGE: concept
+\begin{frame}[label=fs34-7]{Percentile Rank of an Observation}
+\begin{itemize}\fsitems[0.9em]
+\item We can also ask the reverse question, in which we are given a value $x$ and we ask what percentage of the data lie below it.
+\item The answer to that question is called the \FSConcept{percentile rank} of $x$.
+\item One common definition of the percentile rank is
+\begin{align*}
+\text{percentile rank of } x=\frac{\#\{i: x_i<x\}+\tfrac12\#\{i:x_i=x\}}{n}\times 100\% .
+\end{align*}
+\item We must remember that the \FSWarn{conventions differ}, and the definition above is the one that Exercise 3 uses.
+\item In this definition, each observation that equals $x$ contributes one half to the count in the numerator.
+\end{itemize}
+\FSID{3.4.1}
+\end{frame}
+
+% FS-ID: 3.4.1 | FS-STAGE: example
+\begin{frame}[label=fs34-8]{Percentile Rank: Example}
+\begin{example}
+Suppose that our data are $1,2,3,3,5,6,7,9$. Find the percentile rank of the value $3$.
+\end{example}
+\begin{solution*}
+We first count the observations that lie below $3$ and the observations that are equal to $3$.
+\begin{itemize}\fsitems[0.7em]
+\item Two observations are below $3$, and two observations are equal to $3$.
+\item We substitute these counts into the definition, and we obtain
+\begin{align*}
+\frac{2+\tfrac12(2)}{8}\times100\%=\frac{3}{8}\times100\%=37.5\%.
+\end{align*}
+\item We conclude that the \FSKey{percentile rank} of $3$ in this dataset is \FSNum{$37.5\%$}.
+\end{itemize}
+\end{solution*}
+\FSID{3.4.1}
+\end{frame}
+
+\section{Quartile Conventions}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-9]{Predict First: Quartile Conventions}
+\FSPredict{three packages report $Q_1=2.25$, $2.5$ and $2.75$ for the same eight numbers. Must at least two of them be wrong?}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-10]{Three Common Quartile Conventions}
+\begin{itemize}\fsitems[0.9em]
+\item Throughout this section, we write the sorted data as $x_{(1)}\leq\cdots\leq x_{(n)}$.
+\item Because no value usually splits a finite dataset exactly, we need a \FSWarn{convention} that tells us how to choose the quartiles.
+\item The first convention is the \FSConcept{median of halves}, which is a common hand rule.
+\item Under this convention, $Q_1$ and $Q_3$ are the medians of the \FSKey{lower half} and the \FSKey{upper half} of the sorted data.
+\item If the sample size $n$ is odd, then we exclude the median itself from both halves, although some variants of the rule include it instead.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-11]{Three Common Quartile Conventions (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The second convention uses \FSConcept{linear interpolation} and is called the \FSConcept{inclusive} convention.
+\item Excel uses this convention in \texttt{QUARTILE.INC}, R uses it as type 7, and NumPy uses it as its default.
+\item We first compute the \FSKey{position} $h=(n-1)p+1$ in the sorted data, where $p$ is the proportion that we want.
+\item We then interpolate between the neighbouring sorted values, and we obtain
+\begin{align*}
+Q_p=x_{(\lfloor h\rfloor)}+(h-\lfloor h\rfloor)\big(x_{(\lfloor h\rfloor+1)}-x_{(\lfloor h\rfloor)}\big).
+\end{align*}
+\item In this formula, the symbol $\lfloor h\rfloor$ denotes the largest integer that does not exceed $h$.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-12]{Three Common Quartile Conventions (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item The third convention is called the \FSConcept{exclusive} convention, and Excel uses it in \texttt{QUARTILE.EXC} while R uses it as type 6.
+\item The exclusive convention interpolates in exactly the same way as the inclusive convention, but it computes the position from the formula $h=(n+1)p$ instead.
+\item The two interpolation conventions therefore differ only in the \FSKey{position $h$} at which we read off the quartile.
+\item We shall see in the next example that this small difference in the position already changes the value of $Q_1$.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-13]{Three Common Quartile Conventions (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item We must also check the \FSWarn{valid range} of each convention, because interpolation needs a position with $1\leq h<n$, while the endpoint $h=n$ simply gives us $x_{(n)}$.
+\item The inclusive convention covers every proportion with $0\leq p\leq1$, and its two endpoints are the minimum and the maximum of the data.
+\item The exclusive convention covers only the proportions with $1/(n+1)\leq p\leq n/(n+1)$, so extreme percentiles are \FSWarn{undefined} under that convention.
+\end{itemize}
+\begin{remark*}
+All three conventions \FSGood{agree} with each other for the median, but the values of $Q_1$ and $Q_3$ can \FSWarn{differ} between conventions, especially when the sample size $n$ is small.
+\end{remark*}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: example
+\begin{frame}[label=fs34-14]{Example of Quartile Conventions}
+\begin{example}
+Suppose that our data are $3,1,5,3,6,7,2,9$. Find the first quartile $Q_1$ under each of the three conventions.
+\end{example}
+\begin{solution*}
+We first \FSKey{sort} the data, and we obtain $x_{(1)},\ldots,x_{(8)}=1,2,3,3,5,6,7,9$.
+We then apply each convention in turn, and we obtain
+\begin{align*}
+\text{Median of halves:}&\quad \text{lower half } 1,2,3,3 \Rightarrow Q_1=\tfrac{2+3}{2}=2.5\\
+\text{Inclusive:}&\quad h=(8-1)(0.25)+1=2.75,\quad Q_1=2+0.75(3-2)=2.75\\
+\text{Exclusive:}&\quad h=(8+1)(0.25)=2.25,\quad Q_1=2+0.25(3-2)=2.25
+\end{align*}
+\end{solution*}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: example
+\begin{frame}[label=fs34-15]{Example of Quartile Conventions (continued)}
+\begin{itemize}\fsitems[1.0em]
+\item We can apply the same three conventions to the third quartile, and we obtain \FSNum{$Q_3=6.5$}, \FSNum{$6.25$} and \FSNum{$6.75$} respectively.
+\item The three values of $Q_1$ that we found were $2.5$, $2.75$ and $2.25$, so the conventions genuinely disagree on this dataset.
+\item \FSGood{None of these answers is wrong}, because each answer is correct under the convention that produced it.
+\item We should therefore always report the \FSWarn{convention} together with the quartile whenever the convention could matter.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-16]{Three Conventions Differ by at Most 0.5 Here}
+The plot below places the three answers for the data $1,2,3,3,5,6,7,9$ on one scale, with {\color{FSError}\textbf{exclusive}}, {\color{FSAmber}\textbf{median of halves}} and {\color{FSBlue}\textbf{inclusive}} shown in that order on each row.
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.4cm,height=3.85cm,title={Same data, three conventions: $Q_1$ and $Q_3$ move, the median does not},
+xlabel={value},xmin=1.7,xmax=7.3,ymin=0.05,ymax=3.95,clip=false,xtick={2,3,4,5,6,7},
+ytick={1,2,3},yticklabels={$Q_3$,median,$Q_1$}]
+\addplot[only marks,mark=triangle*,mark size=3.6pt,FSError] table[x=x,y=y,col sep=comma]{data/fig_conv_exclusive.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,every node near coord/.style={font=\small\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_conv_exclusive_labels.csv};
+\addplot[only marks,mark=square*,mark size=3.6pt,FSAmber] table[x=x,y=y,col sep=comma]{data/fig_conv_halves.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,every node near coord/.style={font=\small\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_conv_halves_labels.csv};
+\addplot[only marks,mark=*,mark size=3.6pt,FSBlue] table[x=x,y=y,col sep=comma]{data/fig_conv_inclusive.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,every node near coord/.style={font=\small\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_conv_inclusive_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+The disagreement is \FSWarn{real} but small on this dataset, because each quartile moves by at most \FSNum{$0.5$} between conventions, so we report the \FSKey{convention} rather than arguing about which answer is ``the'' quartile.
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: concept
+\begin{frame}[label=fs34-17]{Visualising the Inclusive Rule}
+\begin{itemize}\fsitems[0.2em]
+\item The inclusive rule joins consecutive sorted values by straight lines at the positions $1,2,\ldots,n$.
+\item We then read the quartile $Q_p$ off that line at the position $h=(n-1)p+1$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.2cm,height=3.65cm,title={Read $Q_1$ off the line at $h=2.75$},
+xlabel={position $h$ in the sorted data ($n=8$)},ylabel={sorted value $x_{(h)}$},
+xmin=0.5,xmax=8.5,ymin=0,ymax=10,xtick={1,...,8},ytick={0,2.75,5,7,9}]
+\addplot[FSBlue,line width=1.4pt,mark=*,mark size=2.8pt] table[x=x,y=y,col sep=comma]{data/fig_inclusive.csv};
+\addplot[FSError,dashed,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_inclusive_guide.csv};
+\addplot[only marks,mark=*,mark size=3.4pt,FSError,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\small\bfseries,anchor=south west}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_inclusive_q1.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+We conclude that the inclusive rule is nothing more than \FSConcept{interpolation} between neighbouring sorted values.
+\FSID{3.4.2}
+\end{frame}
+
+\section{Five-Number Summary and Boxplot}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-18]{Predict First: Five-Number Summary and Boxplot}
+\FSPredict{the bus journeys have a much larger IQR than the MTR journeys. Which box will be longer, and where will each median line sit inside its box?}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs34-19]{Five-Number Summary}
+\begin{definition}[Five-number summary]
+\begin{itemize}\fsitems[0.7em]
+\item The \FSConcept{five-number summary} of a dataset consists of the five values
+\[\big(\min,\ Q_1,\ \text{median},\ Q_3,\ \max\big).\]
+\item The \FSKey{interquartile range} is the difference $\text{IQR}=Q_3-Q_1$ between the third quartile and the first quartile.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The five numbers in the summary describe both the \FSKey{centre} and the \FSKey{spread} of the data at the same time.
+\item We shall draw these five numbers as a boxplot in the frames that follow.
+\end{itemize}
+\FSID{3.4.3}
+\end{frame}
+
+% FS-ID: 3.4.3 | FS-STAGE: concept
+\begin{frame}[label=fs34-20]{Five-Number Summary (continued)}
+\begin{itemize}\fsitems[1.0em]
+\item The five numbers divide the data into four parts, and each part contains about \FSNum{$25\%$} of the observations.
+\item This division is only \FSWarn{approximate}, and it becomes less exact when there are ties in the data or when the sample size $n$ is small.
+\item The interquartile range is the length of the \FSKey{middle half} of the data.
+\item Like the standard deviation, the interquartile range measures \FSKey{spread}, but it ignores the most extreme quarter of the data on each side.
+\end{itemize}
+\FSID{3.4.3}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: concept
+\begin{frame}[label=fs34-21]{Constructing a Boxplot}
+\begin{itemize}\fsitems[0.7em]
+\item We first draw a \FSKey{box} that runs from $Q_1$ to $Q_3$, so the length of the box equals the interquartile range.
+\item We then draw a \emph{line} inside the box at the median.
+\item Next, we compute the two \FSWarn{fences}, which are $Q_1-1.5\,\text{IQR}$ on the left and $Q_3+1.5\,\text{IQR}$ on the right.
+\item We then draw the \FSKey{whiskers} from the box to the most extreme observations that still lie \FSGood{inside} the fences.
+\item Finally, we plot every value that lies \FSWarn{outside} the fences as a separate point.
+\end{itemize}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: concept
+\begin{frame}[label=fs34-22]{Constructing a Boxplot (continued)}
+The figure below shows each part of the boxplot for the example that we work through next.
+
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,title={Box $=$ middle half of the data; $25$ is plotted beyond the fence},
+ytick=\empty,xmin=0,xmax=27,xtick={0,5,10,15,20,25},xlabel={value},ymin=-0.62,ymax=0.78,clip=false,unbounded coords=jump]
+\addplot[fill=FSBlue!22,draw=none] table[x=x,y=y,col sep=comma]{data/fig_box_example_rect.csv};
+\addplot[draw=FSNavy,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_box_example.csv};
+\addplot[only marks,mark=*,mark size=3pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_box_example_out.csv};
+\addplot[FSAmber,dashed,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_box_example_fence.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\footnotesize\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_box_example_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+We see that the whiskers stop inside the fences, while the \FSWarn{outside value} is plotted as a separate point.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-23]{Example of a Boxplot: Quartiles and Fences}
+\begin{example}
+Draw a boxplot of the illustrative synthetic data $2,4,5,5,6,7,7,8,9,10,11,25$, and use the \FSKey{inclusive quartiles}.
+\end{example}
+\begin{solution*}
+The sample size is $n=12$, so the median is the average of the two middle values, namely $\tfrac{7+7}{2}=7$.
+We compute the quartiles, the interquartile range and the fences, and we obtain
+\begin{align*}
+Q_1:&\ h=11(0.25)+1=3.75,\quad Q_1=5+0.75(5-5)=5\\
+Q_3:&\ h=11(0.75)+1=9.25,\quad Q_3=9+0.25(10-9)=9.25\\
+\text{IQR}&=9.25-5=4.25,\quad \text{fences}=5-1.5(4.25)=-1.375,\ 9.25+1.5(4.25)=15.625
+\end{align*}
+\end{solution*}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-24]{Example of a Boxplot: Quartiles and Fences (continued)}
+\begin{itemize}\fsitems[1.0em]
+\item The lower fence is \FSNum{$-1.375$} and the upper fence is \FSNum{$15.625$}, so we compare every observation with these two values.
+\item The whiskers reach $2$ and $11$, because these are the most extreme values that lie inside the fences.
+\item The value \FSWarn{$25$} lies beyond the upper fence, so we plot it separately rather than extending the whisker to it.
+\item We draw the resulting boxplot in the next frame.
+\end{itemize}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-25]{Example of a Boxplot: The Plot}
+The box runs from $Q_1=5$ to $Q_3=9.25$, the line inside the box marks the \FSKey{median $7$}, and the whiskers reach $2$ and $11$.
+
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,title={Box from $Q_1=5$ to $Q_3=9.25$; $25$ flagged beyond the fence},
+ytick=\empty,xmin=0,xmax=27,xtick={0,2,5,7,9.25,11,15.625,25},xlabel={value (illustrative data, $n=12$)},ymin=-0.62,ymax=0.78,clip=false,unbounded coords=jump]
+\addplot[fill=FSBlue!25,draw=none] table[x=x,y=y,col sep=comma]{data/fig_box_example_rect.csv};
+\addplot[draw=FSNavy,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_box_example.csv};
+\addplot[only marks,mark=*,mark size=3pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_box_example_out.csv};
+\addplot[FSAmber,dashed,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_box_example_fence.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\footnotesize\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_box_example_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+We conclude that the plot flags one value, namely \FSWarn{$25$}, while everything else lies inside the fences.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: concept
+\begin{frame}[label=fs34-26]{Reading a Boxplot}
+\begin{itemize}\fsitems[0.9em]
+\item We read the \FSKey{centre} of the data from the line that marks the median inside the box.
+\item We read the \FSKey{spread} of the data from the length of the box, which is the interquartile range, and from the lengths of the whiskers.
+\item We read the \FSKey{shape} of the data by comparing the two sides of the plot with each other.
+\item If the right whisker is longer than the left whisker, or if the median lies closer to $Q_1$ than to $Q_3$, then the data are probably \FSConcept{right-skewed}.
+\end{itemize}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: concept
+\begin{frame}[label=fs34-27]{Reading a Boxplot (continued)}
+The figure below shows a boxplot of the sleep hours from the Week 2 survey. \FSSynthetic{}
+
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=3.6cm,title={Sleep: median $7.0$ h, one value just beyond the fence},
+ytick=\empty,xmin=4.5,xmax=9.6,xtick={5.2,6.4,7.0,8.96},xlabel={sleep (hours), synthetic Week 2 survey, $n=56$},ymin=-0.62,ymax=0.78,clip=false,unbounded coords=jump]
+\addplot[fill=FSBlue!25,draw=none] table[x=x,y=y,col sep=comma]{data/fig_sleep_rect.csv};
+\addplot[draw=FSNavy,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_sleep_box.csv};
+\addplot[only marks,mark=*,mark size=3pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_sleep_out.csv};
+\addplot[FSAmber,dashed,line width=1.1pt] table[x=x,y=y,col sep=comma]{data/fig_sleep_fence.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\footnotesize\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_sleep_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+We see that unusual values sit beyond the fences, but a boxplot hides the \FSWarn{modality} of the data, so we should pair it with a \FSKey{histogram} or a \FSKey{dot plot}.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.3, 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-28]{Application: MTR or Bus from Sha Tin to Tsim Sha Tsui?}
+\begin{example}
+A commuter records door-to-door times in minutes \FSSynthetic{} for $12$ journeys by each mode, and the sorted times are $32,34,35,36,36,37,38,38,39,40,42,55$ by MTR and $38,42,45,47,49,50,52,54,57,60,65,78$ by bus. Which mode is typically faster, and which is more predictable? We use \FSKey{inclusive quartiles} and \FSWarn{1.5 IQR fences} throughout.
+\end{example}
+We shall summarise each mode by its \FSConcept{five-number summary} and its fences, because the median compares the typical journeys while the IQR compares their predictability.
+\FSID{3.4.3, 3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.3, 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-29]{Application (continued): Quartiles and Fences}
+\begin{solution*}
+With $n=12$, the quartile positions are $h=3.75$ and $h=9.25$, and for the MTR we obtain
+\begin{align*}
+Q_1&=35+0.75(36-35)=35.75, & \text{median}&=37.5,\\
+Q_3&=39+0.25(40-39)=39.25, & \text{IQR}&=3.5,\\
+\text{fences}&=30.5\ \text{and}\ 44.5.
+\end{align*}
+The same calculation for the bus gives $Q_1=46.5$, a median of $51$, $Q_3=57.75$, an IQR of $11.25$ and fences of $29.625$ and $74.625$, so the whiskers reach $32$ to $42$ and $38$ to $65$ respectively.
+The values $55$ and $78$ lie beyond their upper fences of $44.5$ and $74.625$, so we flag both as \FSWarn{potential outliers}.
+\end{solution*}
+\FSID{3.4.3, 3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.3, 3.4.4 | FS-STAGE: example
+\begin{frame}[label=fs34-30]{The Bus Median Sits Beyond the MTR Upper Fence}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[fsplot,width=12.6cm,height=4.5cm,title={Synthetic journey times: the middle halves do not overlap},
+xlabel={door-to-door time (minutes), synthetic data, $n=12$ journeys per mode},
+xmin=28,xmax=83,ymin=0.3,ymax=2.75,clip=false,xtick={30,40,50,60,70,80},
+ytick={1,2},yticklabels={Bus,MTR},unbounded coords=jump]
+\addplot[fill=FSBlue!28,draw=none] table[x=x,y=y,col sep=comma]{data/fig_journey_mtr_rect.csv};
+\addplot[draw=FSNavy,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_journey_mtr.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_journey_mtr_out.csv};
+\addplot[fill=FSAmber!30,draw=none] table[x=x,y=y,col sep=comma]{data/fig_journey_bus_rect.csv};
+\addplot[draw=FSAmber,line width=1.2pt] table[x=x,y=y,col sep=comma]{data/fig_journey_bus.csv};
+\addplot[only marks,mark=*,mark size=3.2pt,mark options={fill=FSError,draw=FSError}] table[x=x,y=y,col sep=comma]{data/fig_journey_bus_out.csv};
+\addplot[FSNavy,line width=1pt,<->] table[x=x,y=y,col sep=comma]{data/fig_journey_gap.csv};
+\addplot[only marks,mark=none,nodes near coords,point meta=explicit symbolic,
+every node near coord/.style={font=\footnotesize\bfseries,anchor=center}] table[x=x,y=y,meta=label,col sep=comma]{data/fig_journey_labels.csv};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FSID{3.4.3, 3.4.4}
+\end{frame}
+
+\begin{frame}[label=fs34-30-cont]{The Bus Median Sits Beyond the MTR Upper Fence (continued)}
+\begin{itemize}\fsitems[0.35em]
+\item The typical bus journey is \FSNum{$13.5$ minutes} longer, because the medians are $51$ and $37.5$ minutes respectively.
+\item The bus is also less \FSKey{predictable}, because its IQR of $11.25$ minutes is about \FSNum{$3.2$ times} the MTR IQR of $3.5$ minutes.
+\item The flagged values $55$ and $78$ look like disruptions to \FSGood{investigate} rather than delete, and the \FSWarn{synthetic} data illustrate the method rather than describing the real services.
+\end{itemize}
+\FSID{3.4.3, 3.4.4}
+\end{frame}
+
+\section{The 1.5 IQR Fences}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-31]{Predict First: The 1.5 IQR Fences}
+\FSPredict{one journey takes 55 minutes when the rest take at most 42. Should the 55 be deleted, kept silently, or investigated? What rule could flag it without deleting it?}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4.5 | FS-STAGE: concept
+\begin{frame}[label=fs34-32]{The 1.5 IQR Rule}
+\begin{definition}[Fences]
+\begin{itemize}\fsitems[0.7em]
+\item We flag an observation as a \FSWarn{potential outlier} if it lies below the lower fence $Q_1-1.5\,\text{IQR}$.
+\item We also flag an observation as a potential outlier if it lies above the upper fence $Q_3+1.5\,\text{IQR}$.
+\end{itemize}
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The constant \FSNum{$1.5$} in this rule is a convention that is due to \FSConcept{Tukey}, and it is \FSWarn{not a law of nature}.
+\item Some software packages use other rules instead, so we should check which rule a package has applied.
+\end{itemize}
+\FSID{3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.5 | FS-STAGE: concept
+\begin{frame}[label=fs34-33]{The 1.5 IQR Rule (continued)}
+\begin{itemize}\fsitems[0.9em]
+\item We examine outliers because they can reveal strong \FSKey{skew} in the data.
+\item They can also reveal \FSWarn{errors} that were made while the data were collected or while the data were entered.
+\item Sometimes they instead reveal genuinely interesting properties of the data that we would otherwise have missed.
+\end{itemize}
+\begin{remark*}
+Some datasets naturally have long tails, so an outlier is a reason to \FSGood{investigate} the observation, and it is not a licence to \FSWarn{delete} it.
+\end{remark*}
+\FSID{3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.5 | FS-STAGE: concept
+\begin{frame}[label=fs34-34]{How Robust Are the Quartiles?}
+\begin{example}
+In the dataset from the boxplot example, replace the value $25$ by the value $12$. What happens to the mean, to the median and to the interquartile range?
+\end{example}
+\begin{solution*}
+We recompute each statistic after the replacement, and the table below compares the two versions of the data.
+\begin{center}
+\small\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{@{}lccc@{}}\toprule
+ & with 25 & with 12 & change\\\midrule
+mean & \FSNum{8.25} & \FSNum{7.17} & \FSNum{$-1.08$}\\
+median & 7 & 7 & 0\\
+IQR & 4.25 & 4.25 & 0\\
+SD & \FSNum{5.86} & \FSNum{2.98} & \FSNum{$-2.88$}\\\bottomrule
+\end{tabular}
+\end{center}
+\end{solution*}
+\FSID{3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.5 | FS-STAGE: concept
+\begin{frame}[label=fs34-35]{How Robust Are the Quartiles? (continued)}
+\begin{itemize}\fsitems[1.0em]
+\item The median and the interquartile range are \FSGood{unchanged} in this experiment, because $12$ remains the maximum value and nothing crosses a quartile.
+\item If a replacement value did cross a quartile, then the median and the interquartile range would change as well.
+\item We conclude that \FSConcept{robust} means resistant to extreme values, and it does \FSWarn{not mean immune} to them.
+\end{itemize}
+\FSID{3.4.5}
+\end{frame}
+
+\section{Prompt, Code, Result: Starting the Analysis with AI}
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[label=fs34-36]{Prompt First: Ask for Code, Not Just a Boxplot}
+\FSPredict{Which prompt gives checkable quartiles: one that only asks for a boxplot and outliers, or one naming files, units, missing codes and the quartile convention?}
+\begin{itemize}\fsitems[0.2em]
+\item So far, AI has appeared mainly as an output to audit. Now we use AI to \FSConcept{start} the analysis, and we audit what it gives us afterwards.
+\item A \FSWarn{weak prompt} (next slide) names no file, variable, units, missing-value code or quartile convention, so the tool must guess.
+\item Here the guess matters: different defaults give \FSWarn{different quartiles} and can even flag different outliers, as the output will show.
+\item An \FSGood{improved prompt} states role, data, question and method, and asks for runnable R and Python code.
+\item Every prompt here is \FSKey{complete in a plain-text block} --- copy it directly from the slide; all are collected again in the appendix at the end.
+\end{itemize}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-prompt-weak]{The Weak Prompt, in Full (Do Not Use)}
+This is the complete weak prompt, shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Make a boxplot of my journey times and tell me the outliers.
+\end{lstlisting}
+It names no file, no variable, no units, no missing-value code and no quartile convention, so the tool must guess --- and different defaults give different quartiles and even different outliers.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-37]{The Improved Prompt, in Full (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. File
+1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id
+(integer), mode (categorical: MTR, bus) and time_min (numeric,
+door-to-door minutes, no missing values). File 2,
+sleep_synthetic.csv (scoped: T3_4/sleep_synthetic.csv), has 60 rows: student_id (integer) and
+sleep_hours (numeric, hours, with blank and "unknown" meaning
+missing). My question is: which mode is typically faster and more
+predictable, and is any sleep value unusual?
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-37b]{The Improved Prompt, in Full (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy,
+matplotlib) that: (1) prints the number of rows, the missing count
+and the valid n first, for each file and each mode; (2) computes the
+25th, 50th, 75th and 90th percentiles, the five-number summary, the
+IQR and the 1.5 IQR fences, stating the quantile convention used (R
+type 7 / numpy linear, inclusive) and also reporting the exclusive
+convention (R type 6 / numpy weibull) for comparison; (3) reports
+each package's boxplot quartiles, whiskers and outliers, naming the
+function used. There is no randomness, so no seed is needed; say so.
+Present computed results, interpretation and assumptions in separate
+sections, with no causal language. Follow the five-clause prompt
+contract pasted above.
+\end{lstlisting}
+Paste the two parts together into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-rc1]{Generated R Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=1,lastline=10]{code/position_boxplot.R}
+\begin{itemize}\fsitems[0.3em]
+\item The code prints the row count and the missing count \FSKey{before} any statistic, exactly as the prompt required.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-rc2]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=11,lastline=20]{code/position_boxplot.R}
+\begin{itemize}\fsitems[0.3em]
+\item \texttt{quantile(x, probs)} uses \FSKey{type 7} by default, the inclusive convention $h=(n-1)p+1$; \texttt{type = 6} gives the exclusive convention $h=(n+1)p$.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-rc3]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=21,lastline=30]{code/position_boxplot.R}
+\begin{itemize}\fsitems[0.3em]
+\item \FSWarn{\texttt{boxplot.stats()} does not use type 7.} It uses Tukey's \FSConcept{hinges} (as in \texttt{fivenum()}), so R's own boxplot can disagree with R's own \texttt{quantile()}.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-rc4]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=31,lastline=40]{code/position_boxplot.R}
+\begin{itemize}\fsitems[0.3em]
+\item Because \texttt{sleep\_hours} contains ``unknown'', R first reads the column as text; \texttt{as.numeric()} turns blank and ``unknown'' entries into \texttt{NA}, which we count and remove explicitly.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-rc5]{Generated R Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Rlang,firstline=41,lastline=46]{code/position_boxplot.R}
+\begin{itemize}\fsitems[0.3em]
+\item The last lines reproduce the three conventions and the percentile rank for the small example $1,2,3,3,5,6,7,9$.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc1]{Generated Python Code (AI-Generated Code, Checked by Running)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=1,lastline=12]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Versions are printed first, recording the software used.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc2]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=13,lastline=24]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Linear (default) is inclusive/R type 7; weibull is exclusive/R type 6.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc3]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=25,lastline=36]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Matplotlib box quartiles are linear, unlike R hinges; fences are computed, not read off.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc4]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=37,lastline=48]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Blank and ``unknown'' sleep entries become \texttt{NaN}, counted before dropping.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc5]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=49,lastline=60]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item \texttt{statistics.quantiles}: inclusive and exclusive named directly.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc6]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=61,lastline=72]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Figure protocol: coordinates are written to \texttt{data/fig\_*.csv} by this script.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc7]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=73,lastline=84]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Slides plot those CSVs with \texttt{\textbackslash addplot table}; no hand-typed coordinates.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc8]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=85,lastline=96]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Segment widths sum to $100$ (asserted); box lines use the printed summaries.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc9]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=97,lastline=108]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Convention points come from the shipped small example data.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc10]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=109,lastline=120]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Boxplot-example box, fence and labels are generated from its quartiles.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc11]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=121,lastline=132]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Sleep box uses the printed linear quartiles, including the $9.0$ flier.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc12]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=133,lastline=144]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Journey boxes and flagged values come from the MTR/bus summaries.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc13]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=145,lastline=156]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item The run reports writing the figure CSVs, tying figures to the numbers.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc14]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=157,lastline=168]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item Code, outputs, data and figure CSVs reproduce every number and figure.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc15]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=169,lastline=180]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item End of the shipped script.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc16]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=181,lastline=192]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item End of the shipped script.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: code
+\begin{frame}[fragile,label=fs34-pc17]{Generated Python Code (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,language=Python,firstline=193,lastline=205]{code/position_boxplot.py}
+\begin{itemize}\fsitems[0.3em]
+\item End of the shipped script.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-ro1]{Actual R Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/position_boxplot_r.txt}
+This is the verbatim console output of running \texttt{code/position\_boxplot.R} with Rscript, shipped as \texttt{outputs/position\_boxplot\_r.txt}; it was not typed by hand.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-ro2]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{outputs/position_boxplot_r.txt}
+The bus fences and hinges come from the same run; nothing has been retyped or rounded by hand.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-ro3]{Actual R Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=29]{outputs/position_boxplot_r.txt}
+The R version used is printed in the output itself. Note the sleep line: R's boxplot hinges reach $9$, with no value listed as out.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-po1]{Actual Python Output (Verbatim)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=1,lastline=10]{outputs/position_boxplot_python.txt}
+This is the verbatim console output of running \texttt{code/position\_boxplot.py}, shipped as \texttt{outputs/position\_boxplot\_python.txt}; it was not typed by hand.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-po2]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=11,lastline=20]{outputs/position_boxplot_python.txt}
+The Python, numpy, pandas and matplotlib versions used are printed in the output itself.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[fragile,label=fs34-po3]{Actual Python Output (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,firstline=21,lastline=31]{outputs/position_boxplot_python.txt}
+Note the sleep line: matplotlib lists $9.0$ as a flier, where R listed nothing as out.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: output
+\begin{frame}[label=fs34-47]{Reading the Output: Which Number Answers Which Question?}
+\begin{itemize}\fsitems[0.1em]
+\item The \FSKey{diagnostics} come first: 24 journeys with no missing times, and 60 sleep rows of which 4 are missing, leaving a valid $n=56$. Every later number rests on these counts.
+\item The \FSKey{medians} answer ``typically faster'': $37.5$ minutes by MTR against $51$ minutes by bus, a gap of \FSNum{$13.5$ minutes}.
+\item The \FSKey{IQRs} answer ``more predictable'': $3.5$ minutes for the MTR against $11.25$ minutes for the bus, so the bus middle half is about \FSNum{$3.2$ times} as wide.
+\item The \FSKey{fences} flag $55$ (beyond $44.5$) and $78$ (beyond $74.625$) as potential outliers to investigate, exactly as in our hand calculation.
+\item For sleep, the five-number summary is $(5.2,\ 6.4,\ 7.0,\ 7.425,\ 9.0)$ hours and the 90th percentile is \FSNum{$7.85$ hours}, so only the single $9.0$-hour value sits near the upper fence of $8.9625$.
+\item The journey and sleep boxplots earlier in this topic are these same numbers redrawn in TikZ from the R/Python output.
+\end{itemize}
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.2 | FS-STAGE: output
+\begin{frame}[label=fs34-48]{Comparing R and Python: Where Defaults Differ}
+\begin{itemize}\fsitems[0.35em]
+\item On percentiles, R and Python \FSGood{agree}: R \texttt{quantile} type 7, numpy \texttt{percentile} linear and pandas \texttt{quantile} linear are all the inclusive rule, and R type 6 matches numpy weibull and \texttt{statistics} exclusive. The exclusive quartiles are wider apart (MTR $35.25$/$39.75$ instead of $35.75$/$39.25$), because $h=(n+1)p$ reads further into the tails.
+\item \FSWarn{The boxplots disagree.} R \texttt{boxplot.stats} (and \texttt{boxplot}) uses Tukey hinges --- MTR $35.5$/$39.5$, bus $46$/$58.5$ --- while matplotlib uses the linear quartiles $35.75$/$39.25$ and $46.5$/$57.75$. Neither is wrong; they are different conventions, like the three we compared by hand.
+\item Excel makes the same distinction explicit: \texttt{QUARTILE.INC} is the inclusive rule and \texttt{QUARTILE.EXC} is the exclusive rule, so a spreadsheet check must name which one it used.
+\end{itemize}
+\FSID{3.4.2}
+\end{frame}
+
+% FS-ID: 3.4.5 | FS-STAGE: output
+\begin{frame}[label=fs34-49]{Comparing R and Python (continued): A Default-Dependent Outlier}
+\begin{itemize}\fsitems[0.6em]
+\item For sleep, matplotlib's upper fence is $8.9625$ hours, so the $9.0$-hour value is plotted as a flier and the whisker stops at $8.7$.
+\item R's hinges give $Q_3=7.45$ and an IQR of $1.05$, so R's upper fence is $7.45+1.5(1.05)=9.025$ and the same $9.0$-hour value lies \FSGood{inside} it: R's whisker reaches $9$ and nothing is flagged.
+\item The flagged journeys $55$ and $78$ survive under both defaults, but the sleep value shows that ``outlier'' can be a property of the \FSWarn{convention}, not only of the data.
+\item We therefore report the convention, the quartiles and the fences together, and we investigate flagged values rather than deleting them.
+\end{itemize}
+\FSID{3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-followups]{Follow-Up Prompts: Making the Output More Checkable}
+\FSKey{Follow-up 1 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Here is the error message I got: [paste it]. Explain what it means
+and give me corrected code, showing what changed.
+\end{lstlisting}
+For example, R reads \texttt{sleep\_hours} as text because of ``unknown'', so the fix converts it with \texttt{as.numeric()} and counts the new \texttt{NA} values.
+
+\FSKey{Follow-up 2 --- Explain the code} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Explain each line of this code, and tell me what every default does
+- especially the type argument of R quantile(), the method argument
+of numpy percentile(), and which quartiles R boxplot.stats() and
+matplotlib boxplot use.
+\end{lstlisting}
+This is how the hinge-versus-type-7 difference above would surface.
+\FSID{3.4.4}
+\end{frame}
+
+% FS-ID: 3.4.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-followups2]{Follow-Up Prompts (continued)}
+\FSKey{Follow-up 3 --- Check assumptions} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Is the 1.5 IQR rule a fair way to flag unusual journeys or sleep
+here? What else should I report?
+\end{lstlisting}
+A good answer investigates $55$, $78$ and $9.0$ rather than deleting them, and pairs the boxplot with a dot plot or histogram.
+
+\FSKey{Follow-up 4 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Produce side-by-side boxplots of time_min by mode in both R and
+Python so I can cross-check, and explain any difference between the
+two plots.
+\end{lstlisting}
+The journey boxplots earlier in this topic are that figure, redrawn in TikZ from the same numbers. The lesson is that \FSGood{better prompts produce more correct, more checkable analyses}: every follow-up above forces the tool to expose a default that the first answer hid.
+\FSID{3.4.4}
+\end{frame}
+
+\section{Verification with C.R.O.S.S.}
+% FS-ID: 3.4.2, 3.4.5 | FS-STAGE: ai,verify
+\begin{frame}[label=fs34-52]{Hand-Off to Verification}
+We now run the existing \FSConcept{C.R.O.S.S.} audit on the output we have just produced, so the full cycle is visible: prompt, then code, then result, then verify, then interpret. The convention check in the next two slides is exactly the check that the prompt, code and output above must survive.
+\FSID{3.4.2, 3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.2, 3.4.5 | FS-STAGE: ai,verify
+\begin{frame}[label=fs34-53]{AI and Verification}
+\begin{fsai}
+``$Q_1=2.25$ and $Q_3=6.75$ for the data $1,2,3,3,5,6,7,9$. Your Excel value $Q_1=2.75$ is wrong.''
+\end{fsai}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.7em]
+\item We first recognise that both values are correct, because they come from \FSGood{different conventions}, namely the \FSKey{exclusive} convention and the \FSKey{inclusive} convention.
+\item We then ask the tool to name the method that it has used, and we compare its answer with \texttt{QUARTILE.EXC} in Excel or with \texttt{quantile(x, .25, type = 6)} in R.
+\end{enumerate}
+\end{fsverify}
+\FSID{3.4.2, 3.4.5}
+\end{frame}
+
+% FS-ID: 3.4.2, 3.4.5 | FS-STAGE: ai,verify
+\begin{frame}[label=fs34-54]{AI and Verification (continued)}
+\begin{fsverify}
+\begin{enumerate}\fsitems[0.9em]\setcounter{enumi}{2}
+\item Finally, we report the \FSWarn{convention} together with the result, so that another reader can reproduce our quartiles.
+\item We record the code \FSHcode{H4} only if the tool claims that there is a \FSWarn{single ``correct'' answer}, because claiming uniqueness for a convention-dependent quartile is a \FSKey{certainty claim} that over-reaches what the statistic supports; merely using a different, stated convention is no error at all.
+\end{enumerate}
+\end{fsverify}
+\FSID{3.4.2, 3.4.5}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: 3.4 | FS-STAGE: predict
+\begin{frame}[label=fs34-55]{Predict First: Exercises}
+\FSPredict{in Exercise 1 the data are $4,6,7,8,10$. Before computing, guess whether the three conventions will agree on $Q_1$ and $Q_3$ this time.}
+\begin{itemize}\fsitems[0.4em]
+\item In the self-study build, each answer sits on its own frame after its exercise: \FSKey{attempt the exercise first}, and only then read the answer frame that follows it.
+\end{itemize}
+\FSID{3.4}
+\end{frame}
+% FS-ID: 3.4 | FS-STAGE: practice
+\begin{frame}[label=fs34-56]{Exercises}
+We remind ourselves of the \FSKey{scope} of these measures, because percentiles and fences describe position in these data, and they do \FSWarn{not by themselves justify deleting} the values that they flag.
+\begin{enumerate}\fsitems[1.0em]
+\item For the data $4,6,7,8,10$, compute $Q_1$ and $Q_3$ under all three conventions.
+\item Suppose that synthetic commute times with $n=58$ have minimum 5, first quartile $Q_1=32.5$, median 45.5, third quartile $Q_3=59.75$ and maximum 91. Compute the fences and draw the boxplot.
+\end{enumerate}
+\FSID{3.4}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs34-56-answer]{Exercises: Answer (Self-Study)}
+\FSAnswer{(1) Under the median-of-halves convention, we obtain $Q_1=5$ and $Q_3=9$; under the inclusive convention, the positions are $h=2$ and $4$, so we obtain $6$ and $8$; and under the exclusive convention, the positions are $h=1.5$ and $4.5$, so we obtain $5$ and $9$. (2) The interquartile range is $27.25$, so the fences are $-8.375$ and $100.625$; there are no outliers, and the whiskers reach 5 and 91.}
+\FSID{3.4}
+\end{frame}
+\fi
+
+% FS-ID: 3.4 | FS-STAGE: practice
+\begin{frame}[label=fs34-57]{Exercises (continued)}
+\begin{enumerate}\fsitems[1.0em]\setcounter{enumi}{2}
+\item Show that the \FSKey{percentile rank} of the median is always \FSNum{$50\%$} when the sample size $n$ is odd and all of the values are distinct.
+\end{enumerate}
+\FSID{3.4}
+\end{frame}
+
+% Answer on its own frame, self-study build only (Copilot Stage 5, W3-A)
+\ifFSselfstudy
+\begin{frame}[label=fs34-57-answer]{Exercises (continued): Answer (Self-Study)}
+\FSAnswer{(3) Exactly $(n-1)/2$ values lie below the median and one value equals the median, so the definition gives us $\big((n-1)/2+1/2\big)/n=1/2$, which is $50\%$.}
+\FSID{3.4}
+\end{frame}
+\fi
+
+% FS-ID: 3.4 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs34-58]{Prompt Card: Percentiles, Five Numbers and Fences}
+Fill in the blanks in square brackets, then copy the completed block.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing [context]. The file [file] has
+[n] rows; [var1] is [type, unit, missing code] and [group var] is
+[categories]. My question is [typical value / spread / unusual
+values]. Please write R (base R) and Python (pandas, numpy,
+matplotlib) code that prints n and missing counts first, then
+computes the [25/50/75/90]th percentiles, five-number summary, IQR
+and 1.5 IQR fences, stating the quantile convention (R type [7] /
+numpy [linear]) and each package's boxplot defaults. Separate
+results, interpretation and assumptions; no causal language. Follow
+the five-clause prompt contract.
+\end{lstlisting}
+Ship this card with your work: the prompt, the code files, the verbatim outputs and the data together make the analysis reproducible.
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: credits
+\begin{frame}[label=fs34-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.7em]
+\item Percentile definition, five-number summary, boxplot reading and the reasons for examining outliers are adapted from IMS2, \c{C}etinkaya-Rundel \& Hardin, OpenIntro, CC~BY-SA~3.0, \S5.5; the robustness experiment is modelled on the \texttt{loan50} scenario in \S5.6 of the same source. All wording, numbers and figures here are our own.
+\item The journey times, sleep hours and small examples are synthetic teaching data invented for this topic and shipped in \texttt{data/}; they do not describe any real service or student.
+\item Code and verbatim outputs are shipped in \texttt{code/} and \texttt{outputs/} so that every number can be reproduced; every prompt is complete on the slides and collected in the Copy-ready prompts appendix.
+\end{itemize}
+\FSID{3.4}
+\end{frame}
+
+% AI-ERROR-CASEBOOK G1 G2 (positive exemplars)
+\section{What Good Looks Like}
+\begin{frame}[label=fs34-case-g1g2]{What Good Looks Like (G1, G2): Predict First}
+\begin{itemize}\fsitems[0.7em]
+\item \FSConcept{Positive exemplar} --- material produced by an AI drafting agent while writing this course (v1.4, Dec 2026) and kept after independent review, because it models good practice rather than an error.
+\item For the same eight numbers, three named rules give $Q_1=2.25$, $2.5$ and $2.75$ in this topic.
+\item The same $9.0$-hour sleep value is flagged as an outlier by one tool and not by another.
+\end{itemize}
+\FSPredict{Must at least two of the three quartiles be wrong, and must one tool have made an arithmetic error over the $9.0$-hour value?}
+\FSID{3.4}
+\end{frame}
+\begin{frame}[label=fs34-case-g1g2-answer]{What Good Looks Like (G1, G2): The Reveal}
+\begin{itemize}\fsitems[0.7em]
+\item \FSGood{None of the three quartiles is wrong}: $2.25$, $2.5$ and $2.75$ each follow correctly from a named convention, so a disagreement between tools is not by itself an error.
+\item The $9.0$-hour value sits beyond one upper fence, $8.9625$ hours, but inside the other, $9.025$ hours, because the hinge definitions differ; a software default has changed a \FSKey{substantive label}, not just a decimal.
+\item Good practice is to report the convention, the quartiles and the fences together, so that a reader can reproduce the label instead of merely trusting it.
+\item The habit to copy is simple: when tools disagree, ask \FSConcept{which definition each one used} before deciding that either is wrong.
+\end{itemize}
+\FSID{3.4}
+\end{frame}
+
+\appendix
+\section{Copy-Ready Prompts}
+% FS-ID: 3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-app-weak]{Copy-Ready Prompts: Weak Prompt (Do Not Use)}
+Every prompt in this topic is collected here, complete, so that you can copy each one directly from the slide. The weak prompt below is shown only for contrast --- do not use it.
+\begin{lstlisting}[style=fscopy]
+Make a boxplot of my journey times and tell me the outliers.
+\end{lstlisting}
+It names no file, no variable, no missing-value code and no method, so the tool must guess and its guess cannot be checked.
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-app-improved-1]{Copy-Ready Prompts: Improved Prompt (Part 1 of 2)}
+Copy this block first, then Part 2 on the next slide, and paste the two parts together as one prompt.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing synthetic teaching data. File
+1, journeys_synthetic.csv, has 24 rows and 3 columns: journey_id
+(integer), mode (categorical: MTR, bus) and time_min (numeric,
+door-to-door minutes, no missing values). File 2,
+sleep_synthetic.csv (scoped: T3_4/sleep_synthetic.csv), has 60 rows: student_id (integer) and
+sleep_hours (numeric, hours, with blank and "unknown" meaning
+missing). My question is: which mode is typically faster and more
+predictable, and is any sleep value unusual?
+\end{lstlisting}
+\emph{Continued on the next slide (Part 2 of 2).}
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-app-improved-2]{Copy-Ready Prompts: Improved Prompt (Part 2 of 2)}
+\emph{Continued from the previous slide (Part 1 of 2).} Copy this block after Part 1.
+\begin{lstlisting}[style=fscopy]
+Please write R code (base R) and Python code (pandas, numpy,
+matplotlib) that: (1) prints the number of rows, the missing count
+and the valid n first, for each file and each mode; (2) computes the
+25th, 50th, 75th and 90th percentiles, the five-number summary, the
+IQR and the 1.5 IQR fences, stating the quantile convention used (R
+type 7 / numpy linear, inclusive) and also reporting the exclusive
+convention (R type 6 / numpy weibull) for comparison; (3) reports
+each package's boxplot quartiles, whiskers and outliers, naming the
+function used. There is no randomness, so no seed is needed; say so.
+Present computed results, interpretation and assumptions in separate
+sections, with no causal language. Follow the five-clause prompt
+contract pasted above.
+\end{lstlisting}
+Paste the two parts together into Copilot (CUHK account) after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-app-followups1]{Copy-Ready Prompts: Follow-Ups 1 and 2}
+\FSKey{Follow-up 1 --- Debugging} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Here is the error message I got: [paste it]. Explain what it means
+and give me corrected code, showing what changed.
+\end{lstlisting}
+
+\FSKey{Follow-up 2 --- Explain the code} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Explain each line of this code, and tell me what every default does
+- especially the type argument of R quantile(), the method argument
+of numpy percentile(), and which quartiles R boxplot.stats() and
+matplotlib boxplot use.
+\end{lstlisting}
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: prompt
+\begin{frame}[fragile,label=fs34-app-followups2]{Copy-Ready Prompts: Follow-Ups 3 and 4}
+\FSKey{Follow-up 3 --- Check assumptions} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Is the 1.5 IQR rule a fair way to flag unusual journeys or sleep
+here? What else should I report?
+\end{lstlisting}
+
+\FSKey{Follow-up 4 --- Cross-check} (copy the block):
+\begin{lstlisting}[style=fscopy]
+Produce side-by-side boxplots of time_min by mode in both R and
+Python so I can cross-check, and explain any difference between the
+two plots.
+\end{lstlisting}
+\FSID{3.4}
+\end{frame}
+
+% FS-ID: 3.4 | FS-STAGE: prompt-card
+\begin{frame}[fragile,label=fs34-app-card]{Copy-Ready Prompts: Prompt Card}
+Fill in the blanks in square brackets, then copy the completed block.
+\begin{lstlisting}[style=fscopy]
+I am a non-statistics major analysing [context]. The file [file] has
+[n] rows; [var1] is [type, unit, missing code] and [group var] is
+[categories]. My question is [typical value / spread / unusual
+values]. Please write R (base R) and Python (pandas, numpy,
+matplotlib) code that prints n and missing counts first, then
+computes the [25/50/75/90]th percentiles, five-number summary, IQR
+and 1.5 IQR fences, stating the quantile convention (R type [7] /
+numpy [linear]) and each package's boxplot defaults. Separate
+results, interpretation and assumptions; no causal language. Follow
+the five-clause prompt contract.
+\end{lstlisting}
+\FSID{3.4}
+\end{frame}

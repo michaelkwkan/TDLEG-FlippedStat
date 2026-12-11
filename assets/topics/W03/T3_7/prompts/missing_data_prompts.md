@@ -3,7 +3,7 @@
 <!-- Source only: the student-facing copy-ready text is in the slide appendix. -->
 
 Use with Copilot on your CUHK account, synthetic or approved open data only.
-Paste the five-clause prompt contract (Topic 1.9) before the improved prompt.
+Paste the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9) before the improved prompt.
 
 ## Weak prompt (do not use)
 

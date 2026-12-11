@@ -1,0 +1,948 @@
+% Topic E4.9 Cluster validity | style v1.4 (Kan 2026-12-10): Part A + Part B
+% Prompt-Code-Result. All datasets synthetic, shipped in data/ and asserted by
+% data/verify_E4_9.py. No IMS2 or other third-party material is adapted here;
+% see the Credits and Data Sources slide.
+\section{Silhouette}
+% FS-ID: E4.9.1 | FS-STAGE: predict
+\begin{frame}[label=fs49-predict-silhouette]{Predict First: Silhouette}
+\FSPredict{a clustering algorithm returns three groups of students, and nobody supplied any true labels. What could ``the partition is good'' even mean here --- and what could it never mean, however the numbers come out?}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: question
+\begin{frame}[label=fs49-any-good]{Is This Partition Any Good?}
+\FSLO{E4.LO4 --- Apply $k$-means and hierarchical clustering and assess cluster stability. This topic covers assessment: silhouette, stability, and clustering versus classification.}
+\begin{itemize}\fsitems[0.5em]
+\item Neither clustering algorithm grades its own work, so a partition always needs a separate check.
+\item We have no \FSKey{true labels} in this setting, and so we cannot measure accuracy against a known answer.
+\item We therefore ask narrower questions about the partition that the algorithm has proposed.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: question
+\begin{frame}[label=fs49-two-questions]{Two Narrower Questions}
+\begin{itemize}\fsitems[0.8em]
+\item We ask whether each point lies closer to its own cluster than to the nearest rival cluster. The \FSConcept{silhouette width} answers that question point by point.
+\item We also ask whether the partition survives when we perturb the data slightly. \FSConcept{Stability analysis} answers that question refit by refit.
+\item This topic develops both checks, and it is equally careful about what neither check can prove.
+\end{itemize}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: definition
+\begin{frame}[label=fs49-definition]{The Silhouette Width of One Point}
+\begin{definition}[Silhouette width]
+Consider a point $i$ that belongs to a cluster with at least two points. We write $a(i)$ for the mean distance from point $i$ to the \emph{other} points of its own cluster. We write $b(i)$ for the smallest mean distance from point $i$ to any other cluster. The \FSConcept{silhouette width} of point $i$ is then
+\[
+s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}\in[-1,1].
+\]
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item The quantity $a(i)$ measures how well point $i$ fits inside its own cluster.
+\item The quantity $b(i)$ measures how close the nearest rival cluster comes to point $i$.
+\item The \FSKey{mean silhouette} of a partition is the average of $s(i)$ over all of its points.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-reading]{Reading a Silhouette Width}
+\begin{itemize}\fsitems[0.8em]
+\item A value of $s(i)$ near $1$ means that point $i$ is \FSGood{well matched} to its own cluster.
+\item A value of $s(i)$ near $0$ means that point $i$ lies on a \FSKey{boundary} between two clusters.
+\item A negative value of $s(i)$ means that point $i$ probably belongs in the \FSWarn{wrong cluster}.
+\item By convention, we assign $s(i)=0$ to a singleton point, because a singleton has no cluster mates from which we could compute $a(i)$.
+\item We also assign $s(i)=0$ in the degenerate case where $a(i)=b(i)=0$, which arises when identical points sit in different clusters.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: example
+\begin{frame}[label=fs49-student7]{Worked Example: One Student's Silhouette}
+\begin{example}
+Suppose that we look at Student 7, whose coordinates are $(12,6.5)$ in raw study and sleep hours \FSSynthetic. Suppose also that this student belongs to the middle cluster of the $k=3$ solution from Topic E4.7, whose clusters in file order are Students 1--4, 5--8 and 9--12. We shall compute the silhouette width $s(i)$ for this one student.
+\end{example}
+\begin{itemize}\fsitems[0.8em]
+\item We shall first compute $a(i)$ from the distances to the other students in the middle cluster.
+\item We shall then compute $b(i)$ from the mean distances to the two rival clusters.
+\item Finally, we shall combine the two quantities by using the definition on the slide titled ``The Silhouette Width of One Point''.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: solution
+\begin{frame}[label=fs49-student7-solution]{Solution: Student 7 Sits Comfortably Inside}
+\begin{itemize}\fsitems[0.7em]
+\item The other students in the middle cluster are $(10,7.0)$, $(11,7.5)$ and $(10,8.0)$, at distances $\sqrt{4.25}\approx\FSNum{2.06}$, $\sqrt{2}\approx\FSNum{1.41}$ and $\sqrt{6.25}=\FSNum{2.50}$ from Student 7.
+\item The mean of these distances is $a(i)\approx\FSNum{1.992}$.
+\item The mean distance to the left cluster is approximately $\FSNum{7.029}$, and the mean distance to the right cluster is approximately $\FSNum{6.779}$, so the nearest rival is the right cluster and $b(i)\approx\FSNum{6.779}$.
+\item We therefore obtain $s(i)=(6.779-1.992)/6.779\approx\FSNum{0.706}$, which shows that Student 7 sits comfortably inside the middle cluster.
+\item One point's $s(i)$ is only a diagnostic rather than a verdict, and the distribution over all points is what matters, as the next two slides show.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fs49-silhouette-by-k]{Mean Silhouette Across $k$}
+We return to the twelve students \FSSynthetic, in raw hours.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,area legend,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.97,0.97)},anchor=north east},
+  title={Mean silhouette peaks at $k=3$: $0.751$ ($n=12$, raw hours)},
+  xlabel={$k$},ylabel={Mean silhouette},xtick={2,3,4},
+  xmin=1.55,xmax=4.45,ymin=0,ymax=0.95]
+\addplot[ybar,bar width=30pt,bar shift=0pt,fill=FSBlue!55,draw=FSBlue,line width=1pt]
+  table[x=k,y=mean_silhouette,col sep=comma]{figures/silhouette_by_k.csv};
+\node[font=\small\bfseries] at (axis cs:2,0.72) {0.669};
+\node[font=\small\bfseries] at (axis cs:3,0.80) {0.751};
+\node[font=\small\bfseries] at (axis cs:4,0.64) {0.594};
+\legend{mean silhouette}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+$k=3$ beats $k=2$ and $k=4$, agreeing with the elbow --- still \FSWarn{not a proof} that three clusters are real.
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: visual, example
+\begin{frame}[label=fs49-silhouette-students]{Every Student's Silhouette Width at $k=3$}
+Colour shows the cluster, sorted by study centre; the dashed line is the mean, $0.751$ \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,area legend,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.5,0.99)},anchor=north},legend columns=3,
+  title={Individual $s(i)$ at $k=3$: range $0.651$ to $0.827$ ($n=12$)},
+  xlabel={Student},ylabel={$s(i)$},xtick={1,2,3,4,5,6,7,8,9,10,11,12},
+  xmin=0.3,xmax=12.7,ymin=0,ymax=1.0]
+\addplot[ybar,bar width=14pt,bar shift=0pt,fill=FSBlue!55,draw=FSBlue]
+  table[x=student_id,y=s,col sep=comma]{figures/silhouette_students_c1.csv};
+\addplot[ybar,bar width=14pt,bar shift=0pt,fill=FSTeal!55,draw=FSTeal]
+  table[x=student_id,y=s,col sep=comma]{figures/silhouette_students_c2.csv};
+\addplot[ybar,bar width=14pt,bar shift=0pt,fill=FSAmber!65,draw=FSAmber]
+  table[x=student_id,y=s,col sep=comma]{figures/silhouette_students_c3.csv};
+\draw[FSError,dashed,line width=1pt] (axis cs:0.3,0.7506) -- (axis cs:12.7,0.7506);
+\legend{cluster 1, cluster 2, cluster 3}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Even the smallest width (Student 12, $\FSNum{0.651}$) is comfortably positive --- a statement about \FSKey{this partition in raw hours}, not about student types.
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: interpret
+\begin{frame}[label=fs49-reading-closely]{Reading the $k=3$ Silhouettes More Closely}
+\begin{itemize}\fsitems[0.8em]
+\item At $k=3$, the individual values of $s(i)$ range from $\FSNum{0.651}$ to $\FSNum{0.827}$.
+\item The three per-cluster mean silhouettes are $\FSNum{0.762}$, $\FSNum{0.737}$ and $\FSNum{0.753}$.
+\item These per-cluster means tell us that no dreadful cluster is hiding behind the healthy overall average of $\FSNum{0.751}$.
+\item We computed every value on this page in raw hours, because raw hours were the scaling choice for this analysis.
+\item If we standardise the variables first, then the mean silhouette becomes $\FSNum{0.448}$ instead.
+\item That smaller value is a different scaling's answer, and we must \FSWarn{never compare it directly} with $0.751$.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-rewards]{What Silhouette Rewards --- and Punishes}
+\begin{itemize}\fsitems[0.7em]
+\item The silhouette rewards clusters that are \FSKey{compact}, \FSKey{well separated} and \FSKey{roughly spherical}, which is the same shape bias that $k$-means itself carries.
+\item A long chain cluster, such as the one in Topic E4.8, can be real structure and can still score poorly, so the silhouette would then ``validate'' the wrong geometry.
+\item The silhouette also inherits the \FSConcept{scaling} of the variables, because every distance in its definition depends on that scaling.
+\item Distances in raw HKD and distances in $z$-units therefore give different values of $s(i)$, and we should compare silhouettes only within one fixed scaling.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-thresholds]{Silhouette Thresholds Are Folklore, Not Tests}
+\begin{itemize}\fsitems[0.7em]
+\item Threshold folklore says that a mean silhouette above $0.5$ is good, but this rule is \FSWarn{not a statistical test}, because no null distribution is involved.
+\item We should report the silhouette values, the range of $k$ that we tried, and the per-cluster means, because a high average can hide one dreadful cluster.
+\item The silhouette is undefined at $k=1$ and at $k=n$, where every point is a singleton.
+\item The silhouette therefore cannot tell us that there are no clusters, and we must argue that possibility from the elbow, from stability, and from the science.
+\end{itemize}
+\FSID{E4.9.1}
+\end{frame}
+
+\section{Stability}
+% FS-ID: E4.9.2 | FS-STAGE: predict
+\begin{frame}[label=fs49-predict-stability]{Predict First: Stability}
+\FSPredict{suppose that we jitter every student's hours slightly and refit $k$-means with $k=3$. If the same three groups keep coming back, what exactly has been shown --- and what has not?}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: question, concept
+\begin{frame}[label=fs49-survive]{Would the Partition Survive New Data?}
+\begin{itemize}\fsitems[0.8em]
+\item A partition that changes when we perturb the data slightly is a description of noise rather than a description of structure.
+\item \FSConcept{Stability analysis} refits the whole pipeline on perturbed data, and the pipeline includes the scaling, the algorithm and the value of $k$.
+\item The perturbation may take the form of bootstrap resamples, subsamples, or added noise.
+\item We then measure how much of the original partition survives each refit.
+\item A partition that survives many perturbations has earned more trust than a partition that dissolves at the first nudge.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: definition
+\begin{frame}[label=fs49-comembership]{Comparing Two Partitions Without Labels}
+\begin{definition}[Co-membership agreement]
+Consider two partitions of the same $n$ points, and look at all $\binom{n}{2}$ pairs of points. The \FSConcept{co-membership agreement} of the two partitions is the proportion of pairs that are together in both partitions or apart in both partitions.
+\end{definition}
+\begin{itemize}\fsitems[0.7em]
+\item This measure is \FSKey{label-free}, and so label switching, as discussed in Topic E4.7, cannot fake a disagreement.
+\item For the students at $k=3$ \FSSynthetic, the total number of pairs is $\binom{12}{2}=\FSNum{66}$.
+\item Of these pairs, exactly $3\binom{4}{2}=\FSNum{18}$ pairs are same-cluster pairs in the original partition.
+\item An agreement of $1$ means that the two partitions are identical, whatever names we give to their labels.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: example
+\begin{frame}[label=fs49-stability-protocol]{Worked Stability Check: Perturb and Refit}
+\begin{example}
+We perturb each student \FSSynthetic, in raw hours, by adding $N(0,1.5^2)$ noise to study hours and $N(0,0.4^2)$ noise to sleep hours. We then refit $k$-means with $k=3$ by Lloyd's algorithm, and we use the four fixed starts (rows $1,5,9$), ($2,6,10$), ($3,7,11$) and ($4,8,12$) of the perturbed data, keeping the fit with the best WCSS. We repeat this procedure $200$ times with seed $7$, using Python \texttt{random.Random(7)} with study-then-sleep gauss draws per student in file order --- generator and draw order are protocol. We compare each refit with the original partition by using co-membership agreement.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item Every detail of this protocol is part of the result, and we record the details before we look at any outcome.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: solution
+\begin{frame}[label=fs49-stability-solution]{Solution: Fairly Robust, With Moving Boundaries}
+\begin{itemize}\fsitems[0.7em]
+\item The mean co-membership agreement over the $200$ refits is $\FSNum{0.941}$, and its 10th percentile is $\FSNum{0.818}$, which is the 20th smallest agreement.
+\item The refits recover the exact original partition in $\FSNum{58.0\%}$ of cases, so the three-group structure is fairly robust to noise of this size.
+\item The boundary students nevertheless move between clusters, and quoting an individual's membership without uncertainty would overstate what $n=12$ supports.
+\item Halving the noise makes stability look better, and so we should report the perturbation beside the result whenever we quote it.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: visual, example
+\begin{frame}[label=fs49-stability-figure]{The Whole Distribution of Agreement}
+Agreement takes few distinct values: moving one student changes several pairs \FSSynthetic.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12.4cm,height=4.5cm,axis lines=left,grid=major,area legend,
+  grid style={gray!15},tick label style={font=\footnotesize},
+  label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.03,0.97)},anchor=north west},
+  title={Co-membership agreement over 200 refits: mean $0.941$},
+  xlabel={Agreement with the original partition},ylabel={Refits},
+  xtick={0.6818,0.7424,0.8030,0.8939,1.0000},
+  xticklabels={0.682,0.742,0.803,0.894,1.000},
+  xmin=0.63,xmax=1.05,ymin=0,ymax=130]
+\addplot[ybar,bar width=16pt,bar shift=0pt,fill=FSTeal!55,draw=FSTeal,line width=1pt]
+  table[x=agreement,y=count,col sep=comma]{figures/stability_values.csv};
+\node[font=\small\bfseries] at (axis cs:1.0,122) {116 exact};
+\node[font=\small\bfseries] at (axis cs:0.8939,64) {58};
+\legend{refits}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+$\FSNum{116}$ refits recover the partition exactly; in $58$ more, one student has moved ($0.894$). The mean summarises this distribution; it does not replace it.
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-traps-refit]{Stability Traps I: Refit Everything}
+\begin{itemize}\fsitems[0.7em]
+\item We must \FSKey{refit everything} inside each perturbation, and if we standardise then we must re-standardise inside each resample.
+\item In the present example, the stated choice is raw hours, and so there is no scaling step to refit.
+\item Scaling once on the full data leaks information into every resample, and this leakage flatters the stability result.
+\item Under subsampling, we count agreement only over pairs where both points are included, because partitions of different point sets are not directly comparable.
+\item \FSWarn{Bootstrap duplicates} create identical points at distance $0$, which $k$-means loves, so subsampling (for example $80\%$ without replacement) or noise perturbation is usually cleaner here.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-stable-not-true]{Stability Traps II: Stable Is Not True}
+\begin{itemize}\fsitems[0.8em]
+\item A stable partition is not necessarily a true partition, and we should write this warning in symbols as stable $\neq$ true.
+\item A partition can be a stable artefact of the scaling that we chose.
+\item A partition can equally be a stable artefact of the shape bias that the algorithm carries.
+\item Stability certifies the \FSKey{reproducibility of the procedure}, and it does not certify the existence of natural types.
+\item We should report the whole distribution of agreement, including its mean, a low percentile and the exact-recovery rate.
+\item We should never report a single resample on its own, because one lucky refit is only an anecdote.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: interpret, example
+\begin{frame}[label=fs49-library]{Transfer: Segmenting Library Users}
+\begin{example}
+Suppose that a university library clusters users by visit frequency, loan counts and e-resource sessions \FSSynthetic. Suppose that the library wants to use the clusters to design its outreach work. The clustering finds four segments, and the mean silhouette of the four-segment partition is $0.42$. We stipulate this value for the invented scenario, and we do not claim that it came from real data.
+\end{example}
+\begin{itemize}\fsitems[0.7em]
+\item The mean silhouette of $0.42$ does not by itself tell the team whether four segments deserve names.
+\item The team therefore turns to the stability check before it names anything.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: interpret, solution
+\begin{frame}[label=fs49-library-solution]{Solution: Validity Work Changes the Decision}
+\begin{itemize}\fsitems[0.7em]
+\item Before naming any segments, the team perturbs the data and refits the whole pipeline.
+\item Two segments reappear in almost every refit, while the other two swap members freely between refits.
+\item Honest reporting keeps the two stable segments for outreach and describes the remaining users as a continuum.
+\item The team therefore drops the four-type story that the software offered, and the validity work has changed the decision, which is exactly its job.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+\section{Clustering versus classification}
+% FS-ID: E4.9.3 | FS-STAGE: predict
+\begin{frame}[label=fs49-predict-classification]{Predict First: Clustering versus classification}
+\FSPredict{an AI tool reports that your clusters are ``94\% accurate'' and offers to predict each new student's type. Which words in that sentence should already make you suspicious, before you check any arithmetic?}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: concept, example
+\begin{frame}[label=fs49-table]{Unsupervised Is Not Supervised With Worse Labels}
+Clustering and classification answer different questions, and the table below keeps the two tasks apart.
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+& Clustering & Classification\\\midrule
+Labels & None are supplied; a partition is proposed & They are known in training data\\
+Goal & The aim is structure and compression & The aim is to predict a new case's label\\
+Validation & We use silhouette, stability and use & We use held-out accuracy and calibration\\
+``Accuracy'' & It is undefined without truth & It is defined against truth\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\fsitems[0.7em]
+\item The clustering column never mentions a true label, because clustering has no true labels to mention.
+\item The classification column is built around a true label, because classification is judged against that label.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-not-predictions]{Cluster Labels Are Not Predictions}
+\begin{itemize}\fsitems[0.8em]
+\item Calling cluster labels ``predictions'' and scoring them against themselves is \FSWarn{circular}.
+\item Suppose that a labelled outcome later arrives, such as whether the student passed the course.
+\item The clusters can then become \FSConcept{features} for a classifier.
+\item We evaluate that classifier on held-out data, exactly as we would evaluate any other predictor, as Topics 12.2--12.3 explain.
+\item The clustering step itself stays unsupervised throughout this process.
+\item The evaluation step does not stay unsupervised, because the labelled outcome is what makes the evaluation meaningful.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-naming]{Naming a Cluster Creates a Story}
+\begin{itemize}\fsitems[0.8em]
+\item A name such as ``disengaged students'' or ``premium segment'' turns a partition into a story about people.
+\item The name feels like a discovery, but the algorithm only ever produced a grouping of points.
+\item We must flag every such name as \FSKey{interpretation} rather than as a finding.
+\item We should print the cluster centres in original units beside the name, so that readers can judge the story for themselves.
+\item A reader who sees the centres can ask whether the name fits the numbers.
+\item A reader who sees only the name has nothing left to check.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: concept, interpret
+\begin{frame}[label=fs49-human-cost]{Acting on Clusters Has a Human Cost}
+\begin{itemize}\fsitems[0.8em]
+\item Acting on clusters through targeted support, pricing, or the policing of districts can entrench the variables that we chose.
+\item If we cluster on postcode proxies, then the resulting ``types'' inherit geography and income, as Topic 12.6 discusses.
+\item We should always ask who is harmed if the partition is wrong. \FSHcode{H6}
+\item The membership uncertainty from the stability check belongs in any individual-level use of a partition.
+\item A boundary student whom one run assigns to an ``at-risk'' cluster may flip to another cluster under perturbation.
+\item Decisions about individuals therefore need stronger evidence than a cluster label can supply.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+\section{Prompt, Code, Result}
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: predict
+\begin{frame}[label=fs49-predict-prompt]{Predict First: Prompt, Code, Result}
+\FSPredict{you paste the twelve-student file into an AI tool and type ``validate these clusters''. Which decisions --- scaling, the range of $k$, the perturbation, the seed, the word ``accuracy'' --- do you expect the tool to make silently on your behalf?}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai
+\begin{frame}[label=fs49-weak]{Prompting AI for Validity Checks: Skill Before Code}
+An AI tool happily reports a silhouette for the value of $k$ that it chose itself, using the scaling that it chose itself, and then calls the result validated. Compare the weak prompt with what a checkable prompt must pin down.
+\begin{fsai}[Weak prompt --- do not use]
+``Validate these clusters and tell me how accurate the three student types are and what each type is like.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The weak prompt delegates every decision and invites \FSWarn{accuracy, names and types} in a single sentence.
+\item The improved prompt on the next four slides pins each decision down, after the five-clause contract first taught in Topic 1.4 (revisited in Topic 1.9), quoted word for word and never paraphrased.
+\item Use Copilot on your CUHK account, with synthetic or approved open data only.
+\end{itemize}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-prompt]{Improved Prompt}
+
+{\small Paste the five-clause contract from Topic 1.4 first, exactly as written there. Copy-ready plain text.}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/copy_improved.txt}
+
+{\small Part 1 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-prompt-2]{Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/copy_improved.txt}
+
+{\small Part 2 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-prompt-3]{Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=25,lastline=36]{prompts/copy_improved.txt}
+
+{\small Part 3 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-prompt-4]{Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=37,lastline=45]{prompts/copy_improved.txt}
+
+{\small Part 4 of 4.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai
+\begin{frame}[label=fs49-prompting-skill]{The Prompting Skill Behind the Prompt}
+\begin{itemize}\fsitems[0.7em]
+\item We demand the \FSKey{range of $k$} and the \FSKey{distribution of agreement}, and we refuse to accept one number on its own.
+\item We specify the scaling, the perturbation and the starts exactly, because each of these choices changes the answer.
+\item In particular, we specify the stability protocol in full, including the Python \texttt{random.Random(7)} gauss draw order; without that specification, the quoted mean agreement of $0.941$ will not reproduce.
+\item We forbid the conclusion in advance, and so the tool cannot name clusters, claim natural types, or report an accuracy for us.
+\item We verify one value of $s(i)$ by hand, as the Student 7 example did, before we trust any of the tool's arithmetic.
+\end{itemize}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code]{R Code from the Prompt}
+
+AI-generated code, checked by running (R 4.3.3, cluster 2.1.6).
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=11]{code/validity_students.R}
+
+{\small Part 1 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code-2]{R Code from the Prompt (continued)}
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=12,lastline=22]{code/validity_students.R}
+
+{\small Part 2 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code-3]{R Code from the Prompt (continued)}
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=23,lastline=33]{code/validity_students.R}
+
+{\small Part 3 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code-4]{R Code from the Prompt (continued)}
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=34,lastline=44]{code/validity_students.R}
+
+{\small Part 4 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code-5]{R Code from the Prompt (continued)}
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=45,lastline=55]{code/validity_students.R}
+
+{\small Part 5 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-code-6]{R Code from the Prompt (continued)}
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=56,lastline=64]{code/validity_students.R}
+
+{\small Part 6 of 6.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-r-output]{R Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/r_students.txt}
+{\small Verbatim console output from running the R code (R 4.3.3, cluster 2.1.6). Every silhouette value matches the hand-checked slides; the stability summary is $0.949$, $0.818$, $65\%$ in R's random stream.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code]{Python Code from the Prompt}
+
+AI-generated code, checked by running (Python 3.12.3, pandas 2.1.4, scikit-learn 1.5.2).
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=11]{code/validity_students.py}
+
+{\small Part 1 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code-2]{Python Code from the Prompt (continued)}
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=12,lastline=22]{code/validity_students.py}
+
+{\small Part 2 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code-3]{Python Code from the Prompt (continued)}
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=23,lastline=33]{code/validity_students.py}
+
+{\small Part 3 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code-4]{Python Code from the Prompt (continued)}
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=34,lastline=44]{code/validity_students.py}
+
+{\small Part 4 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code-5]{Python Code from the Prompt (continued)}
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=45,lastline=55]{code/validity_students.py}
+
+{\small Part 5 of 6 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-code-6]{Python Code from the Prompt (continued)}
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=56,lastline=62]{code/validity_students.py}
+
+{\small Part 6 of 6.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-py-output]{Python Output, Verbatim}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true]{outputs/py_students.txt}
+{\small Verbatim console output from running the Python code (Python 3.12.3, scikit-learn 1.5.2). The stability summary $0.941$, $0.818$, $58\%$ is the protocol value quoted in the worked example.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs49-defaults]{Reading the Output: Defaults Compared}
+\begin{itemize}\fsitems[0.7em]
+\item Both routes reproduce the mean silhouettes $\FSNum{0.669}$, $\FSNum{0.751}$ and $\FSNum{0.594}$ at $k=2,3,4$, the per-cluster means and Student 7's $a$, $b$ and $s$, because the silhouette is deterministic once the partition and scaling are fixed.
+\item The defaults we overrode differ: R \texttt{kmeans} defaults to \FSWarn{\texttt{nstart = 1}} with the Hartigan--Wong algorithm, whereas scikit-learn \texttt{KMeans} defaults to \texttt{n\_init = "auto"} --- one $k$-means++ start in version 1.5.2 --- so the prompt pins $50$ starts and a seed in both.
+\end{itemize}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[label=fs49-defaults-2]{Reading the Output: Defaults Compared (continued)}
+\begin{itemize}\fsitems[0.8em]
+\item The stability summaries differ, $0.949$ in R against $0.941$ in Python, because the same seed $7$ drives \FSKey{different random streams}: R \texttt{rnorm} and Python \texttt{gauss} do not produce the same noise. \FSHcode{H3}
+\item That difference is expected and harmless --- both estimate the same stability --- but quoting either number without its protocol would be unreproducible.
+\item Neither summary is an accuracy, and neither may be compared with the standardised silhouette of $0.448$.
+\end{itemize}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup1]{Follow-Up 1: Halve the Noise}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup1.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it.}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup1-output]{Follow-Up 1: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=1]{outputs/r_followups.txt}
+Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=1]{outputs/py_followups.txt}
+{\small Halving the noise lifts the mean agreement from about $0.94$ to about $\FSNum{0.998}$ and exact recovery to $97.5\%$--$99\%$. Stability is a property of the perturbation size as much as of the partition, which is why the noise must always be reported beside it.}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup2]{Follow-Up 2: Standardise First}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup2.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it.}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup2-output]{Follow-Up 2: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=2,lastline=2]{outputs/r_followups.txt}
+Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=2,lastline=2]{outputs/py_followups.txt}
+{\small R \texttt{scale()} divides by the sample standard deviation and \texttt{StandardScaler} by the population standard deviation, yet both give $\FSNum{0.448}$: the two conventions rescale every $z$-score by the same factor, so every distance scales together and the silhouette ratio is unchanged. Neither value compares with $0.751$ in raw hours.}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup3]{Follow-Up 3: Who Is Nearest a Boundary?}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+{\small Copy-ready plain text. The next slide shows what actually changed when we ran it.}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-followup3-output]{Follow-Up 3: Output in R and Python}
+AI-generated code, checked by running. R output (R 4.3.3), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=3,lastline=4]{outputs/r_followups.txt}
+Python output (Python 3.12.3, scikit-learn 1.5.2), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=3,lastline=4]{outputs/py_followups.txt}
+{\small Both languages list the same twelve widths. The smallest belongs to Student 12 in cluster 3, at $\FSNum{0.651}$ --- still comfortably positive, so nobody here is a boundary case, and nobody earns a type name from it.}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs49-ai-claim]{AI and Verification: ``Validated at 94\% Accuracy''}
+The box shows illustrative AI output that we invented for diagnosis, and the output concerns the twelve students \FSSynthetic.
+\begin{fsai}
+``Clusters validated: silhouette $0.75$ and stability $94\%$ accuracy prove three real student types. We can now predict each new student's type with $94\%$ accuracy.''
+\end{fsai}
+\begin{itemize}\fsitems[0.7em]
+\item The arithmetic in the box is not the main problem, because the rounded values $0.75$ and $0.94$ are close to our computed $0.751$ and $0.941$.
+\item The problems lie in what the output claims that the arithmetic means, and the next two slides check those claims one by one with C.R.O.S.S.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs49-cross-1]{C.R.O.S.S. Audit, Steps 1--3}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{count} check, we note that the data contain only $n=12$ rows, and we note that the output never reports the cluster sizes $4$, $4$ and $4$. \FSHcode{H1}
+\item For the \FSKey{recompute} check, we confirm from our own R and Python runs that the mean silhouette of $0.751$ and the mean agreement of $0.941$ both check out --- as a silhouette and as a co-membership agreement, and neither value is an accuracy.
+\item There are no true labels here against which accuracy could be measured, as the clustering-versus-classification table explained. \FSHcode{H2}
+\item For the \FSKey{other tools} check, we observe that a fresh chat agreeing with the output would add nothing, because agreement between tools on the same mislabelled quantities is not verification.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[label=fs49-cross-2]{C.R.O.S.S. Audit, Steps 4--5}
+\begin{itemize}\fsitems[0.7em]
+\item For the \FSKey{statistical principles} check, we note that stability certifies the procedure, as the stability traps explained, and it does not certify natural types.
+\item Predicting the type of a new student is classification, and classification needs labelled held-out evaluation.
+\item For the \FSKey{sources and scope} check, we remember that the rows here are synthetic, so the claim of ``real types'' does not follow from anything that we have computed. \FSHcode{H4}
+\item A defensible repair reports a mean silhouette of $0.751$ in raw hours and a mean agreement of $0.941$ under the stated perturbation, and stops there.
+\end{itemize}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-card]{Prompt Card: Cluster Validity}
+
+{\small Copy-ready plain text; paste the Topic 1.4 contract before it.}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_card.txt}
+
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-card-2]{Prompt Card: Cluster Validity (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=17]{prompts/copy_card.txt}
+
+{\small Part 2 of 2.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+\section{Exercises}
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: predict
+\begin{frame}[label=fs49-predict-exercises]{Predict First: Exercises}
+\FSPredict{a partition has mean silhouette $0.62$ and mean stability agreement $0.99$. Before you see any detail, list what could still be wrong with calling its clusters real.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: practice
+\begin{frame}[label=fs49-exercises-1]{Exercises I: Compute and Judge}
+\begin{enumerate}\fsitems[0.7em]
+\item Suppose that one-dimensional points sit at $0$, $1$, $10$ and $11$ in clusters $\{0,1\}$ and $\{10,11\}$ \FSSynthetic. Compute $s(i)$ for the point at $1$.
+\item Suppose that a partition of $20$ points has mean silhouette $0.62$, while one cluster's mean is $-0.05$. What do you report and do next?
+\item Suppose that stability refits agree with the original partition at $0.99$ on average, although the clusters used unscaled HKD and age. Does stability rescue the analysis, and why?
+\end{enumerate}
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: practice, interpret
+\begin{frame}[label=fs49-exercises-2]{Exercises II: Transfer and Refusal}
+\begin{enumerate}\fsitems[0.7em]
+\setcounter{enumi}{3}
+\item \textbf{Transfer (retail).} Suppose that a chain clusters stores \FSSynthetic and then wants to ``predict next year's segment'' for new stores. What extra data and evaluation make this a defensible classification task?
+\item \textbf{Refuse or repair.} Consider the claim that silhouette $0.75$ proves the three segments are real, so marketing will target the disengaged segment. Name every problem.
+\end{enumerate}
+
+\begin{itemize}\fsitems[0.7em]
+\item In scope, we grade partitions by silhouette and stability, we state both limits, and we never sell clustering as classification.
+\end{itemize}
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: practice, transfer
+\begin{frame}[label=fs49-transfer]{Method-Transfer Exercise: Clustering Shops}
+\begin{itemize}\fsitems[0.7em]
+\item A new file, \texttt{shops\_synthetic.csv}, contains $15$ shops with footfall in customers per day and rent in HKD per month \FSSynthetic.
+\item Adapt the improved prompt from this topic to the new file: change the variables, units and scaling decision, and justify every change. Note that customers per day and HKD per month are incommensurable, unlike the two hour variables.
+\item Run the adapted prompt's code in both R and Python: mean silhouette for $k=2,3,4$ after standardising, per-cluster means at $k=3$, and the stated stability protocol with the scaling refitted inside each repetition.
+\item Explain any difference between the R and Python values, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+\end{itemize}
+{\small The copy-ready transfer prompt is collected in the appendix. The worked answer is in the self-study build.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: practice, transfer
+% FS-ID: E4.9 | FS-STAGE: stop gate
+\begin{frame}[label=fse49-stop-gate]{Stop: Attempt Every Exercise First}
+Attempt every exercise above, including the method-transfer exercise, before reading on. The worked answers follow on separate frames in the self-study build only, in the same order as the exercises, so that your first attempt is genuinely your own. When you do read an answer, compare the method and the wording of the final sentence, not only the final number, and note where your reasoning differed.
+\FSID{E4.9}
+\end{frame}
+
+\ifFSselfstudy
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse49-answer-1]{Answer: Exercises I: Compute and Judge}
+\FSAnswer{In (1), we have $a=1$ and $b=(9+10)/2=9.5$, so $s=(9.5-1)/9.5\approx0.895$. In (2), we report the per-cluster means, because the negative cluster's points are on average nearer a rival cluster, and we try merging, another $k$, or another scaling rather than quoting $0.62$ alone. In (3), stability does not rescue the analysis, because it certifies the procedure including its scaling artefact, and unscaled HKD still swamps age, as Topic E4.7 showed.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-ID: E4.9.3 | FS-STAGE: answer (self-study only)
+\begin{frame}[label=fse49-answer-2]{Answer: Exercises II: Transfer and Refusal}
+\FSAnswer{In (4), we need a labelled outcome or a frozen assignment rule with held-out evaluation, assigning new stores by nearest centre and judging by a downstream outcome such as sales or response on data not used to build the clusters. In (5), silhouette is a heuristic on one scaling rather than proof, ``disengaged'' is reifying naming, and individual targeting ignores membership uncertainty and possible proxy harm.}
+\FSID{E4.9.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs49-transfer-answer-r]{Method-Transfer Answer: R}
+AI-generated code, checked by running. R output (R 4.3.3, cluster 2.1.6; \texttt{scale()} divides by the sample standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=8]{outputs/r_transfer.txt}
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+\fi
+
+% FS-ID: E4.9.1, E4.9.2 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs49-transfer-answer-r-2]{Method-Transfer Answer: R (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=9,lastline=15]{outputs/r_transfer.txt}
+{\small Part 2 of 2. Mean silhouette peaks at $k=3$ with $0.777$; sizes $5$, $5$, $5$; centres $(440, 18500)$, $(864, 32960)$, $(1360, 52300)$; stability $0.937$, $0.838$, $47.5\%$ in R's random stream.}
+\FSID{E4.9.1, E4.9.2}
+\end{frame}
+\fi
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs49-transfer-answer-py]{Method-Transfer Answer: Python and Audit}
+Python output (Python 3.12.3, scikit-learn 1.5.2; \texttt{StandardScaler} divides by the population standard deviation), verbatim:
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=1,lastline=5]{outputs/py_transfer.txt}
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+\fi
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: practice, transfer
+\ifFSselfstudy
+\begin{frame}[fragile,label=fs49-transfer-answer-py-2]{Method-Transfer Answer: Python and Audit (continued)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,firstline=6,lastline=10]{outputs/py_transfer.txt}
+{\small Part 2 of 2. Silhouettes agree with R (the sd convention rescales all distances together); stability differs ($0.936$, $0.838$, $46.5\%$) through the random stream. C.R.O.S.S. audit: counted $15$ rows, recomputed silhouettes and centres, cross-checked languages, named scaling, $k$ and perturbation as our decisions, scoped claims to these synthetic shops.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+\fi
+
+\section{Appendix: Copy-Ready Prompts}
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: appendix
+\begin{frame}[label=fs49-copy-appendix]{Appendix: Copy-Ready Prompts}
+Every prompt in this topic is printed in full in this appendix as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract first, exactly as written in Topic 1.4, then the improved prompt. Synthetic or approved open data only.
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs49-copy-contract]{Copy-Ready: Five-Clause Prompt Contract}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_contract.txt}
+{\small The contract is quoted word for word from Topic 1.4; do not paraphrase it.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.3 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs49-copy-weak]{Copy-Ready: Weak Prompt (Do Not Use)}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_weak.txt}
+\FSID{E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-improved]{Copy-Ready: Improved Prompt}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=12]{prompts/copy_improved.txt}
+
+{\small Part 1 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-improved-2]{Copy-Ready: Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=13,lastline=24]{prompts/copy_improved.txt}
+
+{\small Part 2 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-improved-3]{Copy-Ready: Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=25,lastline=36]{prompts/copy_improved.txt}
+
+{\small Part 3 of 4 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-improved-4]{Copy-Ready: Improved Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=37,lastline=45]{prompts/copy_improved.txt}
+
+{\small Part 4 of 4.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.2 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-followup1]{Copy-Ready: Follow-Up Prompt 1}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=8]{prompts/copy_followup1.txt}
+
+{\small Copy-ready plain text.}
+\FSID{E4.9.2}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-followup2]{Copy-Ready: Follow-Up Prompt 2}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=7]{prompts/copy_followup2.txt}
+
+{\small Copy-ready plain text.}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1 | FS-STAGE: appendix
+\begin{frame}[fragile,label=fs49-copy-followup3]{Copy-Ready: Follow-Up Prompt 3}
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true]{prompts/copy_followup3.txt}
+\FSID{E4.9.1}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-transfer]{Copy-Ready: Method-Transfer Prompt}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=11]{prompts/copy_transfer.txt}
+
+{\small Part 1 of 5 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-transfer-2]{Copy-Ready: Method-Transfer Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=12,lastline=22]{prompts/copy_transfer.txt}
+
+{\small Part 2 of 5 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-transfer-3]{Copy-Ready: Method-Transfer Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=23,lastline=33]{prompts/copy_transfer.txt}
+
+{\small Part 3 of 5 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-transfer-4]{Copy-Ready: Method-Transfer Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=34,lastline=44]{prompts/copy_transfer.txt}
+
+{\small Part 4 of 5 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-transfer-5]{Copy-Ready: Method-Transfer Prompt (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=45,lastline=50]{prompts/copy_transfer.txt}
+
+{\small Part 5 of 5.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-card]{Copy-Ready: Prompt Card}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=1,lastline=9]{prompts/copy_card.txt}
+
+{\small Part 1 of 2 (continued on the next slide).}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: ai, verify
+\begin{frame}[fragile,label=fs49-copy-card-2]{Copy-Ready: Prompt Card (continued)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,upquote=true,firstline=10,lastline=17]{prompts/copy_card.txt}
+
+{\small Part 2 of 2.}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}
+
+% FS-ID: E4.9.1, E4.9.2, E4.9.3 | FS-STAGE: credits
+\begin{frame}[label=fs49-credits]{Credits and Data Sources}
+\begin{itemize}\fsitems[0.8em]
+\item All explanations, examples, numbers and figures in this topic are original synthetic teaching constructions; no IMS2, Bruce et al. or other third-party material is adapted, because IMS2 has no clustering chapter.
+\item The five-clause prompt contract is FlippedStat's own course material from Topic 1.4, quoted word for word.
+\item Datasets shipped with this topic: \texttt{students\_synthetic.csv} (scoped: \texttt{E4\_9/students\_synthetic.csv}) ($n=12$, the same invented rows as Topic E4.7), \texttt{shops\_synthetic.csv} ($n=15$) and \texttt{exercise\_points.csv} ($n=4$), all synthetic.
+\item The library scenario's mean silhouette of $0.42$ is a stipulated value in an invented scenario, not a computed result.
+\item Code was run in R 4.3.3 (cluster 2.1.6) and Python 3.12.3 (pandas 2.1.4, scikit-learn 1.5.2); outputs on the slides are verbatim console output.
+\end{itemize}
+\FSID{E4.9.1, E4.9.2, E4.9.3}
+\end{frame}

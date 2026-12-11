@@ -15,7 +15,7 @@ and its guess cannot be checked.
 ## Improved prompt (use this)
 
 > I am a non-statistics major analysing teaching data about categorical
-> summaries. Files: `survey_synthetic.csv` (60 rows; `student_id` integer,
+> summaries. Files: `survey_synthetic.csv (scoped: T3_1/survey_synthetic.csv)` (60 rows; `student_id` integer,
 > `faculty` categorical, `year_group` categorical, `satisfaction_high`
 > yes/no; missing coded as blank or "missing");
 > `loans_reconstructed_counts.csv` (6 rows of counts; `application_type`,

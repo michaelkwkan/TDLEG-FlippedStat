@@ -1,0 +1,334 @@
+% Topic E5.3 Moving Averages and Smoothing | new deck v1.0 (authorised D30.10, 2026-12-11). Original synthetic examples; numbers script-reproduced.
+
+\section{Orientation}
+
+\begin{frame}[label=predict]{Predict First: Orientation}
+
+\FSPredict{A 12-month moving average of monthly data removes seasonality ? but what does it do to a sudden genuine jump?}
+
+\FSLO{E5.LO3 Compute trailing and centred moving averages, choose a window, and use smoothing to reveal trend and detrend a series.}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[label=roadmap]{Where This Topic Sits}
+
+This topic is part of the companion slides for the website lesson of the same number, and the two tell the same story in the same notation. The website is the guided path you work through first; these slides are the in-depth reference, with the definitions stated carefully, the reasoning shown step by step, and more exercises than the website carries. Work through the predict-first question before you read on, because committing to a first answer is what makes the correction stick. Every dataset in this deck is an original synthetic teaching construction, generated with a stated seed and shipped with the code that produced every number you will see. \FSSynthetic
+
+\FSID{E5.3}
+\end{frame}
+
+\section{Windows: trading noise for smoothness}
+
+\begin{frame}[label=s1-concept]{Windows: trading noise for smoothness: The Core Idea}
+
+A moving average replaces each value by the mean of a window of nearby values, which reduces noise at the cost of blurring sharp changes. A wider window smooths more but reacts more slowly and loses more points at the ends. The window should match the purpose: a 12-month window on monthly data averages over a full seasonal cycle, while a 3-month window merely calms month-to-month jitter.
+
+$\bar{y}_t^{(k)} = \frac{1}{k}\sum_{j} y_{t+j}$
+
+\FSID{E5.3.1}
+\end{frame}
+
+\begin{frame}[label=s1-intuition]{Windows: trading noise for smoothness: Intuition}
+
+Smoothing is turning down the static so the melody is audible. Turn it down too far and the melody itself fades.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.3.1}
+\end{frame}
+
+\begin{frame}[label=s1-example]{Windows: trading noise for smoothness: Worked Example}
+
+Synthetic example with the invented series 102, 108, 105, 112, ...: the first 3-month average is (102 + 108 + 105)/3 = 105.0. The jitter between 108 and 105 is softened, while the upward drift remains visible in later windows, ending at (130 + 136 + 133)/3 = 133.0. \FSSynthetic
+
+\FSID{E5.3.1}
+\end{frame}
+
+\begin{frame}[label=s1-pitfall]{Windows: trading noise for smoothness: Pitfall and Practice}
+
+\begin{fscaution}Choosing a window after peeking at which one gives the prettiest story is a mild form of cherry-picking. State the window and reason in advance.\end{fscaution}
+
+\textbf{Practice.} Compute the 3-month average of synthetic values 90, 99, 105.
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.3.1}
+\end{frame}
+
+\section{Trailing versus centred averages}
+
+\begin{frame}[label=s2-concept]{Trailing versus centred averages: The Core Idea}
+
+A trailing average uses only current and past values, so it is available in real time and can feed a forecast, but it lags behind turning points. A centred average uses values on both sides, so it aligns with the middle month and is better for describing history, but it cannot be computed for the most recent months. The same numbers therefore serve different masters: description versus prediction.
+
+$\text{trailing: } \frac{y_{t-2}+y_{t-1}+y_t}{3};\quad \text{centred: } \frac{y_{t-1}+y_t+y_{t+1}}{3}$
+
+\FSID{E5.3.2}
+\end{frame}
+
+\begin{frame}[label=s2-intuition]{Trailing versus centred averages: Intuition}
+
+Centred is a historian with the full archive; trailing is a forecaster who cannot see tomorrow. Confusing them leaks the future.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.3.2}
+\end{frame}
+
+\begin{frame}[label=s2-example]{Trailing versus centred averages: Worked Example}
+
+Synthetic example: values 102, 108, 105 give a centred average of 105.0 assigned to the middle month (108), and the same 105.0 as a trailing average assigned to the third month (105). The value is identical; the timestamp and the information allowed are not. \FSSynthetic
+
+\FSID{E5.3.2}
+\end{frame}
+
+\begin{frame}[label=s2-pitfall]{Trailing versus centred averages: Pitfall and Practice}
+
+\begin{fscaution}Using centred averages inside a forecasting pipeline silently uses future values. Any feature for time t must be computable from data up to t.\end{fscaution}
+
+\textbf{Practice.} For the most recent month, which average can you compute today?
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.3.2}
+\end{frame}
+
+\section{Detrending with a moving average}
+
+\begin{frame}[label=s3-concept]{Detrending with a moving average: The Core Idea}
+
+Subtracting a long moving average from the series removes the slow trend and leaves seasonal plus noise movement, which is easier to inspect. With monthly data, a centred 12-month average (usually a 2x12 average to centre it exactly) estimates trend while cancelling seasonality. The detrended series should hover around zero if the trend estimate is doing its job.
+
+$d_t = y_t - \bar{y}_t^{(12)}$
+
+\FSID{E5.3.3}
+\end{frame}
+
+\begin{frame}[label=s3-intuition]{Detrending with a moving average: Intuition}
+
+Detrending is subtracting the tide to study the waves. What remains should be pattern plus splash, not slope.
+
+Keep the intuition and the formula side by side in your mind: the formula is the intuition made precise, and whenever the symbols start to feel abstract, return to the picture in words and check that the two still agree. That habit, more than any single result, is what this topic is training.
+
+\FSID{E5.3.3}
+\end{frame}
+
+\begin{frame}[label=s3-example]{Detrending with a moving average: Worked Example}
+
+Synthetic example: if July sales are 148 (thousand dollars, invented) and the centred 12-month average around July is 130, the detrended value is +18. Repeating this for several Julys and averaging gives an estimate of July's seasonal effect. \FSSynthetic
+
+\FSID{E5.3.3}
+\end{frame}
+
+\begin{frame}[label=s3-pitfall]{Detrending with a moving average: Pitfall and Practice}
+
+\begin{fscaution}A short window used for detrending absorbs part of the seasonal pattern into the 'trend', shrinking the seasonal estimates. Match the window to the period.\end{fscaution}
+
+\textbf{Practice.} December value 160, centred annual average 140: detrended value?
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.3.3}
+\end{frame}
+
+\section{Prompt, Code, Result}
+
+\begin{frame}[label=figure]{The Synthetic Series at a Glance}
+
+The figure shows mean synthetic monthly values by calendar month, computed by the shipped Python script from the shipped data file, so the picture and the numbers can never drift apart. \FSSynthetic
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=0.86\textwidth,height=5.2cm,xlabel={Calendar month},ylabel={Mean synthetic value},xtick={1,3,5,7,9,11},grid=both,grid style={FSGrey!25}]
+
+\addplot[FSBlue,thick,mark=*] table[x=month,y=mean_y,col sep=comma]{data/fig_month.csv};
+
+\end{axis}\end{tikzpicture}\end{center}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=prompt]{Prompt to Copilot (1 of 2)}
+
+Copy-ready plain text (1 of 2): paste both parts together into Copilot (CUHK account), after the five-clause contract (Topic 1.4; revisited in Topic 1.9); synthetic or approved open data only.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+I am a student analysing a synthetic teaching dataset for topic E5.3 (Moving Averages and Smoothing). The file 'data/synthetic.csv' (scoped: E5_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Compute 3-month trailing, 3-month centred and 12-month moving averages for a synthetic 36-month series in R and Python; plot raw versus smoothed and report end-point losses..
+\end{lstlisting}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=prompt-continued]{Prompt to Copilot (2 of 2, continued)}
+
+Copy-ready plain text (2 of 2, continued): paste immediately after part 1, joining the two parts with a single space.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+\end{lstlisting}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=code-py]{Python Code (Checked by Running)}
+
+AI-generated code, checked by running with Python 3.12.3 (standard library). Note the sample standard deviation uses denominator $n-1$ (ddof $=1$), matching R.
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single]{code/analysis.py}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=code-r]{R Code (Checked by Running)}
+
+AI-generated code, checked by running with R 4.3.3 (base R). R's \texttt{sd} also uses denominator $n-1$; \texttt{acf} divides by the full-sample variance, the same convention as the Python calculation here.
+
+\lstinputlisting[language=Rlang,basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single]{code/analysis.R}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=out-py]{Python Output (Verbatim)}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/python.txt}
+
+Read the output in order: counts first, then centre and spread, then dependence, then the group means. If any count surprises you, stop and fix the data before interpreting anything else.
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=out-r]{R Output (Verbatim) and Comparison}
+
+\lstinputlisting[basicstyle=\ttfamily\small,breaklines=true,frame=single]{outputs/r.txt}
+
+The two outputs agree, as they should: same data, same definitions, same denominators. When R and Python disagree in your own work, the cause is almost always a default --- a denominator, a quantile type, a continuity correction --- so name the default before you trust either number.
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[label=cross]{C.R.O.S.S. Audit}
+
+\begin{itemize}\fsitems[0.7em]
+
+\item \textbf{Check the data:} counts, missing codes and units printed first and matching the dictionary.
+
+\item \textbf{Reproduce:} rerun both scripts; outputs must match the verbatim listings exactly.
+
+\item \textbf{Observe assumptions:} name what the method assumes and where you checked it.
+
+\item \textbf{Separate:} results, interpretation and assumptions stated in separate sentences.
+
+\item \textbf{Scope:} no causal claim beyond what the design supports; synthetic data, teaching conclusions only.
+
+\end{itemize}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[label=transfer]{Method-Transfer Exercise}
+
+Adapt the prompt in this deck to a new synthetic dataset of your own design: change the context, the sample size and one assumption, then run both the R and Python versions. Explain in one sentence which default or assumption changed the result most, and finish with a one-sentence C.R.O.S.S. audit of your own output.
+
+{\color{FSGrey}\small(Answer after the Stop gate, in the self-study build.)}
+
+\FSID{E5.3}
+\end{frame}
+
+% FS-STAGE: stop gate
+\begin{frame}[label=stop-gate]{Stop: Attempt Every Practice Question First}
+Attempt every \FSKey{Practice} question in this topic, and the method-transfer exercise above, in writing before reading on. The worked answers follow in the self-study build only, so that your first attempt is genuinely your own; compare methods, not just final numbers, and note where your reasoning differed.
+\FSID{E5.3}
+\end{frame}
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s1-pitfall
+\begin{frame}[label=answer-1]{Answer: Windows: trading noise for smoothness}
+\FSAnswer{(90 + 99 + 105)/3 = 98.}
+\FSID{E5.3.1}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s2-pitfall
+\begin{frame}[label=answer-2]{Answer: Trailing versus centred averages}
+\FSAnswer{Only the trailing average; the centred one needs next month's value.}
+\FSID{E5.3.2}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame s3-pitfall
+\begin{frame}[label=answer-3]{Answer: Detrending with a moving average}
+\FSAnswer{+20, suggesting a positive December seasonal effect if it repeats.}
+\FSID{E5.3.3}
+\end{frame}
+\fi
+
+\ifFSselfstudy
+% FS-STAGE: answer (self-study only); moved verbatim from frame transfer
+\begin{frame}[label=answer-4]{Answer: Method-Transfer Exercise}
+\FSAnswer{A complete answer states the new data dictionary, prints counts first, names every changed assumption, reports both outputs, and scopes the conclusion to the synthetic design.}
+\FSID{E5.3}
+\end{frame}
+\fi
+
+
+\begin{frame}[fragile,label=card]{Prompt Card}
+
+\begin{fspromptcard}State the file, rows, columns, types, units and missing codes; state the question and method; ask for R and Python with packages named; print counts first; state seeds; check assumptions; separate results, interpretation and assumptions; no causal language unless the design supports it; end with three checks. Synthetic or approved open data only.\end{fspromptcard}
+
+\FSID{E5.3}
+\end{frame}
+
+\section{Appendix: Copy-Ready Prompts}
+
+\begin{frame}[fragile,label=copy-appendix]{Appendix: Copy-Ready Prompts}
+
+Every prompt in this topic is collected here as plain text in a listing block, so you can copy each one directly from these slides into Copilot (CUHK account) without opening any other file. Paste the five-clause contract (Topic 1.4; revisited in Topic 1.9) first, then the improved prompt. Synthetic or approved open data only.
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=copy-improved]{Copy-Ready: Improved Prompt}
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+
+I am a student analysing a synthetic teaching dataset for topic E5.3 (Moving Averages and Smoothing). The file 'data/synthetic.csv' (scoped: E5_3/synthetic.csv) has 36 rows and 3 columns: t (month index 1-36), y (synthetic monthly measure), group (A or B). There are no missing-value codes. My task is: Compute 3-month trailing, 3-month centred and 12-month moving averages for a synthetic 36-month series in R and Python; plot raw versus smoothed and report end-point losses.. Please write R code (base R) and Python code (standard library) that: (1) prints n and missing counts first; (2) states the seed and every assumption; (3) computes the summaries and checks the assumptions the method needs; (4) presents results, interpretation and assumptions separately, with no causal language unless the design supports it; (5) ends with three checks I should perform. Follow the five-clause prompt contract (Topic 1.4; revisited in Topic 1.9). Synthetic data only.
+
+\end{lstlisting}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[fragile,label=copy-weak-follow]{Copy-Ready: Weak Prompt and Follow-Ups}
+
+The weak prompt below is shown only so that you can recognise and avoid it: it names no file, no variable, no method and no check.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Analyse this data and tell me the answer.
+\end{lstlisting}
+
+Follow-up prompts, to paste one at a time after the improved prompt:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=true,upquote=true,frame=single]
+Explain each assumption check in plain words.
+Rerun with a new seed and report what changes.
+Cross-check the R and Python defaults (sd denominator, autocorrelation definition).
+\end{lstlisting}
+
+\FSID{E5.3}
+\end{frame}
+
+\begin{frame}[label=credits]{Credits and Data Sources}
+
+\begin{itemize}\fsitems[0.75em]
+
+\item All datasets in this topic are original synthetic teaching constructions (seed 2533), shipped in the topic data folder with code, verbatim outputs and expected values. \FSSynthetic
+
+\item Examples and wording are our own; no adapted textbook material is used in this deck.
+
+\item Code checked by running: R 4.3.3 (base R) and Python 3.12.3 (standard library).
+
+\end{itemize}
+
+\FSID{E5.3}
+\end{frame}
