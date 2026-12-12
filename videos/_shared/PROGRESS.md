@@ -128,3 +128,28 @@ Pilots accepted as-is; TTS voice avocado_v2:MAI_03 = series voice; 720p ~4-4.7MB
 - T2_7 independent QA PASS; register QA_PASSED_PENDING_RELEASE (14 total).
 - GitHub backup started 2026-12-12: shared/manifest commit 0bee0e9e, T1_2 part00 2f43232b; remaining 15-video assets pushing per-file (413 limit), commits in reports/GITHUB_BACKUP_COMMITS.log.
 - GitHub backup PAUSED per Kan method choice pending: connector UTF-8 only; b64-part pushes stopped mid-way (see reports/GITHUB_BACKUP_COMMITS.log). Staging+manifest ready in github_backup_stage/. Binary route pending SSH deploy key (VM public key to Kan) or Kan alternative. Text assets partially pushed.
+- GitHub text backup complete 2026-12-12: videos/ in TDLEG-FlippedStat has all 15 QA-passed text asset sets + _shared + manifest; bulk commit ea7dd47d verified read-back. Binaries pending deploy key (partial b64 for T1_2-T2_3 already in repo).
+- T2_6 S1 fix rerendered sha c8a56d62 linter0; targeted re-QA dispatched.
+- T2_6 re-QA PASS; register QA_PASSED_PENDING_RELEASE (15 total); text backup pushed fc38f21a, binary in manifest pending deploy key.
+- T2_8 final 283.8s gates pass (producer); independent QA dispatched.
+- T2_8 independent QA PASS; register QA_PASSED_PENDING_RELEASE (16). Text backup push approval expired (not performed); staged ready /tmp/t28.bin, retry only on Kan approval.
+- T3_2 final 251.5s gates pass (producer); independent QA dispatched.
+- T3_2 independent QA FAIL S2 B09 overlap/wrong signpost n; fix dispatched.
+- T3_2 S2 fix rerendered sha e4476455; targeted re-QA dispatched.
+- T3_2 re-QA PASS; register QA_PASSED_PENDING_RELEASE (17). Text backup T2_8+T3_2 staged pending Kan approval (prior card expired).
+- T3_1 final 260.2s gates pass (producer); independent QA dispatched.
+- T3_1 independent QA PASS; register QA_PASSED_PENDING_RELEASE (18). Text backup pending approval staged.
+- T3_4 final 271.5s gates pass (producer; deck3.4 Position/boxplot, 3.5 is spread); independent QA dispatched.
+- T3_4 independent QA PASS; register QA_PASSED_PENDING_RELEASE (19). Text backup pending approval staged.
+- T3_3 final 260.7s gates pass (producer); independent QA dispatched.
+- T3_3 independent QA FAIL S2 B04/B09 collisions; fix dispatched.
+- T3_5 final 262.2s gates pass (producer; deck3.5 Measures spread); independent QA dispatched.
+- T3_5 independent QA PASS; register QA_PASSED_PENDING_RELEASE (20). Text backup pending approval staged.
+- T3_6 final 274.5s gates pass (producer); independent QA dispatched.
+- T3_6 independent QA FAIL S2 B06/B08 collisions; fix dispatched.
+- T3_7 final 287.5s gates pass (producer); independent QA dispatched.
+- T3_7 independent QA PASS; register QA_PASSED_PENDING_RELEASE (21). Text backup pending approval staged.
+- T3_3 S2 fix rerendered sha d08f9730; targeted re-QA dispatched.
+- T3_3 re-QA PASS; register QA_PASSED_PENDING_RELEASE (22). Text backup pending approval staged.
+- T3_6 S2 fix rerendered sha11865e94; targeted re-QA dispatched.
+- T3_6 re-QA PASS; register QA_PASSED_PENDING_RELEASE (23). Text backup pending approval staged.
