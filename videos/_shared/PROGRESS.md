@@ -126,3 +126,5 @@ Pilots accepted as-is; TTS voice avocado_v2:MAI_03 = series voice; 720p ~4-4.7MB
 - T2_6 independent QA FAIL 2xS1 (B05 SE/MOE equation, B02 linter hit masked by gate-tool \% bug). Gate tool fixed (escaped percent), fleet linter re-audit: all 14 QA-passed/pilot 0 hits, only T2_6 1 hit. Fix dispatched.
 - T2_7 final 247.5s gates pass (producer, awareness-only); independent QA dispatched.
 - T2_7 independent QA PASS; register QA_PASSED_PENDING_RELEASE (14 total).
+- GitHub backup started 2026-12-12: shared/manifest commit 0bee0e9e, T1_2 part00 2f43232b; remaining 15-video assets pushing per-file (413 limit), commits in reports/GITHUB_BACKUP_COMMITS.log.
+- GitHub backup PAUSED per Kan method choice pending: connector UTF-8 only; b64-part pushes stopped mid-way (see reports/GITHUB_BACKUP_COMMITS.log). Staging+manifest ready in github_backup_stage/. Binary route pending SSH deploy key (VM public key to Kan) or Kan alternative. Text assets partially pushed.
