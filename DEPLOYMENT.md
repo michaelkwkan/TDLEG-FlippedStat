@@ -1,17 +1,17 @@
 # FlippedStat deployment bookkeeping
 
 ## Current deployed version
-- Version: v11.33 (Expo teacher trial + companion slides sync, 2026-12-11)
-- Deployed: 2026-12-11 (HKT)
+- Version: v11.32.1 (Expo edition + lesson videos gallery/embeds)
+- Deployed: 2026-12-14 (HKT)
 - Public site (poster URL): https://michaelkwkan.github.io/TDLEG-FlippedStat/
 - Expo-frozen snapshot: https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/
-- Source standalone file: FlippedStat_v11.33_standalone.html
-  - Bytes: 23,883,588
-  - SHA-256: cc9072a1ffba27abf07d6f320cda6e47e8d4ccc638337dc61f6bf5540a6c0e18
+- Source standalone file: FlippedStat_v11.32.1_standalone.html
+  - Bytes: 23,888,750
+  - SHA-256: 8ffec9ce34c68ed6149ad200b5f0bc429871d7404bc801e68923bfd2a7811301
 
 ## Versioning policy (Kan, 2026-12-11)
 Two tracks are kept:
-1. **Expo version** — v11.32, frozen once deployed and tested. It is preserved
+1. **Expo version** — v11.32.1, frozen once deployed and tested. It is preserved
    permanently under `expo/` in this repository and is never overwritten by
    development builds. The site root serves this Expo version through the
    Teaching and Learning Innovation Expo (15 December 2026), because the
@@ -34,17 +34,13 @@ identical frozen copy (loader + parts).
 To reconstruct the standalone file locally:
 
 ```sh
-cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.33_standalone.html
-sha256sum FlippedStat_v11.33_standalone.html
+cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32.1_standalone.html
+sha256sum FlippedStat_v11.32.1_standalone.html
 ```
 
 ## Student assets
-`assets/` contains student-useful R/Python scripts, LaTeX sources, prompts,
-datasets and outputs (see `assets/README.md`). Companion slide PDFs are
-under `slides/topics/` (420 PDFs, 210 decks; Topic 1.4 withheld pending
-official wording), linked from topic pages. PDFs are ASCII85-encoded
-real PDFs (directly viewable, content-type application/pdf) so they can
-be published through the text-only upload route.
+`assets/` contains student-useful R/Python scripts, prompts, datasets and
+outputs (see `assets/README.md`). Slide PDFs/.tex follow after slide fixes.
 
 ## Previous versions
 - v11.31 (2026-12-11): Perplexity round 2 complete; first live deployment
@@ -60,9 +56,12 @@ be published through the text-only upload route.
 5. Verify each part on the public site (HTTP 200 and exact byte size).
 
 ## Hotfix note (2026-12-11)
-Companion-slides bar was hidden in v11.32; unhidden in v11.33 now that
-slide PDFs are uploaded (Topic 1.4 shows a withheld note instead).
+Companion-slides bar is hidden until slide PDFs are uploaded (its links
+would otherwise 404); this also fixes a replication bug in the earlier
+collapsing code. Reversible when PDFs are published.
 
-## Slides sync 2026-12-11
-Kan instructed syncing newest slides/assets for Expo teachers, superseding
-the v11.32 freeze for this update: root and `expo/` both serve v11.33.
+## v11.32.1 lesson videos (2026-12-14)
+- #videos gallery + per-topic YouTube embeds (click-to-load facade) + demo watch step.
+- Primary viewing: YouTube playlist https://www.youtube.com/playlist?list=PLfaEdJoIJSKc (@cuhk.sta.elearn). At build time 5 videos published (Topics 1.2, 1.3, 1.5, 1.6, 1.7); remaining 42 uploading in batches, gallery structure ready.
+- GitHub videos/ contains partial base64 backup chunks pushed before the YouTube decision; GitHub is backup only, not primary viewing. Full 47-video backup continues in batches.
+- Standalone SHA-256: 8ffec9ce34c68ed6149ad200b5f0bc429871d7404bc801e68923bfd2a7811301 (23,888,750 bytes).
