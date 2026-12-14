@@ -1,15 +1,14 @@
 # FlippedStat deployment bookkeeping
 
 ## Current deployed version
-- Version: v11.32.1 (Expo edition + lesson videos gallery/embeds, all 47 videos)
-- Deployed: 2026-12-14 (HKT) — root promoted to the 47/47-video build on Kan's
-  Expo decision (2026-12-14); root now differs from the frozen `expo/` copy,
-  which permanently preserves the 5-video Expo edition.
+- Version: v11.32.2 (companion-slides bar restored; Topic 1.4 has no deck yet)
+- Deployed: 2026-12-14 (HKT) — root only; `expo/` stays the frozen 5-video
+  Expo edition (see versioning policy below).
 - Public site (poster URL): https://michaelkwkan.github.io/TDLEG-FlippedStat/
 - Expo-frozen snapshot: https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/
-- Source standalone file: FlippedStat_v11.32.1_standalone.html
-  - Bytes: 23,893,577
-  - SHA-256: d89f407530a118ccb956829ce1ef7540f38372044e9222ec11b50a3a599acd95
+- Source standalone file: FlippedStat_v11.32.2_standalone.html
+  - Bytes: 23,893,617
+  - SHA-256: a9d12aa0f00cddaae02f6a69425ba66ad8a18754f038087e05a1f7ec817d79c0
 
 ## Versioning policy (Kan, 2026-12-11)
 Two tracks are kept:
@@ -36,8 +35,8 @@ identical frozen copy (loader + parts).
 To reconstruct the standalone file locally:
 
 ```sh
-cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32.1_standalone.html
-sha256sum FlippedStat_v11.32.1_standalone.html
+cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32.2_standalone.html
+sha256sum FlippedStat_v11.32.2_standalone.html
 ```
 
 ## Student assets
@@ -57,10 +56,15 @@ outputs (see `assets/README.md`). Slide PDFs/.tex follow after slide fixes.
    Never overwrite `expo/` with a development build.
 5. Verify each part on the public site (HTTP 200 and exact byte size).
 
-## Hotfix note (2026-12-11)
-Companion-slides bar is hidden until slide PDFs are uploaded (its links
-would otherwise 404); this also fixes a replication bug in the earlier
-collapsing code. Reversible when PDFs are published.
+## Hotfix note (2026-12-11) — reversed in v11.32.2 (2026-12-14)
+Companion-slides bar was hidden until slide PDFs were uploaded (its links
+would otherwise 404); this also fixed a replication bug in the earlier
+collapsing code. Reversed in v11.32.2: the fs131 `topicMeta` hide was
+replaced with an un-hide (idempotent guard kept), because the PDFs are
+published — 210 of 211 topics have `main.pdf` + `main-selfstudy.pdf` live
+on GitHub Pages (only W01/T1_4 missing, Topic 1.4 HOLD, produces nothing).
+Topic 1.4 was also removed from the fs15 DECKS map so its bar shows the
+honest "no deck yet" note instead of a dead link.
 
 ## v11.32.1 lesson videos (2026-12-14)
 - #videos gallery + per-topic YouTube embeds (click-to-load facade) + demo watch step.
@@ -82,3 +86,35 @@ collapsing code. Reversible when PDFs are published.
   the frozen 5-video Expo edition (SHA-256
   8ffec9ce34c68ed6149ad200b5f0bc429871d7404bc801e68923bfd2a7811301) and was not
   touched by this push.
+
+## v11.32.2 companion slides restored (2026-12-14)
+- Root only; `expo/` untouched (frozen 5-video Expo edition, SHA-256
+  8ffec9ce34c68ed6149ad200b5f0bc429871d7404bc801e68923bfd2a7811301).
+- Diagnosis: the slide PDFs were already on GitHub (210/211 topics, both
+  builds, direct links HTTP 200); the website's own fs131 layer hid every
+  `.fs15-deck` bar (`display:none` + `aria-hidden`) on topic pages, so Kan
+  could not find them. No re-upload of the 420 PDFs was needed.
+- Changes vs v11.32.1 (47-video build d89f4075): fs131 `topicMeta` un-hides
+  the bar (guard kept); DECKS drops Topic 1.4 (no remote PDF, HOLD);
+  user-visible version markers bumped to v11.32.2 (title, footer, About,
+  release-history edition line, #teachers/#videos titles). Video embeds,
+  playlist URL and all 47 demo URLs unchanged. Audit-trail strings that
+  record v11.32.1 as history (FSE_DATA version, fs132 layer comment) left
+  as-is. Standalone SHA-256:
+  a9d12aa0f00cddaae02f6a69425ba66ad8a18754f038087e05a1f7ec817d79c0
+  (23,893,617 bytes).
+- Slide refresh in the same window: `slides/topics/W04/T4_2/main.pdf` +
+  `main-selfstudy.pdf` re-uploaded (Ghostscript-compressed, same settings
+  as the Dec 11 batch) — local rebuild of 2026-12-13 corrects the
+  rescaling text ("ten times flatter … slope divided by ten" was "ten
+  times steeper"); remote copy was stale. All other remote PDFs verified
+  against local builds: same version string and page count for all 420,
+  and extracted-text comparison shows only Ghostscript line/glyph
+  extraction artefacts in 124 files (e.g. φ̂ codepoint, ½ fraction order),
+  no content change.
+- Inventory: 211 local topics, 422 PDFs; remote 210 topics × 2 PDFs.
+  Missing remote: W01/T1_4 only (HOLD, correct). `slides/view.html`
+  (base64 `.b64` viewer) exists but only 51 topics have `.b64` files and
+  the website does not link to it; direct PDF links are the live format.
+- Live verification after deploy: loader + 6 parts (byte sizes + joined
+  SHA-256), all 422 slide URLs HEAD-checked, sample topic bars live.
