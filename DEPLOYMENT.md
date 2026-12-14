@@ -1,14 +1,15 @@
 # FlippedStat deployment bookkeeping
 
 ## Current deployed version
-- Version: v11.32.2 (companion-slides bar restored; Topic 1.4 has no deck yet)
-- Deployed: 2026-12-14 (HKT) — root only; `expo/` stays the frozen 5-video
-  Expo edition (see versioning policy below).
+- Version: v11.32.3 (P0 pilot-audit fixes, 47 embedded videos + 7 newer-video notes)
+- Deployed: 2026-12-14 (HKT) — root promoted to the v11.32.3 build on Kan's
+  approval (2026-12-14 17:48 HKT); root now differs further from the frozen
+  `expo/` copy, which permanently preserves the 5-video Expo edition.
 - Public site (poster URL): https://michaelkwkan.github.io/TDLEG-FlippedStat/
 - Expo-frozen snapshot: https://michaelkwkan.github.io/TDLEG-FlippedStat/expo/
-- Source standalone file: FlippedStat_v11.32.2_standalone.html
-  - Bytes: 23,893,617
-  - SHA-256: a9d12aa0f00cddaae02f6a69425ba66ad8a18754f038087e05a1f7ec817d79c0
+- Source standalone file: FlippedStat_v11.32.3_standalone.html
+  - Bytes: 23,897,581
+  - SHA-256: 2856ace860cea150927f788e50d7bdc83f7003b786389e6e3838e457b338853b
 
 ## Versioning policy (Kan, 2026-12-11)
 Two tracks are kept:
@@ -35,8 +36,8 @@ identical frozen copy (loader + parts).
 To reconstruct the standalone file locally:
 
 ```sh
-cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32.2_standalone.html
-sha256sum FlippedStat_v11.32.2_standalone.html
+cat part-1.txt part-2.txt part-3.txt part-4.txt part-5.txt part-6.txt > FlippedStat_v11.32.3_standalone.html
+sha256sum FlippedStat_v11.32.3_standalone.html
 ```
 
 ## Student assets
@@ -118,3 +119,45 @@ honest "no deck yet" note instead of a dead link.
   the website does not link to it; direct PDF links are the live format.
 - Live verification after deploy: loader + 6 parts (byte sizes + joined
   SHA-256), all 422 slide URLs HEAD-checked, sample topic bars live.
+
+## v11.32.3 P0 pilot-audit fixes (2026-12-14, root only; rebased on live v11.32.2)
+- Rebase note: a first v11.32.3 draft built from v11.32.1 (SHA a54fd291...,
+  23,897,506 bytes) was NEVER deployed — a concurrent v11.32.2 deploy landed
+  on root mid-build (main head e2ec9e69 -> 5a478a5d) and the draft was
+  discarded. This build re-applies the v11.32.3 changes on the live v11.32.2
+  base (SHA a9d12aa0...), keeping v11.32.2's topicMeta un-hide verbatim.
+- P0-1 companion slides: the two links are now labelled "Teaching slides
+  (PDF)" vs "Self-study slides with answers (PDF)" (fs15 bar and fs124
+  E5/C2/C3/C4 rewrite alike). Verified live: all 210 slide topics x 2 PDFs
+  = 420 x HTTP 200 `application/pdf` (repo `slides/topics/`, 2026-12-14);
+  the 211th topic, 1.4 (HOLD), 404s on both PDFs as expected. Topic 1.4
+  handling changed vs v11.32.2 (which dropped it from DECKS, showing the
+  "no deck yet" note): 1.4 is back in DECKS with a bar() special case showing
+  an honest HOLD note with NO links. The 34 E5/C2/C3/C4 topics are wired by
+  the fs124 runtime rewrite (not by the fs15 DECKS map); all 211 topics with
+  decks now show working links. Render-checked desktop + mobile (206/206
+  checks): bar visible, labelled, two links, no replication.
+- P0-2 seven newer videos NOT embedded (Kan 2026-12-14: no website addition
+  for these in this pass): fs134 layer adds an honest per-topic note on
+  #t/6.7, #t/7.2, #t/7.4, #t/7.5, #t/7.7, #t/7.8, #t/7.9 with the direct
+  youtu.be link (6.7 SzkR5L6vR7Q, 7.2 H-w5bqzflg4, 7.4 TCeRAz4DngQ,
+  7.5 SSnjAoK3sZA, 7.7 dmSUuaNvG-E, 7.8 0XwDjPQ2pro, 7.9 rGfKQzQUJsM)
+  and a #videos count note: 47 videos embedded here, 54 on the playlist.
+  6.4 left in the registry as-is (targeted re-QA pending).
+- P1-1 thumbnail fallback: facade image hides itself on load error, leaving
+  the solid #111 background with the legible "Watch" button (verified with
+  thumbnails blocked).
+- Not done in this pass (per brief): P1 grouping/durations on #videos,
+  demo-bar changes.
+- Standalone SHA-256: 2856ace860cea150927f788e50d7bdc83f7003b786389e6e3838e457b338853b (23,897,581 bytes).
+- Root-vs-expo divergence (explicit): root serves this v11.32.3 build;
+  `expo/` remains the frozen 5-video Expo edition v11.32.1 (SHA-256
+  8ffec9ce34c68ed6149ad200b5f0bc429871d7404bc801e68923bfd2a7811301) and was not
+  touched by this push. The poster QR points at root; expo/ is the permanent
+  record of what Expo visitors saw.
+- Build: `website_rebuild/build/build_v11323.py` (rebased) from the live
+  v11.32.2 standalone (SHA a9d12aa0...); fs134 layer
+  `website_rebuild/build/fs134_layer.html`; render test
+  `website_rebuild/build/test_v11323.py` (206/206 desktop+mobile);
+  essentials checkpoint `website_rebuild/backup/FlippedStat_essentials_v11.32.3.*`
+  (restore-tested: standalone hash matches).
