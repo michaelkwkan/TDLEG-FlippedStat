@@ -45,3 +45,35 @@ sha256sum compiled/FlippedStat_v12x_review_2026-12-15_46topics.html \
 All other files on this branch are stored whole (115 files, see
 `consistency-2026-12-17/GITHUB_BACKUP.md` in the workspace for the full
 manifest with bytes + SHA-256).
+
+## FULL standalone (added 2026-12-17, manifest v3)
+
+A third HTML build exceeds the transport limit, so it is stored the same
+way — byte-exact 4,000,000-byte chunks under
+`consistency-2026-12-17/build-v12x/`. This is the full-scope build (171
+rewritten topics plus the not-fully-rewritten assets: E5, C2, frozen
+v11.33 topics). It is NOT a replacement for the 171-topic standalone
+above; both builds are kept.
+
+### `consistency-2026-12-17/build-v12x/FlippedStat_v12x_FULL_standalone.html`
+- Full file: 12,415,026 bytes
+- SHA-256: `600d2b511e3e79764c9b195f29db1aecf457232f32c12fc1a071d042696d403d`
+- Parts:
+  - `FlippedStat_v12x_FULL_standalone.html.part-01` — 4,000,000 bytes — SHA-256 `997e88bbcb92090364f60f217d88cc0a8af51ad4dcdd71a88bceada837c1e794`
+  - `FlippedStat_v12x_FULL_standalone.html.part-02` — 4,000,000 bytes — SHA-256 `36866acde11dbda66455d0227f6129e0c6afb33458fb8961f0cadae564b6b18d`
+  - `FlippedStat_v12x_FULL_standalone.html.part-03` — 4,000,000 bytes — SHA-256 `220da57315dc942b1afa1aca021a9ea50b0180b9a6d140f179cb5a9abf27e624`
+  - `FlippedStat_v12x_FULL_standalone.html.part-04` — 415,026 bytes — SHA-256 `0e029e3dde3ccdcd5847e10532f9b31741d915c677b3fbc39e4ef7d21471f4b1`
+
+```sh
+# from the root of a checkout of branch rewrite-v12:
+cat consistency-2026-12-17/build-v12x/FlippedStat_v12x_FULL_standalone.html.part-* \
+  > consistency-2026-12-17/build-v12x/FlippedStat_v12x_FULL_standalone.html
+sha256sum consistency-2026-12-17/build-v12x/FlippedStat_v12x_FULL_standalone.html
+# expected: 600d2b511e3e79764c9b195f29db1aecf457232f32c12fc1a071d042696d403d
+```
+
+Note: the manifest v3 (`BUILD_MANIFEST.txt`, 174,706 bytes) records this
+file's whole-file hash in its section 19; the manifest's section 2 row for
+`REASSEMBLY.md` still records the pre-append hash (2,643 bytes) — the
+append above is the authorised v3 update, recorded in
+`consistency-2026-12-17/GITHUB_BACKUP_MANIFEST3.md`.
