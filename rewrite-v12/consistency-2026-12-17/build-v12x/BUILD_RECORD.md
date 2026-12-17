@@ -201,6 +201,32 @@ containers with 0 errors and 0 page errors.
   (171 "Companion slides for Topic" strings) and the 342 PDF links
   are the correct evidence; the checker was fixed afterwards.
 
+### Playwright run 5 (patched build, 2026-12-17 ~11:36 HKT) — DONE, MathJax count confirmed
+
+- VM load at start: 1-min 3.55, 5-min 0.85, 15-min 0.29 (VM had just
+  rebooted; no ffmpeg/video-render processes running). The run
+  completed on the first poll cycle — no 10-minute wait.
+- **890 `mjx-container`, 0 `mjx-merror`, 0 page errors, 0 console
+  errors, 0 failed requests.** The boldsymbol fallback fix is now
+  confirmed on the full page, not only on the minimal test page.
+- Full counts (run 5, `verify_results.json` overwritten by this run;
+  run 1's file is preserved at `/tmp/verify_results_run1.json` on the
+  VM only): readyState complete; **171/171 sections**; **53/53 chart
+  hosts, 159 SVGs**; **115 Extension boxes**; **259 blockquotes**;
+  **183 Study time headers** (strong-element count); 171 slides bars;
+  171 video lines; 93 YouTube links; 342 slide PDF links; 24 topics
+  with a "No video for this topic" note, 26 with an "awaiting upload
+  approval" note (78 topics with no YouTube link); no `⟦` in text.
+- Checker note (same class as the run-1 slidesBars bug, not a content
+  defect): run 5 lists 46 `badTopics` — all of E2/E3/E4. The checker
+  counts Study time only in `<strong>` elements, but E2/E3/E4 topics
+  render it as a plain paragraph (`<p>Study time: 60 min</p>`), while
+  W7–W14/E1 render it bold. Verified directly in the file: all 171
+  topics contain the literal text "Study time" (230 occurrences
+  total), and all 46 E2/E3/E4 topics have one. Slides bars and video
+  lines are 171/171 by the same run, so no topic is actually missing
+  any of the three elements. No rebuild was triggered by this finding.
+
 ## Known limitations / open items
 
 1. Full-page MathJax container count on the patched build unmeasured
