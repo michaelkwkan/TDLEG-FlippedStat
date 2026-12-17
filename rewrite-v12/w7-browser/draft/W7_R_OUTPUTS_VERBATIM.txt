@@ -1,0 +1,836 @@
+# Verbatim R output — W7_R_SCRIPTS.R
+# R version: R 4.3.3 (2024-02-29) — Rscript --vanilla, fresh session per block
+# Working directory: w7-browser/draft
+# Method: each labelled block run exactly as written (no code edits);
+#   preceded only by pdf(NULL) so plot calls do not open a graphics device.
+# Blocks: 35
+
+==============================================================================
+# [R 7.1-A] Checking pre-check arithmetic with base R
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+6 * 6                      # item 1: ordered outcomes for two dice
+choose(5, 2)               # item 6: 5C2
+EX <- 5; 2 * EX + 3        # item 7: E[2X + 3] when E[X] = 5
+# item 2: memorylessness of an exponential wait with mean 10 minutes
+rate <- 1 / 10
+p_more_than_5_fresh <- pexp(5, rate, lower.tail = FALSE)
+p_more_than_5_after_15 <- pexp(20, rate, lower.tail = FALSE) /
+                          pexp(15, rate, lower.tail = FALSE)
+c(fresh = p_more_than_5_fresh, after_15 = p_more_than_5_after_15)
+
+## Verbatim console output:
+[1] 36
+[1] 10
+[1] 13
+    fresh  after_15 
+0.6065307 0.6065307
+
+==============================================================================
+# [R 7.1-B] Preview: 100 simulated studies of mean sleep, n = 16 each
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+set.seed(7106)                      # same seed as R 7.6-A
+mu <- 7; sigma <- 1.2; n <- 16; studies <- 100
+tstar <- qt(0.975, df = n - 1)
+miss <- logical(studies)
+for (i in 1:studies) {
+  x  <- rnorm(n, mean = mu, sd = sigma)
+  se <- sd(x) / sqrt(n)
+  lower <- mean(x) - tstar * se
+  upper <- mean(x) + tstar * se
+  miss[i] <- (mu < lower) || (mu > upper)
+}
+sum(miss)                           # number of intervals that miss mu
+
+## Verbatim console output:
+[1] 6
+
+==============================================================================
+# [R 7.1-C] Extension: the sampling distribution of an 8-item score
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+p <- 0.75; k <- 8
+sqrt(k * p * (1 - p))          # SD of the score
+pbinom(5, size = k, prob = p)  # P(score <= 5)
+dbinom(8, size = k, prob = p)  # P(perfect score)
+
+## Verbatim console output:
+[1] 1.224745
+[1] 0.3214569
+[1] 0.1001129
+
+==============================================================================
+# [R 7.2-A] Sampling distribution of the mean: synthetic sleep, mu = 7.0, sigma = 1.2
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+set.seed(7201)
+mu <- 7.0; sigma <- 1.2; reps <- 2000
+
+means25 <- replicate(reps, mean(rnorm(25, mean = mu, sd = sigma)))
+c(mean_of_means = mean(means25), sd_of_means = sd(means25),
+  theory_se = sigma / sqrt(25))
+
+means5 <- replicate(reps, mean(rnorm(5, mean = mu, sd = sigma)))
+round(head(means5, 2), 2)            # the first two samples of five
+c(sd_of_means_n5 = sd(means5), theory_se_n5 = sigma / sqrt(5))
+
+hist(means25, breaks = 40, main = "2,000 sample means, n = 25",
+     xlab = "Mean sleep (h)")
+abline(v = mu, lwd = 2)
+
+## Verbatim console output:
+mean_of_means   sd_of_means     theory_se 
+    6.9968308     0.2404241     0.2400000 
+[1] 6.89 7.24
+sd_of_means_n5   theory_se_n5 
+     0.5376434      0.5366563
+
+==============================================================================
+# [R 7.2-B] Teaching polls: New Territories share, n = 400 per poll
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+set.seed(7202)
+p <- 4092.7 / 7497.8; n <- 400
+phat <- rbinom(10000, size = n, prob = p) / n
+round(head(phat, 4), 4)
+c(p = p, mean_phat = mean(phat), sd_phat = sd(phat),
+  theory_se = sqrt(p * (1 - p) / n))
+
+## Verbatim console output:
+[1] 0.5925 0.5075 0.5525 0.5625
+         p  mean_phat    sd_phat  theory_se 
+0.54585345 0.54569375 0.02506606 0.02489465
+
+==============================================================================
+# [R 7.2-C] SD versus SE for this week's sleep sample, and three other SEs
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+sleep16 <- c(4.1, 5.0, 5.6, 5.9, 5.9, 6.1, 6.2, 6.4,
+             6.7, 6.8, 7.4, 7.4, 7.5, 7.6, 8.5, 8.5)   # synthetic, constructed
+n  <- length(sleep16)
+sd_sleep <- sd(sleep16)
+se_sleep <- sd_sleep / sqrt(n)
+c(n = n, mean = mean(sleep16), SD = sd_sleep, SE = se_sleep)
+1.2 / sqrt(25)                         # same spread, n = 25
+sqrt(0.58 * 0.42 / 400)                # campus poll
+15 / sqrt(200)                         # blood-pressure arm, mmHg
+1.5 / sqrt(250)                        # mean daily return, per cent
+
+## Verbatim console output:
+   n mean   SD   SE 
+16.0  6.6  1.2  0.3 
+[1] 0.24
+[1] 0.02467793
+[1] 1.06066
+[1] 0.09486833
+
+==============================================================================
+# [R 7.2-D] The square-root law, and the finite-population correction
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+sigma <- 1.2
+n <- c(25, 100, 400, 2500)
+data.frame(n = n, SE = round(sigma / sqrt(n), 3))
+1 - sqrt(1/2)                                   # cut in SE from doubling n
+qnorm(0.975) * sqrt(0.25 / c(400, 1600))        # poll margins at p = 0.5
+fpc <- function(n, N) sqrt((N - n) / (N - 1))
+c(hong_kong = fpc(1000, 7497800), small_town = fpc(1000, 50000))
+
+## Verbatim console output:
+     n    SE
+1   25 0.240
+2  100 0.120
+3  400 0.060
+4 2500 0.024
+[1] 0.2928932
+[1] 0.04899910 0.02449955
+ hong_kong small_town 
+ 0.9999334  0.9899594
+
+==============================================================================
+# [R 7.3-A] Skewed daily spending: exponential, mean HK$80, groups of 40
+# exit code: 0   (elapsed 1.6s)
+==============================================================================
+## Code (as run):
+set.seed(7301)
+mu <- 80; n <- 40
+se <- mu / sqrt(n)                                  # SD equals mean for an exponential
+c(one_person = pexp(100, rate = 1/mu, lower.tail = FALSE),
+  normal_approx = pnorm(100, mean = mu, sd = se, lower.tail = FALSE),
+  exact_gamma = pgamma(100, shape = n, rate = n/mu, lower.tail = FALSE))
+xbar <- replicate(100000, mean(rexp(n, rate = 1/mu)))
+mean(xbar > 100)                                    # simulated P(mean > 100)
+
+## Verbatim console output:
+   one_person normal_approx   exact_gamma 
+   0.28650480    0.05692315    0.06457037 
+[1] 0.06475
+
+==============================================================================
+# [R 7.3-B] How often does a teaching poll land within 5 points of p?
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+p <- 4092.7 / 7497.8; n <- 400
+se <- sqrt(p * (1 - p) / n)
+c(np = n * p, n_1_minus_p = n * (1 - p), se = se)
+pnorm(0.05 / se) - pnorm(-0.05 / se)
+
+## Verbatim console output:
+          np  n_1_minus_p           se 
+218.34138014 181.65861986   0.02489465 
+[1] 0.9554059
+
+==============================================================================
+# [R 7.3-C] Skewness of the sample mean at n = 30, three populations
+# exit code: 0   (elapsed 0.9s)
+==============================================================================
+## Code (as run):
+set.seed(7302)
+skew <- function(x) { m <- mean(x); mean((x - m)^3) / mean((x - m)^2)^1.5 }
+reps <- 20000; n <- 30
+m_norm  <- replicate(reps, mean(rnorm(n)))
+m_gamma <- replicate(reps, mean(rgamma(n, shape = 4)))
+m_lnorm <- replicate(reps, mean(rlnorm(n, meanlog = 0, sdlog = 1.2)))
+round(c(normal = skew(m_norm), gamma = skew(m_gamma), lognormal = skew(m_lnorm)), 2)
+
+## Verbatim console output:
+   normal     gamma lognormal 
+    -0.05      0.19      1.97
+
+==============================================================================
+# [R 7.3-D] A lumpy sampling distribution: p = 0.25, n = 10
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+set.seed(7303)
+phat <- rbinom(10000, size = 10, prob = 0.25) / 10
+table(phat)                                   # only 11 possible values
+c(mean = mean(phat), sd = sd(phat), theory_sd = sqrt(0.25 * 0.75 / 10))
+
+## Verbatim console output:
+phat
+   0  0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8 
+ 553 1896 2903 2438 1437  566  166   34    7 
+     mean        sd theory_sd 
+0.2488400 0.1369764 0.1369306
+
+==============================================================================
+# [R 7.3-E] Coverage of the 95% t interval when the population is skewed
+# exit code: 0   (elapsed 1.0s)
+==============================================================================
+## Code (as run):
+waits <- read.csv("clinic_waits.csv")
+w <- waits$wait_min[!is.na(waits$wait_min)]
+skew <- function(x) { m <- mean(x); mean((x - m)^3) / mean((x - m)^2)^1.5 }
+c(rows = nrow(waits), missing = sum(is.na(waits$wait_min)), n = length(w),
+  mean = mean(w), median = median(w), skewness = skew(w))
+
+set.seed(7304)
+mu <- mean(w)
+coverage <- function(n, reps = 4000) {
+  hit <- replicate(reps, {
+    x <- sample(w, n, replace = TRUE)
+    ci <- mean(x) + c(-1, 1) * qt(0.975, n - 1) * sd(x) / sqrt(n)
+    ci[1] <= mu && mu <= ci[2]
+  })
+  mean(hit)
+}
+sizes <- c(5, 10, 30, 100, 199)
+data.frame(n = sizes, coverage = sapply(sizes, coverage))
+
+## Verbatim console output:
+      rows    missing          n       mean     median   skewness 
+230.000000  31.000000 199.000000  12.267839  10.700000   2.449066 
+    n coverage
+1   5  0.91550
+2  10  0.91875
+3  30  0.92600
+4 100  0.94300
+5 199  0.93725
+
+==============================================================================
+# [R 7.3-F] Self-selection: a huge biased sample against a small random one
+# exit code: 0   (elapsed 0.4s)
+==============================================================================
+## Code (as run):
+set.seed(7305)
+N <- 1e6
+support <- c(rep(1, 0.30 * N), rep(0, 0.70 * N))       # truth: exactly 30%
+base_rate <- 0.0427                                     # opponents' response rate
+respond <- rbinom(N, 1, ifelse(support == 1, 1.57 * base_rate, base_rate)) == 1
+ci <- function(x) { p <- mean(x); n <- length(x)
+  round(c(n = n, estimate = p, p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)), 4) }
+ci(support[respond])                                    # online poll
+ci(sample(support, 1000))                               # random sample of 1,000
+1.57 * 0.30 / (1.57 * 0.30 + 0.70)                      # where the online poll is aimed
+
+## Verbatim console output:
+         n   estimate                       
+49779.0000     0.3992     0.3949     0.4035 
+        n  estimate                     
+1000.0000    0.2920    0.2638    0.3202 
+[1] 0.4022203
+
+==============================================================================
+# [R 7.4-A] The three families, and where each can take values
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+curve(dnorm(x), -4, 4, lty = 2, ylab = "density", main = "t with 3 df against the normal")
+curve(dt(x, df = 3), -4, 4, add = TRUE, lwd = 2)
+c(P_t3_below_minus1 = pt(-1, df = 3),         # t can be negative
+  P_chisq4_below_0  = pchisq(0, df = 4),       # chi-square cannot
+  P_F_2_27_below_0  = pf(0, df1 = 2, df2 = 27))# F cannot
+# tail beyond 2 under the normal and under t with 3, 10 and 30 df
+round(c(normal = 2 * pnorm(-2), t3 = 2 * pt(-2, 3),
+        t10 = 2 * pt(-2, 10), t30 = 2 * pt(-2, 30)), 4)
+
+## Verbatim console output:
+P_t3_below_minus1  P_chisq4_below_0  P_F_2_27_below_0 
+        0.1955011         0.0000000         0.0000000 
+normal     t3    t10    t30 
+0.0455 0.1393 0.0734 0.0546
+
+==============================================================================
+# [R 7.4-B] Degrees of freedom: the forced value, and how t tails shrink with df
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+x4 <- c(8, 12, 9, 11)
+fifth <- 5 * 10 - sum(x4); fifth
+c(sum_of_deviations = sum(c(x4, fifth) - mean(c(x4, fifth))))
+df <- c(1, 2, 5, 10, 15, 30, 60, 99)
+data.frame(df = df, tail_beyond_1.96 = round(2 * pt(-1.96, df), 4))
+min(which(2 * pt(-1.96, 1:200) < 0.055))   # first df with tail area below 0.055
+
+## Verbatim console output:
+[1] 10
+sum_of_deviations 
+                0 
+  df tail_beyond_1.96
+1  1           0.3003
+2  2           0.1891
+3  5           0.1073
+4 10           0.0784
+5 15           0.0688
+6 30           0.0593
+7 60           0.0546
+8 99           0.0528
+[1] 56
+
+==============================================================================
+# [R 7.4-C] Critical values and tail areas with base R
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+df <- c(5, 9, 15, 29, 99)
+data.frame(df = df, t_star = round(qt(0.975, df), 3))
+qnorm(0.975)
+qt(0.975, 5) / qnorm(0.975)                    # how much wider at n = 6
+round(c(pt(-2.10, 18), pt(1.65, 20, lower.tail = FALSE),
+        2 * pt(-3, 2), pt(-1.79, 19, lower.tail = FALSE)), 4)
+min(which(qt(0.975, 1:200) - qnorm(0.975) < 0.05))  # first df within 0.05 of 1.96
+
+## Verbatim console output:
+  df t_star
+1  5  2.571
+2  9  2.262
+3 15  2.131
+4 29  2.045
+5 99  1.984
+[1] 1.959964
+[1] 1.311545
+[1] 0.0250 0.0573 0.0955 0.9553
+[1] 49
+
+==============================================================================
+# [R 7.4-D] Extension: chi-square upper tails and the hand approximation
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+round(c(pchisq(6.25, 3, lower.tail = FALSE), pchisq(4.3, 2, lower.tail = FALSE),
+        pchisq(5.1, 5, lower.tail = FALSE), pchisq(11.7, 7, lower.tail = FALSE),
+        pchisq(10, 4, lower.tail = FALSE), pchisq(9.21, 3, lower.tail = FALSE)), 4)
+z <- qnorm(0.975)
+c(approx_df9 = z * (1 + (1 + z^2) / (4 * 9)), exact_df9 = qt(0.975, 9))
+c(chisq_6df = qchisq(0.95, 6), F_2_27 = qf(0.95, 2, 27))
+
+## Verbatim console output:
+[1] 0.1001 0.1165 0.4038 0.1109 0.0404 0.0266
+approx_df9  exact_df9 
+  2.223550   2.262157 
+chisq_6df    F_2_27 
+12.591587  3.354131
+
+==============================================================================
+# [R 7.5-A] Three estimators applied to one sample of 25
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+set.seed(7501)
+x <- round(rnorm(25, mean = 7.0, sd = 1.2), 1)     # synthetic sleep, hours
+c(mean = mean(x), median = median(x), trimmed10 = mean(x, trim = 0.10))
+
+## Verbatim console output:
+     mean    median trimmed10 
+ 7.016000  7.100000  7.047619
+
+==============================================================================
+# [R 7.5-B] Bias of the divisor-n variance, n = 5, sigma^2 = 1.44
+# exit code: 0   (elapsed 0.7s)
+==============================================================================
+## Code (as run):
+set.seed(7502)
+reps <- 40000; n <- 5
+v <- replicate(reps, {
+  x <- rnorm(n, mean = 7.0, sd = 1.2)
+  ss <- sum((x - mean(x))^2)
+  c(s2 = ss / (n - 1), divisor_n = ss / n)
+})
+rowMeans(v)
+(n - 1) / n * 1.44                         # what the algebra predicts for divisor n
+two <- c(6.5, 7.5)
+c(var_divisor_n = mean((two - mean(two))^2), var_s2 = var(two), sd_s = sd(two))
+
+## Verbatim console output:
+       s2 divisor_n 
+ 1.441974  1.153579 
+[1] 1.152
+var_divisor_n        var_s2          sd_s 
+    0.2500000     0.5000000     0.7071068
+
+==============================================================================
+# [R 7.5-C] Extension: the average sample SD for n = 2
+# exit code: 0   (elapsed 0.9s)
+==============================================================================
+## Code (as run):
+set.seed(7503)
+s2draw <- replicate(40000, sd(rnorm(2, mean = 7.0, sd = 1.2)))
+c(mean_s = mean(s2draw), theory = 1.2 * sqrt(2 / pi))
+
+## Verbatim console output:
+   mean_s    theory 
+0.9606921 0.9574615
+
+==============================================================================
+# [R 7.5-D] Efficiency: SD of mean and median over the same 5,000 samples
+# exit code: 0   (elapsed 0.6s)
+==============================================================================
+## Code (as run):
+set.seed(7504)
+reps <- 5000; n <- 25
+sim <- function(draw) {
+  est <- replicate(reps, { x <- draw(n); c(mean = mean(x), median = median(x)) })
+  apply(est, 1, sd)
+}
+normal <- sim(function(n) rnorm(n))
+heavy  <- sim(function(n) rt(n, df = 2))
+rbind(normal = normal, t2 = heavy)
+c(ratio_normal = unname(normal["median"] / normal["mean"]), theory = sqrt(pi / 2))
+
+## Verbatim console output:
+            mean    median
+normal 0.2029901 0.2546002
+t2     0.6592337 0.2904116
+ratio_normal       theory 
+    1.254250     1.253314
+
+==============================================================================
+# [R 7.5-E] Extension: MSE of three divisors for sigma^2, n = 5
+# exit code: 0   (elapsed 0.6s)
+==============================================================================
+## Code (as run):
+set.seed(7505)
+n <- 5; sigma2 <- 1.44
+ss <- replicate(40000, { x <- rnorm(n, 7.0, 1.2); sum((x - mean(x))^2) })
+mse <- function(est) mean((est - sigma2)^2)
+round(c(divisor_n_minus_1 = mse(ss / (n - 1)), divisor_n = mse(ss / n),
+        divisor_n_plus_1 = mse(ss / (n + 1))), 4)
+c(A = 0^2 + 4, B = 1^2 + 1, RMSE_A = sqrt(4), RMSE_B = sqrt(2))
+
+## Verbatim console output:
+divisor_n_minus_1         divisor_n  divisor_n_plus_1 
+           1.0288            0.7435            0.6906 
+       A        B   RMSE_A   RMSE_B 
+4.000000 2.000000 2.000000 1.414214
+
+==============================================================================
+# [R 7.6-A] 100 intervals (same seed as R 7.1-B), and the clinic's 95% t interval
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+set.seed(7106)
+mu <- 7; sigma <- 1.2; n <- 16; studies <- 100
+tstar <- qt(0.975, df = n - 1)
+ints <- t(replicate(studies, { x <- rnorm(n, mu, sigma)
+  mean(x) + c(-1, 1) * tstar * sd(x) / sqrt(n) }))
+miss <- ints[, 1] > mu | ints[, 2] < mu
+sum(miss)
+plot(NULL, xlim = range(ints), ylim = c(1, studies), xlab = "mean sleep (h)", ylab = "study")
+segments(ints[, 1], 1:studies, ints[, 2], 1:studies, col = ifelse(miss, "red", "darkgreen"))
+abline(v = mu, lwd = 2)
+
+waits <- read.csv("clinic_waits.csv")
+t.test(waits$wait_min)$conf.int          # t.test drops the missing values
+
+## Verbatim console output:
+[1] 6
+[1] 11.25251 13.28317
+attr(,"conf.level")
+[1] 0.95
+
+==============================================================================
+# [R 7.6-B] Coverage of t and z intervals at n = 8
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+set.seed(7602)
+mu <- 7; sigma <- 1.2; n <- 8; reps <- 2000
+hits <- replicate(reps, {
+  x <- rnorm(n, mu, sigma); se <- sd(x) / sqrt(n)
+  c(t = abs(mean(x) - mu) <= qt(0.975, n - 1) * se,
+    z = abs(mean(x) - mu) <= qnorm(0.975) * se)
+})
+rowMeans(hits)                                     # simulated coverage
+1 - 2 * pt(-qnorm(0.975), df = n - 1)              # theoretical z-interval coverage
+c(sd_misses = sqrt(100 * 0.05 * 0.95), P_exactly_5 = dbinom(5, 100, 0.05))
+
+## Verbatim console output:
+     t      z 
+0.9495 0.9115 
+[1] 0.9091755
+  sd_misses P_exactly_5 
+  2.1794495   0.1800178
+
+==============================================================================
+# [R 7.6-C] Width: three levers, and one poll at three confidence levels
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+width <- function(n, s = 1.2, level = 0.95) 2 * qt(1 - (1 - level) / 2, n - 1) * s / sqrt(n)
+round(c(n16_95 = width(16), n64_95 = width(64), n64_99 = width(64, level = 0.99)), 2)
+qnorm(0.995) / qnorm(0.975)                       # 99% against 95%, large n
+phat <- 0.53; n <- 400; se <- sqrt(phat * (1 - phat) / n)
+lv <- c(0.90, 0.95, 0.99); z <- qnorm(1 - (1 - lv) / 2)
+round(cbind(level = lv, lower = phat - z * se, upper = phat + z * se), 3)
+min(which(sapply(2:500, width) <= 0.5)) + 1       # smallest n with 95% width <= 0.5 h
+
+## Verbatim console output:
+n16_95 n64_95 n64_99 
+  1.28   0.60   0.80 
+[1] 1.314223
+     level lower upper
+[1,]  0.90 0.489 0.571
+[2,]  0.95 0.481 0.579
+[3,]  0.99 0.466 0.594
+[1] 91
+
+==============================================================================
+# [R 7.7-A] The six steps for the sleep sample, then t.test for the clinic waits
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+sleep16 <- c(4.1, 5.0, 5.6, 5.9, 5.9, 6.1, 6.2, 6.4,
+             6.7, 6.8, 7.4, 7.4, 7.5, 7.6, 8.5, 8.5)   # synthetic, constructed
+n <- length(sleep16); xbar <- mean(sleep16); s <- sd(sleep16)
+se <- s / sqrt(n); df <- n - 1; tstar <- qt(0.975, df)
+margin <- tstar * se
+c(n = n, mean = xbar, sd = s, se = se, df = df, t_star = tstar,
+  margin = margin, lower = xbar - margin, upper = xbar + margin)
+t.test(sleep16)$conf.int                   # the same interval in one call
+qt(0.975, df) / qnorm(0.975)               # how much wider than the z interval
+
+waits <- read.csv("clinic_waits.csv")
+t.test(waits$wait_min)                     # full output; 31 missing values dropped
+quiet <- c(78, 74, 81, 69, 75, 77)          # synthetic quiz scores, quiet floor
+c(mean = mean(quiet), sd = sd(quiet)); t.test(quiet)$conf.int
+
+## Verbatim console output:
+         n       mean         sd         se         df     t_star     margin 
+16.0000000  6.6000000  1.2000000  0.3000000 15.0000000  2.1314495  0.6394349 
+     lower      upper 
+ 5.9605651  7.2394349 
+[1] 5.960565 7.239435
+attr(,"conf.level")
+[1] 0.95
+[1] 1.087494
+
+	One Sample t-test
+
+data:  waits$wait_min
+t = 23.827, df = 198, p-value < 2.2e-16
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ 11.25251 13.28317
+sample estimates:
+mean of x 
+ 12.26784 
+
+     mean        sd 
+75.666667  4.082483 
+[1] 71.38236 79.95097
+attr(,"conf.level")
+[1] 0.95
+
+==============================================================================
+# [R 7.7-B] Three synthetic samples of 12 waits (minutes): symmetric, skewed, outlier
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+A <- c(11, 13, 14, 15, 15, 16, 16, 17, 18, 18, 19, 21)
+B <- c(6, 7, 7, 8, 8, 9, 10, 11, 14, 19, 28, 41)
+C <- c(12, 13, 14, 15, 15, 16, 16, 17, 18, 19, 20, 110)
+skew <- function(x) { m <- mean(x); mean((x - m)^3) / mean((x - m)^2)^1.5 }
+ci <- function(x) round(c(mean = mean(x), sd = sd(x), t.test(x)$conf.int, skew = skew(x)), 2)
+rbind(A = ci(A), B = ci(B), C = ci(C), C_without_110 = ci(C[C != 110]))
+stripchart(list(A = A, B = B, C = C), method = "stack", pch = 16, xlab = "wait (min)")
+
+## Verbatim console output:
+               mean    sd              skew
+A             16.08  2.75 14.34 17.83 -0.06
+B             14.00 10.59  7.27 20.73  1.65
+C             23.75 27.26  6.43 41.07  2.97
+C_without_110 15.91  2.47 14.25 17.57  0.11
+
+==============================================================================
+# [R 7.7-C] Robustness: coverage across populations, and the pilot with and without 95
+# exit code: 0   (elapsed 3.2s)
+==============================================================================
+## Code (as run):
+set.seed(7703)
+cover <- function(draw, mu, n, reps = 4000) mean(replicate(reps, {
+  x <- draw(n); ci <- t.test(x)$conf.int; ci[1] <= mu && mu <= ci[2] }))
+sizes <- c(5, 10, 20, 40)
+tab <- sapply(sizes, function(n) c(
+  normal    = cover(function(n) rnorm(n), 0, n),
+  gamma     = cover(function(n) rgamma(n, shape = 4), 4, n),
+  lognormal = cover(function(n) rlnorm(n, 0, 1.2), exp(1.2^2 / 2), n)))
+colnames(tab) <- paste0("n=", sizes); round(tab, 3)
+
+pilot <- c(9, 10, 11, 12, 12, 14, 16, 95)              # synthetic pilot, minutes
+round(rbind(with_95 = t.test(pilot)$conf.int,
+            without_95 = t.test(pilot[pilot != 95])$conf.int), 2)
+
+## Verbatim console output:
+            n=5  n=10  n=20  n=40
+normal    0.948 0.955 0.951 0.958
+gamma     0.933 0.938 0.938 0.945
+lognormal 0.773 0.792 0.843 0.856
+            [,1]  [,2]
+with_95    -2.23 46.98
+without_95  9.80 14.20
+
+==============================================================================
+# [R 7.8-A] Wald intervals: where they work and where they fail
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+wald <- function(x, n, level = 0.95) {
+  p <- x / n; z <- qnorm(1 - (1 - level) / 2); se <- sqrt(p * (1 - p) / n)
+  round(c(phat = p, se = se, lower = p - z * se, upper = p + z * se), 4) }
+rbind(library_800 = wald(560, 800), fail_2_of_20 = wald(2, 20),
+      fail_0_of_30 = wald(0, 30), adverse_0_of_50 = wald(0, 50),
+      defects_3_of_40 = wald(3, 40))
+p <- 4092.7 / 7497.8; se <- sqrt(p * (1 - p) / 400)
+c(p = p, se = se, margin_points = 100 * qnorm(0.975) * se)
+0.95^30                                     # chance of no failures in 30 if p = 0.05
+
+## Verbatim console output:
+                 phat     se   lower  upper
+library_800     0.700 0.0162  0.6682 0.7318
+fail_2_of_20    0.100 0.0671 -0.0315 0.2315
+fail_0_of_30    0.000 0.0000  0.0000 0.0000
+adverse_0_of_50 0.000 0.0000  0.0000 0.0000
+defects_3_of_40 0.075 0.0416 -0.0066 0.1566
+            p            se margin_points 
+   0.54585345    0.02489465    4.87926195 
+[1] 0.2146388
+
+==============================================================================
+# [R 7.8-B] Wilson intervals (prop.test without continuity correction), plus four, exact coverage
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+wilson <- function(x, n) round(prop.test(x, n, correct = FALSE)$conf.int[1:2], 3)
+rbind(fail_2_of_20 = wilson(2, 20), fail_0_of_30 = wilson(0, 30),
+      adverse_0_of_50 = wilson(0, 50), penalties_9_of_10 = wilson(9, 10),
+      library_560_of_800 = wilson(560, 800))
+pt4 <- 4 / 24; round(pt4 + c(-1, 1) * qnorm(0.975) * sqrt(pt4 * (1 - pt4) / 24), 3)
+3 / 30                                                    # rule of three
+exact_cov <- function(n, p, method) {
+  x <- 0:n; z <- qnorm(0.975)
+  ci <- t(sapply(x, function(k) if (method == "wald") {
+          ph <- k / n; ph + c(-1, 1) * z * sqrt(ph * (1 - ph) / n)
+        } else prop.test(k, n, correct = FALSE)$conf.int[1:2]))
+  sum(dbinom(x, n, p)[ci[, 1] <= p & p <= ci[, 2]]) }
+suppressWarnings(round(c(wald = exact_cov(20, 0.10, "wald"),
+                         wilson = exact_cov(20, 0.10, "wilson")), 3))
+
+## Verbatim console output:
+                    [,1]  [,2]
+fail_2_of_20       0.028 0.301
+fail_0_of_30       0.000 0.114
+adverse_0_of_50    0.000 0.071
+penalties_9_of_10  0.596 0.982
+library_560_of_800 0.667 0.731
+[1] 0.018 0.316
+[1] 0.1
+  wald wilson 
+ 0.876  0.957
+
+==============================================================================
+# [R 7.9-A] Welch intervals from summaries and from data
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+welch <- function(m1, s1, n1, m2, s2, n2, level = 0.95) {
+  v1 <- s1^2 / n1; v2 <- s2^2 / n2; se <- sqrt(v1 + v2)
+  df <- (v1 + v2)^2 / (v1^2 / (n1 - 1) + v2^2 / (n2 - 1))
+  tstar <- qt(1 - (1 - level) / 2, df); d <- m1 - m2
+  round(c(diff = d, se = se, df = df, t_star = tstar,
+          lower = d - tstar * se, upper = d + tstar * se), 3) }
+welch(72, 10, 30, 66, 14, 25)                       # tutorials
+welch(3.50, 5.17, 9, -4.33, 2.76, 9)                # sheep, Welch df
+7.83 + c(-1, 1) * qt(0.975, 8) * sqrt(5.17^2/9 + 2.76^2/9)   # sheep, conservative df = 8
+quiet  <- c(78, 74, 81, 69, 75, 77)                 # synthetic
+social <- c(60, 64, 58, 66, 61, 63)                 # synthetic
+t.test(quiet, social)                               # Welch is R's default
+
+## Verbatim console output:
+  diff     se     df t_star  lower  upper 
+ 6.000  3.343 42.403  2.018 -0.744 12.744 
+  diff     se     df t_star  lower  upper 
+ 7.830  1.954 12.217  2.175  3.582 12.078 
+[1]  3.325153 12.334847
+
+	Welch Two Sample t-test
+
+data:  quiet and social
+t = 6.6864, df = 9.0191, p-value = 8.904e-05
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+  9.044396 18.288937
+sample estimates:
+mean of x mean of y 
+ 75.66667  62.00000
+
+==============================================================================
+# [R 7.9-B] Differences of proportions: Wald-style intervals for two groups
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+diffprop <- function(x1, n1, x2, n2, level = 0.95) {
+  p1 <- x1 / n1; p2 <- x2 / n2; z <- qnorm(1 - (1 - level) / 2)
+  se <- sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2); d <- p1 - p2
+  round(c(p1 = p1, p2 = p2, diff = d, se = se, lower = d - z * se, upper = d + z * se), 4) }
+rbind(science_arts = diffprop(116, 200, 70, 150),
+      one_more_arts = diffprop(116, 200, 71, 150),
+      sha_tin_ssp  = diffprop(316, 400, 252, 360),          # synthetic
+      clicks       = diffprop(210, 5000, 180, 5000),
+      cpr_90       = diffprop(14, 40, 11, 50, level = 0.90),
+      fish_oil     = diffprop(145, 12933, 200, 12938))
+
+## Verbatim console output:
+                  p1     p2    diff     se   lower   upper
+science_arts  0.5800 0.4667  0.1133 0.0536  0.0082  0.2185
+one_more_arts 0.5800 0.4733  0.1067 0.0537  0.0015  0.2118
+sha_tin_ssp   0.7900 0.7000  0.0900 0.0316  0.0281  0.1519
+clicks        0.0420 0.0360  0.0060 0.0039 -0.0016  0.0136
+cpr_90        0.3500 0.2200  0.1300 0.0955 -0.0271  0.2871
+fish_oil      0.0112 0.0155 -0.0042 0.0014 -0.0070 -0.0015
+
+==============================================================================
+# [R 7.9-C] Paired workshop data (synthetic, constructed): right and wrong analyses
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+before <- c(55, 51, 53, 51, 57, 73, 64, 70, 56, 54, 61, 41, 54, 56, 61, 46, 57, 57, 46, 61)
+after  <- c(54, 48, 59, 52, 61, 78, 67, 73, 57, 57, 62, 41, 61, 65, 68, 47, 63, 61, 48, 64)
+d <- after - before
+c(n = length(d), mean_d = mean(d), sd_d = sd(d), se = sd(d) / sqrt(length(d)),
+  sd_before = sd(before), sd_after = sd(after))
+t.test(after, before, paired = TRUE)$conf.int       # right: paired
+t.test(after, before)$conf.int                      # wrong: Welch ignores the pairing
+sqrt(var(after) / 20 + var(before) / 20)            # Welch SE
+cor(before, after)                                  # why pairing helps
+# textbook prices, summary only (synthetic): n = 30, mean difference HK$28, SD HK$60
+28 + c(-1, 1) * qt(0.975, 29) * 60 / sqrt(30)
+
+## Verbatim console output:
+         n     mean_d       sd_d         se  sd_before   sd_after 
+20.0000000  3.1000000  2.9894552  0.6684625  7.6749764  9.1484828 
+[1] 1.700892 4.499108
+attr(,"conf.level")
+[1] 0.95
+[1] -2.310919  8.510919
+attr(,"conf.level")
+[1] 0.95
+[1] 2.670206
+[1] 0.9518217
+[1]  5.595632 50.404368
+
+==============================================================================
+# [R 7.10-A] Sample-size planning: round up, then allow for non-response
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+n_prop <- function(E, p = 0.5, level = 0.95) {
+  z <- qnorm(1 - (1 - level) / 2); raw <- (z / E)^2 * p * (1 - p)
+  c(raw = raw, n = ceiling(raw)) }
+n_mean <- function(E, sigma, level = 0.95) {
+  z <- qnorm(1 - (1 - level) / 2); raw <- (z * sigma / E)^2
+  c(raw = raw, n = ceiling(raw)) }
+n_prop(0.03)                                        # library survey
+ceiling(n_prop(0.03)["n"] / 0.6)                    # invitations at 60% response
+n_mean(2, sigma = 12)                               # commute times
+n_prop(0.03, p = 4092.7 / 7497.8)                   # New Territories planning value
+sapply(c(0.017, 0.062, 0.013), function(p) n_prop(0.01, p, level = 0.90))
+n_prop(0.05); n_mean(5, sigma = 20); n_prop(0.04)   # practice items
+
+## Verbatim console output:
+     raw        n 
+1067.072 1068.000 
+   n 
+1780 
+     raw        n 
+138.2925 139.0000 
+     raw        n 
+1058.098 1059.000 
+        [,1]     [,2]     [,3]
+raw 452.1234 1573.436 347.1483
+n   453.0000 1574.000 348.0000
+     raw        n 
+384.1459 385.0000 
+     raw        n 
+61.46334 62.00000 
+     raw        n 
+600.2279 601.0000
+
+==============================================================================
+# [R 7.10-B] The square law in Hong Kong dollars
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+cost_per <- 50
+E <- c(0.04, 0.02, 0.01)
+n <- ceiling((qnorm(0.975) / E)^2 * 0.25)
+data.frame(margin_points = 100 * E, n = n, cost_HKD = n * cost_per,
+           extra_vs_previous = c(NA, diff(n * cost_per)))
+c(times_n_6_to_2 = (6 / 2)^2, margin_n500 = 100 * qnorm(0.975) * sqrt(0.25 / 500))
+
+## Verbatim console output:
+  margin_points    n cost_HKD extra_vs_previous
+1             4  601    30050                NA
+2             2 2401   120050             90000
+3             1 9604   480200            360150
+times_n_6_to_2    margin_n500 
+      9.000000       4.382613

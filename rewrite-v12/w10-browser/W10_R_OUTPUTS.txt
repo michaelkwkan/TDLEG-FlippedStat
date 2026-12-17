@@ -1,0 +1,645 @@
+# Verbatim R output — Week 10 draft v1 (w10-browser/draft_W10_v1.md)
+# R version: R 4.3.3 (2024-02-29) — Rscript --vanilla, fresh session per block
+# Working directory: /home/hatch/workspace/flippedstat/website_rebuild/rewrite/w10-browser/runs
+# Method: each ```r block run exactly as written (no code edits);
+#   preceded only by pdf(NULL) so plot calls do not open a graphics device.
+# Input files in working directory: revision_quiz.csv (= build FS.labs 10.8 rows,
+#   verified identical), hk_district_profile_2016_2025.csv (fixpass/data).
+# Blocks: 29
+
+==============================================================================
+# [R 10.1-a] Generate and plot the synthetic hall file (seed 1011); by-eye line through two chosen points
+# exit code: 0   (elapsed 5.3s)
+==============================================================================
+## Code (as run):
+# 10.1-a  Generate and plot the synthetic hall file (seed 1011); by-eye line through two chosen points
+set.seed(1011)
+n <- 100
+height  <- round(rnorm(n, mean = 168, sd = 8), 1)
+armspan <- round(2 + 0.99 * height + rnorm(n, sd = 4), 1)
+hall <- data.frame(height, armspan)
+write.csv(hall, "hall_heights.csv", row.names = FALSE)
+summary(hall); nrow(hall)
+plot(armspan ~ height, data = hall)
+# by eye: join the points of the cloud at height 155 and 185, read off by the two group means
+lo <- with(hall, mean(armspan[height < 160])); hi <- with(hall, mean(armspan[height > 176]))
+xl <- with(hall, mean(height[height < 160])); xh <- with(hall, mean(height[height > 176]))
+b_eye <- (hi - lo) / (xh - xl); a_eye <- lo - b_eye * xl
+c(intercept = a_eye, slope = b_eye, fitted_170 = a_eye + b_eye * 170)
+abline(a_eye, b_eye, lty = 2)
+
+## Verbatim console output:
+     height         armspan     
+ Min.   :145.8   Min.   :143.9  
+ 1st Qu.:164.0   1st Qu.:162.4  
+ Median :167.7   Median :168.8  
+ Mean   :168.1   Mean   :168.7  
+ 3rd Qu.:173.0   3rd Qu.:175.8  
+ Max.   :186.0   Max.   :189.4  
+[1] 100
+ intercept      slope fitted_170 
+-14.312522   1.089034 170.823180
+
+==============================================================================
+# [R 10.1-b] The district line (FlippedStat calculation on official pairs)
+# exit code: 0   (elapsed 1.9s)
+==============================================================================
+## Code (as run):
+# 10.1-b  The district line (FlippedStat calculation on official pairs)
+d <- read.csv("hk_district_profile_2016_2025.csv")
+nrow(d)                                                     # Count: expect 18
+m_d <- lm(median_monthly_hh_income_hkd_2025 ~ pop_density_2025, data = d)
+coef(m_d); summary(m_d)$r.squared
+plot(median_monthly_hh_income_hkd_2025 ~ pop_density_2025, data = d); abline(m_d)
+
+## Verbatim console output:
+[1] 18
+     (Intercept) pop_density_2025 
+   34283.4735384       -0.1213078 
+[1] 0.1414454
+
+==============================================================================
+# [R 10.2-a] Five students: formulas, lm(), and the by-eye comparison
+# exit code: 0   (elapsed 2.6s)
+==============================================================================
+## Code (as run):
+# 10.2-a  Five students: formulas, lm(), and the by-eye comparison
+x <- 1:5; y <- c(52, 55, 61, 60, 67)
+b1 <- sum((x - mean(x)) * (y - mean(y))) / sum((x - mean(x))^2); b0 <- mean(y) - b1 * mean(x)
+c(b0 = b0, b1 = b1, SSE_ls = sum((y - b0 - b1 * x)^2), SSE_eye = sum((y - 45 - 4.5 * x)^2))
+coef(lm(y ~ x))
+
+## Verbatim console output:
+     b0      b1  SSE_ls SSE_eye 
+  48.50    3.50   11.50   22.75 
+(Intercept)           x 
+       48.5         3.5
+
+==============================================================================
+# [R 10.2-b] Synthetic bursary file (seed 1022): line from five summaries, then from lm()
+# exit code: 0   (elapsed 3.6s)
+==============================================================================
+## Code (as run):
+# 10.2-b  Synthetic bursary file (seed 1022): line from five summaries, then from lm()
+set.seed(1022)
+n <- 50
+income  <- round(pmax(3, rlnorm(n, meanlog = log(28), sdlog = 0.55)), 1)     # HK$ thousand / month
+bursary <- round(pmax(0, 32 - 0.35 * income + rnorm(n, sd = 5)), 1)          # HK$ thousand / year
+bur <- data.frame(income, bursary); write.csv(bur, "bursary50.csv", row.names = FALSE)
+s <- c(xbar = mean(income), sx = sd(income), ybar = mean(bursary), sy = sd(bursary), r = cor(income, bursary))
+round(s, 4)
+b1_hand <- s["r"] * s["sy"] / s["sx"]; b0_hand <- s["ybar"] - b1_hand * s["xbar"]
+c(b0_hand = unname(b0_hand), b1_hand = unname(b1_hand))
+coef(lm(bursary ~ income, data = bur))
+
+## Verbatim console output:
+   xbar      sx    ybar      sy       r 
+36.0400 24.6364 19.7060  7.8274 -0.7937 
+   b0_hand    b1_hand 
+28.7943643 -0.2521744 
+(Intercept)      income 
+ 28.7943643  -0.2521744
+
+==============================================================================
+# [R 10.2-c] The lab line (shared dataset): coefficients, and the line through the point of averages
+# exit code: 0   (elapsed 2.6s)
+==============================================================================
+## Code (as run):
+# 10.2-c  The lab line (shared dataset): coefficients, and the line through the point of averages
+lab <- read.csv("revision_quiz.csv")                  # columns revision_hours, quiz_score
+nrow(lab)                                            # Count: expect 120
+m <- lm(quiz_score ~ revision_hours, data = lab)
+coef(m)                                              # expect 60.15, 0.610
+c(xbar = mean(lab$revision_hours), ybar = mean(lab$quiz_score),
+  line_at_xbar = unname(predict(m, data.frame(revision_hours = mean(lab$revision_hours)))))
+
+## Verbatim console output:
+[1] 120
+   (Intercept) revision_hours 
+    60.1517848      0.6104085 
+        xbar         ybar line_at_xbar 
+    6.361667    64.035000    64.035000
+
+==============================================================================
+# [R 10.2-d] Synthetic sleep diary (seed 1012): correlation matrix, fitted line, intervals
+# exit code: 0   (elapsed 3.2s)
+==============================================================================
+## Code (as run):
+# 10.2-d  Synthetic sleep diary (seed 1012): correlation matrix, fitted line, intervals
+set.seed(1012)
+days <- 100
+sleep <- round(pmin(9.5, pmax(4, rnorm(days, mean = 6.9, sd = 1.0))), 1)
+tired <- round(pmin(100, pmax(0, 118 - 9.5 * sleep + rnorm(days, sd = 5))), 0)
+diary <- data.frame(day = 1:days, sleep, tired); write.csv(diary, "sleep_diary.csv", row.names = FALSE)
+round(cor(diary[, c("sleep", "tired")]), 3)
+m_s <- lm(tired ~ sleep, data = diary); summary(m_s); confint(m_s)
+
+## Verbatim console output:
+       sleep  tired
+sleep  1.000 -0.876
+tired -0.876  1.000
+
+Call:
+lm(formula = tired ~ sleep, data = diary)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-9.8625 -3.5640  0.0085  3.1457 16.3955 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 112.8322     3.3321   33.86   <2e-16 ***
+sleep        -8.7099     0.4837  -18.01   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 4.967 on 98 degrees of freedom
+Multiple R-squared:  0.7679,	Adjusted R-squared:  0.7656 
+F-statistic: 324.3 on 1 and 98 DF,  p-value: < 2.2e-16
+
+                 2.5 %    97.5 %
+(Intercept) 106.219728 119.44462
+sleep        -9.669808  -7.75009
+
+==============================================================================
+# [R 10.2-e] Centring leaves the slope and fitted values alone
+# exit code: 0   (elapsed 3.7s)
+==============================================================================
+## Code (as run):
+# 10.2-e  Centring leaves the slope and fitted values alone
+lab <- read.csv("revision_quiz.csv")
+lab$hours_c <- lab$revision_hours - mean(lab$revision_hours)
+m  <- lm(quiz_score ~ revision_hours, data = lab); mc <- lm(quiz_score ~ hours_c, data = lab)
+rbind(original = coef(m), centred = coef(mc))
+all.equal(fitted(m), fitted(mc))
+
+## Verbatim console output:
+         (Intercept) revision_hours
+original    60.15178      0.6104085
+centred     64.03500      0.6104085
+[1] TRUE
+
+==============================================================================
+# [R 10.2-f] Inside and outside the data
+# exit code: 0   (elapsed 2.3s)
+==============================================================================
+## Code (as run):
+# 10.2-f  Inside and outside the data
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+range(lab$revision_hours)
+predict(m, data.frame(revision_hours = c(6, 50, 150)))
+bur <- read.csv("bursary50.csv"); mb <- lm(bursary ~ income, data = bur)
+range(bur$income); predict(mb, data.frame(income = 300))
+
+## Verbatim console output:
+[1]  0.2 30.0
+        1         2         3 
+ 63.81424  90.67221 151.71305 
+[1]   7.6 125.8
+        1 
+-46.85795
+
+==============================================================================
+# [R 10.3-a] Residuals for the hall file: least-squares fit, three residuals, the two free checks
+# exit code: 0   (elapsed 2.6s)
+==============================================================================
+## Code (as run):
+# 10.3-a  Residuals for the hall file: least-squares fit, three residuals, the two free checks
+hall <- read.csv("hall_heights.csv")
+mh <- lm(armspan ~ height, data = hall)
+head(cbind(hall, fitted = fitted(mh), resid = resid(mh)), 3)
+c(sum_resid = sum(resid(mh)), cor_resid_x = cor(resid(mh), hall$height))   # both ~ 0
+plot(fitted(mh), resid(mh)); abline(h = 0, lty = 2)
+
+## Verbatim console output:
+  height armspan   fitted      resid
+1  174.9   176.0 176.1561 -0.1561171
+2  163.2   155.5 163.2888 -7.7888418
+3  162.3   163.7 162.2991  1.4009486
+    sum_resid   cor_resid_x 
+-5.218048e-15  1.239132e-16
+
+==============================================================================
+# [R 10.3-b] SSE, s_e and SD(y) for the lab file
+# exit code: 0   (elapsed 3.1s)
+==============================================================================
+## Code (as run):
+# 10.3-b  SSE, s_e and SD(y) for the lab file
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+SSE <- sum(resid(m)^2); n <- nrow(lab)
+c(SSE = SSE, s_e = sqrt(SSE / (n - 2)), sigma_from_lm = sigma(m), sd_y = sd(lab$quiz_score))
+
+## Verbatim console output:
+          SSE           s_e sigma_from_lm          sd_y 
+  6441.149974      7.388235      7.388235      7.730934
+
+==============================================================================
+# [R 10.3-c] The sum-of-squares split and R² two ways, lab file and diary
+# exit code: 0   (elapsed 2.4s)
+==============================================================================
+## Code (as run):
+# 10.3-c  The sum-of-squares split and R² two ways, lab file and diary
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+y <- lab$quiz_score; SST <- sum((y - mean(y))^2); SSE <- sum(resid(m)^2); SSR <- sum((fitted(m) - mean(y))^2)
+c(SST = SST, SSR = SSR, SSE = SSE, check = SST - SSR - SSE, R2 = SSR / SST,
+  r_squared = cor(lab$revision_hours, y)^2, R2_lm = summary(m)$r.squared)
+diary <- read.csv("sleep_diary.csv"); summary(lm(tired ~ sleep, data = diary))$r.squared
+
+## Verbatim console output:
+         SST          SSR          SSE        check           R2    r_squared 
+7.112313e+03 6.711630e+02 6.441150e+03 9.094947e-13 9.436635e-02 9.436635e-02 
+       R2_lm 
+9.436635e-02 
+[1] 0.7679201
+
+==============================================================================
+# [R 10.4-a] Formula SE and bootstrap SD of the slope (seed 1041)
+# exit code: 0   (elapsed 25.6s)
+==============================================================================
+## Code (as run):
+# 10.4-a  Formula SE and bootstrap SD of the slope (seed 1041)
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+Sxx <- sum((lab$revision_hours - mean(lab$revision_hours))^2)
+c(Sxx = Sxx, SE_formula = sigma(m) / sqrt(Sxx), SE_lm = coef(summary(m))[2, 2])
+set.seed(1041)
+boot <- replicate(2000, { i <- sample(nrow(lab), replace = TRUE)
+                          coef(lm(quiz_score ~ revision_hours, data = lab[i, ]))[2] })
+c(boot_mean = mean(boot), boot_sd = sd(boot)); hist(boot, breaks = 40)
+
+## Verbatim console output:
+         Sxx   SE_formula        SE_lm 
+1801.3036667    0.1740793    0.1740793 
+boot_mean   boot_sd 
+0.5950496 0.1612932
+
+==============================================================================
+# [R 10.4-b] The district line: the mechanical SE, shown only to label it correctly
+# exit code: 0   (elapsed 3.3s)
+==============================================================================
+## Code (as run):
+# 10.4-b  The district line: the mechanical SE, shown only to label it correctly
+d <- read.csv("hk_district_profile_2016_2025.csv")
+m_d <- lm(median_monthly_hh_income_hkd_2025 ~ pop_density_2025, data = d)
+coef(summary(m_d))[2, ]      # mechanical SE ~0.075, t ~ -1.62: NOT a sampling SE (census of 18 districts)
+
+## Verbatim console output:
+   Estimate  Std. Error     t value    Pr(>|t|) 
+-0.12130785  0.07471683 -1.62356791  0.12400274
+
+==============================================================================
+# [R 10.4-c] Slope t tests: lab file (and its identity with the correlation test), bursary file
+# exit code: 0   (elapsed 4.5s)
+==============================================================================
+## Code (as run):
+# 10.4-c  Slope t tests: lab file (and its identity with the correlation test), bursary file
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+coef(summary(m))                                           # expect t 3.51, p 0.0006
+cor.test(lab$revision_hours, lab$quiz_score)                # same t, same p
+bur <- read.csv("bursary50.csv"); coef(summary(lm(bursary ~ income, data = bur)))
+
+## Verbatim console output:
+                 Estimate Std. Error   t value     Pr(>|t|)
+(Intercept)    60.1517848  1.2966477 46.390231 1.292353e-77
+revision_hours  0.6104085  0.1740793  3.506496 6.430050e-04
+
+	Pearson's product-moment correlation
+
+data:  lab$revision_hours and lab$quiz_score
+t = 3.5065, df = 118, p-value = 0.000643
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.1354053 0.4610466
+sample estimates:
+      cor 
+0.3071911 
+
+              Estimate Std. Error   t value     Pr(>|t|)
+(Intercept) 28.7943643 1.21393262 23.719903 3.691021e-28
+income      -0.2521744 0.02789586 -9.039849 6.196494e-12
+
+==============================================================================
+# [R 10.4-ext] Synthetic weekly file (seed 1043): AR(1) errors; residuals in time order
+# exit code: 0   (elapsed 3.8s)
+==============================================================================
+## Code (as run):
+# 10.4-ext  Synthetic weekly file (seed 1043): AR(1) errors; residuals in time order
+set.seed(1043)
+wk <- 1:52
+temp <- round(23 + 6 * sin(2 * pi * (wk - 14) / 52) + rnorm(52, sd = 1), 1)
+u <- as.numeric(arima.sim(list(ar = 0.6), n = 52, sd = 3))
+demand <- round(40 + 2.2 * temp + u, 1)
+pw <- data.frame(week = wk, temp, demand); write.csv(pw, "power_weekly.csv", row.names = FALSE)
+mp <- lm(demand ~ temp, data = pw); coef(summary(mp))
+e <- resid(mp); c(lag1_r = cor(e[-1], e[-52]))
+plot(pw$week, e, type = "b"); abline(h = 0, lty = 2)
+
+## Verbatim console output:
+             Estimate Std. Error  t value     Pr(>|t|)
+(Intercept) 28.654426 1.96227758 14.60264 1.147270e-19
+temp         2.651865 0.08388123 31.61452 1.024198e-34
+   lag1_r 
+0.1695585
+
+==============================================================================
+# [R 10.4-d] Slope intervals by formula and by confint()
+# exit code: 0   (elapsed 4.5s)
+==============================================================================
+## Code (as run):
+# 10.4-d  Slope intervals by formula and by confint()
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+b1 <- coef(m)[2]; se <- coef(summary(m))[2, 2]; ts <- qt(0.975, df = nrow(lab) - 2)
+c(t_star = ts, lower = unname(b1 - ts * se), upper = unname(b1 + ts * se)); confint(m)
+summary(m)$r.squared
+bur <- read.csv("bursary50.csv"); confint(lm(bursary ~ income, data = bur))
+
+## Verbatim console output:
+  t_star    lower    upper 
+1.980272 0.265684 0.955133 
+                   2.5 %    97.5 %
+(Intercept)    57.584069 62.719500
+revision_hours  0.265684  0.955133
+[1] 0.09436635
+                 2.5 %    97.5 %
+(Intercept) 26.3535892 31.235139
+income      -0.3082628 -0.196086
+
+==============================================================================
+# [R 10.4-e] Mean-response CI and individual PI at 6 and 30 hours
+# exit code: 0   (elapsed 4.9s)
+==============================================================================
+## Code (as run):
+# 10.4-e  Mean-response CI and individual PI at 6 and 30 hours
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+new <- data.frame(revision_hours = c(6, 30))
+predict(m, new, interval = "confidence"); predict(m, new, interval = "prediction")
+
+## Verbatim console output:
+       fit      lwr      upr
+1 63.81424 62.47283 65.15564
+2 78.46404 70.20660 86.72148
+       fit      lwr      upr
+1 63.81424 49.12215 78.50632
+2 78.46404 61.66394 95.26413
+
+==============================================================================
+# [R 10.4-f] The ANOVA table; F = t^2
+# exit code: 0   (elapsed 2.8s)
+==============================================================================
+## Code (as run):
+# 10.4-f  The ANOVA table; F = t^2
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+anova(m)
+c(F = anova(m)$`F value`[1], t_squared = coef(summary(m))[2, 3]^2, MSE = anova(m)$`Mean Sq`[2], s_e_sq = sigma(m)^2)
+
+## Verbatim console output:
+Analysis of Variance Table
+
+Response: quiz_score
+                Df Sum Sq Mean Sq F value   Pr(>F)    
+revision_hours   1  671.2  671.16  12.296 0.000643 ***
+Residuals      118 6441.1   54.59                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+        F t_squared       MSE    s_e_sq 
+ 12.29551  12.29551  54.58602  54.58602
+
+==============================================================================
+# [R 10.5-a] The four standard diagnostic plots for the lab model
+# exit code: 0   (elapsed 2.3s)
+==============================================================================
+## Code (as run):
+# 10.5-a  The four standard diagnostic plots for the lab model
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+par(mfrow = c(2, 2))
+plot(fitted(m), resid(m), xlab = "fitted", ylab = "residual"); abline(h = 0, lty = 2)
+lines(lowess(fitted(m), resid(m)), col = 2)                 # smoother: should stay flat at 0
+qqnorm(rstandard(m)); qqline(rstandard(m))
+plot(fitted(m), sqrt(abs(rstandard(m))), ylab = "sqrt|std resid|")   # spread-location
+plot(resid(m), type = "b", ylab = "residual in row order")           # row order (no time order here)
+
+## Verbatim console output:
+(no console output)
+
+==============================================================================
+# [R 10.5-b] Sleep diary: residuals in day order
+# exit code: 0   (elapsed 3.1s)
+==============================================================================
+## Code (as run):
+# 10.5-b  Sleep diary: residuals in day order
+diary <- read.csv("sleep_diary.csv"); ms <- lm(tired ~ sleep, data = diary); e <- resid(ms)
+c(lag1_r = cor(e[-1], e[-length(e)])); plot(diary$day, e, type = "b"); abline(h = 0, lty = 2)
+
+## Verbatim console output:
+   lag1_r 
+0.1125238
+
+==============================================================================
+# [R 10.5-c] A fan, ordinary vs HC3 robust SE (synthetic rent draw, seed 1052)
+# exit code: 0   (elapsed 5.0s)
+==============================================================================
+## Code (as run):
+# 10.5-c  A fan, ordinary vs HC3 robust SE (synthetic rent draw, seed 1052)
+set.seed(1052)
+area <- round(runif(150, 20, 90)); rent <- round(1500 + 160 * area + rnorm(150, sd = 8 * area))
+fr <- data.frame(area, rent); mf <- lm(rent ~ area, data = fr)
+X <- model.matrix(mf); h <- hatvalues(mf); e <- resid(mf)
+V_hc3 <- solve(crossprod(X)) %*% crossprod(X * (e / (1 - h))) %*% solve(crossprod(X))
+c(slope = coef(mf)[2], SE_ordinary = coef(summary(mf))[2, 2], SE_HC3 = sqrt(V_hc3[2, 2]))
+plot(fitted(mf), resid(mf)); abline(h = 0, lty = 2)
+
+## Verbatim console output:
+ slope.area SE_ordinary      SE_HC3 
+ 157.476394    1.956703    1.926576
+
+==============================================================================
+# [R 10.5-d] Reading a log coefficient exactly
+# exit code: 0   (elapsed 2.7s)
+==============================================================================
+## Code (as run):
+# 10.5-d  Reading a log coefficient exactly
+b <- c(0.012, 0.12, 0.30)
+round(100 * (exp(b) - 1), 2)          # exact % changes: 1 m², 10 m², and a large coefficient
+
+## Verbatim console output:
+[1]  1.21 12.75 34.99
+
+==============================================================================
+# [R 10.5-ext] Synthetic household file (seed 1054): skewed predictor with zeros; sqrt vs truncation
+# exit code: 0   (elapsed 4.5s)
+==============================================================================
+## Code (as run):
+# 10.5-ext  Synthetic household file (seed 1054): skewed predictor with zeros; sqrt vs truncation
+set.seed(1054)
+n <- 300
+payer <- rbinom(n, 1, 0.65)
+ratio <- round(ifelse(payer == 1, rlnorm(n, log(22), 0.6), 0), 1)          # %, zeros for non-payers
+savings <- round(pmax(-20, 28 - 0.35 * pmin(ratio, 60) + rnorm(n, sd = 6)), 1)
+hh <- data.frame(ratio, savings); write.csv(hh, "household_rent.csv", row.names = FALSE)
+c(zeros = sum(ratio == 0), max = max(ratio), skew_mean_minus_median = mean(ratio) - median(ratio))
+m_raw <- lm(savings ~ ratio, data = hh)
+m_sqrt <- lm(savings ~ sqrt(ratio), data = hh)
+hh$ratio_cap <- pmin(hh$ratio, 50); m_cap <- lm(savings ~ ratio_cap, data = hh)
+c(n_capped = sum(hh$ratio > 50), slope_raw = coef(m_raw)[2], slope_cap = coef(m_cap)[2])
+par(mfrow = c(1, 2))
+plot(sqrt(hh$ratio), resid(m_sqrt)); lines(lowess(sqrt(hh$ratio), resid(m_sqrt)), col = 2)
+plot(hh$ratio_cap, resid(m_cap)); lines(lowess(hh$ratio_cap, resid(m_cap)), col = 2)
+
+## Verbatim console output:
+                 zeros                    max skew_mean_minus_median 
+            108.000000             115.800000               1.162667 
+           n_capped     slope_raw.ratio slope_cap.ratio_cap 
+         12.0000000          -0.3470958          -0.4040432
+
+==============================================================================
+# [R 10.6-a] Hat values for the lab model; the formula by hand; the guides
+# exit code: 0   (elapsed 4.9s)
+==============================================================================
+## Code (as run):
+# 10.6-a  Hat values for the lab model; the formula by hand; the guides
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+h <- hatvalues(m); n <- nrow(lab); x <- lab$revision_hours
+h_hand <- 1 / n + (x - mean(x))^2 / sum((x - mean(x))^2)
+c(sum_h = sum(h), mean_h = mean(h), guide_4n = 4 / n, guide_6n = 6 / n, max_diff = max(abs(h - h_hand)))
+k <- which.max(x); c(row = k, hours = x[k], h = h[k], times_average = h[k] / mean(h))
+
+## Verbatim console output:
+       sum_h       mean_h     guide_4n     guide_6n     max_diff 
+2.000000e+00 1.666667e-02 3.333333e-02 5.000000e-02 1.665335e-16 
+              row             hours             h.120 times_average.120 
+      120.0000000        30.0000000         0.3185369        19.1122134
+
+==============================================================================
+# [R 10.6-b] District diagnostics (descriptive; census line)
+# exit code: 0   (elapsed 5.1s)
+==============================================================================
+## Code (as run):
+# 10.6-b  District diagnostics (descriptive; census line)
+d <- read.csv("hk_district_profile_2016_2025.csv")
+m_d <- lm(median_monthly_hh_income_hkd_2025 ~ pop_density_2025, data = d)
+diag_d <- data.frame(district = d[[1]], density = d$pop_density_2025,
+                     h = round(hatvalues(m_d), 3), resid = round(resid(m_d)), cook = round(cooks.distance(m_d), 3))
+diag_d[order(-diag_d$h), ]        # expect Kwun Tong h 0.308; Islands 0.115; Central & Western 0.056, Cook 0.154
+
+## Verbatim console output:
+   district density     h resid  cook
+6         J   59400 0.308 -2178 0.045
+7         F   46770 0.172 -3610 0.048
+8         H   43630 0.146 -3391 0.034
+9         E   43160 0.142  1252 0.004
+5         G   42750 0.139  2202 0.013
+10        T    1090 0.115 -2351 0.012
+15        P    2420 0.107 -3290 0.021
+12        N    2500 0.106 -7780 0.118
+13        Q    3890 0.099  6788 0.082
+16        K    4890 0.093   510 0.000
+18        M    4910 0.093 -3688 0.023
+17        L    6390 0.086 -6108 0.056
+3         D    6680 0.085  2527 0.009
+14        R   10080 0.072 -1261 0.002
+2         C   28240 0.066  2542 0.007
+4         B   15440 0.059 10890 0.116
+1         A   18480 0.056 12958 0.154
+11        S   21190 0.056 -6013 0.033
+
+==============================================================================
+# [R 10.6-c] Cook's distance for every row; the 30-h student; the what-if (score 40)
+# exit code: 0   (elapsed 2.1s)
+==============================================================================
+## Code (as run):
+# 10.6-c  Cook's distance for every row; the 30-h student; the what-if (score 40)
+lab <- read.csv("revision_quiz.csv"); m <- lm(quiz_score ~ revision_hours, data = lab)
+D <- cooks.distance(m); k <- which.max(lab$revision_hours)
+c(row = k, score = lab$quiz_score[k], resid = resid(m)[k], std_resid = rstandard(m)[k], D = D[k])
+head(sort(D, decreasing = TRUE), 5)                     # which rows have the largest D?
+w <- lab; w$quiz_score[k] <- 40; mw <- lm(quiz_score ~ revision_hours, data = w)
+c(slope_whatif = coef(mw)[2], D_whatif = cooks.distance(mw)[k])
+
+## Verbatim console output:
+          row         score     resid.120 std_resid.120         D.120 
+ 120.00000000   80.70000000    2.23596132    0.36660840    0.03141176 
+        74         82         86          5        120 
+0.05713977 0.04458216 0.04128608 0.03469962 0.03141176 
+slope_whatif.revision_hours                D_whatif.120 
+                 0.07630631                  3.56178468
+
+==============================================================================
+# [R 10.6-d] Leave-one-out: with and without the 30-h student (original data untouched)
+# exit code: 0   (elapsed 3.1s)
+==============================================================================
+## Code (as run):
+# 10.6-d  Leave-one-out: with and without the 30-h student (original data untouched)
+lab <- read.csv("revision_quiz.csv"); k <- which.max(lab$revision_hours)
+m_all <- lm(quiz_score ~ revision_hours, data = lab)
+m_119 <- lm(quiz_score ~ revision_hours, data = lab[-k, ])
+rbind(all = c(n = nrow(lab), coef(summary(m_all))[2, 1:2], R2 = summary(m_all)$r.squared),
+      without = c(n = nrow(lab) - 1, coef(summary(m_119))[2, 1:2], R2 = summary(m_119)$r.squared))
+rbind(all = confint(m_all)[2, ], without = confint(m_119)[2, ])
+predict(m_all, data.frame(revision_hours = 10)) - predict(m_119, data.frame(revision_hours = 10))
+
+## Verbatim console output:
+          n  Estimate Std. Error         R2
+all     120 0.6104085  0.1740793 0.09436635
+without 119 0.5673507  0.2107704 0.05831798
+           2.5 %    97.5 %
+all     0.265684 0.9551330
+without 0.149931 0.9847703
+        1 
+0.1840013
+
+==============================================================================
+# [R 10.7-a] Reproduce Copilot's table independently (R route)
+# exit code: 0   (elapsed 3.3s)
+==============================================================================
+## Code (as run):
+# 10.7-a  Reproduce Copilot's table independently (R route)
+lab <- read.csv("revision_quiz.csv")
+c(n = nrow(lab), missing = sum(!complete.cases(lab)))               # Count first
+m <- lm(quiz_score ~ revision_hours, data = lab)
+cbind(coef(summary(m)), confint(m))
+c(R2 = summary(m)$r.squared, s_e = sigma(m), sd_y = sd(lab$quiz_score))
+k <- which.max(lab$revision_hours)
+c(h = hatvalues(m)[k], cook = cooks.distance(m)[k],
+  slope_without = coef(lm(quiz_score ~ revision_hours, data = lab[-k, ]))[2])
+par(mfrow = c(1, 2)); plot(fitted(m), resid(m)); abline(h = 0, lty = 2); qqnorm(rstandard(m)); qqline(rstandard(m))
+
+## Verbatim console output:
+      n missing 
+    120       0 
+                 Estimate Std. Error   t value     Pr(>|t|)     2.5 %    97.5 %
+(Intercept)    60.1517848  1.2966477 46.390231 1.292353e-77 57.584069 62.719500
+revision_hours  0.6104085  0.1740793  3.506496 6.430050e-04  0.265684  0.955133
+        R2        s_e       sd_y 
+0.09436635 7.38823502 7.73093372 
+                       h.120                     cook.120 
+                  0.31853689                   0.03141176 
+slope_without.revision_hours 
+                  0.56735066
+
+==============================================================================
+# [R 10.8-a] The audit numbers in one block: slope vs R², the extreme row, the reverse regression
+# exit code: 0   (elapsed 2.2s)
+==============================================================================
+## Code (as run):
+# 10.8-a  The audit numbers in one block: slope vs R², the extreme row, the reverse regression
+lab <- read.csv("revision_quiz.csv"); c(n = nrow(lab), missing = sum(!complete.cases(lab)))
+m  <- lm(quiz_score ~ revision_hours, data = lab); k <- which.max(lab$revision_hours)
+c(slope = coef(m)[2], R2 = summary(m)$r.squared, h = hatvalues(m)[k], cook = cooks.distance(m)[k])
+m_119 <- lm(quiz_score ~ revision_hours, data = lab[-k, ])
+c(slope_119 = coef(m_119)[2], R2_119 = summary(m_119)$r.squared)
+mr <- lm(revision_hours ~ quiz_score, data = lab)
+c(reverse_slope = coef(mr)[2], reciprocal = 1 / coef(m)[2], product = coef(m)[2] * coef(mr)[2],
+  r2 = cor(lab$revision_hours, lab$quiz_score)^2, xbar = mean(lab$revision_hours), ybar = mean(lab$quiz_score))
+
+## Verbatim console output:
+      n missing 
+    120       0 
+slope.revision_hours                   R2                h.120 
+          0.61040846           0.09436635           0.31853689 
+            cook.120 
+          0.03141176 
+slope_119.revision_hours                   R2_119 
+              0.56735066               0.05831798 
+ reverse_slope.quiz_score reciprocal.revision_hours    product.revision_hours 
+               0.15459542                1.63824728                0.09436635 
+                       r2                      xbar                      ybar 
+               0.09436635                6.36166667               64.03500000

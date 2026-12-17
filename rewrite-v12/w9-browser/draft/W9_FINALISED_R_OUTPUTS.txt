@@ -1,0 +1,78 @@
+Week 9 FINALISED v3 — R execution of the two rewritten blocks, as written
+========================================================================
+Executed by Muse, 2026-12-16. R 4.3.3 (2024-02-29), Rscript --vanilla,
+one fresh session per block, pdf(NULL) prelude only (plot calls must not
+open a graphics device), no code edits. Blocks extracted verbatim from
+w9-browser/draft/W9_FINALISED_v3.md (SHA-256
+da65b0e0c346429403ca9d6217799b132167f8da61a4d3850964d3153f2e3382).
+Data files in the run directory (runs-final/):
+  w8_revision_trial.csv, hk_district_profile_2016_2025.csv
+  (copies of fixpass/data/ versions; see SHA-256 lines at the end).
+
+------------------------------------------------------------------------
+BLOCK 9.1-c — Pre-declared sensitivity analysis (v3, self-contained)
+------------------------------------------------------------------------
+Script (verbatim from v3, pdf(NULL) prelude added):
+pdf(NULL)
+trial <- read.csv("w8_revision_trial.csv")        # self-contained: re-read the file
+row99 <- which(trial$arm == "C" & trial$score == 99)
+row99                                             # name the row before setting it aside
+summary(aov(score ~ arm, data = trial[-row99, ])) # expect F(2, 26) = 2.60, p = 0.093
+
+Exit code: 0
+
+Stdout:
+[1] 21
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  268.8  134.42   2.601 0.0934 .
+Residuals   26 1343.9   51.69                 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Stderr (empty):
+
+VERDICT: PASS. Row 21 is the 99; F(2, 26) = 2.601, p = 0.0934;
+SS 268.8 / 1,343.9 — exactly as v3 claims (F = 2.60, p = 0.093).
+
+------------------------------------------------------------------------
+BLOCK 9.7-c — District illustration (v3, rewritten with real file/columns)
+------------------------------------------------------------------------
+Script (verbatim from v3, pdf(NULL) prelude added; blockquote '> ' markers
+stripped):
+pdf(NULL)
+# 9.7-c  District illustration (FlippedStat calculation on official pairs)
+d <- read.csv("hk_district_profile_2016_2025.csv")     # 18 district rows, one per district (file named in 8.9)
+nrow(d)                                                 # Count: expect 18
+plot(d$pop_density_2025, d$median_monthly_hh_income_hkd_2025)
+cor.test(d$median_monthly_hh_income_hkd_2025, d$pop_density_2025)   # r and Fisher-z interval
+
+Exit code: 0
+
+Stdout:
+[1] 18
+
+	Pearson's product-moment correlation
+
+data:  d$median_monthly_hh_income_hkd_2025 and d$pop_density_2025
+t = -1.6236, df = 16, p-value = 0.124
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.7170570  0.1101119
+sample estimates:
+       cor 
+-0.3760923 
+
+
+Stderr (empty):
+
+VERDICT: PASS. n = 18; r = -0.3760923; t = -1.6236, df = 16, p = 0.124;
+95% CI (-0.7170570, 0.1101119) — exactly as v3 claims (r = -0.38,
+p = 0.124, CI (-0.72, 0.11)).
+
+------------------------------------------------------------------------
+SHA-256 of run files
+------------------------------------------------------------------------
+442c9bcabfec407be6d4fb8a6398be808d9b6f036b33822c48d41d1e4bb28804  runs-final/w8_revision_trial.csv
+563243b9794485ac2eacbf6d3b5e001a3835ded1503f5e3e382735ca8881b501  runs-final/hk_district_profile_2016_2025.csv
+69149773dc0329b1d2a498625d4a006a7e549081d46df08567201b4fc554ea92  runs-final/9.1-c.R
+f5b831a1e7c11c251dc309c466fe2ce6007bba62f4624615809171cae0f54671  runs-final/9.7-c.R

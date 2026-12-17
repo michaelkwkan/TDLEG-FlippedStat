@@ -1,0 +1,310 @@
+Week 9 R execution — verbatim console output
+R 4.3.3 (Rscript --vanilla), one fresh session per labelled block, 2026-12-16 HKT.
+Each session preceded by pdf(NULL) so plot calls do not open a graphics device.
+No block code edited, except the environment fixes noted per block.
+Blocks 9.1-b/9.1-c: trial CSV reconstructed from W8_R_SCRIPTS.R 8.6-C data
+  (arm A/B/C x10; mark values as in W8; columns renamed arm,score to match the W9 code;
+  file path substituted for the VERIFY placeholder). File: runs/w8_revision_trial.csv.
+Block 9.7-d: seed fixed by Muse as 9704 (9.7.04), recorded.
+Block 9.7-c: run as written (fails: file not in working directory).
+Supplementary sessions (clearly labelled, NOT part of the verbatim record of the
+as-written blocks): 9.1-b+9.1-c combined (9.1-c needs the 'trial' object from 9.1-b);
+9.7-c corrected (real column names median_monthly_hh_income_hkd_2025 / pop_density_2025).
+
+======================================================================
+BLOCK 9.1-a  (draft line 112)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.1-a  Table arithmetic from the reported sums (no data file needed)
+ss_b <- 509.4; ss_w <- 1797.3; k <- 3; N <- 30
+ms_b <- ss_b / (k - 1); ms_w <- ss_w / (N - k)
+F <- ms_b / ms_w
+c(F = F, p = pf(F, k - 1, N - k, lower.tail = FALSE), eta2 = ss_b / (ss_b + ss_w))
+--- console output ---
+         F          p       eta2 
+3.82623936 0.03443481 0.22083496
+
+======================================================================
+BLOCK 9.1-b  (draft line 121)  exit code 0
+NOTE: ENV FIX: file path substituted for VERIFY placeholder; CSV reconstructed from W8_R_SCRIPTS.R 8.6-C data (arm,score).
+--- code as run ---
+pdf(NULL)
+# 9.1-b  Full analysis from the trial file (same file as the Week 8 revision trial)
+trial <- read.csv("/home/hatch/workspace/flippedstat/website_rebuild/rewrite/w9-browser/draft/runs/w8_revision_trial.csv")   # columns ⟦VERIFY⟧: arm, score
+table(trial$arm)                                  # Count: expect 10 / 10 / 10
+aggregate(score ~ arm, data = trial, function(v) c(mean = mean(v), sd = sd(v)))
+fit <- aov(score ~ arm, data = trial)
+summary(fit)                                      # expect F(2, 27) = 3.83, p = 0.034
+TukeyHSD(fit)                                     # which pairs are separated?
+boxplot(score ~ arm, data = trial)
+--- console output ---
+
+ A  B  C 
+10 10 10 
+  arm score.mean  score.sd
+1   A  69.200000  5.329165
+2   B  71.300000  8.459708
+3   C  78.800000  9.986658
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  509.4  254.70   3.826 0.0344 *
+Residuals   27 1797.3   66.57                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = score ~ arm, data = trial)
+
+$arm
+    diff        lwr      upr     p adj
+B-A  2.1 -6.9467606 11.14676 0.8342112
+C-A  9.6  0.5532394 18.64676 0.0358863
+C-B  7.5 -1.5467606 16.54676 0.1184214
+
+======================================================================
+BLOCK 9.1-c  (draft line 133)  exit code 1
+NOTE: ENV FIX: file path substituted for VERIFY placeholder; CSV reconstructed from W8_R_SCRIPTS.R 8.6-C data (arm,score).
+--- code as run ---
+pdf(NULL)
+# 9.1-c  Pre-declared sensitivity analysis: without the single extreme score in arm C
+row99 <- which(trial$arm == "C" & trial$score == 99)
+row99                                             # name the row before setting it aside
+summary(aov(score ~ arm, data = trial[-row99, ])) # expect F(2, 26) = 2.60, p = 0.093
+--- console output ---
+(no stdout)
+--- stderr ---
+Error: object 'trial' not found
+Execution halted
+
+======================================================================
+BLOCK 9.2-a  (draft line 252)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.2-a  Crude and directly standardised means from the cell table
+cells <- data.frame(band = c("18-34", "35-54", "55+"),
+nA = c(125, 30, 45),  mA = c(72, 64, 55),
+nB = c(10, 65, 125),  mB = c(70.9, 62.9, 53.9))
+crude <- c(A = with(cells, sum(nA * mA) / sum(nA)), B = with(cells, sum(nB * mB) / sum(nB)))
+w <- with(cells, (nA + nB) / sum(nA + nB))            # combined age weights
+std <- c(A = sum(w * cells$mA), B = sum(w * cells$mB))
+list(weights = w, crude = crude, crude_gap = diff(rev(crude)), std = std, std_gap = diff(rev(std)))
+--- console output ---
+$weights
+[1] 0.3375 0.2375 0.4250
+
+$crude
+     A      B 
+66.975 57.675 
+
+$crude_gap
+  A 
+9.3 
+
+$std
+     A      B 
+62.875 61.775 
+
+$std_gap
+  A 
+1.1
+
+======================================================================
+BLOCK 9.2-b  (draft line 308)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.2-b  All three given p-values, with Bonferroni and Holm adjustment
+p <- c(outcome1 = 0.004, outcome2 = 0.21, outcome3 = 0.47)   # given values (README); not recomputable
+cbind(raw = p, bonferroni = p.adjust(p, "bonferroni"), holm = p.adjust(p, "holm"))
+--- console output ---
+           raw bonferroni  holm
+outcome1 0.004      0.012 0.012
+outcome2 0.210      0.630 0.420
+outcome3 0.470      1.000 0.470
+
+======================================================================
+BLOCK 9.2-ext  (draft line 229)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.2-ext  The six largest departments: built-in R dataset UCBAdmissions
+adm <- UCBAdmissions                       # Admit x Gender x Dept, six departments
+prop.table(margin.table(adm, c(1, 2)), 2)  # pooled admission rates by gender
+round(prop.table(adm, c(2, 3))["Admitted", , ], 2)   # rate by gender within department
+--- console output ---
+          Gender
+Admit           Male    Female
+  Admitted 0.4451877 0.3035422
+  Rejected 0.5548123 0.6964578
+        Dept
+Gender      A    B    C    D    E    F
+  Male   0.62 0.63 0.37 0.33 0.28 0.06
+  Female 0.82 0.68 0.34 0.35 0.24 0.07
+
+======================================================================
+BLOCK 9.7-a  (draft line 616)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.7-a  Correlation test and Fisher-z interval from summary values
+r <- 0.30; n <- 50
+t <- r * sqrt(n - 2) / sqrt(1 - r^2)
+p <- 2 * pt(-abs(t), df = n - 2)
+z <- atanh(r); se <- 1 / sqrt(n - 3)
+c(t = t, df = n - 2, p = p, lower = tanh(z - 1.96 * se), upper = tanh(z + 1.96 * se), r2 = r^2)
+--- console output ---
+          t          df           p       lower       upper          r2 
+ 2.17881912 48.00000000  0.03428618  0.02361983  0.53377894  0.09000000
+
+======================================================================
+BLOCK 9.7-b  (draft line 676)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.7-b  Six students: Pearson on raw values, Spearman on ranks
+hours <- 1:6; score <- c(50, 52, 55, 62, 75, 95)
+cor(hours, score)                         # Pearson
+cor(hours, score, method = "spearman")    # Spearman
+cor(rank(hours), rank(score))             # same as Spearman: Pearson on ranks
+plot(hours, score)
+--- console output ---
+[1] 0.9280301
+[1] 1
+[1] 1
+
+======================================================================
+BLOCK 9.7-c  (draft line 731)  exit code 1
+NOTE: RUN AS WRITTEN; expected failure (no 'year' column in the district file; column names differ).
+--- code as run ---
+pdf(NULL)
+# 9.7-c  District illustration (FlippedStat calculation on official pairs)
+d <- read.csv("hk_district_profile_2016_2025.csv")     # 18 district rows (file named in 8.9)
+d25 <- subset(d, year == 2025)                          # ⟦VERIFY: column names year, median_income, density⟧
+nrow(d25)                                               # Count: expect 18
+plot(d25$density, d25$median_income)
+cor.test(d25$median_income, d25$density)                # r and Fisher-z interval
+--- console output ---
+(no stdout)
+--- stderr ---
+Error in file(file, "rt") : cannot open the connection
+Calls: read.csv -> read.table -> file
+In addition: Warning message:
+In file(file, "rt") :
+  cannot open file 'hk_district_profile_2016_2025.csv': No such file or directory
+Execution halted
+
+======================================================================
+BLOCK 9.7-ext-a  (draft line 755)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.7-ext-a  Anscombe's quartet (built-in R dataset)
+sapply(1:4, function(i) c(mean_x = mean(anscombe[[paste0("x", i)]]),
+mean_y = mean(anscombe[[paste0("y", i)]]),
+r = cor(anscombe[[paste0("x", i)]], anscombe[[paste0("y", i)]])))
+par(mfrow = c(2, 2)); for (i in 1:4) plot(anscombe[[paste0("x", i)]], anscombe[[paste0("y", i)]])
+--- console output ---
+            [,1]      [,2]      [,3]      [,4]
+mean_x 9.0000000 9.0000000 9.0000000 9.0000000
+mean_y 7.5009091 7.5009091 7.5000000 7.5009091
+r      0.8164205 0.8162365 0.8162867 0.8165214
+
+======================================================================
+BLOCK 9.7-d  (draft line 808)  exit code 0
+NOTE: ENV FIX: seed fixed by Muse as 9704 (9.7.04), recorded.
+--- code as run ---
+pdf(NULL)
+# 9.7-d  Restriction of range: 200,000 pairs, rho = 0.60, keep top 20% of x
+set.seed(9704)
+n <- 200000; rho <- 0.60
+x <- rnorm(n); y <- rho * x + sqrt(1 - rho^2) * rnorm(n)
+top <- x > quantile(x, 0.80)
+c(r_full = cor(x, y), r_top = cor(x[top], y[top]),
+slope_full = unname(coef(lm(y ~ x))[2]), slope_top = unname(coef(lm(y[top] ~ x[top]))[2]))
+--- console output ---
+    r_full      r_top slope_full  slope_top 
+ 0.6000973  0.3297564  0.5995193  0.5987208
+
+======================================================================
+BLOCK 9.7-e  (draft line 867)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.7-e  Outlier sensitivity: both coefficients, with and without each point
+x <- c(1:8, 20); y <- c(5, 3, 6, 2, 7, 4, 5, 3, 20)
+c(pearson_all = cor(x, y), spearman_all = cor(x, y, method = "spearman"),
+pearson_8 = cor(x[-9], y[-9]), spearman_8 = cor(x[-9], y[-9], method = "spearman"))
+loo <- sapply(seq_along(x), function(i) cor(x[-i], y[-i]))   # r leaving each point out
+which.max(abs(loo - cor(x, y)))                               # the most influential point
+--- console output ---
+ pearson_all spearman_all    pearson_8   spearman_8 
+  0.86479120   0.23530243  -0.08652902  -0.09639254 
+[1] 9
+
+======================================================================
+BLOCK 9.5-a  (draft line 963)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.5-a  The correlation test from the summary values
+r <- 0.45; n <- 20
+t <- r * sqrt(n - 2) / sqrt(1 - r^2)
+c(t = t, df = n - 2, p = 2 * pt(-abs(t), n - 2))
+# With raw data: cor.test(x, y)  — prints t, df and p-value
+--- console output ---
+         t         df          p 
+ 2.1378805 18.0000000  0.0464962
+
+======================================================================
+BLOCK 9.5-b  (draft line 973)  exit code 0
+--- code as run ---
+pdf(NULL)
+# 9.5-b  The Week 7 sleep interval
+xbar <- 6.6; s <- 1.2; n <- 16
+xbar + c(-1, 1) * qt(0.975, n - 1) * s / sqrt(n)
+--- console output ---
+[1] 5.960565 7.239435
+
+======================================================================
+SUPPLEMENTARY SESSION 1: 9.1-b + 9.1-c combined (single session, same code,
+trial CSV as above). 9.1-c alone fails because 'trial' is created in 9.1-b.
+--- console output ---
+
+ A  B  C 
+10 10 10 
+  arm score.mean  score.sd
+1   A  69.200000  5.329165
+2   B  71.300000  8.459708
+3   C  78.800000  9.986658
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  509.4  254.70   3.826 0.0344 *
+Residuals   27 1797.3   66.57                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = score ~ arm, data = trial)
+
+$arm
+    diff        lwr      upr     p adj
+B-A  2.1 -6.9467606 11.14676 0.8342112
+C-A  9.6  0.5532394 18.64676 0.0358863
+C-B  7.5 -1.5467606 16.54676 0.1184214
+
+[1] 21
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  268.8  134.42   2.601 0.0934 .
+Residuals   26 1343.9   51.69                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+======================================================================
+SUPPLEMENTARY SESSION 2: 9.7-c corrected (real column names, no year subset).
+File: rewrite/fixpass/data/hk_district_profile_2016_2025.csv (18 district rows).
+--- console output ---
+[1] 18
+
+	Pearson's product-moment correlation
+
+data:  d$median_monthly_hh_income_hkd_2025 and d$pop_density_2025
+t = -1.6236, df = 16, p-value = 0.124
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.7170570  0.1101119
+sample estimates:
+       cor 
+-0.3760923

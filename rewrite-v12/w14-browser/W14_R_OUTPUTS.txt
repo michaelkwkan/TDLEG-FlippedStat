@@ -1,0 +1,196 @@
+# Verbatim R output — W14_FINALISED_v2.md
+# R version: R 4.3.3 (2024-02-29) — Rscript --vanilla, fresh session per block
+# Working directory: runs/
+# Method: each labelled block run exactly as written (no code edits);
+#   preceded only by pdf(NULL) so plot calls do not open a graphics device.
+#   The 14.2-ext block is blockquoted in the draft; '> ' prefixes were
+#   stripped for extraction only, code unchanged.
+# Blocks: 7
+
+==============================================================================
+# [R 14.1-a] Recount, then fit the planned model exactly as specified
+# exit code: 0   (elapsed 0.5s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))          # blank cells are missing, numeric or text
+model_cols <- c("sleep_quality", "exercise_h_week", "year", "faculty")
+cc <- complete.cases(w[, model_cols])
+c(rows_in_file = nrow(w), complete_for_model = sum(cc), excluded = sum(!cc))
+colSums(is.na(w[, model_cols]))                                       # reasons, variable by variable
+table(n_blank_model_vars = rowSums(is.na(w[!cc, model_cols])))        # overlap among the 46
+m <- lm(sleep_quality ~ exercise_h_week + factor(year) + faculty, data = w)
+c(n_used = nobs(m), estimate = unname(coef(m)["exercise_h_week"]))
+confint(m)["exercise_h_week", ]; summary(m)$r.squared
+
+## Verbatim console output:
+      rows_in_file complete_for_model           excluded 
+               300                254                 46 
+  sleep_quality exercise_h_week            year         faculty 
+             15              16               0              15 
+n_blank_model_vars
+ 1 
+46 
+     n_used    estimate 
+254.0000000   0.1380004 
+     2.5 %     97.5 % 
+0.06800064 0.20800021 
+[1] 0.08907017
+
+==============================================================================
+# [R 14.1-b] The planned checks: residuals, leverage and influence, VIF
+# exit code: 0   (elapsed 0.6s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+m <- lm(sleep_quality ~ exercise_h_week + factor(year) + faculty, data = w)
+d <- model.frame(m); h <- hatvalues(m); D <- cooks.distance(m)
+par(mfrow = c(1, 2))
+plot(fitted(m), resid(m), xlab = "fitted", ylab = "residual"); abline(h = 0, lty = 2)
+lines(lowess(fitted(m), resid(m)), col = 2)
+qqnorm(rstandard(m)); qqline(rstandard(m))
+k21 <- which.max(d$exercise_h_week)
+c(h_21h = unname(h[k21]), mean_h = mean(h), times_average = unname(h[k21] / mean(h)), D_21h = unname(D[k21]))
+kD <- which.max(D); cbind(row = kD, d[kD, ], D = round(D[kD], 4))   # the most influential student
+c(id_max_D = w$id[as.integer(rownames(d)[kD])])                      # the most influential student's id
+aux <- lm(exercise_h_week ~ factor(year) + faculty, data = w[complete.cases(w[, c("sleep_quality", "exercise_h_week", "year", "faculty")]), ])  # VIF for exercise, by hand
+c(VIF_exercise = 1 / (1 - summary(aux)$r.squared))
+
+## Verbatim console output:
+        h_21h        mean_h times_average         D_21h 
+   0.12040488    0.03543307    3.39809334    0.02501992 
+    row sleep_quality exercise_h_week factor(year) faculty      D
+139 114         1.792            11.7            1    Arts 0.0352
+id_max_D 
+  "W139" 
+VIF_exercise 
+    1.013984
+
+==============================================================================
+# [R 14.2-a] Three independent routes inside R for the three logged numbers
+# exit code: 0   (elapsed 0.5s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+cols <- c("sleep_quality", "exercise_h_week", "year", "faculty")
+d <- w[complete.cases(w[, cols]), cols]
+c(n_by_count = nrow(d))                                                 # count, without the model
+X <- model.matrix(~ exercise_h_week + factor(year) + faculty, data = d); y <- d$sleep_quality
+b <- solve(crossprod(X), crossprod(X, y))                                # normal equations, not lm()
+e <- y - X %*% b; s2 <- sum(e^2) / (nrow(X) - ncol(X))
+se <- sqrt(diag(s2 * solve(crossprod(X))))["exercise_h_week"]
+t_star <- qt(0.975, nrow(X) - ncol(X))
+c(b_exercise = b["exercise_h_week", 1], lower = b["exercise_h_week", 1] - t_star * se,
+  upper = b["exercise_h_week", 1] + t_star * se, df = nrow(X) - ncol(X))
+c(R2_whole_model = 1 - sum(e^2) / sum((y - mean(y))^2),                  # what LINEST reports
+  r2_one_predictor = cor(d$exercise_h_week, y)^2)                         # what RSQ reports: a different quantity
+
+## Verbatim console output:
+n_by_count 
+       254 
+b_exercise.exercise_h_week      lower.exercise_h_week 
+                0.13800042                 0.06800064 
+     upper.exercise_h_week                         df 
+                0.20800021               245.00000000 
+  R2_whole_model r2_one_predictor 
+      0.08907017       0.06300258
+
+==============================================================================
+# [R 14.2-b] The sensitivity table: one decision changed per row (same outcome and units unless labelled)
+# exit code: 0   (elapsed 0.5s)
+==============================================================================
+## Code (as run):
+w  <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+fm <- sleep_quality ~ exercise_h_week + factor(year) + faculty
+cols <- c("sleep_quality", "exercise_h_week", "year", "faculty")
+d  <- w[complete.cases(w[, cols]), ]
+row_of <- function(label, m, term = "exercise_h_week")
+  data.frame(check = label, n = nobs(m), estimate = round(coef(m)[term], 3),
+             lower = round(confint(m)[term, 1], 3), upper = round(confint(m)[term, 2], 3), row.names = NULL)
+m0 <- lm(fm, data = d)
+kD <- which.max(cooks.distance(m0))
+d$ex_cap <- pmin(d$exercise_h_week, 14.0625); d$lx <- log2(1 + d$exercise_h_week)
+w7 <- w; w7$faculty[is.na(w7$faculty)] <- "Missing"
+d7 <- w7[complete.cases(w7[, cols]), ]
+tab <- rbind(
+  row_of("0 primary", m0),
+  row_of("1 without most influential (max Cook's D)", lm(fm, data = d[-kD, ])),
+  row_of("2 without the 21.0 h student", lm(fm, data = d[d$exercise_h_week < 21, ])),
+  row_of("3 exercise capped at 14.062 h", lm(sleep_quality ~ ex_cap + factor(year) + faculty, data = d), "ex_cap"),
+  row_of("4 unadjusted", lm(sleep_quality ~ exercise_h_week, data = d)),
+  row_of("5 log2(1 + exercise), per doubling", lm(sleep_quality ~ lx + factor(year) + faculty, data = d), "lx"),
+  row_of("6 without sleep > 10", lm(fm, data = d[d$sleep_quality <= 10, ])),
+  row_of("7 blank faculty as a category", lm(fm, data = d7)))
+tab
+d[kD, cols]; c(max_cooks_D = unname(cooks.distance(m0)[kD]))              # who row 1 removed
+c(id_max_D = w$id[as.integer(rownames(d)[kD])])                              # the most influential student's id
+
+## Verbatim console output:
+                                      check   n estimate lower upper
+1                                 0 primary 254    0.138 0.068 0.208
+2 1 without most influential (max Cook's D) 253    0.149 0.080 0.219
+3              2 without the 21.0 h student 253    0.124 0.051 0.197
+4             3 exercise capped at 14.062 h 254    0.136 0.063 0.209
+5                              4 unadjusted 254    0.145 0.076 0.215
+6        5 log2(1 + exercise), per doubling 254    0.496 0.216 0.776
+7                      6 without sleep > 10 251    0.113 0.041 0.185
+8             7 blank faculty as a category 269    0.124 0.057 0.192
+    sleep_quality exercise_h_week year faculty
+139         1.792            11.7    1    Arts
+max_cooks_D 
+ 0.03515592 
+id_max_D 
+  "W139"
+
+==============================================================================
+# [R 14.2-ext] Nested comparison on the same 254 rows: does exercise add to year and faculty?
+# exit code: 0   (elapsed 0.5s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+d <- w[complete.cases(w[, c("sleep_quality", "exercise_h_week", "year", "faculty")]), ]
+m0 <- lm(sleep_quality ~ factor(year) + faculty, data = d)
+m1 <- update(m0, . ~ . + exercise_h_week)
+anova(m0, m1)
+c(n = nobs(m1), parameters = length(coef(m1)), R2_without = summary(m0)$r.squared,
+  R2_with = summary(m1)$r.squared, added = summary(m1)$r.squared - summary(m0)$r.squared)
+
+## Verbatim console output:
+Analysis of Variance Table
+
+Model 1: sleep_quality ~ factor(year) + faculty
+Model 2: sleep_quality ~ factor(year) + faculty + exercise_h_week
+  Res.Df    RSS Df Sum of Sq      F    Pr(>F)    
+1    246 968.71                                  
+2    245 912.55  1    56.164 15.079 0.0001327 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+           n   parameters   R2_without      R2_with        added 
+254.00000000   9.00000000   0.03300622   0.08907017   0.05606395
+
+==============================================================================
+# [R 14.4-a] Rubric arithmetic: weights, scores and the weighted total
+# exit code: 0   (elapsed 0.6s)
+==============================================================================
+## Code (as run):
+weight <- c(question_plan = 10, data_integrity = 15, method = 15, verification = 25,
+            interpretation = 20, ai_transparency = 10, communication = 5)
+total <- function(score) sum(weight * score / 4)
+c(sum_of_weights = sum(weight), all_twos = total(rep(2, 7)),
+  verification_3 = 25 * 3 / 4, verification_2 = 25 * 2 / 4)
+
+## Verbatim console output:
+sum_of_weights       all_twos verification_3 verification_2 
+        100.00          50.00          18.75          12.50
+
+==============================================================================
+# [R 14.6-a] The hours ledger adds up (course-register estimates, not measured hours)
+# exit code: 0   (elapsed 0.7s)
+==============================================================================
+## Code (as run):
+core <- c(A = 43.29, B = 18.65, C = 26.33, D = 20.65, E = 6.90)
+electives <- c(E1 = 11.55, E2 = 9.77, E3 = 10.45, E4 = 9.40, E5 = 8.83)
+c(core = sum(core), electives = sum(electives), total = sum(core) + sum(electives))
+
+## Verbatim console output:
+     core electives     total 
+   115.82     50.00    165.82

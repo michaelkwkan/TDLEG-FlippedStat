@@ -1,0 +1,235 @@
+# Verbatim R output — W13_FINALISED_v2.md
+# R version: R 4.3.3 (2024-02-29) — Rscript --vanilla, fresh session per block
+# Working directory: runs/
+# Method: each labelled block run exactly as written (no code edits);
+#   preceded only by pdf(NULL) so plot calls do not open a graphics device.
+# Blocks: 10
+
+==============================================================================
+# [R 13.1-a] Same seed, same draw; different seed, different draw
+# exit code: 0   (elapsed 3.4s)
+==============================================================================
+## Code (as run):
+draw <- function(seed) { set.seed(seed); x <- rbinom(10000, 1, 0.5); c(after_10 = mean(x[1:10]), after_10000 = mean(x)) }
+rbind(seed1_run1 = draw(1), seed1_run2 = draw(1), seed2 = draw(2))
+
+## Verbatim console output:
+           after_10 after_10000
+seed1_run1      0.6      0.4953
+seed1_run2      0.6      0.4953
+seed2           0.6      0.5061
+
+==============================================================================
+# [R 13.2-a] The ledger and the two means, recomputed from the file
+# exit code: 0   (elapsed 3.1s)
+==============================================================================
+## Code (as run):
+dat <- read.csv("satisfaction300.csv")
+c(rows = nrow(dat), with_satisfaction = sum(!is.na(dat$satisfaction)),
+  complete_3 = sum(complete.cases(dat[, c("satisfaction", "study_hours_week", "advising_meetings")])))
+colSums(is.na(dat))
+cc <- dat[complete.cases(dat[, c("satisfaction", "study_hours_week", "advising_meetings")]), ]
+c(mean_all = mean(dat$satisfaction, na.rm = TRUE), median_all = median(dat$satisfaction, na.rm = TRUE),
+  mean_complete = mean(cc$satisfaction), median_complete = median(cc$satisfaction))
+
+## Verbatim console output:
+             rows with_satisfaction        complete_3 
+              300               289               228 
+               id              year           faculty      satisfaction 
+                0                 0                 0                11 
+ study_hours_week advising_meetings 
+               41                39 
+       mean_all      median_all   mean_complete median_complete 
+       3.968858        4.000000        4.100877        4.000000
+
+==============================================================================
+# [R 13.2-b] Who disappeared? The 61 dropped answers against the 228 kept rows
+# exit code: 0   (elapsed 2.6s)
+==============================================================================
+## Code (as run):
+dat <- read.csv("satisfaction300.csv")
+keep <- complete.cases(dat[, c("satisfaction", "study_hours_week", "advising_meetings")])
+dropped <- dat[!keep & !is.na(dat$satisfaction), ]; kept <- dat[keep, ]
+c(n_dropped_with_sat = nrow(dropped), mean_dropped = mean(dropped$satisfaction), mean_kept = mean(kept$satisfaction),
+  share_le3_all = mean(dat$satisfaction <= 3, na.rm = TRUE),
+  share_le3_dropped = mean(dropped$satisfaction <= 3), share_le3_kept = mean(kept$satisfaction <= 3))
+rbind(all_289 = table(factor(dat$satisfaction, levels = 1:5)), kept_228 = table(factor(kept$satisfaction, levels = 1:5)))
+
+## Verbatim console output:
+n_dropped_with_sat       mean_dropped          mean_kept      share_le3_all 
+        61.0000000          3.4754098          4.1008772          0.2941176 
+ share_le3_dropped     share_le3_kept 
+         0.5901639          0.2149123 
+         1  2  3  4   5
+all_289  9 21 55 89 115
+kept_228 4 14 31 85  94
+
+==============================================================================
+# [R 13.3-a] One reproducible log row: version, file fingerprint, seed, result
+# exit code: 0   (elapsed 4.2s)
+==============================================================================
+## Code (as run):
+v <- read.csv("video_minutes.csv"); r <- v[complete.cases(v), ]
+set.seed(1331)                                                   # recorded even when, as here, nothing random follows
+fit <- lm(quiz ~ minutes + prior, data = r)
+data.frame(date = format(Sys.Date()), R = R.version.string, file = "video_minutes.csv",
+           md5 = unname(tools::md5sum("video_minutes.csv")), seed = 1331, n = nobs(fit),
+           slope_minutes = round(unname(coef(fit)["minutes"]), 3))
+
+## Verbatim console output:
+        date                            R              file
+1 2026-12-17 R version 4.3.3 (2024-02-29) video_minutes.csv
+                               md5 seed   n slope_minutes
+1 8745b7c604957c16ca621272308aa88d 1331 108         0.116
+
+==============================================================================
+# [R 13.4-a] Rates per 1,000 with normal-approximation 95% intervals
+# exit code: 0   (elapsed 3.1s)
+==============================================================================
+## Code (as run):
+cases <- c(X = 120, Y = 45); n <- c(X = 6000, Y = 1500)
+p <- cases / n; se <- sqrt(p * (1 - p) / n)
+round(cbind(cases, n, rate_per_1000 = 1000 * p, lower = 1000 * (p - 1.96 * se), upper = 1000 * (p + 1.96 * se)), 1)
+
+## Verbatim console output:
+  cases    n rate_per_1000 lower upper
+X   120 6000            20  16.5  23.5
+Y    45 1500            30  21.4  38.6
+
+==============================================================================
+# [R 13.5-a] The six-check audit as code (reads the raw file; changes nothing)
+# exit code: 0   (elapsed 3.9s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+c(md5 = unname(tools::md5sum("wellbeing300.csv")))                               # 1 provenance
+c(rows = nrow(w), cols = ncol(w), duplicate_ids = sum(duplicated(w$id)))         # 2 structure
+str(w); table(w$faculty, useNA = "ifany"); table(w$year, useNA = "ifany")        # 3 coding
+colSums(is.na(w)); sapply(w[, c("exercise_h_week", "sleep_quality")], function(v) sum(v %in% c(-99, 999)))   # 4 missing
+model_cols <- c("sleep_quality", "exercise_h_week", "year", "faculty")
+cc <- complete.cases(w[, model_cols]); c(complete = sum(cc), dropped = sum(!cc))
+aggregate(year ~ cc, data = cbind(w, cc), FUN = mean)                            # complete vs incomplete rows on year
+sapply(w[, c("exercise_h_week", "sleep_quality")], range, na.rm = TRUE)           # 5 ranges
+c(sleep_above_10 = sum(w$sleep_quality > 10, na.rm = TRUE), sleep_below_0 = sum(w$sleep_quality < 0, na.rm = TRUE))
+sort(w$exercise_h_week, decreasing = TRUE)[1:5]
+table(w$year[cc], w$faculty[cc])                                                 # 6 protection: small cells?
+
+## Verbatim console output:
+                               md5 
+"3b3ab88eeed6707899ad88a84a291f42" 
+         rows          cols duplicate_ids 
+          300             5             0 
+'data.frame':	300 obs. of  5 variables:
+ $ id             : chr  "W001" "W002" "W003" "W004" ...
+ $ year           : int  3 3 1 1 2 4 2 2 1 2 ...
+ $ faculty        : chr  "Arts" "Social Science" "Business" "Engineering" ...
+ $ exercise_h_week: num  2.9 NA 2.1 2.2 7.1 1.5 NA 5.7 11.7 9.4 ...
+ $ sleep_quality  : num  NA 5.98 6.88 6.59 7.38 ...
+
+          Arts       Business    Engineering        Science Social Science 
+            58             48             63             40             76 
+          <NA> 
+            15 
+
+ 1  2  3  4 
+81 76 74 69 
+             id            year         faculty exercise_h_week   sleep_quality 
+              0               0              15              16              15 
+exercise_h_week   sleep_quality 
+              0               0 
+complete  dropped 
+     254       46 
+     cc     year
+1 FALSE 2.456522
+2  TRUE 2.433071
+     exercise_h_week sleep_quality
+[1,]             0.1         0.413
+[2,]            21.0        10.975
+sleep_above_10  sleep_below_0 
+             3              0 
+[1] 21.0 14.5 14.5 14.5 14.5
+   
+    Arts Business Engineering Science Social Science
+  1   16       14          12      11             19
+  2    9       11          16      10             15
+  3   11        6          17       5             21
+  4   16       11           8      10             16
+
+==============================================================================
+# [R 13.5-b] The pre-specified model, fitted once on the audited file
+# exit code: 0   (elapsed 2.5s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+m <- lm(sleep_quality ~ exercise_h_week + factor(year) + faculty, data = w)
+c(n = nobs(m)); confint(m)["exercise_h_week", ]; coef(m)["exercise_h_week"]; summary(m)$r.squared
+
+## Verbatim console output:
+  n 
+254 
+     2.5 %     97.5 % 
+0.06800064 0.20800021 
+exercise_h_week 
+      0.1380004 
+[1] 0.08907017
+
+==============================================================================
+# [R 13.6-a] The flawed output, recomputed: accuracy equals the baseline; recall is zero
+# exit code: 0   (elapsed 3.3s)
+==============================================================================
+## Code (as run):
+actual <- c(rep(1, 2), rep(0, 98)); predicted <- rep(0, 100)
+c(n = length(actual), base_rate = mean(actual), accuracy = mean(predicted == actual),
+  baseline_accuracy = max(mean(actual), 1 - mean(actual)), recall = sum(predicted == 1 & actual == 1) / sum(actual == 1))
+
+## Verbatim console output:
+                n         base_rate          accuracy baseline_accuracy 
+           100.00              0.02              0.98              0.98 
+           recall 
+             0.00
+
+==============================================================================
+# [R 13.7-a] One variable at a time: n, missing, median, IQR, mean, SD; fences; groups
+# exit code: 0   (elapsed 2.1s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+desc <- function(v) { x <- v[!is.na(v)]; q <- quantile(x, c(0.25, 0.75))
+  c(n = length(x), missing = sum(is.na(v)), median = median(x), Q1 = unname(q[1]), Q3 = unname(q[2]),
+    mean = mean(x), sd = sd(x), lower_fence = unname(q[1] - 1.5 * diff(q)), upper_fence = unname(q[2] + 1.5 * diff(q)),
+    n_flagged = sum(x < q[1] - 1.5 * diff(q) | x > q[2] + 1.5 * diff(q)), max = max(x)) }
+round(rbind(sleep_quality = desc(w$sleep_quality), exercise_h_week = desc(w$exercise_h_week)), 3)
+cc <- complete.cases(w[, c("sleep_quality", "exercise_h_week", "year", "faculty")])
+table(w$year[cc], w$faculty[cc])
+
+## Verbatim console output:
+                  n missing median    Q1    Q3  mean    sd lower_fence
+sleep_quality   285      15  5.615 4.303 6.838 5.565 1.908       0.500
+exercise_h_week 284      16  4.000 2.000 6.825 4.811 3.383      -5.237
+                upper_fence n_flagged    max
+sleep_quality        10.640         2 10.975
+exercise_h_week      14.062         5 21.000
+   
+    Arts Business Engineering Science Social Science
+  1   16       14          12      11             19
+  2    9       11          16      10             15
+  3   11        6          17       5             21
+  4   16       11           8      10             16
+
+==============================================================================
+# [R 13.7-b] The pictures, and the one relationship that matters (no tests, no model)
+# exit code: 0   (elapsed 2.4s)
+==============================================================================
+## Code (as run):
+w <- read.csv("wellbeing300.csv", na.strings = c("NA", ""))
+par(mfrow = c(1, 3))
+hist(w$sleep_quality, breaks = seq(0, 11, by = 0.5), main = "Sleep quality", xlab = "index (0-10)")
+hist(w$exercise_h_week, breaks = seq(0, 22, by = 1), main = "Exercise", xlab = "hours per week")
+ok <- complete.cases(w$exercise_h_week, w$sleep_quality)
+plot(w$exercise_h_week[ok], w$sleep_quality[ok], xlab = "exercise (h/week)", ylab = "sleep quality",
+     main = paste0("n = ", sum(ok)))
+c(n_pairs = sum(ok), pearson_r = cor(w$exercise_h_week[ok], w$sleep_quality[ok]))
+
+## Verbatim console output:
+    n_pairs   pearson_r 
+269.0000000   0.2327236

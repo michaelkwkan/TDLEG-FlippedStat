@@ -1,0 +1,844 @@
+# Verbatim R output — W8_R_SCRIPTS.R
+# R version: R 4.3.3 (2024-02-29) — Rscript --vanilla, fresh session per block
+# Working directory: w8-browser/draft
+# Method: each labelled block run exactly as written (no code edits);
+#   preceded only by pdf(NULL) so plot calls do not open a graphics device.
+# Blocks: 30
+
+==============================================================================
+# [R 8.1-A] The fair-coin null distribution for 20 tosses
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+heads <- 0:20
+prob  <- dbinom(heads, size = 20, prob = 0.5)
+heads[which.max(prob)]                                  # most likely count under H0
+sum(prob[heads >= 16 | heads <= 4])                     # P(>= 16 or <= 4)
+barplot(prob, names.arg = heads, xlab = "heads in 20 tosses", ylab = "probability under H0")
+
+## Verbatim console output:
+[1] 10
+[1] 0.01181793
+
+==============================================================================
+# [R 8.1-B] Test statistics for the hall-sleep sample and the coin
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+hall_sleep <- c(4.4, 4.9, 5.0, 5.2, 5.3, 5.3, 6.0, 6.0, 6.3, 6.3, 6.5, 6.7, 6.7,
+                6.8, 6.8, 6.9, 7.1, 7.3, 7.4, 7.5, 7.5, 7.5, 7.6, 7.6, 7.9)   # synthetic, constructed
+n <- length(hall_sleep); se <- sd(hall_sleep) / sqrt(n)
+c(n = n, mean = mean(hall_sleep), sd = sd(hall_sleep), se = se,
+  t = (mean(hall_sleep) - 7) / se)
+phat <- 16 / 20; se0 <- sqrt(0.5 * 0.5 / 20)
+c(se0 = se0, z = (phat - 0.5) / se0)
+c(fill_z = (498.2 - 500) / 0.6, poll_z = (0.58 - 0.50) / 0.025)
+
+## Verbatim console output:
+         n       mean         sd         se          t 
+25.0000000  6.5000000  0.9995832  0.1999166 -2.5010423 
+      se0         z 
+0.1118034 2.6832816 
+fill_z poll_z 
+  -3.0    3.2
+
+==============================================================================
+# [R 8.1-C] A permutation null distribution for two synthetic tutorial groups
+# exit code: 0   (elapsed 0.5s)
+==============================================================================
+## Code (as run):
+set.seed(8103)
+g1 <- round(rnorm(30, mean = 72, sd = 12)); g2 <- round(rnorm(25, mean = 61, sd = 12))
+obs <- mean(g1) - mean(g2)
+pooled <- c(g1, g2)
+shuffled <- replicate(10000, { idx <- sample(55, 30); mean(pooled[idx]) - mean(pooled[-idx]) })
+c(observed = obs, perm_p = mean(abs(shuffled) >= abs(obs)),
+  welch_p = t.test(g1, g2)$p.value)
+c(mean_heads = 20 * 0.5, sd_heads = sqrt(20 * 0.5 * 0.5))     # coin null distribution
+c(mean_X = 100 * 0.5, sd_X = sqrt(100 * 0.5 * 0.5))           # milk-tea null distribution
+hist(shuffled, breaks = 50, main = "Shuffled differences under H0", xlab = "difference in mean mark")
+abline(v = c(-obs, obs), col = "red", lty = 2)
+
+## Verbatim console output:
+    observed       perm_p      welch_p 
+1.414000e+01 0.000000e+00 8.151014e-06 
+mean_heads   sd_heads 
+ 10.000000   2.236068 
+mean_X   sd_X 
+    50      5
+
+==============================================================================
+# [R 8.1-D] P-values: milk-tea test, critical region, hall sleep and coin
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+binom.test(61, 100, p = 0.5)                                   # two-sided exact test
+pbinom(60, 100, 0.5, lower.tail = FALSE)                       # P(X >= 61)
+size_39_61 <- pbinom(39, 100, 0.5) + pbinom(60, 100, 0.5, lower.tail = FALSE)
+size_40_60 <- pbinom(40, 100, 0.5) + pbinom(59, 100, 0.5, lower.tail = FALSE)
+c(size_39_61 = size_39_61, size_40_60 = size_40_60)
+hall_sleep <- c(4.4, 4.9, 5.0, 5.2, 5.3, 5.3, 6.0, 6.0, 6.3, 6.3, 6.5, 6.7, 6.7,
+                6.8, 6.8, 6.9, 7.1, 7.3, 7.4, 7.5, 7.5, 7.5, 7.6, 7.6, 7.9)
+t.test(hall_sleep, mu = 7)
+c(one_sided = pbinom(15, 20, 0.5, lower.tail = FALSE), two_sided = binom.test(16, 20)$p.value)
+2 * pt(-2.0, df = 99)                                          # Try 8.1.4-a
+
+## Verbatim console output:
+
+	Exact binomial test
+
+data:  61 and 100
+number of successes = 61, number of trials = 100, p-value = 0.0352
+alternative hypothesis: true probability of success is not equal to 0.5
+95 percent confidence interval:
+ 0.5073145 0.7059896
+sample estimates:
+probability of success 
+                  0.61 
+
+[1] 0.0176001
+size_39_61 size_40_60 
+0.03520020 0.05688793 
+
+	One Sample t-test
+
+data:  hall_sleep
+t = -2.501, df = 24, p-value = 0.01961
+alternative hypothesis: true mean is not equal to 7
+95 percent confidence interval:
+ 6.087392 6.912608
+sample estimates:
+mean of x 
+      6.5 
+
+  one_sided   two_sided 
+0.005908966 0.011817932 
+[1] 0.04823969
+
+==============================================================================
+# [R 8.2-A] P-values in a null world and in a real-effect world (d = 0.5, n = 30 per group)
+# exit code: 0   (elapsed 1.1s)
+==============================================================================
+## Code (as run):
+set.seed(8201)
+pvals <- function(delta) replicate(3000, t.test(rnorm(30, delta), rnorm(30, 0))$p.value)
+p_null <- pvals(0); p_real <- pvals(0.5)
+c(null_below_05 = mean(p_null < 0.05), real_below_05 = mean(p_real < 0.05),
+  null_between_02_04 = mean(p_null > 0.02 & p_null < 0.04),
+  real_between_02_04 = mean(p_real > 0.02 & p_real < 0.04))
+par(mfrow = c(1, 2))
+hist(p_null, breaks = 20, main = "No effect", xlab = "p-value")
+hist(p_real, breaks = 20, main = "Real effect, d = 0.5", xlab = "p-value")
+
+## Verbatim console output:
+     null_below_05      real_below_05 null_between_02_04 real_between_02_04 
+         0.0540000          0.4873333          0.0200000          0.1080000
+
+==============================================================================
+# [R 8.2-B] The timetable study: significant and negligible
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+d <- 0.1; s <- 10; n <- 100000
+se <- s * sqrt(2 / n); z <- d / se
+c(se = se, z = z, p = 2 * pnorm(-abs(z)),
+  lower = d - qnorm(0.975) * se, upper = d + qnorm(0.975) * se, cohen_d = d / s)
+
+## Verbatim console output:
+        se          z          p      lower      upper    cohen_d 
+0.04472136 2.23606798 0.02534732 0.01234775 0.18765225 0.01000000
+
+==============================================================================
+# [R 8.3-A] alpha, beta and power for a two-sided z test, effect measured in SEs
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+crit <- qnorm(0.975)
+effect_se <- c(0, 1, 2, 2.8, 4)
+power <- pnorm(effect_se - crit) + pnorm(-effect_se - crit)
+data.frame(effect_in_SE = effect_se, power = round(power, 3), beta = round(1 - power, 3))
+100 * 0.05                                             # Try 8.3.1-a
+
+## Verbatim console output:
+  effect_in_SE power  beta
+1          0.0 0.050 0.950
+2          1.0 0.170 0.830
+3          2.0 0.516 0.484
+4          2.8 0.800 0.200
+5          4.0 0.979 0.021
+[1] 5
+
+==============================================================================
+# [R 8.3-B] Power and sample size with base R
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+power.t.test(delta = 0.5, sd = 1, power = 0.80, sig.level = 0.05)   # n per group
+power.t.test(n = 15, delta = 0.5, sd = 1, sig.level = 0.05)$power   # the pilot
+2 * (qnorm(0.975) + qnorm(0.80))^2 / 0.5^2                          # normal approximation
+c(d_0.25 = power.t.test(delta = 0.25, power = 0.8)$n,
+  d_0.20 = power.t.test(delta = 0.20, power = 0.8)$n)
+pw <- function(theta) pbinom(39, 100, theta) + pbinom(60, 100, theta, lower.tail = FALSE)
+round(c(theta_0.50 = pw(0.5), theta_0.55 = pw(0.55), theta_0.70 = pw(0.7)), 3)
+p0 <- 0.5; p1 <- 4092.7 / 7497.8; n <- 1000
+se0 <- sqrt(p0 * (1 - p0) / n); se1 <- sqrt(p1 * (1 - p1) / n)
+pnorm((p0 + qnorm(0.975) * se0 - p1) / se1, lower.tail = FALSE) +
+  pnorm((p0 - qnorm(0.975) * se0 - p1) / se1)                       # New Territories power
+
+## Verbatim console output:
+
+     Two-sample t test power calculation 
+
+              n = 63.76576
+          delta = 0.5
+             sd = 1
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group
+
+[1] 0.2619313
+[1] 62.79104
+  d_0.25   d_0.20 
+252.1281 393.4067 
+theta_0.50 theta_0.55 theta_0.70 
+     0.035      0.135      0.979 
+[1] 0.8274262
+
+==============================================================================
+# [R 8.3-C] Cohen's d with a pooled SD
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+cohen_d <- function(m1, s1, n1, m2, s2, n2) {
+  sp <- sqrt(((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2)); (m1 - m2) / sp }
+c(two_methods = cohen_d(70, 10, 30, 65, 10, 30),
+  tighter_sds = cohen_d(70, 4, 30, 65, 4, 30),
+  try_8.3.3   = (52 - 48) / 8)
+2 * pnorm(-0.5 / 2)                                   # overlapping share of two normals, d = 0.5
+
+## Verbatim console output:
+two_methods tighter_sds   try_8.3.3 
+       0.50        1.25        0.50 
+[1] 0.8025873
+
+==============================================================================
+# [R 8.3-D] Risk difference: unpooled interval and pooled test
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+x <- c(144, 128); n <- c(200, 200); p <- x / n
+rd <- p[1] - p[2]
+se_unpooled <- sqrt(sum(p * (1 - p) / n))
+pp <- sum(x) / sum(n); se_pooled <- sqrt(pp * (1 - pp) * sum(1 / n))
+z <- rd / se_pooled
+round(c(rd = rd, se_unpooled = se_unpooled,
+        lower = rd - qnorm(0.975) * se_unpooled, upper = rd + qnorm(0.975) * se_unpooled,
+        p_pool = pp, se_pooled = se_pooled, z = z, p_value = 2 * pnorm(-abs(z))), 4)
+prop.test(x, n, correct = FALSE)$p.value              # the same test, as a chi-square
+c(rd_try = 0.10 - 0.06, relative_reduction = (0.10 - 0.06) / 0.10)
+
+## Verbatim console output:
+         rd se_unpooled       lower       upper      p_pool   se_pooled 
+     0.0800      0.0465     -0.0111      0.1711      0.6800      0.0466 
+          z     p_value 
+     1.7150      0.0863 
+[1] 0.08634782
+            rd_try relative_reduction 
+              0.04               0.40
+
+==============================================================================
+# [R 8.3-E] Eta-squared and omega-squared for the revision trial
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+ssb <- 509.4; ssw <- 1797.3; k <- 3; N <- 30
+msw <- ssw / (N - k)
+c(eta_sq = ssb / (ssb + ssw), omega_sq = (ssb - (k - 1) * msw) / (ssb + ssw + msw),
+  try_8.3.5 = 30 / (30 + 270))
+
+## Verbatim console output:
+   eta_sq  omega_sq try_8.3.5 
+0.2208350 0.1585438 0.1000000
+
+==============================================================================
+# [R 8.4-A] One-sample t-tests: hall sleep and the mock paper; duality check
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+hall_sleep <- c(4.4, 4.9, 5.0, 5.2, 5.3, 5.3, 6.0, 6.0, 6.3, 6.3, 6.5, 6.7, 6.7,
+                6.8, 6.8, 6.9, 7.1, 7.3, 7.4, 7.5, 7.5, 7.5, 7.6, 7.6, 7.9)   # synthetic
+mock <- c(48, 59, 59, 63, 64, 65, 68, 70, 70, 71, 72, 72, 74, 75, 75, 75, 77, 79, 79, 87)  # synthetic
+t.test(hall_sleep, mu = 7)
+t.test(mock, mu = 65)
+c(mock_mean = mean(mock), mock_sd = sd(mock), d_one_sample = (mean(mock) - 65) / sd(mock))
+ci <- t.test(hall_sleep)$conf.int                   # duality: test each endpoint
+c(p_at_lower = t.test(hall_sleep, mu = ci[1])$p.value, p_at_upper = t.test(hall_sleep, mu = ci[2])$p.value)
+
+## Verbatim console output:
+
+	One Sample t-test
+
+data:  hall_sleep
+t = -2.501, df = 24, p-value = 0.01961
+alternative hypothesis: true mean is not equal to 7
+95 percent confidence interval:
+ 6.087392 6.912608
+sample estimates:
+mean of x 
+      6.5 
+
+
+	One Sample t-test
+
+data:  mock
+t = 2.6201, df = 19, p-value = 0.01685
+alternative hypothesis: true mean is not equal to 65
+95 percent confidence interval:
+ 66.02588 74.17412
+sample estimates:
+mean of x 
+     70.1 
+
+   mock_mean      mock_sd d_one_sample 
+  70.1000000    8.7051104    0.5858628 
+p_at_lower p_at_upper 
+      0.05       0.05
+
+==============================================================================
+# [R 8.4-B] Welch against pooled for two tutors' groups; paired workshop; two floors
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+tutorA <- c(75, 88, 69, 77, 70, 90, 70, 70, 44, 76, 69, 79, 57, 63, 87)                  # synthetic
+tutorB <- c(61, 67, 71, 66, 66, 73, 63, 69, 64, 59, 66, 74, 65, 62, 65, 63, 69, 60)      # synthetic
+t.test(tutorA, tutorB)                               # Welch (R's default)
+t.test(tutorA, tutorB, var.equal = TRUE)$p.value     # pooled, for comparison only
+sp <- sqrt(((15 - 1) * var(tutorA) + (18 - 1) * var(tutorB)) / (15 + 18 - 2))
+c(sd_A = sd(tutorA), sd_B = sd(tutorB), cohen_d = (mean(tutorA) - mean(tutorB)) / sp)
+before <- c(55, 51, 53, 51, 57, 73, 64, 70, 56, 54, 61, 41, 54, 56, 61, 46, 57, 57, 46, 61)
+after  <- c(54, 48, 59, 52, 61, 78, 67, 73, 57, 57, 62, 41, 61, 65, 68, 47, 63, 61, 48, 64)
+t.test(after, before, paired = TRUE)
+mean(after - before) / sd(after - before)            # paired effect size
+quiet <- c(78, 74, 81, 69, 75, 77); social <- c(60, 64, 58, 66, 61, 63)
+t.test(quiet, social)$statistic; t.test(quiet, social)$p.value
+
+## Verbatim console output:
+
+	Welch Two Sample t-test
+
+data:  tutorA and tutorB
+t = 2.0071, df = 16.904, p-value = 0.061
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -0.3378782 13.4267671
+sample estimates:
+mean of x mean of y 
+ 72.26667  65.72222 
+
+[1] 0.03862797
+     sd_A      sd_B   cohen_d 
+12.020617  4.239944  0.755112 
+
+	Paired t-test
+
+data:  after and before
+t = 4.6375, df = 19, p-value = 0.0001796
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.700892 4.499108
+sample estimates:
+mean difference 
+            3.1 
+
+[1] 1.036978
+       t 
+6.686363 
+[1] 8.903546e-05
+
+==============================================================================
+# [R 8.4-C] Checking shape: three samples of 12, and the paired differences
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+A <- c(11, 13, 14, 15, 15, 16, 16, 17, 18, 18, 19, 21)
+B <- c(6, 7, 7, 8, 8, 9, 10, 11, 14, 19, 28, 41)
+C <- c(12, 13, 14, 15, 15, 16, 16, 17, 18, 19, 20, 110)
+par(mfrow = c(1, 3)); for (x in list(A, B, C)) { qqnorm(x); qqline(x) }
+round(rbind(C_with_110 = t.test(C)$conf.int, C_without_110 = t.test(C[C != 110])$conf.int), 2)
+before <- c(55, 51, 53, 51, 57, 73, 64, 70, 56, 54, 61, 41, 54, 56, 61, 46, 57, 57, 46, 61)
+after  <- c(54, 48, 59, 52, 61, 78, 67, 73, 57, 57, 62, 41, 61, 65, 68, 47, 63, 61, 48, 64)
+stripchart(after - before, method = "stack", pch = 16, xlab = "improvement (marks)")
+
+## Verbatim console output:
+               [,1]  [,2]
+C_with_110     6.43 41.07
+C_without_110 14.25 17.57
+
+==============================================================================
+# [R 8.5-A] Goodness of fit: canteen stalls, a die, and a survey's year mix
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+stalls <- c(37, 44, 66, 53)
+res <- chisq.test(stalls)                                   # equal proportions by default
+res; res$expected; round((stalls - res$expected)^2 / res$expected, 2)
+chisq.test(c(12, 18, 25, 20, 23, 22))
+year <- c(82, 71, 68, 54); share <- c(0.27, 0.26, 0.25, 0.22)
+chisq.test(year, p = share)$expected; chisq.test(year, p = share)
+chisq.test(c(30, 50, 20), p = c(0.25, 0.50, 0.25))          # Try 8.5.1-a
+
+## Verbatim console output:
+
+	Chi-squared test for given probabilities
+
+data:  stalls
+X-squared = 9.4, df = 3, p-value = 0.02442
+
+[1] 50 50 50 50
+[1] 3.38 0.72 5.12 0.18
+
+	Chi-squared test for given probabilities
+
+data:  c(12, 18, 25, 20, 23, 22)
+X-squared = 5.3, df = 5, p-value = 0.3804
+
+[1] 74.25 71.50 68.75 60.50
+
+	Chi-squared test for given probabilities
+
+data:  year
+X-squared = 1.5189, df = 3, p-value = 0.6779
+
+
+	Chi-squared test for given probabilities
+
+data:  c(30, 50, 20)
+X-squared = 2, df = 2, p-value = 0.3679
+
+==============================================================================
+# [R 8.5-B] Tests of independence: faculty x study place; survey mode x answer
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+fac <- matrix(c(20, 30, 10, 30, 15, 15), nrow = 2, byrow = TRUE,
+              dimnames = list(c("Arts", "Science"), c("Library", "Home", "Cafe")))
+r1 <- chisq.test(fac, correct = FALSE)
+r1; r1$expected; round(r1$residuals, 2); round(prop.table(fac, 1), 3)
+cramer_v <- function(r, tab) sqrt(unname(r$statistic) / (sum(tab) * (min(dim(tab)) - 1)))
+cramer_v(r1, fac)
+mode <- matrix(c(52, 30, 38, 41, 47, 22), nrow = 2, byrow = TRUE,
+               dimnames = list(c("Online", "FaceToFace"), c("Satisfied", "Neutral", "Dissatisfied")))
+r2 <- chisq.test(mode, correct = FALSE)
+r2; round(r2$residuals, 2); round(prop.table(mode, 1), 3); cramer_v(r2, mode)
+80 * 45 / 200                                               # Try 8.5.2-a
+
+## Verbatim console output:
+
+	Pearson's Chi-squared test
+
+data:  fac
+X-squared = 8, df = 2, p-value = 0.01832
+
+        Library Home Cafe
+Arts         25 22.5 12.5
+Science      25 22.5 12.5
+        Library  Home  Cafe
+Arts         -1  1.58 -0.71
+Science       1 -1.58  0.71
+        Library Home  Cafe
+Arts      0.333 0.50 0.167
+Science   0.500 0.25 0.250
+[1] 0.2581989
+
+	Pearson's Chi-squared test
+
+data:  mode
+X-squared = 8.903, df = 2, p-value = 0.01166
+
+           Satisfied Neutral Dissatisfied
+Online          0.50   -1.61         1.20
+FaceToFace     -0.52    1.68        -1.25
+           Satisfied Neutral Dissatisfied
+Online         0.433   0.250        0.317
+FaceToFace     0.373   0.427        0.200
+[1] 0.1967457
+[1] 18
+
+==============================================================================
+# [R 8.5-C] Checking expected counts before trusting chi-square
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+small <- matrix(c(3, 3, 4, 20), nrow = 2, byrow = TRUE)
+suppressWarnings(chisq.test(small, correct = FALSE))$expected
+side <- matrix(c(3, 37, 0, 38), nrow = 2, byrow = TRUE)
+suppressWarnings(chisq.test(side, correct = FALSE))$expected
+set.seed(8503)
+chisq.test(small, correct = FALSE, simulate.p.value = TRUE, B = 10000)$p.value
+
+## Verbatim console output:
+     [,1] [,2]
+[1,]  1.4  4.6
+[2,]  5.6 18.4
+         [,1]     [,2]
+[1,] 1.538462 38.46154
+[2,] 1.461538 36.53846
+[1] 0.1247875
+
+==============================================================================
+# [R 8.5-D] Fisher's exact test against the chi-square approximation
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+trial <- matrix(c(3, 9, 0, 11), nrow = 2, byrow = TRUE,
+                dimnames = list(c("Treated", "Control"), c("Event", "None")))
+fisher.test(trial)$p.value                                   # two-sided
+fisher.test(trial, alternative = "greater")$p.value          # one-sided
+choose(12, 3) * choose(11, 0) / choose(23, 3)                # probability of the observed table
+suppressWarnings(chisq.test(trial, correct = FALSE))$expected
+suppressWarnings(chisq.test(trial, correct = FALSE))$p.value
+fisher.test(matrix(c(3, 37, 0, 38), nrow = 2, byrow = TRUE))$p.value   # side-effect example
+
+## Verbatim console output:
+[1] 0.2173913
+[1] 0.1242236
+[1] 0.1242236
+           Event      None
+Treated 1.565217 10.434783
+Control 1.434783  9.565217
+[1] 0.07534771
+[1] 0.2407592
+
+==============================================================================
+# [R 8.6-A] Sums of squares for the revision pilot and the revision trial
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+pilot <- data.frame(
+  method = rep(c("reread", "selfquiz", "spaced"), each = 6),
+  gain   = c(3, 4, 4, 3, 3, 1,  7, 5, 3, 3, 4, 7,  9, 5, 8, 8, 9, 9))          # synthetic
+trial <- data.frame(
+  arm  = rep(c("A", "B", "C"), each = 10),
+  mark = c(70, 67, 69, 69, 72, 67, 72, 81, 62, 63,
+           78, 66, 67, 62, 77, 77, 79, 55, 72, 80,
+           99, 68, 68, 87, 81, 69, 71, 81, 81, 83))                             # synthetic
+ss <- function(y, g) { m <- mean(y); gm <- tapply(y, g, mean); nk <- tapply(y, g, length)
+  ssb <- sum(nk * (gm - m)^2); ssw <- sum((y - gm[g])^2)
+  c(SS_B = ssb, SS_W = ssw, SS_T = sum((y - m)^2), eta_sq = ssb / (ssb + ssw)) }
+tapply(pilot$gain, pilot$method, mean); ss(pilot$gain, pilot$method)
+tapply(trial$mark, trial$arm, mean);   ss(trial$mark, trial$arm)
+
+## Verbatim console output:
+  reread selfquiz   spaced 
+3.000000 4.833333 8.000000 
+       SS_B        SS_W        SS_T      eta_sq 
+ 76.7777778  34.8333333 111.6111111   0.6879044 
+   A    B    C 
+69.2 71.3 78.8 
+       SS_B        SS_W        SS_T      eta_sq 
+ 509.400000 1797.300000 2306.700000    0.220835
+
+==============================================================================
+# [R 8.6-B] The ANOVA tables
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+trial <- data.frame(arm = rep(c("A", "B", "C"), each = 10),
+  mark = c(70, 67, 69, 69, 72, 67, 72, 81, 62, 63, 78, 66, 67, 62, 77, 77, 79, 55, 72, 80,
+           99, 68, 68, 87, 81, 69, 71, 81, 81, 83))
+summary(aov(mark ~ arm, data = trial))
+pilot <- data.frame(method = rep(c("reread", "selfquiz", "spaced"), each = 6),
+  gain = c(3, 4, 4, 3, 3, 1, 7, 5, 3, 3, 4, 7, 9, 5, 8, 8, 9, 9))
+summary(aov(gain ~ method, data = pilot))
+floors <- data.frame(floor = rep(c("quiet", "social", "mixed"), each = 6),
+  score = c(78, 74, 81, 69, 75, 77, 60, 64, 58, 66, 61, 63, 70, 68, 73, 65, 71, 67))
+summary(aov(score ~ floor, data = floors))
+c(df_try = c(4 - 1, 40 - 4))                                       # Try 8.6.2-a
+
+## Verbatim console output:
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  509.4  254.70   3.826 0.0344 *
+Residuals   27 1797.3   66.57                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+method       2  76.78   38.39   16.53 0.000161 ***
+Residuals   15  34.83    2.32                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+floor        2  560.4  280.22   25.12 1.63e-05 ***
+Residuals   15  167.3   11.16                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+df_try1 df_try2 
+      3      36
+
+==============================================================================
+# [R 8.6-C] Assumption checks and robust alternatives for the revision trial
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+trial <- data.frame(arm = rep(c("A", "B", "C"), each = 10),
+  mark = c(70, 67, 69, 69, 72, 67, 72, 81, 62, 63, 78, 66, 67, 62, 77, 77, 79, 55, 72, 80,
+           99, 68, 68, 87, 81, 69, 71, 81, 81, 83))
+round(tapply(trial$mark, trial$arm, sd), 1)
+boxplot(mark ~ arm, data = trial)
+fit <- aov(mark ~ arm, data = trial); qqnorm(residuals(fit)); qqline(residuals(fit))
+oneway.test(mark ~ arm, data = trial)                       # Welch's ANOVA
+kruskal.test(mark ~ arm, data = trial)
+summary(aov(mark ~ arm, data = subset(trial, mark != 99)))  # without the 99
+mean(trial$mark[trial$arm == "C" & trial$mark != 99])
+
+## Verbatim console output:
+   A    B    C 
+ 5.3  8.5 10.0 
+
+	One-way analysis of means (not assuming equal variances)
+
+data:  mark and arm
+F = 3.4582, num df = 2.00, denom df = 16.69, p-value = 0.0554
+
+
+	Kruskal-Wallis rank sum test
+
+data:  mark by arm
+Kruskal-Wallis chi-squared = 6.0277, df = 2, p-value = 0.0491
+
+            Df Sum Sq Mean Sq F value Pr(>F)  
+arm          2  268.8  134.42   2.601 0.0934 .
+Residuals   26 1343.9   51.69                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+[1] 76.55556
+
+==============================================================================
+# [R 8.6-D] Tukey HSD for the revision trial and the pilot
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+trial <- data.frame(arm = rep(c("A", "B", "C"), each = 10),
+  mark = c(70, 67, 69, 69, 72, 67, 72, 81, 62, 63, 78, 66, 67, 62, 77, 77, 79, 55, 72, 80,
+           99, 68, 68, 87, 81, 69, 71, 81, 81, 83))
+TukeyHSD(aov(mark ~ arm, data = trial))
+qtukey(0.95, nmeans = 3, df = 27) * sqrt((1797.3 / 27) / 10)       # critical difference
+pilot <- data.frame(method = rep(c("reread", "selfquiz", "spaced"), each = 6),
+  gain = c(3, 4, 4, 3, 3, 1, 7, 5, 3, 3, 4, 7, 9, 5, 8, 8, 9, 9))
+TukeyHSD(aov(gain ~ method, data = pilot))
+choose(5, 2)                                                       # Try 8.6.4-a
+
+## Verbatim console output:
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = mark ~ arm, data = trial)
+
+$arm
+    diff        lwr      upr     p adj
+B-A  2.1 -6.9467606 11.14676 0.8342112
+C-A  9.6  0.5532394 18.64676 0.0358863
+C-B  7.5 -1.5467606 16.54676 0.1184214
+
+[1] 9.046761
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = gain ~ method, data = pilot)
+
+$method
+                    diff        lwr      upr     p adj
+selfquiz-reread 1.833333 -0.4519594 4.118626 0.1269397
+spaced-reread   5.000000  2.7147073 7.285293 0.0001214
+spaced-selfquiz 3.166667  0.8813739 5.451959 0.0069778
+
+[1] 10
+
+==============================================================================
+# [R 8.7-A] One line per branch: which R function each design calls for
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+tests <- data.frame(
+  design = c("one mean vs value", "two independent means", "paired means",
+             "three or more means", "one categorical variable", "two categorical variables",
+             "2 x 2 with small expected counts"),
+  R_call = c("t.test(x, mu = m0)", "t.test(x, y)", "t.test(after, before, paired = TRUE)",
+             "summary(aov(y ~ g)); oneway.test(y ~ g)", "chisq.test(counts, p = props)",
+             "chisq.test(table, correct = FALSE)", "fisher.test(table)"))
+print(tests, right = FALSE)
+
+## Verbatim console output:
+  design                           R_call                                 
+1 one mean vs value                t.test(x, mu = m0)                     
+2 two independent means            t.test(x, y)                           
+3 paired means                     t.test(after, before, paired = TRUE)   
+4 three or more means              summary(aov(y ~ g)); oneway.test(y ~ g)
+5 one categorical variable         chisq.test(counts, p = props)          
+6 two categorical variables        chisq.test(table, correct = FALSE)     
+7 2 x 2 with small expected counts fisher.test(table)
+
+==============================================================================
+# [R 8.8-A] Family-wise error rate, by formula and by simulation
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+m <- c(1, 5, 10, 13, 14, 20, 50)
+data.frame(m = m, fwer = round(1 - 0.95^m, 3))
+min(which(1 - 0.95^(1:100) > 0.5))                         # tests until FWER > 0.5
+set.seed(8801)
+any_hit <- replicate(5000, any(runif(20) < 0.05))           # 20 null p-values per study
+c(simulated_fwer_20 = mean(any_hit), bonferroni_threshold_20 = 0.05 / 20)
+
+## Verbatim console output:
+   m  fwer
+1  1 0.050
+2  5 0.226
+3 10 0.401
+4 13 0.487
+5 14 0.512
+6 20 0.642
+7 50 0.923
+[1] 14
+      simulated_fwer_20 bonferroni_threshold_20 
+                 0.6436                  0.0025
+
+==============================================================================
+# [R 8.8-B] Bonferroni and Holm with p.adjust
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+p10 <- c(0.003, 0.012, 0.021, 0.034, 0.041, 0.09, 0.15, 0.32, 0.55, 0.81)
+data.frame(raw = p10, bonferroni = p.adjust(p10, "bonferroni"), holm = p.adjust(p10, "holm"))
+p5 <- c(0.002, 0.009, 0.013, 0.028, 0.240)
+tab <- data.frame(raw = p5, bonferroni = p.adjust(p5, "bonferroni"), holm = p.adjust(p5, "holm"))
+tab; colSums(tab[, -1] <= 0.05)                          # number rejected by each method
+p.adjust(c(0.004, 0.21, 0.47), "bonferroni")             # the smaller family
+0.012 * 5                                                # Try 8.8.2-a
+
+## Verbatim console output:
+     raw bonferroni  holm
+1  0.003       0.03 0.030
+2  0.012       0.12 0.108
+3  0.021       0.21 0.168
+4  0.034       0.34 0.238
+5  0.041       0.41 0.246
+6  0.090       0.90 0.450
+7  0.150       1.00 0.600
+8  0.320       1.00 0.960
+9  0.550       1.00 1.000
+10 0.810       1.00 1.000
+    raw bonferroni  holm
+1 0.002      0.010 0.010
+2 0.009      0.045 0.036
+3 0.013      0.065 0.039
+4 0.028      0.140 0.056
+5 0.240      1.000 0.240
+bonferroni       holm 
+         2          3 
+[1] 0.012 0.630 1.000
+[1] 0.06
+
+==============================================================================
+# [R 8.8-C] A plan as data: record it, time-stamp it, and compare the analysis with it
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+plan <- list(question = "Does spaced practice raise mean quiz gain vs re-reading?",
+             outcome  = "gain_week6", test = "Welch two-sample t, two-sided",
+             alpha = 0.05, missing = "exclude and count", outliers = "none removed; sensitivity run",
+             n_per_group = 64, written = "2026-12-16")
+str(plan)
+performed <- list(outcome = "gain_week6", test = "Welch two-sample t, two-sided", alpha = 0.05)
+sapply(names(performed), function(k) identical(plan[[k]], performed[[k]]))   # deviations?
+
+## Verbatim console output:
+List of 8
+ $ question   : chr "Does spaced practice raise mean quiz gain vs re-reading?"
+ $ outcome    : chr "gain_week6"
+ $ test       : chr "Welch two-sample t, two-sided"
+ $ alpha      : num 0.05
+ $ missing    : chr "exclude and count"
+ $ outliers   : chr "none removed; sensitivity run"
+ $ n_per_group: num 64
+ $ written    : chr "2026-12-16"
+outcome    test   alpha 
+   TRUE    TRUE    TRUE
+
+==============================================================================
+# [R 8.9-A] Optional stopping under a true null
+# exit code: 0   (elapsed 5.8s)
+==============================================================================
+## Code (as run):
+set.seed(8901)
+peek <- function(max_n = 100, step = 10) {
+  x <- rnorm(max_n); y <- rnorm(max_n)
+  for (n in seq(step, max_n, by = step)) if (t.test(x[1:n], y[1:n])$p.value < 0.05) return(TRUE)
+  FALSE }
+c(optional_stopping = mean(replicate(4000, peek())),
+  fixed_n_100 = mean(replicate(4000, t.test(rnorm(100), rnorm(100))$p.value < 0.05)))
+
+## Verbatim console output:
+optional_stopping       fixed_n_100 
+          0.19425           0.04950
+
+==============================================================================
+# [R 8.9-B] Twenty null outcomes: what a HARKed paper would report
+# exit code: 0   (elapsed 0.3s)
+==============================================================================
+## Code (as run):
+set.seed(8902)
+p20 <- replicate(20, t.test(rnorm(30), rnorm(30))$p.value)
+round(p20, 3); which(p20 < 0.05); sum(p20 < 0.05)
+
+## Verbatim console output:
+ [1] 0.049 0.513 0.501 0.348 0.778 0.996 0.122 0.259 0.207 0.486 0.137 0.820
+[13] 0.642 0.722 0.521 0.682 0.774 0.119 0.271 0.457
+[1] 1
+[1] 1
+
+==============================================================================
+# [R 8.9-C] Selective reporting: the winner's curse
+# exit code: 0   (elapsed 0.6s)
+==============================================================================
+## Code (as run):
+set.seed(8903)
+sim <- t(replicate(2000, { x <- rnorm(20, 0.2); y <- rnorm(20, 0)
+  sp <- sqrt((var(x) + var(y)) / 2)
+  c(d = (mean(x) - mean(y)) / sp, p = t.test(x, y)$p.value) }))
+sig <- sim[, "p"] < 0.05
+c(mean_d_all = mean(sim[, "d"]), n_significant = sum(sig), share_significant = mean(sig),
+  mean_d_significant = mean(sim[sig, "d"]))
+power.t.test(n = 20, delta = 0.2)$power                     # the design's power
+
+## Verbatim console output:
+        mean_d_all      n_significant  share_significant mean_d_significant 
+         0.1802015        164.0000000          0.0820000          0.7105365 
+[1] 0.08958071
+
+==============================================================================
+# [R 8.9-D] An AI-use log as data: every claim in the statement must appear in the log
+# exit code: 0   (elapsed 0.2s)
+==============================================================================
+## Code (as run):
+log <- data.frame(
+  step  = c("draft", "check", "check", "change", "change"),
+  what  = c("AI drafted Welch t code and interpretation", "re-ran code in R",
+            "compared p-value with Excel T.TEST", "'proves' -> 'is consistent with'",
+            "removed unverifiable reference"),
+  stringsAsFactors = FALSE)
+log; table(log$step)
+all(c("draft", "check", "change") %in% log$step)          # statement is supported by the log
+
+## Verbatim console output:
+    step                                       what
+1  draft AI drafted Welch t code and interpretation
+2  check                           re-ran code in R
+3  check         compared p-value with Excel T.TEST
+4 change           'proves' -> 'is consistent with'
+5 change             removed unverifiable reference
+
+change  check  draft 
+     2      2      1 
+[1] TRUE

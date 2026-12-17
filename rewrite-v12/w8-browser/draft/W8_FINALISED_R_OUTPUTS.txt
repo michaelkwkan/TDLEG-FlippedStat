@@ -1,0 +1,261 @@
+# Verbatim R output — new finalised blocks, Week 8
+# Method: R 4.3.3, Rscript --vanilla, one fresh session per block.
+# Each block run exactly as written in the finalised draft — no code edits.
+# Only environment addition: pdf(NULL) prelude so plot calls do not open a
+# graphics device. Working directory: the draft folder (contains clinic_waits.csv for W7).
+# Seeds: each block sets its own seed; fresh sessions mean every seed starts clean.
+
+============================================================================
+# [R 8.2-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.2-P] Practise 8.2: large-sample significance, small-sample uncertainty
+se <- 9 * sqrt(2 / 2e6); z <- 0.05 / se
+c(se = se, z = z, p = 2 * pnorm(-z), lower = 0.05 - qnorm(0.975) * se, upper = 0.05 + qnorm(0.975) * se)
+se2 <- 50 * sqrt(2 / 12); t2 <- 25 / se2
+c(se = se2, t = t2, p = 2 * pt(-t2, 22), lower = 25 - qt(0.975, 22) * se2, upper = 25 + qt(0.975, 22) * se2)
+all(c(-0.8, 1.5) > -2 & c(-0.8, 1.5) < 2)                       # TOST: 90% CI inside the margin?
+```
+
+## Verbatim console output
+```text
+          se            z            p        lower        upper 
+9.000000e-03 5.555556e+00 2.767302e-08 3.236032e-02 6.763968e-02 
+        se          t          p      lower      upper 
+ 20.412415   1.224745   0.233624 -17.332757  67.332757 
+[1] TRUE
+```
+
+============================================================================
+# [R 8.3-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.3-P] Practise 8.3: power, sample size, risk difference, effect size
+pw <- function(theta) pbinom(39, 100, theta) + pbinom(60, 100, theta, lower.tail = FALSE)
+round(c(theta_0.60 = pw(0.60), theta_0.65 = pw(0.65)), 3)
+c(hand = 2 * (qnorm(0.975) + qnorm(0.8))^2 / 0.4^2, exact = power.t.test(delta = 0.4, power = 0.8)$n)
+x <- c(18, 34); n <- c(400, 400); p <- x / n; rd <- p[1] - p[2]
+se_u <- sqrt(sum(p * (1 - p) / n)); pp <- sum(x) / sum(n); se_p <- sqrt(pp * (1 - pp) * sum(1 / n))
+round(c(rd = rd, lower = rd - qnorm(0.975) * se_u, upper = rd + qnorm(0.975) * se_u,
+        z = rd / se_p, p = 2 * pnorm(-abs(rd / se_p))), 4)
+msw <- 880 / 40; c(eta_sq = 120 / 1000, omega_sq = (120 - 3 * msw) / (1000 + msw))
+```
+
+## Verbatim console output
+```text
+theta_0.60 theta_0.65 
+     0.462      0.828 
+    hand    exact 
+98.11100 99.08057 
+     rd   lower   upper       z       p 
+-0.0400 -0.0741 -0.0059 -2.2946  0.0218 
+    eta_sq   omega_sq 
+0.12000000 0.05283757 
+```
+
+============================================================================
+# [R 8.4-D]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.4-D] Further practice 8.4.1-b to 8.4.1-e: tests from summary values
+t_from_summary <- function(m, s, n, mu0 = 0, level = 0.95) {
+  se <- s / sqrt(n); t <- (m - mu0) / se; df <- n - 1; tstar <- qt(1 - (1 - level) / 2, df)
+  round(c(se = se, t = t, df = df, p_two_sided = 2 * pt(-abs(t), df),
+          p_one_sided_lower = pt(t, df), lower = m - tstar * se, upper = m + tstar * se), 4) }
+rbind(office_sleep_90 = t_from_summary(6.82, 0.9, 25, mu0 = 7, level = 0.90),   # 8.4.1-b
+      music_lessons   = t_from_summary(3.6, 1.9, 20, mu0 = 4),                   # 8.4.1-c
+      friday_admit    = t_from_summary(-3.33, 3.01, 6),                          # 8.4.1-d
+      friday_traffic  = t_from_summary(1835, 1176, 10))                          # 8.4.1-e
+```
+
+## Verbatim console output
+```text
+                      se       t df p_two_sided p_one_sided_lower    lower
+office_sleep_90   0.1800 -1.0000 24      0.3273            0.1636   6.5120
+music_lessons     0.4249 -0.9415 19      0.3583            0.1791   2.7108
+friday_admit      1.2288 -2.7099  5      0.0423            0.0211  -6.4888
+friday_traffic  371.8839  4.9343  9      0.0008            0.9996 993.7403
+                    upper
+office_sleep_90    7.1280
+music_lessons      4.4892
+friday_admit      -0.1712
+friday_traffic  2676.2597
+```
+
+============================================================================
+# [R 8.4-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.4-P] Practise 8.4: paired, Welch and pooled tests from summary values
+paired <- function(m, s, n) { se <- s / sqrt(n); t <- m / se
+  round(c(se = se, t = t, df = n - 1, p = 2 * pt(-abs(t), n - 1),
+          lower = m - qt(0.975, n - 1) * se, upper = m + qt(0.975, n - 1) * se), 5) }
+rbind(reading_writing = paired(-0.55, 8.89, 200), hot_days = paired(7.4, 6.1, 20),
+      isolation = paired(-4.3, 6.8, 14))
+welch <- function(m1, s1, n1, m2, s2, n2) { v1 <- s1^2 / n1; v2 <- s2^2 / n2; se <- sqrt(v1 + v2)
+  df <- (v1 + v2)^2 / (v1^2 / (n1 - 1) + v2^2 / (n2 - 1)); t <- (m1 - m2) / se
+  round(c(se = se, df = df, t = t, p = 2 * pt(-abs(t), df),
+          lower = m1 - m2 - qt(0.975, df) * se, upper = m1 - m2 + qt(0.975, df) * se), 4) }
+pooled <- function(m1, s1, n1, m2, s2, n2) { sp <- sqrt(((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2))
+  se <- sp * sqrt(1 / n1 + 1 / n2); t <- (m1 - m2) / se
+  round(c(sp = sp, se = se, t = t, p = 2 * pt(-abs(t), n1 + n2 - 2)), 4) }
+rbind(snack = welch(52.1, 45.1, 22, 27.1, 26.4, 22), recall = welch(4.9, 1.8, 22, 6.1, 1.8, 22),
+      unequal_welch = welch(20, 3, 8, 16, 12, 40))
+pooled(20, 3, 8, 16, 12, 40)
+```
+
+## Verbatim console output
+```text
+                     se        t  df       p    lower    upper
+reading_writing 0.62862 -0.87494 199 0.38266 -1.78961  0.68961
+hot_days        1.36400  5.42521  19 0.00003  4.54511 10.25489
+isolation       1.81738 -2.36605  13 0.03419 -8.22620 -0.37380
+                   se      df       t      p   lower   upper
+snack         11.1416 33.8793  2.2438 0.0315  2.3546 47.6454
+recall         0.5427 42.0000 -2.2111 0.0325 -2.2953 -0.1047
+unequal_welch  2.1737 43.5103  1.8402 0.0726 -0.3822  8.3822
+     sp      se       t       p 
+11.1111  4.3033  0.9295  0.3575 
+```
+
+============================================================================
+# [R 8.5-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.5-P] Practise 8.5
+cyc <- matrix(c(104, 80, 31, 126, 72, 87), nrow = 2, byrow = TRUE,
+              dimnames = list(c("Degree", "NoDegree"), c("Support", "Oppose", "Unsure")))
+r <- chisq.test(cyc, correct = FALSE); r; round(r$expected, 2); round(r$residuals, 2)
+round(prop.table(cyc, 1), 3); sqrt(unname(r$statistic) / (sum(cyc) * 1))   # Cramer's V
+chisq.test(c(18, 16, 17, 19, 22, 27, 21))
+nausea <- matrix(c(2, 13, 7, 7), nrow = 2, byrow = TRUE)
+suppressWarnings(chisq.test(nausea, correct = FALSE))$expected
+c(fisher_two = fisher.test(nausea)$p.value, fisher_one = fisher.test(nausea, alternative = "less")$p.value,
+  chisq_p = suppressWarnings(chisq.test(nausea, correct = FALSE))$p.value)
+```
+
+## Verbatim console output
+```text
+
+	Pearson's Chi-squared test
+
+data:  cyc
+X-squared = 19.688, df = 2, p-value = 5.308e-05
+
+         Support Oppose Unsure
+Degree      98.9  65.36  50.74
+NoDegree   131.1  86.64  67.26
+         Support Oppose Unsure
+Degree      0.51   1.81  -2.77
+NoDegree   -0.45  -1.57   2.41
+         Support Oppose Unsure
+Degree     0.484  0.372  0.144
+NoDegree   0.442  0.253  0.305
+[1] 0.1984316
+
+	Chi-squared test for given probabilities
+
+data:  c(18, 16, 17, 19, 22, 27, 21)
+X-squared = 4.2, df = 6, p-value = 0.6496
+
+         [,1]      [,2]
+[1,] 4.655172 10.344828
+[2,] 4.344828  9.655172
+fisher_two fisher_one    chisq_p 
+0.05017491 0.04067966 0.03294368 
+```
+
+============================================================================
+# [R 8.6-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.6-P] Practise 8.6: ANOVA from summaries
+m <- c(62, 66, 71); s <- c(9, 10, 8); n <- 12; k <- 3; N <- k * n
+ssb <- n * sum((m - mean(m))^2); ssw <- sum((n - 1) * s^2)
+F <- (ssb / (k - 1)) / (ssw / (N - k))
+c(grand = mean(m), SS_B = ssb, SS_W = ssw, F = F, p = pf(F, k - 1, N - k, lower.tail = FALSE),
+  eta_sq = ssb / (ssb + ssw))
+c(pairs_k4 = choose(4, 2), F_from_t = 2.2^2)
+```
+
+## Verbatim console output
+```text
+       grand         SS_B         SS_W            F            p       eta_sq 
+6.633333e+01 4.880000e+02 2.695000e+03 2.987755e+00 6.418228e-02 1.533145e-01 
+pairs_k4 F_from_t 
+    6.00     4.84 
+```
+
+============================================================================
+# [R 8.8-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.8-P] Practise 8.8
+c(fwer_8 = 1 - 0.95^8, bonferroni_threshold = 0.05 / 8)
+p6 <- c(0.001, 0.011, 0.020, 0.030, 0.400, 0.600)
+adj <- data.frame(raw = p6, bonferroni = p.adjust(p6, "bonferroni"), holm = p.adjust(p6, "holm"),
+                  BH = p.adjust(p6, "BH"))
+adj; colSums(adj[, -1] <= 0.05)
+power.t.test(delta = 0.5, power = 0.8, type = "paired")$n           # 8.8-c sample size
+```
+
+## Verbatim console output
+```text
+              fwer_8 bonferroni_threshold 
+           0.3365796            0.0062500 
+    raw bonferroni  holm    BH
+1 0.001      0.006 0.006 0.006
+2 0.011      0.066 0.055 0.033
+3 0.020      0.120 0.080 0.040
+4 0.030      0.180 0.090 0.045
+5 0.400      1.000 0.800 0.480
+6 0.600      1.000 0.800 0.600
+bonferroni       holm         BH 
+         1          1          4 
+[1] 33.3672
+```
+
+============================================================================
+# [R 8.9-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 8.9-P] Practise 8.9: five looks under the null, and planning a replication
+set.seed(8904)
+peek5 <- function() { x <- rnorm(100); y <- rnorm(100)
+  for (n in c(20, 40, 60, 80, 100)) if (t.test(x[1:n], y[1:n])$p.value < 0.05) return(TRUE)
+  FALSE }
+mean(replicate(4000, peek5()))
+c(n_d0.3 = power.t.test(delta = 0.3, power = 0.8)$n, n_d0.9 = power.t.test(delta = 0.9, power = 0.8)$n,
+  power_n20_d0.9 = power.t.test(n = 20, delta = 0.9)$power)
+```
+
+## Verbatim console output
+```text
+[1] 0.13125
+        n_d0.3         n_d0.9 power_n20_d0.9 
+   175.3850966     20.3863765      0.7920352 
+```

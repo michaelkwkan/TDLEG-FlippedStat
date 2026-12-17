@@ -1,0 +1,773 @@
+# Verbatim R output — E2_FINALISED_v2.md
+# R version: R 4.3.3 (2024-02-29) — local extraction at ~/workspace/r-local/
+#   (system R vanished again on a VM replacement; same version, same RNG;
+#   wrapper ~/workspace/r-local/bin/Rscript reads the program from stdin.)
+# Working directory: .
+# Method: all 27 labelled blocks run verbatim, in study order, in ONE R
+#   session (Part C requires it: E2.7-a creates fit0/fit/course, E2.10-a
+#   defines auc(), E2.11-a creates clinic and p2); preceded only by
+#   pdf(NULL). options(error = ...) is set once at the top so one failing
+#   block prints its error and the session continues — the code itself is
+#   unchanged, values unaffected, top-level auto-printing preserved.
+# Blocks: 27   R exit code: 0   elapsed: 3.9s
+
+## Per-block status
+#   E2.3-a: OK
+#   E2.4-a: OK
+#   E2.5-a: OK
+#   E2.5-b: OK
+#   E2.5-c: OK
+#   E2.5-d: OK
+#   E2.5-e: OK
+#   E2.6-a: OK
+#   E2.6-c: OK
+#   E2.6-b: OK
+#   E2.7-a: ERROR
+#   E2.7-b: OK
+#   E2.8-a: OK
+#   E2.9-a: OK
+#   E2.9-b: OK
+#   E2.9-c: OK
+#   E2.10-a: OK
+#   E2.10-b: OK
+#   E2.10-c: OK
+#   E2.11-a: OK
+#   E2.11-c: OK
+#   E2.11-d: OK
+#   E2.12-a: OK
+#   E2.12-b: OK
+#   E2.13-a: OK
+#   E2.14-a: OK
+#   E2.15-a: OK
+
+==============================================================================
+# [R E2.3-a] Risks, odds and their comparisons (one run serves E2.3.1–E2.3.6)
+# status: OK
+==============================================================================
+## Code (as run):
+p0 <- 0.20; p1 <- 0.12                     # tutorial system: old, new
+c(RD = p1 - p0, RR = p1 / p0,
+  odds_old = p0 / (1 - p0), odds_new = p1 / (1 - p1),
+  OR = (p1 / (1 - p1)) / (p0 / (1 - p0)),
+  NNT = 1 / abs(p1 - p0))
+
+or_to_risk <- function(p0, OR) { o <- OR * p0 / (1 - p0); o / (1 + o) }
+base <- c(0.05, 0.10, 0.30, 1 / (1 + sqrt(2)), 0.50, 0.70)
+p_new <- or_to_risk(base, 2)
+round(data.frame(baseline = base, odds0 = base / (1 - base), new_risk = p_new,
+                 RR = p_new / base, RD_pts = 100 * (p_new - base),
+                 NNT = 1 / (p_new - base)), 4)
+
+# The 30/70 vs 15/85 table (shared with E2.5.1)
+tab <- matrix(c(30, 15, 70, 85), 2,
+              dimnames = list(group = c("exposed", "unexposed"),
+                              outcome = c("event", "no_event")))
+a <- tab[1, 1]; b <- tab[1, 2]; c <- tab[2, 1]; d <- tab[2, 2]
+r1 <- a / (a + b); r0 <- c / (c + d)
+rr <- r1 / r0; se_lrr <- sqrt(1/a - 1/(a + b) + 1/c - 1/(c + d))
+or <- (a * d) / (b * c); se_lor <- sqrt(1/a + 1/b + 1/c + 1/d)
+rd <- r1 - r0; se_rd <- sqrt(r1 * (1 - r1) / (a + b) + r0 * (1 - r0) / (c + d))
+round(rbind(RD = c(rd, rd - 1.96 * se_rd, rd + 1.96 * se_rd),
+            RR = c(rr, exp(log(rr) + c(-1, 1) * 1.96 * se_lrr)),
+            OR = c(or, exp(log(or) + c(-1, 1) * 1.96 * se_lor))), 3)
+
+## Verbatim console output:
+        RD         RR   odds_old   odds_new         OR        NNT 
+-0.0800000  0.6000000  0.2500000  0.1363636  0.5454545 12.5000000 
+  baseline  odds0 new_risk     RR  RD_pts     NNT
+1   0.0500 0.0526   0.0952 1.9048  4.5238 22.1053
+2   0.1000 0.1111   0.1818 1.8182  8.1818 12.2222
+3   0.3000 0.4286   0.4615 1.5385 16.1538  6.1905
+4   0.4142 0.7071   0.5858 1.4142 17.1573  5.8284
+5   0.5000 1.0000   0.6667 1.3333 16.6667  6.0000
+6   0.7000 2.3333   0.8235 1.1765 12.3529  8.0952
+    [,1]  [,2]  [,3]
+RD 0.150 0.036 0.264
+RR 2.000 1.149 3.482
+OR 2.429 1.211 4.870
+
+==============================================================================
+# [R E2.4-a] Prevalence ≈ incidence × duration: approximation vs compounding
+# status: OK
+==============================================================================
+## Code (as run):
+inc <- 0.02; months <- 6
+c(approx = inc * months, compounded = 1 - (1 - inc)^months)
+
+## Verbatim console output:
+    approx compounded 
+ 0.1200000  0.1141576
+
+==============================================================================
+# [R E2.5-a] Test, then estimate: the shared 30/70 vs 15/85 table
+# status: OK
+==============================================================================
+## Code (as run):
+tab <- matrix(c(30, 15, 70, 85), 2,
+              dimnames = list(group = c("exposed", "unexposed"),
+                              outcome = c("event", "no_event")))
+chisq.test(tab, correct = FALSE)          # Pearson, no continuity correction
+chisq.test(tab, correct = FALSE)$expected # are all expected counts >= 5?
+fisher.test(tab)                          # exact test, for comparison
+
+## Verbatim console output:
+
+	Pearson's Chi-squared test
+
+data:  tab
+X-squared = 6.4516, df = 1, p-value = 0.01109
+
+           outcome
+group       event no_event
+  exposed    22.5     77.5
+  unexposed  22.5     77.5
+
+	Fisher's Exact Test for Count Data
+
+data:  tab
+p-value = 0.01715
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 1.154130 5.246399
+sample estimates:
+odds ratio 
+  2.417814
+
+==============================================================================
+# [R E2.5-b] Fisher's exact test on a tiny invented table (N = 16)
+# status: OK
+==============================================================================
+## Code (as run):
+salem <- matrix(c(0, 10, 3, 3), 2,
+                dimnames = list(accused = c("yes", "no"), calm = c("yes", "no")))
+salem
+chisq.test(salem)$expected   # expected counts far below 5
+fisher.test(salem)           # two-sided exact p; conditional MLE odds ratio
+
+## Verbatim console output:
+       calm
+accused yes no
+    yes   0  3
+    no   10  3
+       calm
+accused   yes    no
+    yes 1.875 1.125
+    no  8.125 4.875
+
+	Fisher's Exact Test for Count Data
+
+data:  salem
+p-value = 0.03571
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 0.000000 1.202913
+sample estimates:
+odds ratio 
+         0
+
+==============================================================================
+# [R E2.5-c] The widget's default table, 3/12 vs 0/11
+# status: OK
+==============================================================================
+## Code (as run):
+small <- matrix(c(3, 0, 9, 11), 2)
+fisher.test(small)$p.value
+fisher.test(small, alternative = "greater")$p.value
+chisq.test(small, correct = FALSE)
+
+## Verbatim console output:
+[1] 0.2173913
+[1] 0.1242236
+
+	Pearson's Chi-squared test
+
+data:  small
+X-squared = 3.1625, df = 1, p-value = 0.07535
+
+==============================================================================
+# [R E2.5-d] McNemar for 100 students: test, exact test, and the change with its CI
+# status: OK
+==============================================================================
+## Code (as run):
+quiz <- matrix(c(50, 15, 5, 30), 2,
+               dimnames = list(before = c("right", "wrong"), after = c("right", "wrong")))
+b <- quiz["right", "wrong"]; c <- quiz["wrong", "right"]; n <- sum(quiz)
+mcnemar.test(quiz, correct = FALSE)
+mcnemar.test(quiz)                      # with continuity correction, for comparison
+binom.test(c, b + c, 0.5)$p.value       # exact test on discordant pairs
+diff <- (c - b) / n                     # change in proportion right
+se <- sqrt((b + c) - (c - b)^2 / n) / n # Wald SE for a paired difference
+round(c(before = sum(quiz["right", ]) / n, after = sum(quiz[, "right"]) / n,
+        diff = diff, lo = diff - 1.96 * se, hi = diff + 1.96 * se), 4)
+
+## Verbatim console output:
+
+	McNemar's Chi-squared test
+
+data:  quiz
+McNemar's chi-squared = 5, df = 1, p-value = 0.02535
+
+
+	McNemar's Chi-squared test with continuity correction
+
+data:  quiz
+McNemar's chi-squared = 4.05, df = 1, p-value = 0.04417
+
+[1] 0.04138947
+before  after   diff     lo     hi 
+0.5500 0.6500 0.1000 0.0146 0.1854
+
+==============================================================================
+# [R E2.5-e] AGPP: McNemar with and without correction; the marginals first
+# status: OK
+==============================================================================
+## Code (as run):
+agpp <- matrix(c(65, 5, 25, 5), 2,
+               dimnames = list(before = c("no", "yes"), after = c("no", "yes")))
+agpp
+c(yes_before = sum(agpp["yes", ]), yes_after = sum(agpp[, "yes"]))
+mcnemar.test(agpp)                 # R default: subtract 1 from |b - c|
+mcnemar.test(agpp, correct = FALSE)
+b <- agpp["no", "yes"]; c <- agpp["yes", "no"]
+c(minus1 = (abs(b - c) - 1)^2 / (b + c), minus_half = (abs(b - c) - 0.5)^2 / (b + c))
+
+## Verbatim console output:
+      after
+before no yes
+   no  65  25
+   yes  5   5
+yes_before  yes_after 
+        10         30 
+
+	McNemar's Chi-squared test with continuity correction
+
+data:  agpp
+McNemar's chi-squared = 12.033, df = 1, p-value = 0.0005226
+
+
+	McNemar's Chi-squared test
+
+data:  agpp
+McNemar's chi-squared = 13.333, df = 1, p-value = 0.0002607
+
+    minus1 minus_half 
+  12.03333   12.67500
+
+==============================================================================
+# [R E2.6-a] The hospital table: within-stratum and collapsed rates
+# status: OK
+==============================================================================
+## Code (as run):
+comp <- array(c(160, 50, 640, 150,    6, 32, 194, 768), dim = c(2, 2, 2),
+              dimnames = list(hospital = c("A", "B"),
+                              outcome = c("complication", "none"),
+                              severity = c("severe", "mild")))
+round(prop.table(comp, c(1, 3))[, "complication", ], 3)   # rates within strata
+crude <- apply(comp, c(1, 2), sum)
+round(prop.table(crude, 1)[, "complication"], 3)          # collapsed rates
+
+## Verbatim console output:
+        severity
+hospital severe mild
+       A   0.20 0.03
+       B   0.25 0.04
+    A     B 
+0.166 0.082
+
+==============================================================================
+# [R E2.6-c] Constructed admissions counts reproducing the 52% / 36% headline
+# status: OK
+==============================================================================
+## Code (as run):
+adm <- array(c(480, 140, 320, 60,   40, 220, 160, 580), dim = c(2, 2, 2),
+             dimnames = list(sex = c("men", "women"), result = c("admit", "reject"),
+                             dept = c("D1", "D2")))
+round(prop.table(adm, c(1, 3))[, "admit", ], 3)
+round(prop.table(apply(adm, c(1, 2), sum), 1)[, "admit"], 3)
+
+## Verbatim console output:
+       dept
+sex      D1    D2
+  men   0.6 0.200
+  women 0.7 0.275
+  men women 
+ 0.52  0.36
+
+==============================================================================
+# [R E2.6-b] Stratum ORs, crude OR, Mantel–Haenszel OR and a homogeneity check
+# status: OK
+==============================================================================
+## Code (as run):
+st <- array(c(10, 5, 30, 40,    30, 10, 20, 40), dim = c(2, 2, 2),
+            dimnames = list(exposure = c("yes", "no"), outcome = c("event", "none"),
+                            stratum = c("1", "2")))
+or_s <- apply(st, 3, function(t) (t[1, 1] * t[2, 2]) / (t[1, 2] * t[2, 1]))
+crude <- apply(st, c(1, 2), sum)
+c(stratum = or_s, crude = (crude[1, 1] * crude[2, 2]) / (crude[1, 2] * crude[2, 1]))
+mantelhaen.test(st)                 # pooled OR with 95% CI and CMH test
+# Woolf test of homogeneity of the stratum log-ORs (base R)
+lor <- log(or_s); w <- 1 / apply(st, 3, function(t) sum(1 / t))
+X2 <- sum(w * (lor - sum(w * lor) / sum(w))^2)
+c(woolf_X2 = X2, df = dim(st)[3] - 1, p = pchisq(X2, dim(st)[3] - 1, lower.tail = FALSE))
+
+## Verbatim console output:
+stratum.1 stratum.2     crude 
+ 2.666667  6.000000  4.266667 
+
+	Mantel-Haenszel chi-squared test with continuity correction
+
+data:  st
+Mantel-Haenszel X-squared = 16.87, df = 1, p-value = 4.002e-05
+alternative hypothesis: true common odds ratio is not equal to 1
+95 percent confidence interval:
+ 2.187641 9.001205
+sample estimates:
+common odds ratio 
+           4.4375 
+
+ woolf_X2        df         p 
+1.1604844 1.0000000 0.2813651
+
+==============================================================================
+# [R E2.7-a] Fit the spine model once; every later course-model number comes from here
+# status: ERROR
+==============================================================================
+## Code (as run):
+course <- read.csv("course_completion.csv")          # data file: seed 2483 (see Part C)
+course$group <- factor(course$group, levels = c("A", "B"))
+stopifnot(nrow(course) == 400, sum(course$complete) == 159)
+fit0 <- glm(complete ~ 1, family = binomial, data = course)
+fit  <- glm(complete ~ sessions + group, family = binomial, data = course)
+summary(fit)$coefficients                            # b, SE, z, p (incl. intercept SE)
+cbind(OR = exp(coef(fit)), exp(confint.default(fit)))  # Wald 95% CIs
+exp(confint(fit))                                    # profile-likelihood CIs, for comparison
+exp(10 * coef(fit)["sessions"])                      # OR for 10 extra sessions
+
+## Verbatim console output:
+               Estimate Std. Error   z value     Pr(>|z|)
+(Intercept) -3.17780077 0.34309319 -9.262209 2.002461e-20
+sessions     0.25047833 0.02545106  9.841568 7.453957e-23
+groupB       0.09409771 0.25020197  0.376087 7.068522e-01
+                    OR      2.5 %     97.5 %
+(Intercept) 0.04167721 0.02127439 0.08164698
+sessions    1.28463976 1.22212992 1.35034686
+groupB      1.09866709 0.67281214 1.79406600
+### CAUGHT-ERROR ###
+ Error in confint.glm(fit) : package 'MASS' must be installed
+Calls: confint -> confint.glm
+sessions 
+12.24091
+
+==============================================================================
+# [R E2.7-b] Résumé and honours figures, recomputed from the published coefficients
+# status: OK
+==============================================================================
+## Code (as run):
+b <- 0.4429; se <- 0.1080
+round(c(OR = exp(b), lo = exp(b - 1.96 * se), hi = exp(b + 1.96 * se)), 3)
+round(c(log_lo = b - 1.96 * se, log_hi = b + 1.96 * se), 3)
+round(c(RR_profile = 0.0835 / 0.0553, RD_pts = 100 * (0.0835 - 0.0553)), 3)
+plogis(c(no_honours = -2.4998, honours = -2.4998 + 0.8668))
+
+## Verbatim console output:
+   OR    lo    hi 
+1.557 1.260 1.924 
+log_lo log_hi 
+ 0.231  0.655 
+RR_profile     RD_pts 
+      1.51       2.82 
+no_honours    honours 
+ 0.0758722  0.1634198
+
+==============================================================================
+# [R E2.8-a] Profile probabilities with 95% CIs built on the log-odds scale
+# status: OK
+==============================================================================
+## Code (as run):
+prof <- expand.grid(sessions = c(5, 10, 12, 15, 20), group = factor(c("A", "B"), levels = c("A", "B")))
+pr <- predict(fit, newdata = prof, type = "link", se.fit = TRUE)
+prof$eta <- pr$fit
+prof$p   <- plogis(pr$fit)
+prof$lo  <- plogis(pr$fit - 1.96 * pr$se.fit)
+prof$hi  <- plogis(pr$fit + 1.96 * pr$se.fit)
+round(prof[, -2], 3); prof$group
+range(course$sessions)                      # are profiles inside the observed range?
+
+## Verbatim console output:
+   sessions    eta     p    lo    hi
+1         5 -1.925 0.127 0.083 0.190
+2        10 -0.673 0.338 0.266 0.418
+3        12 -0.172 0.457 0.376 0.540
+4        15  0.579 0.641 0.552 0.721
+5        20  1.832 0.862 0.786 0.914
+6         5 -1.831 0.138 0.090 0.205
+7        10 -0.579 0.359 0.280 0.447
+8        12 -0.078 0.481 0.392 0.570
+9        15  0.673 0.662 0.567 0.746
+10       20  1.926 0.873 0.796 0.923
+ [1] A A A A A B B B B B
+Levels: A B
+[1]  0 20
+
+==============================================================================
+# [R E2.9-a] Deviance, LR test, McFadden, and residuals for the course model
+# status: OK
+==============================================================================
+## Code (as run):
+c(null_dev = fit$null.deviance, df_null = fit$df.null,
+  resid_dev = fit$deviance, df_resid = fit$df.residual)
+anova(fit0, fit, test = "Chisq")                  # LR chi-square on 2 df
+1 - as.numeric(logLik(fit)) / as.numeric(logLik(fit0))   # McFadden
+r_p <- residuals(fit, type = "pearson")
+summary(r_p); sum(abs(r_p) > 3)                   # extreme Pearson residuals
+ph <- fitted(fit); bins <- cut(ph, unique(quantile(ph, 0:10 / 10)), include.lowest = TRUE)  # ties in fitted values can merge bins
+round(cbind(n = tapply(course$complete, bins, length),
+            mean_pred = tapply(ph, bins, mean),
+            observed = tapply(course$complete, bins, mean)), 3)  # binned check
+
+## Verbatim console output:
+ null_dev   df_null resid_dev  df_resid 
+ 537.5880  399.0000  392.6307  397.0000 
+Analysis of Deviance Table
+
+Model 1: complete ~ 1
+Model 2: complete ~ sessions + group
+  Resid. Df Resid. Dev Df Deviance  Pr(>Chi)    
+1       399     537.59                          
+2       397     392.63  2   144.96 < 2.2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+[1] 0.2696439
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+-2.619365 -0.556000 -0.262259  0.000157  0.582652  4.898360 
+[1] 4
+                n mean_pred observed
+[0.04,0.0644]  45     0.049    0.067
+(0.0644,0.111] 44     0.090    0.045
+(0.111,0.158]  38     0.142    0.158
+(0.158,0.236]  36     0.198    0.222
+(0.236,0.359]  46     0.310    0.283
+(0.359,0.481]  37     0.440    0.514
+(0.481,0.604]  38     0.552    0.474
+(0.604,0.716]  37     0.669    0.703
+(0.716,0.806]  43     0.775    0.791
+(0.806,0.873]  36     0.853    0.833
+
+==============================================================================
+# [R E2.9-b] Complete separation: every student with > 10 sessions completes
+# status: OK
+==============================================================================
+## Code (as run):
+sep <- data.frame(sessions = 1:20, complete = as.integer(1:20 > 10))
+fs <- glm(complete ~ sessions, family = binomial, data = sep)   # expect warnings
+summary(fs)$coefficients
+table(sessions_over_10 = sep$sessions > 10, complete = sep$complete)
+
+## Verbatim console output:
+              Estimate Std. Error      z value  Pr(>|z|)
+(Intercept) -433.39239   273195.8 -0.001586380 0.9987343
+sessions      41.27547    25989.2  0.001588178 0.9987328
+                complete
+sessions_over_10  0  1
+           FALSE 10  0
+           TRUE   0 10
+
+==============================================================================
+# [R E2.9-c] Events per variable
+# status: OK
+==============================================================================
+## Code (as run):
+events <- min(table(course$complete))   # smaller outcome count
+c(events = events, EPV_2 = events / 2, EPV_14 = events / 14, max_params = floor(events / 10))
+
+## Verbatim console output:
+    events      EPV_2     EPV_14 max_params 
+ 159.00000   79.50000   11.35714   15.00000
+
+==============================================================================
+# [R E2.10-a] Course model: confusion matrices at two thresholds, ROC and AUC (in-sample)
+# status: OK
+==============================================================================
+## Code (as run):
+ph <- fitted(fit); y <- course$complete
+cm <- function(t) { pred <- as.integer(ph >= t)
+  TP <- sum(pred == 1 & y == 1); FP <- sum(pred == 1 & y == 0)
+  FN <- sum(pred == 0 & y == 1); TN <- sum(pred == 0 & y == 0)
+  c(t = t, TP = TP, FP = FP, FN = FN, TN = TN,
+    sens = TP / (TP + FN), spec = TN / (TN + FP), PPV = TP / (TP + FP),
+    acc = (TP + TN) / length(y)) }
+round(rbind(cm(0.5), cm(0.2)), 3)
+c(base_rate = mean(y), always_no_acc = mean(y == 0))
+auc <- function(s, y) { r <- rank(s); n1 <- sum(y == 1); n0 <- sum(y == 0)
+  (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0) }   # Mann–Whitney form
+auc(ph, y)
+
+## Verbatim console output:
+       t  TP  FP FN  TN  sens  spec   PPV   acc
+[1,] 0.5 108  46 51 195 0.679 0.809 0.701 0.757
+[2,] 0.2 146 106 13 135 0.918 0.560 0.579 0.703
+    base_rate always_no_acc 
+       0.3975        0.6025 
+[1] 0.8332811
+
+==============================================================================
+# [R E2.10-b] Decile calibration (in-sample) and 10-fold cross-validated AUC, seed 2101
+# status: OK
+==============================================================================
+## Code (as run):
+dec <- cut(ph, unique(quantile(ph, 0:10 / 10)), include.lowest = TRUE)
+round(cbind(n = tapply(y, dec, length), mean_pred = tapply(ph, dec, mean),
+            observed = tapply(y, dec, mean)), 3)
+set.seed(2101); folds <- sample(rep(1:10, length.out = nrow(course)))
+cv_p <- numeric(nrow(course))
+for (k in 1:10) { m <- glm(complete ~ sessions + group, binomial, data = course[folds != k, ])
+  cv_p[folds == k] <- predict(m, course[folds == k, ], type = "response") }
+c(auc_in_sample = auc(ph, y), auc_cv10 = auc(cv_p, y))
+
+## Verbatim console output:
+                n mean_pred observed
+[0.04,0.0644]  45     0.049    0.067
+(0.0644,0.111] 44     0.090    0.045
+(0.111,0.158]  38     0.142    0.158
+(0.158,0.236]  36     0.198    0.222
+(0.236,0.359]  46     0.310    0.283
+(0.359,0.481]  37     0.440    0.514
+(0.481,0.604]  38     0.552    0.474
+(0.604,0.716]  37     0.669    0.703
+(0.716,0.806]  43     0.775    0.791
+(0.806,0.873]  36     0.853    0.833
+auc_in_sample      auc_cv10 
+    0.8332811     0.8234818
+
+==============================================================================
+# [R E2.10-c] Expected cost against threshold on P(not complete), course model (in-sample)
+# status: OK
+==============================================================================
+## Code (as run):
+risk <- 1 - ph; t_grid <- seq(0.05, 0.95, by = 0.01)
+cost <- sapply(t_grid, function(t) { flag <- risk >= t
+  5 * sum(!flag & y == 0) + 1 * sum(flag & y == 1) })
+c(t_best = t_grid[which.min(cost)], cost_best = min(cost),
+  cost_at_0.5 = cost[t_grid == 0.5], theory = 1 / 6)
+c(t_best_3to5 = t_grid[which.min(sapply(t_grid, function(t) { flag <- risk >= t
+  5 * sum(!flag & y == 0) + 3 * sum(flag & y == 1) }))])
+
+## Verbatim console output:
+     t_best   cost_best cost_at_0.5      theory 
+  0.1300000 155.0000000 281.0000000   0.1666667 
+t_best_3to5 
+       0.34
+
+==============================================================================
+# [R E2.11-a] Generate the synthetic visits file (known truth) and fit Poisson models
+# status: OK
+==============================================================================
+## Code (as run):
+set.seed(2111)
+n <- 600
+off <- rbinom(n, 1, 0.5)
+years <- sample(c(0.5, 1, 2, 3), n, replace = TRUE)
+frailty <- rgamma(n, shape = 0.6, rate = 0.6)          # mean 1: person-to-person spread
+mu <- years * exp(log(0.8) + log(1.7) * off) * frailty # true rate ratio 1.7
+visits <- rpois(n, mu)
+clinic <- data.frame(visits, off, years)
+round(tapply(clinic$visits / clinic$years, clinic$off, mean), 3)   # mean visits per year
+p1 <- glm(visits ~ off, family = poisson, data = clinic)           # no offset
+p2 <- glm(visits ~ off + offset(log(years)), family = poisson, data = clinic)
+round(rbind(no_offset = exp(coef(p1)), offset = exp(coef(p2))), 3)
+round(exp(confint.default(p2)), 3)
+
+## Verbatim console output:
+    0     1 
+0.774 1.406 
+          (Intercept)   off
+no_offset       1.332 1.735
+offset          0.839 1.666
+            2.5 % 97.5 %
+(Intercept) 0.761  0.925
+off         1.473  1.884
+
+==============================================================================
+# [R E2.11-c] Dispersion, quasi-Poisson, and (if available) negative binomial
+# status: OK
+==============================================================================
+## Code (as run):
+y_rate <- clinic$visits
+c(mean = mean(y_rate), var = var(y_rate), var_to_mean = var(y_rate) / mean(y_rate))
+phi <- sum(residuals(p2, type = "pearson")^2) / p2$df.residual
+c(pearson_dispersion = phi, se_multiplier = sqrt(phi))
+q2 <- glm(visits ~ off + offset(log(years)), family = quasipoisson, data = clinic)
+round(rbind(poisson = summary(p2)$coefficients["off", 1:2],
+            quasi   = summary(q2)$coefficients["off", 1:2]), 4)
+if (requireNamespace("MASS", quietly = TRUE)) {
+  nb <- MASS::glm.nb(visits ~ off + offset(log(years)), data = clinic)
+  print(round(c(RR_nb = exp(coef(nb)["off"]), theta = nb$theta), 3)) }
+
+## Verbatim console output:
+       mean         var var_to_mean 
+   1.820000   10.378230    5.702324 
+pearson_dispersion      se_multiplier 
+           3.82531            1.95584 
+        Estimate Std. Error
+poisson   0.5102     0.0628
+quasi     0.5102     0.1228
+
+==============================================================================
+# [R E2.11-d] Poisson tail checks used by the widgets
+# status: OK
+==============================================================================
+## Code (as run):
+c(P0_lambda3 = dpois(0, 3), P_ge8_lambda3 = 1 - ppois(7, 3),
+  expected_weeks_ge12 = 520 * (1 - ppois(11, 4)))
+
+## Verbatim console output:
+         P0_lambda3       P_ge8_lambda3 expected_weeks_ge12 
+         0.04978707          0.01190450          0.47591916
+
+==============================================================================
+# [R E2.12-a] Proportional odds by maximum likelihood in base R, plus cut-by-cut ORs
+# status: OK
+==============================================================================
+## Code (as run):
+A <- c(12, 20, 34, 24, 10); B <- c(6, 12, 30, 34, 18)
+cut_or <- sapply(1:4, function(k) {               # OR for "above cut k", B vs A
+  oB <- sum(B[(k + 1):5]) / sum(B[1:k]); oA <- sum(A[(k + 1):5]) / sum(A[1:k]); oB / oA })
+round(cut_or, 3)
+nll <- function(par) { th <- cumsum(c(par[1], exp(par[2:4]))); b <- par[5]
+  cp <- function(x) c(plogis(th - b * x), 1); pr <- function(x) diff(c(0, cp(x)))
+  -(sum(A * log(pr(0))) + sum(B * log(pr(1)))) }
+op <- optim(c(-2, 0, 0, 0, 0), nll, method = "BFGS", hessian = TRUE)
+b_hat <- op$par[5]; se_b <- sqrt(diag(solve(op$hessian)))[5]
+round(c(OR_common = exp(b_hat), lo = exp(b_hat - 1.96 * se_b), hi = exp(b_hat + 1.96 * se_b)), 3)
+th <- cumsum(c(op$par[1], exp(op$par[2:4])))
+round(rbind(A_fit = diff(c(0, plogis(th), 1)), B_fit = diff(c(0, plogis(th - b_hat), 1)),
+            A_obs = A / 100, B_obs = B / 100), 3)
+if (requireNamespace("MASS", quietly = TRUE)) {
+  d <- data.frame(y = factor(rep(rep(1:5, 2), c(A, B)), ordered = TRUE),
+                  g = rep(0:1, each = 100))
+  print(exp(coef(MASS::polr(y ~ g, data = d)))) }    # cross-check
+
+## Verbatim console output:
+[1] 2.136 2.144 2.103 1.976
+OR_common        lo        hi 
+    2.096     1.263     3.478 
+       [,1]  [,2]  [,3]  [,4]  [,5]
+A_fit 0.119 0.199 0.342 0.243 0.097
+B_fit 0.061 0.121 0.299 0.336 0.183
+A_obs 0.120 0.200 0.340 0.240 0.100
+B_obs 0.060 0.120 0.300 0.340 0.180
+
+==============================================================================
+# [R E2.12-b] Multinomial logit with one binary predictor (saturated: closed form in base R)
+# status: OK
+==============================================================================
+## Code (as run):
+hall <- c(MTR = 30, bus = 10, minibus = 10, walk = 50)
+home <- c(MTR = 55, bus = 20, minibus = 15, walk = 10)
+lrrr <- log((hall[-1] / hall["MTR"]) / (home[-1] / home["MTR"]))
+se <- sqrt(1 / hall[-1] + 1 / hall["MTR"] + 1 / home[-1] + 1 / home["MTR"])
+round(cbind(RRR = exp(lrrr), lo = exp(lrrr - 1.96 * se), hi = exp(lrrr + 1.96 * se)), 3)
+round(rbind(hall = hall / sum(hall), home = home / sum(home)), 3)   # fitted = observed
+c(sum_hall = sum(hall / sum(hall)), sum_home = sum(home / sum(home)))
+if (requireNamespace("nnet", quietly = TRUE)) {
+  d <- data.frame(mode = factor(rep(rep(names(hall), 2), c(hall, home)), levels = names(hall)),
+                  hall = rep(1:0, c(sum(hall), sum(home))))
+  print(exp(coef(nnet::multinom(mode ~ hall, data = d, trace = FALSE)))) }  # cross-check
+
+## Verbatim console output:
+          RRR    lo     hi
+bus     0.917 0.380  2.210
+minibus 1.222 0.489  3.053
+walk    9.167 4.071 20.641
+      MTR bus minibus walk
+hall 0.30 0.1    0.10  0.5
+home 0.55 0.2    0.15  0.1
+sum_hall sum_home 
+       1        1
+
+==============================================================================
+# [R E2.13-a] The lab's reference run: LRT, profile probabilities with CIs, CV AUC (seed 2131)
+# status: OK
+==============================================================================
+## Code (as run):
+anova(fit0, fit, test = "Chisq")
+prof <- expand.grid(sessions = c(5, 10, 15), group = factor(c("A", "B"), levels = c("A", "B")))
+pr <- predict(fit, prof, type = "link", se.fit = TRUE)
+round(cbind(prof["sessions"], p = plogis(pr$fit),
+            lo = plogis(pr$fit - 1.96 * pr$se.fit), hi = plogis(pr$fit + 1.96 * pr$se.fit)), 3)
+prof$group
+set.seed(2131); folds <- sample(rep(1:10, length.out = nrow(course)))
+cv_p <- numeric(nrow(course))
+for (k in 1:10) { m <- glm(complete ~ sessions + group, binomial, data = course[folds != k, ])
+  cv_p[folds == k] <- predict(m, course[folds == k, ], type = "response") }
+auc(cv_p, course$complete)
+
+## Verbatim console output:
+Analysis of Deviance Table
+
+Model 1: complete ~ 1
+Model 2: complete ~ sessions + group
+  Resid. Df Resid. Dev Df Deviance  Pr(>Chi)    
+1       399     537.59                          
+2       397     392.63  2   144.96 < 2.2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+  sessions     p    lo    hi
+1        5 0.127 0.083 0.190
+2       10 0.338 0.266 0.418
+3       15 0.641 0.552 0.721
+4        5 0.138 0.090 0.205
+5       10 0.359 0.280 0.447
+6       15 0.662 0.567 0.746
+[1] A A A B B B
+Levels: A B
+[1] 0.8293405
+
+==============================================================================
+# [R E2.14-a] The conversion, and the same OR at 10% and 5%
+# status: OK
+==============================================================================
+## Code (as run):
+or_to_risk <- function(p0, OR) { o <- OR * p0 / (1 - p0); o / (1 + o) }
+b0 <- c(0.30, 0.10, 0.05); p1 <- or_to_risk(b0, 2)
+round(data.frame(baseline = b0, odds0 = b0 / (1 - b0), odds1 = 2 * b0 / (1 - b0),
+                 p1 = p1, RR = p1 / b0, RD_pts = 100 * (p1 - b0), NNT = 1 / (p1 - b0)), 4)
+
+## Verbatim console output:
+  baseline  odds0  odds1     p1     RR  RD_pts     NNT
+1     0.30 0.4286 0.8571 0.4615 1.5385 16.1538  6.1905
+2     0.10 0.1111 0.2222 0.1818 1.8182  8.1818 12.2222
+3     0.05 0.0526 0.1053 0.0952 1.9048  4.5238 22.1053
+
+==============================================================================
+# [R E2.15-a] The flawed Excel output, recomputed
+# status: OK
+==============================================================================
+## Code (as run):
+a <- 30; n1 <- 100; c0 <- 20; n0 <- 100
+p1 <- a / n1; p0 <- c0 / n0
+or <- (p1 / (1 - p1)) / (p0 / (1 - p0)); rr <- p1 / p0; rd <- p1 - p0
+se_lrr <- sqrt(1/a - 1/n1 + 1/c0 - 1/n0); se_lor <- sqrt(1/a + 1/(n1 - a) + 1/c0 + 1/(n0 - c0))
+se_rd <- sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+round(rbind(OR = c(or, exp(log(or) + c(-1, 1) * 1.96 * se_lor)),
+            RR = c(rr, exp(log(rr) + c(-1, 1) * 1.96 * se_lrr)),
+            RD = c(rd, rd + c(-1, 1) * 1.96 * se_rd)), 3)
+
+## Verbatim console output:
+    [,1]   [,2]  [,3]
+OR 1.714  0.895 3.285
+RR 1.500  0.916 2.456
+RD 0.100 -0.019 0.219
+
+==============================================================================
+## stderr / warnings (whole session):
+Warning message:
+In chisq.test(salem) : Chi-squared approximation may be incorrect
+Warning message:
+In chisq.test(small, correct = FALSE) :
+  Chi-squared approximation may be incorrect
+Error in confint.glm(fit) : package 'MASS' must be installed
+Calls: confint -> confint.glm
+Warning messages:
+1: glm.fit: algorithm did not converge 
+2: glm.fit: fitted probabilities numerically 0 or 1 occurred

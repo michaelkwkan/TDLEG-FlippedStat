@@ -1,0 +1,271 @@
+# Verbatim R output — new finalised blocks, Week 7
+# Method: R 4.3.3, Rscript --vanilla, one fresh session per block.
+# Each block run exactly as written in the finalised draft — no code edits.
+# Only environment addition: pdf(NULL) prelude so plot calls do not open a
+# graphics device. Working directory: the draft folder (contains clinic_waits.csv for W7).
+# Seeds: each block sets its own seed; fresh sessions mean every seed starts clean.
+
+============================================================================
+# [R 7.2-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.2-P] Further practice 7.2.1: standard errors and expected counts
+c(beach_n10 = 24 / sqrt(10), beach_n40 = 24 / sqrt(40))
+c(sleep_n25 = 1.2 / sqrt(25), sleep_n100 = 1.2 / sqrt(100))
+p <- 0.30; n <- c(50, 200)
+data.frame(n = n, se = sqrt(p * (1 - p) / n), successes = n * p, failures = n * (1 - p))
+```
+
+## Verbatim console output
+```text
+beach_n10 beach_n40 
+ 7.589466  3.794733 
+ sleep_n25 sleep_n100 
+      0.24       0.12 
+    n         se successes failures
+1  50 0.06480741        15       35
+2 200 0.03240370        60      140
+```
+
+============================================================================
+# [R 7.4-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.4-P] Further practice 7.4.2: degrees of freedom and multipliers
+qt(0.975, 11)
+round(c(i = qt(0.95, 5), ii = qt(0.99, 20), iii = qt(0.975, 28), iv = qt(0.995, 11)), 3)
+round(qt(0.975, 17:21), 3)          # which df gives 2.093?
+```
+
+## Verbatim console output
+```text
+[1] 2.200985
+    i    ii   iii    iv 
+2.015 2.528 2.048 3.106 
+[1] 2.110 2.101 2.093 2.086 2.080
+```
+
+============================================================================
+# [R 7.6-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.6-P] Further practice 7.6.1 and 7.6.3
+wald <- function(x, n, level = 0.95) { p <- x / n; z <- qnorm(1 - (1 - level) / 2)
+  se <- sqrt(p * (1 - p) / n); round(c(phat = p, se = se, lower = p - z * se, upper = p + z * se), 4) }
+rbind(health_675_1500 = wald(675, 1500), bullying_300_2000 = wald(300, 2000),
+      accounts_40_500 = wald(40, 500), anxiety_99 = wald(336, 1200, 0.99),
+      anxiety_95 = wald(336, 1200))
+c(centre = (128 + 147) / 2, margin = (147 - 128) / 2, n_needed = 4 * 64)
+c(expected_misses = 30 * 0.05, all_catch = 0.95^30)
+screen <- c(5.2, 6.8, 4.9, 7.5, 6.1, 5.8, 8.0, 6.4, 5.5, 6.8)       # synthetic
+c(mean = mean(screen), sd = sd(screen), se = sd(screen) / sqrt(10)); t.test(screen)$conf.int
+rbind(lib_90 = wald(410, 1000, 0.90), lib_95 = wald(410, 1000), lib_99 = wald(410, 1000, 0.99))
+c(width_95_n100 = 2 * qnorm(0.975) * sqrt(0.25 / 100), width_90_n50 = 2 * qnorm(0.95) * sqrt(0.25 / 50))
+```
+
+## Verbatim console output
+```text
+                  phat     se  lower  upper
+health_675_1500   0.45 0.0128 0.4248 0.4752
+bullying_300_2000 0.15 0.0080 0.1344 0.1656
+accounts_40_500   0.08 0.0121 0.0562 0.1038
+anxiety_99        0.28 0.0130 0.2466 0.3134
+anxiety_95        0.28 0.0130 0.2546 0.3054
+  centre   margin n_needed 
+   137.5      9.5    256.0 
+expected_misses       all_catch 
+      1.5000000       0.2146388 
+     mean        sd        se 
+6.3000000 0.9966611 0.3151719 
+[1] 5.587032 7.012968
+attr(,"conf.level")
+[1] 0.95
+       phat     se  lower  upper
+lib_90 0.41 0.0156 0.3844 0.4356
+lib_95 0.41 0.0156 0.3795 0.4405
+lib_99 0.41 0.0156 0.3699 0.4501
+width_95_n100  width_90_n50 
+    0.1959964     0.2326174 
+```
+
+============================================================================
+# [R 7.7-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.7-P] Further practice 7.7.1
+tci <- function(m, s, n, level = 0.95) { t <- qt(1 - (1 - level) / 2, n - 1); se <- s / sqrt(n)
+  round(c(t_star = t, se = se, margin = t * se, lower = m - t * se, upper = m + t * se), 3) }
+rbind(lunch = tci(42.5, 6.3, 36), commute_95 = tci(52, 18, 40),
+      commute_99 = tci(52, 18, 40, 0.99), taxi = tci(243, 38, 15))
+c(t_star_90_df24 = qt(0.95, 24), s = 6 / qt(0.95, 24) * 5)
+rt <- c(286, 301, 275, 322, 298, 310, 289, 334, 279, 305, 296, 317)   # synthetic, ms
+c(mean = mean(rt), sd = sd(rt)); t.test(rt)$conf.int
+```
+
+## Verbatim console output
+```text
+           t_star    se margin   lower   upper
+lunch       2.030 1.050  2.132  40.368  44.632
+commute_95  2.023 2.846  5.757  46.243  57.757
+commute_99  2.708 2.846  7.707  44.293  59.707
+taxi        2.145 9.812 21.044 221.956 264.044
+t_star_90_df24              s 
+      1.710882      17.534815 
+     mean        sd 
+301.00000  17.69951 
+[1] 289.7543 312.2457
+attr(,"conf.level")
+[1] 0.95
+```
+
+============================================================================
+# [R 7.8-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.8-P] Further practice 7.8.1 and 7.8.2
+wald <- function(x, n) { p <- x / n; se <- sqrt(p * (1 - p) / n)
+  round(c(p = p, se = se, lower = p - qnorm(0.975) * se, upper = p + qnorm(0.975) * se), 4) }
+wilson <- function(x, n) round(suppressWarnings(prop.test(x, n, correct = FALSE))$conf.int[1:2], 4)
+rbind(hours_170_500 = wald(170, 500), ebook_216_1200 = wald(216, 1200))
+cases <- list(c(3, 25), c(0, 40), c(47, 50), c(120, 400), c(260, 500), c(1, 15), c(2, 20), c(8, 80))
+t(sapply(cases, function(k) c(x = k[1], n = k[2], wald(k[1], k[2])[3:4], wilson = wilson(k[1], k[2]))))
+pt4 <- 3 / 19; round(pt4 + c(-1, 1) * qnorm(0.975) * sqrt(pt4 * (1 - pt4) / 19), 3)   # plus four, 1 of 15
+3 / 40                                                                            # rule of three
+exact_cov <- function(n, p, method) { x <- 0:n
+  ci <- t(sapply(x, function(k) if (method == "wald") { ph <- k / n
+          ph + c(-1, 1) * qnorm(0.975) * sqrt(ph * (1 - ph) / n) }
+        else suppressWarnings(prop.test(k, n, correct = FALSE))$conf.int[1:2]))
+  sum(dbinom(x, n, p)[ci[, 1] <= p & p <= ci[, 2]]) }
+round(c(wald = exact_cov(10, 0.2, "wald"), wilson = exact_cov(10, 0.2, "wilson")), 3)
+```
+
+## Verbatim console output
+```text
+                  p     se  lower  upper
+hours_170_500  0.34 0.0212 0.2985 0.3815
+ebook_216_1200 0.18 0.0111 0.1583 0.2017
+       x   n   lower  upper wilson1 wilson2
+[1,]   3  25 -0.0074 0.2474  0.0417  0.2996
+[2,]   0  40  0.0000 0.0000  0.0000  0.0876
+[3,]  47  50  0.8742 1.0058  0.8378  0.9794
+[4,] 120 400  0.2551 0.3449  0.2572  0.3466
+[5,] 260 500  0.4762 0.5638  0.4762  0.5635
+[6,]   1  15 -0.0596 0.1929  0.0119  0.2982
+[7,]   2  20 -0.0315 0.2315  0.0279  0.3010
+[8,]   8  80  0.0343 0.1657  0.0515  0.1851
+[1] -0.006  0.322
+[1] 0.075
+  wald wilson 
+ 0.886  0.967 
+```
+
+============================================================================
+# [R 7.9-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.9-P] Further practice 7.9.1 and 7.9.2
+welch <- function(m1, s1, n1, m2, s2, n2) { v1 <- s1^2 / n1; v2 <- s2^2 / n2; se <- sqrt(v1 + v2)
+  df <- (v1 + v2)^2 / (v1^2 / (n1 - 1) + v2^2 / (n2 - 1)); t <- qt(0.975, df); d <- m1 - m2
+  round(c(diff = d, se = se, df = df, t_star = t, lower = d - t * se, upper = d + t * se), 3) }
+rbind(commute = welch(61, 20, 40, 48, 15, 45), canteens = welch(38.2, 9.5, 30, 35.6, 8.1, 28))
+13 + c(-1, 1) * qt(0.975, 39) * sqrt(400 / 40 + 225 / 45)          # conservative df
+diffprop <- function(x1, n1, x2, n2, level = 0.95) { p1 <- x1 / n1; p2 <- x2 / n2
+  z <- qnorm(1 - (1 - level) / 2); se <- sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2); d <- p1 - p2
+  round(c(diff = d, se = se, lower = d - z * se, upper = d + z * se), 4) }
+rbind(phones = diffprop(320, 500, 270, 500), vaccine = diffprop(20, 300, 12, 300),
+      breakfast_95 = diffprop(156, 400, 118, 400), breakfast_90 = diffprop(156, 400, 118, 400, 0.90),
+      pilot = diffprop(4, 30, 1, 28))
+```
+
+## Verbatim console output
+```text
+         diff    se     df t_star  lower  upper
+commute  13.0 3.873 71.833  1.994  5.279 20.721
+canteens  2.6 2.313 55.564  2.004 -2.035  7.235
+[1]  5.166152 20.833848
+               diff     se   lower  upper
+phones       0.1000 0.0309  0.0393 0.1607
+vaccine      0.0267 0.0183 -0.0092 0.0626
+breakfast_95 0.0950 0.0334  0.0296 0.1604
+breakfast_90 0.0950 0.0334  0.0401 0.1499
+pilot        0.0976 0.0713 -0.0421 0.2373
+```
+
+============================================================================
+# [R 7.9-Q]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.9-Q] Further practice 7.9.3
+tci <- function(m, s, n) { t <- qt(0.975, n - 1); se <- s / sqrt(n); round(c(se = se, t_star = t,
+  lower = m - t * se, upper = m + t * se), 3) }
+rbind(heart = tci(6.2, 5.1, 25), mocks = tci(1.2, 4.5, 30))
+counter <- c(88, 62, 115, 74, 96, 58, 132, 80)                       # synthetic, HK$
+app     <- c(102, 71, 128, 85, 104, 70, 149, 88)
+d <- app - counter; d
+c(mean = mean(d), sd = sd(d), se = sd(d) / sqrt(8))
+t.test(app, counter, paired = TRUE)$conf.int                      # right
+t.test(app, counter)$conf.int                                     # wrong: ignores the pairing
+cor(app, counter)
+```
+
+## Verbatim console output
+```text
+         se t_star  lower upper
+heart 1.020  2.064  4.095 8.305
+mocks 0.822  2.045 -0.480 2.880
+[1] 14  9 13 11  8 12 17  8
+     mean        sd        se 
+11.500000  3.162278  1.118034 
+[1]  8.85627 14.14373
+attr(,"conf.level")
+[1] 0.95
+[1] -17.002  40.002
+attr(,"conf.level")
+[1] 0.95
+[1] 0.9957804
+```
+
+============================================================================
+# [R 7.10-P]
+# exit code: 0
+============================================================================
+
+## Code as run
+```r
+# [R 7.10-P] Further practice 7.10.1
+z95 <- qnorm(0.975); z90 <- qnorm(0.95); z99 <- qnorm(0.995)
+raw <- c(a = (z95 / 0.02)^2 * 0.25, b = (z95 / 0.02)^2 * 0.2 * 0.8, c = (z90 / 0.04)^2 * 0.25,
+         d = (z95 * 3500 / 500)^2, e = (z99 * 12 / 1.5)^2, g = (z95 / 0.05)^2 * 0.5)
+rbind(raw = round(raw, 2), n = ceiling(raw))
+ceiling(ceiling(raw["e"]) / 0.45)                                   # 7.10.1-f invitations
+```
+
+## Verbatim console output
+```text
+          a       b      c      d      e      g
+raw 2400.91 1536.58 422.74 188.23 424.63 768.29
+n   2401.00 1537.00 423.00 189.00 425.00 769.00
+  e 
+945 
+```
